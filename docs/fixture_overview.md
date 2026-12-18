@@ -142,7 +142,7 @@ Use `expected_ours.json + expected_svelte.json` or `output_prettier.svelte` ONLY
 - Edge case explanations (when fixture alone isn't self-documenting)
 - Trade-offs in compatibility (intentional choices)
 
-**Length guideline:** Keep READMEs under 50 lines. Move detailed analysis to ./conformance_svelte.md or the language's `conformance_prettier*.md` catalog.
+**Length guideline:** Keep READMEs under 50 lines. Move detailed analysis to ./conformance_svelte.md (./conformance_svelte_ts.md for the TypeScript parser) or the language's `conformance_prettier*.md` catalog.
 
 **Back-link to the catalog:** End divergence READMEs with
 `See [conformance_prettier_<lang>.md](../../../../../../docs/conformance_prettier_<lang>.md) §<section>.`
@@ -861,7 +861,7 @@ holds the divergent spellings (both formatters must normalize them to the fixed 
 and the formatted form discriminates the reading), plus a node-type test under
 `tests/` that asserts the tree directly. Check for this before designing the fixture:
 run prettier on the spelling, then `canonical_parse` its output. Precedents in
-./conformance_svelte.md §TypeScript Corrections: the `export default abstract⏎class`
+./conformance_svelte_ts.md §TypeScript Corrections: the `export default abstract⏎class`
 entry and the return-type-in-a-consequent entry.
 
 Never use for in-progress features or temporary gaps — let the test fail normally. See ./conformance_svelte.md.

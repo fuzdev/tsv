@@ -15,7 +15,7 @@
 //! `typescript/typescript_specific/generics/instantiation_paren_assertion_follow_prettier_divergence`
 //! pins the normalization (`unformatted_ours_bare`), and this file the parse each bare
 //! spelling takes, which no fixture form can hold. Cataloged in
-//! `docs/conformance_svelte.md` §TypeScript Corrections.
+//! `docs/conformance_svelte_ts.md` §TypeScript Corrections.
 
 use serde_json::Value;
 

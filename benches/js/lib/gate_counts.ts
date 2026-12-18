@@ -276,13 +276,13 @@ export const TS_FIXTURES_PINS: GatePins = { scanned: 226, both_accept: 202, over
  * `fileTs.ts` units left `BEYOND_ACORN_KNOWN_GAPS` when tsv adopted tsc's rule for a
  * parenthesized arrow's return type in a conditional's consequent (`a ? (b) : c => d`
  * is `a ? b : (c => d)`; the annotation is kept only when a second `:` follows the
- * arrow) — conformance_svelte.md §TypeScript Corrections.
+ * arrow) — conformance_svelte_ts.md §TypeScript Corrections.
  *
  * 12284 → 12283 `accept_parity`: a net of one from the for-head target rule moving to
  * tsc's checker line — `referenceSatisfiesExpression.ts` (a bare cast target in a
  * for-of head) joined parity, while `propertyAccessChain.3.ts` and
  * `elementAccessChain.3.ts` left it, their optional-chain for-heads (TS2780 / TS2781)
- * now rejected and sanctioned under `grammar` — conformance_svelte.md §TypeScript
+ * now rejected and sanctioned under `grammar` — conformance_svelte_ts.md §TypeScript
  * Corrections, the cast_target_for_head entry.
  *
  * 12283 → 12282 `accept_parity`: `parserForStatement4.ts` (`for (a = 1 in b)`) left it
@@ -298,21 +298,21 @@ export const TS_FIXTURES_PINS: GatePins = { scanned: 226, both_accept: 202, over
  * 12282 → 12284 `accept_parity`: `usingDeclarationsInFor.ts` and
  * `awaitUsingDeclarationsInFor.ts` joined it from the beyond-acorn known gaps when a
  * `using` / `await using` declaration became a C-style for-head init — the
- * `LexicalDeclaration` production `let` already took there (conformance_svelte.md
+ * `LexicalDeclaration` production `let` already took there (conformance_svelte_ts.md
  * §TypeScript Corrections, the for_head_c_style entry); every other bucket unmoved.
  *
  * 467 → 468 `over_acceptance_checker`: `usingDeclarationsInForOf.4.ts` left reject
  * parity when a C-style head's using declaration could bind `of` (`for (using of =
  * null;;)`) — tsc's parser takes all three of its heads, and the baseline's one error
  * is the checker's TS1155 on `for (using of;;)`, the missing initializer tsv defers
- * like `const x;`'s (conformance_svelte.md §TypeScript Corrections, the
+ * like `const x;`'s (conformance_svelte_ts.md §TypeScript Corrections, the
  * for_head_c_style_of_binding entry); every other bucket unmoved.
  *
  * 19 → 16 `over_acceptance_parser`: `incrementAndDecrement.ts` (`x++ = 4`),
  * `awaitUsingDeclarations.4.ts` (`await using [a] = null`, read as `await (using[a])`)
  * and `privateNameInInExpressionTransform.ts` (`'prop' in v = 10`) left it for reject
  * parity — each TS1005 in tsc's parser — when a bare operator expression stopped being
- * accepted as an assignment's left (no `LeftHandSideExpression` derives it; conformance_svelte.md
+ * accepted as an assignment's left (no `LeftHandSideExpression` derives it; conformance_svelte_ts.md
  * §TypeScript Corrections, the non-simple assignment target entry). A head-vs-new parse A/B
  * over all of tests/cases moved no other file, and every other bucket is unmoved.
  *
@@ -334,7 +334,7 @@ export const TS_FIXTURES_PINS: GatePins = { scanned: 226, both_accept: 202, over
  * `override5.ts`, `override7.ts`, `overrideKeywordOrder.ts`,
  * `parserConstructorDeclaration6.ts`, `parserAccessibilityAfterStatic{1,7,10}.ts`,
  * `parserMemberAccessorDeclaration{7,9}.ts`, `parserMemberFunctionDeclaration{1,3}.ts`,
- * `parserMemberVariableDeclaration{1,3}.ts` and `Protected6.ts` (conformance_svelte.md
+ * `parserMemberVariableDeclaration{1,3}.ts` and `Protected6.ts` (conformance_svelte_ts.md
  * §TypeScript Corrections, the class-member modifier entry); every other bucket unmoved.
  *
  * 12284 → 12283 `accept_parity`: `nullishCoalescingOperator5.ts` (`a ?? b || c`, the

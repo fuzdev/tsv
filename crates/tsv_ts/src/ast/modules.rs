@@ -146,7 +146,7 @@ pub enum ImportKind {
 // The import-phase proposals' phase is the public `crate::ImportPhase` an import record
 // carries: one type for the AST and the records. Neither proposal is in acorn yet, so
 // parsing them is a deliberate divergence from the Svelte/acorn oracle — see
-// `docs/conformance_svelte.md`.
+// `docs/conformance_svelte_ts.md` §Import-phase proposals.
 pub use crate::imports::ImportPhase;
 
 /// Import declaration: `import x from "y"`, `import { a, b } from "y"`, etc.

@@ -12,4 +12,4 @@ divergence (`expected_ours.json`; `expected_svelte.json` the canonical parser's 
 the correction [parameter_rest](../parameter_rest_svelte_divergence/) states. prettier
 formats every case to the input.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

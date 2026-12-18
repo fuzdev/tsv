@@ -29,7 +29,7 @@ formatter keeps formatting everything well-formed.
 acorn-typescript is tsv's AST-**shape** target but not its correctness oracle; for
 validity the oracle is tsc, whose parser accepts and whose checker reports TS1312
 (*"Did you mean to use a ':'?"*). See
-[conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+[conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).
 
 ## Expected behavior
 

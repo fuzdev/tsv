@@ -21,4 +21,4 @@ The divergence is the options argument itself: the canonical parser rejects impo
 options outright, so `expected_svelte.json` is the parse-failure marker, as in
 [dynamic_attributes](../../modules/imports/dynamic_attributes_svelte_divergence/).
 
-See [conformance_svelte.md](../../../../../docs/conformance_svelte.md) §TypeScript Corrections.
+See [conformance_svelte_ts.md](../../../../../docs/conformance_svelte_ts.md) §TypeScript Corrections.

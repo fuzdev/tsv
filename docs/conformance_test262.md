@@ -116,8 +116,8 @@ ECMAScript), so they don't move the counts above, but each is pinned by a fixtur
   keeps the assertion node, in the wire (`left: TSAsExpression`, as acorn) and in the
   formatter (prettier's `(x as T) = 1`). The pair is load-bearing: a BARE assertion
   target (`x as T = 1`) is no `LeftHandSideExpression`, so no production derives the
-  assignment and tsv rejects it as tsc's parser does ([conformance_svelte.md
-  §TypeScript Corrections](./conformance_svelte.md#typescript-corrections), "A bare type
+  assignment and tsv rejects it as tsc's parser does ([conformance_svelte_ts.md
+  §TypeScript Corrections](./conformance_svelte_ts.md#typescript-corrections), "A bare type
   assertion as an assignment target"). An assertion wrapping a *pattern*
   (`([a, b] as T) = c`) and the no-declaration for-in/of head (`for (a as T of b)`) are
   the deferred class too, cataloged there; a binding position rejects.
@@ -252,7 +252,7 @@ entity name (`A.B.C`): a string/number/empty reference (`import x = 'foo'`,
   (`source-phase-imports` / `source-phase-imports-module-source` / `import-defer`:
   `import.source(…)`, `import.defer(…)`), so their files count — a deliberate divergence
   from acorn, which rejects them (see
-  [conformance_svelte.md](./conformance_svelte.md#import-phase-proposals)). Add a name here when tsv meets a new proposal it
+  [conformance_svelte_ts.md](./conformance_svelte_ts.md#import-phase-proposals)). Add a name here when tsv meets a new proposal it
   doesn't parse; drop it once it lands.
 - `*_FIXTURE.js` files - Module dependencies, not standalone tests
 
@@ -529,7 +529,7 @@ The web-compatibility grammar (HTML-like comments, labelled function declaration
 
 ### The permissive parser
 
-Strictness is one instance of a broader stance: **the parser is deliberately permissive and defers static-semantic early-errors** (the above, plus the TypeScript ambient-context rules — a `declare` member body, initializer, decorator, etc.) to the diagnostics layer, so the formatter keeps formatting everything well-formed. The **correctness oracle for what's actually an error is tsc**, not acorn-typescript (matched only for AST *shape*), but where ECMAScript defines the construct the **spec's own layering outranks tsc's in both directions** — a production (grammar parameters included) rejects, a Static Semantics early error defers — so `for ((q = a in b) => 1; ;)` parses (a parameter default is an `Initializer[+In]`) though tsc's parser reports `',' expected`. Prettier is the formatting reference only, never by itself an accept/reject signal. A few rejects stand on a floor (representability, faithful reprint); rows on the wrong side are known gaps, not exceptions (`get`/`set constructor` still rejects inline), and the exceptions are stated (a top-level `return` parses, the CommonJS exception). Full rule: [conformance_tsc.md §The reject-vs-defer line](./conformance_tsc.md#the-reject-vs-defer-line); see also [crates/tsv_ts/CLAUDE.md §Architecture Position ("Sources of truth")](../crates/tsv_ts/CLAUDE.md#architecture-position) and [conformance_svelte.md §TypeScript Corrections](./conformance_svelte.md#typescript-corrections).
+Strictness is one instance of a broader stance: **the parser is deliberately permissive and defers static-semantic early-errors** (the above, plus the TypeScript ambient-context rules — a `declare` member body, initializer, decorator, etc.) to the diagnostics layer, so the formatter keeps formatting everything well-formed. The **correctness oracle for what's actually an error is tsc**, not acorn-typescript (matched only for AST *shape*), but where ECMAScript defines the construct the **spec's own layering outranks tsc's in both directions** — a production (grammar parameters included) rejects, a Static Semantics early error defers — so `for ((q = a in b) => 1; ;)` parses (a parameter default is an `Initializer[+In]`) though tsc's parser reports `',' expected`. Prettier is the formatting reference only, never by itself an accept/reject signal. A few rejects stand on a floor (representability, faithful reprint); rows on the wrong side are known gaps, not exceptions (`get`/`set constructor` still rejects inline), and the exceptions are stated (a top-level `return` parses, the CommonJS exception). Full rule: [conformance_tsc.md §The reject-vs-defer line](./conformance_tsc.md#the-reject-vs-defer-line); see also [crates/tsv_ts/CLAUDE.md §Architecture Position ("Sources of truth")](../crates/tsv_ts/CLAUDE.md#architecture-position) and [conformance_svelte_ts.md §TypeScript Corrections](./conformance_svelte_ts.md#typescript-corrections).
 
 ### The goal axis in the parser
 

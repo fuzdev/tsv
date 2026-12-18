@@ -13,5 +13,5 @@ Formatting is unaffected — the input formats to itself under both tsv and
 prettier (this is a parse-AST metadata divergence only, with no
 `output_prettier.svelte`).
 
-See [conformance_svelte.md](../../../../../../docs/conformance_svelte.md)
+See [conformance_svelte_ts.md](../../../../../../docs/conformance_svelte_ts.md)
 §TypeScript Corrections.

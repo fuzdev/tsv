@@ -47,5 +47,5 @@ accepts.
 to a type-argument reading without the follow-token / line-break test its own
 `tsParseTypeArgumentsInExpression` callers apply.
 
-See [conformance_svelte.md](../../../../../../docs/conformance_svelte.md) §TypeScript Corrections
+See [conformance_svelte_ts.md](../../../../../../docs/conformance_svelte_ts.md) §TypeScript Corrections
 (Same-line decorator type arguments).

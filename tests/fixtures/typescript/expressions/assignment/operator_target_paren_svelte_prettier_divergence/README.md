@@ -18,7 +18,7 @@ parenthesized non-reference) refuses it — the static-semantic class tsv defers
 same one as `foo() = bar` in
 [nonsimple_target](../nonsimple_target_svelte_divergence/). tsc's parser accepts every
 line; its checker rejects them. acorn enforces the early error (`Assigning to rvalue`).
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).
 
 **From prettier.** Prettier strips every target pair (`output_prettier.svelte`), and each
 stripped target is no longer a `LeftHandSideExpression` on the left of `=` — `-a = 1`,

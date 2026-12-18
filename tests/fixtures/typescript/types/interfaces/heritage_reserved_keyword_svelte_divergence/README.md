@@ -63,7 +63,7 @@ and defers primitive-ness to the checker, which is why literals and parenthesize
 expressions get in — and why `void` and `super`, which are not left-hand-side
 expressions either, are the two it still rejects. "tsc's parser accepts" means only
 *not a grammar error*; it is a weak signal on its own (see the oracle note in
-[conformance_svelte.md](../../../../../../docs/conformance_svelte.md) §TypeScript
+[conformance_svelte_ts.md](../../../../../../docs/conformance_svelte_ts.md) §TypeScript
 Corrections).
 
 The **contextual** type keywords go the other way and are accepted, since they are
@@ -87,5 +87,5 @@ words, pinned by
 **Upstream**: @sveltejs/acorn-typescript — `tsParseHeritageClause` accepts any
 `IdentifierName`, including the reserved words.
 
-See [conformance_svelte.md](../../../../../../docs/conformance_svelte.md)
+See [conformance_svelte_ts.md](../../../../../../docs/conformance_svelte_ts.md)
 §TypeScript Corrections (Reserved word in a heritage clause).

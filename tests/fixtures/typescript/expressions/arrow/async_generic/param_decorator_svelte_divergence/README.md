@@ -50,5 +50,5 @@ accepts (recording the decorated parameter it builds).
 **Upstream candidate**: @sveltejs/acorn-typescript — the async-generic arrow path
 should reject a parameter decorator like every other arrow form does.
 
-See [conformance_svelte.md](../../../../../../../docs/conformance_svelte.md) §TypeScript Corrections
+See [conformance_svelte_ts.md](../../../../../../../docs/conformance_svelte_ts.md) §TypeScript Corrections
 (Async generic arrow param decorator).

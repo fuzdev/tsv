@@ -239,7 +239,7 @@ impl<'a> Parser<'a> {
         // for the reason every non-simple for-head target rejects: a no-declaration
         // for-in/of head is a `LeftHandSideExpression` position but not an
         // assignment context, so the assignment deferral does not reach it (see
-        // docs/conformance_svelte.md §TypeScript Corrections, the non-simple
+        // docs/conformance_svelte_ts.md §TypeScript Corrections, the non-simple
         // assignment target entry). acorn rejects it too ("Optional chaining
         // cannot appear in left-hand side"), and so does prettier. Read through
         // the assertions and the JSDoc cast first, since `a?.b!` is the same chain

@@ -12,5 +12,5 @@ tsv takes tsc's reading, so the class ends the export and `.x` is a syntax error
 `input_invalid_member_follower`, which acorn rejects too). A follower that begins a statement
 parses as one ([after_export_default_next_statement](../after_export_default_next_statement_svelte_divergence/)).
 
-See [conformance_svelte.md](../../../../../../docs/conformance_svelte.md)
+See [conformance_svelte_ts.md](../../../../../../docs/conformance_svelte_ts.md)
 §TypeScript Corrections.

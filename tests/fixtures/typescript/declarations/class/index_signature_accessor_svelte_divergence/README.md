@@ -18,4 +18,4 @@ The other method-only words acorn and prettier both reject here, as tsv does:
 `async`, `*`, `get` / `set` (the `input_invalid_*` cases of
 [index_signature_modifier](../index_signature_modifier/)).
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

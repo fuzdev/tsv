@@ -1,7 +1,7 @@
 /**
  * The documented parse divergences: the matchers that classify a raw AST difference
  * (`parse_diff.ts`'s `diff_asts`) as one of the AST-content divergences cataloged in
- * docs/conformance_svelte.md, each naming its section.
+ * docs/conformance_svelte.md or docs/conformance_svelte_ts.md, each naming its section.
  *
  * Classification happens at the REPORTING layer, after the raw diff — never as pre-diff
  * normalization — so a bug in this reasoning surfaces as an undocumented group instead of
@@ -9,7 +9,7 @@
  * on both sides (the parser-FEATURE corrections in that doc — `using`, v-flag regex, CSS
  * namespaces — make the canonical parser throw, so they land in the error buckets instead).
  * When triage confirms a new group is a documented divergence, add a matcher here AND
- * ensure the divergence is cataloged in conformance_svelte.md.
+ * ensure the divergence is cataloged in conformance_svelte.md or conformance_svelte_ts.md.
  *
  * Shared by `corpus_compare_parse.ts` and the parse-conformance fixtures gates
  * (`fixtures_gate.ts`), so a divergence cataloged here shrinks every count at once.
@@ -744,7 +744,7 @@ function first_node_from(root: unknown, at: number): unknown {
 
 export interface DocumentedMatcher {
 	name: string;
-	/** docs/conformance_svelte.md section the divergence is cataloged under */
+	/** the section of docs/conformance_svelte.md or docs/conformance_svelte_ts.md that catalogs the divergence */
 	conformance_section: string;
 	matches: (entry: Entry, canonical_parent: unknown, ctx: MatchContext) => boolean;
 }

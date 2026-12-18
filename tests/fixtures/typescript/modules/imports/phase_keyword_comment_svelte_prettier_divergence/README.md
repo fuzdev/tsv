@@ -24,7 +24,7 @@ that phase has no oracle and no `output_prettier.*` is possible for it.
 Svelte's parser (acorn-typescript) rejects `import defer` outright — the import-phase proposal is
 not implemented there, so this is a pre-existing tsv over-acceptance, not anything about the
 comment. Hence `expected_ours.json` + `expected_svelte.json` and the `_svelte_prettier_divergence`
-suffix. See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+suffix. See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).
 
 See [conformance_prettier.md §Comment Position Philosophy](../../../../../../docs/conformance_prettier.md#comment-position-philosophy)
 and [conformance_prettier_ts_comments.md §Comment relocation](../../../../../../docs/conformance_prettier_ts_comments.md#comment-relocation).

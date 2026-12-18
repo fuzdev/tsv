@@ -55,7 +55,7 @@
 //! extreme form. Without it every deliberate parser divergence reads as node loss:
 //! tsv formats the program *it* read into an output both parsers then agree on, so
 //! canonical's delta across the format is the divergence closing, not a dropped node.
-//! The class is cataloged in `docs/conformance_svelte.md` §TypeScript Corrections;
+//! The class is cataloged in `docs/conformance_svelte_ts.md` §TypeScript Corrections;
 //! the skip's measured tightness and the blind spot it concedes are in
 //! `docs/audits.md` §Round-trip.
 //!

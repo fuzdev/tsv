@@ -15,6 +15,6 @@ as for every modifier-keyword gap
 prettier relocates it past `class` to the position the name would take
 (`export default abstract class /* c */ {}`, `output_prettier.svelte`, its fixed point).
 
-See [conformance_svelte.md](../../../../../../../docs/conformance_svelte.md) §TypeScript
+See [conformance_svelte_ts.md](../../../../../../../docs/conformance_svelte_ts.md) §TypeScript
 Corrections and
 [conformance_prettier_ts_comments.md §Comment relocation](../../../../../../../docs/conformance_prettier_ts_comments.md#comment-relocation).

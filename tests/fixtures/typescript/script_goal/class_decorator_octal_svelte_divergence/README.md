@@ -19,4 +19,4 @@ turns `strict` on only inside `parseClass`, so a decorator's expression is grade
 under the outer (sloppy) mode. A decorator *inside* the body — `@d(010) m() {}` — is
 rejected on both sides, since the body is past the point acorn flips the flag.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

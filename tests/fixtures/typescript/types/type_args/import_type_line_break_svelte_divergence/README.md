@@ -46,4 +46,4 @@ clause's `extends B` ⏎ `<string>`, which tsc reads through
 arguments across a line break, the same missing `hasPrecedingLineBreak` guard
 already filed for `tsParseTypeReference`.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

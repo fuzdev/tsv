@@ -11,7 +11,7 @@ context"), and it is a **checker** grammar error, not a parse error:
 here. That makes it a static-semantic early error of exactly the ambient-context
 family tsv defers — the same class as the `declare` member bodies, initializers and
 decorators named in
-[conformance_svelte.md §TypeScript Corrections](../../../../../../../docs/conformance_svelte.md#typescript-corrections)
+[conformance_svelte_ts.md §TypeScript Corrections](../../../../../../../docs/conformance_svelte_ts.md#typescript-corrections)
 — so the parser accepts it and correctness stays tsc's job.
 
 **Acorn-typescript** (used by Svelte's parser) also accepts, so this is not a Svelte

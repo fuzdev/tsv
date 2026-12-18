@@ -24,4 +24,4 @@ and the bare statement is an `input_invalid_*` file of
 ([instantiation_target_paren](../../../expressions/assignment/instantiation_target_paren_svelte_prettier_divergence/)).
 `tsv_rejects.txt` pins tsv's error.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

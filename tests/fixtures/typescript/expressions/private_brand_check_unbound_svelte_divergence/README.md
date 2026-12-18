@@ -72,4 +72,4 @@ belongs, matching Svelte's own guard.
   list (the Script one carrying the direct-eval carve-out)
 - ecma262 §sec-relational-operators — the production itself
 
-See [conformance_svelte.md](../../../../../docs/conformance_svelte.md) §TypeScript Corrections.
+See [conformance_svelte_ts.md](../../../../../docs/conformance_svelte_ts.md) §TypeScript Corrections.

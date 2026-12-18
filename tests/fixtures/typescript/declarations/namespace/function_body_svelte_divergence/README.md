@@ -23,7 +23,7 @@ declare namespace N {
 
 acorn-typescript is tsv's AST-**shape** target but not its correctness oracle; for
 validity the oracle is tsc. See
-[conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+[conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).
 
 ## Expected behavior
 

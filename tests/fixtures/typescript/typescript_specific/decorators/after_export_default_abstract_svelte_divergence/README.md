@@ -25,5 +25,5 @@ rejects, TS1146) stay rejected.
 A module may have only one `export default`, so the two followers ride in two scripts, the
 module script's and the instance script's.
 
-See [conformance_svelte.md](../../../../../../docs/conformance_svelte.md)
+See [conformance_svelte_ts.md](../../../../../../docs/conformance_svelte_ts.md)
 §TypeScript Corrections.

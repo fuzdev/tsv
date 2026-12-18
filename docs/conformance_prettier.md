@@ -945,7 +945,7 @@ string, takes the U+FEFF as `WhiteSpace` and rejects the `#!` behind it, as tsc'
 Node and tsc's file reader do, with the BOM stripped as an encoding mark. That accept is a
 deliberate parse divergence with no canonical wire to pin, so the fixture carries no
 `expected_prettier_variant_bom.json`; it is cataloged in
-[conformance_svelte.md §TypeScript Corrections](./conformance_svelte.md#typescript-corrections).
+[conformance_svelte_ts.md §TypeScript Corrections](./conformance_svelte_ts.md#typescript-corrections).
 
 **◆content_preservation — the load-bearing BOM.** The one BOM tsv writes. When a Svelte or
 CSS document's formatted output would begin with a U+FEFF that is **content** — template
@@ -1033,5 +1033,5 @@ the fallback can fake a "prettier-stable" fixture input.)
 
 ## Related
 
-- ./conformance_svelte.md — Svelte parser differences
+- ./conformance_svelte.md — Svelte parser differences (./conformance_svelte_ts.md for the TypeScript parser)
 - ./fixture_overview.md — Fixture system details

@@ -70,7 +70,7 @@ const SANCTIONED: Sanction[] = [
 	// ecma262 (the final WithClause grammar is `with`-only) and since removed from
 	// engines; acorn-typescript still accepts it. Deliberate: deprecated syntax
 	// declined for its successor `with {…}` (which tsv parses). See
-	// docs/conformance_svelte.md §TypeScript Corrections.
+	// docs/conformance_svelte_ts.md §TypeScript Corrections.
 	{
 		pattern: 'tests/format/js/import-assertions/',
 		reason:

@@ -11,5 +11,5 @@ exports something the author never wrote. The parenthesized spelling parses alik
 ([export_equals_sequence_paren](../export_equals_sequence_paren/)). `tsv_rejects.txt` pins
 tsv's own error.
 
-See [conformance_svelte.md](../../../../../../docs/conformance_svelte.md) §TypeScript
+See [conformance_svelte_ts.md](../../../../../../docs/conformance_svelte_ts.md) §TypeScript
 Corrections (a bare comma sequence as the `export =` value).

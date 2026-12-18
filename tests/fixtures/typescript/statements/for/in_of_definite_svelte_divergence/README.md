@@ -39,4 +39,4 @@ having no `using` declarations to accept.
 A marker-free binding is unaffected in every spelling —
 [for_in_of](../for_in_of/) is the fixed point.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

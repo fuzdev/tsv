@@ -436,7 +436,7 @@ F5/S18, F6/S19, F7/S20:
   trimmed content is the expected **tsv**-error substring. Hand-author `input.*`
   (prettier is not consulted), then `npm run fixtures:update:parsed` generates
   `expected_svelte.json` (failing loudly if the canonical parser rejects — the
-  divergence would be dead). Catalog in the matching ./conformance_svelte.md §Corrections Catalog section (§TypeScript Corrections for a script parse).
+  divergence would be dead). Catalog in the matching ./conformance_svelte.md §Corrections Catalog section, or for a script parse in ./conformance_svelte_ts.md §TypeScript Corrections.
 
 ---
 

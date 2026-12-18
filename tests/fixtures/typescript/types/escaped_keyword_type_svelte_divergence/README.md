@@ -17,4 +17,4 @@ parsers reject (`this`, `void`, `null`), and the positions where an escaped keyw
 name (a qualified type name's head, a type query's `this`), are pinned by
 [escaped_keyword](../../syntax/identifiers/escaped_keyword/).
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

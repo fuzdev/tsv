@@ -21,4 +21,4 @@ See [conformance_prettier_ts_comments.md §Comment relocation](../../../../../..
 The parse diverges too: acorn-typescript splits `static` from the member across a line break
 (`static // l⏎override x` reads as a field named `static` and a field `x`), where tsc,
 prettier and ECMAScript read one static member. See
-[conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+[conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

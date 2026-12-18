@@ -24,4 +24,4 @@ acorn-typescript's chain short-circuits the subscript, tsc's does not — and no
 point, since both formatters print tsc's reading as the paired line; its tree is pinned in
 [`tests/instantiation_optional_chain_line_break_subscript.rs`](../../../../../instantiation_optional_chain_line_break_subscript.rs).
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

@@ -26,5 +26,5 @@ oracle in
 the layout reasoning is the unphased
 [import_open_paren_comment](../import_open_paren_comment_prettier_divergence/)'s.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections)
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections)
 and [conformance_prettier_ts_comments.md](../../../../../../docs/conformance_prettier_ts_comments.md) §Comment relocation.

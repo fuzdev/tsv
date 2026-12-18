@@ -22,7 +22,7 @@ The parse divergence is the one every `using` fixture carries: Svelte's acorn, a
 oracle's `ecmaVersion: 2025` pin, does not read `using` declarations, so
 `expected_svelte.json` is the error marker. See
 [basic](../basic_svelte_divergence/) and
-[conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+[conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).
 
 The fixture is a plain `<script>`: prettier's `typescript` parser (which prettier-plugin-svelte
 uses for `lang="ts"`) rejects every escaped spelling here with tsc's "Keywords cannot

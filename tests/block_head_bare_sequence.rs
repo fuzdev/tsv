@@ -8,7 +8,7 @@
 //! both parsers accept. What they cannot hold is asserted here: the `{#each … as}` head in a
 //! `lang="ts"` document, which Svelte rejects — acorn-typescript reads `b as item` as an
 //! assertion and leaves no `as` for the binding — and tsv reads as a JS document's
-//! (`docs/conformance_svelte.md` §TypeScript-mode gating), whose bare form no fixture input
+//! (`docs/conformance_svelte_ts.md` §TypeScript-mode gating), whose bare form no fixture input
 //! can carry since both formatters print the pair; and the heads whose reading must not
 //! move, the index form and the type-argument lists only acorn-typescript's reading keeps
 //! whole.

@@ -35,5 +35,5 @@ Because the canonical parser accepts the input, the rejection cannot be an
 parse there is nothing for a formatter to claim — hence no `expected.json` and no
 format-claim siblings.
 
-See [conformance_svelte.md](../../../../../../docs/conformance_svelte.md) §TypeScript
+See [conformance_svelte_ts.md](../../../../../../docs/conformance_svelte_ts.md) §TypeScript
 Corrections (bracketed type-argument head that grades no body).

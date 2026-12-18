@@ -41,7 +41,7 @@ belongs to the expression parser, so it is reachable from every expression posit
 [typescript/expressions/private_brand_check_unbound](../../../typescript/expressions/private_brand_check_unbound_svelte_divergence/);
 without this fixture the template half is asserted nowhere a gate reads.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../docs/conformance_svelte.md#typescript-corrections)
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../docs/conformance_svelte_ts.md#typescript-corrections)
 ("Brand check with no binding class") for the oracle table and the reject-vs-defer argument,
 and [conformance_prettier_svelte.md §Svelte: prettier inherits Svelte's parse verdict](../../../../../docs/conformance_prettier_svelte.md#svelte-prettier-inherits-sveltes-parse-verdict)
 for the formatter half.

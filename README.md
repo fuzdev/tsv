@@ -306,7 +306,7 @@ see [docs/architecture.md](docs/architecture.md).
 - [docs/audits.md](docs/audits.md) - the standing audit gates: what each proves, its blind spots, and where it gates
 - [docs/benchmarks.md](docs/benchmarks.md) - benchmark fairness caveats, the implementation catalog, and binary size reporting
 - [docs/conformance_prettier.md](docs/conformance_prettier.md) - where formatting diverges from Prettier (and why); its §Catalogs table indexes the per-language catalogs
-- [docs/conformance_svelte.md](docs/conformance_svelte.md) - where the parser diverges from Svelte (and why)
+- [docs/conformance_svelte.md](docs/conformance_svelte.md) - where the parser diverges from Svelte (and why); the TypeScript parser's corrections are [docs/conformance_svelte_ts.md](docs/conformance_svelte_ts.md)
 - [docs/conformance_test262.md](docs/conformance_test262.md) - ECMAScript parser conformance
 - [docs/conformance_tsc.md](docs/conformance_tsc.md) - TypeScript parser conformance against the compiler's own corpus
 - [docs/fixture_overview.md](docs/fixture_overview.md) - fixture system design

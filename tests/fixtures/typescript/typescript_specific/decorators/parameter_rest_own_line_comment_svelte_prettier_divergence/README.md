@@ -21,6 +21,6 @@ positions, none the author's: tsv keeps the comment where it was written.
 [parameter_rest](../parameter_rest_svelte_divergence/) states.
 
 See [conformance_prettier_ts_comments.md §Comment relocation](../../../../../../docs/conformance_prettier_ts_comments.md#comment-relocation),
-[conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections),
+[conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections),
 and the frame's comment-position rules in
 [conformance_prettier.md §Comment Position Philosophy](../../../../../../docs/conformance_prettier.md#comment-position-philosophy).

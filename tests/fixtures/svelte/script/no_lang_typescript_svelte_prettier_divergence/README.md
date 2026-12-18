@@ -36,5 +36,5 @@ to an `input_invalid_*` case). Until then, a plain-`<script>` component's TypeSc
 accepted-and-formatted rather than refused — degraded-but-safe on the robustness bar, since
 the output is a faithful reprint of what the author wrote.
 
-See [conformance_svelte.md §TypeScript-mode gating](../../../../../docs/conformance_svelte.md#typescript-mode-gating-tracked-over-acceptance)
+See [conformance_svelte_ts.md §TypeScript-mode gating](../../../../../docs/conformance_svelte_ts.md#typescript-mode-gating-tracked-over-acceptance)
 and [conformance_prettier_svelte.md §Svelte: prettier inherits Svelte's parse verdict](../../../../../docs/conformance_prettier_svelte.md#svelte-prettier-inherits-sveltes-parse-verdict).

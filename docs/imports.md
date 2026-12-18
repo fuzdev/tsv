@@ -74,7 +74,7 @@ the fixtures that define them are [tests/fixtures_imports/](../tests/fixtures_im
   through its closing `}`, or a dynamic import's options argument. The clause is not parsed into
   keys and values. The legacy `assert {…}` clause is not import-attribute syntax for tsv,
   which rejects it
-  ([conformance_svelte.md §TypeScript Corrections](./conformance_svelte.md#typescript-corrections)).
+  ([conformance_svelte_ts.md §TypeScript Corrections](./conformance_svelte_ts.md#typescript-corrections)).
 
 ## `hasModuleSyntax`
 

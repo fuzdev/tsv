@@ -151,7 +151,7 @@ are listed in [tests/fixtures_strip/README.md](../tests/fixtures_strip/README.md
 inside a would-be type-argument list (`f(a < b, c! > (d))`), tsv reads comparisons, as
 acorn-typescript and Node do, while tsc and ts-blank-space read a generic call (tsc's checker
 then rejects it, TS17019), and the stripped output follows tsv's reading
-([conformance_svelte.md §TypeScript Corrections](./conformance_svelte.md#typescript-corrections),
+([conformance_svelte_ts.md §TypeScript Corrections](./conformance_svelte_ts.md#typescript-corrections),
 "the non-null type"). The real-code
 differential is `npm run strip:corpus` ([audits.md §Strip corpus](./audits.md#strip-corpus-differential-stripcorpus)),
 and the two engines are held to each other by `npm run engines:audit`.

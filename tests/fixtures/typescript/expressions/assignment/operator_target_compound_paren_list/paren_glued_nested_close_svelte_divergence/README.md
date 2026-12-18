@@ -22,4 +22,4 @@ same form (`Assigning to rvalue`), and it rejects the `=` operator inside the wi
 whose left it converts to a pattern. tsv rejects in every position, as it does the bare
 form ([operator_target](../../operator_target/)); `tsv_rejects.txt` pins tsv's error.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

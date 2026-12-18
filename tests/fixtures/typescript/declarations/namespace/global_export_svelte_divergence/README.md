@@ -16,7 +16,7 @@ path parses `global { }` happily (`tsParseExpressionStatement`), and it accepts
 production one name over. A verdict reached for every sibling and not for this one is
 an oracle slip rather than a judgement — the call already made for the ambient `async`
 signature in
-[conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+[conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).
 
 acorn-typescript is tsv's AST-**shape** target, not its correctness oracle; for validity
 the oracle is tsc. Its parser takes these, so tsv does too (prettier formats them).

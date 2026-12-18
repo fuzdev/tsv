@@ -37,4 +37,4 @@ nested form. They remain in the input only because the fixture predates this fin
 - [TC39 RegExp v flag proposal](https://github.com/tc39/proposal-regexp-v-flag)
 - ecma262 §sec-patterns — `ClassSubtraction` / `ClassSetOperand` / `ClassSetRange`
 
-See [conformance_svelte.md](../../../../../../../docs/conformance_svelte.md) §TypeScript Corrections.
+See [conformance_svelte_ts.md](../../../../../../../docs/conformance_svelte_ts.md) §TypeScript Corrections.

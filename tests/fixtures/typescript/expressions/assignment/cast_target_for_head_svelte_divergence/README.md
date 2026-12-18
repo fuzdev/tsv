@@ -30,7 +30,7 @@ for (a! of arr) {
 
 acorn-typescript is tsv's AST-**shape** target but not its correctness oracle; for
 validity the oracle is tsc. See
-[conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+[conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).
 
 The line stays where tsc's checker draws it: a target that is not a simple reference
 under its assertions — a call, `this` (TS2487), an optional chain (TS2780 / TS2781) — is

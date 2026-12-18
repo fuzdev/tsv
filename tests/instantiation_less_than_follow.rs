@@ -13,7 +13,7 @@
 //! where tsc rejects the text — a list its comparison cannot read, or a comparison whose
 //! `,` the context refuses, a Svelte head's grammar included — every list in it reads as
 //! acorn-typescript reads it. The
-//! catalog entry is `docs/conformance_svelte.md` §TypeScript Corrections.
+//! catalog entry is `docs/conformance_svelte_ts.md` §TypeScript Corrections.
 
 use serde_json::Value;
 

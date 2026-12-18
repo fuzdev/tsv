@@ -24,6 +24,6 @@ positions: `prettier_rejects.txt` pins the first error it draws, and rule F6 liv
 that it still rejects. The format side is tsv's own: each decorated rest prints as its
 decorated sibling does, with the `...` before the binding.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections)
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections)
 and [conformance_prettier_ts.md §Prettier rejects valid input](../../../../../../docs/conformance_prettier_ts.md#prettier-rejects-valid-input),
 and the frame's decision rules in [conformance_prettier.md](../../../../../../docs/conformance_prettier.md).

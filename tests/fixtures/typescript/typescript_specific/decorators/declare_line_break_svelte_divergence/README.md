@@ -40,5 +40,5 @@ what prettier formats, argued in
 `isDeclareClass` / `isAbstractClass` lookaheads skip line terminators, so a decorator
 is admitted in front of a modifier that then fails to bind to the class.
 
-See [conformance_svelte.md](../../../../../../docs/conformance_svelte.md) §TypeScript Corrections
+See [conformance_svelte_ts.md](../../../../../../docs/conformance_svelte_ts.md) §TypeScript Corrections
 (Decorated class modifier line break).

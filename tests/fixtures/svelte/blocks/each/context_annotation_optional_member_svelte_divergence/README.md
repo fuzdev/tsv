@@ -51,4 +51,4 @@ to the arrow. That landing is pinned in
 [`tests/block_pattern_annotation_span.rs`](../../../../../block_pattern_annotation_span.rs).
 
 See
-[conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+[conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

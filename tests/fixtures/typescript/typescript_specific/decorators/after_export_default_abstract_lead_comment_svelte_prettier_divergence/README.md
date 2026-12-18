@@ -19,7 +19,7 @@ text: it glues the comment to `@dec` too, so tsv prints it as `input`, while pre
 stable. See the class without `abstract`,
 [default_decorator_lead_comment](../../../modules/exports/default_decorator_lead_comment_prettier_divergence/).
 
-See [conformance_svelte.md](../../../../../../docs/conformance_svelte.md) §TypeScript
+See [conformance_svelte_ts.md](../../../../../../docs/conformance_svelte_ts.md) §TypeScript
 Corrections and
 [conformance_prettier_ts.md §TypeScript](../../../../../../docs/conformance_prettier_ts.md#typescript)
 ("Export-default decorated class, comment leading the first decorator").

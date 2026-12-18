@@ -37,7 +37,7 @@ impl<'a> Parser<'a> {
     /// `namespace`, `interface`, `type` — and omits exactly this one, while its own
     /// statement path parses `global { }` happily. A verdict reached for every sibling
     /// and not for this one is an oracle slip rather than a judgement, so tsv keeps the
-    /// two bodied spellings (`docs/conformance_svelte.md` §TypeScript Corrections).
+    /// two bodied spellings (`docs/conformance_svelte_ts.md` §TypeScript Corrections).
     ///
     /// The restriction belongs to the `global` **name**, not to bodylessness: the
     /// shorthand's string arm stays exportable (`export declare module 'c';`, accepted
@@ -1055,7 +1055,7 @@ impl<'a> Parser<'a> {
         // keyword only in the phase-specific shape, otherwise an ordinary default
         // binding (`import defer from …` imports a default named `defer`). acorn
         // supports neither proposal, so accepting them is a deliberate divergence
-        // from the Svelte/acorn oracle — see docs/conformance_svelte.md.
+        // from the Svelte/acorn oracle — see docs/conformance_svelte_ts.md §Import-phase proposals.
         let phase = if matches!(self.current_kind(), TokenKind::Identifier) {
             let value = self.current_value();
             let is_defer = value == "defer";

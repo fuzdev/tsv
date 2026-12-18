@@ -15,7 +15,7 @@ derives it and only the `AssignmentTargetType` early error refuses it — the
 static-semantic class tsv defers (see
 [nonsimple_target](../nonsimple_target_svelte_divergence/)). tsc's parser accepts every
 line; acorn enforces the early error (`Assigning to rvalue`). See
-[conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+[conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).
 
 **From prettier.** Prettier strips every target pair, and the stripped lines re-parse as
 **different, valid programs**: `a ? b : c = 1` is `a ? b : (c = 1)`, `() => b = 1` is

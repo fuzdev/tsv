@@ -23,5 +23,5 @@ and the printer puts a pair around the `>`'s left operand so that no reader take
 the output for the call
 ([conformance_prettier_ts.md §Relational chain type-argument parens](../../../../../../docs/conformance_prettier_ts.md)).
 
-See [conformance_svelte.md](../../../../../../docs/conformance_svelte.md) §TypeScript
+See [conformance_svelte_ts.md](../../../../../../docs/conformance_svelte_ts.md) §TypeScript
 Corrections (a type-argument region tsc claims and acorn-typescript abandons).

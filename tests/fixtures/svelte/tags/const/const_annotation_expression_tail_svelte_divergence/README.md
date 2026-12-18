@@ -11,4 +11,4 @@ only, `U`. The author's `T` is not in the tree.
 annotation is a type parse, so it ends at `T`, and the declarator then finds `as` where its `=`
 belongs. `expected_svelte.json` records canonical's lossy tree.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

@@ -30,5 +30,5 @@ bare arrow are pinned by
 folds a ternary onto an unparenthesized arrow above the `parseExprOps` arrow
 guard.
 
-See [conformance_svelte.md](../../../../../../docs/conformance_svelte.md) §TypeScript Corrections
+See [conformance_svelte_ts.md](../../../../../../docs/conformance_svelte_ts.md) §TypeScript Corrections
 (Arrow function as an operand).

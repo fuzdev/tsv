@@ -22,5 +22,5 @@ accepts. The contextual-keyword accept direction is pinned by the sibling
 **Upstream**: @sveltejs/acorn-typescript — `tsParseNonArrayType` accepts
 `void`/`null` as qualified-name heads.
 
-See [conformance_svelte.md](../../../../../docs/conformance_svelte.md) §TypeScript Corrections
+See [conformance_svelte_ts.md](../../../../../docs/conformance_svelte_ts.md) §TypeScript Corrections
 (Reserved-keyword qualified type head).

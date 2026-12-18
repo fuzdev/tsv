@@ -19,4 +19,4 @@ parser rejects import-type options outright, so this fixture inherits the
 - **Svelte parser (acorn-typescript)**: Does not support (parse error)
 - **tsv parser**: Implemented
 
-See [conformance_svelte.md](../../../../../docs/conformance_svelte.md) §TypeScript Corrections.
+See [conformance_svelte_ts.md](../../../../../docs/conformance_svelte_ts.md) §TypeScript Corrections.

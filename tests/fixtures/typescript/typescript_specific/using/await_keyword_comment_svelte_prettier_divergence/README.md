@@ -24,7 +24,7 @@ not a declaration in either formatter.
 Svelte's parser (acorn-typescript) rejects `using` / `await using` outright — the pre-existing
 divergence pinned by [await_svelte_divergence](../await_svelte_divergence/), not anything about the
 comment. Hence `expected_ours.json` + `expected_svelte.json` and the `_svelte_prettier_divergence`
-suffix. See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+suffix. See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).
 
 See [conformance_prettier_ts_comments.md §Comments inside a multi-word keyword](../../../../../../docs/conformance_prettier_ts_comments.md#comments-inside-a-multi-word-keyword)
 and [§Comment relocation](../../../../../../docs/conformance_prettier_ts_comments.md#comment-relocation).

@@ -22,5 +22,5 @@ value ([property](../paren_target_sibling_default_property_svelte_divergence/)) 
 
 **Upstream candidate**: acorn — a later `=` element clears `parenthesizedAssign`.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections)
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections)
 (non-simple assignment target).

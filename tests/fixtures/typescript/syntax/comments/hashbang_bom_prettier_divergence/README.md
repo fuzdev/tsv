@@ -16,7 +16,7 @@ U+FEFF as `WhiteSpace`, and rejects the `#!` behind it (`Unexpected character '!
 `createSourceFile` does on a string that still holds the BOM (TS18026, "'#!' can only be used
 at the start of a file"). So the variant carries no `expected_prettier_variant_bom.json`; that
 deliberate accept is cataloged in
-[conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+[conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).
 Inside a Svelte `<script>` a U+FEFF is content, not an encoding mark, and no hashbang follows it.
 
 See [conformance_prettier.md §Whitespace: BOM Handling](../../../../../../docs/conformance_prettier.md#whitespace-bom-handling)

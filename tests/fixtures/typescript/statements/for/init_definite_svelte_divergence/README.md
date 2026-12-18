@@ -53,4 +53,4 @@ Only the marker is barred, not the binding: `for (let a: number; ;)` stays valid
 in tsc, acorn and tsv alike, and the statement-level `let a!: number;` keeps its
 marker — [declarations/variable/definite_assignment](../../../declarations/variable/definite_assignment/).
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

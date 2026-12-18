@@ -26,6 +26,6 @@ A **line** comment in the `declare`→`async` or `async`→`function` gap is not
 here: its newline trips `async`'s `[no LineTerminator here]`, so the ambient reading
 is declined before it is committed to and tsv rejects the input, as acorn does.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../../docs/conformance_svelte.md#typescript-corrections)
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../../docs/conformance_svelte_ts.md#typescript-corrections)
 and [conformance_prettier_ts.md](../../../../../../../docs/conformance_prettier_ts.md)
 §Prettier rejects valid input.

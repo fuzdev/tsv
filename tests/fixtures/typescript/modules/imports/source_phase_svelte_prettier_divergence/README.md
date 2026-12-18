@@ -21,7 +21,7 @@ usual pair are missing at once:
 The *parser* is graded by test262; what this fixture adds is the **printer** claim —
 that tsv keeps the syntax stable — against a live oracle rather than a hand-written
 string. See
-[conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections)
+[conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections)
 and [conformance_prettier_ts.md §TypeScript](../../../../../../docs/conformance_prettier_ts.md#typescript).
 
 ## Expected behavior

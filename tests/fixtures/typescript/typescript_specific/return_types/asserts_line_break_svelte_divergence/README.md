@@ -41,4 +41,4 @@ the same same-line requirement — already rejects in tsv. The cases where `asse
 is a parameter *name* rather than the modifier are pinned by
 [predicate_param_named_asserts](../predicate_param_named_asserts/).
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

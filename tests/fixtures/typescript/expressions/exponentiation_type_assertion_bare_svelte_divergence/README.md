@@ -14,5 +14,5 @@ no TypeScript program can hold. The parenthesized spellings — `(<T>x) ** 2` an
 ([exponentiation_type_assertion](../exponentiation_type_assertion_prettier_divergence/)).
 `tsv_rejects.txt` pins tsv's own error.
 
-See [conformance_svelte.md](../../../../../docs/conformance_svelte.md) §TypeScript
+See [conformance_svelte_ts.md](../../../../../docs/conformance_svelte_ts.md) §TypeScript
 Corrections (a bare angle-bracket assertion as the left operand of `**`).

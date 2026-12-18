@@ -9,7 +9,7 @@
 //! follows tsc, and so does the formatter: it prints `(a?.b<T>)[0]`, prettier's fixed point
 //! too, the one spelling every parser reads as tsc reads the input. The input is no format
 //! fixed point, so no fixture holds it; the tree and the printed form are asserted here. The
-//! catalog entry is `docs/conformance_svelte.md` §TypeScript Corrections.
+//! catalog entry is `docs/conformance_svelte_ts.md` §TypeScript Corrections.
 
 use serde_json::Value;
 

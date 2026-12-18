@@ -17,5 +17,5 @@ correction only — no `output_prettier.svelte`).
 A module may have only one `export default`, so the fixture is a single
 statement.
 
-See [conformance_svelte.md](../../../../../../docs/conformance_svelte.md)
+See [conformance_svelte_ts.md](../../../../../../docs/conformance_svelte_ts.md)
 §TypeScript Corrections.

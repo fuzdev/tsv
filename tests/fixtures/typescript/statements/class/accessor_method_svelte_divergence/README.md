@@ -26,4 +26,4 @@ constructor, a bodiless signature. A member with no parameter list stays a field
 and a method *named* `accessor` (`accessor() {}`) is untouched — pinned by
 `tests/class_member_modifier_repeat.rs`.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

@@ -54,7 +54,7 @@ it normalizes to. (Same shape as the class fixture's
 - **normalization**: `unformatted_variance_first.ts` writes the last interface as
   `<in const T>`; both formatters normalize it to `input.ts`
 
-See [conformance_svelte.md](../../../../../../docs/conformance_svelte.md) §TypeScript Corrections.
+See [conformance_svelte_ts.md](../../../../../../docs/conformance_svelte_ts.md) §TypeScript Corrections.
 
 ## Reference
 

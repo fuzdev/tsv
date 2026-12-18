@@ -29,7 +29,7 @@
 //! its own acorn divergence. Every expectation here was graded against tsc's live
 //! parser (`createSourceFile(...).parseDiagnostics` and its tree) before it was
 //! written down, and prettier's own `js/classes/multiple-static.js` snapshot pins
-//! the `static` reading a third time. Cataloged in `docs/conformance_svelte.md`
+//! the `static` reading a third time. Cataloged in `docs/conformance_svelte_ts.md`
 //! §TypeScript Corrections.
 //!
 //! One more `export default` modifier shape rides here for the same reason: the decorated

@@ -23,4 +23,4 @@ fits and broken by a line break after the decorator, as for any decorated parame
 rules, as they are without the decorator: a setter takes no rest parameter, and a parameter
 property cannot be a rest (tsc TS1317, a modifier before the `...`).
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

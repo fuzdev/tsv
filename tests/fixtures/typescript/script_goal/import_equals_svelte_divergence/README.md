@@ -31,7 +31,7 @@ That message is the tell: it is *base acorn's* ES-grammar check firing before th
 TypeScript plugin ever sees the statement, not a TypeScript judgement — a slip rather
 than a choice. acorn-typescript is tsv's AST-**shape** target but not its correctness
 oracle; for validity the oracle is tsc. See
-[conformance_svelte.md §TypeScript Corrections](../../../../../docs/conformance_svelte.md#typescript-corrections).
+[conformance_svelte_ts.md §TypeScript Corrections](../../../../../docs/conformance_svelte_ts.md#typescript-corrections).
 
 ## Expected behavior
 

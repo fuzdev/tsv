@@ -835,7 +835,7 @@ impl<'a> Parser<'a> {
         // derives `ArrowFunction` / `YieldExpression`, so `() => {} ? b : c` and
         // `yield ? b : c` are syntax errors. (Both parsers reject the yield form;
         // for the arrow form acorn over-leniently accepts it — a cataloged
-        // `tsv_rejects` divergence, see conformance_svelte.md.)
+        // `tsv_rejects` divergence, see conformance_svelte_ts.md.)
         if !leading_bare_head && min_bp <= BP_ASSIGNMENT && self.eat(TokenKind::Question)? {
             left = self.parse_conditional_step(left, expr_start)?.id();
         }
@@ -1146,7 +1146,7 @@ impl<'a> Parser<'a> {
     /// expression is a `TSInstantiationExpression` (acorn's
     /// `parseMaybeDecoratorArguments`), which prettier parenthesizes like the `!` — it
     /// is no decorator member expression.
-    /// See `docs/conformance_svelte.md` §TypeScript Corrections. A member's own
+    /// See `docs/conformance_svelte_ts.md` §TypeScript Corrections. A member's own
     /// definite-assignment `!` is unaffected (`@dec x!: number` binds the `!` to `x`,
     /// since the decorator expression ends at `dec`).
     pub(in crate::parser) fn parse_decorator_expression(&mut self) -> Result<ExprRet, Error> {
@@ -2644,7 +2644,7 @@ impl<'a> Parser<'a> {
         // The operand is a UnaryExpression, parsed above the assignment tier — which is what
         // rejects an unparenthesized arrow (`<T>x => x`), as TypeScript does.
         // acorn-typescript instead backtracks and reads `<T>` as the arrow's type
-        // parameters (a deliberate, cataloged divergence — conformance_svelte.md §Type
+        // parameters (a deliberate, cataloged divergence — conformance_svelte_ts.md §Type
         // assertion vs. generic arrow). A *parenthesized* arrow (`<T>(() => {})`) stays a
         // valid operand.
         // one wire level: the operand (the depth limit's count)
@@ -2725,7 +2725,7 @@ impl<'a> Parser<'a> {
     /// separator at all: that is the part the lookahead DID grade, and several of its
     /// answers are deliberate claims — regions it keeps for the type parse to reject
     /// loudly, because the chain they would otherwise be has no printed form every
-    /// parser reads back as the input (`docs/conformance_svelte.md` §TypeScript
+    /// parser reads back as the input (`docs/conformance_svelte_ts.md` §TypeScript
     /// Corrections). Rewinding on any failure would hand those back as chains. An
     /// error in the head therefore stays the list's own.
     ///
@@ -3817,7 +3817,7 @@ impl<'a> Parser<'a> {
         // followed by an expression is the options arg. 3+ args are not in the
         // grammar and still error at the `)` below — a deliberate divergence
         // from acorn-typescript, which accepts 3+ args and rejects the trailing
-        // comma. See docs/conformance_svelte.md.
+        // comma. See docs/conformance_svelte_ts.md.
         let mut options: Option<ExprId> = None;
         if self.eat(TokenKind::Comma)? && !self.check(&TokenKind::ParenClose) {
             self.reject_import_call_spread()?; // the options arg is likewise no spread

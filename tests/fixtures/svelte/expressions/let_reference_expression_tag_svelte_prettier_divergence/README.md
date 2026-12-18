@@ -27,7 +27,7 @@ opens on a pair of its own, an assignment's or a sequence's (`{(let = 1)}`, `{(l
   inherits that verdict, so no format oracle exists — `prettier_rejects.txt`.
 - **tsv** accepts and formats the input as a fixed point — `expected_ours.json`.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../docs/conformance_svelte.md#typescript-corrections)
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../docs/conformance_svelte_ts.md#typescript-corrections)
 ("A strict-mode-reserved word as a name") for the deferral, and
 [conformance_prettier_svelte.md §Svelte: prettier inherits Svelte's parse verdict](../../../../../docs/conformance_prettier_svelte.md#svelte-prettier-inherits-sveltes-parse-verdict)
 for the formatter half.

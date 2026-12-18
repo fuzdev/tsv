@@ -12,4 +12,4 @@ author's `T` is not in the tree, and prettier-plugin-svelte, printing from it, w
 annotation is a type parse, so it ends at `T`, and the head then finds `satisfies` where its `}`
 belongs. `expected_svelte.json` records canonical's lossy tree.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

@@ -35,5 +35,5 @@ accepts.
 **Upstream**: @sveltejs/acorn-typescript — `tsParseTupleElementType` omits the
 `hasPrecedingLineBreak` guard on the optional `?`.
 
-See [conformance_svelte.md](../../../../../docs/conformance_svelte.md) §TypeScript Corrections
+See [conformance_svelte_ts.md](../../../../../docs/conformance_svelte_ts.md) §TypeScript Corrections
 (Line break before a tuple element's `?`).

@@ -1589,7 +1589,7 @@ impl<'a> Parser<'a> {
     /// remaining member of that family. oxc agrees. acorn-typescript and babel accept the
     /// break: their `tsParseTupleElementType` bare-`eat`s the `?` while spelling the guard
     /// for the array suffix one function below, so this is a slip in the port, not a
-    /// choice — tsv is deliberately stricter, cataloged in `docs/conformance_svelte.md`
+    /// choice — tsv is deliberately stricter, cataloged in `docs/conformance_svelte_ts.md`
     /// §TypeScript Corrections.
     ///
     /// The **named**-member marker (`[a⏎?: T]`) is a different grammar position and takes

@@ -21,4 +21,4 @@ tsv rejects every bare assertion target — `as`, `satisfies` and `<T>`, under e
 assignment operator — and keeps the parenthesized spelling, a `ParenthesizedExpression` that
 the production derives ([cast_target](../cast_target/)); `tsv_rejects.txt` pins tsv's error.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

@@ -13,7 +13,7 @@
 //! (`Accessibility modifier already seen`), the boundaries tsc's parser draws, and the
 //! name guard. Every expectation was graded against tsc's live parser
 //! (`createSourceFile(...).parseDiagnostics` and its tree). Cataloged in
-//! `docs/conformance_svelte.md` §TypeScript Corrections.
+//! `docs/conformance_svelte_ts.md` §TypeScript Corrections.
 
 use serde_json::Value;
 

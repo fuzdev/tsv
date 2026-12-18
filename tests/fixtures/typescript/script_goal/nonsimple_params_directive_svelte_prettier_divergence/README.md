@@ -27,5 +27,5 @@ prettier's `typescript` parser is tsc, whose scanner refuses a leading-zero lite
 every mode (`Octal literals are not allowed`), so there is no prettier oracle for the
 input and `prettier_rejects.txt` pins the refusal.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../docs/conformance_svelte.md#typescript-corrections)
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../docs/conformance_svelte_ts.md#typescript-corrections)
 and [conformance_prettier_ts.md §Sloppy-script literals prettier refuses](../../../../../docs/conformance_prettier_ts.md#sloppy-script-literals-prettier-refuses).

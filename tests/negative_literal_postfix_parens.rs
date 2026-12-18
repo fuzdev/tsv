@@ -29,7 +29,7 @@
 //!   pins (both trees, and prettier stripping the pair around the run); they recur here
 //!   only as formatting claims on the standalone-TS path.
 //!
-//! The parser divergence is cataloged in `docs/conformance_svelte.md` §TypeScript
+//! The parser divergence is cataloged in `docs/conformance_svelte_ts.md` §TypeScript
 //! Corrections.
 
 use serde_json::Value;

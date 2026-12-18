@@ -32,7 +32,7 @@
 //!   (`unformatted_reversed_modifier_order`);
 //! - a **repeat** (`unformatted_repeated_modifiers`).
 //!
-//! See `docs/conformance_svelte.md` §TypeScript Corrections.
+//! See `docs/conformance_svelte_ts.md` §TypeScript Corrections.
 
 use serde_json::Value;
 
@@ -133,7 +133,7 @@ fn printer_normalizes_to_canonical_order() {
 /// and a repeated `const` draws no diagnostic at all. So the repeat is deferred with the
 /// TS1029 ordering rule (`docs/conformance_tsc.md` §The reject-vs-defer line).
 /// acorn-typescript rejects every repeat (`Duplicate modifier: 'out'`), so the accept is
-/// an over-acceptance cataloged in `docs/conformance_svelte.md` §TypeScript Corrections;
+/// an over-acceptance cataloged in `docs/conformance_svelte_ts.md` §TypeScript Corrections;
 /// the normalization is pinned by the `unformatted_repeated_modifiers` variant of
 /// `typescript/typescript_specific/generics/type_param_modifier_order`, and the wire
 /// here.

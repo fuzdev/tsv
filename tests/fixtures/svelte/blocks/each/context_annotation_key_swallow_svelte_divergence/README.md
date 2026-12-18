@@ -14,4 +14,4 @@ annotation in every context (TS1005). tsv's annotation is a type parse, so it en
 the head then finds `?` where its `,`, `(` or `}` belongs. `expected_svelte.json` records
 canonical's tree, key lost.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

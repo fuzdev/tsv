@@ -18,4 +18,4 @@ An index AHEAD of the suffix (`readonly (typeof a)['k'][]`) is an array type aco
 reads too, pinned by
 [call_type_args_readonly_index_ahead_of_array_suffix](../call_type_args_readonly_index_ahead_of_array_suffix/).
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

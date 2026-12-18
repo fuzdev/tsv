@@ -18,7 +18,7 @@ acorn enforces the early error (`Assigning to rvalue`) on every line but the cal
 inside a call argument list it skips the target check (the list may still be an arrow's
 parameters, `maybeInArrowParameters`), so `fn(((f<T>) >>= c))` parses there — the other
 lines are what make Svelte reject the component. See
-[conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+[conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).
 
 **From prettier.** Prettier strips every pair (`output_prettier.svelte`), and tsc's grammar
 refuses the stripped `f<T> >>= c`: a `>>=` / `>>>=` is `>`-led, and tsc takes no type

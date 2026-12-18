@@ -396,7 +396,8 @@ A `//` glued to an opening delimiter keeps that line at every delimiter, one rul
   the per-language catalogs are ./docs/conformance_prettier_css.md,
   ./docs/conformance_prettier_svelte.md, ./docs/conformance_prettier_ts.md,
   ./docs/conformance_prettier_ts_comments.md, and ./docs/conformance_prettier_ignore.md
-- ./docs/conformance_svelte.md - Where we differ from Svelte (and why)
+- ./docs/conformance_svelte.md - Where we differ from Svelte (and why); the TypeScript parser's corrections are
+  ./docs/conformance_svelte_ts.md
 - ./docs/conformance_svelte_compiler.md - Where we differ from Svelte's compiler (expected to stay empty — a safety valve, not a budget)
 
 ## Fixtures

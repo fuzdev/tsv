@@ -232,7 +232,7 @@ const BEYOND_ACORN_SANCTIONS: BeyondAcornSanction[] = [
 	// --- grammar ---------------------------------------------------------------
 	// A no-declaration for-in/of head is a LeftHandSideExpression position, NOT an
 	// assignment context: a call / `new` / `this` / update expression / literal
-	// there stays a parse error (conformance_svelte.md §TypeScript Corrections, the
+	// there stays a parse error (conformance_svelte_ts.md §TypeScript Corrections, the
 	// nonsimple_target entry). tsc's parser takes any expression and reports
 	// TS2405/TS2406 from the checker — and that checker line is tsv's: an assertion
 	// or a JSDoc cast over a simple target IS a for-head target (the

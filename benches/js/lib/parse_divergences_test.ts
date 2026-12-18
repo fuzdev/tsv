@@ -1255,17 +1255,24 @@ test('chain_inside_instantiation: the two wrappers swapped under the canonical c
 	strictEqual(claim(entry('body[0].start', 1, 0), root), false);
 });
 
-test('every conformance_section names a docs/conformance_svelte.md section', () => {
-	const doc = readFileSync(
-		fileURLToPath(new URL('../../../docs/conformance_svelte.md', import.meta.url)),
-		'utf8'
+test('every conformance_section names a section of the Svelte conformance catalog', () => {
+	// the frame and the TypeScript parser's catalog: every section a matcher names is unique across the two
+	// (only `Related` repeats)
+	const sections = new Map(
+		['conformance_svelte.md', 'conformance_svelte_ts.md'].flatMap((name) => [
+			...catalog_sections(
+				readFileSync(fileURLToPath(new URL(`../../../docs/${name}`, import.meta.url)), 'utf8')
+			)
+		])
 	);
-	const sections = catalog_sections(doc);
 	for (const m of DOCUMENTED_MATCHERS) {
 		// `Heading — Entry`: the heading is the section, the entry a named item inside it
 		const [heading, entry] = m.conformance_section.split(' — ', 2) as [string, string?];
 		const body = sections.get(heading);
-		ok(body !== undefined, `${m.name}: no heading "${heading}" in conformance_svelte.md`);
+		ok(
+			body !== undefined,
+			`${m.name}: no heading "${heading}" in conformance_svelte.md or conformance_svelte_ts.md`
+		);
 		if (entry !== undefined) {
 			ok(body.includes(entry), `${m.name}: "${entry}" is not under "${heading}"`);
 		}

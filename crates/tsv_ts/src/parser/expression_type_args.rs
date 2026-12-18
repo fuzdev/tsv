@@ -132,7 +132,7 @@ use tsv_lang::source_scan::{TriviaProfile, skip_trivia};
 /// tsv reads `x < { ...s } >⏎c` and `x < [b, c++] > (c, d)` as type-argument lists and then
 /// rejects them — where acorn and tsc both read the comparison chain. That over-rejection is
 /// [`Parse`]'s, and belongs to the parse oracles
-/// (`docs/conformance_svelte.md` §TypeScript Corrections).
+/// (`docs/conformance_svelte_ts.md` §TypeScript Corrections).
 ///
 /// **An index's body is a region of its own, and the same three delimiters split the same
 /// way inside it — for the same reason, one level down.** The walk grades the body of
@@ -177,7 +177,7 @@ use tsv_lang::source_scan::{TriviaProfile, skip_trivia};
 /// chain, both of them tsc's own: a group whose content spells a PARAMETER LIST
 /// (`x < (a = b) > (c, d)`), which tsc claims for a function type before reading any body,
 /// and a body its error RECOVERY carries to the `>` (`x < (a << b) > (c, d)`). tsv follows
-/// the compiler on both (`docs/conformance_svelte.md` §TypeScript Corrections), so the
+/// the compiler on both (`docs/conformance_svelte_ts.md` §TypeScript Corrections), so the
 /// disjunct is what keeps the pair standing over them — and, on every `(`-headed region the
 /// grade refuses, it is what makes grading the body sound at all.
 ///

@@ -12,7 +12,7 @@ the assignment production derives it and only the `AssignmentTargetType` early e
 refuses it — the static-semantic class tsv defers (see
 [nonsimple_target](../nonsimple_target_svelte_divergence/)). tsc's parser accepts every
 parenthesized line; acorn enforces the early error (`Assigning to rvalue`). See
-[conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+[conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).
 
 **From prettier.** At statement start both formatters keep the pair (a leading
 `function` would begin a declaration). Everywhere else prettier strips it, and tsc's

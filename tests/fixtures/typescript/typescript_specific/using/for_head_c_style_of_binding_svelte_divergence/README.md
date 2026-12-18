@@ -28,4 +28,4 @@ The spelling with no initializer, `for (using of; ; )`, stays out: tsc's parser 
 it, but prettier's `typescript` parser raises TS1155 (`'using' declarations must be
 initialized`), so it has no formatting oracle.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

@@ -22,5 +22,5 @@ form, and the parenthesized-arrow *accept* reading tsv keeps is
 **Upstream**: @sveltejs/acorn-typescript — the `expr.extra?.parenthesized` abort
 in `parseMaybeAssign`'s arrow `tryParse` never fires.
 
-See [conformance_svelte.md](../../../../../../docs/conformance_svelte.md) §TypeScript Corrections
+See [conformance_svelte_ts.md](../../../../../../docs/conformance_svelte_ts.md) §TypeScript Corrections
 (Type assertion vs. generic arrow).

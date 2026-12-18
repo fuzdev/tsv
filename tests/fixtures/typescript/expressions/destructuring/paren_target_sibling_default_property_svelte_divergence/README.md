@@ -10,5 +10,5 @@ of the pair. The quirk, and why tsv keeps the spec's side, is in
 
 **Upstream candidate**: acorn — a later `=` element clears `parenthesizedAssign`.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections)
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections)
 (non-simple assignment target).

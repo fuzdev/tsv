@@ -38,4 +38,4 @@ Only `!` is restricted; the **optional** `?` in the same syntactic slot is not.
 `a` ⏎ `?: number` stays valid in tsc, acorn and tsv alike — tsc reads the `?`
 without a line-break guard — so the two markers deliberately part ways here.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

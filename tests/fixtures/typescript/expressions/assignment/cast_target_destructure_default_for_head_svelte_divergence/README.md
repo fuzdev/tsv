@@ -24,7 +24,7 @@ for ([(c as T) = 1] of arr) {
 **tsc accepts** all four forms with no parse diagnostic, so tsv converts the inner `=`
 under assignment rules even inside a for-head, and the assertion survives.
 acorn-typescript is tsv's AST-**shape** target, not its correctness oracle. See
-[conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+[conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).
 
 The **bare** (default-less) cast target in a for-head is the sibling divergence
 [cast_target_for_head](../cast_target_for_head_svelte_divergence/): tsv accepts it as

@@ -18,7 +18,7 @@
 //! failure inside an enclosing speculation rewinds that one too. Every expectation
 //! here was graded against tsc's live parser (`createSourceFile(...).parseDiagnostics`
 //! and its tree) before it was written down. Cataloged in
-//! `docs/conformance_svelte.md` §TypeScript Corrections.
+//! `docs/conformance_svelte_ts.md` §TypeScript Corrections.
 
 use serde_json::Value;
 

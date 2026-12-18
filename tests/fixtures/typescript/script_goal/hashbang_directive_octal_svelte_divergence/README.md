@@ -24,4 +24,4 @@ Only the *directive* is at stake: acorn and tsv agree the hashbang is trivia (pi
 `'use strict'` with no hashbang ahead of it
 ([use_strict_prologue](../use_strict_prologue/)).
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

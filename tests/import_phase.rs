@@ -92,7 +92,7 @@ fn static_import_source_binding_stable() {
 
 /// tsv currently *rejects* `input`. Pins a known, documented parse divergence —
 /// flip to `assert_ours_stable` if/when the disambiguation is tightened to accept
-/// it. See `docs/conformance_svelte.md` §Import-phase proposals.
+/// it. See `docs/conformance_svelte_ts.md` §Import-phase proposals.
 fn assert_ours_rejects(input: &str) {
     assert!(
         tsv_svelte::__private::parse(input).is_err(),

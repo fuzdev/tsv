@@ -25,4 +25,4 @@ for the type-argument-free spelling and for its mirror `new f<T>?.(x)` (type arg
 first, which acorn also rejects —
 [callee_type_args_follow](../callee_type_args_follow/)). tsv rejects all three.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

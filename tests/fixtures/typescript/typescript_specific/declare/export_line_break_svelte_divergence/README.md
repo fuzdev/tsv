@@ -28,7 +28,7 @@ sibling
 [decorators/declare_line_break](../../decorators/declare_line_break_svelte_divergence/),
 where acorn's accepted tree is self-overlapping.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).
 
 ## The boundary
 

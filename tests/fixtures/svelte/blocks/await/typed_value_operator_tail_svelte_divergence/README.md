@@ -13,4 +13,4 @@ conditional operator does the same in every block binding position.
 is a type parse, so it ends at `T`, and the head then finds `+` where its `}` belongs.
 `expected_svelte.json` records canonical's type-less tree.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

@@ -483,7 +483,7 @@ equivalent to excluding those fixtures from span grading while still grading the
 divergence baked into `expected_ours.json` stays invisible here, as it does to `fixtures:validate`.
 
 The documented-divergence matchers live in `lib/parse_divergences.ts`
-(`DOCUMENTED_MATCHERS`, each naming its `docs/conformance_svelte.md` section — a
+(`DOCUMENTED_MATCHERS`, each naming its section of `docs/conformance_svelte.md` or `docs/conformance_svelte_ts.md` — a
 `test:node` suite, `parse_divergences_test.ts`, checks every named section exists and gives
 each matcher the difference it exists for plus a near miss it must refuse) and cover
 only the AST-content divergences that parse on both sides. Each is gated on the SHAPE its
@@ -494,7 +494,7 @@ reaches only the indices the shift does, never the whole document. The parser-fe
 corrections (`using`, v-flag regex, CSS namespaces) make the
 canonical parser throw, so they land in the error buckets. When triage confirms a
 new group is intentional, add a matcher AND catalog it in
-`docs/conformance_svelte.md`.
+`docs/conformance_svelte.md` (or `docs/conformance_svelte_ts.md` for a TypeScript-parser divergence).
 
 ## Parse-Conformance Gates
 
@@ -1872,7 +1872,7 @@ benches/js/
     │                      # classification at the reporting layer (shared by corpus_compare_parse
     │                      # and fixtures_gate; node-modules-free, unit-tested by parse_diff_test.ts)
     ├── parse_divergences.ts # The documented parse divergences (`DOCUMENTED_MATCHERS`, each naming
-    │                      # its docs/conformance_svelte.md section); unit-tested by
+    │                      # its conformance_svelte.md / conformance_svelte_ts.md section); unit-tested by
     │                      # parse_divergences_test.ts
     ├── parse_sanctions.ts # Shared parse-parity vocabulary: Sanction (keep) + KnownGap (fix)
     ├── pgo_bench.ts       # The bench's profile-guided native pair: where `build:bench:pgo` stages it,

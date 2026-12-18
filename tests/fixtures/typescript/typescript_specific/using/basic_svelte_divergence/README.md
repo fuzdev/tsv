@@ -15,7 +15,7 @@ using resource = getResource();
 // resource[Symbol.dispose]() called automatically at scope exit
 ```
 
-See [conformance_svelte.md](../../../../../../docs/conformance_svelte.md) §TypeScript Corrections.
+See [conformance_svelte_ts.md](../../../../../../docs/conformance_svelte_ts.md) §TypeScript Corrections.
 
 ## References
 

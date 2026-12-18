@@ -27,5 +27,5 @@ throws on `import.source(…)` — so it is pinned apart, in
 The static source-phase *declaration* is a different construct with its own fixture —
 [modules/imports/source_phase](../../../modules/imports/source_phase_svelte_prettier_divergence/).
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections)
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections)
 and [conformance_prettier_ts_comments.md](../../../../../../docs/conformance_prettier_ts_comments.md) §Comment relocation.

@@ -33,7 +33,7 @@ tsv defers that early error (see the sibling
 [strict_reserved_name](../../../declarations/variable/strict_reserved_name_svelte_divergence/)),
 so it parses these and must then print them correctly. acorn-typescript is tsv's
 AST-**shape** target but not its correctness oracle; for validity the oracle is tsc. See
-[conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+[conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).
 
 ## Expected behavior
 

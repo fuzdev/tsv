@@ -59,7 +59,7 @@ pub(in crate::ast::convert) enum ChainState {
 ///
 /// Every node writes its own `optional`: the callee of an optional call with type
 /// arguments (`a.b?.<T>(x)`) is not optional unless it carries its own `?.`, where
-/// acorn-typescript marks it so (a correction, `docs/conformance_svelte.md` §TypeScript
+/// acorn-typescript marks it so (a correction, `docs/conformance_svelte_ts.md` §TypeScript
 /// Corrections).
 #[derive(Clone, Copy, Default)]
 pub(in crate::ast::convert) struct ExprFlags {

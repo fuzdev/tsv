@@ -15,7 +15,7 @@ point, with no token lost.
 Acorn-typescript rejects it in the parser (`ReadonlyForMethodSignature`, the same TS1024
 wording), so `expected_svelte.json` is the parse-failure marker and `expected_ours.json`
 carries tsv's AST. See
-[conformance_svelte.md §TypeScript Corrections](../../../../../docs/conformance_svelte.md#typescript-corrections).
+[conformance_svelte_ts.md §TypeScript Corrections](../../../../../docs/conformance_svelte_ts.md#typescript-corrections).
 
 ## Why tsv differs from prettier
 

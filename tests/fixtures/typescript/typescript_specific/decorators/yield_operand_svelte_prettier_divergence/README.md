@@ -32,4 +32,4 @@ the leftmost class and moves it onto the class
 be a fixed point. `output_prettier.svelte` records prettier's form until tsv can tell the two
 authored pairs apart.
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections) and [conformance_prettier_ts.md §TypeScript](../../../../../../docs/conformance_prettier_ts.md#typescript) (`yield` operand decorated class pair).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections) and [conformance_prettier_ts.md §TypeScript](../../../../../../docs/conformance_prettier_ts.md#typescript) (`yield` operand decorated class pair).

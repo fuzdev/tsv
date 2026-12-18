@@ -14,7 +14,7 @@
 //! formatting claim — prettier parenthesizes the assertion, so the bare spelling is nobody's
 //! fixed point and rides as its `unformatted_bare_operand` variant — with the type-reference
 //! contrast as its `input_invalid_*`. This file asserts the trees directly. Cataloged in
-//! `docs/conformance_svelte.md` §TypeScript Corrections.
+//! `docs/conformance_svelte_ts.md` §TypeScript Corrections.
 
 use serde_json::Value;
 

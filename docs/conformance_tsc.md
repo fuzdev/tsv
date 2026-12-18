@@ -166,7 +166,7 @@ nothing fails the gate, so a fixed gap must leave its ledger the day it is fixed
     parses) — or, where prettier normalizes every acorn-rejected spelling into one
     acorn accepts, `unformatted_*` variants that pin the reading as a formatting
     claim (the arrow-in-a-consequent family took that route; see
-    [conformance_svelte.md §TypeScript Corrections](./conformance_svelte.md#typescript-corrections)).
+    [conformance_svelte_ts.md §TypeScript Corrections](./conformance_svelte_ts.md#typescript-corrections)).
     A string-named import specifier behind `type`, a type-only
     default import whose binding is named `from`.
 
@@ -178,7 +178,7 @@ nothing fails the gate, so a fixed gap must leave its ledger the day it is fixed
   buckets staying empty is what settles a drop.
 - **Over-acceptance is two numbers, and only one is a question.** `checker` is the
   deferred-early-error posture by design ([CLAUDE.md §Strictness](../CLAUDE.md#strictness-module-strict-script-by-directive),
-  [conformance_svelte.md §TypeScript Corrections](./conformance_svelte.md#typescript-corrections)):
+  [conformance_svelte_ts.md §TypeScript Corrections](./conformance_svelte_ts.md#typescript-corrections)):
   tsc's own parser built the tree and a later grammar check refused it, exactly where
   tsv's future diagnostics layer will refuse it. `parser` is tsv taking what tsc's parser
   refuses; each of those is a question for the reject-vs-defer line with two possible
@@ -243,7 +243,7 @@ layering, not a tsv-invented label:
   it rejects. A **cover** production is the stated exception: `CoverInitializedName`
   (`({ a = 1 })`) is the parse of a valid pattern until a later token proves otherwise,
   so it defers, as tsc's parser does
-  ([conformance_svelte.md §TypeScript Corrections](./conformance_svelte.md#typescript-corrections)).
+  ([conformance_svelte_ts.md §TypeScript Corrections](./conformance_svelte_ts.md#typescript-corrections)).
 - **TypeScript's analog:** what `parser.ts` diagnoses is grammar; what tsc raises from
   the binder or checker, `checkGrammar*` included, is *normally* the diagnostics layer's.
   Normally, not always: where tsc's parser departs from the published grammar — looser
@@ -297,7 +297,7 @@ reports a strict `with` (TS1101) among the grammar errors it raises even in an u
 JavaScript file; a decorated arrow parameter rejects in every form, the generic
 spellings tsc's parser accepts included (TS1206 is its checker's) — a sanctioned
 over-rejection
-([conformance_svelte.md §TypeScript Corrections](./conformance_svelte.md#typescript-corrections));
+([conformance_svelte_ts.md §TypeScript Corrections](./conformance_svelte_ts.md#typescript-corrections));
 and a decorated constructor implementation (`@dec constructor() {}`) rejects though
 TS1206 is tsc's checker's, as acorn and prettier's parser reject it, while the members
 acorn keeps decorated (a static block, a class index signature, a bodiless constructor

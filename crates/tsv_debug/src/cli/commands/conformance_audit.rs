@@ -13,7 +13,8 @@ use tsv_ignore::{IgnoreStack, PathKind};
 ///
 /// 1. **Orphans** — every `_*_divergence`-suffixed fixture must be linked in the doc
 ///    that sanctions its claim (`_prettier_divergence` → any `docs/conformance_prettier*.md`,
-///    `_svelte_divergence` → `docs/conformance_svelte.md`, both for the combined suffix).
+///    `_svelte_divergence` → `docs/conformance_svelte.md` or `docs/conformance_svelte_ts.md`,
+///    both for the combined suffix).
 ///    A divergence suffix asserts a deliberate difference; that claim must be cataloged
 ///    so it is discoverable and reviewable.
 /// 2. **Dead links** — every Markdown link (relative path and `#anchor`) in every
@@ -82,8 +83,16 @@ const CONFORMANCE_PRETTIER: &[&str] = &[
     "docs/conformance_prettier_ignore.md",
 ];
 const CONFORMANCE_PRETTIER_LABEL: &str = "docs/conformance_prettier*.md";
-const CONFORMANCE_SVELTE: &[&str] = &["docs/conformance_svelte.md"];
-const CONFORMANCE_SVELTE_LABEL: &str = "docs/conformance_svelte.md";
+/// The Svelte-divergence catalog: the frame, and the TypeScript parser's corrections it
+/// points at. Read per-doc like the prettier family, so a back-link must aim at the member
+/// that catalogs the fixture. Hand-listed with no glob behind it: `docs/conformance_svelte*.md`
+/// also matches the compiler catalog, which is its own audit's
+/// (`compile_conformance_audit`).
+const CONFORMANCE_SVELTE: &[&str] = &[
+    "docs/conformance_svelte.md",
+    "docs/conformance_svelte_ts.md",
+];
+const CONFORMANCE_SVELTE_LABEL: &str = "docs/conformance_svelte.md / docs/conformance_svelte_ts.md";
 
 /// Fixture path (`normalize_fixture_path` form) → the family docs that catalog it, in
 /// family order. Built by [`catalog_owners`].
@@ -567,7 +576,7 @@ struct MissingBacklink {
 /// Every divergence README must link to the doc that sanctions its claim. For each
 /// fixture that *has* a README, check the suffix class against the required family:
 /// a `_prettier_divergence` must link one of the `conformance_prettier*.md` docs, a
-/// `_svelte_divergence` must link `conformance_svelte.md`, and the combined suffix
+/// `_svelte_divergence` must link `conformance_svelte.md` or `conformance_svelte_ts.md`, and the combined suffix
 /// (both predicates true) must link one of each. Any member of the prettier family
 /// satisfies the claim — which one is right is the language question the doc's own
 /// §Catalogs table answers, not something a path check can decide. A missing README is

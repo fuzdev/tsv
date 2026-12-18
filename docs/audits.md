@@ -404,7 +404,7 @@ both need the canonical parser, so they are conformance-tier at best. Standing f
   rejections are separately sized above and are currently **all documented** — all but one split
   `!==` into `! ==`, whose non-null assertion only a TS parse
   accepts (the tracked [TypeScript-mode
-  gating](./conformance_svelte.md#typescript-mode-gating-tracked-over-acceptance)
+  gating](./conformance_svelte_ts.md#typescript-mode-gating-tracked-over-acceptance)
   over-acceptance), and one splits `?:` into `? :`, feeding Svelte's own `/\?\s*:/g` template
   rewrite (pinned in
   [`block_pattern_annotation_span.rs`](../tests/block_pattern_annotation_span.rs)).
@@ -2830,8 +2830,9 @@ gated in `npm run check`. Five checks:
 
 1. **Orphans** — every divergence-suffixed fixture must be linked in its conformance doc
    (_prettier_divergence → any docs/conformance_prettier*.md, _svelte_divergence →
-   docs/conformance_svelte.md, _svelte_prettier_divergence in both). The glob is a hand-listed
-   constant held to it by check 5.
+   docs/conformance_svelte.md or docs/conformance_svelte_ts.md, _svelte_prettier_divergence in
+   both). The prettier glob is a hand-listed constant held to it by check 5; the Svelte pair is
+   hand-listed with no glob behind it.
 2. **Dead links** — every Markdown link (relative path + #anchor) in every Markdown file in the
    repo (walked at run time, so a new doc is gated by existing) must resolve on disk (catches
    renamed/deleted fixtures, wrong ../ depth, stale anchors): docs/*.md, every fixture README,

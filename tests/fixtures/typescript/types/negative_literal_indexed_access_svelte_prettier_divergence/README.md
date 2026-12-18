@@ -28,5 +28,5 @@ Parser: tsv follows tsc, the correctness oracle for TypeScript syntax. Formatter
 and a Svelte-parser break.
 
 See
-[conformance_svelte.md §TypeScript Corrections](../../../../../docs/conformance_svelte.md#typescript-corrections)
+[conformance_svelte_ts.md §TypeScript Corrections](../../../../../docs/conformance_svelte_ts.md#typescript-corrections)
 and [conformance_prettier_ts.md §TypeScript](../../../../../docs/conformance_prettier_ts.md#typescript).

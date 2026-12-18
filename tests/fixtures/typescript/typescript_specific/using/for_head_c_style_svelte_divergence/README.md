@@ -29,4 +29,4 @@ branch without checking the kind. Once the oracle's pin reaches ES2026, acorn ac
 input, and it has to leave `input_invalid_*` for a fixture of its own: tsv rejecting
 what the canonical parser accepts (`tsv_rejects.txt`).
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../docs/conformance_svelte.md#typescript-corrections).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../docs/conformance_svelte_ts.md#typescript-corrections).

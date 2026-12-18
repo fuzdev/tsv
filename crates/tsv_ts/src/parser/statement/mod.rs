@@ -49,7 +49,7 @@ enum StatementPosition {
 /// (`isFileProbablyExternalModule`), so `namespace N { export const a = 1; }` is a script
 /// holding an export, not a module. acorn-typescript refuses it at `sourceType: script` —
 /// base acorn's check, run before the plugin reads the body — a cataloged divergence
-/// (`docs/conformance_svelte.md` §TypeScript Corrections).
+/// (`docs/conformance_svelte_ts.md` §TypeScript Corrections).
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum ModuleItemContext {
     /// A `Program`'s own top level, where `Goal::Script` refuses the declaration.

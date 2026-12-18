@@ -8,7 +8,7 @@
 //! operand), so the oracle-backed side is the `unformatted_ours_line_break` variant of the
 //! fixture `typescript/expressions/binary/relational_chain_type_arg_parens_unary_follow`,
 //! and the tree a variant cannot pin is asserted here. The catalog entry is
-//! `docs/conformance_svelte.md` §TypeScript Corrections.
+//! `docs/conformance_svelte_ts.md` §TypeScript Corrections.
 
 use serde_json::Value;
 

@@ -13,7 +13,7 @@
  *
  * **Read it inverted: lower is better, and 0 is not the target.** An accept here
  * is a tool parsing something the language's own parser refuses — but tsv's
- * deferred-early-error posture is deliberate and documented (`docs/conformance_svelte.md`
+ * deferred-early-error posture is deliberate and documented (`docs/conformance_svelte_ts.md`
  * §TypeScript Corrections, `crates/tsv_ts/CLAUDE.md` §Architecture Position): a
  * parser is allowed to accept a construct and leave the diagnostic to a later
  * layer, which is what tsc's own CHECKER-side grammar checks do. So this is a

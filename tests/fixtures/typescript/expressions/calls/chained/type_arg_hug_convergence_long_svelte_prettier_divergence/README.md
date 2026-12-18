@@ -61,4 +61,4 @@ the callee of an optional call with type arguments optional too, which Svelte's 
 as a second `?.`; tsv writes each node's own `optional` (`expected_ours.json`; acorn-typescript's
 tree is `expected_svelte.json`).
 
-See [conformance_svelte.md §TypeScript Corrections](../../../../../../../docs/conformance_svelte.md#typescript-corrections) (The callee of an optional call with type arguments).
+See [conformance_svelte_ts.md §TypeScript Corrections](../../../../../../../docs/conformance_svelte_ts.md#typescript-corrections) (The callee of an optional call with type arguments).

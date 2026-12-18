@@ -31,5 +31,5 @@ fixture.
 type arguments across a line break (no `hasPrecedingLineBreak` guard) and
 recovers the trailing `<…>` as a floating type-parameter declaration.
 
-See [conformance_svelte.md](../../../../../../docs/conformance_svelte.md) §TypeScript Corrections
+See [conformance_svelte_ts.md](../../../../../../docs/conformance_svelte_ts.md) §TypeScript Corrections
 (Type-reference type arguments after a line break).
