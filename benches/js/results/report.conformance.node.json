@@ -2,13 +2,13 @@
 	"version": 27,
 	"runtime": "node",
 	"corpus_kind": "conformance",
-	"timestamp": "2026-12-14T21:37:16.434Z",
-	"git_commit": "cca61949",
+	"timestamp": "2026-12-18T01:57:34.532Z",
+	"git_commit": "b67d8d4e",
 	"machine": {
 		"cpu_model": "AMD Ryzen 5 PRO 7530U with Radeon Graphics",
 		"os": "linux",
 		"arch": "x86_64",
-		"runtime_version": "26.13.0"
+		"runtime_version": "26.15.1"
 	},
 	"corpus": {
 		"svelte": 4705,
@@ -308,17 +308,17 @@
 					"script_only": 36
 				},
 				"tsv": {
-					"processed": 757,
+					"processed": 759,
 					"total": 780,
 					"script_only": 12
 				},
 				"tsv-wasm": {
-					"processed": 757,
+					"processed": 759,
 					"total": 780,
 					"script_only": 12
 				},
 				"tsv-wasm-internal": {
-					"processed": 757,
+					"processed": 759,
 					"total": 780,
 					"script_only": 12
 				},
@@ -493,15 +493,15 @@
 					"total": 8097
 				},
 				"oxc-parser": {
-					"processed": 7983,
+					"processed": 7981,
 					"total": 8097
 				},
 				"oxc-parser-wasm": {
-					"processed": 7983,
+					"processed": 7981,
 					"total": 8097
 				},
 				"oxc-parser-raw": {
-					"processed": 7983,
+					"processed": 7981,
 					"total": 8097
 				},
 				"tsc": {
@@ -517,7 +517,7 @@
 					"total": 8097
 				},
 				"oxc-parser+semantic": {
-					"processed": 7768,
+					"processed": 7766,
 					"total": 8097
 				},
 				"yuku+semantic": {
@@ -712,15 +712,15 @@
 		}
 	},
 	"versions": {
-		"tsv": "0.12.0",
+		"tsv": "0.13.0",
 		"svelte": "5.57.3",
 		"acorn": "8.19.0",
 		"acorn_ts": "1.0.13",
 		"prettier": "3.10.2",
 		"prettier_svelte": "4.2.0",
-		"oxc_parser": "0.162.0",
-		"oxc_parser_wasm": "0.162.0",
-		"oxfmt": "0.82.0",
+		"oxc_parser": "0.163.0",
+		"oxc_parser_wasm": "0.163.0",
+		"oxfmt": "0.83.0",
 		"yuku": "0.30.2",
 		"yuku_wasm": "0.30.2",
 		"biome": "2.6.11",
@@ -731,7 +731,7 @@
 		"rsvelte_fmt": "0.7.27",
 		"rsvelte_parse": "0.3.19",
 		"rsvelte_parse_svelte_target": "5.57.3",
-		"swc": "1.16.30",
+		"swc": "1.16.31",
 		"tsc": "6.0.3"
 	},
 	"native_build": {
@@ -739,17 +739,17 @@
 		"loaded": {
 			"binding": "napi",
 			"path": ".pgo/bench/libtsv_napi.so",
-			"sha256": "c80ecd1746af1eac7aaae32affb13d5a5918421e6b17d55fc15068d9210c0696"
+			"sha256": "8b041aef0f7766e8340a5777942fee499e29d2435fe17c8bb4575204377e8a81"
 		},
 		"bindings": {
 			"ffi": {
-				"sha256": "2f0eabcc69503b8850743cc95459b872ca5ae886d69e8d0db73c6761cd89a2cb",
-				"profile_sha256": "6d4ee148e7eed845735dccaa226fc6f7678a25008b796242123a2f9b30f14a51",
+				"sha256": "0c6811fc7ffe5126d3b17f3e1aa0b0a2ac3fc2ccfac71b8b04e07dd4d752da78",
+				"profile_sha256": "6ea98278f86a5974a7510b9dd32686c74180de1bef44d18b2e5aa13f55bd2182",
 				"trained_through": "the library itself, in process under Deno through the bench’s own FFI wrapper — every export on every file: the JSON parse, the tape route (the tape export and its decode), parse_internal and format"
 			},
 			"napi": {
-				"sha256": "c80ecd1746af1eac7aaae32affb13d5a5918421e6b17d55fc15068d9210c0696",
-				"profile_sha256": "4221a5d2df01dc966d3ca5c786bdab2821467d4bf75cb7a69a58da5fd9b6371c",
+				"sha256": "8b041aef0f7766e8340a5777942fee499e29d2435fe17c8bb4575204377e8a81",
+				"profile_sha256": "4bae4948d22135e6da7805a2a942803e6ef5e77979beba3ea71a151695749643",
 				"trained_through": "the addon itself — parse on every file and format --jobs 1 over the tree through the @fuzdev/tsv loader’s cli.js, the type strip, the import records and the tape route (parse_<lang> from @fuzdev/tsv/parse) in process — the training the published addon gets"
 			}
 		},
@@ -777,62 +777,62 @@
 			"snapshot_tree": "1a14f15ac"
 		},
 		"disjoint_from_timed_corpus": null,
-		"staged": "2026-12-14T15:09:46.908Z"
+		"staged": "2026-12-18T01:57:22.025Z"
 	},
 	"binary_sizes": [
 		{
 			"label": "tsv (ffi)",
-			"bytes": 5404160,
+			"bytes": 5439392,
 			"kind": "native",
 			"build": "pgo",
-			"gzip_bytes": 2682681
+			"gzip_bytes": 2700185
 		},
 		{
 			"label": "tsv format (ffi)",
-			"bytes": 4036392,
+			"bytes": 4058480,
 			"kind": "native",
 			"build": "plain",
-			"gzip_bytes": 1935743
+			"gzip_bytes": 1945957
 		},
 		{
 			"label": "tsv parse (ffi)",
-			"bytes": 2059832,
+			"bytes": 2070984,
 			"kind": "native",
 			"build": "plain",
-			"gzip_bytes": 943310
+			"gzip_bytes": 948301
 		},
 		{
 			"label": "tsv (napi)",
-			"bytes": 5488936,
+			"bytes": 5530320,
 			"kind": "native",
 			"build": "pgo",
-			"gzip_bytes": 2746653,
-			"js_bytes": 193012,
-			"js_gzip_bytes": 27177
+			"gzip_bytes": 2769862,
+			"js_bytes": 193968,
+			"js_gzip_bytes": 27426
 		},
 		{
 			"label": "tsv-format-wasm",
-			"bytes": 3052540,
+			"bytes": 3070861,
 			"kind": "wasm",
-			"gzip_bytes": 1193481,
+			"gzip_bytes": 1200930,
 			"js_bytes": 14684,
-			"js_gzip_bytes": 4583
+			"js_gzip_bytes": 4584
 		},
 		{
 			"label": "tsv-parse-wasm",
-			"bytes": 1120650,
+			"bytes": 1130001,
 			"kind": "wasm",
-			"gzip_bytes": 448551,
-			"js_bytes": 194850,
-			"js_gzip_bytes": 27709
+			"gzip_bytes": 451612,
+			"js_bytes": 195365,
+			"js_gzip_bytes": 27740
 		},
 		{
 			"label": "tsv-wasm",
-			"bytes": 3333755,
+			"bytes": 3352727,
 			"kind": "wasm",
-			"gzip_bytes": 1292814,
-			"js_bytes": 204057,
-			"js_gzip_bytes": 29273
+			"gzip_bytes": 1299767,
+			"js_bytes": 204572,
+			"js_gzip_bytes": 29319
 		},
 		{
 			"label": "svelte + acorn-typescript parsers (js bundle)",
@@ -870,27 +870,27 @@
 		},
 		{
 			"label": "oxc-parser (napi)",
-			"bytes": 2809608,
+			"bytes": 2858816,
 			"kind": "native",
-			"gzip_bytes": 1234483,
-			"js_bytes": 25682,
-			"js_gzip_bytes": 5058
+			"gzip_bytes": 1256085,
+			"js_bytes": 25676,
+			"js_gzip_bytes": 5095
 		},
 		{
 			"label": "oxfmt (napi)",
-			"bytes": 9825800,
+			"bytes": 9842184,
 			"kind": "native",
-			"gzip_bytes": 4070670,
-			"js_bytes": 7526849,
-			"js_gzip_bytes": 2210400
+			"gzip_bytes": 4084881,
+			"js_bytes": 7549726,
+			"js_gzip_bytes": 2217034
 		},
 		{
 			"label": "oxc-parser (wasm)",
-			"bytes": 1857373,
+			"bytes": 1869097,
 			"kind": "wasm",
-			"gzip_bytes": 615795,
-			"js_bytes": 301201,
-			"js_gzip_bytes": 72651
+			"gzip_bytes": 621996,
+			"js_bytes": 301509,
+			"js_gzip_bytes": 73113
 		},
 		{
 			"label": "yuku (napi)",
@@ -936,11 +936,11 @@
 		},
 		{
 			"label": "swc (napi)",
-			"bytes": 9725544,
+			"bytes": 9729664,
 			"kind": "native",
-			"gzip_bytes": 9318670,
+			"gzip_bytes": 9322705,
 			"js_bytes": 16858,
-			"js_gzip_bytes": 4635
+			"js_gzip_bytes": 4636
 		}
 	],
 	"binary_sizes_absent": [],
@@ -1194,7 +1194,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53276,
+			"files_processed": 53278,
 			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1226,7 +1226,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53276,
+			"files_processed": 53278,
 			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1258,7 +1258,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53276,
+			"files_processed": 53278,
 			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1290,7 +1290,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53239,
+			"files_processed": 53237,
 			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1322,7 +1322,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53239,
+			"files_processed": 53237,
 			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1354,7 +1354,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 53239,
+			"files_processed": 53237,
 			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
@@ -1482,7 +1482,7 @@
 			"pass_mean_ns": null,
 			"pass_spread": null,
 			"settled_heap_bytes": null,
-			"files_processed": 52959,
+			"files_processed": 52957,
 			"files_total": 53386,
 			"files_iterated": null,
 			"files_iterated_digest": null,
