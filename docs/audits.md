@@ -2368,8 +2368,7 @@ checkout, so a live working tree can't move a release verdict; run it standalone
 after a printer change. Files whose format is a no-op skip the ORACLE (trivially render-equal
 by identity) but still carry a verdict, so they count toward the vacuity floor; files Svelte's
 semantic ANALYZER rejects are counted as compile-blind (that arm cannot speak there) and do
-not. The in-repo, any-corpus form of
-`../test-svelte-prettier-whitespace/whitespace-safety-check.mjs`.
+not.
 
 **What it is blind to: a shape the corpus does not contain.** It grades the files that exist, so
 it proves only that formatting preserved the render *of real code* — a render-visible deletion in

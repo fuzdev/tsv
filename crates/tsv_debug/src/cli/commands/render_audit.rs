@@ -33,10 +33,6 @@
 //! Files whose format is a no-op are skipped (trivially render-equal), and files
 //! Svelte's semantic **analyzer** rejects are counted as compile-skipped — that arm
 //! cannot run there, exactly as in the fixture check.
-//!
-//! This is the in-repo, any-corpus form of
-//! `../test-svelte-prettier-whitespace/whitespace-safety-check.mjs`, which asks the
-//! same question of a git working tree vs `HEAD`.
 
 use std::path::{Path, PathBuf};
 

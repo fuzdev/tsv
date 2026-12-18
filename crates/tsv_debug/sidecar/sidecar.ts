@@ -83,8 +83,6 @@ const ParserWithTS = acorn.Parser.extend(tsPlugin() as any);
 //      space (the browser model), and trim. Two sources with equal keys render identically,
 //      save the blind spots listed at `HOLE` below.
 //
-// This is the methodology of ../test-svelte-prettier-whitespace/whitespace-safety-check.mjs.
-//
 // ⚠️ HOLE is a NON-WHITESPACE sentinel on purpose. A hole is unknown rendered content, not a
 // space: modeling it as ' ' merged the hole with adjacent whitespace, making the key blind to
 // exactly the class this oracle exists to refuse — a formatter injecting or deleting rendered
@@ -196,7 +194,7 @@ function bakedSkeleton(code: string): string {
 	return chunks.join(HOLE);
 }
 
-// Browser whitespace-collapse model (matches ../test-svelte-prettier-whitespace). A plain
+// Browser whitespace-collapse model. A plain
 // `\s+ → ' '` collapse is NOT enough: whitespace adjacent to a BLOCK-level element is
 // render-insignificant (the browser drops it), so `</div> <div>` and `</div><div>` render
 // identically — while the same whitespace between INLINE elements (`</span> <span>`) IS a

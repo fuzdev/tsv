@@ -118,7 +118,7 @@ export const GATE_CHECKOUT_IDS: Record<
 	// `../svelte` feeds the conformance view alone (its `tests` tree); its
 	// `packages/svelte/src` is the snapshot's `svelte` collection.
 	'../svelte': {
-		hash: 'f9cc0975c',
+		hash: '7775f73b7',
 		pins: ['SVELTE_FIXTURES_PINS', 'SVELTE_REJECTS_PIN', 'CSS_REJECTS_PIN']
 	},
 	'../acorn-typescript': { hash: '923b213', pins: ['TS_FIXTURES_PINS'] },
@@ -498,7 +498,7 @@ export const PRETTIER_JSX_PIN = 42;
 
 /**
  * bench:harvest:svelte-rejects — exact reject count. Measured 2026-12-06: ../svelte
- * at f9cc0975c, ../prettier at 8a71c996d (its 3.10.2 tag), ../prettier-plugin-svelte at
+ * at 7775f73b7, ../prettier at 8a71c996d (its 3.10.2 tag), ../prettier-plugin-svelte at
  * 183298a, oracle svelte@5.57.3, 148 of the conformance-view Svelte files.
  * Fewer = the svelte/compiler oracle stopped rejecting (broken import/config);
  * more = it started rejecting wholesale — either way the cache would corrupt the
@@ -559,7 +559,7 @@ export const SVELTE_REJECTS_PIN = 148;
  * css:over-acceptance:pin` is a `bench:pins:suites` leg, so it is re-derived on
  * the same cadence as its siblings; the full `css:over-acceptance` profile grades it
  * too, and stamps the same three checkout commits. Measured 2026-12-06: ../prettier at
- * 8a71c996d (its 3.10.2 tag), ../svelte at f9cc0975c, ../wpt at c331d056e, oracle
+ * 8a71c996d (its 3.10.2 tag), ../svelte at 7775f73b7, ../wpt at c331d056e, oracle
  * svelte@5.57.3, 207 of the conformance-view CSS files (the count held across the ../svelte
  * pull past that release, which added no CSS file, and across the ../prettier move to its
  * 3.10.2 tag, whose new and edited CSS inputs all parse).
