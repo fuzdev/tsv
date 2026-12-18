@@ -571,9 +571,9 @@ Things the published numbers measure that aren't quite what they look like.
     Nor is it a counterpart to `tsv-internal` / `tsv-wasm-internal`, which parse and hand
     JS nothing: it parses into the shared buffer and prepares it for JS to read.
   - **`oxc-parser-raw` times oxc's eager raw transfer, the faster of its two full-tree
-    transfers.** `experimentalRawTransfer` (native-only, and undocumented: absent from
-    oxc-parser's README and from `ParserOptions` in its `.d.ts`, present only in its JS
-    source) has the Rust side write the AST into a shared buffer that a generated JS
+    transfers.** `rawTransfer` (native-only; the deprecated `experimentalRawTransfer`
+    spelling still lands, with a warning) has the Rust side write the AST into a shared
+    buffer that a generated JS
     deserializer builds the objects from, skipping the JSON string. It is a different
     TRANSFER, not a different product: deserialization is eager and complete before
     `parseSync` returns (the buffer is reused by the next parse, so nothing can stay
@@ -582,7 +582,7 @@ Things the published numbers measure that aren't quite what they look like.
     every run — a FATAL check, like tsv's own binding pairs, since the row shares
     `oxc-parser`'s payload tier and comparison notes on exactly that claim
     (`sibling_outputs_must_match`). Init also proves the option landed (the result's
-    `program` getter must not be the default path's `jsonParseAst`, with a vacuity
+    `program` must not be the default path's `jsonParseAst` getter, with a vacuity
     guard on the default side), so a renamed key cannot time JSON under the raw name.
     A probe at oxc-parser 0.150.0 measured it ~2.8x faster than the JSON path with
     `.program` materialized (fuz_util's `src/lib` `.ts`: 10.8 vs 30.7 ms per sweep) —
@@ -745,9 +745,8 @@ prettier. Load-bearing on two axes:
   (`module` when the file declares none): left unset, oxc infers the goal and reads an
   import-free `file.ts` as a script.
 - **oxc-parser raw transfer (`oxc-parser-raw`, NAPI)** — the same native parse over
-  `experimentalRawTransfer`, the same tree, eagerly deserialized from a shared buffer
-  instead of a JSON string (see §Fairness caveats); native only, absent under Bun
-  (`lib/oxc_raw.ts`).
+  `rawTransfer`, the same tree, eagerly deserialized from a shared buffer
+  instead of a JSON string (see §Fairness caveats); native only (`lib/oxc_raw.ts`).
 - **oxc-parser with its semantic pass (`oxc-parser+semantic`, NAPI)** — conformance-only: the
   same native parse with `showSemanticErrors` on, so the early errors oxc leaves to that pass
   count as rejections.

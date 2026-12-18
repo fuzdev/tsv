@@ -6,8 +6,8 @@
  * string in Rust and `JSON.parse`-ing it in JS, oxc writes it into a shared buffer and
  * a generated JS deserializer (`src-js/generated/deserialize/ts.js`) builds the JS
  * objects straight from those bytes. It is EAGER: `parseSync` deserializes the whole
- * program (with its comments and module record) before it returns, and the result's
- * getters hand back what was already built — the buffer is reused by the next parse,
+ * program (with its comments and module record) before it returns, and the result is
+ * a plain object holding what was built — the buffer is reused by the next parse,
  * so nothing can be left lazy. So the row materializes the full AST exactly as the
  * default row does, and the trees are identical: verified byte-for-byte against the
  * default path, `BigInt` / `RegExp` literal values included, and graded on every file
@@ -112,11 +112,12 @@ export class OxcRawImplementation extends BaseImplementation {
 		assert_js_mode_swings('oxc-parser-raw', (s, js) => this.parse(s, 'typescript', undefined, js));
 
 		// And that the option LANDED. An unknown key is ignored silently, so a rename would
-		// leave this row timing the JSON path under the raw name. Both paths return a plain object of getters, so the tell is what the
-		// `program` getter DOES: the default path's runs `jsonParseAst` on first access
-		// (`src-js/wrap.js`), raw transfer's returns a tree built before `parseSync`
-		// returned. The default path is read too, so a renamed `jsonParseAst` fails this
-		// as "no longer discriminates" instead of passing it vacuously.
+		// leave this row timing the JSON path under the raw name. The tell is the result's
+		// `program`: the default path's is a getter that runs `jsonParseAst` on first access
+		// (`src-js/wrap.js`), raw transfer's a tree built before `parseSync` returned (a
+		// plain property, or a getter that parses nothing). The default path is read too,
+		// so a renamed `jsonParseAst` fails this as "no longer discriminates" instead of
+		// passing it vacuously.
 		const raw = parser.parseSync('file.ts', PAYLOAD_PROBE_SOURCE, OXC_RAW_OPTIONS.module);
 		const json = parser.parseSync('file.ts', PAYLOAD_PROBE_SOURCE, { sourceType: 'module' });
 		const getter_source = (result: object): string =>
@@ -161,8 +162,8 @@ export class OxcRawImplementation extends BaseImplementation {
 		if (errors.length > 0) {
 			throw new Error(`Parse errors: ${JSON.stringify(errors)}`);
 		}
-		// Already deserialized in full by `parseSync` (see the module doc); the getter
-		// returns the built tree.
+		// Already deserialized in full by `parseSync` (see the module doc); this reads
+		// the built tree.
 		return result.program;
 	}
 

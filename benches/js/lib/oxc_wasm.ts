@@ -63,10 +63,11 @@ export class OxcWasmImplementation extends BaseImplementation {
 		// `@napi-rs/wasm-runtime` + `WebAssembly`). Node and Deno instantiate the
 		// default entry — under Deno only with write access to `/`, which it preopens
 		// (`lib/bench_child.ts` `DENO_ROOT_WRITE_IMPLS`). Bun's `WASI` class has no
-		// `initialize`, so Bun takes the browser entry — which fails at the current pin
-		// (`this.bridge.setLastError is not a function`, the `@emnapi/core` split in
-		// `package.json` `//oxc-wasi`), so the oxc-parser-wasm row is absent from Bun's
-		// report until upstream fixes it.
+		// `initialize`, so Bun takes the browser entry — which loads only while the
+		// live-resolved `@napi-rs/wasm-runtime` agrees with the binding's nested
+		// `@emnapi/core` (`package.json` `//oxc-wasi`); when they disagree it fails
+		// (`this.bridge.setLastError is not a function`) and the oxc-parser-wasm row is
+		// absent from Bun's report.
 		const entry =
 			current_runtime() === 'bun'
 				? '@oxc-parser/binding-wasm32-wasi/parser.wasi-browser.js'

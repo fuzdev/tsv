@@ -212,10 +212,11 @@ job), an `imports` entry mapping the facade's `facade_error.js` specifier to its
 **Per-runtime impl availability.**
 
 - **`oxc-parser-wasm`** runs under all three, but its binding's two entries split them 2–1 rather
-  than by runtime family: the default `node:wasi` entry (`parser.wasi.cjs`) instantiates only
-  under Node (Deno ships no `node:wasi`; Bun's `WASI` class has no `initialize`), while the
-  fetch-based browser entry (`parser.wasi-browser.js`, `@napi-rs/wasm-runtime` + `WebAssembly`)
-  loads under Deno and Bun but not Node. So `oxc_wasm.ts` sends Node alone to the default entry.
+  than by runtime family: the default `node:wasi` entry (`parser.wasi.cjs`) instantiates under
+  Node and Deno (Deno only with write access to `/`, which the entry preopens), while Bun, whose
+  `WASI` class has no `initialize`, takes the fetch-based browser entry
+  (`parser.wasi-browser.js`, `@napi-rs/wasm-runtime` + `WebAssembly`). So `oxc_wasm.ts` sends
+  Bun alone to the browser entry, which loads only at some pins (§Known Issues).
 - **`dprint-wasm`** runs under all three because the `@dprint/formatter` host loads its plugin
   from a plain buffer (`createFromBuffer` over `node:fs`) with no wasm-bindgen `start` hook and no
   `node:wasi` dependency — verified byte-identical output under all three.
