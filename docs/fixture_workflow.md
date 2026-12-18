@@ -14,7 +14,9 @@
 
 A fixture defines *correct formatting* (prettier the source of truth): the instrument for a
 formatting conformance bug — our output differing from prettier's, the bulk of the work:
-SAFETY violations, unknowns, partials, sanctioned divergences. Where the bug is not about
+the SAFETY, `unknown` and `partial` files a corpus run reports
+([workflow_corpus.md §Interpret Results](./workflow_corpus.md#interpret-results)), and
+sanctioned divergences. Where the bug is not about
 formatting output, a fixture adds ceremony without a claim; a **unit test at the failure
 site** is the instrument:
 
@@ -51,7 +53,7 @@ These match CLAUDE.md's numbered list; each is expanded below.
 
 ## Step 0: Load Context
 
-Pick ONE item from the todo list. State: **"Working on: [item name]"**
+Pick ONE item — the bug or feature you were given. State: **"Working on: [item name]"**
 
 **Read these docs first** (don't skip):
 
@@ -134,7 +136,7 @@ cargo run -p tsv_debug fixture_init tests/fixtures/typescript/script_goal/name \
 
 After running, **read the generated `input.svelte`** to verify structure. For `long` fixtures, **check the line widths in the output** — do not estimate widths manually.
 
-**⚠️ `long` fixtures MUST include BOTH boundary cases:** a line at exactly 100 chars (stays inline) AND one at exactly 101 (breaks/wraps), catching off-by-one errors. Iterate with `--force`, adjusting a variable name's length, until both widths are exact.
+**⚠️ `long` fixtures MUST include BOTH boundary cases** (100 stays inline, 101 breaks) — see [§2.1 Width-based wrapping](#21-edge-case-checklist); iterate with `--force`, adjusting a variable name's length, until both widths are exact.
 
 ### 1.3 Manual Alternative
 
@@ -177,7 +179,7 @@ Error → cause — fix:
 
 ### 2.1 Edge Case Checklist
 
-Review your fixture against these checklists. **If gaps found**: add to `input.svelte`, rerun `fixture_init` to reformat (step 1.2), and repeat.
+Review your fixture against these checklists. **If gaps found**: add to `input.svelte`, rerun `fixture_init` to reformat (step 1.2), and repeat — except in a `_prettier_divergence` fixture whose input is tsv's form: there, edit by hand and regenerate with `fixtures:update:parsed` + `fixtures:update:formatted` ([§1.3](#13-manual-alternative)).
 
 **Comments describe formatting, not bugs.** A fixture comment says what the correct output IS (e.g., "array expands to multi-line"), never how our formatter differs — fixtures define correct behavior, not bug reports.
 
@@ -252,7 +254,7 @@ See [fixture_naming.md](./fixture_naming.md#line-wrapping-tests-long--_long) for
 
 ### 2.2 Parser Verification
 
-Verify expected node types, no `Error`/`Unknown` nodes, correct structure:
+Verify the node types and nesting are what the input means, and that our tree matches the canonical one:
 
 ```bash
 cargo run -p tsv_cli parse tests/fixtures/.../input.svelte --pretty | head -80       # our parser
@@ -263,13 +265,14 @@ cargo run -p tsv_debug canonical_parse tests/fixtures/.../input.svelte | head -8
 
 **The spec wins; adopting prettier's output is the default tie-breaker.** When the spec defines canonical behavior, follow it — even if prettier's output is itself valid CSS; otherwise adopt prettier's. Diverge for a spec-defined canonical form prettier doesn't emit, documented prettier bugs, spec violations, comment repositioning, or another defensible tsv-native choice (print width as a hard limit, a clearly better layout) sanctioned deliberately — never to hide a bug (see [conformance_prettier.md Decision Framework](./conformance_prettier.md#decision-framework)). When prettier moves a comment to a different syntactic position, preserve the user's placement (see [conformance_prettier.md Comment Position Philosophy](./conformance_prettier.md#comment-position-philosophy)). See [fixture_overview.md Decision Framework](./fixture_overview.md#decision-framework).
 
-**Creating a divergence fixture** (rare):
+**Creating a divergence fixture** (rare). In a `_prettier_divergence` fixture, `input.*` holds **tsv's** form, the output the fix must produce, and prettier's form lives in the claim files beside it. `fixture_init` always writes prettier's form, so the input is edited by hand after the first run:
 
-0. **Load [conformance_prettier.md](./conformance_prettier.md) + the language's catalog FIRST** — REQUIRED before any divergence. Read §Comment Position Philosophy in the frame and the §Comment relocation catalog in [conformance_prettier_ts_comments.md](./conformance_prettier_ts_comments.md) to (a) confirm the divergence is sanctioned (not a bug you're papering over) and (b) check whether it's already cataloged. If a sibling rule exists, match its shape; if new, add a catalog entry + one-line note there as part of this change. The README and conformance entry must agree.
-1. Create directory with `_prettier_divergence` suffix
-2. Add `README.md` explaining why tsv differs — match the concise style of sibling READMEs (prettier form ↔ tsv form ↔ reason + conformance link)
-3. Document with: `output_prettier.*`, `prettier_variant_*.*`, `variant_*.*`, `divergent_variant_*.*`, `unformatted_ours_*.*`, `prettier_intermediate_*.*`, `prettier_intermediate_to_variant_*.*`, or `prettier_intermediate_to_divergent_variant_*.*` — see [fixture_naming.md](./fixture_naming.md#prettier-divergence-file-naming) for details
-4. Use `npm run fixtures:audit -- <pattern>` to investigate novel prettier outputs
+0. **Load [conformance_prettier.md](./conformance_prettier.md) + the language's catalog FIRST** — REQUIRED before any divergence. Read §Decision Framework in the frame to confirm the divergence is sanctioned (not a bug you're papering over); for a comment divergence also read §Comment Position Philosophy and the §Comment relocation catalog in [conformance_prettier_ts_comments.md](./conformance_prettier_ts_comments.md). Find the catalog section the divergence belongs in (a comment divergence: §Comment relocation; any other: the matching feature section of the language's catalog) and check whether it is already cataloged. If a sibling rule exists, match its shape; if new, add a catalog entry there as part of this change. The README and catalog entry must agree.
+1. Name the directory with the `_prettier_divergence` suffix from the start (`fixture_init tests/fixtures/…/<name>_prettier_divergence …`); a fixture created without it is renamed.
+2. Edit `input.*` by hand to tsv's form where it differs from the prettier form `fixture_init` wrote. From here on **never run `fixture_init` on this directory** ([§1.3](#13-manual-alternative)): it would write prettier's form back over yours.
+3. Run `npm run fixtures:update:parsed -- <pattern>` and `npm run fixtures:update:formatted -- <pattern>`. They regenerate `expected.json`, `output_prettier.*`, and any `prettier_intermediate*_*` / `audit_signature*.txt` *from* the input. `git diff` the input: only your edits.
+4. Add the authorings tsv normalizes and prettier does not as `unformatted_ours_*.*`, and pin prettier's other stable forms as `prettier_variant_*.*`, `variant_*.*` or `divergent_variant_*.*` — see [fixture_naming.md](./fixture_naming.md#prettier-divergence-file-naming). `npm run fixtures:audit -- <pattern>` classifies a novel prettier output and names the file to add.
+5. Add `README.md` explaining why tsv differs — match the concise style of sibling READMEs (prettier form ↔ tsv form ↔ reason), ending with the back-link to the catalog section ([fixture_overview.md §README.md Files](./fixture_overview.md#readmemd-files-when-to-create)). `npm run conformance:audit` checks the two agree.
 
 `npm run fixtures:update:formatted` may also auto-generate an `audit_signature.txt` next to `output_prettier.*` when prettier needs multiple passes on it — a sibling of `output_prettier.*`, never edited by hand; regenerate with the same command. See ./fixture_overview.md (rule F4).
 
@@ -285,7 +288,7 @@ If **tsv** rejects an input the **canonical parser accepts** (a deliberate, spec
 
 ## Steps 3-4: See It Fail + Approval Gate
 
-Run validation to confirm the fixture fails as expected:
+Run validation to confirm the fixture fails as expected. A `<pattern>` is a case-insensitive substring of the fixture's path (several are OR'd), so pass the fixture's own name to see its diff alone; `--list` shows what a pattern selects:
 
 ```bash
 npm run fixtures:validate -- <pattern>
@@ -297,7 +300,7 @@ npm run fixtures:validate -- <pattern>
 - The failing diff
 - Your proposed fix approach
 
-Wait for explicit approval ("lgtm" or feedback) before writing ANY implementation code. This is a hard stop in an interactive session; an arc, or a run the user explicitly made autonomous, proceeds and shows the failing diff in its report instead.
+Wait for explicit approval ("lgtm" or feedback) before writing ANY implementation code. This is a hard stop in an interactive session; an arc (a long-running implementation effort run across sessions), or a run the user explicitly made autonomous, proceeds and shows the failing diff in its report instead.
 
 **The gate resets on rework.** Feedback that changes the fixture (naming, structure, cases, etc.) means redo steps 1-3 and return here — every version of the fixture passes this gate before implementation begins. Variants (step 6) need no separate approval unless complex (divergence fixtures).
 
@@ -366,7 +369,7 @@ if(a){expr;}else{expr;}
 </script>
 ```
 
-In `_prettier_divergence` directories: use `unformatted_ours_*.*` instead (normalizes with our formatter only).
+In `_prettier_divergence` directories: use `unformatted_ours_*.*` for a variant only our formatter normalizes; a variant prettier also normalizes stays plain `unformatted_*`, allowed when the directory has no `output_prettier.*` (S9).
 
 ### 6.3 Verify Variants Normalize
 

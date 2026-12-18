@@ -142,17 +142,17 @@ An `UNREPARSEABLE` shape is **pinned and graded exactly like a drop** — same f
 same two failure modes — and a holding run names its share on its own line, like the swallow's.
 It is the one kind where the whole **output** is dead rather than one comment lost: the
 injected comment is printed exactly once (the ledger balances) and eats nothing on its line
-(no swallow), yet what the formatter wrote no longer parses. The shapes it has found, each since fixed, are of two
+(no swallow), yet what the formatter wrote no longer parses. The shapes it catches are of two
 kinds. A **printer** shape emits invalid text: a multi-line block moved across a stripped
 paren into a `[no LineTerminator here]` slot (`yield (/* a⏎b */x)` → `yield /* a⏎b */ x`,
 and the same before `=>`, a non-null `!`, a tuple `?`, a conditional type's `extends`), two
 comments welded into one by a line-suffix flush inside a multi-line block
-(`/* a /* t */⏎b */`, unterminated — the renderer drained a pending suffix at a multi-line
+(`/* a /* t */⏎b */`, unterminated — a renderer draining a pending suffix at a multi-line
 text's interior breaks rather than AHEAD of it), a `;` placed where the enclosing grammar admits none
 (`{let a; /* c */}` in a Svelte declaration tag). A **parser** shape emits VALID text tsv's
 own parser over-rejects — the union printer's leading-pipe layout inside a type argument's
-index (`fn<⏎A[⏎| B // c⏎| C]⏎>()`), which the type-argument lookahead refused — or
-mis-parses an input it should have refused (`new async⏎function f() {}` read as an async
+index (`fn<⏎A[⏎| B // c⏎| C]⏎>()`), refused by a type-argument lookahead that does not expect it — or
+mis-parses an input it should refuse (`new async⏎function f() {}` read as an async
 function expression, then printed in a paren shell the grammar rejects). Bucket a shape by
 its reparse ERROR before choosing the seam: the parse-side shapes are the only ones a
 prettier `compare` cannot distinguish from a correct output, since prettier emits the same

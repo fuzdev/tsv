@@ -2,8 +2,8 @@
  * OXC WASM implementation wrapper (oxc-parser via wasm32-wasi)
  *
  * Loads @oxc-parser/binding-wasm32-wasi via the entry each runtime can handle
- * (see `init`): Deno and Bun get the fetch-based browser entry, Node gets the
- * default `node:wasi` entry — so the oxc-parser-wasm row runs under all three.
+ * (see `init`): Node and Deno get the default `node:wasi` entry, Bun the
+ * fetch-based browser entry — so the oxc-parser-wasm row can run under all three.
  *
  * Supports: Parse only (TypeScript, JS). No formatting (oxfmt has no WASM variant).
  */

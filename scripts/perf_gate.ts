@@ -21,7 +21,7 @@
  * how far one reading can wander, and a delta inside it is weak evidence either way: a row over
  * the line on a wide spread wants a quieter machine or more rounds before it is explained.
  *
- * The rule (the release runbook's): a row over the line is explained or fixed before the
+ * The rule (docs/tasks.md §`perf:gate`): a row over the line is explained or fixed before the
  * release. The usual explanation is the instruction count: `npm run perf:ab -- <base-ref>`
  * reads it per phase, and a rise that holds across rounds is the change's real cost, which a
  * walk of instruction counts over the commits between the refs attributes.
@@ -50,7 +50,7 @@ import { median } from './branch_report/timing.ts';
 /** A row regresses when the candidate's median is slower than the base's by more than this. */
 export const PERF_GATE_REGRESSION_PCT = 1.5;
 
-/** The runbook's iteration count; each is one sweep, and a language's time is its files' summed
+/** The gate's iteration count; each is one sweep, and a language's time is its files' summed
  * per-file medians. */
 export const DEFAULT_ITERATIONS = 10;
 

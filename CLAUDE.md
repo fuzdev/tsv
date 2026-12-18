@@ -19,26 +19,29 @@ Version bumps, publishing, and **`CHANGELOG.md`** are user-owned. Agents make th
 
 **ALWAYS use TDD when implementing features or fixing bugs:**
 
-0. **Load context FIRST** — read ./docs/fixture_workflow.md AND ./docs/fixture_naming.md. For ANY
-   `_prettier_divergence` fixture, ALSO read ./docs/conformance_prettier.md (the shared frame —
-   terminology, `◆reason` tags, decision framework) **plus the catalog for the language you're
-   touching**, per its §Catalogs table: ./docs/conformance_prettier_css.md,
-   ./docs/conformance_prettier_svelte.md, ./docs/conformance_prettier_ts.md,
-   ./docs/conformance_prettier_ts_comments.md, ./docs/conformance_prettier_ignore.md. Every
-   divergence must be sanctioned and **cataloged in the relevant section** (comment divergences:
-   §Comment Position Philosophy in the frame + the §Comment relocation catalog; others: the
-   matching feature section), AND the fixture's `README.md` MUST link back to it
-   (`See [conformance_prettier_<lang>.md §…](…)`). `conformance:audit` gates that README ↔ catalog
-   agreement; linking only the shared frame does **not** satisfy an entry that lives in a language
-   catalog (link both). Study 2-3 existing fixtures in the target category (match their README shape).
+0. **Load context FIRST** — read ./docs/fixture_workflow.md AND ./docs/fixture_naming.md, and
+   study 2-3 existing fixtures in the target category (match their README shape). For ANY
+   `_prettier_divergence` fixture, also:
+   - Read ./docs/conformance_prettier.md (the shared frame — terminology, `◆reason` tags,
+     decision framework) **plus the catalog for the language you're touching**, per its §Catalogs
+     table: ./docs/conformance_prettier_css.md, ./docs/conformance_prettier_svelte.md,
+     ./docs/conformance_prettier_ts.md, ./docs/conformance_prettier_ts_comments.md,
+     ./docs/conformance_prettier_ignore.md.
+   - The divergence must be sanctioned and **cataloged in the relevant section**: a comment
+     divergence under §Comment Position Philosophy in the frame + the §Comment relocation catalog;
+     any other in the matching feature section.
+   - The fixture's `README.md` MUST link back to that section
+     (`See [conformance_prettier_<lang>.md §…](…)`). Linking only the shared frame does **not**
+     satisfy an entry that lives in a language catalog (link both). `conformance:audit` gates the
+     README ↔ catalog agreement.
 1. **Create the fixture FIRST** — `fixture_init` creates `input.svelte` (prettier-formatted) and `expected.json` in one step.
    Use `.svelte` unless the feature is file-level (byte 0: hashbang, BOM). See ./docs/fixture_workflow.md#11-create-directory-and-draft.
-2. **Review the input** — read the generated `input.svelte` to verify structure (formatting is guaranteed correct).
+2. **Review the input** — read the generated `input.svelte` to verify structure (its formatting is prettier's, so correct for a plain fixture). For a `_prettier_divergence` fixture, edit it by hand to tsv's form and never rerun `fixture_init` on it (./docs/fixture_workflow.md#23-divergence-handling).
 3. **See it fail** — `npm run fixtures:validate -- <pattern>` shows the failing diff.
 4. **⚠️ APPROVAL GATE — STOP HERE.** Show the failing diff to the user and wait for explicit
    confirmation ("lgtm", "proceed", or feedback) before writing any implementation code.
    **If feedback reworks the fixture (naming, structure, cases), redo steps 1-3 and return here —
-   the gate resets on every rework.** The gate is for interactive sessions: an arc, or a run the
+   the gate resets on every rework.** The gate is for interactive sessions: an arc (a long-running implementation effort run across sessions), or a run the
    user explicitly made autonomous, proceeds past it and shows the failing diff in its report instead.
 5. **Implement the fix.**
 6. **Validate** — `npm run fixtures:validate -- <pattern>` passes.
@@ -58,7 +61,7 @@ Version bumps, publishing, and **`CHANGELOG.md`** are user-owned. Agents make th
 
 Tasks live in `package.json` (`npm run <name> -- <flags>`) and, for the few whose body runs Deno (the bench's Deno row, `typecheck:js:deno`), `deno.json` (`deno task <name> <flags>`). Each task's scope and rationale: ./docs/tasks.md, keyed by name (a `deno.json` task's sits beside it as its `//<name>` key) — read a task's section before changing it.
 
-**Prerequisites**: Rust, Node (≥ 24.14) and npm cover `check`, the release, and conformance. `npm ci` installs the root `node_modules` (`.npmrc` turns install scripts off); `npm ci --prefix crates/tsv_debug/sidecar` installs the fixture oracle `tsv_debug`'s sidecar runs (its own `package.json`, lock, and `.npmrc` copy) — `cargo test` needs it. Deno is the bench's alone: `check` runs no Deno task and passes without it, and no CI job installs it. The bench also needs `cargo install wasm-pack` + `npm run bench:install` once, and Bun for its Bun leg. `npm run doctor` checks the whole setup in one pass.
+**Prerequisites**: Rust, Node (≥ 24.14) and npm cover `check`; conformance and the release also need `npm run bench:install`, and the release adds `wasm-pack`, Bun and `cargo semver-checks` (./docs/tasks.md §`release`). `npm ci` installs the root `node_modules` (`.npmrc` turns install scripts off); `npm ci --prefix crates/tsv_debug/sidecar` installs the fixture oracle `tsv_debug`'s sidecar runs (its own `package.json`, lock, and `.npmrc` copy) — `cargo test` needs it. Deno is the bench's alone: `check` runs no Deno task and passes without it, and no CI job installs it. The bench also needs `cargo install wasm-pack` + `npm run bench:install` once, and Bun for its Bun leg. `npm run doctor` checks the whole setup in one pass.
 
 ### Build & Development
 
@@ -141,7 +144,7 @@ cargo test --workspace --test strip_fixtures_tests     # type-strip fixtures (te
 
 ### Fixtures (Rust + Node-based)
 
-All `fixtures:*` tasks accept positional patterns (multiple = OR); `fixtures:validate` and `fixtures:update:parsed` also take `--list`, and `fixtures:validate` `--prettier-only` (skips our parser/formatter — use it during fixture design).
+All `fixtures:*` tasks accept positional patterns — each a case-insensitive substring of the fixture's path, multiple = OR; `fixtures:validate` and `fixtures:update:parsed` also take `--list`, and `fixtures:validate` `--prettier-only` (skips our parser/formatter — use it during fixture design).
 
 ```bash
 npm run fixtures:list                # list all fixtures
@@ -447,7 +450,7 @@ TDD workflow: [Development Philosophy](#development-philosophy-test-driven-devel
 
 **Unformatted variant rules:** same content structure as input, usually only whitespace differing; the **bare** `_compact` / `_spaces` names claim exactly that, in one direction (gated by `npm run variants:audit`; ./docs/fixture_naming.md#standard-variant-names). A variant that also flips a *token* prettier normalizes away (a trailing comma, quote style, `<br>` for `<br />`) takes a name that says so (`unformatted_no_self_closing`, `unformatted_with_closing_tag`); older bare-named variants predate the rule and the audit reports them as ungraded. Both formatters must normalize to exactly match input. For `.svelte` this is **enforced** by the render-equivalence check (R rules): the variant and `input` must produce the same browser-visible render via `svelte compile`, so a formatter bug that changed the render *and* landed on `input` can't pass green.
 
-**Fixture files and pattern selection:** `input.*` + `expected.json` at minimum; every optional sibling makes a precise, validated claim. Per-file semantics, each pattern's exclusions and the F/S/R/D/P/N rules: ./docs/fixture_overview.md §Pattern Selection.
+**Fixture files and pattern selection:** `input.*` + `expected.json` at minimum; every optional sibling makes a precise, validated claim. Per-file semantics and each pattern's exclusions: ./docs/fixture_overview.md §Pattern Selection; the F/S/R/D/P/N rules cited here and in validation errors: its §All Validation Rules.
 
 - **Parser matches Svelte**: `input.svelte` + `expected.json`
 - **Parser differs intentionally** (`_svelte_divergence`): `expected_ours.json` + `expected_svelte.json` — including a tsv over-acceptance (canonical **rejects**, only tsv parses), where `expected_svelte.json` is `{"error": "failed to parse"}`

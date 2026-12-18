@@ -1,5 +1,12 @@
 # CLI Architecture
 
+The `tsv` command's contract and how it is built. Users and binding authors want the contract:
+[§Binary Structure](#binary-structure) (every way `tsv` ships), [§Input Handling](#input-handling)
+(inputs, `--source-type`, parse errors, exit codes), [§Stripping types](#stripping-types-tsv-strip),
+[§Recursion Depth](#recursion-depth) and [§Multi-File Formatting](#multi-file-formatting)
+(discovery and ignore files). Contributors adding a command start at
+[§Command Pattern](#command-pattern) and [§Shared Infrastructure](#shared-infrastructure).
+
 ## Command Pattern
 
 The CLI uses [argh](https://crates.io/crates/argh) for declarative arg parsing:

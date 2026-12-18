@@ -175,7 +175,9 @@ The `_ours` suffix means "validated against our implementation only, not externa
 
 **Input file ALWAYS formats to itself (idempotent)**
 
-The one deliberate opt-out: a `tsv_rejects.txt` fixture, whose input tsv *rejects* (the canonical parser accepts it), so F1 doesn't apply at all (see F7/S20). For every other fixture the input file must be formatted with **prettier** (not our formatter) when our formatter doesn't match prettier yet.
+The one deliberate opt-out: a `tsv_rejects.txt` fixture, whose input tsv *rejects* (the canonical parser accepts it), so F1 doesn't apply at all (see F7/S20).
+
+Which form the input holds: in a plain fixture, **prettier's** output (F3), even while our formatter does not match it yet; in a `_prettier_divergence` fixture, **tsv's** form, with prettier's recorded in `output_prettier.*` or a variant file beside it (none, where `prettier_rejects.txt` or `prettier_nonconvergent.txt` says prettier has no form).
 
 **If the formatter doesn't implement a feature yet:**
 
@@ -250,7 +252,7 @@ Tip: Use `npm run fixtures:audit -- <pattern>` to classify novel prettier output
   - ⚠️ **It must also be a tsv fixed point** — not an F/S rule of this validator (which grades it by F2 alone: it IS prettier's output of `input`), but `npm run authoring:audit` scans every fixture `.svelte` and fails a **base-non-idempotent** file, so a `_prettier_divergence` whose prettier form tsv rewrites passes `fixtures:validate` and fails `npm run check` several gates later. It bites when prettier's form is *mangled* rather than merely different — tsv often re-mangles it. Choose the case so prettier's own output is stable on both sides; see [audits.md §Authoring-Independence Audit](./audits.md#authoring-independence-audit-authoringaudit)
 - `prettier_variant_*.svelte` — Prettier-stable, our formatter normalizes to input
 - `variant_*.svelte` — Both formatters keep stable, NOT normalized to input
-- `divergent_variant_*.svelte` — Prettier-stable, our formatter rewrites to a distinct third stable form (NOT input, NOT the form)
+- `divergent_variant_*.svelte` — Prettier-stable, our formatter rewrites to a distinct third stable form (neither input nor the variant itself)
 - `prettier_intermediate_*.svelte` — Prettier's unstable first-pass output (from `unformatted_ours_*`, converges to input)
 - `prettier_intermediate_to_variant_*.svelte` — Prettier's unstable first-pass output (from `unformatted_ours_*`, converges to a `variant_*`/`prettier_variant_*`)
 - `prettier_intermediate_to_divergent_variant_*.svelte` — Prettier's unstable first-pass output (from `unformatted_ours_*`, converges to a `divergent_variant_*` — the target N7/N7b can't accept; see N7c)
@@ -537,10 +539,10 @@ Validation failures include detailed error messages and fix instructions.
 
 ## Common Pitfalls
 
-1. **Stale fixtures** → Run `npm run fixtures:update` before debugging (stale files cause false failures)
+1. **Stale fixtures** → a fixture is stale only when the oracle moved (a Svelte/prettier pin bump) or you just edited it. Verify against the oracles first (`cargo run -p tsv_debug compare`, `canonical_parse`); only a fixture that disagrees with them is regenerated with `npm run fixtures:update -- <pattern>` — never to make a failing test pass
 2. **Mixing numbered/unnumbered names** → Use `Comp1`, `Comp2` not `Comp`, `Comp2` (see ./fixture_naming.md)
 3. **`unformatted_*` that prettier preserves** → `prettier_variant_*` or `variant_*` — run `fixtures:audit` to classify
-4. **`unformatted_*` in `_prettier_divergence` dirs** → Use `unformatted_ours_*.svelte` instead
+4. **`unformatted_*` that prettier does not normalize, in a `_prettier_divergence` dir** → Use `unformatted_ours_*.svelte` instead (plain `unformatted_*` is allowed there only when the dir has no `output_prettier.*` and prettier also normalizes the variant — S9)
 5. **Using divergence patterns for temporary gaps** → Only for permanent, intentional differences (see [fixture_workflow.md Golden Rules](./fixture_workflow.md#golden-rules))
 6. **Input file AND subdirectories in same dir** → Move input file to a subdirectory (e.g., `overview/`) or move subdirectories elsewhere
 7. **Orphan directory (no input, no subdirs)** → Add an input file or delete the directory
@@ -549,9 +551,10 @@ Validation failures include detailed error messages and fix instructions.
    parser rejects (e.g. `@(f()).g`, a babel SyntaxError). The sidecar disarms this with
    `PRETTIER_DEBUG=1`: the plugin rethrows, so `fixture_init` / validation report a hard
    prettier error instead of letting a never-formatted input pass F3 byte-identically. Such a
-   construct is prettier-unformattable in `.svelte` — cover it parser-only or as pure `.ts`.
-   (Forms that only crash prettier's `typescript` parser, e.g. `@(a?.b)()`, format normally in
-   `.svelte` and fail visibly as pure `.ts`.) The corpus pipeline (`corpus:compare:format:run`)
+   construct is prettier-unformattable in a `<script>` with no `lang` — cover it parser-only, in
+   `<script lang="ts">`, or as pure `.ts`. (Forms that only crash prettier's `typescript` parser,
+   e.g. `x?.#a`, format normally in a `<script>` with no `lang` and fail visibly in
+   `<script lang="ts">` and as pure `.ts`.) The corpus pipeline (`corpus:compare:format:run`)
    sets the same env, so fallback forms surface as errors there too; only bare prettier
    invocations outside the repo tooling keep the fallback — see the triage caveat in
    [conformance_prettier.md](./conformance_prettier.md).
@@ -566,11 +569,12 @@ Validation failures include detailed error messages and fix instructions.
 Test failing?
 │
 ├─ Parser (expected.json mismatch)
-│  ├─ Stale? → npm run fixtures:update:parsed
-│  └─ Real diff? → Compare: diff expected.json <(cargo run -p tsv_cli parse input.svelte --pretty)
+│  ├─ Does canonical_parse disagree with expected.json? (oracle moved) → npm run fixtures:update:parsed
+│  └─ Otherwise our parser is wrong: diff expected.json <(cargo run -p tsv_cli parse input.svelte --pretty)
 │
-├─ Formatter (not idempotent / differs from prettier)
-│  ├─ Stale? → npm run fixtures:update:formatted
+├─ Formatter
+│  ├─ Not idempotent (F1: ours(input) != input) → never stale; fix our formatter
+│  ├─ output_prettier.* / an intermediate or audit signature disagrees with live prettier (F2/F4, N7/N10/N12) after a prettier bump → npm run fixtures:update:formatted; another N rule failing after a bump → reclassify the file (npm run fixtures:audit)
 │  ├─ Real diff? → cargo run -p tsv_debug compare input.svelte
 │  ├─ Stale prettier_nonconvergent.txt (F5)? → prettier converges now; delete the
 │  │  marker and document normally (the error's hint names which check failed)
@@ -582,7 +586,7 @@ Test failing?
       ├─ Prettier preserves → Use `npm run fixtures:audit` to classify
       │  ├─ Ours normalizes to input → prettier_variant_*
       │  ├─ Ours keeps stable (not input) → variant_*
-      │  └─ Ours rewrites to a third stable form (not input, not the form) → divergent_variant_*
+      │  └─ Ours rewrites to a third stable form (neither input nor the variant) → divergent_variant_*
       └─ Prettier normalizes → fix our formatter
 ```
 
@@ -627,7 +631,8 @@ cargo run -p tsv_debug canonical_parse tests/fixtures/typescript/syntax/comments
 Failure → diagnostic — fix:
 
 - Parser (AST mismatch) → `diff <(jq . expected.json) <(cargo run -p tsv_cli parse input.svelte --pretty | jq .)` — May be stale: `npm run fixtures:update:parsed -- <pattern>`. Otherwise fix parser.
-- Formatter (not idempotent) → `cargo run -p tsv_debug compare input.svelte` — May be stale: `npm run fixtures:update:formatted`. Otherwise fix formatter — never adjust fixtures.
+- Formatter (not idempotent, F1) → `cargo run -p tsv_debug compare input.svelte` — Never stale: `fixtures:update:formatted` regenerates only prettier's claim files, never the input. Fix the formatter — never adjust fixtures.
+- Formatter (a generated prettier claim file disagrees with live prettier: F2/F4, N7/N10/N12) → stale after a prettier pin bump: `npm run fixtures:update:formatted -- <pattern>`, then read the diff. A hand-classified variant (N1/N3/N6/N8/N9/N11) failing after a bump is reclassified with `npm run fixtures:audit -- <pattern>`.
 - Validation (structure) → Read the error message — Delete identical files, ensure `expected.json` exists, check naming conventions.
 - Panic (`[Panic] validation panicked: panicked at <file>:<line>:<col>: …`) → the report names the panic's location — Fix the panic. It is caught per fixture: that fixture fails, named, and every other fixture is still graded (both `fixtures:validate` and `fixtures_tests` build under unwinding profiles, so the catch is reachable).
 
@@ -775,7 +780,7 @@ For step-by-step creation, see [fixture_workflow.md Step 6](./fixture_workflow.m
 **Key rules:**
 
 - Regular directories: `unformatted_*.*` — normalizes with BOTH formatters
-- `_prettier_divergence` directories: `unformatted_ours_*.*` — normalizes with our formatter only (S9 prevents `unformatted_*` here)
+- `_prettier_divergence` directories: `unformatted_ours_*.*` — normalizes with our formatter only; plain `unformatted_*` only where the dir has no `output_prettier.*` and prettier also normalizes it (S9)
 - `_spaces` variants should include: extra spaces around operators/parens (`( x )`, `< T >`), newlines mid-expression, and mixed indentation. Random mid-construct newlines should collapse; intentional multi-line newlines (after `{`) should preserve.
 
 **Interpreting variant results:**
@@ -805,7 +810,7 @@ npm run fixtures:update
 - Prettier output correct or cosmetic difference — Adopt prettier
 - Prettier has documented bug / violates spec — Consider divergence (needs strong justification + README)
 - Prettier moves comments to different position — Diverge — preserve user's comment placement
-- "I prefer our way" or "not implemented yet" — Adopt prettier
+- An unexamined preference, or "not implemented yet" — Adopt prettier. A deliberate, cataloged `◆design_choice` is a divergence ([conformance_prettier.md §Decision Framework](./conformance_prettier.md#decision-framework))
 
 The empty custom-property value divergence ([CSS: Values](./conformance_prettier_css.md#css-values)) is the canonical example of row 1: every spacing variant is valid CSS that prettier preserves verbatim, but the spec trims the whitespace and defines a single-space serialization, so tsv normalizes to that one form.
 

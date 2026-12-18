@@ -24,7 +24,7 @@ pub(super) const STRUCTURE_RULE_COUNT: usize = 24;
 /// S6:  `output_prettier.svelte` differs from `input.svelte`
 /// S7:  `unformatted_ours_*.svelte` variants differ from `input.svelte`
 /// S8:  `_prettier_divergence` or `_svelte_prettier_divergence` suffix required when prettier divergence files exist
-/// S9:  Prettier divergence dirs CANNOT have `unformatted_*.svelte` files
+/// S9:  Prettier divergence dirs with `output_prettier.*` CANNOT have `unformatted_*.svelte` files
 /// S10: `prettier_variant_*` files MUST be in prettier divergence dirs (enforced by S8)
 /// S11: `unformatted_ours_*` files MUST be in prettier divergence dirs (enforced by S8)
 /// S12: `_svelte_divergence` or `_svelte_prettier_divergence` suffix required when `expected_ours.json`/`expected_svelte.json` exist

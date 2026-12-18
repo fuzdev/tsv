@@ -1030,13 +1030,12 @@ over the default JSON transfer, `oxc-parser-raw` over raw transfer, and the conf
   platform, listed as `optionalDependencies` of main.
 - **WASM binding** (`@oxc-parser/binding-wasm32-wasi`): official WASI build,
   published alongside native at each oxc-parser version (not a separate product) but
-  no longer listed among main's `optionalDependencies` — hence the force-fetch below. Depends on `@napi-rs/wasm-runtime` → `@emnapi/runtime`, `@emnapi/core`,
+  not listed among main's `optionalDependencies` — hence the force-fetch below. Depends on `@napi-rs/wasm-runtime` → `@emnapi/runtime`, `@emnapi/core`,
   `@tybys/wasm-util`. (`@oxc-parser/wasm` exists on npm but is **deprecated**.)
-  Its default CJS entry uses `node:wasi`, which only Node implements far enough to
-  instantiate (Deno ships none; Bun's `WASI` has no `initialize`), so
-  `lib/oxc_wasm.ts` sends Node alone to that entry and Deno and Bun to the browser
-  entry (`…/parser.wasi-browser.js`, `fetch()` + `WebAssembly` via
-  `@napi-rs/wasm-runtime`).
+  Its default CJS entry uses `node:wasi`, which Node and Deno instantiate (Deno only
+  with write access to `/`, which the entry preopens); Bun's `WASI` has no
+  `initialize`, so `lib/oxc_wasm.ts` sends Bun alone to the browser entry
+  (`…/parser.wasi-browser.js`, `fetch()` + `WebAssembly` via `@napi-rs/wasm-runtime`).
 
 **oxfmt** ships native bindings only: main (`oxfmt`, a JS wrapper bundling Prettier
 internals, depending on `tinypool` for the CLI only) and `@oxfmt/binding-{platform}`.

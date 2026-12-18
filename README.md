@@ -312,6 +312,8 @@ see [docs/architecture.md](docs/architecture.md).
 - [docs/fixture_overview.md](docs/fixture_overview.md) - fixture system design
 - [docs/fixture_workflow.md](docs/fixture_workflow.md) - step-by-step fixture creation
 - [docs/fixture_naming.md](docs/fixture_naming.md) - fixture naming conventions and patterns
+- [docs/comments.md](docs/comments.md) - the comment model every printer change must respect
+- [docs/tasks.md](docs/tasks.md) - what each `npm run` task covers and why
 
 ## Developing
 

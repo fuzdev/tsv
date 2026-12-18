@@ -19,7 +19,7 @@ const [PROFILE, JSON_WIRE, TAPE] = GATE_LEGS as [
 	(typeof GATE_LEGS)[number]
 ];
 
-test('the legs are the runbook instruments, each in sweep mode', () => {
+test('the legs are the gate instruments, each in sweep mode', () => {
 	deepStrictEqual(
 		GATE_LEGS.map((leg) => leg.args.join(' ')),
 		['profile --sweep --json', 'json_profile --sweep --json', 'json_profile --sweep --tape --json']

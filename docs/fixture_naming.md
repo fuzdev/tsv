@@ -2,7 +2,7 @@
 
 **Fixture naming should clarify what's being tested** — **descriptive names** when they explain the test case (escape sequences, edge cases, spec compliance), **generic names** for structural/formatting tests where semantics don't matter. Consult this when creating new fixtures.
 
-**Terminology** — each is a form prettier keeps stable, named by what our formatter does with it: a `prettier_variant_*` it normalizes to input; a `variant_*` (distinct from input) it also keeps stable; a `divergent_variant_*` it rewrites to a *third* stable form (distinct from both the form and input). See ./conformance_prettier.md for the full catalog.
+**Terminology** — three file kinds each hold a form `V` that prettier keeps stable (`prettier(V) == V`), named by what our formatter does with `V`: a `prettier_variant_*` it normalizes to input; a `variant_*` (distinct from input) it also keeps stable; a `divergent_variant_*` it rewrites to a *third* stable form, distinct from both `V` and input. Every file kind is summarized in [fixture_overview.md §Pattern Usage Summary](./fixture_overview.md#pattern-usage-summary), and its checks (N1/N2, N9, N11) are in [§All Validation Rules](./fixture_overview.md#all-validation-rules).
 
 ---
 
@@ -254,7 +254,7 @@ Variant files must match the input file extension:
 
 - Ours normalizes to input → `prettier_variant_*`
 - Ours keeps stable (not input) → `variant_*`
-- Ours rewrites to a third stable form (not input, not the form) → `divergent_variant_*`
+- Ours rewrites to a third stable form (neither input nor the variant) → `divergent_variant_*`
 - Run `npm run fixtures:audit -- <pattern>` to classify
 
 **Unformatted variants** (normalization tests) — behavior is identical across every
