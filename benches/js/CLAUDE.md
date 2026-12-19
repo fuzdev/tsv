@@ -1754,12 +1754,17 @@ benches/js/
 │                          # `tsv_debug tape --stdin` process (Node, its root in `roots/`; ../../docs/audits.md)
 ├── tape_bench.ts          # `tape:bench`: the generated tape decoder vs JSON.parse, warm and cold, at the
 │                          # full shape-list size (Node, its root in `roots/`; ../../docs/tape_format.md)
+├── transfer_split.ts      # `transfer:split`: a TS parse call's native side vs its object building, for tsv,
+│                          # yuku and oxc-parser's raw transfer, each row's call beside the package's nearest
+│                          # call that builds nothing (Node, its root in `roots/`; ../../docs/benchmarks.md
+│                          # §Fairness caveats)
 ├── imports_corpus.ts      # `imports:corpus`: parse_imports vs oxc-parser's module record over the snapshot's
 │                          # JS/TS and Svelte, every model difference a named normalization; tsv's side from
 │                          # one `tsv_debug imports --stdin` process (Node, its root in `roots/`;
 │                          # ../../docs/audits.md)
 ├── roots/                 # The Node entries over gro's host modules, each binding a library above it
 │                          # (`strip_corpus.ts`, `imports_corpus.ts`, `tape_corpus.ts`, `tape_bench.ts`,
+│                          # `transfer_split.ts`,
 │                          # `divergence_audit.ts`,
 │                          # `compose_reports.ts`, `corpus_stats.ts`, the comparison tools and the
 │                          # `conformance` driver, and `skip_triage`, whose shared bindings are
@@ -2039,7 +2044,8 @@ state) shows in the coverage report and skip counts without `--verbose`.
   json_profile <paths>`; the decoder against `JSON.parse`, `npm run tape:bench`; the
   end-to-end split, `diagnostics/facade_probe.ts --transfer` (per binding: the parse alone,
   the C FFI's JSON export where it has one, the raw tape export, the row) and
-  `wasm_json_probe.ts`.
+  `wasm_json_probe.ts`; the same split across tools (tsv, yuku, oxc-parser's raw transfer: the
+  call that builds nothing beside the row), `npm run transfer:split`.
 - **A native addon that faults the host process kills the whole run**, not one file's score: no
   skip list can screen a fault whose trigger is heap-layout dependent, and a row cannot be scored
   past it. Every native parse row runs on the conformance corpus — yuku's included — so on a bump

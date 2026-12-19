@@ -451,7 +451,9 @@ The choices a change to the tape or the decoder is held to, and why:
   schema table, so the AST's layout can keep changing for performance without moving the wire. This
   is why tsv does not hand JS its own memory ("raw transfer"): of an eager parse, the tape write and
   the hand-over copy are a minority of the cost, and the parse and the object building remain
-  either way. That trade would be revisited only if a raw-transfer parser opened a large gap.
+  either way (`npm run transfer:split` prints the two halves of a call beside yuku's and
+  oxc-parser's raw transfer's). That trade would be revisited only if a raw-transfer parser
+  opened a large gap.
 - **N-API copies the tape into a V8-owned buffer** rather than handing JS an external one: an
   external buffer is freed only when the event loop turns, so a synchronous parse loop would hold
   every tape ([Where it ships](#where-it-ships)).

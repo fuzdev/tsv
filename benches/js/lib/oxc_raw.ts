@@ -50,10 +50,13 @@ interface OxcRawParserModule {
 	parseSync: (
 		filename: string,
 		source: string,
-		options?: { sourceType?: ParseGoal; rawTransfer?: boolean }
-	) => { program: unknown; errors: OxcDiagnostic[] };
+		options?: { sourceType?: ParseGoal; rawTransfer?: boolean; experimentalLazy?: boolean }
+	) => { program: unknown; errors: OxcDiagnostic[]; dispose?: () => void };
 	rawTransferSupported: () => boolean;
 }
+
+/** Module goal, lazy: `parse_lazy_unread`'s bag, built once. */
+const OXC_LAZY_OPTIONS = { sourceType: 'module', experimentalLazy: true } as const;
 
 /** One options bag per goal, built once; every call passes a goal (`OXC_GOAL_OPTIONS`'s rule). */
 const OXC_RAW_OPTIONS: Readonly<Record<ParseGoal, OxcRawParseOptions>> = {
@@ -165,6 +168,28 @@ export class OxcRawImplementation extends BaseImplementation {
 		// Already deserialized in full by `parseSync` (see the module doc); this reads
 		// the built tree.
 		return result.program;
+	}
+
+	/**
+	 * The same parse into the same shared buffer with no node read: oxc's lazy mode
+	 * (`experimentalLazy`), its result disposed at once so the buffer returns for the next call.
+	 * No row's call (docs/benchmarks.md §Fairness caveats has why lazy has none);
+	 * `transfer_split.ts` times it beside `parse`, as the part of the row that isn't the
+	 * deserializer. It is that part's nearest public reading, not the part itself: it also
+	 * makes and disposes the lazy result, which the eager path doesn't.
+	 *
+	 * @throws if the option didn't land: an unknown key is ignored silently, and the default
+	 * path's unread result would time the JSON serialization under this name
+	 */
+	parse_lazy_unread(source: string): void {
+		if (!this._parser) throw new Error('OXC raw parser not initialized');
+		const result = this._parser.parseSync(oxc_filename('typescript'), source, OXC_LAZY_OPTIONS);
+		if (result.dispose === undefined) {
+			throw new Error(
+				'oxc-parser-raw: `experimentalLazy` did not land — the result has no `dispose`'
+			);
+		}
+		result.dispose();
 	}
 
 	format(_source: string, _language: Language): string {

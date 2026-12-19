@@ -407,6 +407,16 @@ export class YukuImplementation extends BaseImplementation {
 		return parse_yuku(this._parser, options, source, goal);
 	}
 
+	/**
+	 * `parse()` with the row's options and nothing read from its result: the Zig parse and the
+	 * buffer it hands over, the tree left unbuilt. No row's call (`parse_yuku` says why);
+	 * `transfer_split.ts` times it beside `parse`, as the part of the row that isn't the decode.
+	 */
+	parse_unread(source: string): unknown {
+		if (!this._parser) throw new Error(`${this.name} not initialized`);
+		return this._parser.parse(source, this._options);
+	}
+
 	format(_source: string, _language: Language): string {
 		throw new Error('yuku has no formatter row');
 	}

@@ -680,6 +680,16 @@ Things the published numbers measure that aren't quite what they look like.
   linear memory) by the time it returns, where `tsv-internal` does no
   serialization at all. Publishing it beside `tsv-internal` would invite exactly
   the tier confusion the `-internal` rows exist to avoid.
+- **The split between a call's native side and its object building is a separate tool, not
+  rows.** `npm run transfer:split` ([tasks.md](tasks.md)) times, for `tsv`,
+  `yuku` and `oxc-parser-raw` under Node, the row's own call beside the nearest call the
+  package offers that hands over its buffer and builds nothing: tsv's raw tape export, yuku's
+  unforced `parse()`, oxc's lazy mode with no node read. Those three are the non-materializing
+  modes the notes above keep out of the table, for the reasons given there, and they are not
+  one tier with each other either: tsv's and yuku's have written a buffer and oxc's has none
+  to write. Side by side they show where each design spends a call, which no row does. It
+  prints a table and publishes nothing; parse and write can't be separated for yuku or oxc
+  from their packages, so it splits no further.
 - **Some rows are measured but not timed.** The coverage-only rows
   (`rsvelte-fmt`, `markup-fmt-wasm`) are accept rates with no timing, excluded
   from the timed loop, the group intersection, and the perf coverage invariant, so
