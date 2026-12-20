@@ -518,7 +518,7 @@ jobs:
       # Pinned to check.yml's: wasm-pack bundles wasm-opt, whose output size the
       # validate:artifacts bounds are calibrated against.
       - name: Install wasm-pack
-        uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f # v2.90.18
+        uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
         with:
           tool: wasm-pack@0.15.1
 
@@ -804,7 +804,7 @@ jobs:
 
       # Pinned to the version the gate is written against; bump deliberately.
       - name: Install cargo-semver-checks
-        uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f # v2.90.18
+        uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
         with:
           tool: cargo-semver-checks@0.51.0
 
