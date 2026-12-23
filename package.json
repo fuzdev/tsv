@@ -226,8 +226,8 @@
 	"devDependencies": {
 		"@fuzdev/blake3-wasm": "^0.2.1",
 		"@fuzdev/fuz_schema": "^0.8.0",
-		"@fuzdev/fuz_util": "^0.88.0",
-		"@fuzdev/gro": "^0.246.0",
+		"@fuzdev/fuz_util": "^0.89.0",
+		"@fuzdev/gro": "^0.248.0",
 		"@types/node": "^24.10.1",
 		"svelte": "^5.58.0",
 		"typescript": "^6.0.3",
