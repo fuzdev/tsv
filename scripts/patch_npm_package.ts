@@ -324,7 +324,7 @@ export async function run_patch_npm_package(
 
 	// 1b. Append the `reinstantiate` hook to the generated glue.
 	//
-	// A WASM stack overflow (input nested past the shadow stack) is
+	// A WASM stack overflow (a host stack too small for an input the depth limits accept) is
 	// the one trap the instance does not survive: `__stack_pointer` is a plain
 	// mutable global the trap never restores, so every later call on the instance
 	// throws `memory access out of bounds` — and wasm-bindgen's `initSync`
@@ -1060,11 +1060,11 @@ export declare function init_sync(module: {
 /**
  * Discard the current WASM instance and synchronously initialize a fresh one
  * from the already-compiled module — the recovery for a poisoning trap: a stack
- * overflow (input nested past the ~1 MiB shadow stack) leaves the instance
- * throwing \`memory access out of bounds\` on every later call, and \`init_sync\`
- * short-circuits once initialized. Never recompiles (the compiled
- * \`WebAssembly.Module\` is retained); synchronous, so the same environment
- * constraints as \`init_sync\` apply. Throws if the module was never
+ * overflow (a host stack too small for an input the depth limits accept)
+ * leaves the instance throwing \`memory access out of bounds\` on every later
+ * call, and \`init_sync\` short-circuits once initialized. Never recompiles
+ * (the compiled \`WebAssembly.Module\` is retained); synchronous, so the same
+ * environment constraints as \`init_sync\` apply. Throws if the module was never
  * initialized.${
 		classes.length
 			? ` Objects backed by the old instance (e.g. \`${classes[0]}\`) are

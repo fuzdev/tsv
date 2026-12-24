@@ -481,11 +481,11 @@ export declare function init_sync(module: {
 /**
  * Discard the current WASM instance and synchronously initialize a fresh one
  * from the already-compiled module — the recovery for a poisoning trap: a stack
- * overflow (input nested past the ~1 MiB shadow stack) leaves the instance
- * throwing \`memory access out of bounds\` on every later call, and \`init_sync\`
- * short-circuits once initialized. Never recompiles (the compiled
- * \`WebAssembly.Module\` is retained); synchronous, so the same environment
- * constraints as \`init_sync\` apply. Throws if the module was never
+ * overflow (a host stack too small for an input the depth limits accept)
+ * leaves the instance throwing \`memory access out of bounds\` on every later
+ * call, and \`init_sync\` short-circuits once initialized. Never recompiles
+ * (the compiled \`WebAssembly.Module\` is retained); synchronous, so the same
+ * environment constraints as \`init_sync\` apply. Throws if the module was never
  * initialized. Objects backed by the old instance (e.g. \`IgnoreStack\`) are
  * invalidated — rebuild them after: every method on a stale one throws, and
  * \`free()\` on it is a safe no-op.
@@ -518,11 +518,11 @@ export declare function init_sync(module: {
 /**
  * Discard the current WASM instance and synchronously initialize a fresh one
  * from the already-compiled module — the recovery for a poisoning trap: a stack
- * overflow (input nested past the ~1 MiB shadow stack) leaves the instance
- * throwing \`memory access out of bounds\` on every later call, and \`init_sync\`
- * short-circuits once initialized. Never recompiles (the compiled
- * \`WebAssembly.Module\` is retained); synchronous, so the same environment
- * constraints as \`init_sync\` apply. Throws if the module was never
+ * overflow (a host stack too small for an input the depth limits accept)
+ * leaves the instance throwing \`memory access out of bounds\` on every later
+ * call, and \`init_sync\` short-circuits once initialized. Never recompiles
+ * (the compiled \`WebAssembly.Module\` is retained); synchronous, so the same
+ * environment constraints as \`init_sync\` apply. Throws if the module was never
  * initialized. Objects backed by the old instance (e.g. \`IgnoreStack\`) are
  * invalidated — rebuild them after: every method on a stale one throws, and
  * \`free()\` on it is a safe no-op.

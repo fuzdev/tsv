@@ -1651,12 +1651,13 @@ export class CorpusLoader {
  * the entries that can hold the language are walked (`entry_holds_language`), so
  * a Svelte or CSS pin never reads the TypeScript-only suites.
  *
- * This exists so the posture is not a thing each grader has to remember. Every
- * pinned-count grader does the same two steps — load the view, keep one language —
- * and the two that spelled them out separately BOTH got the tolerance wrong in the
- * same direction, tolerating an absent contributor and then reporting the shortfall
- * as a moved pin. Reach for this rather than `new CorpusLoader` whenever the
- * number that comes out is compared against a constant.
+ * This exists so the posture is not a thing each grader has to remember: a grader that
+ * spells out the two steps itself — load the view, keep one language — can tolerate an
+ * absent contributor and then report the shortfall as a moved pin. Reach for this rather
+ * than `new CorpusLoader` whenever a view's count over one language is compared against
+ * a constant. Not every pinned count comes through here: the comparison tools' pins and the
+ * strip and import corpora load the `gates` view through `CorpusLoader` itself, whose
+ * default policy refuses every absent entry but an `optional` one.
  *
  * For the same reason it owns what a grader's `--if-present` tolerates: an ABSENT
  * entry, and nothing else, is logged and answered with `null` so the grader skips.
