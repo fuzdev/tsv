@@ -9,7 +9,7 @@ use std::cell::Cell;
 /// `$map_tape_err` — re-exported, as the bindings take no `tsv_lang` edge for them.
 pub use tsv_lang::tape::{SinkError, TapeSink};
 
-/// The message every binding throws for a tape the sink refused. A tape the writers write is
+/// The message every binding reports for a tape the sink refused. A tape the writers write is
 /// refused only on size (a source too long for the tape's signed string offsets) — the one
 /// refusal that is the input's — or for a writer bug the sink caught, which says so rather
 /// than blaming the input's size.

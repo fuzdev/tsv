@@ -587,7 +587,7 @@ The shipped language/foundation crates' external deps (`tsv_cli` adds only `argh
 - `smallvec` — stack-allocated vectors (printers + `tsv_check`)
 - `unicode-ident` / `unicode-segmentation` / `unicode-width` — XID identifiers, grapheme clustering, display width (CJK, zero-width)
 - `talc` — WASM global allocator (`tsv_wasm`, wasm32-only target dep), replacing dlmalloc (./docs/architecture.md §Allocation & Memory)
-- `napi` / `napi-derive` / `napi-build` — N-API bindings for `tsv_napi` (tsv-scoped carve-out)
+- `napi` / `napi-derive` / `napi-build` — N-API bindings for `tsv_napi`
 
 ## Canonical References
 

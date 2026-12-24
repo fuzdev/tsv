@@ -60,8 +60,7 @@ tsv_check = { path = "crates/tsv_check" }
 argh = "0.1.19"
 # N-API (Node.js/Bun) bindings — the native path for the `tsv_napi` crate, the
 # Node-runtime sibling of `tsv_ffi` (Deno's C-FFI path). napi/napi-derive ride
-# the 3.x line together; napi-build (build dep) is its own 2.x line. A tsv-scoped
-# carve-out from the ecosystem's N-API deferral.
+# the 3.x line together; napi-build (build dep) is its own 2.x line.
 # napi-derive is held at 3.5.x: 3.7+ needs syn 3 while argh_derive needs syn 2
 # (denied clippy::multiple_crate_versions). napi's runtime accepts its older
 # class glue only while `napi8` stays off — under napi8, `MaybeTypeTag` requires

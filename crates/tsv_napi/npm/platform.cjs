@@ -1,6 +1,6 @@
 /**
  * Platform-triple detection for `@fuzdev/tsv` - the one copy shared by the
- * loader (`index.js`, which resolves the platform package's addon) and the
+ * loader (`addon.js`, which resolves the platform package's addon) and the
  * `tsv` bin dispatcher (`bin.cjs`, which resolves the same package's native
  * CLI binary without loading the addon). CommonJS because the dispatcher is.
  */

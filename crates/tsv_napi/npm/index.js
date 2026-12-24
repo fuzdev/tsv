@@ -67,6 +67,6 @@ export const { parse_imports_typescript, parse_imports_svelte } = create_imports
 
 // The discovery matcher, re-exported straight off the addon - it takes no
 // options bag, so there is nothing to wrap. Same class name and method surface
-// as `@fuzdev/tsv-wasm`'s, including `undefined` (not `null`) from the three
+// as `@fuzdev/tsv-wasm`'s, including `undefined` (not `null`) from the
 // maybe-a-warning methods, so `cli.js` drives either package's copy unchanged.
 export const IgnoreStack = addon.IgnoreStack;

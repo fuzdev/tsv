@@ -57,9 +57,9 @@ use std::slice;
 // reached through `tsv_binding`'s `parse_format!` — see the arena module's docs for the reuse
 // rationale + soundness; the FFI path additionally relies on its take/park leaving the slot
 // usable after a `catch_unwind`-caught panic). The goal-axis macros and every export body
-// (`parse_convert!`, `parse_internal!`, `parse_format!`) come from `tsv_binding`, so
-// the three bindings share ONE definition of which languages have a goal and of what
-// each export does, rather than three hand-synced copies; a caught panic's text is the
+// (`parse_convert!`, `parse_internal!`, `parse_tape!`, `parse_format!`) come from
+// `tsv_binding`, so the three bindings share ONE definition of which languages have a goal
+// and of what each export does, rather than three hand-synced copies; a caught panic's text is the
 // crate's `format_panic`, the one `tsv_napi` throws.
 use tsv_binding::format_panic;
 #[cfg(feature = "format")]
@@ -70,16 +70,16 @@ use tsv_binding::{Family, goal_allowed};
 use tsv_binding::{parse_convert, parse_internal, parse_tape};
 
 /// `*out_status` for a call that produced its payload: the returned bytes are the
-/// wire JSON, the formatted source, or (for `tsv_parse_internal_*`) empty.
+/// wire JSON, the tape, the formatted source, or (for `tsv_parse_internal_*`) empty.
 pub const TSV_STATUS_OK: u32 = 0;
 
 /// `*out_status` for a call that failed: the returned bytes are a
 /// `{"error": "…"}` JSON object.
 ///
-/// The status word is the whole test. An earlier revision had callers sniff the
-/// payload for the `{"error"` prefix, which was sound only because tsv normalizes
-/// strings to single quotes — a correctness dependency on a *style* setting, over
-/// a channel that carries arbitrary formatted source.
+/// The status word is the whole test. Sniffing the payload for the `{"error"` prefix
+/// would be sound only because tsv normalizes strings to single quotes — a correctness
+/// dependency on a *style* setting, over a channel that carries arbitrary formatted
+/// source.
 pub const TSV_STATUS_ERROR: u32 = 1;
 
 /// How an export family renders an error payload: [`error_result`] for the byte payloads,
@@ -269,8 +269,8 @@ where
 /// byte-convertible) to a raw pointer, writing the length to `out_len` and
 /// `status` to `out_status`.
 ///
-/// The single site that writes either out-param, so the two can never disagree
-/// about which call they describe.
+/// The single site that writes either out-param for a byte payload (`words_to_ptr` is the
+/// tape family's), so the two can never disagree about which call they describe.
 ///
 /// # Safety
 /// - `out_len` must be properly aligned and valid for writes of a `usize`,
@@ -438,15 +438,16 @@ fn ffi_source_type(
     }
 }
 
-/// Generate `tsv_parse_<lang>` / `tsv_parse_internal_<lang>` / `tsv_format_<lang>`
-/// C FFI functions for one language module.
+/// Generate `tsv_parse_<lang>` / `tsv_parse_internal_<lang>` / `tsv_parse_tape_<lang>` /
+/// `tsv_format_<lang>` C FFI functions for one language module.
 ///
 /// # Safety (applies to every generated function)
 /// - `source_ptr` must be readable for `source_len` bytes (invalid UTF-8 is
 ///   reported through `TSV_STATUS_ERROR`), and the buffer unmutated for the call
 /// - `out_len` must point to a properly aligned `usize` and `out_status` to a
 ///   properly aligned `u32`, each valid for writes and not overlapping the source
-/// - Caller must free returned pointer via `tsv_free(ptr, *out_len)`
+/// - Caller must free returned pointer via `tsv_free(ptr, *out_len)`, or
+///   `tsv_free_tape(ptr, *out_len)` for `tsv_parse_tape_<lang>`'s
 // One export per (language, operation) — every one taking the same five
 // arguments. The `$goalness` axis decides only whether a non-Module source-type CODE is
 // accepted, never the arity: an FFI host writes one call shape and one symbol
@@ -457,7 +458,7 @@ fn ffi_source_type(
 // `import.meta` and a top-level `for await`. See `tsv parse --source-type` /
 // `tsv format --source-type` and `tsv_ts::__private::parse_with_goal`.
 //
-// `tsv_wasm` and `tsv_napi` spell the same axis as a trailing optional string (the
+// `tsv_wasm` and `tsv_napi` spell the same axis as an optional string (the
 // npm facade over both turns it into a `{sourceType}` bag); each binding's own
 // `lang_bindings!` builds its bodies from the SAME `tsv_binding` macros, over one
 // `goal_allowed!` tag, so which languages have a goal axis is one fact in one place
@@ -653,10 +654,11 @@ lang_bindings!(
 // Memory Management
 //
 
-/// Free memory allocated by tsv_* functions.
+/// Free memory allocated by tsv_* functions, the tape exports' excepted.
 ///
 /// # Safety
-/// - `ptr` must be a pointer previously returned by a tsv_* function
+/// - `ptr` must be a pointer previously returned by a tsv_* function (never one from a
+///   `tsv_parse_tape_*` export, whose payload `tsv_free_tape` frees)
 /// - `len` must be the length written to `out_len` by that function
 /// - Must be called exactly once per allocation
 #[expect(

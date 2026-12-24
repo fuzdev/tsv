@@ -14,9 +14,9 @@ crate-type = ["cdylib"]
 tsv_svelte = { workspace = true, optional = true }
 tsv_ts = { workspace = true }
 tsv_css = { workspace = true, optional = true }
-# The goal-axis macros and the format path over the per-thread doc arena, shared with
-# tsv_ffi. The workspace entry is default-features = false; the `format` feature below
-# re-enables the format path.
+# The goal-axis macros and the export bodies built on them, shared with tsv_ffi and
+# tsv_wasm. The workspace entry is default-features = false; the `format` and `parse`
+# features below turn on the format path and the tape.
 tsv_binding = { workspace = true }
 # Named only by the panic probe, which panics inside the per-thread doc arena
 # (`tsv_lang::doc::arena::with_doc_arena`). No features — every build already links it

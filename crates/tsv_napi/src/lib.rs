@@ -14,15 +14,16 @@
 //! `format_<lang>` returns the formatted source directly. A failure the source causes — a
 //! parse failure, a format's refusal — is RETURNED in the product's place as a plain
 //! `{ok: false, error}` object (`Failure::Returned`), no `Error` built and nothing thrown;
-//! an engine failure with no point (an argument refusal, the size cap) still throws
-//! (`napi::Error`). `parse_internal_<lang>` parses without converting (benchmark-only, AST
-//! kept live via `black_box`; compiled only under the `bench` feature, which no shipped build
-//! enables). `parse_tape_<lang>` copies the tape's words into a `Buffer` the caller passes
-//! when it holds them, returning their count, else into a fresh `Uint32Array` the engine owns
-//! (4-aligned by type) — the npm loader passes one buffer it reuses and its `parse_<lang>`
-//! decodes the words at once. A copy, not an external buffer: an external buffer's finalizer
-//! runs only once the event loop turns, so a synchronous loop of parses would hold every tape
-//! it made until it yielded, out of reach of the garbage collector.
+//! an engine failure with no point (an argument refusal, the size cap, a tape the sink
+//! refuses) still throws (`napi::Error`). `parse_internal_<lang>` parses without converting
+//! (benchmark-only, AST kept live via `black_box`; compiled only under the `bench` feature,
+//! which no shipped build enables). `parse_tape_<lang>` copies the tape's words into a
+//! `Buffer` the caller passes when it holds them, returning their count, else into a fresh
+//! `Uint32Array` the engine owns (4-aligned by type) — the npm loader passes one buffer it
+//! reuses and its `parse_<lang>` decodes the words at once. A copy, not an external buffer:
+//! an external buffer's finalizer runs only once the event loop turns, so a synchronous loop
+//! of parses would hold every tape it made until it yielded, out of reach of the garbage
+//! collector.
 //!
 //! **Panic contract**: every export runs its body through [`catch_panic`], and the
 //! addon builds with the workspace `napi` profile (`release` + `panic =
@@ -37,9 +38,9 @@
 //! profile — both halves are required. Stack overflow is NOT catchable and still
 //! aborts the host.
 //!
-//! Built as a `cdylib` and loaded by Node as a `.node` addon. The `format` /
-//! `parse` cargo features gate which entry points are emitted (mirrors
-//! `tsv_ffi` / `tsv_wasm`).
+//! Built as a `cdylib` and loaded by Node as a `.node` addon. The `format`,
+//! `parse`, `strip` and `imports` cargo features gate which entry points are emitted
+//! (mirrors `tsv_wasm`; `tsv_ffi` has the first two).
 
 #[cfg(any(feature = "bench", feature = "format"))]
 use napi::bindgen_prelude::Undefined;
@@ -70,8 +71,8 @@ use tsv_binding::parse_tape;
 // The one parse-error type, shared by every language crate: each re-exports
 // `tsv_lang::Error` (and the `ErrorReport` its `to_report` returns, whose span is two
 // `WirePoint`s), so the shared error helpers below take a Svelte or CSS failure as readily as
-// a TypeScript one. Named through `tsv_ts` only because this crate takes no `tsv_lang` edge of
-// its own.
+// a TypeScript one. Named through `tsv_ts`, as this crate's own `tsv_lang` edge is the panic
+// probe's alone.
 #[cfg(feature = "_internal_exports")]
 use tsv_ts::Error;
 use tsv_ts::{ErrorReport, WirePoint};
@@ -112,7 +113,7 @@ fn napi_source_type(
 #[derive(Debug, PartialEq, Eq)]
 enum Failure {
     /// An argument refusal or an internal failure — a source type the export cannot take, a source
-    /// over the size cap: THROWN as a plain `Error` carrying this message.
+    /// over the size cap, a tape the sink refused: THROWN as a plain `Error` carrying this message.
     Plain(String),
     /// A failure the source causes, RETURNED as `{ok: false, error}`: `kind` `'parse'` (a
     /// syntax error), `'too_deep'` (a source past the depth limits), or `'refused'` (a format's
@@ -309,9 +310,9 @@ fn tape_failure(e: tsv_binding::tape::SinkError) -> Failure {
 /// injects (not a JS argument, so the JS arity is unchanged) to build the returned failure
 /// or the thrown error.
 // One export per (language, operation), each taking the same
-// `(source, sourceType?)` arguments. The `$goalness` axis decides only whether a
-// `sourceType` ARGUMENT is accepted, never the arity: there is no goalless twin
-// of a goal-aware export to drift from it, and the `@fuzdev/tsv` loader (through the
+// `(source, sourceType?)` arguments (a tape export, also `into?`). The `$goalness` axis
+// decides only whether a `sourceType` ARGUMENT is accepted, never the arity: there is no
+// goalless twin of a goal-aware export to drift from it, and the `@fuzdev/tsv` loader (through the
 // shared npm facade, `crates/tsv_wasm/npm/api.js`) calls every export
 // the same way — the source, then the decoded source type as a string or `undefined`.
 //
@@ -321,7 +322,7 @@ fn tape_failure(e: tsv_binding::tape::SinkError) -> Failure {
 // `tsv_ts::__private::parse_with_goal`.
 //
 // `tsv_ffi` spells the same axis as a `u32` source-type code and `tsv_wasm` as the
-// same trailing optional string this addon takes; each binding's own
+// same optional string this addon takes; each binding's own
 // `lang_bindings!` builds its bodies from the SAME `tsv_binding` macros, over one
 // `goal_allowed!` tag, so which languages have a goal axis is one fact in one place
 // rather than three that agree today.
@@ -896,9 +897,9 @@ impl IgnoreStack {
         })
     }
 
-    /// The traversal error for a relative directory root the working directory cannot
-    /// resolve (it was deleted). The receiver is unused — the refusal comes before any
-    /// matcher is assembled. Single source of truth with the native CLI.
+    /// The traversal error for a relative path argument, a directory root or a file, that the
+    /// working directory cannot resolve (it was deleted). The receiver is unused — the refusal
+    /// comes before any matcher is assembled. Single source of truth with the native CLI.
     #[napi(js_name = "unresolvable_root_error", catch_unwind)]
     pub fn unresolvable_root_error(&self, root: String) -> napi::Result<String> {
         catch_panic(|| Ok(tsv_discover::unresolvable_root_error(&root)))

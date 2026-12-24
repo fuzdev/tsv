@@ -84,7 +84,7 @@ pub const fn failure_kind(kind: tsv_lang::ErrorKind) -> &'static str {
 //
 // The second thing all three bindings would otherwise hand-sync. Each one
 // spells the parse goal in its host's idiom — `tsv_ffi` a `u32` code, `tsv_napi`
-// and `tsv_wasm` a trailing optional string — but the axis underneath is one
+// and `tsv_wasm` an optional string — but the axis underneath is one
 // question asked three times, so it is answered once here. The macros carry no
 // arena; they live beside the helpers because this crate is where the bindings'
 // shared substrate goes rather than in any one of them (see the crate's
@@ -125,7 +125,7 @@ impl Family {
     }
 }
 
-/// Decode a string-spelled source type — `tsv_wasm` and `tsv_napi`'s trailing optional
+/// Decode a string-spelled source type — `tsv_wasm` and `tsv_napi`'s optional second
 /// argument — into the language's goal; `None` (omitted, `undefined`, `null`) stays
 /// **unset**, and what that means is the `family`'s (a parse reads it as `Module`, a
 /// format, a strip or an imports parse as "none named").
@@ -327,11 +327,11 @@ macro_rules! parse_tape {
 }
 
 /// [`parse_ast!`]'s **format-path** twin, over the folded document
-/// (`tsv_lang::printing::FoldedSource`): it calls the language's `parse_folded`, which maps
-/// a parse error back onto the caller's own source — and, for Svelte, refuses the one lone
-/// `<CR>` the fold cannot rewrite without changing meaning (`tsv_svelte::__private::parse_folded`).
-/// The goal arrives as an `Option`, and an unset one means "no source type named" rather
-/// than `Module`.
+/// (`tsv_lang::printing::FoldedSource`): it calls the language's
+/// `__private::parse_folded_into`, which maps a parse error back onto the caller's own
+/// source — and, for Svelte, refuses the one lone `<CR>` the fold cannot rewrite without
+/// changing meaning (the doc of `tsv_svelte::__private::parse_folded` says why). The goal
+/// arrives as an `Option`, and an unset one means "no source type named" rather than `Module`.
 ///
 /// Every binding's format export reads its source type the same way — a caller
 /// that names one gets exactly that grammar, a caller that names none gets
@@ -392,11 +392,12 @@ macro_rules! parse_format {
     }};
 }
 
-/// A binding's whole **imports** export body: collect the import records of `$source` through
-/// the language's `__private::parse_imports_into` into the per-thread stores, and write them
-/// as the JSON every binding returns — `tsv_ts::__private::write_imports_json_string`, the one
-/// writer every language's records go through, in the language's own `WIRE_COORDINATES` — a
-/// parse error mapped through `$map_err`, the binding's own error type.
+/// A JS binding's whole **imports** export body (`tsv_ffi` has no imports family): collect the
+/// import records of `$source` through the language's `__private::parse_imports_into` into the
+/// per-thread stores, and write them as the JSON both JS bindings return —
+/// `tsv_ts::__private::write_imports_json_string`, the one writer every language's records go
+/// through, in the language's own `WIRE_COORDINATES` — a parse error mapped through
+/// `$map_err`, the binding's own error type.
 ///
 /// `$goal` is the binding's decoded `Option` goal, read as the strip reads it: `goal`
 /// (TypeScript) hands it on, so an unset one is the module-then-script fallback; `nogoal`

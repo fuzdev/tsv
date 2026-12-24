@@ -113,7 +113,7 @@ export class IgnoreStack {
 	): string | undefined;
 	/** The warning for an in-tree `.gitignore` that is a symbolic link (git does not follow one). */
 	gitignore_symlink_warning(path: string): string;
-	/** The traversal error for a relative root the working directory cannot resolve. */
+	/** The traversal error for a relative path argument, a directory root or a file, that the working directory cannot resolve. */
 	unresolvable_root_error(root: string): string;
 	/** The warning for a named path an ignore file excludes, else `undefined` (also for a named file a `.formatignore` / `.prettierignore` excludes, skipped quietly). `is_dir` is the kind as the matcher reads it — never for a symbolic link, whatever it points at. `loose_root` is the format root outside a git repo. */
 	excluded_argument_warning(
