@@ -573,7 +573,7 @@ classification at the reporting layer only.
 
 Arguments:
   path               Directory to scan for source files
-  --all              Compare all default corpus repos
+  --all              Compare the gates corpus: the ../corpora snapshot plus the prettier suites
 
 Options:
   --filter <lang>    Only compare files of this language (svelte, typescript, css)
@@ -769,7 +769,7 @@ export async function run_corpus_compare_parse(
 	const path = args._[0]?.toString();
 
 	if (!path && !use_all_repos) {
-		console.error('Error: No path provided (use --all for all repos)\n');
+		console.error('Error: No path provided (use --all for the gates corpus)\n');
 		print_usage();
 		return 1;
 	}
@@ -787,7 +787,9 @@ export async function run_corpus_compare_parse(
 	if (json_mode) redirect_logs_to_stderr();
 
 	console.log(
-		use_all_repos ? 'Parse-comparing: All default corpus repos' : `Parse-comparing: ${base_path}`
+		use_all_repos
+			? 'Parse-comparing: the gates corpus (the ../corpora snapshot plus the prettier suites)'
+			: `Parse-comparing: ${base_path}`
 	);
 	if (filter_lang) console.log(`Filter: ${filter_lang} only`);
 	if (limit) console.log(`Limit: ${limit} files per language`);

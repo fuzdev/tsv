@@ -229,7 +229,7 @@ test('a crash in a tsv row is neither an accept nor a rejection: listed with its
 		{ name: 'tsv-wasm', accepted: ACCEPTED, total: graded, rate: ACCEPTED / graded }
 	]);
 	deepStrictEqual(err, [
-		'FAIL: 4 panic(s) — tsv crashed on real code (a native panic the corpus profile caught, which a shipped artifact aborts the host on, or a WASM trap):',
+		'FAIL: 4 panic(s) — tsv crashed on real code (a native panic the corpus profile caught, or a WASM trap):',
 		'  tsv: ../typescript/tests/cases/reject_3.ts: panic: boom',
 		'  tsv: ../typescript/tests/cases/reject_4.ts: panic: boom',
 		'  tsv-wasm: ../typescript/tests/cases/reject_3.ts: RuntimeError: unreachable',

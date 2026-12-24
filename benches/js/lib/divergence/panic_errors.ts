@@ -99,7 +99,7 @@ const PANICS_LISTED = 10;
 export function panic_report_lines(panics: readonly PanicEntry[]): string[] {
 	const lines = [
 		`FAIL: ${panics.length} panic(s) — tsv crashed on real code (a native panic the corpus ` +
-			`profile caught, which a shipped artifact aborts the host on, or a WASM trap):`
+			`profile caught, or a WASM trap):`
 	];
 	for (const p of panics.slice(0, PANICS_LISTED)) lines.push(`  ${p.label}: ${p.error}`);
 	if (panics.length > PANICS_LISTED) lines.push(`  ... and ${panics.length - PANICS_LISTED} more`);

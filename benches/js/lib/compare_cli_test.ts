@@ -68,7 +68,7 @@ test('the panic gate trips on any crash it is handed, and lists each relative to
 		true
 	);
 	deepStrictEqual(lines, [
-		'\n\x1b[31mFAIL: 2 panic(s) — tsv crashed on real code (a native panic the corpus profile caught, which a shipped artifact aborts the host on, or a WASM trap):\x1b[0m',
+		'\n\x1b[31mFAIL: 2 panic(s) — tsv crashed on real code (a native panic the corpus profile caught, or a WASM trap):\x1b[0m',
 		'  a.ts: panic: index out of bounds',
 		'  c.ts: RuntimeError: unreachable'
 	]);

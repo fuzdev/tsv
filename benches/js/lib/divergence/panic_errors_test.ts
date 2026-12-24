@@ -164,7 +164,7 @@ test('the FAIL block lists the first ten crashes, each by its label, then counts
 	assertEquals(lines.length, 12);
 	assertEquals(
 		lines[0],
-		'FAIL: 11 panic(s) — tsv crashed on real code (a native panic the corpus profile caught, which a shipped artifact aborts the host on, or a WASM trap):'
+		'FAIL: 11 panic(s) — tsv crashed on real code (a native panic the corpus profile caught, or a WASM trap):'
 	);
 	assertEquals(lines[1], '  tsv: f0.css: panic: x');
 	assertEquals(lines[10], '  tsv: f9.css: panic: x');

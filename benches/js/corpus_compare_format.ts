@@ -9,7 +9,7 @@
  *   npm run corpus:compare:format -- ../some-project --safety-only
  *   npm run corpus:compare:format -- ../some-project --explain
  *   npm run corpus:compare:format -- ../some-project --summary   # Compact output (no diffs)
- *   npm run corpus:compare:format -- --all                          # All default corpus repos
+ *   npm run corpus:compare:format -- --all                          # The gates corpus: the ../corpora snapshot plus the prettier suites
  *
  * Runs under Node (`benches/js/roots/corpus_compare_format.ts`, which binds its deps,
  * `CorpusCompareFormatDeps`): tsv's side is the N-API addon at the `corpus` profile. The
@@ -256,7 +256,7 @@ Usage: npm run corpus:compare:format -- <path> [options]
 
 Arguments:
   path              Directory to scan for source files
-  --all             Compare all default corpus repos
+  --all             Compare the gates corpus: the ../corpora snapshot plus the prettier suites
 
 Options:
   --filter <lang>   Only compare files of this language (svelte, typescript, css)
@@ -406,7 +406,7 @@ export async function run_corpus_compare_format(
 	const path = args._[0]?.toString();
 
 	if (!path && !use_all_repos) {
-		console.error('Error: No path provided (use --all for all repos)\n');
+		console.error('Error: No path provided (use --all for the gates corpus)\n');
 		print_usage();
 		return 1;
 	}
@@ -439,7 +439,7 @@ export async function run_corpus_compare_format(
 	if (json_mode) redirect_logs_to_stderr();
 
 	if (use_all_repos) {
-		console.log('Comparing: All default corpus repos');
+		console.log('Comparing: the gates corpus (the ../corpora snapshot plus the prettier suites)');
 	} else {
 		console.log(`Comparing: ${base_path}`);
 	}
