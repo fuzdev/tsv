@@ -646,8 +646,8 @@ impl<'a> Printer<'a> {
     /// combinator, `:has(> /* c */ img)`), between compounds (`div /* c */ p`,
     /// `a > /* c */ b`), and within one compound (`.a/* c */.b`). A comment inside a
     /// simple selector's span (a pseudo's `(...)` args) is NOT a boundary comment and is
-    /// left to the normal builder's own normalize path. Drives the verbatim freeze in
-    /// `build_complex_selector_doc`.
+    /// left to the normal builder's own normalize path. A `true` sends
+    /// `build_complex_selector_doc` to `build_complex_selector_doc_with_comments`.
     fn complex_has_boundary_comment(&self, complex: &ast::ComplexSelector) -> bool {
         // Every gap the loop below probes lies inside the selector's own span, and a
         // comment registers only when it sits fully inside the queried range — so a

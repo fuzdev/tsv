@@ -658,7 +658,9 @@ fn extract_function_parts(s: &str, paren_pos: usize) -> Option<(&str, &str)> {
     // CSS whitespace only (CSS Syntax 3 §4.2), like every other value-boundary trim: a
     // Unicode `str::trim` would cut a non-ASCII space (an NBSP) out of the name's span, and
     // the printer emits the name from that span, so the character would be dropped. Kept in
-    // `name_part`, it fails the validation below and the value stays an opaque identifier.
+    // `name_part`, it is word content to the validation below, like every non-ASCII code
+    // point: the name prints with it and the arguments parse as any function's do
+    // (`css/values/boundary_nonascii_space_function`).
     let name_region = trim_start_css(&s[..paren_pos]);
     let mut name_part = trim_end_preserving_escape(name_region);
 

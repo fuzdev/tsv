@@ -126,7 +126,8 @@ pub struct ComplexSelector {
 pub struct RelativeSelector {
     pub combinator: Option<Combinator>,
     pub combinator_span: Option<Span>, // Position of the combinator symbol
-    /// The compound's simple selectors. Empty for a combinator with no compound after it.
+    /// The compound's simple selectors. Empty for a combinator with no compound after it
+    /// (`+ ~ .d`), so a reader may not take the first without asking.
     pub selectors: Run<SimpleSelector>,
     pub span: Span,
 }

@@ -1398,20 +1398,23 @@ impl<'a> Printer<'a> {
     ///
     /// prettier's `printCommaSeparatedValueGroup` loop, transcribed for the `css` parser:
     /// every arm below is one of its `continue`s, in its order, and anything that reaches
-    /// the end takes the default `line`. Its SCSS/Less arms (interpolation, at-words,
-    /// control directives, `~`, property lookups) are dropped — none of those nodes can
-    /// exist here — as is the `url()` arm, whose interior tsv keeps opaque, and the
-    /// `grid` arm, which tsv answers with its own row plan (`grid_multirow_plan`).
+    /// the end takes the default `line`. Its SCSS/Less arms (control directives, `~`,
+    /// property lookups) are dropped — none of those nodes can exist here, where a lone `@`
+    /// and the `{` / `}` words can and keep theirs — as is the `url()` arm, whose interior
+    /// tsv keeps opaque, and the `grid` arm, which tsv answers with its own row plan
+    /// (`grid_multirow_plan`).
     ///
-    /// ⚠️ Two deliberate divergences. One is in [`authored_glued`]: prettier asks
+    /// ⚠️ It diverges on purpose. One place is [`authored_glued`]: prettier asks
     /// `hasEmptyRawBefore`, a field its parser never sets on a synthesized
     /// `value-paren_group`, so an operator before a group can only ever read as
     /// un-glued there. tsv asks the document instead, so `1.5/(2.5)` keeps the glue
-    /// `(1.5)/2.5` already keeps. The other is [`operator_glue_merges`], the refusal on
-    /// the sign arm's head glue: prettier's arm reads the node beside the operator and
-    /// never asks what the two spell together, so it welds `- a` into the single
-    /// `<ident -a>`. Both are cataloged in `docs/conformance_prettier_css.md`
-    /// §CSS: Values.
+    /// `(1.5)/2.5` already keeps. Another is [`operator_glue_merges`], the refusal to
+    /// glue two tokens into one: prettier's arms read the node beside the operator and never
+    /// ask what the two spell together, so its sign arm welds `- a` into the single
+    /// `<ident -a>`. A lone `@` glues to the member after it only as authored, where prettier
+    /// always welds it. And a `+` / `-` gap prints as authored in every math function
+    /// ([`ValueCtx::in_math`]), where prettier does so under the nearest `calc()` alone. All
+    /// are cataloged in `docs/conformance_prettier_css.md` §CSS: Values.
     ///
     /// Every arm that glues reads an operator on one side of the gap, or a word spelled
     /// `@`, `{` or `}` there — so a gap between two members that are neither

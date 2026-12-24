@@ -109,9 +109,9 @@ fn spell_tab_run(run: &str) -> String {
 /// The query's own gaps — before a part, and after a connector (`(a) /* c */ and
 /// /* d */ (b)`) — are printer-reconstructed, so their comments must be *registered*
 /// rather than emitted (a dropping skip loses them silently). That is
-/// `skip_whitespace_registering_comments`'s job everywhere else in this file; the one
-/// thing it can't do is report where the last comment ended, and the query's span has
-/// to cover it — a trailing `(a) /* c */` gap is inside the prelude the printer
+/// `skip_boundary_whitespace_registering_comments`'s job at this file's other structured
+/// gaps; the one thing it can't do is report where the last comment ended, and the query's
+/// span has to cover it — a trailing `(a) /* c */` gap is inside the prelude the printer
 /// re-emits from. Hence the loop, in one place rather than at each gap.
 ///
 /// ⚠️ **The gap steps the boundary class**, not ASCII whitespace alone: a non-ASCII space

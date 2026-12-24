@@ -29,13 +29,15 @@
 //! which is the failure mode to fear: a table and the set it encodes, written by hand as
 //! two copies, drift apart without a single test going red.
 //!
-//! The bundled test is not a nicety. The classifications these sets drive are **not
-//! observable in formatted output today** (a `Color::Named` prints exactly like the
-//! `Identifier` it would otherwise have been — see `tsv_css/CLAUDE.md`), so no corpus diff
-//! can grade them; a lookup that wrongly rejected `red` would pass every gate this repo
-//! has. When the linter and LSP land, that changes — those tools read the classification
-//! directly and a wrong answer becomes a wrong diagnostic. Until then the generated test
-//! is the only thing standing under these sets, so it ships with every one of them.
+//! The bundled test is not a nicety. The named-color classification is **not observable in
+//! formatted output** (a `Color::Named` prints its value's own source bytes, exactly as the
+//! `Identifier` it would otherwise have been does), nor on the wire (the writer slices a
+//! declaration's value from the source and never walks the `CssValue`), so no corpus diff can
+//! grade it; a lookup that wrongly rejected `red` would pass every gate this repo has. The
+//! linter and LSP are to read the classification directly, where a wrong answer is a wrong
+//! diagnostic. Until they do, the generated test is the only thing standing under it. The unit
+//! set does show in the output, in a unit's case and a `@media` number, but only for the units
+//! a test document holds. So the test ships with every set.
 
 /// Bounds a keyword's length: the bucket table's per-letter row width and the stack buffer
 /// the case fold writes into.

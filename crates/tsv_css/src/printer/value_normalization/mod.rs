@@ -80,6 +80,20 @@ pub(crate) enum ValueReader {
 /// verbatim, and quoted strings get prettier's quote normalization (prefer single, swapping
 /// only to minimize escaping), which is `adjustStrings` on both paths.
 ///
+/// **A transcription of the two readers, not a parse of the text**, and it must not be
+/// replaced by one: neither reader's behaviour can be stated over the CSS token stream, so
+/// a correct parse would move tsv further from both. `parseValue`'s tokenizer is not CSS's,
+/// and its `splitWord` glues consecutive word tokens: `#FFF.5`, `1a.50` and `#FFF!5` are
+/// one word each, `.50#FFF` a number whose unit is `#FFF`, `50%.5` one whose unit is `%.5`.
+/// A CSS-token printer gives `#fff0.5`, `1a0.5`, `#fff!5`, `0.5#fff` and `50%0.5`, none of
+/// them what prettier prints there. `adjustNumbers` is a regex whose number spans what CSS
+/// calls two tokens: `#1.50` is `#1.5`, where the hash token's value is `1` and the number
+/// is `.50`, so a token stream gives `#10.5`. What this function owes both is their own
+/// rules. A character class measured in place of one is wrong wherever it was not measured,
+/// and there it rewrites a token rather than leaving it alone: `is_hash_word_char` ends a
+/// word early and recases the hash (`#FFF!5` → `#fff!5`), and `is_css_ident_code_point`,
+/// where a number is absorbed, lets the number normalize (`x!1.50` → `x!1.5`).
+///
 /// **Where the number pass runs at all** is the media path's first question, because
 /// `parseMediaQuery` is a node split rather than one text and `adjustNumbers` prints only
 /// `media-type` and `media-value`. A **`media-feature`** — everything up to a feature

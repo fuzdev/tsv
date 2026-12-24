@@ -115,17 +115,19 @@
 //!
 //! This file is mounted twice: as `convert::write`, the JSON copy, writing into a
 //! [`tsv_lang::JsonWriter`]; and behind `_tape` as `convert::write_tape::write`, the tape copy,
-//! writing the tape (`docs/tape_format.md`) into a `tsv_lang::tape::TapeWriter` (`write_tape.rs`).
-//! Each copy is concrete — `Sink` names its sink — so the JSON copy is the code it is with no
-//! tape at all, item for item: a writer generic over the sink inlined its JSON instance
-//! differently. What differs between the two copies is stated in the file, in two macros each
-//! mount defines before mounting it: `tape! { … }` holds what only the tape copy compiles (its
-//! sink, its string sites, its entry point, and every site's tape-structure call — through the
-//! site macros, `write_macros.rs`), and `json_only! { … }` what only the JSON copy does (its
-//! sink, its escapers, its entry points). The JSON mount expands `tape!` to nothing, so the
-//! JSON copy holds no tape call. Code inside `tape! {}` / `json_only! {}` is invisible to
-//! rustfmt (a brace macro's body is left as written), so keep those blocks to aliases and entry
-//! points, and their lines within the width by hand.
+//! writing the tape (`docs/tape_format.md`) into a `tsv_lang::tape::TapeWriter`
+//! (`write_tape.rs`). Each copy is concrete — `Sink` names its sink — so the JSON copy is the
+//! code it is with no tape at all, item for item: a writer generic over the sink inlined its
+//! JSON instance differently. Both mounts are this one file, so rustfmt, rust-analyzer and
+//! `scan:audit` read it as a single source and an edit lands in both copies. What differs
+//! between the two copies is stated in the file, in two macros each mount defines before
+//! mounting it: `tape! { … }` holds what only the tape copy compiles (its sink, its string
+//! sites, its entry point, and every site's tape-structure call — through the site macros,
+//! `write_macros.rs`), and `json_only! { … }` what only the JSON copy does (its sink, its
+//! escapers, its entry points). The JSON mount expands `tape!` to nothing, so the JSON copy
+//! holds no tape call. Code inside `tape! {}` / `json_only! {}` is invisible to rustfmt (a
+//! brace macro's body is left as written), so keep those blocks to aliases and entry points,
+//! and their lines within the width by hand.
 //!
 //! A site states its bytes ONCE, as a token spec (`raw!(w; open Rule mask { "metadata" =>
 //! ctx.has_metadata } key Rule.prelude)`): the JSON copy writes the `concat!`'d literal, the tape

@@ -681,7 +681,7 @@ impl<'a> CssParser<'a> {
     /// A comment skipped here never reaches `self.comments`, so the printer's
     /// `comments_to_emit_in_range` lookups cannot reconstruct it — in any gap the printer
     /// rebuilds from the AST (rather than emitting verbatim source), that is
-    /// silent content loss. Use `skip_whitespace_registering_comments` in those
+    /// silent content loss. Use `skip_boundary_whitespace_registering_comments` in those
     /// positions; this variant is only safe where the skipped range is re-emitted
     /// verbatim or comments are recovered by other means: its one caller is the declaration
     /// property→colon gap, reconstructed by the svelte-compat property split.
@@ -710,21 +710,15 @@ impl<'a> CssParser<'a> {
 
     /// Skip whitespace and **register** any comments encountered into `self.comments`.
     ///
-    /// Used by structured preludes (e.g. `@import`) where comments are valid between
-    /// the parsed tokens and must survive for the printer to reconstruct, even though
-    /// they're stripped from the public-AST prelude string (matching Svelte). Unlike
-    /// `skip_boundary_whitespace_and_comments`, this preserves the comments rather than
-    /// dropping them.
+    /// Unlike `skip_boundary_whitespace_and_comments`, this preserves the comments, for the
+    /// printer to reconstruct.
     ///
-    /// ⚠️ **Not the one to reach for at a SELECTOR juncture** — an at-rule prelude is a raw
-    /// scan to `parseCss` (`read_value`), so the boundary class does not apply there, which is
-    /// what leaves this variant a legitimate spelling rather than a leftover. Its callers are
-    /// now exactly the at-rule preludes (`parser/atrules/preludes.rs`), and a new caller
-    /// anywhere else is the question this warning exists for. Where
-    /// `parseCss` would have run an `allow_whitespace()` first, the run has to be stepped
-    /// too: use
+    /// ⚠️ **Not the one to reach for at a juncture**, a selector's or a structured prelude's:
+    /// it stops at a boundary run, which the lexer reads as an identifier, so the prelude
+    /// behind it is rejected or falls to the verbatim path. Use
     /// [`skip_boundary_whitespace_registering_comments`](Self::skip_boundary_whitespace_registering_comments),
-    /// which is this loop plus that step and answers the same `bool`.
+    /// which is this loop plus that step and answers the same `bool`. The one caller here is
+    /// the gap behind a `@custom-selector` list.
     ///
     /// Returns whether a `<whitespace-token>` was among what it skipped — the boundary twin
     /// generalizes that answer to "whitespace at this juncture", boundary members included.
