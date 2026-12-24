@@ -407,14 +407,13 @@ pub(crate) struct Printer<'a> {
     /// component bodies, every block section, special elements), so while a fragment's
     /// children are being built this is the indent level their bodies are EXPECTED to render
     /// at: the level a nested `<style>`'s CSS — written, not built as a doc — is formatted at
-    /// ([`Printer::body_indent_level`]). It is a count, not a measurement: a parent that hugs
-    /// its content without indenting it (`x<span><style>…</style></span>y`) renders shallower,
-    /// which is why `build_nested_style_body_doc` formats a second time one level deeper and
-    /// lets the host's renderer place each line rather than trusting this number — except
-    /// where the deeper format wraps differently, when the body keeps this count. Maintained
-    /// in ONE place, the three fragment builders every child list goes through
-    /// ([`Printer::enter_fragment`]), never at the indent sites, so a new container cannot
-    /// forget it.
+    /// ([`Printer::body_indent_level`]). It is a count, not a measurement: no spelling where the
+    /// two part is known to be reachable, but nothing about the count guarantees it, so
+    /// `build_nested_style_body_doc` formats a second time one level deeper and lets the host's
+    /// renderer place each line rather than trusting this number — except where the deeper
+    /// format wraps differently, when the body keeps this count. Maintained in ONE place, the
+    /// three fragment builders every child list goes through ([`Printer::enter_fragment`]),
+    /// never at the indent sites, so a new container cannot forget it.
     fragment_depth: Cell<usize>,
     /// The CSS printer's boundary-whitespace precondition over this whole document
     /// (`tsv_css::__private::HostBoundaryScan`), taken on the first `<style>` island that asks and
@@ -734,7 +733,7 @@ impl<'a> Printer<'a> {
 
     /// The indent level at which the body of an element being built right now is expected to
     /// render: one past the element's own, which is its parent fragment's depth. See
-    /// [`Printer::fragment_depth`] for when the element renders shallower than that.
+    /// [`Printer::fragment_depth`] for why that is a count and not a measurement.
     pub(crate) fn body_indent_level(&self) -> usize {
         self.indent_level + self.fragment_depth.get()
     }

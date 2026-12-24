@@ -4,7 +4,7 @@
 //
 // The `_doc` suffix distinguishes doc-IR builders; the whole template fragment
 // (root and nested) renders through these builders — there is no separate buffer
-// printer (the root-fragment renderer lives in `crate::printer::mod`).
+// printer (the root-fragment renderer lives in `crate::printer::root`).
 //
 // - **fragment_doc.rs** - Core doc-based fragment formatting (sibling walk, node dispatch)
 // - **fragment_boxless.rs** - Nested `<script>` / `<style>` glue analysis (per-fragment flags, edge index)
@@ -30,10 +30,11 @@ mod helpers;
 mod special_doc;
 mod tags_doc;
 
-// Shared with the root-fragment printer (`crate::printer::mod`) for run detection.
+// Shared with the printer's own state (`crate::printer`) and the root-fragment printer
+// (`crate::printer::root`), for the glue answers and run detection.
 pub(crate) use fragment_boxless::{GlueCache, GlueScratch, IndexedFragment};
 pub(crate) use helpers::is_control_flow_block;
 
-// Shared with the `<svelte:options>` printer (`crate::printer::mod`) — the one tag head
+// Shared with the `<svelte:options>` printer (`crate::printer::root`) — the one tag head
 // printed outside the element pipeline, but through the same attribute-list emitter.
 pub(in crate::printer) use element_doc::AttrGaps;

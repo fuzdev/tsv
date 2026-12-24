@@ -992,10 +992,11 @@ impl<'a> SvelteParser<'a> {
 
     /// Parse a standalone type annotation (`: Type`) and collect any comments.
     ///
-    /// The `{#each}` head is the one block reader that parses its binding's
-    /// annotation separately — its pattern slice must stop before the
-    /// `, index` / `(key)` tail — so it cannot ride `parse_ts_pattern`'s
-    /// single sub-parse the way `{:then}` / `{:catch}` do.
+    /// The annotation of every `read_pattern` binding (`{#each}`'s context, a `{:then}` /
+    /// `{:catch}` value, the `{@const}` id) is read through it, by the one reader of those
+    /// positions (`SvelteParser::parse_block_pattern`). The pattern beside it is read apart
+    /// ([`Self::parse_ts_pattern`], or a plain name pushed with no parse), as it is for
+    /// canonical Svelte.
     ///
     /// Returns only the annotation: its `span.end` is the consumed extent, and
     /// the sub-parser's own stop position is not offered because the lexer's
@@ -1025,8 +1026,8 @@ impl<'a> SvelteParser<'a> {
     /// for canonical (`read_pattern` calls `read_type_annotation` after it), so the caller
     /// reads it through [`Self::parse_ts_type_annotation`].
     ///
-    /// The `{#each}` head attaches its separately-parsed annotation by appending the
-    /// annotated row in the bare one's place (`attach_pattern_type_annotation`).
+    /// That reader attaches the separately-parsed annotation by appending the annotated row
+    /// in the bare one's place (`attach_pattern_type_annotation`).
     pub(crate) fn parse_ts_pattern(
         &mut self,
         source: &str,

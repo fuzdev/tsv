@@ -881,14 +881,15 @@ error — `Nesting exceeds tsv's depth limit of 256 wire levels`, or `Chain of o
 accesses, calls, assertions or type suffixes exceeds tsv's length limit` — in every
 language and across the islands of a Svelte document, which share one count. Svelte's
 parser, acorn and acorn-typescript accept deeper input, until V8's own stack stops them
-with a `RangeError`. That makes the limit a **sanctioned over-rejection on a floor**: every
-walk tsv runs over an accepted tree — the wire writers, the printers, the type strip —
+with a `RangeError`. How deep that is depends on the Node running the oracle, not on the
+oracle's packages, so CI's Node and a local one can answer such an input differently. Since
+those parsers accept deeper input, the limit is a **sanctioned over-rejection on a floor**:
+every walk tsv runs over an accepted tree — the wire writers, the printers, the type strip —
 recurses, and an overflow aborts the host process rather than raising an error, so a tree
 too deep for the stack contract is not built. The nesting counted includes the grouping
 parens a format would add, so the formatted output of an accepted document always parses
-again. Every input the conformance gates parse sits
-under both limits (the closest, tsc's binder stress files, near the spine limit); real
-code nests and chains far below either.
+again. Every input the conformance gates parse sits under both limits (the closest, tsc's
+binder stress files, near the spine limit); real code nests and chains far below either.
 
 The limits, what they count, how they are sized and the stack contract they keep are in
 [cli.md §Recursion Depth](./cli.md#recursion-depth); `tests/depth_limit.rs` pins the

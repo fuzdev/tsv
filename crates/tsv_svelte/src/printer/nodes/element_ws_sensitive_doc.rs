@@ -301,9 +301,10 @@ impl<'a> Printer<'a> {
     /// [`Self::build_ws_sensitive_head_with_content_doc`] off `edges`, so the `>` hugs the last
     /// list member and each delimiter reads its own content edge.
     ///
-    /// Three callers, one shape: a `<pre>` / `<textarea>` (or an inline element inside one)
-    /// with content ([`Self::build_whitespace_sensitive_element_doc`], whose nested `<script>` /
-    /// `<style>` hands in edges with the closing tag held whole —
+    /// Three callers, one shape: a `<textarea>` or an inline element or component inside a
+    /// `<pre>`, with content, and a block element (`<pre>`, a `<div>` inside one) whose
+    /// attribute list ends on a `//` ([`Self::build_whitespace_sensitive_element_doc`], whose
+    /// nested `<script>` / `<style>` hands in edges with the closing tag held whole —
     /// [`ContentEdges::with_whole_close`]), a head `<title>` (`build_title_content_doc`) and
     /// every special element inside a whitespace-sensitive element
     /// (`build_ws_sensitive_special_element_doc`), the last two off the content's own

@@ -381,8 +381,7 @@ pub(super) fn attach_expression_list<'a>(
 /// The queue is the script's own comments (`comments`, its `Program`'s) — the whole set,
 /// since acorn parsed the whole body — and the preceding HTML comment rides along as the
 /// `Program`'s first `leadingComments` entry (Svelte's positionless
-/// `{type: "Line", value}` shape). The `options: null` non-TS quirk is
-/// reproduced at emit time (schema-driven), so it never perturbs the walk.
+/// `{type: "Line", value}` shape).
 pub(super) fn attach_script<'a>(
     comments: &'a [Comment],
     attach: AttachInputs<'a>,

@@ -122,8 +122,8 @@ pub(super) struct ElementParts<'a> {
 /// `classify_tag`, so the printer re-derives nothing per element — one field read, no
 /// per-element `String`. Emission is a span-identity `source_span` slice of the tag name.
 ///
-/// A named struct rather than a tuple: these are seven independent bools that would otherwise
-/// be positional and silently misorderable at the call site (the same reason
+/// A named struct rather than a tuple: these are independent bools that would otherwise be
+/// positional and silently misorderable at the call site (the same reason
 /// [`MultilineInputs`](super::element_analysis) exists).
 #[expect(clippy::struct_excessive_bools)]
 #[derive(Clone, Copy)]

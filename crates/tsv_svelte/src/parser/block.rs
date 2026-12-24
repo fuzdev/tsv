@@ -190,11 +190,8 @@ struct EachRun {
 ///
 /// ⚠️ **Both** assertion keywords continue the chain; only `as` can BE the separator. The
 /// chain is `as`/`satisfies` interleaved (`xs as A satisfies B as item`), and a walk that
-/// recognized `as` alone stopped dead at the first `satisfies`, handing its whole tail to
-/// the binding parser. That is an over-rejection the byte scan this replaced did *not*
-/// have — a scan looking for the last ` as ` steps over an intervening `satisfies` without
-/// having to know it exists — so it is the one axis where modelling the grammar costs
-/// something, and the cost is paid by naming both keywords rather than by scanning.
+/// recognized `as` alone would stop at the first `satisfies`, hand its whole tail to the
+/// binding parser and reject a head canonical accepts.
 ///
 /// ⚠️ Asking the type grammar is the point, and a bracket-depth byte scan cannot replace
 /// it. `<`/`>` are not a bracket pair, so an arrow's `>` closes a depth nothing opened:
@@ -901,13 +898,13 @@ impl<'a> SvelteParser<'a> {
     ///
     /// The annotation attaches through `tsv_ts::__private::attach_pattern_type_annotation`, which
     /// owns the span convention: the span stays on the **bare** binding for every kind (only a
-    /// destructuring pattern's wire `end` widens at emit time — the one kind whose byte range and
-    /// `loc` genuinely disagree; an annotated identifier stays bare on the wire too, per Svelte's
-    /// `read_pattern`). So `pattern.span().end` is the bare end, and the returned offset —
-    /// `tsv_ts::__private::pattern_binding_end` — the end past any annotation. A comment in the gap
-    /// on either side of the annotation is rejected by the reads that bound it: the annotation
-    /// parse starts only at a `:`, and the caller's own check of what follows the returned offset
-    /// (`, index`, `}`, `=`) finds anything else there.
+    /// destructuring pattern's wire `end` widens at emit time, its `loc` with it, where Svelte
+    /// leaves its own `loc` at the bracket; an annotated identifier stays bare on the wire too,
+    /// per Svelte's `read_pattern`). So `pattern.span().end` is the bare end, and the returned
+    /// offset — `tsv_ts::__private::pattern_binding_end` — the end past any annotation. A comment
+    /// in the gap on either side of the annotation is rejected by the reads that bound it: the
+    /// annotation parse starts only at a `:`, and the caller's own check of what follows the
+    /// returned offset (`, index`, `}`, `=`) finds anything else there.
     pub(super) fn parse_block_pattern(
         &mut self,
         input: &str,

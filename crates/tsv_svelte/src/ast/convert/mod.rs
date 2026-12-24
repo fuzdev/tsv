@@ -6,7 +6,7 @@
 //! template-expression island hands `tsv_ts`'s `CommentAttach` — its comment
 //! window plus what acorn's walk reads about a root — which that one walk then
 //! drives from its own node opens and closes. `special.rs` holds the
-//! `<svelte:options>` readers and the component-global TypeScript decision.
+//! `<svelte:options>` readers.
 //!
 //! The writer is mounted once per sink: here the JSON copy, and behind `_tape` the tape copy
 //! (`write_tape.rs`, which mounts `write.rs` a second time). Each mount defines `tape!` and

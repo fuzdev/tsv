@@ -124,7 +124,9 @@ pub(crate) const fn is_collapsible_ws(b: u8) -> bool {
 /// ⚠️ Not for a trim: `trim_matches(f)` and its halves build a searcher that decodes a char
 /// from an end before it can reject, and a text node's edges are asked once per node — use
 /// `trim_start_collapsible_ws` / `trim_end_collapsible_ws`, which are the same answer on
-/// bytes, since every member of this class is one ASCII byte.
+/// bytes, since every member of this class is one ASCII byte. The byte walk pays here because
+/// what it walks is long (an edge is a newline and its indent): a one-space trim gains only
+/// where its byte body inlines, the form of `tsv_lang`'s `trim_start_js_whitespace`.
 #[inline]
 pub fn is_collapsible_ws_char(c: char) -> bool {
     matches!(c, ' ' | '\t' | '\n' | '\r')

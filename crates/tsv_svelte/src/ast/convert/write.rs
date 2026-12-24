@@ -51,12 +51,11 @@
 //!   `VariableDeclaration` structure (the `{@const}` declaration `end` is always
 //!   `tag.span.end - 1`, Svelte's `parser.index - 1`); when the document has a
 //!   template comment the init/declaration subtree runs its own attach.
-//! - **`<script>` content** always fuses via `write_program_embedded`: an
-//!   eligible script (`lang="ts"` ∧ no script comments ∧ no preceding HTML
-//!   comment) with no attach at all; an ineligible one (a plain non-`lang="ts"` script, one
-//!   with comments, or one with a preceding HTML comment) with the schema-driven
-//!   `options: null` quirk and, when it has comments, an online attach (the
-//!   preceding HTML comment prepended to the `Program`'s `leadingComments`).
+//! - **`<script>` content** always fuses via `write_program_embedded`, in one
+//!   module shape whether or not the script is `lang="ts"`: a script with
+//!   comments of its own or a preceding HTML comment with an online attach (the
+//!   preceding HTML comment prepended to the `Program`'s `leadingComments`),
+//!   any other with no attach at all.
 //!
 //! **The comment attach** (`ast/convert/comment_attachment.rs`'s `attach_*`, `tsv_ts`'s
 //! `CommentAttach`) runs **online**, off this one emission: acorn assigns a
