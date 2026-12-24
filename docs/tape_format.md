@@ -164,8 +164,9 @@ Two words `[a, b]`, both in UTF-16 code units:
 
 The **source** a tape is written against is the text the wire's offsets index: the parsed
 source, less a leading byte-order mark for a Svelte or CSS document, whose wires elide it as
-Svelte's `parse` and `parseCss` do (crates/tsv_wasm/CLAUDE.md §The Span-Only Wire). Offsets
-that count UTF-16 units index a JS string directly; the transcoder maps them to bytes.
+Svelte's `parse` and `parseCss` do
+([architecture.md §Line terminators](./architecture.md#line-terminators-parse-takes-the-authors-bytes-format-folds-first)).
+Offsets that count UTF-16 units index a JS string directly; the transcoder maps them to bytes.
 
 A ref names its TEXT, not where that text was found: any source slice whose text equals the value
 is a valid ref, and the pool may hold its entries in any order, a text more than once. The
@@ -500,8 +501,9 @@ parse-capable packages' `./parse` entries (and `@fuzdev/tsv-parse-wasm`'s root) 
 `create_parse_api`'s `engine.parse` with `create_tape_parse` (`tape_engine.js`), which calls the
 engine's raw `parse_tape_<lang>`, decodes a returned tape with `decode_tape` against the text the
 wire indexes (the source, less a leading BOM for Svelte and CSS), and passes a failure through.
-No npm engine emits the JSON wire — `JSON.stringify` of the decoded tree is that wire, byte for
-byte, which is how the packages' `tsv parse` (`cli.js`) prints it; the native CLI, the C FFI's
+No npm engine emits the JSON wire — the decoded tree, stringified with the two values JSON cannot
+hold spelled as the wire spells them, is that wire, byte for byte, which is how the packages'
+`tsv parse` (`cli.js`) prints it; the native CLI, the C FFI's
 `tsv_parse_<lang>` and the Rust crates keep the JSON wire. Decoding is synchronous and calls
 nothing in between, which is what each binding's hand-over relies on:
 
@@ -535,7 +537,7 @@ nothing in between, which is what each binding's hand-over relies on:
   or the `{"error": …}` JSON — a `Box<[u32]>` freed by `tsv_free_tape(ptr, len)`, with
   `*out_len` the byte length.
 
-A tape the sink refuses out of a binding is thrown, its message one helper's
-(`tsv_binding::tape::tape_failure_message`): a tape the writers write is refused only on size
+A tape the sink refuses is thrown by the two JS bindings and returned as an error payload by the
+C FFI, its message one helper's (`tsv_binding::tape::tape_failure_message`): a tape the writers write is refused only on size
 (`the parse does not fit a tape: …`), or for a writer bug the sink caught (`internal error: a
 writer bug: …`).

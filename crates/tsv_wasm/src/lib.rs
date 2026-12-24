@@ -89,6 +89,13 @@ static ALLOCATOR: talc::cell::TalcSyncCell<talc::wasm::WasmGrowAndExtend, talc::
 // call still traps, and the instance stays callable afterwards because the
 // arena helpers park (see the doc-arena note above).
 //
+// A stack overflow is the exception, and no hook runs for it. The target puts the
+// 1 MiB shadow stack first in linear memory (`--stack-first`), so an overflow walks
+// off address 0 into `memory access out of bounds` rather than quietly over the data
+// segments; and a trap does not restore `__stack_pointer`, a plain mutable global, so
+// every later call on the instance throws too. The npm glue's `reinstantiate()`
+// (`scripts/patch_npm_package.ts`) is the way out.
+//
 // `console.error` is declared directly rather than pulled from `web_sys` /
 // `console_error_panic_hook`: the binding is three lines, and `console` lives in
 // `web_sys` (not the `js-sys` the parse exports use), so either would be a new
@@ -299,6 +306,8 @@ pub fn strip_typescript(source: &str, source_type: JsValue) -> Result<JsValue, J
 pub fn parse_imports_typescript(source: &str, source_type: JsValue) -> Result<JsValue, JsValue> {
     let goal =
         wasm_source_type(SourceTypeArg::read(&source_type), true, Family::Imports).map_err(err)?;
+    // One JSON string rather than objects built here: those would cost a property set per
+    // field across the boundary, measured slower than the string plus the facade's `JSON.parse`.
     match parse_imports_json!(goal, tsv_ts, source, goal, |e| parse_failure(&e)) {
         Ok(json) => Ok(JsValue::from_str(&json)),
         Err(failure) => failure.into_return(),
