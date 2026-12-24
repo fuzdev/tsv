@@ -232,13 +232,11 @@ fn test_format_jobs_one() {
     }
 }
 
-/// `--jobs 0` is a width, not an opt-out — it means the same as `--jobs 1`.
-/// Both discovery paths must agree on that: a **directory** streams into the
-/// pool and an **explicit file argument** collects first, and both clamp.
-/// Unclamped, the streamed path leaves every file unclaimed and reports a "worker
-/// thread panicked" error for a worker it never spawned.
+/// `--jobs 0` formats every file, whether discovery streams (a **directory**) or collects
+/// first (an **explicit file argument**). A pool of no workers would too, on the calling
+/// thread, so this can't tell the width: `test_format_jobs_zero_asks_for_one_worker` does.
 #[test]
-fn test_format_jobs_zero_means_one() {
+fn test_format_jobs_zero_formats_every_file() {
     let dir = temp_dir("jobs_zero");
     fs::write(dir.join("a.ts"), UNFORMATTED_TS).unwrap();
     fs::write(dir.join("b.ts"), UNFORMATTED_TS).unwrap();
@@ -262,6 +260,47 @@ fn test_format_jobs_zero_means_one() {
         String::from_utf8_lossy(&collected.stderr)
     );
     assert_eq!(fs::read_to_string(dir.join("a.ts")).unwrap(), FORMATTED_TS);
+}
+
+/// `--jobs 0` is a width, not an opt-out: it asks for one worker, as `--jobs 1` does, on
+/// the streamed path (one directory root) and the collected one (the same root twice).
+/// A streamed run with no worker would format nothing until its walk was over.
+///
+/// The one place a width shows is where the OS refuses it: a pool that asked for a worker
+/// says it could not start one, and a pool of none asked for nothing. The address-space
+/// limit holds the stack `main` runs the command on but no second one beside it
+/// (`cli/stack.rs`), and `--jobs 1` is the control that the limit bites. Linux-only, as
+/// `test_format_jobs_beyond_the_thread_limit_narrows_the_pool` is, for its reason.
+#[cfg(target_os = "linux")]
+#[test]
+fn test_format_jobs_zero_asks_for_one_worker() {
+    let dir = temp_dir("jobs_zero_width");
+    let names = ["a.ts", "b.ts"];
+    let bin = built_tsv().display().to_string();
+    let root = format!("\"{}\"", dir.display());
+    for targets in [root.clone(), format!("{root} {root}")] {
+        for jobs in ["1", "0"] {
+            for name in names {
+                fs::write(dir.join(name), UNFORMATTED_TS).unwrap();
+            }
+            let output = Command::new("sh")
+                .arg("-c")
+                .arg(format!(
+                    "ulimit -v 65000; exec \"{bin}\" format --jobs {jobs} {targets}"
+                ))
+                .output()
+                .expect("Failed to execute sh");
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            assert_eq!(output.status.code(), Some(0), "stderr: {stderr}");
+            assert!(
+                stderr.contains("could not start format workers"),
+                "--jobs {jobs} {targets} asked for no worker: {stderr}"
+            );
+            for name in names {
+                assert_eq!(fs::read_to_string(dir.join(name)).unwrap(), FORMATTED_TS);
+            }
+        }
+    }
 }
 
 /// A `--jobs` count the OS refuses must **narrow the pool**, not fail the run.

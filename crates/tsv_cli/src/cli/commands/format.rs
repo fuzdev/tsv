@@ -61,8 +61,7 @@ pub struct FormatCommand {
 ///
 /// Both routes read their slots out of one `slot_outcomes` (`cli/pool.rs`), and an empty
 /// slot means one thing: a worker died *outside* `catch_unwind`, which cannot happen in
-/// release (`panic = "abort"` kills the process first). `test_format_jobs_zero_means_one`
-/// in `tests/cli_tests/` asserts a `--jobs 0` run never produces it.
+/// release (`panic = "abort"` kills the process first).
 const WORKER_PANICKED: &str = "worker thread panicked";
 
 /// What path mode does with a file whose output differs from its source: write it back,
@@ -345,7 +344,7 @@ fn exit_if_nothing_in_scope(file_count: usize, diagnostics: &Diagnostics) {
 /// and for multiple roots, whose canonical-path dedup needs every path in hand.
 fn format_collected(paths: &[String], mode: FormatMode, jobs: usize) -> Formatted {
     let Discovered { files, diagnostics } =
-        discover_files_on(paths, jobs.max(1)).unwrap_or_else(|bad_args| exit_bad_args(&bad_args));
+        discover_files_on(paths, jobs).unwrap_or_else(|bad_args| exit_bad_args(&bad_args));
     report_discovery(&diagnostics);
     exit_if_nothing_in_scope(files.len(), &diagnostics);
     let outcomes = format_files(&files, mode, jobs);
