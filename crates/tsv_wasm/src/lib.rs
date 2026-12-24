@@ -532,10 +532,11 @@ impl IgnoreStack {
         tsv_discover::gitignore_symlink_warning(path)
     }
 
-    /// The traversal error for a relative directory root that the working directory cannot
-    /// resolve (it was deleted), delegating to `tsv_discover::unresolvable_root_error`. A
-    /// method so it rides the class re-export; the receiver is unused - the refusal comes
-    /// before any matcher is assembled. Single source of truth with the native CLI.
+    /// The traversal error for a relative path argument, a directory root or a file, that the
+    /// working directory cannot resolve (it was deleted), delegating to
+    /// `tsv_discover::unresolvable_root_error`. A method so it rides the class re-export; the
+    /// receiver is unused - the refusal comes before any matcher is assembled. Single source of
+    /// truth with the native CLI.
     pub fn unresolvable_root_error(&self, root: &str) -> String {
         tsv_discover::unresolvable_root_error(root)
     }
@@ -821,8 +822,8 @@ mod tests {
     }
 
     /// The raw module's decoder: an unset source type stays unset (each family reads
-    /// it its own way), a set one decodes exactly, and both refusals are worded as the
-    /// facade and `tsv_napi` word them.
+    /// it its own way), a set one decodes exactly, and both refusals are worded as
+    /// `tsv_napi` words them, the goalless one as the facade does too.
     #[test]
     fn wasm_source_type_decodes_and_words_every_refusal() {
         assert_eq!(

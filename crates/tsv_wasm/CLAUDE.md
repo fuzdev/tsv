@@ -6,10 +6,10 @@ WebAssembly bindings for `tsv`. Three npm packages from one Rust crate via the `
 - `@fuzdev/tsv-format-wasm` — `--no-default-features --features format`, format only
 - `@fuzdev/tsv-parse-wasm` — `--no-default-features --features parse`, parse only (the printers
   drop out at link time; bundles `tsv_ast.d.ts`, generated from `tsv_ast_schema.json`, for typed returns)
-- `@fuzdev/tsv-wasm` — the default build: everything — the type strip (`strip_typescript`,
-  the `strip` feature) and the import records (`parse_imports_typescript` /
-  `parse_imports_svelte`, the `imports` feature), neither of which a subset enables, included —
-  plus the `tsv` CLI from `npm/cli.js`
+- `@fuzdev/tsv-wasm` — the default build: format and parse, plus what no subset carries: the
+  type strip (`strip_typescript`, the `strip` feature), the import records
+  (`parse_imports_typescript` / `parse_imports_svelte`, the `imports` feature) and the `tsv`
+  CLI from `npm/cli.js`
 
 Why three: each name stays true for good. A subset is a real subset, built without the other
 half's code rather than shipping it unused, and removing an export from a published package
@@ -45,9 +45,9 @@ one set of error texts by construction rather than by a parity test. Each packag
 `parse.js`) is a thin adapter: it hands `create_format_api` / `create_parse_api` its engine's
 functions (and, in the two packages that carry them, `create_strip_api` / `create_imports_api`) and re-exports the result by name. The wasm entries' export list is extracted
 from the generated JS (`scripts/patch_npm_package.ts`), so a language a new `lang_bindings!`
-arm adds flows through without an edit here — its declarations do not: a new language also
-needs one in `npm/facade_format.d.ts` / `npm/facade_parse.d.ts`, and `patch_npm_package.ts`
-fails the build without it.
+arm adds flows through without an edit to the patcher — its declarations do not: a new language
+also needs one in `npm/facade_format.d.ts` / `npm/facade_parse.d.ts`, and
+`patch_npm_package.ts` fails the build without it.
 
 Every export takes `(source, options?)` with an acorn-style bag:
 `parse_<lang>(source, {locations?, sourceType?})`, `format_<lang>(source, {sourceType?})`.
@@ -121,10 +121,11 @@ thrown — built by `failure_result` in either crate (here a hand-declared `#[wa
 extern` `Object` with a constructor and setters, `PlainObject` in `src/lib.rs`, since the
 format-only build carries no `js-sys`; in `tsv_napi`, `Object::new` on the injected `Env`),
 the two setting the keys in one order. The facade tells product from failure by type: the
-product of `format_*` and `strip_*` is a string and of `parse_tape_*` a `Uint32Array`, and a
-failure is neither. The success path carries nothing extra: a string export's product is
-returned as a `JsValue` string (one decode, as a `String` return costs), a tape as the words
-(§The Tape Export), and the facade copies nothing of it. A failure it does copy:
+product of `format_*`, `strip_*` and `parse_imports_*` is a string and of `parse_tape_*` a
+`Uint32Array`, and a failure is neither. The success path carries nothing extra: a string
+export's product is returned as a `JsValue` string (one decode, as a `String` return costs), a
+tape as the words (§The Tape Export), and the facade copies nothing of it. A failure it does
+copy:
 `read_failure` (in `api.js`) checks the failure's shape and hands back the engine's object
 rebuilt key for key in the facade's own realm — the N-API addon builds its object in the host's
 main realm, which a caller in a `node:vm` context or a vitest vm pool does not share, so without
@@ -152,8 +153,13 @@ kind takes `sourceType` as a format's does), and an engine failure with no point
 itself. The raw export is `strip_typescript(source, source_type?)` — the flat shape, its unset
 source type read as a format reads one (`tsv_binding::Family::Strip`) — returning the code or the
 `{ok: false, error}` it built, the refusal's `construct` the construct's snake_case name
-(`StripRefusedConstruct::as_str`), which `api_strip.js` checks against the set it knows. `api_strip.js`
-imports nothing but `api.js`'s readers, and the patcher stages it into the `all` variant alone.
+(`StripRefusedConstruct::as_str`), which `api_strip.js` checks against the set it knows. A new
+construct is added by hand to `CONSTRUCTS` in `npm/api_strip.js`, to `StripRefusedConstruct` in
+`npm/facade_strip.d.ts`, to the lists in `scripts/strip_suite.ts`,
+`scripts/npm_api_strip_test.ts` and `scripts/typecheck_packages.ts`, and to the table in
+[docs/strip.md](../../docs/strip.md); one missing from `CONSTRUCTS` is thrown as an engine bug
+instead of returned. `api_strip.js` imports nothing but `api.js`'s readers, and the patcher
+stages it into the `all` variant alone.
 
 **The imports family** (`npm/api_imports.js` + `npm/facade_imports.d.ts`, in `@fuzdev/tsv-wasm`
 and the native `@fuzdev/tsv` alone — [docs/imports.md](../../docs/imports.md)).
@@ -188,11 +194,11 @@ tests pin the texts.
 **The raw exports refuse rather than default.** A caller importing the wasm-bindgen
 module past the facade gets a typed error, not a silent `Module`: `wasm_source_type` in
 `src/lib.rs` decodes the optional string through `tsv_binding::decode_source_type`, the decoder
-`tsv_napi`'s `napi_source_type` shares — a source type on a goalless language and a value naming
-neither goal both throw, in
-`tsv_binding`'s words (`invalid sourceType 'sloppy' (expected 'script' or 'module')`), not the
-facade's. The argument is a `JsValue`, not an `Option<String>`, because
-wasm-bindgen's release glue coerces a wrong-typed string argument rather than refusing it
+`tsv_napi`'s `napi_source_type` shares — a source type on a goalless language throws in the
+facade's words, and a value naming neither goal in `tsv_binding`'s own (`invalid sourceType
+'sloppy' (expected 'script' or 'module')`). The argument is a `JsValue`, not an
+`Option<String>`, because wasm-bindgen's release glue coerces a wrong-typed string argument
+rather than refusing it
 (a number, boolean or object becomes `""`, an array throws from inside the glue); read off
 the `JsValue`, a value that is not a string throws by its kind (`invalid sourceType:
 expected a string ('script' or 'module'), got a number`) — where N-API refuses it at its own
@@ -254,7 +260,7 @@ imports `./parse` initializes from that entry (a second compile) rather than the
 **The format-only package loads no parse code.** `api.js` imports nothing;
 `api_parse.js` imports `api.js`'s reader alone. `@fuzdev/tsv-format-wasm`
 ships `api.js` alone — neither `api_parse.js` nor `locations.js` (nor the tape route) is in
-its `files`, and its entries — the one-file layout, untouched by the split — import neither
+its `files`, and its entries — the one-file layout — import neither
 (`scripts/test_npm.ts` asserts both). The parse-only package ships `api.js` too
 (`api_parse.js` imports its reader) but not the format declarations.
 
@@ -293,27 +299,24 @@ entry's (the napi `index.d.ts` / `parse.d.ts` the same way):
 argument narrows the failure to what the formatter returns, only Svelte's refusing a source that
 parses (`api.js` grades each formatter's kinds to match). Each result narrows on `ok`, its error
 on `kind`.
-They are named apart from `api.js` / `api_parse.js` on purpose: they
-declare the entries' re-exports, not those modules' own exports (`read_options`,
-`create_*_api`), and a `.d.ts` sharing a `.js`'s basename is read as that module's types —
-under `moduleResolution: node10`, which ignores `exports`, a deep import of `api.js` would
-type-check as the published functions and be `undefined` at runtime.
+They are named apart from `api.js` / `api_parse.js` on purpose, and a new facade module's
+declarations must be too: `npm/facade_format.d.ts`'s header says why.
 
 No overloads: `tsv_ast.d.ts` declares `loc?` optional on every node, as
 estree and acorn's own declarations do, so a caller who passed `{locations: true}` narrows
-or `!`s the `ast`. `patch_npm_package.ts` fails the build when a published function or option type
-has no declaration there. The wasm-bindgen-generated `tsv_wasm.d.ts` types only the raw
-module (`source_type: any`, required, from the `JsValue` decoder; an `any` return) — no entry re-exports a function
-from it. Their exact option shapes are [The Option Interfaces](#the-option-interfaces).
+or `!`s the `ast`. `patch_npm_package.ts` fails the build when a published function has no
+declaration in its `facade_*.d.ts`, or a class none in the generated `tsv_wasm.d.ts`; the option
+and result type names are read off the facade files, so a missing one is not caught there. The
+wasm-bindgen-generated `tsv_wasm.d.ts` types only the raw module (`source_type: any`, required,
+from the `JsValue` decoder; an `any` return) — no entry re-exports a function from it. Their
+exact option shapes are [The Option Interfaces](#the-option-interfaces).
 
 ## Panic Reporting
 
-A `#[wasm_bindgen(start)]` hook forwards panic messages to `console.error`
-(**measured at under +0.1% raw and gzipped** on `@fuzdev/tsv-format-wasm`, ~1.3 KB
-raw), because under the shipped `panic = "abort"` + `strip` a
-panic reaches the host as a bare `RuntimeError: unreachable`. The why — and why
-the `console.error` binding is hand-rolled rather than a dep — is in the comment
-above the hook in `src/lib.rs`.
+A `#[wasm_bindgen(start)]` hook forwards panic messages to `console.error`, because
+under the shipped `panic = "abort"` + `strip` a panic reaches the host as a bare
+`RuntimeError: unreachable`. The why — and why the `console.error` binding is
+hand-rolled rather than a dep — is in the comment above the hook in `src/lib.rs`.
 
 Diagnostic only: the call still traps. What makes the **instance survive** it is
 [`tsv_binding`](../tsv_binding/CLAUDE.md#abort-safety-take-and-park)'s take/park.
@@ -337,33 +340,20 @@ and measured on Node and Bun, main thread and worker
 ([docs/cli.md §Recursion Depth](../../docs/cli.md#recursion-depth)). What still overflows is
 a host stack below those.
 
-**A fresh instance is what the npm packages' `reinstantiate()` export provides.**
-wasm-bindgen's `initSync` short-circuits once initialized, so `scripts/patch_npm_package.ts`
-patches the hook into the generated glue — the only module that can reach the glue's
-module-level `wasm` binding. It swaps in a fresh instance **synchronously** from the retained
-compiled `WebAssembly.Module` (no recompile), and because every glue export reads `wasm` at call
-time, every already-imported binding follows the swap with no rebind. It rides all three
-variants and every entry (the lazy entries re-export it; it self-guards until initialized).
-`npm/cli.js` calls it in `format_one` on any `WebAssembly.RuntimeError`, and on the `RangeError`
-V8 raises when a deep call exhausts its native stack first (which strands the instance too) — in
-both roles, the sequential path and each pool worker — so one outsized file costs one honest
-per-file error instead of poisoning the rest of the run (a stranded instance reports every later
-call as `memory access out of bounds`). Consumers that loop over files on one instance should do
-the same.
+**A fresh instance is what the npm packages' `reinstantiate()` export provides**, on all three
+variants and every entry; `scripts/patch_npm_package.ts` step 1b patches it into the generated
+glue and says how. `npm/cli.js` calls it in `format_one` on any `WebAssembly.RuntimeError`, and
+on the `RangeError` V8 raises when a deep call exhausts its native stack first (which strands
+the instance too) — in both roles, the sequential path and each pool worker — so one outsized
+file costs one honest per-file error instead of poisoning the rest of the run (a stranded
+instance reports every later call as `memory access out of bounds`). Consumers that loop over
+files on one instance should do the same.
 
 Wasm-backed objects from before the swap (`IgnoreStack`) are invalidated — rebuild them after.
-The patcher stamps every handle with the instance generation it was minted under (on the object
-for `free()`, in the `FinalizationRegistry` held value for the GC callback). Both free paths
-no-op on a stale stamp, so a handle from a discarded instance leaks its old bytes instead of
-freeing a stale pointer into the fresh instance's allocator; every exported **method** routes
-its receiver through the same compare (`__tsv_live`) and throws on a stale one, since its pointer
-would otherwise read the fresh memory's unrelated bytes as the object. Handles minted after the
-swap free and work normally. (A module-level "has any reinstantiation happened" check is the
-wrong shape: a one-way fuse that leaks every handle after the first recovery, fresh ones
-included.) Gated by `scripts/test_npm.ts` (the poison-then-recover API contract, staged on a
-child process with V8's stack cut to a sliver; and both CLI paths, staged on a copy of the
-package whose shadow stack is cut to an eighth — no input the depth limits accept traps the
-shipped stack).
+On a stale handle a free is a no-op and a method throws; the patcher's step 1b says why. Gated
+by `scripts/test_npm.ts` (the poison-then-recover API contract, staged on a child process with
+V8's stack cut to a sliver; and both CLI paths, staged on a copy of the package whose shadow
+stack is cut to an eighth — no input the depth limits accept traps the shipped stack).
 
 ## Memory Residency
 
@@ -387,14 +377,8 @@ instance's linear memory — no copy — or the `{ok: false, error}` every parse
 object graph built node by node across the boundary (`serde_wasm_bindgen`) is measurably slower,
 and no export writes the JSON wire, so the writers' JSON copies drop out of the bundles at link
 time. `js-sys` rides the `parse` feature alone; the format-only build does not link it.
-The words are the thread's parked tape sink's own buffer (`tsv_binding::tape::with_tape_sink`,
-`tape_view` in `src/lib.rs`), the one the tape was written into, so the instance keeps one
-tape-sized buffer: the sink is taken for the call and parked back before the view is built
-(take and park, so a trap leaves the slot empty, never locked), and the view is made last, by
-the safe `js_sys::Uint32Array::new_with_byte_offset_and_length` over `wasm_bindgen::memory()`'s
-buffer as it stands after every growth the call made — never the unsafe `Uint32Array::view`. A
-`u32` buffer makes the view 4-aligned by type; the tape's exact bytes are its header's length,
-the array padded to a whole word.
+The words are the thread's parked tape sink's own buffer, and the view over them is made last,
+never by the unsafe `Uint32Array::view`: `tape_view` in `src/lib.rs` says how.
 
 **The view is valid until the next call into the instance** — a tape export there overwrites
 the buffer, and any memory growth detaches the view's buffer. A reader decodes it
@@ -657,36 +641,23 @@ import of it observes. What it fixes is reachability: Node and Bun resolve the
 bare specifier through the `node` condition, which always lands on the auto-init
 `index.js`, leaving the lazy entry unreachable off the browser path.
 
-**Overlapping inits keep one instance.** wasm-bindgen's async init tests its
-module-level `wasm` only BEFORE its awaits, so an `init()` overlapping a second `init()`, or
-an `init_sync()` run during the fetch/compile, would instantiate a second instance that,
-finishing last, silently replaces `wasm` with no generation bump: an `IgnoreStack` minted in
-between then reads the other instance's memory and answers wrongly with no stale-handle error.
-Two patches close it, one per half: `patch_npm_package.ts` re-tests `wasm` right after the glue's
-`await __wbg_load(…)` (keeping whichever instance initialized first; the late one was
-never finalized, so nothing references it), and the lazy entries' `init` shares one
-in-flight promise across overlapping calls (one compile, cleared on failure so a
-later call can retry). `scripts/test_npm.ts`'s `overlapping init` suite reproduces both in a
-fresh worker isolate.
+**Overlapping inits keep one instance.** Two patches hold it: the glue re-tests `wasm` after its
+load (`scripts/patch_npm_package.ts` step 1b says what goes wrong without it), and the lazy
+entries' `init` shares one in-flight promise across overlapping calls, cleared on failure so a
+later call can retry. `scripts/test_npm.ts`'s `overlapping init` suite covers both.
 
-`npm/cli.js` is the first consumer (see [Files](#files)), but the pair is public
-API, and reaches its own copy by relative path — so the SUBPATH is exercised only
-by the package suites: `scripts/test_npm.ts` drives a real worker through it by
-bare specifier, out of a temp `node_modules` (the only place the `exports` map is
-walked the way a consumer walks it, conditions included). That `./worker` is the same
-module instance as `browser.js`, so one `init_sync` through either serves both, rests on
-`worker.js` being `export *` from `browser.js`; the same suite pins it, initializing a
-fresh worker isolate through `./worker` and calling through `browser.js`.
+`npm/cli.js` uses the pair (see [Files](#files)), but it is public API, and `cli.js` reaches its
+own copy by relative path — so the SUBPATH is exercised only by the package suites:
+`scripts/test_npm.ts` drives a real worker through it by bare specifier, out of a temp
+`node_modules` (the only place the `exports` map is walked the way a consumer walks it,
+conditions included). That `./worker` is the same module instance as `browser.js`, so one
+`init_sync` through either serves both, rests on `worker.js` being `export *` from `browser.js`;
+the same suite pins it, initializing a fresh worker isolate through `./worker` and calling
+through `browser.js`.
 
-The declarations are **one file per entry**, and that is what makes
-`wasm_module` non-optional where it exists. `index.d.ts` (the Node/Bun entry)
-declares it `WebAssembly.Module`; `browser.d.ts` — serving both `browser.js`
-and the `./worker` subpath that re-exports it — does not declare it at all,
-because neither compiles anything until initialized and neither *has* the
-export. A single shared declaration would have to spell it `WebAssembly.Module | undefined` —
-worse than inconvenient: it names an export the browser entry does not have, so a bundler build
-fails on something the compiler waved through. The `exports` map
-therefore nests `types` inside each condition rather than hoisting it.
+The declarations are **one file per entry**: `index.d.ts` declares `wasm_module`, and
+`browser.d.ts`, which also serves `./worker`, does not, because that entry has no such export.
+Don't merge them; `scripts/patch_npm_package.ts` says why at `shared_dts`.
 
 ## Discovery Matcher + Policy (`IgnoreStack`)
 
@@ -750,12 +721,14 @@ the file a warning names), then queries:
 **Every method has a twin on the N-API `IgnoreStack`** (`crates/tsv_napi/src/lib.rs`,
 declared in `crates/tsv_napi/npm/index.d.ts`): `npm/cli.js` ships in both packages and
 calls the same methods, and `scripts/test_napi_npm.ts` fails on a method one class has and
-the other lacks — a suite `npm run check` does not run, so add the twin in the same edit.
-The twins agree on every well-formed call, but **argument checking is each engine's own**:
-the class re-exports unwrapped (no facade reads its arguments), so a wrong-typed argument
-meets wasm-bindgen's glue on one side and napi-rs's conversion on the other, which refuse
-(or coerce) it differently. Nothing relies on that seam — `npm/cli.js` always passes the
-declared types — and the `.d.ts` and READMEs say so rather than promise a shared refusal.
+the other lacks. `npm run check` does not run that suite, and the comparison is skipped when the
+staged `@fuzdev/tsv-wasm` is missing or stale, so add the twin in the same edit, then run
+`npm run build:npm:all` before `npm run test:napi:npm`. The twins agree on every well-formed
+call, but **argument checking is each engine's own**: the class re-exports unwrapped (no facade
+reads its arguments), so a wrong-typed argument meets wasm-bindgen's glue on one side and
+napi-rs's conversion on the other, which refuse (or coerce) it differently. Nothing relies on
+that seam — `npm/cli.js` always passes the declared types — and the `.d.ts` and READMEs say so
+rather than promise a shared refusal.
 
 The string-tag return for `classify_dir` (rather than a wasm-bindgen enum or a
 returned struct) needs no `patch_npm_package.ts` change and allocates no JS object
@@ -775,14 +748,14 @@ other export names the mistake. The subclass adds the guard and nothing else:
 the prototype methods, `free()`, `[Symbol.dispose]`, and the generation stamping
 the constructor does are all still the base class's, and so is `instanceof` —
 in the direction that is asked. What subclassing costs is the OTHER direction:
-the name is no longer one constructor across the entries, so an instance from
+the name is not one constructor across the entries, so an instance from
 the auto-init `index.js` is not `instanceof` the lazy entries' `IgnoreStack`.
 
 Two ways to meet that, and only one is guarded. A class RETURNED from Rust would
 be built on the base prototype by the glue's own `__wrap` and so fail the check
 against the very entry that handed it out — silently, in browsers only — which
 `scripts/patch_npm_package.ts` fails the build on (a second
-`FinalizationRegistry.register` site is the tell); no class is returned today.
+`FinalizationRegistry.register` site is the tell); no class is returned.
 The other is a consumer importing `.` and `./worker` into ONE thread and
 comparing across them, which the subpath exists precisely not to be — a worker
 imports it, and a bundler resolves both names to the same module.
@@ -891,7 +864,8 @@ discriminator-string mismatches); **(B)** every `type` discriminant the fixture 
 must name a table entry, or the `customElement` config-data `type:` key a `data` field's
 `discriminators` name (read from the table); **(C)** a computed minimal cover of every field SLOT
 (`ParentType.key -> ChildType`) in the committed `expected*.json`, typed the same way — graded
-against the CANONICAL parser's output (`loc`/`name_loc` stripped) rather than tsv's own, since
+against the CANONICAL parser's output (`loc`/`name_loc` stripped) rather than tsv's own (except
+where a fixture declares a parser divergence, whose `expected_ours.json` is graded), since
 `expected.json` is what `fixtures_update_parsed` regenerates from Svelte / acorn-typescript /
 `parseCss`.
 
@@ -906,13 +880,14 @@ text to acorn, the result carries the acorn discriminator but a different field 
 so it needs its own variant entry and interface rather than reuse, and a position holding
 either takes a union. The tell is Svelte's alone: tsv's wire gives every positioned object a `loc`,
 these included (each interface types it `loc?`), so on tsv's wire the difference
-is the field set, not the `loc`. The ones in the wire today, each with its own type, and
+is the field set, not the `loc`. The ones in the wire, each with its own type, and
 the acorn node the last is easily confused with:
 
 | position | shape | why |
 | --- | --- | --- |
 | shorthand `bind:x` / `class:x` `expression` | `SvelteShorthandIdentifier` | the directive name IS the expression; nothing parsed it, so Svelte writes **no `loc`** |
 | `<svelte:element this="div">` `tag` | `SvelteFusedLiteral` | no `loc` in Svelte's wire, and `raw` is Svelte's re-quoted form, not the author's bytes |
+| block binding (`{#each xs as x: T}`, `{:then v: T}`) `typeAnnotation` | `SvelteBlockTypeAnnotation` | Svelte builds the wrapper: no `loc` in its wire and no attached comments; the `typeAnnotation` inside is an ordinary acorn type node |
 | `{@const}` `declaration` | `SvelteConstDeclaration` / `…Declarator` | Svelte builds the wrapper: no `loc` on either in its wire, though the `id` inside has one (from Svelte's own reader, so its `loc` carries `character`) |
 | `{const}` / `{let}` `declaration` | the ordinary acorn `VariableDeclaration` | parsed, so `loc` throughout — and unlike `{@const}` it may carry MORE THAN ONE declarator |
 
@@ -951,20 +926,20 @@ canonical-accepted vanilla component can show, which tsv's permissive parser can
 - `npm/tape_decode.js` — the tape decoder, GENERATED from the table, the shape list and the hot-shape list (`npm run ast-schema:update`; docs/tape_format.md); staged into every parse-capable package beside `npm/tape_engine.js`
 - `npm/locations_core.js` — the line/column rules `locations.js` and the decoder's loc mode share (the indexed text, the line table and lookup, the Svelte `name_loc` span and the `character` stamps), internal: no entry exports it; staged wherever `locations.js` is (`scripts/npm_facade.ts`'s parse half)
 - `npm/tape_engine.js` — the tape route's adapter (`create_tape_parse`): an engine's raw `parse_tape_<lang>` exports decoded into `create_parse_api`'s `engine.parse` table (§The npm Facade); part of `scripts/npm_facade.ts`'s parse half
-- `npm/cli.js` — The `tsv` bin shipped in `@fuzdev/tsv-wasm` — mirrors `tsv_cli`'s contract (flags, exit codes, traversal); argv parsed by a transcription of argh's grammar, zero deps. Its `parse` command alone loads the parse family, by `await import('./parse.js')` (`load_parsers`), a file both packages ship, so a `format` or `strip` run loads no parse code.
-  - **Pool.** Path mode fans onto `node:worker_threads` behind `--jobs`, spawning **itself** as the worker (`isMainThread` splits the two roles) and claiming work off one `Atomics` cursor. `WORKER_FILE_THRESHOLD` gates the **default** only — a JS pool costs tens of milliseconds to bring up against the native pool's ~50 µs thread spawn. Only on the WASM engine does a width of 1 stay on the main thread: over N-API it is a pool of one worker (`resolve_route`), since a native stack overflow on the main thread is a `SIGSEGV` no catch survives and only a pool worker carries the reserved stack. An explicit `--jobs N` bypasses the threshold at any file count and is held to the native CLI's `4 × logical` ceiling (`clamp_worker_count`, restated by hand, over the same logical count — the affinity mask capped by the cgroup CPU quota, which `cgroup_cpu_quota` transcribes from Rust std because a JS runtime's `availableParallelism()` can leave it out — Node's does where `/proc/self/cgroup` lists a v1 controller first), giving the threshold something to be calibrated against.
+- `npm/cli.js` — The `tsv` bin shipped in `@fuzdev/tsv-wasm` — mirrors `tsv_cli`'s contract (flags, exit codes, traversal); argv parsed by a transcription of argh's grammar, zero deps. Its `parse` command alone loads the parse family, by `await import('./parse.js')` (`load_parsers`), a file both packages ship, so a `format` or `strip` run loads no parse code. A traversal or ignore case both CLIs must agree on goes in `tests/discovery/scenarios.json`, which runs through every walker ([tsv_discover](../tsv_discover/CLAUDE.md)).
+  - **Pool.** Path mode fans onto `node:worker_threads` behind `--jobs`, spawning **itself** as the worker (`isMainThread` splits the two roles) and claiming work off one `Atomics` cursor. `WORKER_FILE_THRESHOLD` gates the **default** only — a JS pool costs far more to bring up than the native pool's threads (its comment has the measurements). Only on the WASM engine does a width of 1 stay on the main thread: over N-API it is a pool of one worker (`resolve_route`), since a native stack overflow on the main thread is a `SIGSEGV` no catch survives and only a pool worker carries the reserved stack. An explicit `--jobs N` bypasses the threshold at any file count and is held to the native CLI's `4 × logical` ceiling (`clamp_worker_count`, restated by hand, over the same logical count — the affinity mask capped by the cgroup CPU quota, which `cgroup_cpu_quota` transcribes from Rust std because a JS runtime's `availableParallelism()` can leave it out — Node's does where `/proc/self/cgroup` lists a v1 controller first), giving the threshold something to be calibrated against.
   - **Per-engine defaults.** The threshold and `default_jobs` are keyed off the same `wasm_module` export that decides how a worker binds: the crossover and the knee are properties of the engine, not the driver (see [../../docs/cli.md](../../docs/cli.md) §Binary Structure). On WASM the pool peaks at *half* the physical cores, because V8's multithreaded wasm tier-up has claimed the rest before the first worker exists; over the N-API addon, with no compiler thread to compete with, at the core count.
   - **Overflow.** A WASM trap is contained to its file on both roles (`format_one` calls `reinstantiate` on a `WebAssembly.RuntimeError` or a native-stack `RangeError`, see [§Panic Reporting](#panic-reporting)); the `RangeError` arm is feature-detected — the native engine exports no hook and its overflow is process-fatal. Every pool worker reserves the native CLI's `STACK_SIZE` (`WORKER_STACK_SIZE_MB`, gated against `tsv_lang`'s `stack.rs` by `scripts/test_npm.ts`), and the sequential route re-runs a file whose main-thread format hit that `RangeError` in a one-worker pool (`retry_overflowed_files`), so a deep file's verdict does not depend on which route the file count picked — on Node, whose workers honor the reservation (Bun and Deno ignore it; see [../../docs/cli.md §Recursion Depth](../../docs/cli.md#recursion-depth)).
   - **Engine binding.** A worker binds by whether the main thread's `./index.js` exported a `wasm_module`: here it did, so the worker takes it through the [`./worker` entry](#the-worker-entry) and recompiles nothing; in the native package it didn't, so the worker loads the addon. Hence the **dynamic** engine import — a static one is hoisted above the branch, and the worker would pay for `./index.js` before it could ask.
-  - **Shared with native.** Also copied into the native `@fuzdev/tsv` by `scripts/build_napi_packages.ts` — one source for both packages (it imports its engine from `./index.js`, so each copy binds to its own package's engine), which the ESM loader bought like `locations.js` below. There it is the *fallback*: the bin is a napi-only dispatcher (`tsv_napi/npm/bin.cjs`) that execs the platform package's real `tsv_cli` binary, deferring to cli.js only when no binary is reachable — the dispatcher deliberately does NOT live in this shared source, so the wasm copy stays byte-identical and can never resolve a sibling-installed native binary.
+  - **Shared with native.** Also copied into the native `@fuzdev/tsv` by `scripts/build_napi_packages.ts` — one source for both packages (it imports its engine from `./index.js`, so each copy binds to its own package's engine), which works because the native loader is ESM, as for `locations.js` below. There it is the *fallback*: the bin is a napi-only dispatcher (`tsv_napi/npm/bin.cjs`) that execs the platform package's real `tsv_cli` binary, deferring to cli.js only when no binary is reachable — the dispatcher deliberately does NOT live in this shared source, so the wasm copy stays byte-identical and can never resolve a sibling-installed native binary.
   - **Path quoting.** Every path it names itself — the `--list` and changed-path lines, `error:` lines, its traversal and argument errors, `parse`'s read failure — goes through its hand restatement of `tsv_discover::quote_path` (a name holding a control character or a double quote is C-quoted as `git ls-files` prints it; the binding's warnings arrive quoted), pinned beside the native rule by `scripts/test_npm.ts` (see [../../docs/cli.md §Multi-File Formatting](../../docs/cli.md#multi-file-formatting))
 - `npm/api.js` + `npm/facade_format.d.ts`, `npm/api_parse.js` + `npm/facade_parse.d.ts`, `npm/facade_error.d.ts` (the `TsvError` base shape and the `TsvParseError` every family's result carries) — The hand-written facade every package publishes through: the options reader, the failure readers and the format family, and the parse family with the `{locations: true}` sugar (see [The npm Facade](#the-npm-facade-options--typed-returns), which also says why the declarations are named apart from their modules). Staged verbatim by `patch_npm_package.ts` (`api_parse.js` + `facade_parse.d.ts` into the parse-capable packages only, `facade_format.d.ts` into the format-capable ones) and by `scripts/build_napi_packages.ts` into the native `@fuzdev/tsv` — one source for both package sets. `scripts/npm_facade.ts` owns what both staging scripts share: the facade file table (with `locations.*` and `types/tsv_ast.d.ts` in the parse half), the `./locations` exports entry, and the re-exported type names
 - `npm/api_strip.js` + `npm/facade_strip.d.ts` — The facade's strip half (`create_strip_api`, the result object; [The npm Facade](#the-npm-facade-options--typed-returns)), staged into `@fuzdev/tsv-wasm` and the native `@fuzdev/tsv` alone, as `scripts/npm_facade.ts`'s strip family
 - `npm/api_imports.js` + `npm/facade_imports.d.ts` — The facade's imports half (`create_imports_api`), staged into the same two packages, as `scripts/npm_facade.ts`'s imports family
-- `npm/locations.js` + `npm/locations.d.ts` — Pure-JS line/column reconstruction for the span-only wire; ships in the parse-capable packages, re-exported from the `./parse` entries (`parse.js` / `parse_browser.js`, and `parse.d.ts`) by `patch_npm_package.ts`, and exported alone as the `./locations` subpath. Also copied into the native `@fuzdev/tsv` by `scripts/build_napi_packages.ts` — this file is the single source for both, which is what the napi loader being ESM bought (see [Line/Column Reconstruction Helper](#linecolumn-reconstruction-helper-npmlocationsjs))
+- `npm/locations.js` + `npm/locations.d.ts` — Pure-JS line/column reconstruction for the span-only wire; ships in the parse-capable packages, re-exported from the `./parse` entries (`parse.js` / `parse_browser.js`, and `parse.d.ts`) by `patch_npm_package.ts`, and exported alone as the `./locations` subpath. Also copied into the native `@fuzdev/tsv` by `scripts/build_napi_packages.ts` — this file is the single source for both, which works because the native loader is ESM (see [Line/Column Reconstruction Helper](#linecolumn-reconstruction-helper-npmlocationsjs))
 - `README_format.md` — Shipped as `README.md` in `@fuzdev/tsv-format-wasm` (copied by `patch_npm_package.ts`)
 - `README_parse.md` — Shipped as `README.md` in `@fuzdev/tsv-parse-wasm` (copied by `patch_npm_package.ts`)
-- `README_all.md` — Shipped as `README.md` in `@fuzdev/tsv-wasm` (copied by `patch_npm_package.ts`). Each README's TypeScript and JavaScript blocks (```ts / ```typescript / ```js / ```javascript, the JavaScript under `checkJs`) compile against its package in `npm run typecheck:packages`, so every one must be a standalone module with its own imports; a block that only compiles under Node carries `<!-- typecheck: node -->` on the line above its fence
+- `README_all.md` — Shipped as `README.md` in `@fuzdev/tsv-wasm` (copied by `patch_npm_package.ts`). Each README's TypeScript and JS blocks (```ts / ```typescript / ```js / ```javascript, the JS under `checkJs`) compile against its package in `npm run typecheck:packages`, so every one must be a standalone module with its own imports; a block that only compiles under Node carries `<!-- typecheck: node -->` on the line above its fence
 - `pkg/` — Build output (gitignored), `pkg/<variant>/<target>/`
 
 ## Build Targets
@@ -987,14 +962,21 @@ artifacts: a wasm-pack `web`-target build patched by `scripts/patch_npm_package.
 multi-entry package shape (Node auto-init entry, guarded browser entry, conditional `exports`,
 metadata, README, the `reinstantiate` glue hook — plus `cli.js` and the `tsv` bin for the `all`
 variant). The npm package itself covers Node/browser/bundler consumers, so there is no
-standalone `web`-target build beyond it; the `nodejs`-target `pkg/all/nodejs/` build exists
-solely to feed the Node and Bun bench runners (`build:bench:node`).
+standalone `web`-target build beyond it; the `nodejs`-target `pkg/all/nodejs/` build feeds the
+Node and Bun bench runners (`build:bench:node`) and the WASM probes in
+`benches/js/diagnostics/`, never a package.
 
-`npm run test:npm[:parse|:all]` builds the package, runs Node tests against it (the `all`
-variant adds CLI subprocess tests), then the parse-failure table under Bun
-(`npm run test:bun -- <variant>`, warn-skipped without bun). The `:run` suffix — e.g.
-`test:npm:run` — skips the rebuild, as in the publish/CI pipelines, and is freshness-guarded:
-`scripts/check_staged_freshness.ts` aborts it when a staged artifact is older than its sources.
+`npm run check` builds no npm package. After a change to `npm/`, `src/lib.rs` or
+`scripts/patch_npm_package.ts`, also run `npm run test:npm`, `npm run test:npm:parse` and
+`npm run test:npm:all`, then `npm run test:napi:npm`, since the native package ships the same
+facade and `cli.js`.
+
+`npm run test:npm` (the format-only package), `test:npm:parse` and `test:npm:all` each build one
+package and run Node tests against it (the `all` variant adds CLI subprocess tests), then the
+parse-failure table under Bun (`npm run test:bun -- <variant>`, warn-skipped without bun). The
+`:run` suffix — e.g. `test:npm:run` — skips the rebuild, as in the publish/CI pipelines, and is
+freshness-guarded: `scripts/check_staged_freshness.ts` aborts it when a staged artifact is older
+than its sources.
 `npm run validate:artifacts` checks tight wasm size bounds, each package's third-party
 `NOTICE`, and that its scripts are ASCII, all under the same freshness guard, since `pkg/`
 is gitignored and a stale bundle sizes exactly as cleanly as a fresh one. Both run in the publish pipeline, followed by

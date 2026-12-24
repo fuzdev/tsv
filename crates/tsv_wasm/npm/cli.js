@@ -699,8 +699,8 @@ function unsupported_extension_error(path, policy) {
 		: policy.unsupported_extension_error(path);
 }
 
-/** The traversal error for a relative root the working directory cannot resolve - the
- * binding's `tsv_discover::unresolvable_root_error`. */
+/** The traversal error for a relative path argument, a root or a file, the working directory
+ * cannot resolve - the binding's `tsv_discover::unresolvable_root_error`. */
 function unresolvable_root_error(root) {
 	return with_arg_policy((policy) => policy.unresolvable_root_error(root));
 }
@@ -965,8 +965,8 @@ function format_one(path, check) {
 		});
 	} catch (error) {
 		// A trap (`WebAssembly.RuntimeError` - a parse error is a returned result)
-		// is not a per-file failure: a stack overflow (input nested past ~2,500
-		// levels - generated or minified code) leaves `__stack_pointer` where the
+		// is not a per-file failure: a stack overflow (a host stack too small for an
+		// input the depth limits accept) leaves `__stack_pointer` where the
 		// deep call left it, poisoning the instance so every later file throws
 		// `memory access out of bounds` too. That held on BOTH paths - a worker's
 		// catch here kept its poisoned instance claiming files, so the parallel
@@ -2198,7 +2198,7 @@ function discover_files(paths) {
 
 	// canonical cwd so it compares cleanly with canonicalized roots below; null when it
 	// cannot be resolved (a deleted working directory, where `process.cwd()` itself
-	// throws), which only a relative root that fails to canonicalize ever asks for.
+	// throws), which only a relative path argument, a root or a file, ever asks for.
 	// Mirrors the native `seed`.
 	let cwd = null;
 	try {

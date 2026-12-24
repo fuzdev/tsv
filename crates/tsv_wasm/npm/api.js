@@ -161,7 +161,7 @@ export function read_options(options, kind, language) {
  * characters JSON leaves raw (so a line break, a control, a bidi control or a lone surrogate
  * never reaches the message raw) and clipped past
  * `DESCRIBED_STRING_MAX` UTF-16 units with a `...` inside the quotes. `locations.js` restates
- * it, since that module imports nothing.
+ * it, since that module imports only `locations_core.js`.
  *
  * @param {unknown} value - the refused value
  * @returns {string}
