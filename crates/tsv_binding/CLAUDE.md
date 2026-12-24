@@ -4,7 +4,7 @@
 
 ## Why this crate exists
 
-Each binding's parse, format and imports export bodies (`tsv_ffi`, `tsv_napi`, `tsv_wasm`) are generated from this crate's macros, so the three agree by construction on which languages have a goal axis, how a format folds and parses, and how a parse error is mapped. *Which languages have a goal axis at all* is one fact, and three copies of it agree only until one is edited; the crate's scope is the bindings' shared substrate.
+The parse and format export bodies of `tsv_ffi`, `tsv_napi` and `tsv_wasm`, and the imports bodies of the last two, are generated from this crate's macros, so the bindings agree by construction on which languages have a goal axis, how a format folds and parses, and how a parse error is mapped. *Which languages have a goal axis at all* is one fact, and three copies of it agree only until one is edited; the crate's scope is the bindings' shared substrate.
 
 **The type strip has no macro**: `tsv_napi` and `tsv_wasm` each write its body by hand, so change both.
 

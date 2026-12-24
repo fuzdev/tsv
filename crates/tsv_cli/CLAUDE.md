@@ -5,7 +5,7 @@
 Ships the `tsv` binary: `format`, `parse` and `strip` over the language crates. The library target is the binary's internals, hidden from docs.rs: published with the crate, but no public API.
 
 - **What a user meets (input modes, flags' meaning, exit codes, streams, discovery, parallelism)**: read [`docs/cli.md`](../../docs/cli.md), and change it with the behavior. The strip's verdicts: [docs/strip.md](../../docs/strip.md).
-- **Adding a command or a flag**: read [docs/cli.md §Command Pattern](../../docs/cli.md#command-pattern), then the `help/*.txt` rule below.
+- **Adding a command or a flag**: read [docs/cli.md §Command Pattern](../../docs/cli.md#command-pattern), then the `help/*.txt` rule below. The npm READMEs describe the flags too: `../tsv_wasm/README_all.md` and `../tsv_napi/npm/README.md`.
 - **Reading a single input, settling its parser or its goal**: read `src/cli/input.rs`.
 - **The walk, a named path's scope, reading ignore files**: read `src/cli/discover.rs`. Whether an entry is pruned or formatted, and the text of every warning but the unreadable-ignore-file one: [`tsv_discover`](../tsv_discover/CLAUDE.md).
 - **Formatting many files**: read `src/cli/commands/format.rs` for its two routes, and `src/cli/pool.rs` for the workers and the queue they share with the walk.

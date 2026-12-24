@@ -25,15 +25,9 @@
 
 ## Position & invariants
 
-- **Experimental, and it may never ship.** A research crate, not a committed
-  product surface: its conformance gates are on-demand only (not in
-  `npm run check`, not in `npm run conformance`, not release-gating — see
-  ../../docs/typechecker.md), and the bet is allowed to come out negative.
-- **Zero cost to shipped artifacts.** No format/parse artifact links this
-  crate — `tsv_cli`/`tsv_ffi`/`tsv_wasm`/`tsv_napi` never reference it; the
-  only consumer is `tsv_debug` (the conformance harness). Verify with
-  `cargo tree -i tsv_check`. The existing parser and formatter are never
-  modified in service of checking.
+- **Its conformance gates are on-demand only**: not in `npm run check`, not in
+  `npm run conformance`, not release-gating (../../docs/typechecker.md).
+- **`tsv_debug` is its only consumer**: verify with `cargo tree -i tsv_check`.
 - **Faithful semantics, novel engine.** Observable behavior (which
   diagnostics exist, their codes/spans/order, budget limits, circularity
   outcomes) is ported from tsgo — the reference checkout is a pinned

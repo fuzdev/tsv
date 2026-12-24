@@ -355,11 +355,9 @@ the safety check, and what the coverage numbers mean:
 
 ## Benchmark Commands
 
-The tasks and their one-line purposes are in the root [CLAUDE.md](../../CLAUDE.md) §Benchmarks; what
-each chains and why, ../../docs/tasks.md §`bench` onward.
+The everyday tasks are in the root [CLAUDE.md](../../CLAUDE.md) §Benchmarks; what each task chains
+and why, ../../docs/tasks.md §`bench` onward.
 
-- **A comparison needs a quiet machine**: every number is machine-relative, so nothing else heavy
-  runs beside a timed run.
 - **Every bench task that measures builds the whole artifact set first**, `bench:conformance`
   included (`bench:compile` builds the profile-guided pair alone). If an edit reached the binaries,
   the build runs the profile-guided pipeline, which takes minutes and needs `../corpora` at its pin

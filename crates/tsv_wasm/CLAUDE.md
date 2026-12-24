@@ -416,8 +416,8 @@ rather than promise a shared refusal.
   own, and methods rather than free functions so that they ride the class re-export.
 - The `is_reincluded` / `negation_under`
   primitives are not exported across the WASM boundary — they're folded inside
-  `classify_dir` (and stay public on the Rust `tsv_ignore::IgnoreStack`), so
-  JS callers consume the verdict instead of re-deriving the prune decision.
+  `classify_dir` (on the Rust `tsv_ignore::IgnoreStack` they are `pub` but `#[doc(hidden)]`,
+  for `tsv_discover` alone), so JS callers consume the verdict instead of re-deriving the prune decision.
 - **The lazy entries export a guarded subclass**, so that `new IgnoreStack()` before `init()` names
   the mistake. What it costs: the name is not one constructor across the entries, so an instance
   from the auto-init `index.js` is not `instanceof` the lazy entries' `IgnoreStack`.
@@ -485,14 +485,18 @@ item:
 
 Changing the wire — the checklist when a writer's emitted shape changes:
 
-1. **Edit the writer site with its site macro**, keeping the JSON literal:
-   `raw!` for a complete literal, `keyed!(w, "T", ",\"k\":")` for ONE key whose value the next
-   data call writes as a record or a list it opens, or a ref, `keyword!` for a keyword value,
-   `node_header!` for a header (when each applies:
-   [../tsv_ts/CLAUDE.md](../tsv_ts/CLAUDE.md) §Distinctives; every form: the `write_macros.rs`
-   of the language's crate; [../../docs/tape_format.md](../../docs/tape_format.md) §A
-   direct writer). Both copies — JSON and tape — take the edit, since the writer is one body
-   mounted twice.
+1. **Edit the writer site with its site macro.** Both copies — JSON and tape — take the edit,
+   since the writer is one body mounted twice.
+   - In `tsv_ts` and `tsv_svelte`, keep the JSON literal: `raw!` for a complete one,
+     `keyed!(w, "T", ",\"k\":")` for ONE key whose value the next data call writes as a record or
+     a list it opens, or a ref, `keyword!` for a keyword value. A header is `node_header!` in
+     `tsv_ts`, and `head!`, `open_keys!` or `head_object!` in `tsv_svelte`.
+   - In `tsv_css` a site is a token spec with no literal: `raw!(w; key Rule.block)`.
+   - **A new optional field also joins the `mask` where its record opens**, with the condition
+     under which the site writes it; a release build doesn't check that it did.
+   - When each form applies: [../tsv_ts/CLAUDE.md](../tsv_ts/CLAUDE.md) §Distinctives; every form:
+     the `write_macros.rs` of the language's crate;
+     [../../docs/tape_format.md](../../docs/tape_format.md) §A direct writer.
 2. **Edit the entry** (or entries, a base and its variants) in `types/tsv_ast_schema.json`:
    the key is exactly what the writer emits, in the order it emits it; a key it emits only
    conditionally takes `presence: optional`, one it never emits is no field. A new

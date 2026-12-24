@@ -4,13 +4,13 @@
 
 Unlike `tsv_cli` (pure Rust, production binary), `tsv_debug` validates and debugs `tsv` against external sources of truth: Prettier (formatting), Svelte's compiler (parsing), acorn-typescript (TS AST shape). It never ships, and no shipped crate links it.
 
-The command catalog is [../../CLAUDE.md §Debug Tooling](../../CLAUDE.md#debug-tooling). `src/lib.rs` lists the modules, and each one's own doc says what it holds.
+The commands for a formatting or parsing question, with their traps, are in [../../CLAUDE.md §Debug Tooling](../../CLAUDE.md#debug-tooling), and `cargo run -p tsv_debug -- --help` lists the rest (the audits that need instrumentation, such as `gap_audit`, only under `--features _internal_audits`). `src/lib.rs` lists the modules, and each one's own doc says what it holds.
 
 - **Fixtures (creating, updating, validating)**: read [docs/fixture_overview.md](../../docs/fixture_overview.md) for the rules and `src/fixtures/validation/mod.rs` for the file that holds each. The commands share the model in `src/fixtures/`. The compile, strip and import trees each have a module of their own: `compile_fixtures.rs`, `strip_fixtures.rs`, `imports_fixtures.rs`.
 - **The oracle (a new JS tool, a pin, the process pool)**: read the header of `sidecar/sidecar.ts`, then `src/sidecar/mod.rs` and `actor.rs`.
 - **Whether two templates render alike**: read `src/render_normalize.rs` (what the compiler trims) and `src/render_browser.rs` (what the browser then ignores). The sidecar's `svelte-render-key` is the authority over both.
 - **An audit**: read its section in [docs/audits.md](../../docs/audits.md), its command's module doc, and `src/audit/mod.rs`, which says what each shared part is for.
-- **Adding a command**: a `FromArgs` struct in its own module under `src/cli/commands/`, declared in that `mod.rs`, with a `Subcommand` variant and a `run` arm in `src/cli/mod.rs`. A new audit also takes an `npm run` script (in `check`, if it gates there), a row and a section in [docs/audits.md](../../docs/audits.md), and its place in [benches/js/CLAUDE.md §Gate map](../../benches/js/CLAUDE.md#gate-map).
+- **Adding a command**: a `FromArgs` struct in its own module under `src/cli/commands/`, declared in that `mod.rs`, with a `Subcommand` variant and a `run` arm in `src/cli/mod.rs`. A new audit also takes an `npm run` script (in `check`, if it gates there), and a row and a section in [docs/audits.md](../../docs/audits.md); [benches/js/CLAUDE.md §Gate map](../../benches/js/CLAUDE.md#gate-map) changes only for a cadence it doesn't name.
 - **The Svelte-compiler harnesses**: read [docs/compile_tooling.md](../../docs/compile_tooling.md).
 - **The tape**: read [docs/tape_format.md](../../docs/tape_format.md), `src/tape.rs` for the printback and the grading, and `src/transcoder/` for the oracle.
 - **The typechecker harness**: read [docs/typechecker.md](../../docs/typechecker.md), then `src/tsc_conformance/mod.rs`.
