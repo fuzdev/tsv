@@ -185,9 +185,8 @@ fn dropped_fragment_refuses_presence_read_nodes() {
     // ONLY by `SlotElement` / an `$$slots` `Identifier` / `RenderTag` /
     // `OnDirective` / an event `Attribute` / `SnippetBlock`. No construct below
     // writes any of them, so no combination can make one of them matter.
-    // (`<svelte:boundary>` is not even fenced — a first-class Svelte 5 feature and
-    // the next implementation target — so refusing it would actively obstruct
-    // that work.)
+    // (`<svelte:boundary>` is not even fenced — a first-class Svelte 5 feature that
+    // compiles when emitted.)
     for catch in [
         "<svelte:boundary><i>x</i></svelte:boundary>",
         "<svelte:component this={e} />",

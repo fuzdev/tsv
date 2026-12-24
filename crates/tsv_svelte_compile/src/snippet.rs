@@ -264,8 +264,8 @@ struct Collector<'s> {
     /// Whether the walk is inside a **dropped** `{:catch}` subtree, where the
     /// emitter never walks the fragment so the emission refusals that
     /// `each_attribute_expression` relies on never fire. There every attribute
-    /// reference (element spreads, directive expressions, `{@attach}`) must be
-    /// counted to match the oracle. Sticky for the whole catch subtree.
+    /// reference must be counted to match the oracle, a legacy `on:` and a component's
+    /// directives and `{@attach}` included. Sticky for the whole catch subtree.
     in_dropped_catch: bool,
 }
 
@@ -412,7 +412,7 @@ impl<'s> Collector<'s> {
         // *names* (a use/transition/animate action reference) ride the companion
         // name walk. Inside a dropped `{:catch}` the emitter never walks the
         // fragment, so the emission refusals that let the default traversal skip
-        // element spreads / the refused legacy directives never fire — there every
+        // legacy `on:` and a component's directives never fire — there every
         // attribute reference must be counted, `style:` shorthand names included.
         let sv = self.sv;
         if self.in_dropped_catch {
@@ -438,10 +438,13 @@ impl<'s> Collector<'s> {
         // `<svelte:head>`/`<title>` also compile, but carry no reference-bearing
         // `this`/attributes (a head/title attribute refuses at emission), so
         // including them here is consistency, not behavior — their child fragment,
-        // walked unconditionally below, is where their references live. Every other
-        // special-element kind refuses at emission (and the SSR-inert
-        // window/body/document are top-level-only, never inside a snippet body), so
-        // their references are reachable only through a dropped `{:catch}`.
+        // walked unconditionally below, is where their references live. The fenced
+        // kinds refuse at emission and the SSR-inert window/body/document are
+        // top-level-only, never inside a snippet body, so their references are
+        // reachable only through a dropped `{:catch}`. `<svelte:boundary>` compiles
+        // too, but its attributes (a dropped `onerror={…}`) are not counted here on
+        // the emitted path, so a snippet whose only instance reference sits there
+        // hoists where the oracle keeps it in place.
         let emitted = matches!(
             se.kind,
             SpecialElementKind::SvelteElement { .. }

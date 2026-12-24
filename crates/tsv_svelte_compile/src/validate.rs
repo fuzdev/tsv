@@ -24,7 +24,7 @@
 //!
 //! Rules whose inputs *are* emission state stay at their emitter, where that state
 //! lives — e.g. the SSR-inert special elements' children / illegal-attribute /
-//! invalid-bind guards in `fragment.rs`. (Their placement and duplicate rules are parse
+//! invalid-bind guards in `dropped.rs`. (Their placement and duplicate rules are parse
 //! errors in `tsv_svelte`, as they are in the oracle's parser, and never reach here.)
 //!
 //! **Oracle phase**: phase 1's parse-time element rules
@@ -131,9 +131,10 @@ enum PathEntry<'s> {
     /// ⚠️ The oracle's one asymmetric node: `<svelte:fragment>` resets
     /// `parent_element` (`SvelteFragment.js`) but is **absent** from the walk's
     /// break set (`RegularElement.js`), so an ancestor check can still see
-    /// past it. Unreachable today — `<svelte:fragment>` is a deliberate runes-only
-    /// fence, so such a component refuses before validation — but modelled rather
-    /// than collapsed into `Barrier` so the quirk survives a future un-fencing.
+    /// past it. Reached although `<svelte:fragment>` is a runes-only fence: this
+    /// walk runs before emission, where the fence refuses, and inside a dropped
+    /// `{:catch}` the tag compiles. Modelled as the oracle has it rather than
+    /// collapsed into `Barrier`.
     ParentReset,
     /// An `{#if}` / `{#each}` / `{#await}` / `{#key}` block. Svelte compiles each
     /// into its own template string, so client-side the markup would work — which
@@ -218,9 +219,9 @@ impl<'s> Validator<'s> {
                         self.validate_element(attributes)?;
                     }
                     // `visit_component`'s other two callers. `<svelte:component>`
-                    // and `<svelte:self>` are deliberate fences, so this arm is
-                    // unreachable today — written out rather than folded into the
-                    // catch-all so it stays correct if either is ever un-fenced.
+                    // and `<svelte:self>` are deliberate fences, but the fence refuses
+                    // at emission, after this walk, and never inside a dropped
+                    // `{:catch}`, so this arm is live.
                     SpecialElementKind::SvelteComponent { .. } | SpecialElementKind::SvelteSelf => {
                         self.validate_component(attributes)?;
                     }

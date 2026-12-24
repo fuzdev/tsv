@@ -56,7 +56,7 @@ use crate::{CompileError, Refusal};
 ///   target is a reassignable lvalue (`attribute_bind::validate_inert_bind_target` — the
 ///   same `$state`-rooted fork regular elements use); otherwise refuse.
 /// - **legacy directives**: a legacy `on:` event directive and `let:` are
-///   runes-only-fence refusals (`NonPlainAttribute`), matching the regular-element
+///   runes-only-fence refusals (`RunesOnlyFence`), matching the regular-element
 ///   path — even though the oracle happens to accept `on:` here, tsv declines it (a
 ///   safe over-refusal).
 /// - the **no-op drop family** (`class:`/`style:`/`use:`/`transition:`/`in:`/`out:`/
@@ -406,8 +406,8 @@ fn guard_dropped_presence(sv: SvelteView<'_>, fragment: Fragment) -> Result<(), 
 /// no tsv verdict there is reachable at all.
 ///
 /// Keeping `<svelte:boundary>` out of the refused set is deliberate and not
-/// merely a parity accounting choice: it is a first-class Svelte 5 feature and the
-/// next implementation target, so refusing it here would obstruct that work.
+/// merely a parity accounting choice: it is a first-class Svelte 5 feature that
+/// compiles when emitted, and it is clean on both axes.
 fn dropped_presence_refusal(sv: SvelteView<'_>, node: &FragmentNode) -> Option<Refusal> {
     match node {
         FragmentNode::SpecialElement(special) => match &special.kind {

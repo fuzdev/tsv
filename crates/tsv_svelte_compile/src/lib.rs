@@ -4,8 +4,9 @@
 //! `compile()` as the correctness oracle. Parity is judged not on raw output
 //! bytes but on the *canonical reprint* of both sides: [`canonicalize_js`] parses
 //! JS and reprints it with newline-derived authoring intent erased, so a
-//! diff between two canonical forms reflects only a real code difference, never
-//! incidental whitespace.
+//! diff between two canonical forms reflects a code difference or a comment
+//! *position* difference (which [`compare_canonical`] tolerates), never incidental
+//! whitespace.
 //!
 //! [`compile`] generates server (SSR) output by constructing a synthetic `tsv_ts`
 //! AST over the hybrid appendix buffer (`build`) — its rows pushed into the parsed
@@ -262,7 +263,8 @@ fn validate_output_js(js: &str) -> Result<(), CompileError> {
 /// The result is idempotent: canonicalizing an already-canonical string
 /// reproduces it. Because both an oracle's output and the compiler's output pass
 /// through the same normalization, a byte difference between their canonical
-/// forms is a genuine code difference.
+/// forms is either a genuine code difference or a comment *position* difference,
+/// which [`compare_canonical`] tells apart.
 ///
 /// One caveat on that last claim, for callers outside this crate: `format_canonical`
 /// does **not** erase a mapped type's source multi-line-ness (an un-erased residual —

@@ -36,7 +36,7 @@ The compile-parity wide net: compile every `.svelte` under the given roots with 
 **Buckets per file:**
 
 - **parity** — byte-exact OR comment-POSITION-tolerated (not a bug; surfaced in a separate `comment_position` sub-count).
-- **refused** — sub-bucketed by refusal reason; a clean "not yet" UNLESS the reason is a deliberate runes-only fence (`Refusal::is_deliberate_fence`): the legacy directive syntax (a legacy `on:`/`let:`) and the legacy slot system (a `<slot>` / `<svelte:fragment>` / `<svelte:component>` / `<svelte:self>` tag, or a named `slot="…"` on a component child), each superseded by the oracle in Svelte 5. A fence is never a gap: those files are counted as `fenced` and SUBTRACTED from the achievable-parity denominator. NOT fenced: `<svelte:boundary>` (a first-class Svelte 5 feature and a real gap).
+- **refused** — sub-bucketed by refusal reason; a clean "not yet" UNLESS the reason is a deliberate runes-only fence (`Refusal::is_deliberate_fence`): the legacy directive syntax (a legacy `on:`/`let:`) and the legacy slot system (a `<slot>` / `<svelte:fragment>` / `<svelte:component>` / `<svelte:self>` tag, or a named `slot="…"` on a component child), each superseded by the oracle in Svelte 5. A fence is never a gap: those files are counted as `fenced` and SUBTRACTED from the achievable-parity denominator. NOT fenced: `<svelte:boundary>` (a first-class Svelte 5 feature that compiles, whose residual refusals are ordinary gaps).
 - **oracle-rejected** — legacy mode, invalid syntax; out of scope.
 - **MISMATCH** — both compiled, canonical CODE differs; always a bug by the refusal contract.
 - **error** — harness failure.

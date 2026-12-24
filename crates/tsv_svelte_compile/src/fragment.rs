@@ -229,19 +229,14 @@ pub(crate) fn emit_fragment(
                     // over placement, children, and every attribute — tsv's parser is
                     // permissive where the oracle rejects, so those checks live in
                     // `guard_inert_special_element` (children, illegal attributes,
-                    // invalid binds, legacy directives) plus the placement/duplicate
-                    // guards here. A NESTED one (legal only at the component root —
-                    // `svelte_meta_invalid_placement`) and a DUPLICATE of the same kind
-                    // (`svelte_meta_duplicate`) refuse.
+                    // invalid binds, legacy directives). A NESTED one (legal only at
+                    // the component root — `svelte_meta_invalid_placement`) and a
+                    // DUPLICATE of the same kind (`svelte_meta_duplicate`) are parse
+                    // errors in `tsv_svelte`, as in the oracle, so neither reaches here.
                     kind @ (SpecialElementKind::SvelteWindow
                     | SpecialElementKind::SvelteBody
                     | SpecialElementKind::SvelteDocument) => {
                         let tag = se.kind.tag_name();
-                        // Placement (`svelte_meta_invalid_placement`) and duplicate
-                        // (`svelte_meta_duplicate`) are NOT checked here: both fire in
-                        // a region SSR drops, which this emitter never visits, so they
-                        // live in the upfront whole-document pass (`validate.rs`). Only
-                        // the emission-state checks remain.
                         guard_inert_special_element(env, se, kind, tag)?;
                     }
                     // `<svelte:element this={…}>` compiles to a statement-level
@@ -259,9 +254,9 @@ pub(crate) fn emit_fragment(
                         list.push(CleanNode::Boundary(se));
                     }
                     // Every other special element (`<svelte:component>`, `<svelte:self>`,
-                    // `<slot>`, `<svelte:fragment>`, `<svelte:boundary>`) already refused
-                    // above via the shared mapping. They are listed rather than folded
-                    // into a catch-all so this dispatch stays exhaustive too — and the
+                    // `<slot>`, `<svelte:fragment>`) already refused above via the
+                    // shared mapping. They are listed rather than folded into a
+                    // catch-all so this dispatch stays exhaustive too — and the
                     // arm PANICS rather than falling through: if the mapping ever
                     // returned `None` for one of them, a silent `{}` would DROP the node
                     // from the output, which is content loss. Better a loud bug.

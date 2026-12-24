@@ -5,8 +5,8 @@
 //! [`crate::fragment`]'s dispatch (which refuses), by [`refusal_census`](mod@crate::refusal_census)
 //! (which detects the same shapes as co-blockers), by [`crate::refusal_buckets`]
 //! (whose `is_deliberate_fence` reads [`SPECIAL_ELEMENT_FENCED_KINDS`]), and by
-//! [`crate::dropped`] (which reads [`SPECIAL_ELEMENT_SLOT`] for the named-slot
-//! fence in a dropped region). It sits apart
+//! [`crate::dropped`] (which reads [`SPECIAL_ELEMENT_SLOT`] to refuse a `<slot>`
+//! tag in a dropped region). It sits apart
 //! from the fragment walk because none of those four consumers is walking: they
 //! ask a question *about* a [`SpecialElementKind`], and keeping the table here
 //! stops the walk's size from hiding what is really a lookup.
@@ -16,7 +16,7 @@
 //! [`SPECIAL_ELEMENT_REFUSAL_KINDS`] list, and
 //! [`special_element_refusal_kind`] must agree, and only the mapping is checked
 //! by exhaustiveness. A hand-written list beside the mapping keeps compiling when
-//! a sixth kind appears, silently dropping that kind's key from the census's
+//! a new kind appears, silently dropping that kind's key from the census's
 //! declared buckets and quietly skewing its exposure accounting — so the list is
 //! generated from the same table rows the mapping is.
 //!
@@ -33,7 +33,7 @@ use tsv_svelte::ast::SpecialElementKind;
 /// [`SpecialElementKind`] variant fails compilation in the generated match (which
 /// is exhaustive), and the only way to satisfy it is a new table row — which then
 /// mints the constant and extends the list on its own. A hand-written list beside
-/// the mapping could not do this: a `[&str; 5]` keeps compiling when a sixth kind
+/// the mapping could not do this: a fixed-size array keeps compiling when a new kind
 /// appears, silently dropping that kind's key from the census's declared buckets
 /// and quietly skewing its exposure accounting.
 ///
@@ -117,8 +117,8 @@ special_element_kind_table! {
 /// importing the module itself. A runes-only compiler will not implement them, so
 /// booking the files that use them as future work books work that will never be done.
 ///
-/// `<svelte:boundary>` is deliberately absent — a first-class Svelte 5 feature and a
-/// real gap.
+/// `<svelte:boundary>` is deliberately absent — a first-class Svelte 5 feature, and
+/// it compiles.
 pub(crate) const SPECIAL_ELEMENT_FENCED_KINDS: [&str; 4] = [
     SPECIAL_ELEMENT_SVELTE_COMPONENT,
     SPECIAL_ELEMENT_SVELTE_SELF,

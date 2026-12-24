@@ -186,10 +186,10 @@ struct Nc<'a> {
     uses_stores: bool,
     /// Whether the walk is inside a **dropped** `{:catch}` subtree, where the
     /// emitter never walks the fragment so the emission refusals that let the
-    /// default attribute traversal skip element spreads / directives / `{@attach}`
-    /// never fire. There a `new`/prop-rooted access in such a position must still
-    /// trigger the wrapper, so those positions are walked. Sticky for the whole
-    /// catch subtree.
+    /// default attribute traversal skip a legacy `on:`, and a component's directives /
+    /// `{@attach}`, never fire. There a `new`/prop-rooted access in such a position
+    /// must still trigger the wrapper, so those positions are walked. Sticky for the
+    /// whole catch subtree.
     in_dropped_catch: bool,
 }
 
@@ -455,11 +455,11 @@ fn collect_rest_prop_names(
 /// Spans BOTH script bodies: the declaration keyword is what the rule reads, and a
 /// module-script `const`/import is exactly as unrebindable as an instance one.
 ///
-/// ⚠️ **Top-level statements only.** A `const` in a nested block or function body,
-/// and every TEMPLATE-scoped const (a `{@const}` name, a `{:then}`/`{:catch}`
-/// value, an `{#each}` INDEX — all `declaration_kind: 'const'` to the oracle) are
-/// absent, so writing to one still compiles. A residual over-acceptance, tracked
-/// in `../../docs/checklist_svelte_compiler.md`.
+/// ⚠️ **Top-level statements only**: this set is one part of the rule. A `const` in a
+/// nested block or function body is recorded in `Nc::js_scope`, and every
+/// TEMPLATE-scoped const (a `{@const}` name, a `{:then}`/`{:catch}` value, an
+/// `{#each}` INDEX — all `declaration_kind: 'const'` to the oracle) in
+/// `Nc::template_consts`; a write to any of them refuses there.
 pub(crate) fn collect_constant_names(
     view: AstView<'_>,
     instance_body: Run<StmtId>,
@@ -1481,12 +1481,11 @@ fn walk_fragment_node(node: &FragmentNode, nc: &mut Nc<'_>) {
 }
 
 /// Trigger-check a special element's references (the `this={…}` expression,
-/// attributes, and children). Reached on the emitted path for the kinds that
-/// compile — the SSR-inert `<svelte:window>`/`<svelte:body>`/`<svelte:document>`
-/// (which emit nothing but whose attributes the oracle still analyzes) and
-/// `<svelte:element>` (whose `this={…}` / attributes / children emit) — and, for
-/// every kind, through a dropped `{:catch}` (refused at emission there, so
-/// reachable only this way).
+/// attributes, and children). Reached on the emitted path for every kind that
+/// compiles, the SSR-inert `<svelte:window>`/`<svelte:body>`/`<svelte:document>`
+/// included (they emit nothing, but the oracle still analyzes their attributes),
+/// and for the fenced kinds only through a dropped `{:catch}`, where no emission
+/// refusal fires.
 fn walk_special_element(se: &SpecialElement, nc: &mut Nc<'_>) {
     let sv = nc.sv;
     if let Some(expr) = special_element_reference_expression(se) {
@@ -1592,8 +1591,9 @@ fn walk_element(element: &Element, nc: &mut Nc<'_>) {
     // inline `$.attr`), and the no-op drop family
     // (`use:`/`transition:`/`animate:`/`{@attach}`) on a regular element — dropped
     // from the tag but still walked, so a prop-rooted access inside a `use:`
-    // argument still fires the wrapper. Only the refused legacy `on:`/`let:`
-    // directives are skipped (their emission refusal fires). A bare directive *name*
+    // argument still fires the wrapper. Only the positions that refuse at emission
+    // are skipped: a legacy `on:`/`let:`, and a component's directives and
+    // `{@attach}`. A bare directive *name*
     // never triggers `needs_context`, so the name walk is the snippet analysis's
     // alone. Inside a dropped `{:catch}` the emitter never
     // walks the fragment, so those emission refusals never fire — there a
@@ -1634,8 +1634,7 @@ fn walk_each_block(block: &EachBlock, nc: &mut Nc<'_>) {
     // same extent the oracle's child scope covers. The INDEX binding is
     // deliberately absent: it is `kind: 'template'` / `'static'` with
     // `declaration_kind: 'const'` (the same visitor), so the oracle rejects a write to it as
-    // `constant_assignment` — a template-scoped const, part of the residual this
-    // slice leaves open (see the checklist).
+    // `constant_assignment`. It goes into `template_consts` below instead.
     let mut each_added = Vec::new();
     if let Some(context) = block.context {
         let context = nc.view.expr(context);

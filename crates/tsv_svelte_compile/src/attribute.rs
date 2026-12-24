@@ -5,7 +5,7 @@
 //! build on: the `class:` / `style:` directive builders
 //! ([`crate::attribute_class_style`]) borrow this module's value-shaping helpers
 //! ([`collapse_attr_whitespace`], [`preceded_by_quote`], [`class_needs_clsx`],
-//! [`is_js_identifier`]) and nothing here depends back on them.
+//! [`escape_html_attr`]) and nothing here depends back on them.
 //! [`crate::element`] drives all three from its attribute loop.
 //!
 //! **Single source of truth** for the fold-or-template loop

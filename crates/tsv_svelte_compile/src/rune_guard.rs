@@ -5,11 +5,12 @@
 //! declarator inits `$props()` / `$state(…)` / `$state.snapshot(x)` / `$derived(…)`
 //! / `$props.id()`, a `$props()`-default `$bindable(…)`, statement-position
 //! `$effect(…)` / `$inspect(…)`, and a template-position `$state.snapshot(x)` — see
-//! `analyze.rs::classify_rune_init`, `script_rewrite.rs`, and `fragment.rs`). Every
+//! `analyze.rs::classify_rune_init`, `script_rewrite.rs`, and `template_value.rs`). Every
 //! other `$`-prefixed identifier in a walked value position must REFUSE rather than
 //! pass through into runtime-broken JS — rune calls in nested functions, member-form
 //! calls in a non-sanctioned position (`$effect.tracking()`, `$state.foo()`), and
-//! bare *references* (`let x = $state;`, a future `$store` subscription) alike. Calls report
+//! bare *references* (`let x = $state;`, a `$name` store read the caller doesn't exempt)
+//! alike. Calls report
 //! their callee root as a rune; name-only positions (non-computed member
 //! properties / object keys) are not walked, so `obj.$foo` stays allowed.
 //!
@@ -23,7 +24,7 @@
 //!
 //! and refuses **reads of derived bindings** (`derived_names`) that no rewrite
 //! turns into `d()`. A template value position (bare or nested, via the
-//! value-walk in `fragment.rs`) and a **script position** (when the caller opts
+//! value walk in `template_value.rs`) and a **script position** (when the caller opts
 //! in via `allow_derived_reads`, the script-body guards — the read is rewritten
 //! by the [store rewrite](crate::store_rewrite)) are exempt; a read the rewrites
 //! do not reach — a pattern default, an unsupported-wrapper or escaped-identifier

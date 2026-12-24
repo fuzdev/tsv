@@ -399,7 +399,8 @@ fn emit_plain_attributes(
             // add `onload`/`onerror` capture attributes (its `events_to_capture`
             // set) — not implemented, so refuse. `transition:`/`animate:`/`{@attach}`
             // on such an element still drop cleanly (only `use:` and a spread
-            // trigger the capture — `shared/element.js`).
+            // trigger the capture — `shared/element.js`). So this arm is not a twin
+            // of the ones below: folding them together loses the refusal.
             AttributeNode::UseDirective(directive) => {
                 if is_load_error_element(name) {
                     return Err(unsupported(Refusal::UseDirectiveOnLoadErrorElement));
@@ -515,8 +516,8 @@ fn spread_element_flags(
 /// pre-processes each `bind:` into): a plain attribute → a `key: value` property
 /// (dropped for an event handler / `defaultValue`), a `bind:` core kind → its
 /// synthesized `value`/`checked` property at the bind's position (`bind:this` /
-/// `omit_in_ssr` / a no-companion `bind:group` contribute nothing), a `{...spread}`
-/// → a `...expr` spread element. `class:`/`style:` and the drop family carry no
+/// a no-companion `bind:group` contribute nothing, an `omit_in_ssr` bind refuses), a
+/// `{...spread}` → a `...expr` spread element. `class:`/`style:` and the drop family carry no
 /// object property (they ride the other `$.attributes` arguments / drop). The braces
 /// are minted around the property construction so the object span (the printer's
 /// only newline-scan region for the expansion decision) is appendix-only and
@@ -615,8 +616,9 @@ fn elide_call_args(env: &mut EmitEnv<'_>, slots: [Option<ExprId>; 5]) -> Vec<Exp
 ///
 /// - **object** (1st): plain attributes + `bind:` entries + spreads, in source
 ///   order ([`build_element_spread_object`]);
-/// - **css_hash** (2nd): `'svelte-tsvhash'` when the element is scoped — a
-///   static-class token **or** a `class:` directive name matches a scoped selector.
+/// - **css_hash** (2nd): `'svelte-tsvhash'` when the element is scoped (a matching
+///   selector chain reaches it, decided upfront by `css_scope` against the element
+///   census).
 ///   Unlike the non-spread `class` path the hash is NOT folded into the class value;
 ///   it rides this argument, which the runtime `$.attributes` merges;
 /// - **classes** (3rd): the `class:` directives object ([`build_spread_class_object`],

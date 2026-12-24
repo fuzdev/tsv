@@ -106,7 +106,7 @@ pub(crate) struct EmitEnv<'a> {
     pub(crate) state_names: NameSet,
     /// Top-level names a `bind:` may NOT write to (`const` declarators + import
     /// locals, from the instance **and** module scripts) — the oracle's
-    /// `constant_binding`. See `attribute::reassignable_bind_target_root`.
+    /// `constant_binding`. See `attribute_bind::reassignable_bind_target_root`.
     pub(crate) unassignable_names: NameSet,
     /// Top-level binding names, for recognizing a `$name` store auto-subscription
     /// (`$name` where the `$`-stripped base is a binding → `$.store_get`). Read by
@@ -324,7 +324,7 @@ pub(crate) struct Analysis {
     /// Deliberately SEPARATE from `state_names` rather than
     /// subtracted from it — `state_names` also drives the component-dynamic
     /// classification, where a `const c = $state(…)` is still reactive and still
-    /// dynamic. See `attribute::reassignable_bind_target_root`.
+    /// dynamic. See `attribute_bind::reassignable_bind_target_root`.
     pub(crate) unassignable_names: NameSet,
     /// The finished `<style>` scoping — selectors parsed **and** matched against the
     /// element census upfront (scoped-element set, per-selector used flags,

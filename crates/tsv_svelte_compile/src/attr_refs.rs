@@ -24,14 +24,14 @@
 //!
 //! Two traversals share that definition. `each_attribute_expression` is the
 //! **emitted-path** view: it visits everything not refused at emission — plain
-//! attribute values, component spreads, a `class:` / `style:` directive on a
+//! attribute values, spreads, a `class:` / `style:` directive on a
 //! regular element (emitted as `$.attr_class` / `$.attr_style`), a `bind:`
 //! directive's target expression on a regular element (the oracle's analysis
 //! visits every bind expression regardless of SSR emission), and the no-op
 //! drop family (`use:`/`transition:`/`in:`/`out:`/`animate:`/`{@attach}`) on a
 //! regular element, which is dropped-but-analyzed exactly like an event handler.
-//! It skips the positions that *do* refuse (an element spread, legacy
-//! `on:`/`let:`), because the emission refusal is what keeps their
+//! It skips the positions that *do* refuse (legacy `on:`/`let:`, and a directive or
+//! `{@attach}` on a component), because the emission refusal is what keeps their
 //! references out of output — and its `each_emitted_directive_name` companion
 //! surfaces the drop-family directive *names* plus a `style:` shorthand name
 //! (which an expression traversal can't reach).
@@ -42,8 +42,9 @@
 //! reason — `each_reference_bearing_directive_name` (a directive whose *name* is a
 //! value binding, the wider set including a `style:` shorthand) and
 //! `special_element_reference_expression` (a `<svelte:element>`/`<svelte:component>`
-//! `this={…}`); every special element is refused at emission elsewhere, so its
-//! references, too, are only reachable through the dropped-fragment path.
+//! `this={…}`). `<svelte:component>` is refused at emission, so its reference is
+//! only reachable through the dropped-fragment path; `<svelte:element>` compiles, so
+//! the analyses count its tag on both paths.
 
 use tsv_svelte::ast::{
     AttributeNode, AttributeValue, Element, ElementKind, Fragment, FragmentNode, SpecialElement,
@@ -86,7 +87,7 @@ pub(crate) enum TemplateItem {
 /// Both consumers ask about a region's **expressions**. The orthogonal question —
 /// what a dropped node *is*, for the analysis facts the oracle keys on a node's
 /// mere presence — this walk cannot answer, because it yields expressions rather
-/// than nodes; `fragment.rs`'s `guard_dropped_presence` covers it.
+/// than nodes; `dropped.rs`'s `guard_dropped_presence` covers it.
 ///
 /// The `FragmentNode` match is exhaustive on purpose — a new template shape fails
 /// compilation here instead of slipping silently past both gates.
@@ -436,8 +437,8 @@ pub(crate) fn each_emitted_directive_name<'s>(
 }
 
 /// Visit every reference-bearing attribute expression of `element`, **including
-/// the positions `each_attribute_expression` deliberately skips** — element
-/// `{...spread}`, every directive expression, and `{@attach}`.
+/// the positions `each_attribute_expression` deliberately skips** — a legacy
+/// `on:` expression, and every directive and `{@attach}` on a component.
 ///
 /// This is the traversal for a **dropped** fragment (a `{:catch}` branch), whose
 /// contents the emitter discards without walking. There the emission refusal that
@@ -560,8 +561,7 @@ pub(crate) fn each_reference_bearing_directive_name<'s>(
 /// The `this={…}` expression a special element carries as a binding reference:
 /// `<svelte:element this={tag}>` and `<svelte:component this={Component}>`. The
 /// other special-element kinds carry no such expression (their references live in
-/// attributes / children). Used only on the dropped-`{:catch}` path — every
-/// special element is refused at emission elsewhere.
+/// attributes / children).
 pub(crate) fn special_element_reference_expression(se: &SpecialElement) -> Option<ExprId> {
     match &se.kind {
         SpecialElementKind::SvelteElement {

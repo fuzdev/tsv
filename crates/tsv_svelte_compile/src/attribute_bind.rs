@@ -2,12 +2,11 @@
 //! `$.attr(…)` emission, and its spread object property.
 //!
 //! A **per-node emitter** in the emission pipeline, and the most self-contained
-//! one: it calls into neither [`crate::attribute`]'s value shaping nor
-//! [`crate::attribute_class_style`]'s directive builders. [`crate::element`]
-//! handles a `bind:` inline at its source slot via [`emit_bind_directive`], routes
-//! the spread path through [`build_bind_object_property`], and
-//! [`crate::dropped`] validates an SSR-inert special element's bind through
-//! [`validate_inert_bind_target`].
+//! one: of its siblings it uses only [`crate::attribute`]'s `escape_html_attr`.
+//! [`crate::element`] handles a `bind:` inline at its source slot via
+//! [`emit_bind_directive`], routes the spread path through
+//! [`build_bind_object_property`], and [`crate::dropped`] validates an SSR-inert
+//! special element's bind through [`validate_inert_bind_target`].
 //!
 //! **Single source of truth** for the bind validity fork
 //! ([`resolve_bind_directive`]), which the inline and spread paths both read so the
@@ -334,6 +333,9 @@ fn find_value_attribute<'a>(env: &EmitEnv<'a>, element: &Element) -> Option<&'a 
 /// component mode): a static text → an attr-escaped string literal; a single
 /// `{expr}` → the erased/wrapped expression; a bare `value` → `true`; a mixed
 /// value → refuse this group for now.
+///
+/// A deliberate subset of [`crate::attribute`]'s `build_attribute_value_expr` (no fold,
+/// no mixed values): calling that one instead changes behavior.
 fn build_companion_value(
     env: &mut EmitEnv<'_>,
     value_attr: &Attribute,
@@ -505,8 +507,7 @@ fn resolve_bind_directive(
 /// slot (the non-spread path) — a handled core kind ([`resolve_bind_directive`])
 /// becomes `$.attr(name, value[, true])`; a `bind:this` / no-companion `bind:group`
 /// emits nothing; an `omit_in_ssr` bind refuses (a safe over-refusal — the oracle
-/// drops it, but the inline path declines rather than reproduce the drop; the spread
-/// path skips it instead).
+/// drops it), as the spread path does.
 pub(crate) fn emit_bind_directive(
     env: &mut EmitEnv<'_>,
     directive: &BindDirective,

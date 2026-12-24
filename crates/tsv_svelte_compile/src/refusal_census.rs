@@ -10,7 +10,10 @@
 //!
 //! # Reuse, never reimplement
 //!
-//! Every class the census detects is detected by **calling the same guard
+//! Apart from a few checks with no guard to call (the compile options,
+//! `<svelte:options>`, a script's exports, the script half of the no-`lang="ts"`
+//! gate, a module/instance name collision, `{@debug}` and declaration tags), every
+//! class the census detects is detected by **calling the same guard
 //! [`compile`](crate::compile) calls**, never by a copy of its rule:
 //!
 //! - the standalone analyses are invoked at the natural per-unit granularity (a
@@ -27,13 +30,13 @@
 //! # Scope (what is detected vs. disclaimed)
 //!
 //! Detected independently: the compile-options guards; the structural top-level
-//! guards (`<script context="module">`, `<svelte:options>`); the document
+//! guards (a module script's default export, `<svelte:options>`); the document
 //! `lang="ts"` gate; TypeScript erasure's refuse-don't-erase set and the
 //! no-`lang="ts"` gate; CSS selector/rule refusals; the instance-script rune
 //! rewrites, guards, exports, and invalid imports; the `needs_context`
 //! member/call classification; the snippet hoist analysis; the comment
 //! carry-through classes [`collect_script_comments`]
-//! owns; and the template `TemplateNode` refusals (non-head `<svelte:*>` special
+//! owns; and the template `TemplateNode` refusals (the fenced legacy special
 //! elements, `{@debug}`, declaration tags) via the shared fragment seam.
 //! `{@render}` is **supported** (a handled arm, not a refusal), so it is
 //! deliberately not flagged.
@@ -496,12 +499,11 @@ fn collect(
         }
     }
 
-    // Template special elements (`{@render}`/`{@debug}`/`<svelte:*>` in an
-    // emitted position). Reuses the shared fragment recursion seam
-    // (`each_child_fragment`) and the emitter's own kind labeller
-    // (`fragment_node_kind`), so the `TemplateNode` bucket matches
-    // `fragment::clean_and_split`'s `other =>` arm exactly. A supported bare
-    // `<svelte:head>` is excluded, as it is there.
+    // Template special elements, `{@debug}` and declaration tags. Reuses the
+    // shared fragment recursion seam (`each_child_fragment`) and the emitter's
+    // own kind labeller (`fragment_node_kind`), so the `TemplateNode` bucket
+    // matches `fragment::emit_fragment`'s `other =>` arm exactly. A supported
+    // bare `<svelte:head>` is excluded, as it is there.
     collect_template_nodes(sv, root.fragment, found);
 }
 
@@ -531,14 +533,11 @@ fn import_local_names(view: AstView<'_>, body: Run<StmtId>, source: &str) -> Nam
 /// fragment via the shared seam.
 ///
 /// Mirrors [`fragment::emit_fragment`](crate::fragment)'s special-element handling:
-/// a special element refuses as `template node special element` only when it is
-/// **neither** `<svelte:head>`, `<svelte:element>`, `<title>`, **nor** one of the
-/// SSR-inert kinds (`<svelte:window>`/`<svelte:body>`/`<svelte:document>`) — so
-/// `<svelte:component>`/`<svelte:self>`/`<slot>`/… still refuse, but a valid
-/// top-level window/body/document (which compiles to nothing), a
-/// `<svelte:element>` (which compiles to `$.element(…)`), and a `<title>` (which
-/// compiles to `$$renderer.title(…)`) do not. A `{@debug}` or declaration tag refuses; a bare `<svelte:head>`, a
-/// `{@render}` tag, and every other node are SUPPORTED (their own handled arms), so
+/// a special element refuses only when [`special_element_refusal_kind`] names it:
+/// `<svelte:component>`, `<svelte:self>`, `<slot>` and `<svelte:fragment>`, one
+/// bucket each. Every other kind compiles (a valid top-level window/body/document to
+/// nothing). A `{@debug}` or declaration tag refuses; a
+/// `{@render}` tag and every other node are SUPPORTED (their own handled arms), so
 /// they are not refusals — treating `{@render}` as one would fabricate a co-blocker
 /// on every component that renders a snippet.
 ///

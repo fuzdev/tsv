@@ -4,7 +4,7 @@
 //! A **per-node emitter** in the emission pipeline, downstream of
 //! [`crate::attribute`]: it borrows that module's value-shaping helpers
 //! (`collapse_attr_whitespace`, `preceded_by_quote`, `class_needs_clsx`,
-//! `is_js_identifier`) and nothing there depends back on it. [`crate::element`]'s
+//! `escape_html_attr`) and nothing there depends back on it. [`crate::element`]'s
 //! attribute loop pre-scans an element's `class:` / `style:` directives and calls
 //! [`emit_class_directives`] / [`emit_style_directives`] at the authored
 //! `class`/`style` slot (or after all plain attributes when synthetic); the spread
@@ -240,10 +240,9 @@ pub(crate) fn build_spread_style_object(
 /// present (its value is the base), else `None` (the oracle's synthetic empty
 /// `''`).
 ///
-/// CSS scoping: the element is scoped when any of its candidate classes — the
-/// static tokens of a string-literal base ∪ the `class:` directive names — is a
-/// scoped selector. Each matched class is recorded (so the no-match post-check
-/// passes). A scoped hash folds into a string-literal base (`(value + ' ' +
+/// CSS scoping: `element_scoped` is the upfront selector match's verdict
+/// (`EmitEnv::element_scope`): any compound can scope the element, not only one on its
+/// classes. A scoped hash folds into a string-literal base (`(value + ' ' +
 /// hash).trim()`) or, for any other base, rides the 2nd argument; otherwise the
 /// 2nd argument is `void 0` (the directives object is always the 3rd argument, so
 /// the middle argument is never elided).

@@ -1,5 +1,5 @@
 //! Control-flow block emission: `{#if}`, `{#each}`, `{#await}`, `{#key}`,
-//! `{@const}`, and `<svelte:head>`.
+//! `{@const}`, `<svelte:boundary>`, and `<svelte:head>`.
 //!
 //! Each block splits the single accumulating template into multiple
 //! `$$renderer.push(…)` statements, emitting its own statements between
@@ -244,11 +244,8 @@ pub(crate) fn emit_boundary(
     // That pair never actually has to choose. A repeated snippet name is a
     // phase-2 `declaration_duplicate` error raised in SCOPE ANALYSIS, well
     // before the server visitor runs, so a boundary with two `{#snippet failed}`
-    // does not compile at all. tsv over-accepts it — but as part of a GENERAL
-    // duplicate-declaration hole, not a boundary one: `<div>{#snippet a}…
-    // {#snippet a}…</div>` over-accepts identically. Closing it means porting
-    // the oracle's whole-component validations; a refusal scoped to this
-    // emitter would buy an arbitrary sliver of the hole and misplace the fix.
+    // does not compile at all. The rule is per fragment, not a boundary one, so
+    // `validate.rs`'s `refuse_duplicate_snippet_names` refuses it upfront.
     let mut failed_snippet: Option<&SnippetBlock> = None;
     let mut pending_snippet: Option<&SnippetBlock> = None;
     let mut children_nodes: Vec<FragmentNode> = Vec::new();

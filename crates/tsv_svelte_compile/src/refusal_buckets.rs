@@ -38,10 +38,10 @@ impl Refusal {
     /// refusals share one bucket; closed-set feature discriminants
     /// ([`TemplateNode`](Refusal::TemplateNode),
     /// [`BindingPatternShape`](Refusal::BindingPatternShape),
-    /// [`RunesOnlyFence`](Refusal::RunesOnlyFence)) keep their full
-    /// message. The key is intentionally decoupled from
-    /// [`Display`](std::fmt::Display) so a message can be reworded without
-    /// shifting corpus buckets.
+    /// [`RunesOnlyFence`](Refusal::RunesOnlyFence), the TypeScript group, …) keep
+    /// their full message, so rewording one of those moves its bucket. Every other
+    /// key is intentionally decoupled from [`Display`](std::fmt::Display) so a
+    /// message can be reworded without shifting corpus buckets.
     ///
     /// Exhaustive by design: a new variant must make a conscious bucket-key
     /// choice here rather than silently splitting a bucket per parameter value.
@@ -668,14 +668,14 @@ impl Refusal {
     ///   — `<slot>`, `<svelte:fragment>`, `<svelte:component>`, `<svelte:self>`; and
     /// - [`ComponentNamedSlot`](Refusal::ComponentNamedSlot) — a `slot="…"` on a
     ///   component's child, the *consumer* half of the same slot system whose
-    ///   `<slot>` / `<svelte:fragment>` *declaration* half is fenced above.
+    ///   *declaration* half, `<slot>`, is fenced above.
     ///   Snippets supersede it, and this compiler already emits them.
     ///
     /// Each is deprecation-warned or superseded by the oracle in Svelte 5, so
     /// counting them as future work books work that will never be done.
     ///
     /// Deliberately **outside** the set: `<svelte:boundary>` (a first-class Svelte 5
-    /// feature and a real gap), and
+    /// feature that compiles, whose residual refusals are ordinary gaps), and
     /// [`ComponentDirective`](Refusal::ComponentDirective) — which a legacy `on:` /
     /// `let:` on a *component* raises instead of `RunesOnlyFence`, but whose bucket
     /// mixes those with unimplemented `class:` / `use:` / `transition:` directives,

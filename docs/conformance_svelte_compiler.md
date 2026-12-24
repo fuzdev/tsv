@@ -9,7 +9,7 @@ The oracle is Svelte's own `compile()` (server and client generation, run
 deterministically: fixed `cssHash`, constant filename, non-dev). Parity is judged
 on the **canonical reprint** of both sides' JS
 (`tsv_svelte_compile::canonicalize_js`), so a divergence here is a *real code
-difference*, never formatting.
+difference*, never formatting (comment position is relaxed, below).
 
 **One mechanism-level, cataloged relaxation: comment position.** The parity
 comparison (`compare_canonical`) tolerates two canonical forms that differ ONLY in

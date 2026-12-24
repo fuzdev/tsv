@@ -389,10 +389,11 @@ fn walk_fragment<'a>(
                 // A `<svelte:boundary>` is descended UNCONDITIONALLY — including the
                 // children a `pending` snippet discards from the output. The oracle's
                 // CSS pass runs before it decides what to emit, so a selector matching
-                // only dropped boundary content is still KEPT and still scoped. This is
-                // the one place the census leaf set is deliberately WIDER than the
-                // emitted set; it is safe because `element_scope` is a span lookup at
-                // emission, so a marked-but-unemitted element contributes nothing.
+                // only dropped boundary content is still KEPT and still scoped. With
+                // `{:catch}`, this is where the census leaf set is deliberately WIDER
+                // than the emitted set; it is safe because `element_scope` is a span
+                // lookup at emission, so a marked-but-unemitted element contributes
+                // nothing.
                 SpecialElementKind::SvelteBoundary => {
                     path.push(frame);
                     walk_fragment(
