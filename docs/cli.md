@@ -15,7 +15,7 @@ The CLI uses [argh](https://crates.io/crates/argh) for declarative arg parsing:
 - `cli::TopLevel` holds a top-level `--version` switch plus the `Subcommand` enum; `main.rs` parses argv and dispatches, answering a bare `--version` itself ahead of argh (`cli::is_bare_version`) since the subcommand argh requires is not one, so a bare `tsv` gets argh's own required-subcommand error
 - argh has no struct-flattening attribute, so the shared input fields (`--content`, `--stdin`, `--parser`, file path) are declared per command and assembled into `cli::input::InputArgs` for resolution
 
-**Adding Commands**: Create `src/cli/commands/newcmd.rs` with a `FromArgs` struct and a `run()` method, declare it in `cli/commands/mod.rs`, and add a variant to `Subcommand` plus its `TopLevel::run` arm in `cli/mod.rs`.
+**Adding Commands**: Create `src/cli/commands/newcmd.rs` with a `FromArgs` struct and a `run()` method, declare it in `cli/commands/mod.rs`, and add a variant to `Subcommand` plus its `TopLevel::run` arm in `cli/mod.rs`. Its help is `help/newcmd.txt`, with a const and a `help_text` arm in `cli/mod.rs`; then run `npm run help:update`.
 
 ## Shared Infrastructure
 

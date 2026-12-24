@@ -3,18 +3,43 @@
 //! the JS mirror (`crates/tsv_wasm/npm/cli.js`) in a region generated from the same files.
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::common::tsv;
 
-/// Each help text: the `cli.js` constant that carries it and its file under
-/// `crates/tsv_cli/help/`.
-const HELP_FILES: [(&str, &str); 4] = [
-    ("HELP", "top"),
-    ("FORMAT_HELP", "format"),
-    ("PARSE_HELP", "parse"),
-    ("STRIP_HELP", "strip"),
-];
+/// The directory of the help files.
+fn help_dir() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("crates/tsv_cli/help")
+}
+
+/// The commands with a help file, by name: every file in the directory but the top level's,
+/// sorted. Read from disk, so a new file is held to every test here; that each command has
+/// one is held by the CLI's own `every_command_prints_its_own_help`, which reads argh's
+/// command list.
+fn command_help_files() -> Vec<String> {
+    let mut names: Vec<String> = fs::read_dir(help_dir())
+        .expect("read the help directory")
+        .map(|entry| {
+            let path = entry.expect("read a help directory entry").path();
+            assert!(
+                path.extension().is_some_and(|e| e == "txt"),
+                "{}: not a help text",
+                path.display()
+            );
+            path.file_stem()
+                .expect("a help file's name")
+                .to_string_lossy()
+                .into_owned()
+        })
+        .filter(|name| name != TOP)
+        .collect();
+    names.sort_unstable();
+    names
+}
+
+/// The top level's help file, whose constant in `cli.js` is `HELP`; a command's is
+/// `<COMMAND>_HELP`.
+const TOP: &str = "top";
 
 /// The first line of the generated region in `cli.js`.
 const REGION_BEGIN: &str = "// BEGIN GENERATED HELP";
@@ -24,9 +49,7 @@ const REGION_END: &str = "// END GENERATED HELP";
 
 /// Test helper; panicking on a missing file is the desired behavior.
 fn help_file(name: &str) -> String {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("crates/tsv_cli/help")
-        .join(format!("{name}.txt"));
+    let path = help_dir().join(format!("{name}.txt"));
     fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
 }
 
@@ -38,21 +61,26 @@ fn template_body(text: &str) -> String {
         .replace("${", "\\${")
 }
 
+/// Append `file`'s text to `region` as the declaration of `constant`.
+fn push_text(region: &mut String, constant: &str, file: &str) {
+    region.push_str("const ");
+    region.push_str(constant);
+    region.push_str(" = `");
+    region.push_str(&template_body(&help_file(file)));
+    region.push_str("`;\n");
+}
+
 /// The generated region, both marker lines included.
 fn render_region() -> String {
     let mut region = format!(
         "{REGION_BEGIN} - `npm run help:update` writes this region from\n\
          // crates/tsv_cli/help/*.txt, the one source of both tsv bins' help: edit those.\n"
     );
-    for (index, (constant, file)) in HELP_FILES.iter().enumerate() {
-        if index > 0 {
-            region.push('\n');
-        }
-        region.push_str("const ");
-        region.push_str(constant);
-        region.push_str(" = `");
-        region.push_str(&template_body(&help_file(file)));
-        region.push_str("`;\n");
+    push_text(&mut region, "HELP", TOP);
+    for command in command_help_files() {
+        region.push('\n');
+        let constant = format!("{}_HELP", command.to_ascii_uppercase());
+        push_text(&mut region, &constant, &command);
     }
     region.push_str(REGION_END);
     region.push('\n');
@@ -88,8 +116,10 @@ fn test_cli_js_help_region_is_fresh() {
 /// no line wider than 80 columns, no tab, ending in one newline.
 #[test]
 fn test_help_files_are_plain_narrow_ascii() {
-    for (_, file) in HELP_FILES {
-        let text = help_file(file);
+    let mut files = command_help_files();
+    files.push(TOP.to_string());
+    for file in files {
+        let text = help_file(&file);
         assert!(text.is_ascii(), "{file}.txt holds a non-ASCII character");
         assert!(!text.contains('\t'), "{file}.txt holds a tab");
         assert!(
@@ -102,6 +132,21 @@ fn test_help_files_are_plain_narrow_ascii() {
                 "{file}.txt: a line past 80 columns: {line}"
             );
         }
+    }
+}
+
+/// Each command's help file is what `tsv <command> --help` prints, so none names a command
+/// `tsv` doesn't have.
+#[test]
+fn test_every_help_file_is_its_commands_help() {
+    for command in command_help_files() {
+        let output = tsv(&[&command, "--help"]);
+        assert_eq!(output.status.code(), Some(0), "{command}");
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout),
+            help_file(&command),
+            "tsv {command} --help prints {command}.txt"
+        );
     }
 }
 

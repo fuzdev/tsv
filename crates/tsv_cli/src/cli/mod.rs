@@ -94,3 +94,30 @@ impl TopLevel {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Subcommand, help_text};
+    use argh::SubCommands;
+    use std::fs;
+    use std::path::Path;
+
+    /// Each command argh knows has an arm in [`help_text`], and prints its own
+    /// `help/<command>.txt`: without an arm, `tsv <command> --help` prints the top-level help.
+    #[test]
+    fn every_command_prints_its_own_help() {
+        for command in Subcommand::COMMANDS {
+            let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("help")
+                .join(format!("{}.txt", command.name));
+            let file = fs::read_to_string(&path)
+                .unwrap_or_else(|e| panic!("`{}` has no help file: {e}", command.name));
+            assert_eq!(
+                help_text(&[command.name]),
+                file,
+                "`tsv {0} --help` prints help/{0}.txt",
+                command.name
+            );
+        }
+    }
+}
