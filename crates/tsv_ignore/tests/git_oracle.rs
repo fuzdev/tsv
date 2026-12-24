@@ -9,7 +9,8 @@
 //! how the one executable proof of parity evaporates unnoticed when a CI image
 //! changes) — `TSV_GIT_ORACLE_SKIP=1` is the explicit opt-out for such a host. git runs
 //! with `core.excludesFile=/dev/null` so no machine-global ignore interferes;
-//! parity holds on case-sensitive filesystems (see the crate's "Known edges").
+//! parity holds on case-sensitive filesystems and for ASCII names (the crate docs'
+//! §Differences from git), so the candidates stay ASCII.
 
 // Test harness: unwrap/expect/panic on setup or oracle failure is the desired
 // behavior (a broken fixture or unusable git should fail loudly), matching the

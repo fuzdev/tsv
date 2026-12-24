@@ -119,7 +119,11 @@ pub(crate) fn parse_segment(s: &str) -> Option<Seg> {
                 }
             }
             '*' => {
-                // collapse a run of `*` — inside a segment `**` is just `*`
+                // collapse a run of `*` — inside a segment `**` is just `*`, as gitignore(5)
+                // says. git's matcher departs from that for a `**` after a literal prefix
+                // (`foo**/bar.ts`): it compares the prefix first and matches the rest as a
+                // fresh pattern, whose `**` then leads and crosses directories, so git also
+                // ignores `foox/y/bar.ts`. Deliberately not followed
                 while i < chars.len() && chars[i] == '*' {
                     i += 1;
                 }
@@ -179,9 +183,11 @@ fn literal_text(toks: &[Tok]) -> Box<str> {
 ///
 /// One arm of that loop is deliberately absent: git's POSIX bracket expression
 /// (`[[:alpha:]]`), which `wildmatch` reads as a named class where this reads `[`,
-/// `:`, `a`, … as plain members. prettier's `ignore` doesn't implement it either, so
-/// tsv tracks prettier there — a listed known edge (the crate's `CLAUDE.md`), which
-/// is why "every edge" above is the reading order's, not the grammar's.
+/// `:`, `a`, … as plain members, up to the first `]` — so the pattern's second `]` is a
+/// literal after the class, and a malformed `[[:bogus:]]`, which git never matches,
+/// matches here. prettier's `ignore` doesn't implement it either, so tsv tracks prettier
+/// there — listed in the crate docs' §Differences from git, which is why "every edge"
+/// above is the reading order's, not the grammar's.
 fn parse_class(chars: &[char], open: usize) -> Option<(Tok, usize)> {
     let mut i = open + 1;
     let mut negated = false;

@@ -50,12 +50,12 @@
 //!   that wants git's view of a tracked file asks git.
 //! - **Always case-sensitive.** Git on macOS and Windows sets `core.ignorecase` and matches
 //!   case-insensitively there; reading machine-local git config would make the answer
-//!   differ between machines.
+//!   differ between machines. (prettier's `ignore` matches case-insensitively everywhere.)
 //! - **Only `.gitignore` files.** `.git/info/exclude` and `core.excludesFile` are local,
 //!   uncommitted sources, not read for the same reason.
-//! - **Per code point.** `?`, `*` and `[...]` match per Unicode code point, where git
-//!   matches per byte (and prettier's `ignore` per UTF-16 unit), so the three can disagree
-//!   on a non-ASCII name.
+//! - **Per code point.** `?` and `[...]` match per Unicode code point, where git matches
+//!   per byte (and prettier's `ignore` per UTF-16 unit), so the three can disagree on a
+//!   non-ASCII name.
 //! - **No POSIX bracket classes.** `[[:alpha:]]` is read as ordinary class members, as
 //!   prettier's matcher reads it.
 //! - **A `**` glued to a literal prefix** (`foo**/bar.ts`) is two stars within one segment,
@@ -126,7 +126,8 @@
 //! - a name that is not UTF-8 is handed over in its lossy spelling, as the `tsv` CLI does.
 //!   Each maximal invalid sequence is then one U+FFFD, which a `?` matches where git needs
 //!   one per byte (the per-code-point difference above), and two names that differ only
-//!   inside such a sequence read alike.
+//!   inside such a sequence read alike. A rule spelling U+FFFD itself matches either, where
+//!   git matches neither.
 //!
 //! ## Stability
 //!
@@ -699,9 +700,9 @@ impl IgnoreStack {
     /// whole stack too — and the same answer wherever `exclusion`'s witness is an override layer.
     ///
     /// A diagnostic query, off the discovery hot path: tsv's discovery asks it of a path an
-    /// argument NAMED, since an override rule excluding the path is the one to report even where a
-    /// `.gitignore` excludes it first — re-including the path past the `.gitignore` would
-    /// leave that rule standing.
+    /// argument NAMED, beside `gitignore_exclusion`, to decide the remedy — an override rule is
+    /// the user's to narrow, and a named file one excludes is skipped quietly, even where a
+    /// `.gitignore` excludes it first.
     #[doc(hidden)]
     pub fn override_exclusion(&self, path: &str, kind: PathKind) -> Option<Exclusion> {
         first_exclusion(path, kind.is_dir(), |prefix, dir| {
@@ -858,7 +859,8 @@ fn is_segment(component: &str) -> bool {
 /// A `/`-separated path's meaningful segments — the unit every [`IgnoreStack`] query
 /// splits a path into, and the one [`Exclusion`]'s depths count in.
 // pre-sized, since discovery splits a path per entry it grades: the separator count is an
-// upper bound — empty and `.` components only make it slack
+// upper bound — empty and `.` components only make it slack. A `Vec` rather than an
+// iterator, since callers index and slice it by depth
 #[must_use]
 pub fn split_segments(path: &str) -> Vec<&str> {
     let mut segments = Vec::with_capacity(path.bytes().filter(|&b| b == b'/').count() + 1);
@@ -894,8 +896,9 @@ fn first_excluded_prefix<T>(
 }
 
 /// [`first_excluded_prefix`] over a run of layers, as the [`Exclusion`] its witness layer
-/// makes — the shared body of [`IgnoreStack::exclusion`] and
-/// [`IgnoreStack::override_exclusion`], which differ only in the layers `polarity` reads.
+/// makes — the shared body of [`IgnoreStack::exclusion`],
+/// [`IgnoreStack::gitignore_exclusion`] and [`IgnoreStack::override_exclusion`], which
+/// differ only in the layers `polarity` reads.
 fn first_exclusion<'a>(
     path: &str,
     is_dir: bool,
@@ -1188,9 +1191,9 @@ mod tests {
     fn glob_is_code_point_granular() {
         // tsv matches glob metacharacters per Unicode *code point* (a Rust
         // `char`), not per byte (`git check-ignore`) or per UTF-16 code unit
-        // (prettier's `ignore`). On non-ASCII these three oracles disagree, so
-        // tsv can't match both — see the multibyte bullet in CLAUDE.md. Pinned
-        // here so a refactor of the segment matcher can't silently flip the
+        // (prettier's `ignore`). On non-ASCII those two oracles disagree, so
+        // tsv can't match both — the crate docs' §Differences from git lists it.
+        // Pinned here so a refactor of the segment matcher can't silently flip the
         // granularity. (Verified out of band: `git check-ignore` does NOT ignore
         // `fileé.ts`; `ignore` v5.3.2 DOES but does NOT ignore `a😀.ts`.)
         let rules = ig("file?.ts\n");

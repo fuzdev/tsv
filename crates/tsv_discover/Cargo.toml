@@ -20,7 +20,7 @@ targets = ["x86_64-unknown-linux-gnu"]
 [dependencies]
 # Only the matcher. Zero external dependencies by design (like tsv_ignore),
 # keeping the format-only WASM artifact tiny and sidestepping the
-# dependency-approval gate. See CLAUDE.md.
+# dependency-approval gate (the repo root's CLAUDE.md).
 tsv_ignore = { workspace = true }
 
 [lints]

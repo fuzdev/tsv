@@ -241,10 +241,11 @@ enum Opening {
     Whole,
 }
 
-/// One directory's override-layer ignore files, as a walk found them, and the regime it
-/// reads them under — what [`prettierignore_outside_repo_warning`] and
-/// [`prettierignore_shadowed_warning`] decide over. Presence only: the caller learns it
-/// from the directory listing it already holds.
+/// One directory's override-layer ignore files, and the regime they are read under — what
+/// [`prettierignore_outside_repo_warning`] and [`prettierignore_shadowed_warning`] decide
+/// over. Presence only: the caller learns it from the listing of a directory it walks, or
+/// from a probe of one it holds no listing for. Named flags, so a call site cannot
+/// transpose two of them.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub struct DirIgnoreFiles {
     /// The walk is inside a git repo (where `.prettierignore` is read hierarchically).
@@ -297,12 +298,13 @@ pub fn prettierignore_outside_repo_warning(dir: &str, files: DirIgnoreFiles) -> 
 /// counterpart to Prettier, which applies *both* files. The message points at
 /// merging the patterns into `.formatignore`. Returns `None` otherwise. Unlike
 /// [`prettierignore_outside_repo_warning`] (bounded to the target root), this
-/// fires at **every** directory the walk reaches — a shadow is per-directory, not
-/// an entry-point condition. Presence-only, from flags the caller already read
-/// from the directory listing (an empty or comments-only `.prettierignore` still
-/// warns — rare, and the fix still applies), so it costs no extra filesystem
-/// access. Both decision and text live here, so the native CLI and WASM binding
-/// stay in lockstep. Same arguments as [`prettierignore_outside_repo_warning`].
+/// fires at **every** directory whose override layer is read — each one a walk lists, each
+/// ancestor of a named directory, each directory a named file's scope enters — since a
+/// shadow is per-directory, not an entry-point condition. Presence-only, from flags the
+/// caller read (an empty or comments-only `.prettierignore` still warns — rare, and the
+/// fix still applies); this touches no filesystem itself. Both decision and text live
+/// here, so the native CLI and WASM binding stay in lockstep. Same arguments as
+/// [`prettierignore_outside_repo_warning`].
 #[must_use]
 pub fn prettierignore_shadowed_warning(dir: &str, files: DirIgnoreFiles) -> Option<String> {
     (files.in_repo && files.prettierignore && files.formatignore).then(|| {
@@ -332,12 +334,12 @@ pub fn gitignore_symlink_warning(path: &str) -> String {
     )
 }
 
-/// The traversal error for a **relative** directory root that cannot be made absolute
-/// because the working directory itself cannot be resolved — it was deleted out from under
-/// the run. Walked anyway, the root would anchor on no format root and read none of its
-/// ancestors' ignore files, silently widening the scope, so the walk refuses it instead.
-/// `root` is the argument as given. Produced **once**, here, so the native CLI and the
-/// WASM binding emit the identical text.
+/// The traversal error for a **relative** path argument, a directory root or a file, that
+/// cannot be made absolute because the working directory itself cannot be resolved — it was
+/// deleted out from under the run. Taken anyway, it would anchor on no format root and read
+/// none of its ancestors' ignore files, silently widening the scope, so both CLIs refuse it
+/// instead. `root` is the argument as given. Produced **once**, here, so the native CLI and
+/// the WASM binding emit the identical text.
 #[must_use]
 pub fn unresolvable_root_error(root: &str) -> String {
     let root = quote_path(root);
