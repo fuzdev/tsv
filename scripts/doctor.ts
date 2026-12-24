@@ -152,7 +152,8 @@ export const DENO_MISSING =
 	'deno missing — check runs without it (cargo test skips a_node_that_runs_deno_is_refused, ' +
 	"saying so), as CI does, but the bench's Deno row (bench:deno), its canonical size rows (deno bundle), " +
 	"typecheck:js, and branch:report's bench leg (its Deno row, and every task of a side from before " +
-	'the tasks moved) need it';
+	'the tasks moved) need it, and so does the C-FFI training of build:pgo and build:bench:pgo, ' +
+	'which build:bench runs for every bench leg';
 
 /** A `git` that never starts: a checkout id read through it is `null`, as with no checkout. */
 const NO_GIT: StampGit = {

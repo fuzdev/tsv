@@ -182,7 +182,7 @@
 		"bench:node": "npm run build:bench && npm run bench:node:run --",
 		"bench:bun": "npm run build:bench && npm run bench:bun:run --",
 		"bench:conformance": "npm run bench:pins:suites && npm run build:bench && npm run bench:conformance:run --",
-		"bench:runtimes": "(node -e 'if (globalThis.Deno) process.exit(1); const [a, b] = process.versions.node.split(\".\").map(Number); if (a < 22 || (a === 22 && b < 18)) process.exit(1)' 2> /dev/null || (echo '✗ bench needs node (>=22.18, native TS type-stripping) — a real node, not the deno node-compat shim — install it' && exit 1)) && (which bun > /dev/null || (echo '✗ bench needs bun — install it, or run the per-runtime tasks: npm run bench:deno && npm run bench:node && npm run bench:compose' && exit 1))",
+		"bench:runtimes": "(node -e 'if (globalThis.Deno) process.exit(1); const [a, b] = process.versions.node.split(\".\").map(Number); if (a < 22 || (a === 22 && b < 18)) process.exit(1)' 2> /dev/null || (echo '✗ bench needs node (>=22.18, native TS type-stripping) — a real node, not the deno node-compat shim — install it' && exit 1)) && (which deno > /dev/null || (echo '✗ bench needs deno, for its Deno row and the C-FFI training of build:bench — install it' && exit 1)) && (which bun > /dev/null || (echo '✗ bench needs bun — install it, or run the per-runtime tasks: npm run bench:deno && npm run bench:node && npm run bench:compose' && exit 1))",
 		"bench:node:run": "node --expose-gc --disable-warning=ExperimentalWarning benches/js/bench.ts",
 		"bench:bun:run": "bun --expose-gc benches/js/bench.ts",
 		"bench:compose": "node benches/js/roots/compose_reports.ts",
