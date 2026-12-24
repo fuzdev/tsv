@@ -529,6 +529,9 @@ Options:
   --summary         Compact output (no diffs, just file lists with brief descriptions)
   --strict          Fail on any difference (disable divergence detection)
   --audit-patterns  Per-pattern corpus coverage with sample diffs
+  --json            One JSON report on stdout (stats + safety/partial/unknown/error file
+                    lists); progress goes to stderr
+  --update          With --all (unnarrowed): rewrite benches/js/lib/corpus_format_pins.txt
 ```
 
 ### Divergence Audit

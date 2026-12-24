@@ -41,8 +41,9 @@ import type { InitScope } from './types.ts';
 // `corpus_compare_format.ts`).
 // Every entry point has the same C signature — `(source_ptr, source_len, source_type,
 // out_len, out_status) -> payload_ptr` — so the table is one shape per name,
-// with no goal-aware variants to keep in step. `goal` is 0 = Module, 1 = Script;
-// Svelte and CSS reject a non-zero code rather than ignoring it. The tape family's
+// with no goal-aware variants to keep in step. `source_type` is 0 = module,
+// 1 = script, 2 = unspecified (the format exports alone); Svelte and CSS reject code 1
+// rather than ignoring it. The tape family's
 // payloads (the tape, or its error) are word allocations freed by `tsv_free_tape`, every
 // other payload a byte allocation freed by `tsv_free` — `*out_len` a byte length either way.
 const ENTRY_POINT = {

@@ -11,8 +11,8 @@
  * CSS formatting path on real content (embedded CSS rides the Svelte host's
  * embedded entry — a different path), so this is conformance coverage too, not just perf sample
  * size. The same bytes are also timed inside the svelte rows; rows are never
- * summed, so that's a disclosure note (benches/js/CLAUDE.md §Corpus), not a
- * distortion.
+ * summed, so that's a disclosure note (docs/benchmarks.md §Fairness caveats),
+ * not a distortion.
  *
  * Extraction is textual and deliberately conservative: only `<style …>` /
  * `</style>` tags at line start (the component-level convention every formatter

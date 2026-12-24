@@ -6,7 +6,7 @@
  *
  * Implementations:
  * - Canonical: prettier + svelte/compiler (JS baseline)
- * - Native: tsv via FFI (Rust, maximum performance)
+ * - Native: tsv via FFI under Deno, N-API under Node and Bun
  * - WASM: tsv compiled to WASM (portable, near-native)
  * - Alternatives: oxc-parser, oxfmt, biome-wasm, dprint-wasm, yuku (for comparison)
  *

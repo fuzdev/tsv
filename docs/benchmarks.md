@@ -1189,11 +1189,11 @@ collects); `bench:deno:run` needs `--allow-run=git,gzip`, and gzip runs via
 ## Updating dependencies
 
 **How resolution works on any machine.** `benches/js/package.json` pins the npm dep
-versions (the single source of truth, consumed by both runtimes) and
+versions (the single source of truth, consumed by every runtime) and
 `package-lock.json` pins their integrity. **Run `npm run bench:install`** to
 populate `node_modules` (`npm install` plus the force-fetch of the oxc wasi
 binding). Deno reads that `node_modules` via `"nodeModulesDir": "manual"`; Node
-reads it directly. The Rust artifacts the bench builds (`tsv_ffi`, `tsv_napi`,
+and Bun read it directly. The Rust artifacts the bench builds (`tsv_ffi`, `tsv_napi`,
 `tsv_wasm`) are pinned via `Cargo.lock`. A plain `npm install` prunes the oxc wasi
 binding — re-run `bench:install`.
 
@@ -1361,7 +1361,7 @@ A bump can equally make a construct newly *reachable* in tsv, which is how one t
 double-print it reports, not as a prompt to re-pin: the fixture didn't find a
 pre-existing bug, the parser change put a printer seam in reach for the first time.
 
-**Step 5 greps the repo for the OLD version string.** Nothing gates this, and it is
+**Step 6 greps the repo for the OLD version string.** Nothing gates this, and it is
 the step that gets skipped. Prose that restates the pin ("pinned at svelte X",
 "valid at the X pin", "the pinned oracle (svelte X) throws") duplicates a value that
 just moved and goes silently wrong; a single past bump left five such claims behind

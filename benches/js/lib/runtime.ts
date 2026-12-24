@@ -1,9 +1,9 @@
 /**
  * Tiny cross-runtime helpers for the bench harness.
  *
- * The harness runs under both Deno and Node from one shared codebase: shared
+ * The harness runs under Deno, Node, and Bun from one shared codebase: shared
  * modules use `node:` builtins directly (Deno supports them) and avoid `Deno.*`
- * / `@std/*`. This module is the handful of spots where the two runtimes' own
+ * / `@std/*`. This module is the handful of spots where the runtimes' own
  * identifiers differ — platform naming and the runtime label itself — plus the
  * `runtime` tag stamped onto every report row so a reader never has to guess
  * what produced a number. The genuinely runtime-specific code (the native FFI

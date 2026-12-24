@@ -221,9 +221,9 @@ const JS_BUNDLES: Record<string, JsBundle> = {
 };
 
 /** Absolute path to the bench harness's `node_modules` (where the alternative
- * impls and their native/wasm bindings install — the single dep tree both
- * runtimes consume; see package.json). Bindings sit at `<scope>/<pkg>/...`
- * with no version subdirectory (unlike the old Deno npm cache). */
+ * impls and their native/wasm bindings install — the single dep tree every
+ * runtime consumes; see package.json). Bindings sit at `<scope>/<pkg>/...`
+ * with no version subdirectory. */
 function node_modules_dir(): string {
 	return fileURLToPath(new URL('../node_modules', import.meta.url));
 }
@@ -257,7 +257,7 @@ async function gzip_size(path: string): Promise<number | null> {
 		// `encoding: 'buffer'` so `stdout` is the raw gzip bytes (a string would
 		// corrupt the binary and miscount). `maxBuffer` lifted well above the
 		// default 1 MB, which biome's gzipped wasm alone exceeds many times over.
-		// Works under both runtimes (Deno's node:child_process needs the bench's
+		// Works under every runtime (Deno's node:child_process needs the bench's
 		// `--allow-env`/`--allow-run`).
 		const { stdout } = await exec_file('gzip', ['-c', path], {
 			encoding: 'buffer',

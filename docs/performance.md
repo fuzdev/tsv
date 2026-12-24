@@ -666,7 +666,7 @@ Two siblings cover the other WASM axes: `wasm_memory_probe.ts` measures
 peak/high-water linear-memory demand per file (the axis the wall probe can't
 see), and `wasm_json_probe.ts` attributes the WASM-vs-native
 parse-materialization penalty (pure parse vs the tape route's write, hand-over and decode, with
-`JSON.parse` of the same wire for reference). Both are documented in `benches/js/CLAUDE.md`.
+`JSON.parse` of the same wire for reference). Each is documented in its own header.
 
 ### 7. `tsv_debug arena_stats` — doc-arena node population
 

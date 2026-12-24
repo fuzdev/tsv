@@ -255,7 +255,7 @@ async function read_package_pins(): Promise<Partial<Record<PinSection, Record<st
 
 /**
  * Load all package versions from `package.json` — the single source of truth for
- * the npm deps the bench measures against (both runtimes resolve from it; see
+ * the npm deps the bench measures against (every runtime resolves from it; see
  * benches/js/package.json). Reads `benches/js/package.json` `dependencies` and
  * `force_installed`.
  *

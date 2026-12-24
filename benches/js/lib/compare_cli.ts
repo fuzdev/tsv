@@ -167,8 +167,8 @@ export interface CompareFailure {
  *
  * The comparison tools load tsv built with `--profile corpus` (`panic = "unwind"`)
  * precisely so a crash is caught and reported per file rather than killing the
- * run; the SHIPPED artifacts are `panic = "abort"` and take the host process
- * down on that same input. So a caught panic arrives in the run's mildest
+ * run; every shipped artifact but the N-API addon is `panic = "abort"` and dies on
+ * that same input. So a caught panic arrives in the run's mildest
  * bucket while describing the release's harshest failure (robustness bar tier
  * 2) — `errors` → a WARN at exit 0 in the format tool, a dimmed `parse-fail
  * skipped` line in the parse tool.

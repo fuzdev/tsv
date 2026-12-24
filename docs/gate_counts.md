@@ -87,8 +87,10 @@ real move in a number is a deliberate, visible edit.
     (`tsv_errors`, `canonical_errors`, `both_errors`) per row.
 
   Per source rather than per language total, so placing a collection ADDS rows and moves
-  none, and a failure names the collection it happened in. A row exists iff the run saw a
-  file of that language from that source; a missing or extra row fails like a moved count.
+  no other collection's (a benched one with Svelte `<style>` blocks also moves the
+  `svelte_styles` row), and a failure names the collection it happened in. A row exists
+  iff the run saw a file of that language from that source; a missing or extra row fails
+  like a moved count.
 - **Rust-side counts are consts** — grep `REGRESSION PIN`. test262 (discovered +
   graded-manifest + the `--gate` positive count, `POSITIVE_PASSED_PIN`), `fixtures_validate`
   (total fixtures — protecting the primary gate against a discovery collapse) and

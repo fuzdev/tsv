@@ -1,7 +1,7 @@
 /**
  * Install the bench harness's npm deps. `package.json` is the single source of
- * truth for versions; both runtimes consume the resulting `node_modules` (Deno
- * via `nodeModulesDir: "manual"` in deno.json, Node directly). Runs the one
+ * truth for versions; every runtime consumes the resulting `node_modules` (Deno
+ * via `nodeModulesDir: "manual"` in deno.json, Node and Bun directly). Runs the one
  * installer — `npm install` — then force-fetches the `force_installed` pins: the
  * packages npm will not install as ordinary deps, today only the pure-wasm
  * `@oxc-parser/binding-wasm32-wasi` binding (the oxc-parser WASM bench row), which
