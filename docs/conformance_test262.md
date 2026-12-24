@@ -521,7 +521,7 @@ The strict-mode rules the parser enforces. The spec words each as a Static Seman
 - the **legacy string escape** — `LegacyOctalEscapeSequence` (`"\7"`, `"\101"`, `"\0"` followed by a decimal digit) and `NonOctalDecimalEscapeSequence` (`"\8"`, `"\9"`) — decoded in every mode, rejected at the same seam (where a string-literal token becomes a node). A bare `"\0"` is the NUL escape, legal everywhere. The rule reaches backwards too: a `"use strict"` directive re-grades the prologue literals ahead of it, so `function f() { "\7"; "use strict"; }` is a syntax error (ecma262 sec-literals-string-literals);
 - the **`with` statement**, rejected at its keyword. `with` stays a `ReservedWord` in every mode (as an identifier, `with (a);` would read as a call), so only the STATEMENT moves, never the name channel.
 
-The **untagged template**'s `NotEscapeSequence` rule is mode-independent and not one of these; tsv defers it.
+The **untagged template**'s `NotEscapeSequence` rule is mode-independent and not one of these; tsv defers its decimal-digit forms (`` `\7` ``, `` `\08` ``) and rejects a malformed `\x` or `\u`.
 
 ### Annex B at both goals, and the one deferral
 

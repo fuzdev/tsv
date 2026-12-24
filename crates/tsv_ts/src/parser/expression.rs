@@ -2737,7 +2737,8 @@ impl<'a> Parser<'a> {
     /// gate**, whose mark the format fallback reads off the error the parse ends on
     /// ([`Error::is_goal_gated`]): the operator reading may fail short of the
     /// `import.meta` the gate fired on, and the rewind of a speculation around this
-    /// one drops the error kept here.
+    /// one drops the error kept here. A **depth refusal** (`ErrorKind::TooDeep`) stays
+    /// one too: the limit is no verdict on the reading.
     ///
     /// A `<` abandoned once is remembered with the context it was read in, and asked
     /// again in that context answers at once

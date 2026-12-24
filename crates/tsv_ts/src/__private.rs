@@ -955,16 +955,17 @@ pub fn holds_address(view: AstView<'_>, address: usize) -> bool {
 /// Returns the annotated pattern's id, a new row: `pattern` stays the bare binding, so
 /// the caller keeps the returned id.
 ///
-/// **The span stays on the bare pattern** — for every kind — and the wire writer
-/// widens the emitted `end` to `type_annotation.end` (a `max`, so a signature
-/// parameter, whose span already covers its annotation, is unaffected). That is the
-/// canonical parser's byte range: Svelte's `read_pattern` (`1-parse/read/context.js`)
-/// parses the bare pattern with acorn, then patches `expression.end =
-/// typeAnnotation.end`. The same convention already holds for an `Identifier`, whose
-/// span stays on the bare name with the annotation hanging off as a sibling.
+/// **The span stays on the bare pattern**, for every kind. For a destructuring pattern
+/// the wire writer widens the emitted `end` to `type_annotation.end` (a `max`, so a
+/// signature parameter, whose span already covers its annotation, is unaffected); an
+/// annotated identifier's wire `end` stays at the name. That is the canonical parser's
+/// byte range: Svelte's `read_pattern` (`1-parse/read/context.js`) patches
+/// `expression.end = typeAnnotation.end` on a destructure alone, and returns an
+/// identifier with its own `end`. An ordinary TypeScript binding identifier differs: its
+/// span takes the annotation in.
 ///
 /// `loc` follows the emitted `start`/`end`, as on every node (one definition — see
-/// `docs/architecture.md` §`loc`), so it runs over the annotation too. Svelte's own
+/// `docs/architecture.md` §`loc`), so a destructure's runs over the annotation too. Svelte's own
 /// `loc` does not: its patch never touches `expression.loc`, which keeps the bare
 /// pattern's — one of the canonical `loc` quirks tsv does not reproduce.
 ///
@@ -983,16 +984,16 @@ pub fn attach_pattern_type_annotation(
     // `allow_whitespace()`, so whatever the author put between the binding and the `:`
     // belongs to the annotation's span.
     //
-    // This is a **Svelte-only** convention and it lives here, at the attach point only the
-    // two block readers call, precisely because the shared type parser must NOT do it:
+    // This is a **Svelte-only** convention and it lives here, at the attach point only
+    // Svelte's block-pattern reader calls, precisely because the shared type parser must NOT do it:
     // acorn-typescript anchors its own `TSTypeAnnotation` at the colon
     // (`function f(a : number)` opens the node at the `:`), and `parse_type_annotation`
     // matches it there for every ordinary TS position.
     //
     // The two anchors coincide whenever the colon is glued to the binding — which is every
     // fixture in the tree and essentially all real code — so this line is load-bearing only
-    // on the spellings that separate them. `pattern` is still the bare binding here: both
-    // callers parse the annotation separately and attach it after.
+    // on the spellings that separate them. `pattern` is still the bare binding here: the
+    // caller parses the annotation separately and attaches it after.
     let node = stores.exprs.get(pattern);
     let span = node.span;
     ta.span.start = node.span().end;

@@ -77,11 +77,12 @@ impl<'a> Parser<'a> {
     /// parameter parse errors. A body error rewinds the same way, to a verdict tsc
     /// shares: the parenthesized reading hands the same body to the alternate's
     /// arrow, which fails on it again. A head without an annotation parses straight,
-    /// so a body error there keeps its message. The one error handed back instead of
-    /// rewound is a **goal gate** ([`Error::is_goal_gated`]): it fires on an
+    /// so a body error there keeps its message. Two errors are handed back instead of
+    /// rewound. A **goal gate** ([`Error::is_goal_gated`]) fires on an
     /// `import.meta` token the parenthesized reading has to consume as well, so the
     /// file is no script either way, and rewinding would trade the one mark the format
-    /// fallback reads for a position-only error further on.
+    /// fallback reads for a position-only error further on. A **depth refusal**
+    /// (`ErrorKind::TooDeep`) is no verdict on the reading.
     ///
     /// An **unambiguous** head — one tsc reads as a signature without asking
     /// ([`ArrowHead::commits_to_signature`], its `Tristate.True`) — is not

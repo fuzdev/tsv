@@ -1027,7 +1027,8 @@ Every parsed tree lives in per-document stores named by typed ids: TypeScript's 
 `AstStores` (its decoded strings and comments included), CSS's lists and strings in a
 stylesheet's `CssStores` (all but its top-level comments, a `Vec<Comment>` on the stylesheet),
 and the Svelte template's in the own half of a document's `SvelteStores`. No parse takes an
-arena. Each crate's `CLAUDE.md` lists its stores and accessors; the shape is the same in all three:
+arena. Each crate's `src/ast/stores.rs` declares its stores and `src/ast/view.rs` its accessors; the
+shape is the same in all three:
 
 - **An edge to a recursive or rare node is an id** into its type's store: `ExprId`, `StmtId`,
   `TyId`, and one id type per stored payload (`ArrowFnId`, `FnDeclId`, `ImportTypeId`, …).

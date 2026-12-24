@@ -29,10 +29,13 @@
 //! writes it, the tape copy replays the ops a compile-time reader made of it
 //! (`tsv_lang::tape::literal_ops_at_open`, its constant key–value pairs folded) — record opens
 //! with their headers, presence bits, empty lists, and each value as the field its key declared
-//! lays it down. Each mount defines `tape!` / `json_only!` before
+//! lays it down. Each copy is concrete (`Sink` is one type in each), so the JSON copy is the
+//! code it would be with no tape, and both mounts are the files of this one directory, so
+//! rustfmt, rust-analyzer and `scan:audit` read a single source and an edit lands in both
+//! copies. Each mount defines `tape!` / `json_only!` before
 //! mounting, and provides by name the functions it writes its own way (`write_json.rs`,
 //! `write_tape.rs`): the staged runs, the name window, a literal's fused fields, a number's
-//! spelling. crates/tsv_ts/CLAUDE.md §Distinctives says how to edit a site.
+//! spelling. `write_macros.rs` says which macro a site takes.
 //!
 //! Two conversion-time mutations of already-converted children become
 //! pre-computed decisions threaded down as flags (see `ExprFlags` in

@@ -173,7 +173,10 @@ macro_rules! t_stated {
 /// replaying the literal through the reader. Its entry as `raw!`'s. A record field that may be
 /// `null` writes it through `write_or_null` (the tape's `null_or_record`). A keyword key is not
 /// one: it goes through `keyword!` (or `keyword_key!` beside an index read from its own
-/// literal), and a `keyed!` naming one fails the build.
+/// literal), and a `keyed!` naming one fails the build. So does a key of any other encoding (an
+/// `own` string, a nullable ref, a boolean, a tagged value, a number), which stays `raw!`, as does
+/// a key whose value is in the literal or comes from `w.token` / `w.null`. A `@E` site's check
+/// runs where the helper is instantiated for codegen, so `cargo check` and clippy do not see it.
 macro_rules! keyed {
     ($w:ident, $e:literal, $s:literal) => {{
         tape! { t_stated!($w, [$e], $s); }
@@ -365,9 +368,10 @@ macro_rules! assert_entry_type {
 /// The bare form is an entry with no optional field but its comments, asserted at build time
 /// (`@dyn`: at run time, in a debug build). `; mask { "key" => cond, … }` names every optional
 /// field of the entry but the comment fields, each with the condition under which the site writes
-/// it. `@dyn` takes a mask per candidate entry, `; @in "A" mask { … } | "B" mask { … }` (or one
-/// shared, `; @in "A" | "B" mask { … }`): `tsv_lang::open_header!`'s `@in`, each candidate
-/// checked at build time.
+/// it, asked ahead of the header even where only the field's own code would need it (a class's
+/// super-class wrap, `TSPropertySignature`'s `new` key). `@dyn` takes a mask per candidate entry,
+/// `; @in "A" mask { … } | "B" mask { … }` (or one shared, `; @in "A" | "B" mask { … }`):
+/// `tsv_lang::open_header!`'s `@in`, each candidate checked at build time.
 macro_rules! node_header {
     ($w:ident, $t:literal, $span:expr, $ctx:expr $(; mask $m:tt)?) => {{
         let slot = copy_pick!((), ::tsv_lang::open_header!($w, $t $(; mask $m)?));

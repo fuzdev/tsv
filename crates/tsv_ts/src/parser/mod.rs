@@ -63,9 +63,8 @@ pub(crate) use scan::skip_trivia_in_grammar;
 ///
 /// ⚠️ The axis is `as` **alone**, which is why the name says so. `satisfies` is a type
 /// assertion too, but no host separator is spelled `satisfies`, so it is never in
-/// question and stays consumable under both variants — the wider "type assertions"
-/// framing this replaced denied it in `{#each}` for no reason, rejecting
-/// `{#each xs satisfies T as item}`, which canonical Svelte accepts.
+/// question and stays consumable under both variants: denying it in `{#each}` would
+/// reject `{#each xs satisfies T as item}`, which canonical Svelte accepts.
 ///
 /// The policy applies only at [`Parser::grouping_depth`] `0` — inside grouping,
 /// `(x as T)` is unambiguously an assertion under both.
@@ -460,13 +459,35 @@ fn call_spine_step(view: AstView<'_>, inner: ExprId) -> ControlFlow<u32, ExprId>
     }
 }
 
+/// The parser's one-token lookahead slot: nothing cached, the next code token, or the
+/// lexer error lexing it hit — held for the next `advance` to park, so a peek never
+/// swallows an error. One enum, so `advance` asks it one question.
+#[derive(Clone)]
+pub(super) enum PeekSlot {
+    Empty,
+    Token(Token),
+    Error(Error),
+}
+
+impl PeekSlot {
+    /// The cached token, if one is.
+    #[inline]
+    pub(super) fn token(&self) -> Option<&Token> {
+        match self {
+            Self::Token(token) => Some(token),
+            Self::Empty | Self::Error(_) => None,
+        }
+    }
+}
+
 /// The parser state [`Parser::rewind`] restores after one of the grammar's
 /// speculative parses ([`Parser::parse_arrow_or_rewind`],
 /// [`Parser::parse_type_arguments_or_rewind`], [`Parser::type_arguments_follower_settled`]
 /// and a parameter's decorator-list read in `parse_parameter`):
 /// the lexer cursor, the
 /// one-token window with its decoded values and line-terminator flags, `prev_end`,
-/// a peek's stored lexer error, the grouping depth, the
+/// a peek's stored lexer error, whether a lexer error is parked, the escaped keyword and
+/// bare-head hint read so far, the grouping depth, the
 /// depth-limit counts ([`Parser::depth`] — whose nesting is restored on every path anyway,
 /// but whose deepest level an abandoned parse may have raised — and [`Parser::spine`]), the
 /// open `<` regions that are read against it ([`Parser::lt_regions`]) and the error
@@ -481,10 +502,11 @@ fn call_spine_step(view: AstView<'_>, inner: ExprId) -> ControlFlow<u32, ExprId>
 /// ⚠️ That first exemption is a **standing obligation**, not an observation: a
 /// context flag whose save/restore is hand-rolled around a `?` leaks its value
 /// out of an abandoned parse, and nothing here can see that it did. Every one
-/// goes through [`Parser::with_context_flag`] (or a combinator built on it) for
-/// exactly this reason. Nothing likewise forces a NEW `Parser` field into this
-/// struct — the destructuring in [`Parser::rewind`] guards only the other
-/// direction — so a field added below `grouping_depth` must be classified here
+/// goes through [`Parser::with_context_flag`], or a combinator that restores on
+/// success and error alike as it does ([`Parser::with_fn_context`],
+/// [`Parser::with_strict_scope`]), for exactly this reason. Nothing likewise forces
+/// a NEW `Parser` field into this struct — the destructuring in [`Parser::rewind`]
+/// guards only the other direction — so a field added below `grouping_depth` must be classified here
 /// by hand: carried, combinator-restored, or provably immutable for the parse.
 /// `record_grouping_parens`, `in_for_header` and `pair_free_root` are combinator-restored. `grouping_parens`
 /// is deliberately not carried: an entry an abandoned parse leaves names a `(`…`)` pair
@@ -515,27 +537,6 @@ fn call_spine_step(view: AstView<'_>, inner: ExprId) -> ControlFlow<u32, ExprId>
 /// drained ahead of its checkpoint. The parameter site keeps any claim its decorator-list
 /// read makes across the rewind, and that is safe: the re-read parses the same decorator
 /// list the same way, so every surviving claim is one it makes again.
-/// The parser's one-token lookahead slot: nothing cached, the next code token, or the
-/// lexer error lexing it hit — held for the next `advance` to return, so a peek never
-/// swallows an error. One enum, so `advance` asks it one question.
-#[derive(Clone)]
-pub(super) enum PeekSlot {
-    Empty,
-    Token(Token),
-    Error(Error),
-}
-
-impl PeekSlot {
-    /// The cached token, if one is.
-    #[inline]
-    pub(super) fn token(&self) -> Option<&Token> {
-        match self {
-            Self::Token(token) => Some(token),
-            Self::Empty | Self::Error(_) => None,
-        }
-    }
-}
-
 #[derive(Clone)]
 pub(super) struct Checkpoint {
     lexer: LexerCheckpoint,
@@ -1439,7 +1440,7 @@ impl<'a> Parser<'a> {
     }
 
     pub(super) fn advance(&mut self) {
-        // One question of the lookahead slot: a lexer error a peek held back is returned
+        // One question of the lookahead slot: a lexer error a peek held back is parked
         // now, a cached token becomes current, and an empty slot lexes the next token.
         match std::mem::replace(&mut self.peek, PeekSlot::Empty) {
             PeekSlot::Empty => {
