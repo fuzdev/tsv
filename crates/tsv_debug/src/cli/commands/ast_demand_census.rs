@@ -720,6 +720,19 @@ mod tests {
         );
     }
 
+    /// A Svelte island or block name the parser answers without the bounded parse is parsed
+    /// again in a debug build, to compare the two trees. That parse is not the document's, so
+    /// the counts are a release build's: a bare name, an expression parsed to its `}`, a bare
+    /// block pattern.
+    #[test]
+    fn a_debug_comparison_parse_is_not_counted() {
+        for (source, minted) in [("{a}", 1), ("{a + b}", 3), ("{#each xs as x}{/each}", 2)] {
+            let census = census_of(source, ParserType::Svelte);
+            let expr = row(&census, "tsv_ts", "Expression");
+            assert_eq!((expr.minted, expr.abandoned), (minted, 0), "{source}");
+        }
+    }
+
     /// `class A { x = 1 }`: the key `x` and the initializer `1` are both stored rows, held
     /// by id; neither is waste.
     #[test]

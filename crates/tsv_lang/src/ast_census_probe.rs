@@ -257,6 +257,35 @@ impl Drop for RewindOnDrop {
     }
 }
 
+/// Counts nothing on this thread until dropped: for a parse only a debug build runs, to
+/// compare with the one the document asked for. Left counted, a debug build would report
+/// more rows than the parser allocates.
+pub struct Uncounted(Option<State>);
+
+impl Uncounted {
+    pub fn new() -> Self {
+        Self(
+            STATE
+                .try_with(|state| state.borrow_mut().take())
+                .ok()
+                .flatten(),
+        )
+    }
+}
+
+impl Default for Uncounted {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Drop for Uncounted {
+    fn drop(&mut self) {
+        let paused = self.0.take();
+        let _ = STATE.try_with(|state| *state.borrow_mut() = paused);
+    }
+}
+
 /// Move the open-list total of `T` by `delta` (positive for a push, negative for a flush or
 /// a drop) and track its peak.
 pub(crate) fn list_delta<T>(delta: isize) {

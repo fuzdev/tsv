@@ -497,6 +497,8 @@ fn assert_slice_parse_builds_island(
         write_expression_embedded(&mut w, view.expr(expr), env);
         String::from_utf8(w.into_bytes()).expect("the wire is UTF-8")
     };
+    #[cfg(feature = "_internal_ast_census")]
+    let _ast_census_uncounted = tsv_lang::ast_census_probe::Uncounted::new();
     let mut scratch = AstStores::default();
     let (parsed, parsed_comments) = parse_expression(
         &source[start..close],
@@ -813,6 +815,8 @@ fn assert_parse_builds_tree(
     view: AstView<'_>,
     expr: ExprId,
 ) {
+    #[cfg(feature = "_internal_ast_census")]
+    let _ast_census_uncounted = tsv_lang::ast_census_probe::Uncounted::new();
     let mut scratch = AstStores::default();
     let (parsed, _) = parse_expression(
         source,
@@ -841,6 +845,8 @@ fn assert_pattern_parse_builds_tree(
     view: AstView<'_>,
     expr: ExprId,
 ) {
+    #[cfg(feature = "_internal_ast_census")]
+    let _ast_census_uncounted = tsv_lang::ast_census_probe::Uncounted::new();
     let mut scratch = AstStores::default();
     let (parsed, comments) = parse_pattern(name, base_offset, host_nesting, &mut scratch)
         .expect("a bare pattern name parses");
