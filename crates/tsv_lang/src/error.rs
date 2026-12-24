@@ -385,7 +385,8 @@ pub struct ErrorReport {
 // `Box`. The larger effect is on code size rather than the data path: the error half of each
 // `Result` shrinks at every site, including the many whose `Result` size never changed
 // because a fat AST node (`Statement`, `Expression`) already dominated it, so the hot parse
-// loops pack into less instruction cache.
+// loops pack into less instruction cache. Never box it again at a call site
+// (`Result<T, Box<Error>>`): that adds an indirection and saves nothing.
 /// Why a parse or format produced no output — a syntax error, a depth limit, a refusal of
 /// a source that parses, or a source over the size cap ([`ErrorKind`]): what went wrong
 /// ([`Error::kind`], [`Error::message`]), where ([`Error::span`], UTF-8 byte offsets), and

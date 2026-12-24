@@ -479,7 +479,7 @@ pub struct DocArena {
     /// [`DocNode::MultilineText`] bodies), referenced by [`PoolSpan`]. Keeping
     /// the bytes here instead of per-node `String`s leaves `DocNode` with no
     /// drop glue, so `reset()`/drop clear the node store without walking it.
-    /// Grows organically (pooled text is rare — no pre-size) and is rewound by
+    /// Pre-sized only by [`Self::with_source_size_hint`], and rewound by
     /// `reset()` like every other store.
     text_pool: RefCell<String>,
     /// Parked scratch buffer backing [`Self::pool_writer`]: taken (moved out)
@@ -523,7 +523,7 @@ pub struct DocArena {
     /// discipline. Sub-renders take a caller-provided buffer instead.
     line_suffix_scratch: RefCell<LineSuffixBuf>,
     /// Parked line-offset scratch for the multi-line block-comment builders:
-    /// one `split('\n')` pass per comment fills it with each body line's
+    /// one `printing::next_lf` pass per comment fills it with each body line's
     /// `(start, end)` byte range, so the classifier and builder iterate the
     /// lines slice-cheap without materializing a per-comment line buffer.
     /// Cleared at each borrow; capacity survives `reset()`.

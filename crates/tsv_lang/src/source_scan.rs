@@ -15,7 +15,7 @@
 // regex-vs-division anchor, and it carries it as an `OperandAnchor` — which derives
 // the answer where a `/` asks for it instead of maintaining it on every byte.
 //
-// Used by the AST conversion layer (acorn comment duplication) and the printers.
+// Used by the AST conversion layer, the printers and the parsers.
 
 /// Which trivia kinds a scan skips over.
 ///
@@ -27,11 +27,11 @@
 /// Regex literals are deliberately **not** a profile option here: a `/…/` needs
 /// previous-token context to tell it from division, which a stateless forward
 /// `skip_trivia` can't carry as a flag. The disambiguation lives in the separate
-/// [`is_regex_start_after`] / [`skip_regex_literal`] helpers below, which the
+/// [`OperandAnchor`] / [`skip_regex_literal`] helpers below, which the
 /// depth-tracking scanners that *do* sit at a regex boundary (the printer's paren
-/// scan, the Svelte brace matcher, the TS arrow-vs-paren lookahead) call alongside
-/// `skip_trivia`, threading the operand-end anchor themselves. A plain inter-node
-/// delimiter scan never sits at a regex boundary in practice.
+/// scan, the Svelte brace matcher, the TS arrow-vs-paren lookahead) use alongside
+/// `skip_trivia`. A plain inter-node delimiter scan never sits at a regex boundary
+/// in practice.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TriviaProfile {
     /// `//` to end of line (the newline is consumed as part of the span).
@@ -121,12 +121,10 @@ pub const fn covers_trivia_openers(needles: &[u8]) -> bool {
 /// restating its members, so a fifth opener widens every array built here
 /// instead of silently escaping one.
 ///
-/// `pub` for the same reason [`TRIVIA_OPENERS`] and [`covers_trivia_openers`] are,
-/// though the only callers today are in this module: the hop's precondition is a
-/// contract the *other* crates' scans have to satisfy, and the filed follow-up
-/// sites are in `tsv_svelte`. ⚠️ One of those — `match_bracket` — takes **two**
-/// runtime bytes (`open`/`close`), which this shape does not cover; widen it there
-/// rather than open-coding an array that restates the openers.
+/// `pub(crate)`: its callers are in this module. ⚠️ It takes **one** runtime byte. A
+/// scan over two (`tsv_svelte`'s `match_bracket` takes `open` and `close`, and walks
+/// byte by byte) would need this widened before it could hop, rather than an
+/// open-coded array that restates the openers.
 ///
 /// ⚠️ The runtime byte costs about four more instructions a word than a
 /// compile-time one — `!(v ^ splat) & HIGH_BITS` folds to a single shared `!v &

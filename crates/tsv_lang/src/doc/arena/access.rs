@@ -154,7 +154,7 @@ impl DocArena {
 
     /// Borrow the pooled line-offset scratch (cleared here) — a multi-line
     /// block-comment builder fills it with each body line's `(start, end)`
-    /// byte range from one `split('\n')` pass and drops the borrow before the
+    /// byte range from one `next_lf` pass and drops the borrow before the
     /// next comment builds. Held only within one builder call; nothing
     /// downstream of the fill re-borrows it.
     #[inline]

@@ -610,10 +610,9 @@ pub fn encode_leading_zwnbsp(mut formatted: String) -> String {
 /// number 1-indexed — over the ECMAScript terminator class ([`line_terminator_len`]).
 ///
 /// The answer for a lone byte offset with no line table to hand: the diagnostic snippet in
-/// [`crate::error`]. The printer's hot path asks the same question against a prebuilt table
-/// instead ([`is_same_line_fast`] and its siblings, over [`LineBreaks::breaks`]), which
-/// is why this one walks rather than bisects — it runs once, on a source that failed to
-/// parse.
+/// [`crate::error`]. The printers ask their line questions through the bounded scan forms
+/// instead ([`is_same_line_scan`] and its siblings, over a [`LineTable`]). This one walks,
+/// with no table, because it runs once, on a source that failed to parse.
 ///
 /// Splitting on `'\n'` alone is what this exists to prevent: it makes a lone-`<CR>` or
 /// `<LS>`-separated source ONE line, so the number is 1 whatever the position, and the

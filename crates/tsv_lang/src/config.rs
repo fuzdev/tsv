@@ -1,16 +1,16 @@
 //! Hardcoded formatter settings shared across all language printers.
 //!
-//! tsv is **non-configurable**: formatting options are fixed at Prettier's
-//! defaults and cannot be changed — there are no config files, CLI flags, or
-//! runtime options (like `gofmt` or Black). The constants below are the single
-//! source of truth for those fixed options; the renderer reads them directly,
-//! so nothing is threaded through call signatures.
+//! tsv is **non-configurable**: formatting options are fixed and cannot be
+//! changed — there are no config files, CLI flags, or runtime options (like
+//! `gofmt` or Black). The constants below are the single source of truth for
+//! those fixed options; the renderer reads them directly, so nothing is
+//! threaded through call signatures.
 //!
 //! Runtime *state* that genuinely varies per input is not configuration and
 //! lives on dedicated context types: the embedding state a doc build reads on
 //! [`EmbedContext`] here.
 
-/// Maximum line width used by the formatter (matches Prettier default).
+/// Maximum line width used by the formatter (Prettier's default is 80).
 ///
 /// The renderer reads this constant directly; the doc-builder unit tests
 /// exercise the layout at smaller widths via the internal `RenderConfig` seam
@@ -25,7 +25,7 @@ pub const TAB_WIDTH: usize = 2;
 /// `"\t"` matches the project's tabs-only indentation policy.
 pub const INDENT: &str = "\t";
 
-/// How the renderer should treat the doc tree at its outer boundary.
+/// How the doc builder should treat the doc tree at its outer boundary.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum LayoutMode {
     /// The doc tree is the entire document (e.g., a standalone TS/CSS file,
@@ -86,9 +86,11 @@ pub struct EmbedContext {
     pub mode: LayoutMode,
     /// Whether a JSDoc cast **leading** this expression must REFLOW its comment→`(` break —
     /// the value-gap category "answers the break by rule and CANNOT hang". The second
-    /// build-time field (with `mode`), read once at the TS expression entry
+    /// build-time field (with `mode`), read at the TS expression entry
     /// (the embedded-expression doc builder), which resolves the expression's left-spine
-    /// cast and marks it; casts nested deeper keep their width-decided layout.
+    /// cast and marks it; casts nested deeper keep their width-decided layout. A `yield` or
+    /// unary operator's sequence operand reads it too, with `mode`: it takes its hanging
+    /// layout only in a standalone doc where this is `false`.
     ///
     /// Set by `tsv_svelte` for every braced head whose value **hugs** its delimiters (a
     /// block head, a prefixed tag, a braced attribute head, the `{expr}` tag): such a

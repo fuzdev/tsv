@@ -1,6 +1,6 @@
 # Comment Handling: The Detached Model
 
-> The full doctrine for tsv's comment model — the `Comment` type, ownership, the three lookup axes, the hazards, and the leading-comment emitter rules. The always-loaded summary lives in [CLAUDE.md §Comment Handling](../CLAUDE.md#comment-handling-detached-model); read **this** doc before changing comment handling in any printer. The lookup API itself is documented in [`crates/tsv_lang/CLAUDE.md` §Comment Utilities](../crates/tsv_lang/CLAUDE.md#comment-utilities).
+> The full doctrine for tsv's comment model — the `Comment` type, ownership, the three lookup axes, the hazards, and the leading-comment emitter rules. The always-loaded summary lives in [CLAUDE.md §Comment Handling](../CLAUDE.md#comment-handling-detached-model); read **this** doc before changing comment handling in any printer. The lookup axes and the rules for choosing a lookup are in [`crates/tsv_lang/CLAUDE.md` §Comment Utilities](../crates/tsv_lang/CLAUDE.md#comment-utilities); each lookup is documented in `crates/tsv_lang/src/comment.rs`.
 
 Comments are stored **separately from AST nodes** in a flat `Comment` array at the root level (`Program.comments` and Svelte's `Root.comments` — each a `Run<Comment>` in the TypeScript stores — plus `CssStyleSheet.comments`, a `Vec`), and the printer finds them by span position. One exception and two disciplines make that work, and they are what to read first:
 
