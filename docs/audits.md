@@ -1,6 +1,6 @@
 # Audit Gates
 
-> The standing correctness audits over the formatter, the parsers and their wire contract, the Svelte compiler, and the canonical oracles all of them are graded against — what each proves, what it is blind to, how to run it, and where it gates. The task entry points are indexed in [CLAUDE.md §Fixtures](../CLAUDE.md#fixtures-rust--node-based); this doc is the full reference.
+> The standing correctness audits over the formatter, the parsers and their wire contract, the Svelte compiler, and the canonical oracles all of them are graded against — what each proves, what it is blind to, how to run it, and where it gates. The [Overview](#overview) names each audit's task, and what `check` leaves out is [CLAUDE.md §Not in `check`](../CLAUDE.md#not-in-check); this doc is the full reference.
 
 Most audits are pure Rust (no sidecar). Those gated in `npm run check` scan `tests/fixtures` — a curated, format-stable tree — so several are cheap tripwires there whose real yield is external corpora (`../prettier/tests/format`, the `../corpora` snapshot's collections, the `live` working trees): point them at real code after a printer change, or run `npm run audit:corpus`, the standing bundle for exactly that. Audits that need the feature-gated instrumentation (`_internal_swallow_check` / `_internal_comment_check`) build via the `_internal_audits` umbrella feature under `--profile corpus` — the single build world every `npm run check` audit shares (optimized + `panic = "unwind"`, so a formatter panic is caught and reported; plain `--release` is `panic = "abort"`, which kills the process). Every "build with `--profile corpus`" below means this. The umbrella also carries `_internal_store_check` ([architecture.md §Nested AST in Stores](./architecture.md#nested-ast-in-stores-inline-by-value-recursive-edges-by-id)), so every audit run also fails on a stale or foreign store handle and on a printer memo keyed by a copied node's address.
 
@@ -1332,7 +1332,7 @@ the cargo home, which would verify an earlier tree's sources; the script removes
 run, naming the variable that moved it, rather than going uncleared. The packaging build is cargo's default `dev` profile, not a
 shipped one.
 
-**The real publish** (`--wetrun`, never in CI) refuses a checkout that is not the release:
+**The real publish** (`publish:crates:ci --wetrun`, in the release workflow alone) refuses a checkout that is not the release:
 HEAD must be the commit `v<version>` names (a missing local tag refuses too) and the tree
 clean, untracked files included — crates published from any other commit would carry, under
 the released version and for good, source the release never had.

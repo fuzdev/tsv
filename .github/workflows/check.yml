@@ -34,7 +34,8 @@
 # tests/fixtures_tests.rs health-checks the sidecar first. Node also runs the JS
 # suites (`test:node`, vitest over the root's npm install) and every task, as
 # `npm run`. wasm-pack is not needed by `check`. No job installs Deno, which
-# only the bench's Deno row needs: nothing a job here runs starts it. The one
+# the bench, `typecheck:js`, `build:pgo` and `branch:report` need: nothing a job
+# here runs starts it. The one
 # Rust test that runs the `deno` on PATH (a_node_that_runs_deno_is_refused)
 # skips without one, printing a SKIPPED line to the log, and its Deno-free
 # sibling (a_node_with_a_deno_global_is_refused) grades the same refusal on

@@ -320,9 +320,9 @@ see [docs/architecture.md](docs/architecture.md).
 Dev dependencies:
 
 - [Rust](https://rust-lang.org/) - rustc, cargo
-- [Deno](https://docs.deno.com/runtime/) - optional, for the benchmark's Deno row alone (the
-  tasks in [deno.json](deno.json)); the checks, the release, and conformance need only Rust and
-  Node, and CI installs no Deno
+- [Deno](https://docs.deno.com/runtime/) - optional, for the benchmark, `npm run typecheck:js`,
+  `npm run build:pgo` and `npm run branch:report`; the checks, the release, and conformance run
+  without it, and CI installs no Deno
 - [Node.js](https://nodejs.org/) - the version `engines` names in [package.json](package.json),
   for the JS suites and scripts and the fixture oracle `tsv_debug` runs; `npm ci` installs the
   JS dependencies, and `npm ci --prefix crates/tsv_debug/sidecar` the oracle's (`svelte`,
@@ -347,7 +347,7 @@ cargo run -p tsv_cli parse --content "const x = 1;" --parser typescript
 cargo run -p tsv_cli format --content "<div>test</div>" --parser svelte
 ```
 
-For the full reference see [CLAUDE.md § Commands](CLAUDE.md#commands).
+For more see [CLAUDE.md § Commands](CLAUDE.md#commands) and [docs/tasks.md](docs/tasks.md).
 
 ## Project structure
 

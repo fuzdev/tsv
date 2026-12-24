@@ -1332,9 +1332,9 @@ For any change to a row, a store or an accessor:
    every `match`, at an unchanged size no pin sees. The explicit tags pinned today:
    `ExpressionKind`, `TSType`, `StatementKind`, `CssBlockChild`, `CssValue` and
    `AttributeNode` (every target), `FragmentNode` (64-bit only); each enum's doc comment says why.
-7. **Gates beyond `check`** for a parse- or wire-path change: `fuzz:audit:debug`,
-   `build:packages` + `validate:artifacts` (the wasm size bands), `test:depth` (a frame that grew
-   shrinks the depth margin), `scan:audit`, and `perf:ab` with its one-shot rows — plus, for a
+7. **Gates beyond `check`** (which runs `fuzz:audit:debug`, `scan:audit` and `test:depth`, whose
+   margin shrinks when a frame grows) for a parse- or wire-path change:
+   `build:packages` + `validate:artifacts` (the wasm size bands), and `perf:ab` with its one-shot rows — plus, for a
    wire-path change, the wire-writer A/B ([performance_method.md §Gating a wire-writer
    change](./performance_method.md#gating-a-wire-writer-change)), since `perf:ab`'s graded rows time no
    wire write.

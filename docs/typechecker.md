@@ -40,7 +40,7 @@ ids, SoA side columns, rows read in place from the parse's stores) is tsv's own.
 The `tsc_conformance` tasks are **on-demand tools for typechecker sessions**,
 nothing more:
 
-- **NOT** in `npm run check` (which is external-oracle-free by design).
+- **NOT** in `npm run check`.
 - **NOT** in `npm run conformance` / `conformance:all`, and **not release-gating** —
   `scripts/publish.ts` Step 3b neither runs them nor preflights their oracle.
 - `../typescript-go` is therefore **not** a release-required checkout. `npm run

@@ -93,7 +93,7 @@ mkdir -p tests/fixtures/typescript/[category]/[name]
 - `input.css` (rare) - Only for file-level CSS features at byte position 0 (e.g., BOM)
 - `input.svelte.ts` (runes) - Svelte rune modules (`$state`, `$derived`, etc.)
 
-⚠️ **Prefer `.svelte`** — the only path with an external canonical source for CSS ([fixture_overview.md](./fixture_overview.md#why-svelte-is-the-default-canonical-source)).
+⚠️ **Prefer `.svelte`**, for CSS too: `parseCss` grades both paths, but `.svelte` tests the CSS as Svelte projects use it ([fixture_overview.md](./fixture_overview.md#why-svelte-is-the-default-canonical-source)).
 
 ⚠️ **Prefer plain block comments over JSDoc** — when testing comment-related formatting (placement, blank-line detection), use `/* comment */`, not `/** @type {T} */`, unless the fixture tests JSDoc cast behavior. A JSDoc cast triggers paren *preservation* — a dedicated code path whose prettier-oracle behavior differs by parser backend (typescript strips, babel keeps) — which can obscure the issue under test; a plain block comment exercises the same placement paths without it.
 
