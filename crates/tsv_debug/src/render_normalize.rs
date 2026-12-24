@@ -11,7 +11,7 @@
 //! "render-aware safety check" behind `ast_diff --render`: it lets us confirm
 //! block-style inline content is render-equivalent at corpus scale.
 //!
-//! The Svelte 5 model (see `tsv` root CLAUDE.md):
+//! The Svelte 5 model (`docs/conformance_svelte.md` §Template Whitespace):
 //!
 //! - whitespace **between** nodes collapses to a single space (presence is
 //!   significant, kind — space vs newline — is not);
@@ -20,8 +20,8 @@
 //! - exceptions: `<pre>` / `<textarea>` (`tsv_svelte::__private::preserves_whitespace`),
 //!   inside which whitespace is verbatim.
 //!
-//! Only **ASCII** whitespace (space, tab, LF, CR, FF) collapses; U+00A0
-//! (`&nbsp;`) is significant and is preserved, matching Svelte/HTML.
+//! Only space, tab, LF and CR collapse (`is_collapsible_ws`); a form feed and U+00A0
+//! (`&nbsp;`) are content and are preserved.
 //!
 //! ## Soundness
 //!

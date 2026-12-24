@@ -57,7 +57,7 @@ fn cpu_list_len(list: &str) -> usize {
 /// Bring up at most `jobs` format workers in `scope`, returning however many the
 /// OS actually gave.
 ///
-/// [`sized_thread`] is the same constructor `main` runs the whole subcommand through
+/// [`sized_thread`] reserves the same stack `main` runs the whole subcommand on
 /// (see `cli::stack`): the pool is one more thread tsv dispatches language work on,
 /// not a route with a ceiling of its own.
 ///

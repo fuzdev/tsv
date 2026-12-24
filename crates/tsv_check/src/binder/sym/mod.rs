@@ -46,7 +46,7 @@
 //! `declare module "X"` augmentations) runs in [`crate::merge`] over the
 //! [`FileMerge`] product this bind returns.
 //!
-//! Split for locality across four files: this module (`mod.rs`) keeps the
+//! Split for locality: this module (`mod.rs`) keeps the
 //! `SymbolBinder` struct, its lifecycle (`new`/`bind_program`/`finish`), the
 //! table/symbol/atom primitives every descendant shares, the member-key
 //! resolver, the functions-first statement-list driver (`bind_statement_list`),
@@ -57,7 +57,7 @@
 //! `expression.rs` holds `visit_expression` and `bind_object_expression`;
 //! `members.rs` holds the class/interface/type-literal/enum member and type
 //! descents; `declare.rs` holds the `declareSymbolEx` cascade and the container
-//! routing. No behavior distinction between the four.
+//! routing. No behavior distinction between the files.
 
 mod declare;
 mod expression;

@@ -133,8 +133,8 @@ impl Walk {
 
 /// One directory waiting to be walked, with everything grading its entries needs.
 struct DirTask {
-    /// As the root argument spelled it — the prefix of every path the walk emits and
-    /// every traversal error names, so `tsv format src` lists `src/a.ts`.
+    /// As the root argument spelled it — the prefix of every path the walk emits, so
+    /// `tsv format src` lists `src/a.ts`. A traversal error names `abs` instead.
     listed: PathBuf,
     /// Its absolute path — the one spelling its ignore files are read by and every
     /// ignore-file diagnostic names it by, whichever root or argument spelling reached
@@ -452,8 +452,8 @@ fn classify_args(paths: &[String]) -> Result<Vec<Arg<'_>>, Vec<String>> {
 /// returning whether every one was a named file a rule excluded.
 fn seed(args: &[Arg<'_>], mut out: Found<'_>) -> bool {
     // canonical cwd so it compares cleanly with canonicalized roots below; `None` when it
-    // cannot be resolved (a deleted working directory), which only a relative root that
-    // fails to canonicalize ever asks for
+    // cannot be resolved (a deleted working directory), which only a relative path
+    // argument, a root or a file, ever asks for
     let cwd = std::env::current_dir()
         .and_then(|cwd| canonicalize(&cwd))
         .ok();

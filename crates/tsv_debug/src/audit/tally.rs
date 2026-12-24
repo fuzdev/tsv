@@ -72,8 +72,8 @@ impl CappedPaths {
 
     /// Fold another tally's bucket in — counts add exactly, the sample stays capped.
     ///
-    /// Feature-free, like the pool it serves: every corpus walk is per-worker now, so the
-    /// pristine [`sweep`](crate::audit::sweep)'s panic bucket merges in a default build too.
+    /// Feature-free, like the pool it serves: the pristine [`sweep`](crate::audit::sweep) is
+    /// per-worker, so its panic bucket merges in a default build too.
     pub(crate) fn merge(&mut self, other: Self) {
         self.count += other.count;
         for p in other.sample {

@@ -49,12 +49,10 @@
 //! ([`debug_assert_stored_key`]) — the `Program` root, held beside the stores, is the
 //! one key excepted.
 //!
-//! **No behavior change (F0 invariant).** The SoA columns feed only the symbol
-//! bind (which reads the address map) and this module's tests; the graded
-//! diagnostic stream carries no `NodeId` (`Diagnostic` has none; the symbol bind's
-//! `Decl.node` is dead), and every graded span derives from an AST `.span` /
-//! `.name_span()`, never a `spans[node_id]` lookup. So growing the walk — and thus
-//! renumbering the ids — cannot perturb graded output.
+//! **An id is never graded.** The diagnostic stream carries no `NodeId` (`Diagnostic`
+//! has none; the symbol bind's `Decl.node` is dead), so growing the walk — and thus
+//! renumbering the ids — cannot perturb graded output. A wrong entry in `spans` can:
+//! `check/unreachable.rs` reports `spans[id]` for both TS7027 and TS7028.
 //
 // tsgo: internal/binder/binder.go bindSourceFile / bindChildren / bindContainer
 //       (single-walk parent stamping; tsgo stamps in the parser, we stamp here —

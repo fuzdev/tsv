@@ -14,8 +14,9 @@
 //!   `swallow_audit`, `comment_audit`) share: skip/read/format bookkeeping with a
 //!   per-file visitor, and the human + `--json` report tails for it. Runs on
 //!   [`parallel`]'s pool, like the injection audits.
-//! - [`parallel`] — the stride-chunked worker pool every corpus walk runs on, and
-//!   the `_internal_comment_check`-gated arming bracket the ledger-driven ones wrap it in.
+//! - [`parallel`] — the stride-chunked worker pool the injection audits and the
+//!   pristine sweep run on, and the `_internal_comment_check`-gated arming bracket the
+//!   ledger-driven ones wrap it in.
 //! - [`vacuity`] — the two-layer guard that refuses to grade nothing: the
 //!   scope-free floor every corpus-walking audit calls on its own denominator,
 //!   and the default-corpus pin above it.
@@ -50,7 +51,8 @@
 //!
 //! `gap_audit`, `blank_audit`, and `ignore_audit` are the consumers of the whole
 //! substrate; [`ratchet`] additionally serves `fabrication_audit`, `census_audit`,
-//! `width_audit`, and `compile_corpus_compare --ratchet`, which drive no ledger. The
+//! `width_audit`, `build_fanout_audit`, `compile_corpus_compare --ratchet` and the strip
+//! fixture gate ([`crate::strip_fixtures`]), which drive no ledger. The
 //! modules are written generic where a second consumer would actually reuse them,
 //! and no further.
 
@@ -104,8 +106,8 @@ pub(crate) mod excerpt;
 // both exist in a default build.
 pub(crate) mod repro;
 
-// The worker pool is NOT gated: every corpus-walking audit runs on it, and four of
-// them (`razor_audit`, `census_audit`, `width_audit`, `fabrication_audit`, through
+// The worker pool is NOT gated: the pristine sweep runs on it, and four of the sweep's
+// audits (`razor_audit`, `census_audit`, `width_audit`, `fabrication_audit`, through
 // [`sweep`]) drive no instrumentation seam and exist in a default build. Only the
 // module's `ArmedRun` — which arms `tsv_lang::comment_ledger` — carries the gate,
 // on the item rather than here.

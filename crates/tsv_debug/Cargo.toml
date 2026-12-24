@@ -106,7 +106,7 @@ argh.workspace = true
 serde.workspace = true
 # `unbounded_depth`: the wire / oracle / expected.json reads in `src/json.rs` disable
 # serde_json's 128-level recursion limit (a nested object literal costs three levels, so the
-# default refused ~40 of them while `tsv parse` reaches thousands). Every tsv_debug thread
+# default refuses ~40 of them, which `tsv parse` accepts). Every tsv_debug thread
 # runs on the sized stack, which is what makes that sound — see the module docs there.
 serde_json = { workspace = true, features = ["unbounded_depth"] }
 bumpalo.workspace = true

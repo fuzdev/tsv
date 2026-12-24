@@ -14,9 +14,9 @@ pub struct FlowStats {
     pub dead_labels: u32,
 }
 
-/// The owned, file-local flow product (it borrows no parse) carried **dark** in a
-/// `BoundUnit` (nothing consumes it until F3; F1a builds it and `--dump-flow`
-/// renders it). C15-relocatable by construction.
+/// The owned, file-local flow product (it borrows no parse), carried in a `BoundUnit`.
+/// `check/unreachable.rs` reads its flag bits at bind time and `--dump-flow` renders it;
+/// the graph itself waits for the narrowing engine. C15-relocatable by construction.
 pub struct FlowProduct {
     /// The flow graph.
     pub graph: FlowGraph,

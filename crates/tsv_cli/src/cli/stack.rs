@@ -7,17 +7,19 @@
 //! optimized and a 16 MiB one in debug, which an inherited stack does not promise). What
 //! this module adds is the CLI's layer over them.
 //!
-//! **Every route.** Applying the reservation to *every* thread tsv dispatches language work
-//! on — the wrapper [`run_on_sized_stack`] puts around the whole subcommand, each format
-//! worker, and, in `tsv_debug`, each injection-audit worker and each thread of the tokio
-//! runtime its async commands format on — is what makes the stack a property of tsv rather
-//! than of the route, the host and the platform. [`sized_thread`] is the single constructor
-//! every `thread::Builder` spawn goes through, so one cannot quietly miss the reservation by
-//! building its own; the runtime, which builds its own threads by construction, takes
-//! [`tsv_lang::STACK_SIZE`] directly. A debug CLI and every audit `tsv_debug` runs over
-//! whole corpora (which also read the canonical parsers' trees, bounded by no tsv limit)
-//! stay on the safe side of any accepted input. `docs/cli.md` §Recursion Depth states the
-//! contract and the margins `tests/depth_limit.rs` holds.
+//! **Every route.** Applying the reservation to *every* thread tsv dispatches language work on
+//! — the wrapper [`run_on_sized_stack`] puts around the whole subcommand, each format worker,
+//! and, in `tsv_debug`, each injection-audit worker and each thread of the tokio runtime its
+//! async commands format on — is what makes the stack a property of tsv rather than of the
+//! route, the host and the platform. [`sized_thread`] is the constructor every worker's
+//! `thread::Builder` spawn goes through, so one cannot quietly miss the reservation by
+//! building its own; [`run_on_sized_stack`]'s thread is the library's
+//! ([`tsv_lang::run_with_stack`]), and the runtime, which builds its own threads by
+//! construction, takes [`tsv_lang::STACK_SIZE`] directly. The one opt-out is `tsv_debug`'s
+//! tsc-conformance sweep, which reserves far more on a `Builder` of its own. A debug CLI and
+//! every audit `tsv_debug` runs over whole corpora (which also read the canonical parsers'
+//! trees, bounded by no tsv limit) stay on the safe side of any accepted input. `docs/cli.md`
+//! §Recursion Depth states the contract and the margins `tests/depth_limit.rs` holds.
 //!
 //! **Names, the fallback and the exit code.** Each thread is named (`tsv`, `tsv-format`,
 //! `tsv-walk`), since an overflow's one diagnostic is the runtime's line naming the thread. A spawn the
@@ -60,7 +62,7 @@ const MAX_WORKERS_PER_LOGICAL_CPU: usize = 4;
 /// Hold an explicit `--jobs` to [`MAX_WORKERS_PER_LOGICAL_CPU`] per logical CPU.
 ///
 /// Here rather than beside either pool because **both** `--jobs` flags ask it — `tsv
-/// format`'s and every corpus-walking audit's (`tsv_debug`'s `audit::parallel::run_pool`,
+/// format`'s and the corpus-walking audits' (`tsv_debug`'s `audit::parallel::run_pool`,
 /// which the injection audits drive directly and the as-authored ones reach through
 /// `audit::sweep`) — and
 /// a rule with two spellings is the shape that lets them drift. This module already

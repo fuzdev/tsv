@@ -30,7 +30,7 @@
 //!   with the print-once comment ledger armed, and the [`Verdict`] /
 //!   [`VerifyOutcome`] / [`VerifySummary`] verdict types turn a ledger claim
 //!   into a falsifiable, self-verified outcome. `gap_audit` and `blank_audit` are
-//!   the consumers.
+//!   the consumers; `ignore_audit` takes [`pristine_format`] alone.
 //!
 //! The shared property set includes [`f1_check`], which lives here — the
 //! core that (wrapped in `catch_unwind` by its callers) drives the no-panic

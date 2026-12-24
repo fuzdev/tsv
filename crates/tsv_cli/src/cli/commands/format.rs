@@ -364,12 +364,10 @@ fn format_collected(paths: &[String], mode: FormatMode, jobs: usize) -> Formatte
 fn format_streamed(paths: &[String], mode: FormatMode, jobs: usize) -> Formatted {
     let walk = Walk::new();
 
-    // `--jobs 0` is a width, not an opt-out: a pool of zero leaves every
-    // discovered file unclaimed, and each one then reads out through the
-    // died-outside-`catch_unwind` arm below as a bogus "worker thread panicked"
-    // — a run that formats nothing and blames a worker that never existed.
-    // `format_files` (the collected path) already clamps, so without this the
-    // same flag works on explicit file arguments and fails on a directory.
+    // `--jobs 0` is a width, not an opt-out: it means one worker, as
+    // `format_files` (the collected path) clamps it. With a pool of none this
+    // thread would format every file itself, through `join_pool`'s fallback,
+    // once the walk is over, so nothing would stream.
     // Clamped only at the bottom: the file count isn't known up front here,
     // which is the whole point of streaming.
     let jobs = jobs.max(1);

@@ -5,6 +5,24 @@
 > is real (parse → lower+bind → check → sort/dedup), the semantic phases are
 > being built family by family.
 
+- **How the phases run and what each module holds**: read the crate docs in
+  `src/lib.rs`, then `src/program.rs` for the entry points, the goal rule, and why a
+  rejected unit never suppresses its siblings.
+- **A symbol, a duplicate or a conflict within one file**: read `src/binder/sym/mod.rs`,
+  and `src/binder/symbols.rs` for the flag and conflict-mask tables.
+- **A conflict across files, global scope, lib files**: read `src/merge.rs`.
+- **Node ids and the walk that assigns them**: read `src/binder/mod.rs` and
+  `src/binder/keyed.rs`.
+- **Control flow**: read `src/binder/flow/mod.rs`; its consumer, for unreachable code and
+  unused labels, is `src/check/unreachable.rs`.
+- **A check that needs only one node's syntax**: read `src/check/mod.rs`; its walk is where
+  the next one hooks in.
+- **Diagnostic order and dedup**: read `src/diag.rs`.
+- **The conformance sweep, its families, its pins and the triage commands**: read
+  [docs/typechecker.md](../../docs/typechecker.md). The inner loop is
+  `tsv_debug tsc_conformance check-test <name>`, one test against its baseline; the
+  binder's perf anchor is `tsv_debug profile --bind <paths>`.
+
 ## Position & invariants
 
 - **Experimental, and it may never ship.** A research crate, not a committed
@@ -31,232 +49,40 @@
   ../../docs/typechecker.md).
 - `unsafe_code = "forbid"` (workspace lints inherited).
 
-## Module map
+## Rules
 
-- `lib.rs` — public API surface.
-- `program.rs` — pipeline assembly, ported from tsgo
-  `harnessutil.go CompileFilesEx` (the baseline-oracle **parity path**):
-  per-unit parse with the goal rule (`Goal::Module` first, `Goal::Script`
-  retry on failure, both-fail = that unit parse-rejects), then the
-  **unconditional** per-unit bind-then-check concatenation — a rejected unit
-  contributes nothing (no AST), but never suppresses a sibling's
-  diagnostics — and the final sort+dedup. The **product-mode short-circuit**
+- **The pipeline is tsgo's baseline path, not `tsc`'s.** The **product-mode short-circuit**
   (`program.go GetDiagnosticsOfAnyProgram`: syntactic errors ⇒ skip semantic
   program-wide) is a deliberate mode distinction deferred to the `tsv check`
-  path, NOT modelled here (see the module header).
-- `merge.rs` — the single-threaded globals merge between bind and check,
-  ported from tsgo `initializeChecker`'s phase order (script locals +
-  globalThis check → global augmentations → undefined check → deferred
-  ambient modules → module augmentations), with `mergeSymbol` /
-  `reportMergeSymbolError` (the same three-way conflict selection as the
-  binder cascade), `getExcludedSymbolFlags`, and the `lookupOrIssueError`
-  dedup. Operates on scripts' file locals and `declare global` /
-  ambient-module augmentation exports — never an external module's locals.
-  Per-file `FileMerge` inputs are program-independent (owned strings,
-  declaration-order iteration — never map order). Also owns the lib layer:
-  `LibFile` (a lib's bound product), `LibBase::build` (fold a resolved lib
-  set in priority order into an immutable global base, `globalThis`
-  seeded), and the base-aware merge (`merge_symbol_against_base` — programs
-  consult overlay-then-base; test symbols never mutate the base; base decls
-  translate into program FileId space only on a conflict).
-- `binder/` — **two cooperating walks per file** (deliberately NOT one
-  fused walk — functions-first symbol binding reorders symbol creation
-  within a statement list, which would break strict pre-order id
-  intervals; see `binder/mod.rs`'s header), plus a **third flow walk**
-  (`flow/`) invoked separately from `program.rs`:
-  - `mod.rs` — the SoA lowering walk: dense 1-based `NodeId`s, side columns
-    (`parents`/`kinds`/`spans`/`subtree_end` — the latter makes descendant
-    tests O(1) interval checks), the address→NodeId map, per-file facts
-    (module-ness via the `isAnExternalModuleIndicatorNode` port). The
-    `SoaWalk` struct, its `add`/`close`/`leaf` id-recording primitives, and
-    `bind_file` live here; the per-node visitor methods live in `lower/`
-    (`statement.rs`/`expression.rs`/`types.rs` — additional `impl SoaWalk`
-    blocks, split by the AST shape each visitor descends).
-  - `sym/` — the container-threaded, functions-first symbol-bind walk:
-    `getContainerFlags`, `declareSymbolEx` + the duplicate/conflict cascade
-    (TS2451/2300/2567/2528 with per-prior-declaration related info),
-    internal-name mangling (incl. private `#` names), the dual local/export
-    collapse (documented at the site; revisited at multi-file). A
-    directory-module split by concern: `mod.rs` (the `SymbolBinder` struct, its lifecycle — `new`/`bind_program`/`finish`
-    — the table/symbol/atom primitives every descendant shares, the
-    member-key resolver, the functions-first statement-list driver
-    (`bind_statement_list`), and the scope helpers
-    (`with_function_scope`/`with_block_scope`) every descendant calls into),
-    `statement.rs` (the statement-shaped bind-descent — `visit_statement` and
-    every `bind_*_statement`, the param/binding helpers, and the
-    module/import/export-specifier binds), `expression.rs`
-    (`visit_expression` and `bind_object_expression`), `members.rs` (the
-    class/interface/type-literal/enum member and type descents), and
-    `declare.rs` (the `declareSymbolEx` cascade and the container routing).
-  - `symbols.rs` — `Symbol`, `SymbolFlags` + the `*Excludes` conflict-mask
-    const tables (ported bit-for-bit from tsgo's `symbolflags.go`), pooled
-    declaration lists, `TableId` symbol tables.
-  - `atoms.rs` — the checker's own **per-file** name interner (a small
-    hand-rolled table over `tsv_lang`'s `FxHashMap`, no external interning
-    crate; the parser is span-identity and holds no interner), reserved
-    internal-name atoms. Atoms are file-local (bind products stay relocatable);
-    cross-file identity is reconciled at merge via owned name strings, with a
-    merge-time atom-remap as the planned multi-file replacement.
-  - `flow/` — the **third walk**, a directory-module split by concern:
-    `flags.rs` (the `FlowFlags` bitset), `graph.rs` (`FlowGraph`'s SoA
-    storage + read API, plus the `FlowSwitchClause`/`FlowReduceLabel`
-    payload types), `product.rs` (the owned `FlowProduct`/`FlowStats` +
-    the `render_flow_dot` DOT renderer), `build/` (`FlowBuilder` + the
-    `pub fn build_flow` entry point, itself a directory-module split by the
-    AST shape each visitor descends: `mod.rs` holds the struct and the
-    flow-node/container/statement-list driver, `statements.rs` and
-    `expressions.rs` each contribute an `impl FlowBuilder` block of per-node
-    visitors, and `predicates.rs` holds the pure AST predicates the walk
-    dispatches on), and `tests/` (mirroring `build/`: each file tests its
-    `build/` namesake, `mod.rs` also holding the shared fixtures/helpers). The
-    per-file control-flow graph (`build_flow`) is a faithful port of tsgo's
-    binder flow construction
-    (`bind`/`bindContainer`/`bindChildren` + the per-statement flow shapers).
-    A `FlowGraph` in SoA form (`u16` `FlowFlags`, kind-discriminated
-    `subject`/`antecedent`, length-prefixed pool runs, switch/reduce payload
-    side tables; the `unreachableFlow` singleton is `FlowNodeId` 1) plus
-    `flow_of_node`, the `node_flags` `Unreachable` bit, and the
-    `end`/`return`/`fallthrough` anchors. Covers conditions/if/loops/switch
-    (clauses reachable from the head)/try-finally (ReduceLabels)/IIFE
-    inlining/initializer forks/labeled statements, and renders DOT for
-    `check-test --dump-flow`. Invoked from `program.rs`'s per-unit loop (NOT
-    `bind_file`) so **lib files skip flow construction** (recorded deviation).
-    NodeId resolution has **two paths by design**: the flow builder resolves
-    through the SoA walk's strict `require_node_id` (a miss aborts — a silent
-    fallback would mis-attribute graph edges), while the unreachable candidate
-    walk uses the lenient lookup (a miss just means "not a candidate"). The
-    flow product rides `BoundUnit`,
-    consumed by `check/unreachable.rs` (TS7027/7028) and, later, the CFA type
-    engine. The address map keys on `(NodeAddr, NodeKind)`, so the one offset-0
-    collision pair — a `MethodDefinition` and its inline
-    `value: FunctionExpression` (same address) — stays distinctly resolvable
-    (pinned by `method_and_value_resolve_distinctly`); the kind disambiguates,
-    and no same-kind collisions exist.
-
-  **Keyed in place (the store-world rule)**: every walk reads rows in place
-  from the parse's stores through the `AstView` and keys or resolves a node
-  by the row's address. Every AST row is `Copy`, so a `*deref` copy on the
-  stack re-addresses a node with no clone syntax to flag, and keying it keys
-  a slot the next copy reuses. Two guards hold the rule. At compile time,
-  `binder/keyed.rs` owns every way to make a key: a `NodeAddr` (private
-  field) comes only from `addr_of<T: Keyed>`, sealed to the row and payload
-  types the walk keys, so an id slot, a `&&Row` or a raw integer cannot
-  become one. At run time, in debug builds, the store-range guard
-  (`debug_assert_stored_key`) asserts that every keyed or looked-up address
-  lies in a store row (the `Program` root, held beside the stores, excepted),
-  which catches a stack copy.
-- `check/` — the post-bind **syntactic** check pass (`check_file_members`), a
-  standalone `CheckWalk` over the parse (`ParsedTsRef`) that never consults the binder's
-  symbol tables (walking the shared interface member table would break
-  declaration-merging). It descends every syntactic position a type literal or
-  type-parameter list can hide — class / interface / type-literal bodies, every
-  type-annotation / assertion / predicate / function-type site (a general
-  `TSType` recursion), class/interface heritage type arguments, decorators
-  (class / member / parameter), and template-literal-type interpolations — and
-  runs the per-node check-time checks: `duplicate_members.rs` ports
-  `checkObjectTypeForDuplicateDeclarations` (the two-map property/accessor
-  state machine → TS2300, disjoint from the bind cascade by construction) and
-  `checkTypeParameters` (per-declaration duplicate type-param identity). Its
-  output folds into each file's diagnostics in `program.rs` before the
-  program-wide sort/dedup. The traversal's `visit_type_params` is the seam
-  future per-node checks hook into. `check/` also holds `unreachable.rs` — the
-  TS7027 (unreachable-code) + TS7028 (unused-label) **flow shim**, a separate
-  consumer of the binder's flow product (`binder/flow/`): it reads the
-  fast-path `NODE_FLAGS_UNREACHABLE` bit (tsgo's binder-set-bit branch of
-  `checkSourceElementUnreachable`), building a bind-time, variant-independent
-  candidate table (so `BoundProgram` stays owned/relocatable) that per-variant
-  emit filters by the `allowUnreachableCode` / `allowUnusedLabels` /
-  `preserveConstEnums` options — routing explicit-`False` runs to `diagnostics`
-  and the default (suggestion) runs to a separate `suggestions` sink. The
-  type-dependent `isReachableFlowNode` fallback (never-returning signatures,
-  assertion predicates, exhaustive switches) is out of scope — deferred to the
-  CFA type engine.
-- `diag.rs` — `Diagnostic` (code, file, span, category, message + args,
-  nested chain + related-info) and the canonical ordering kernels, ported
-  from tsgo `internal/ast/diagnostic.go`: `compare_diagnostics`
-  (path → start → end → code → args → chain size → chain content →
-  related-info), `equal_no_related_info` (full-chain equality, related-info
-  excluded), `sort_and_deduplicate` (+ related-info merge). Pure kernels,
-  unit-tested per comparator leg.
-- `ids.rs` — `NodeId` / `FlowNodeId` (`NonZeroU32`, 1-based; `Option`
-  niche-packs to 4 bytes) and `FileId` newtypes.
-- `options.rs` — the checker's option surface: `Tristate`
-  (`Unknown`/`False`/`True`, mirroring `core.Tristate`, default `Unknown`) and
-  `CheckOptions { allow_unreachable_code, allow_unused_labels,
-  preserve_const_enums }`, threaded into `check_bound`. Default everywhere
-  outside the conformance harness.
-- `span_scan.rs` — the bracket-inclusive computed-key scan the binder and check
-  pass share, so their spans agree by construction (see `lib.rs`'s module note).
-- Hashing has no module here — the tables use `tsv_lang`'s `FxHashMap` (the
-  workspace's one dep-free multiply-xor hasher, shared with the printers and the
-  wire writer). The address map, symbol tables and flow-label scratch are
-  integer-keyed; the atom interner and merge globals key on **names (`str`)**,
-  so unlike the printer/writer tables they exercise the hasher's byte path.
-  ⚠️ Its contract is the constraint to preserve: **substituting it for SipHash is behavior-preserving
-  only while every consumer stays order-free.** Every table here honors that —
-  the atom interner, the address map, the symbol tables, the merge globals and
-  the duplicate-member state machine are used through
-  `get`/`insert`/`entry`/`contains_key` alone, and the two sites that *do*
-  iterate sort first, each on a **total** order so no tie can fall back to the
-  map's order (`SymbolBinder::resolve_table` by first-declaration span then
-  name, `FlowBuilder::finish`'s label flush by `FlowNodeId`). A future consumer that
-  let a map's iteration order reach a diagnostic's order, span, or the flow
-  pool layout would make the hasher observable — the canonical
-  `compare_diagnostics` sort is the backstop, not a license. `tsv_lang`'s
-  integer methods widen to a 64-bit word (so integer keys are
-  target-independent regardless) and its byte path folds native-endian words rather than little-endian ones — a difference
-  only a big-endian target could observe, and one no output depends on, since
-  hashes never leave the process. (Where tsgo reaches for xxh3-128 —
-  variable-arity list hashing — the Fx fold is tsv's dep-free substitute.)
-
-## Public API
-
-```rust
-let units = [SourceUnit::new("a.ts", source)];
-let result: CheckResult = check_program(&units, &CheckOptions::default());
-// result.diagnostics — canonically sorted + deduplicated (error category)
-// result.suggestions — suggestion-category diagnostics (default-option TS7027/8),
-//                      a SEPARATE sink the parity/expect-clean grading never reads
-// result.files[i].parse — ParseReport::Parsed(ParsedFacts) | Rejected
-// result.parse_rejected — some unit parse-rejected (reported; suppresses nothing)
-```
-
-Each unit parses into stores of its own, dropped once its bind-time walks finish; the
-result is fully owned — nothing borrows out. For lib-aware checking:
-`bind_program` (parse+bind+flow once, variant-independent, fully owned) →
-`check_bound(&bound, Some(&lib_base), &options)`; `bind_lib` produces a cacheable
-`LibFile`; `check_program_with_lib` is the one-shot form. `CheckOptions` is
-`default()` for every non-conformance caller.
-
-## Which tool answers which question
-
-- `tsv_debug tsc_conformance run` — the conformance sweep: sweeps the in-scope
-  corpus (single-file, non-JSX, non-JS-flavored, non-skipped), grades
-  expect-clean variants AND two graded families as codes+spans multisets — the
-  **duplicate-conflict** family (`dup`: TS2300/2451/2567/2528 + merge-path
-  TS2397/2649/2664/2671) from bind + merge + lib **and** the check-time TS2300
-  subset (duplicate members / type parameters, from the `check` pass), plus the
-  **flow** family (`flow`: TS7027 unreachable code + TS7028 unused label) from
-  the `check/unreachable` shim. `--family {dup,flow,all}` isolates a sub-family
-  for triage. extra = 0 is a hard gate; a missing is classified `merge` / `lib` /
-  `deferred_late_bound` (an exact pin — the type-engine-dependent `lateBindMember`
-  residual) / `deferred_cfa` (an exact pin — the type-engine-dependent
-  `isReachableFlowNode` residual: never-returning signatures / assertion
-  predicates / switch exhaustiveness / structural reachability fallback) /
-  `other` (a HARD-zero invariant — any unclassified family miss fails the run).
-  It also grades related-info on matched primaries as its own pinned channel
-  and publishes the parse-divergence census. The exact pins split by meaning:
-  the drifting counts live in the machine-regenerated snapshot
-  `tsc_conformance_pins.txt` (`--update` rewrites it; it refuses a narrowed or
-  red run), the zero-valued invariant gates and the oracle-side pins stay Rust
-  consts. Triage filters (`--test`/`--code`/`--variant`/`--family`) skip the pins;
-  `--emit-manifest` and `--report` (the committed
-  `benches/js/results/report.tsc-conformance.{json,md}`) serve tooling.
-  On-demand only — `npm run conformance:tsc-check`, never a release leg.
-- `tsv_debug profile --bind <paths>` — parse vs lower+bind timing + peak
-  RSS (VmHWM); the binder's standing perf anchor form.
-- `tsv_debug tsc_conformance check-test <name> [--variant k=v] [--json]` —
-  the inner dev loop: one test, our diagnostics vs the baseline summary.
-- `tsv_debug tsc_conformance query|roundtrip|index` — the oracle-side
-  surfaces (baseline aggregations; parser/renderer byte-identity; corpus
-  index self-checks).
+  path, NOT modelled here (see the header of `src/program.rs`). `tsv check` is not built.
+- **Read every row in place, and key a node only by `addr_of`** on that row. Every AST row
+  is `Copy`, so a `*deref` puts a copy on the stack with no clone syntax to flag, and a key
+  taken from the copy is the address of a slot the next copy reuses. `binder/keyed.rs`
+  refuses an id slot, a `&&Row` or a raw integer at compile time; only the store-range guard
+  (`debug_assert_stored_key`) of a debug build catches a stack copy, so run a new walk in a
+  debug build.
+- **Key and look up by `(address, kind)`**: a `MethodDefinition` and its inline
+  `value: FunctionExpression` share an address.
+- **The flow builder resolves a node strictly, and a miss aborts** (`require_node_id`): a
+  fallback would attach an edge to the wrong node. The unreachable-code walk and the symbol
+  bind look up leniently on purpose, since a miss there means "not a candidate" or an id
+  nothing reads.
+- **The lowering walk and the symbol bind stay two walks.** The symbol bind takes functions
+  first, which would break the strict pre-order ids the descendant test rests on.
+- **No map's iteration order may reach a diagnostic, a span or the flow pool.** The tables
+  use `tsv_lang`'s `FxHashMap`, whose order is the hasher's. Use them through
+  `get`/`insert`/`entry`/`contains_key`, or sort first on a **total** order, as
+  `SymbolBinder::resolve_table` and `FlowBuilder::finish` do. The canonical
+  `compare_diagnostics` sort is the backstop, not a license.
+- **The syntactic check pass never consults the binder's symbol tables**: walking the shared
+  interface member table would break declaration-merging.
+- **Bind products stay owned and file-local.** An atom means nothing in another file, so the
+  merge compares names as strings, and a program's merge never writes to the shared lib base.
+- **The binder and the check pass take a computed key's span from `src/span_scan.rs`**, so a
+  conflict both report collapses to one diagnostic.
+- **Lib files get no flow graph** (a recorded deviation): nothing reads one.
+- **Suggestions stay out of `CheckResult::diagnostics`**: they go to `suggestions`, which the
+  conformance grading never reads.
+- **A type-dependent verdict is out of scope, not a bug**: reachability after a
+  never-returning call or an exhaustive switch, and late-bound member names, wait for a type
+  engine. The harness pins each as a deferred miss.

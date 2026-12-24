@@ -1,12 +1,13 @@
-//! The stride-chunked worker-pool driver every corpus-walking audit runs its per-file loop under.
+//! The stride-chunked worker-pool driver the injection audits and the pristine sweep run their
+//! per-file loop under.
 //!
 //! `gap_audit`, `blank_audit` and `ignore_audit` each walk the fixture corpus on a small thread
 //! pool, folding a per-worker tally into one after the join. The loop was byte-identical between
 //! them (job-count resolution, stride chunking, join-and-merge) — extracted here so there is one
 //! copy, and one home for the panic-safety and thread-sizing contracts below. The
 //! [`sweep`](crate::audit::sweep) consumers reach the same pool through that loop rather than
-//! calling [`run_pool`] themselves, so there is one answer to "how does an audit walk a corpus"
-//! and not two.
+//! calling [`run_pool`] themselves, so there is one answer to "how does a pooled audit walk a
+//! corpus" and not two.
 //!
 //! [`run_pool`] itself is feature-free — four of its consumers drive no instrumentation seam and
 //! exist in a default build. Only [`ArmedRun`], which arms `tsv_lang::comment_ledger`, carries

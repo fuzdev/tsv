@@ -232,7 +232,7 @@ pub fn canonical_sidecar_failure(input_type: InputType, error: &SidecarError) ->
 /// canonical parsers at corpus scale instead.
 ///
 /// The single definition the generators (`fixture_init`, `fixtures_update_parsed`) and the
-/// validator's canonical-parser checks (P1, P3, F7) share, so what a fixture stores and what
+/// validator's canonical-parser checks (P1, P3, P4, F7) share, so what a fixture stores and what
 /// it is graded against cannot drift apart. The goal reaches acorn only; see
 /// [`parse_by_type_with_goal`].
 ///

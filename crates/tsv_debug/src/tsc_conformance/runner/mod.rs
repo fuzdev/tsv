@@ -28,11 +28,11 @@
 //! shows up as a rejected variant against an absent-or-non-1xxx baseline).
 //!
 //! Crash containment: the whole sweep runs on a generous-stack worker thread
-//! (the corpus has pathological-nesting tests and tsv's parser has no depth
-//! guard), and each test's check is wrapped in `catch_unwind` so a panic lands
-//! in its own bucket instead of killing the run. A stack-overflow *abort* can't
-//! be caught; the `grade::CRASH_EXCLUSIONS` ledger carves out tracked tsv parser
-//! crashers, each a catchable panic re-probed every run (empty on the pinned corpus).
+//! (the corpus has pathological-nesting tests; see `SKELETON_STACK`), and each
+//! test's check is wrapped in `catch_unwind` so a panic lands in its own bucket
+//! instead of killing the run. A stack-overflow *abort* can't be caught; the
+//! `grade::CRASH_EXCLUSIONS` ledger carves out tracked tsv parser crashers, each a
+//! catchable panic re-probed every run (empty on the pinned corpus).
 //
 // tsgo: internal/compiler/program.go GetDiagnosticsOfAnyProgram (the pipeline)
 // tsgo: internal/testrunner/compiler_runner.go (the in-scope selection)
@@ -159,9 +159,10 @@ pub enum MissingCause {
 /// Worker-thread stack for the sweep, far above the `tsv_lang::STACK_SIZE`
 /// reservation the rest of this binary already runs on.
 ///
-/// This corpus is adversarially deep by construction — pathological-nesting tests, and
-/// tsv's recursive-descent parser has no depth guard — so it is the one place that
-/// wants its own number instead of the shared one. 512 MiB is virtual-only reserve on
+/// This corpus is adversarially deep by construction. The parser refuses nesting past its
+/// depth limits, but those are sized for the parse, print and strip walks: no gate holds
+/// the checker's walks to them. So this is the one place that wants its own number instead
+/// of the shared one. 512 MiB is virtual-only reserve on
 /// Linux, and the nested spawn is free: the dispatch thread's own reservation is
 /// unaffected by what this one asks for.
 const SKELETON_STACK: usize = 512 * 1024 * 1024;

@@ -190,10 +190,10 @@ pub(crate) fn print_json_tabs<T: serde::Serialize>(
 }
 
 /// Answer NDJSON requests read from stdin until it closes — the `--stdin` server the corpus
-/// tools drive a long-lived process through (`imports`, `strip`, `loc_wires`; each
-/// command's module doc states its request and reply). One request per line, a blank line
-/// skipped, each answered by exactly one line on stdout, flushed before the next request is
-/// read, so a client awaits one reply per request.
+/// tools drive a long-lived process through (`imports`, `strip`, `tape`, `loc_wires`,
+/// `compile_parity`; each command's module doc states its request and reply). One request
+/// per line, a blank line skipped, each answered by exactly one line on stdout, flushed
+/// before the next request is read, so a client awaits one reply per request.
 ///
 /// `answer` takes the request (running tsv's work under [`catch_request_panic`]) and returns
 /// the reply line, its newline left to the server. A request that does not deserialize, or

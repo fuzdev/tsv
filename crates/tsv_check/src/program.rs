@@ -145,8 +145,8 @@ struct BoundUnit {
     bind_diagnostics: Vec<Diagnostic>,
     /// The merge product, `None` when the unit parse-rejected.
     merge: Option<FileMerge>,
-    /// The per-file flow product, carried **dark** — `--dump-flow` renders it and
-    /// F3's candidate table is built from it. `None` when the unit parse-rejected
+    /// The per-file flow product. The candidate table below is built from it at bind
+    /// time; nothing reads it here afterwards. `None` when the unit parse-rejected
     /// (no AST to walk).
     flow: Option<FlowProduct>,
     /// The variant-independent unreachable-code / unused-label candidate table
@@ -162,7 +162,7 @@ impl BoundProgram {
         self.total_nodes
     }
 
-    /// A unit's dark-carried flow product (`None` for a rejected unit or an
+    /// A unit's flow product (`None` for a rejected unit or an
     /// out-of-range index) — the natural accessor for a bound program's flow
     /// product, which a CFA type engine will consume.
     // TODO: no consumer wires this yet — a CFA type engine reads a bound program's flow
@@ -205,7 +205,7 @@ pub fn bind_program(units: &[SourceUnit<'_>]) -> BoundProgram {
                 total_nodes += u64::from(bound.node_count);
                 // The third walk: the flow graph, built from the parsed program
                 // and F0's node identity. Borrows `&bound`, so it runs before the
-                // bind product's fields move out below. Carried dark in the unit.
+                // bind product's fields move out below.
                 let flow = build_flow(parsed_ref, unit.source, &bound);
                 // F3: the unreachable-code / unused-label candidate table, built
                 // once here (the flag bit, run grouping, and const-enum/module

@@ -467,7 +467,7 @@ async function dispatch(
 			// `svelte-parse`: it rejects inputs the parser accepts (a TS feature needing a
 			// preprocessor, experimental `await`, an illegal default export, a `bind:` to an
 			// undeclared or non-assignable target) — errors unrelated to rendering. It throws
-			// → the Rust caller falls back to the template-only render_normalize model.
+			// → the Rust caller falls back to the AST-level render_browser model.
 			return svelteRenderKey(content);
 		}
 

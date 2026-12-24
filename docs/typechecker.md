@@ -200,9 +200,10 @@ Pin history belongs in commit messages, never in an in-file changelog comment.
 ## See also
 
 - [crates/tsv_check/CLAUDE.md](../crates/tsv_check/CLAUDE.md) — the crate itself:
-  position and invariants, module map, the binder/merge/check phases, and which tool
-  answers which question.
-- [crates/tsv_debug/CLAUDE.md](../crates/tsv_debug/CLAUDE.md) — the harness's module
-  map: the baseline side, the corpus-input side, and the checker leg.
+  position and invariants, which module to read for each kind of change, and the rules
+  they share.
+- [crates/tsv_debug/CLAUDE.md](../crates/tsv_debug/CLAUDE.md) — the crate the harness
+  lives in; the harness's own map (the baseline side, the corpus-input side, the checker leg)
+  is the module doc of `src/tsc_conformance/mod.rs`.
 - [conformance_test262.md](conformance_test262.md) — the *parser*-side conformance
   surface, for contrast.

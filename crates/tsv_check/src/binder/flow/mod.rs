@@ -43,8 +43,8 @@
 //! it), and **labeled statements** (`bindLabeledStatement` + the
 //! `activeLabelList` — labeled `break`/`continue` resolution, per-label
 //! continue-target propagation, and the unreferenced-label `Unreachable` stamp).
-//! Flow stays **dark** — nothing consumes it until F3, so this slice emits no
-//! diagnostics.
+//! The walk emits no diagnostics itself: `check/unreachable.rs` reads the
+//! `Unreachable` bits it stamps and reports TS7027 and TS7028.
 //!
 //! **`isTopLevelLogicalExpression` without parent pointers.** tsgo's
 //! `bindBinaryExpressionFlow` walks the parent chain to decide whether a logical

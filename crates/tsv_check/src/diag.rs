@@ -1,8 +1,7 @@
 //! The checker's `Diagnostic` representation and the sort/dedup kernel.
 //!
-//! `Diagnostic` is the shape a future checker emits; at this slice the checker
-//! emits none, so the value here is the **pure kernel** ports — the canonical
-//! sort ([`compare_diagnostics`], tsgo's `CompareDiagnostics`) and the
+//! `Diagnostic` is the shape the checker emits. Beside it are the **pure kernel**
+//! ports — the canonical sort ([`compare_diagnostics`], tsgo's `CompareDiagnostics`) and the
 //! dedup-with-related-info-merge ([`sort_and_deduplicate`], tsgo's
 //! `compactAndMergeRelatedInfos`) — unit-tested against every comparator leg.
 //! The canonical *sorted* order is a must-match property (baseline order is

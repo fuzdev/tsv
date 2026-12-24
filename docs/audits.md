@@ -69,20 +69,21 @@ The Svelte compiler's *sidecar-dependent* harnesses — the corpus comparison, t
 | [Depth limits](./cli.md#the-stack-contract) | `test:depth` · `test:depth:napi` · `test:depth:wasm` · `build:pgo`'s addon depth gate | a construct the parse leaves uncounted (an accepted input with a wire path past either limit, whatever its stack); an accepted input whose walks overflow the stack contract's thread; a walk that recurses down a flat chain's spine — every spine shape (far more links than the nesting limit allows levels, under a wire as shallow as the document's frame) runs its walks again, in an optimized build, on a thread a small fraction of the contract's, so a frame per link overflows natively where the contract's thread still fits it; an accepted input whose walks trap or throw a `RangeError` in the WASM engine on a Node main thread (cold or tiered up, under V8's default tiering); an accepted input whose calls overflow the profile-guided N-API addon as it ships, on a worker thread sized to the contract less its margin; an accepted input whose format's output does not parse again or is not its own format (a printer-added pair the parse did not charge); a depth past a limit that is not refused by the depth error. Blind to a grammar position no catalog or sweep shape builds: the gate grades constructed shapes, not the grammar. That includes a recursion a walk reaches only from some positions — a printer that nests a doc level per link leaves the doc walks (`DocArena`'s layout and break walks) recursing only where a group measures that doc, so the flat array, indexed-access and qualified-name type chains are built a second time where one does (a type argument), and the commented non-null run, already measured at an assignment, at a call argument too; a position no shape is built at stays unseen. And blind to a per-link recursion whose frame is a few machine words — under the spine thread's size over the shortest shape's links | `test:depth`: `npm run check` (`corpus` world, `check`'s scope of the sweep); `test:depth:napi`, the shipped binaries' `napi` profile without their profile guidance (which no test build can carry), over the full sweep: publish Step 3, CI `artifacts`; `test:depth:wasm`: publish Step 6, CI `artifacts`, the release workflow's `wasm` job; the staged profile-guided addon (`scripts/pgo/addon_depth.ts`), over the full sweep's shapes: `build:pgo`, the release workflow on every platform row |
 | [Fixture validation](./fixture_overview.md) | `fixtures:validate` | a fixture claim no longer holding — parser/formatter parity vs the committed files · the ORACLE itself having moved (freshness, sidecar) | both in `npm run check` (`cargo test --test fixtures_tests`, the oracles live through the sidecar) |
 
-**How a corpus-walking audit walks.** Every one — the injection audits directly, the
-as-authored ones through the shared pristine sweep — runs its per-file loop on
-`audit::parallel::run_pool`: a stride-chunked pool on the stated stack reservation, `--jobs N`
-held to `tsv format`'s own ceiling, folding per-worker tallies through an order-independent
-merge. Two load-bearing properties follow. A worker that panics *outside* the per-file
-`catch_unwind` **fails the run** rather than losing its tally, because a lost tally can
-silently flip a ratchet verdict (a dropped `new` shape reads as a false pass, a dropped sole
-instance of a pinned one as a false stale). And reports are `--jobs`-invariant **by order, not
-merely by set**: a ratchet's key set is an order-free `BTreeSet`, while a finding LIST ends on
-`audit::sweep::sort_findings_by_path`, a stable sort that reproduces the serial walk's order
-byte for byte (the corpus resolves in path order and each file is visited by exactly one
-worker, so the merged vector is per-file blocks that a stable sort by path restores).
-Chunking is by stride because fixture sizes cluster by directory and per-file work is
-quadratic in file size.
+**How a corpus-walking audit walks.** The injection audits directly, and the as-authored ones
+through the shared pristine sweep, run their per-file loop on `audit::parallel::run_pool`
+(`roundtrip_audit` and `render_audit`, which call the sidecar per file, fan out through
+`spawn_work_stream`, and the rest walk serially). `run_pool` is a stride-chunked pool on the
+stated stack reservation, `--jobs N` held to `tsv format`'s own ceiling, folding per-worker
+tallies through an order-independent merge. Two load-bearing properties follow. A worker that
+panics *outside* the per-file `catch_unwind` **fails the run** rather than losing its tally,
+because a lost tally can silently flip a ratchet verdict (a dropped `new` shape reads as a
+false pass, a dropped sole instance of a pinned one as a false stale). And reports are
+`--jobs`-invariant **by order, not merely by set**: a ratchet's key set is an order-free
+`BTreeSet`, while a finding LIST ends on `audit::sweep::sort_findings_by_path`, a stable sort
+that reproduces the serial walk's order byte for byte (the corpus resolves in path order and
+each file is visited by exactly one worker, so the merged vector is per-file blocks that a
+stable sort by path restores). Chunking is by stride because fixture sizes cluster by directory
+and per-file work is quadratic in file size.
 
 **What the fixture-tree audits format each seed AS.** Every audit that drives
 `tsv_debug`'s `format_source` names no source type, so a TypeScript seed is parsed as a

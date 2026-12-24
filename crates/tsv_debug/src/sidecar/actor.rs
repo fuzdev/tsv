@@ -348,8 +348,8 @@ static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 ///
 /// The sidecar pool is a process-global `static` (see `mod.rs`), but
 /// `tokio::spawn` binds a task to whatever runtime is current at spawn time.
-/// The production `tsv_debug` binary runs a single long-lived `#[tokio::main]`
-/// runtime, so that is harmless there — but the test suite runs many
+/// The `tsv_debug` binary runs a command on one long-lived runtime (`create_runtime`),
+/// so that is harmless there — but the test suite runs many
 /// `#[tokio::test]`s, each with its own short-lived runtime. Binding the pool's
 /// tasks to whichever test runtime first initialized the pool meant the tasks
 /// were aborted the moment that test finished its runtime, so every later test

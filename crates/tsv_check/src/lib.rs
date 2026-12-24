@@ -24,7 +24,9 @@
 //!   -> owned diagnostics (+ a separate suggestion sink)
 //! ```
 //!
-//! [`check_program`] is the single entry point. Each unit parses into stores of its
+//! [`check_program`] is the one-shot entry point, and [`check_program_with_lib`] the same
+//! against a lib base. A caller with several option sets or lib sets splits it:
+//! [`bind_program`] once, then [`check_bound`] for each. Each unit parses into stores of its
 //! own, which live through its bind, flow, unreachable candidates and member check;
 //! the returned [`CheckResult`] borrows nothing.
 //!

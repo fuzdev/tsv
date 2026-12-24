@@ -12,11 +12,10 @@
 //! - tsgo: `internal/diagnosticwriter/diagnosticwriter.go`
 //!   (`WriteFormatDiagnostic`, `flattenDiagnosticMessageChain`, ~506 lines)
 //!
-//! Only the **rune** path is ported (the `pretty=false` default): tildes count
+//! This is the **rune** path (the `pretty=false` default): tildes count
 //! in runes (`utf8.RuneCountInString`), tabs survive the prefix-blank, and the
 //! hard-coded newline is CRLF. The colored `pretty=true` `writeCodeSnippet` /
-//! tabular-summary path is out of scope (a handful of corpus baselines exercise
-//! it; the round-trip driver buckets them).
+//! tabular-summary path is `super::pretty`.
 //!
 //! Coordinate note: the model stores each file's source as LF-joined lines and
 //! each span as a byte `(pos, len)` in that LF content. The parser recovered the
