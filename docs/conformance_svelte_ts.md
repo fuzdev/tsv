@@ -975,6 +975,28 @@ them reads as another program —
   type-argument close* entry), and tsv reads the chain both parsers read,
   `(f < A[…]) > <U>(x)`.
 
+- **names alone behind a `<<`** — ``x = a < b << c >>> `t` ``,
+  `fn(a < b << c, d >>> (e - f))`. tsc reads the `<<` behind a type name as two `<` and takes
+  the names behind it for type parameters, a missing `,` stepped over, so it rejects these
+  two; acorn-typescript reads a comparison and two shifts. A token that is no part of such a
+  run ends it — a literal, a member, a call, a `>=`, the `(` of a pair the printer keeps — and
+  the `<<` is then the shift (`i < n << 1 || h >>> (c)`,
+  `fn(i < n << (s >> 1), h >>> (c - d))`,
+  [relational_chain_shift_right_operand](../tests/fixtures/typescript/expressions/binary/relational_chain_shift_right_operand/)),
+  as it is behind a shell holding a `&`, a `|` or a `<` of its own, which the printer keeps
+  ahead of a `<<` (`fn(i < (n & m) << s, h >>> (c - d))`). tsc reads those too, but where its
+  recovery closes the lists it has begun on a later `>`: it rejects
+  `fn(a < b, i < n << 1, h >>> (c - d))`, a shift behind a second `<`, and tsv keeps
+  acorn-typescript's operators. The claim is made of the printed form too, so a pair the
+  printer strips from a name counts as the name on either side of the `<<`:
+  `fn(a < b << (c), d >>> (e - f))` and `fn(a < (b) << c, d >>> (e - f))` would print as the
+  text tsc rejects. Where the scan cannot tell, it keeps the claim: it does not follow every
+  pair, operand and value, so it also rejects chains both parsers read, a **known
+  over-rejection**, such as `fn(i < n << s, (h as T) >>> (c - d))`,
+  `fn(i < n << s, (t > 1), h >>> (c - d))`, `fn(i < n << s, k = f(x), h >>> (c - d))`,
+  `fn(i < typeof n << s, h >>> (c - d))` and `fn(i < (n[0]) << s, h >>> (c - d))`.
+  [nested_list_shift_close.rs](../tests/nested_list_shift_close.rs) pins the sides.
+
 Each region is claimed only where its closing `>` is followed by a token that commits a
 list — a `(`, a template, a line break — so the same bytes ahead of an expression stay the
 chain every parser reads (`f<-1<C>(e)> x`, `a < import(c) > d`, `f<(A)<C>> x`). Behind a

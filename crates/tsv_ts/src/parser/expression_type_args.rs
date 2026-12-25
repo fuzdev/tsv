@@ -4,7 +4,7 @@
 use super::Parser;
 use super::expression_lookahead::{
     construct_type_arrow_end, generic_function_type_arrow_end, has_line_terminator_between,
-    matching_angle_close, matching_delimiter_close, paren_list_arrow_end,
+    is_greater_equal_op, matching_angle_close, matching_delimiter_close, paren_list_arrow_end,
     paren_starts_function_type, paren_starts_modified_parameter_list,
     scan_for_closing_angle_bracket, starts_expression_after_type_args,
 };
@@ -13,6 +13,7 @@ use super::scan::{
     skip_template_in_grammar, skip_trivia_in_grammar, skip_whitespace,
     skip_whitespace_and_comments,
 };
+use crate::lexer::{KeywordKind, keyword_at};
 use smallvec::SmallVec;
 use tsv_lang::NESTING_LIMIT;
 use tsv_lang::source_scan::{TriviaProfile, skip_trivia};
@@ -352,6 +353,10 @@ impl<'a> Parser<'a> {
 ///   list with a second one behind it. The type parse then rejects the region: a loud
 ///   error, where the alternative is a chain one parser reads as another program.
 ///
+///   A `<<` is two `<` to the type grammar only ahead of a type-parameter list. With none to
+///   stand behind it, it is the shift operator whatever the operand, and refuses the region
+///   ([`shift_is_operator`]).
+///
 /// **What ends a region is the region's own.** At the list's level ([`Region::List`]) a
 /// `>`, a `,` and a conditional's `extends` are each confirmed by the closing-`>` scan
 /// ([`scan_for_closing_angle_bracket`]), which reads the follower too. Inside a nested
@@ -547,6 +552,19 @@ fn type_arg_region_walk(
                 // list ahead of the line break and reject the statement.
                 b'<' if bytes.get(pos + 1) == Some(&b'=') => return false,
 
+                // A `<<` that is the shift operator, so the region's `<` compares
+                // (`i < n << 1 || h >>> (c)`). Counted as two `<`, it would find its closes in
+                // a later `>>>`. One a type-parameter list may stand behind falls through to
+                // the arms below, which claim it ([`shift_is_operator`]). The reading of the
+                // printed form keeps every claim, which at worst adds a pair the chain does
+                // not need.
+                b'<' if scan.reads_source_as_written()
+                    && bytes.get(pos + 1) == Some(&b'<')
+                    && shift_is_operator(bytes, head, after_operand, end, pos + 2) =>
+                {
+                    return false;
+                }
+
                 // [`TypeArgScan::Relex`], inside an index, behind a negative NUMBER: the
                 // printer writes the member on a parenthesized literal (`-(1).x`), which
                 // is an expression to every parser and no literal type, so nothing is
@@ -613,7 +631,8 @@ fn type_arg_region_walk(
                 // A paren shell heading the region ([`OperandEnd::RegionHeadShell`]): the
                 // source's `<` is a comparison, and what the printed form reads there is
                 // not this walk's to say, so the region keeps the claim of its own
-                // closing-`>` scan, whatever follows the `<`.
+                // closing-`>` scan, whatever follows the `<` but a `<<` the arm above has
+                // read as the shift.
                 b'<' if end == OperandEnd::RegionHeadShell => {
                     return scan_for_closing_angle_bracket(bytes, pos, scan);
                 }
@@ -641,11 +660,11 @@ fn type_arg_region_walk(
                 // the array `[0]`, and stays claimed and rejected, since grading there admits
                 // readings the printer moves), a list inside a bracket of the region (the
                 // bracketed-head family, whose body the type parse grades), and one
-                // whose `<` is the second of a `<<`. tsc reads that shift as two `<`, and
-                // rejects the spellings whose list closes into a shift
-                // (``x = a < b << c >>> `t` ``), so the region keeps the claim it makes and the
-                // type parse rejects it as tsc does. Past [`NESTING_LIMIT`] graded lists the
-                // claim stands too: the type parse refuses that depth whatever the grade.
+                // whose `<` is the first of a `<<`, which reaches this arm only with a tail
+                // that may open a type-parameter list: tsc reads that shift as two `<` and
+                // rejects ``x = a < b << c >>> `t` ``, so the claim stands and the type parse
+                // rejects it too. Past [`NESTING_LIMIT`] graded lists the claim stands as
+                // well: the type parse refuses that depth whatever the grade.
                 //
                 // The cost is bounded. One grade walks the region's bytes once per level of
                 // shift-closed nesting below it — O(bytes × depth) — and the parser grades a
@@ -1256,7 +1275,7 @@ fn close_nested_region(
 /// `(f < B<C>) | (D > x)`), and no reading of the printed form runs past that `)`.
 ///
 /// A paren SHELL heading the region has the same printed form where the printer strips
-/// it (`f<(A)<C>>(x)`), and makes the same claim with no exception at all
+/// it (`f<(A)<C>>(x)`), and makes the same claim whatever follows its list
 /// ([`OperandEnd::RegionHeadShell`]): what a shell holds decides whether the printer
 /// strips it and what the bare content then reads as, which is not this scan's to say.
 // TODO: the claim stands in for a pair the printer lacks. A region that closes on a shift
@@ -1273,6 +1292,221 @@ fn broken_off_head_list_claims(bytes: &[u8], lt: usize, scan: TypeArgScan) -> bo
     let bar_follows = matches!(bytes.get(follower), Some(b'|' | b'&'))
         && !matches!(bytes.get(follower + 1), Some(b'|' | b'&' | b'='));
     !bar_follows && scan_for_closing_angle_bracket(bytes, lt, scan)
+}
+
+/// Whether the `<<` ending at `from`, behind the operand that runs from `head` to
+/// `operand_end`, is the shift operator: no type-parameter list can stand behind it,
+/// in the source or in the printed form ([`shift_tail_may_open_list`]).
+///
+/// Behind a paren shell the source's `<<` is no list whatever the tail, a parenthesized type
+/// taking no arguments. Its tail is read for the printed form, which may have stripped the
+/// shell, so a shell the printer keeps ([`shell_is_kept_ahead_of_shift`]) settles it alone:
+/// `i < n << 1 << s, …` prints as `i < (n << 1) << s, …`, which must read back.
+fn shift_is_operator(
+    bytes: &[u8],
+    head: usize,
+    operand_end: usize,
+    end: OperandEnd,
+    from: usize,
+) -> bool {
+    !shift_tail_may_open_list(bytes, from)
+        || (end == OperandEnd::RegionHeadShell
+            && shell_is_kept_ahead_of_shift(bytes, head, operand_end))
+}
+
+/// Whether the paren shell from `open` to `end` (the byte past its `)`) holds a `&`, a `|` or
+/// a `<` of its own, whose pair the printer writes ahead of a `<<`: `(n & m)`, `(n < m)`,
+/// `(n << 1)`, `(A<B>)`. A generic call's `<` counts with them, since the `(` of the bare call
+/// ends the region by itself. A type assertion's does not: the printer strips `(<A>b)`, and
+/// `i < <A>b << s, h >>> (c - 1)` is a text tsc rejects.
+///
+/// False where the shell also holds a `,`, a `=` or a `?` of its own, which tsc reads as a
+/// parameter list (`(a, b | c)`, `(a = b | c)`): a run of names behind such a shell is its
+/// reject. No other operator is asked about: a shell holding one is no type, and the walk ends
+/// the region at it.
+fn shell_is_kept_ahead_of_shift(bytes: &[u8], open: usize, end: usize) -> bool {
+    let mut pos = skip_whitespace_and_comments(bytes, open + 1);
+    // the assertions heading the shell
+    while bytes.get(pos) == Some(&b'<') {
+        let Some(close) = matching_angle_close(bytes, pos + 1, TypeArgScan::Parse) else {
+            return false;
+        };
+        pos = skip_whitespace_and_comments(bytes, close + 1);
+    }
+    let mut kept = false;
+    while pos < end {
+        if let Some(past) = skip_trivia_in_grammar(bytes, pos, end) {
+            pos = past;
+            continue;
+        }
+        match bytes[pos] {
+            b'(' | b'[' | b'{' => match matching_delimiter_close(bytes, pos) {
+                Some(close) => pos = close,
+                None => return false,
+            },
+            b',' | b'=' | b'?' => return false,
+            b'&' | b'|' | b'<' => kept = true,
+            _ => {}
+        }
+        pos += 1;
+    }
+    kept
+}
+
+/// Whether what stands behind a `<<` (from `from`, the byte past it) may be a type-parameter
+/// list: to the type grammar, or to tsc's error-recovering parse of one.
+///
+/// A type opens with a `<` only as a generic function type, which its `=>` settles
+/// ([`generic_function_type_arrow_end`]). tsc also carries a run of NAMES to the `>` behind
+/// it, reporting errors on the way (`parseDelimitedList(TypeParameters, …)`, whose element is
+/// a word and whose missing `,` is stepped over): ``x = a < b << c >>> `t` `` and
+/// `fn(a < b << c, d >>> (e - f))` are its rejects, where acorn-typescript reads the
+/// operators. A token that is no part of that run ends the list, a reserved word and a `>=`
+/// included, and the `<<` is the operator.
+///
+/// A paren pair in the run is read as it PRINTS. The one right behind the `<<` is stripped
+/// around a lone name and kept around anything longer, whose `(` then ends the list:
+/// `fn(a < b << (c), d >>> (e - f))` would print as the reject above, and
+/// `fn(a < b << (c >> 1), d >>> (e - f))` prints as itself. Further on, a pair is looked
+/// through, and a `>` inside it ends the list only where the pair is sure to print
+/// ([`encloses_kept_pair`]).
+///
+/// This errs toward `true`, which leaves the region its claim and the type parse to reject it:
+/// a `=` counts as a type parameter's default whatever its value, and a `>` in a pair not
+/// sure to print (`fn(a < b << c, (d > 1), e >>> (f - g))`) counts as a close.
+fn shift_tail_may_open_list(bytes: &[u8], from: usize) -> bool {
+    let mut pos = skip_whitespace_and_comments(bytes, from);
+    if bytes.get(pos) == Some(&b'(') && !pair_holds_lone_name(bytes, pos) {
+        return false;
+    }
+    // Whether an operand's name stands just behind, the last in a pair included, where a `(` is
+    // a call's.
+    let mut after_operand = false;
+    // Whether an `in` does, whose operand a pair opened there is.
+    let mut after_in = false;
+    // The pairs opened in the run and not closed yet: whether each is such an operand.
+    let mut open_pairs = SmallVec::<[bool; 8]>::new();
+    loop {
+        pos = skip_whitespace_and_comments(bytes, pos);
+        match bytes.get(pos) {
+            Some(b'>') if !is_greater_equal_op(bytes, pos) => {
+                return !encloses_kept_pair(bytes, pos + 1, &open_pairs);
+            }
+            Some(b',') => {
+                after_operand = false;
+                after_in = false;
+                pos += 1;
+            }
+            Some(b'(') if !after_operand => {
+                open_pairs.push(after_in);
+                after_in = false;
+                pos += 1;
+            }
+            // One the run did not open is a pair around the `<<` or the region.
+            Some(b')') => {
+                open_pairs.pop();
+                pos += 1;
+            }
+            // A type parameter's default. `==` and `=>` are no such `=`.
+            Some(b'=') if !matches!(bytes.get(pos + 1), Some(b'=' | b'>')) => return true,
+            _ => {
+                let Some(end) = type_parameter_word_end(bytes, pos) else {
+                    break;
+                };
+                let word = &bytes[pos..end];
+                after_in = word == b"in";
+                // An operand or a type follows these, `yield` inside a generator alone.
+                // Elsewhere it is a name, and its call `yield (s)` is claimed with the rest.
+                after_operand = !matches!(word, b"as" | b"await" | b"in" | b"satisfies" | b"yield");
+                pos = end;
+            }
+        }
+    }
+    generic_function_type_arrow_end(bytes, from).is_some()
+}
+
+/// The end of the word at `pos` where tsc's type-parameter list takes it as an element: an
+/// identifier or an `in`, and no other reserved word. (It takes a `const` too, as the modifier
+/// of the name behind it, and an expression holds one only as an `as const`, with no name there.)
+fn type_parameter_word_end(bytes: &[u8], pos: usize) -> Option<usize> {
+    if !identifier_starts_at(bytes, pos) {
+        return None;
+    }
+    let end = skip_identifier(bytes, pos);
+    keyword_at(bytes, pos, end - pos)
+        .is_none_or(|kw| {
+            kw.can_be_binding_name() || matches!(kw, KeywordKind::Await | KeywordKind::In)
+        })
+        .then_some(end)
+}
+
+/// Whether the paren pair at `open`, or the run of nested ones, holds a lone name (`(s)`,
+/// `((s))`).
+fn pair_holds_lone_name(bytes: &[u8], open: usize) -> bool {
+    let mut pos = open;
+    let mut depth = 0usize;
+    while bytes.get(pos) == Some(&b'(') {
+        depth += 1;
+        pos = skip_whitespace_and_comments(bytes, pos + 1);
+    }
+    let Some(end) = type_parameter_word_end(bytes, pos) else {
+        return false;
+    };
+    pos = end;
+    for _ in 0..depth {
+        pos = skip_whitespace_and_comments(bytes, pos);
+        if bytes.get(pos) != Some(&b')') {
+            return false;
+        }
+        pos += 1;
+    }
+    true
+}
+
+/// Whether the printer is sure to keep one of the paren pairs open at `pos`, the byte past an
+/// operator's `>`, by what stands behind the pair: an operator that binds tighter than that
+/// `>`, or a bitwise one, whose operands take a clarity pair (`(h >> k) >>> 1`, `(h > k) * 2`,
+/// `(h > k) & m`).
+///
+/// `open_pairs` says of each pair, outermost first, whether an `in` stands ahead of it, which
+/// takes it before a `&`, a `|` or a `^` could: `s in (h >> k) & m` prints as
+/// `(s in h >> k) & m`.
+fn encloses_kept_pair(bytes: &[u8], mut pos: usize, open_pairs: &[bool]) -> bool {
+    let end = bytes.len();
+    let mut pairs = open_pairs.iter().rev();
+    let mut pair = pairs.next();
+    while let Some(&is_operand) = pair
+        && pos < end
+    {
+        if let Some(past) = skip_trivia_in_grammar(bytes, pos, end) {
+            pos = past;
+            continue;
+        }
+        match bytes[pos] {
+            b'(' | b'[' | b'{' => match matching_delimiter_close(bytes, pos) {
+                Some(close) => pos = close,
+                None => return false,
+            },
+            b']' | b'}' => return false,
+            b')' => {
+                let after = skip_whitespace_and_comments(bytes, pos + 1);
+                let doubled = bytes.get(after) == bytes.get(after + 1);
+                if match bytes.get(after) {
+                    Some(b'*' | b'/' | b'%' | b'+' | b'-' | b'[') => true,
+                    Some(b'<' | b'>') => doubled,
+                    Some(b'&' | b'|') => !doubled && !is_operand,
+                    Some(b'^') => !is_operand,
+                    _ => literal_postfix_starts_at(bytes, after, false),
+                } {
+                    return true;
+                }
+                pair = pairs.next();
+            }
+            _ => {}
+        }
+        pos += 1;
+    }
+    false
 }
 
 /// The second `<` standing right behind the list the `<` at `lt` opens, if one does —
@@ -1443,7 +1677,7 @@ enum OperandEnd {
     /// program. So a `<` behind the shell keeps the region claimed by its own closing-`>`
     /// scan, WHATEVER the shell holds and whatever follows the `<`, and the type parse
     /// rejects it — a loud error, and for many contents an over-rejection of a chain both
-    /// parsers read.
+    /// parsers read. The one exception is a `<<` that [`shift_is_operator`] reads as the shift.
     RegionHeadShell,
     /// A bare keyword type (`string`, `null`, `void`, …). It takes no argument list — the
     /// type grammar reads the keyword, not a reference — but as an identifier token it still
