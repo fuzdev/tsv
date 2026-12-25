@@ -2,7 +2,7 @@
 	"css": {
 		"type": "StyleSheet",
 		"start": 0,
-		"end": 677,
+		"end": 748,
 		"attributes": [],
 		"children": [
 			{
@@ -38,7 +38,7 @@
 				"block": {
 					"type": "Block",
 					"start": 13,
-					"end": 668,
+					"end": 739,
 					"children": [
 						{
 							"type": "Declaration",
@@ -77,22 +77,29 @@
 						},
 						{
 							"type": "Declaration",
-							"start": 529,
-							"end": 547,
+							"start": 526,
+							"end": 542,
+							"property": "--w",
+							"value": "a 1s, b 2s,"
+						},
+						{
+							"type": "Declaration",
+							"start": 600,
+							"end": 618,
 							"property": "--y",
 							"value": "rgb(1, 2, 3,)"
 						},
 						{
 							"type": "Declaration",
-							"start": 646,
-							"end": 664,
+							"start": 717,
+							"end": 735,
 							"property": "--z",
 							"value": "a , b,"
 						}
 					]
 				},
 				"start": 9,
-				"end": 668
+				"end": 739
 			}
 		],
 		"comments": [
@@ -128,34 +135,40 @@
 			},
 			{
 				"type": "CSSComment",
-				"value": " and the rule reaches a function nested in one ",
+				"value": " behind an element of several words as well ",
 				"start": 475,
-				"end": 526
+				"end": 523
+			},
+			{
+				"type": "CSSComment",
+				"value": " and the rule reaches a function nested in one ",
+				"start": 546,
+				"end": 597
 			},
 			{
 				"type": "CSSComment",
 				"value": " a comment in the list puts it on the source-text path, which spells the comma back too ",
-				"start": 551,
-				"end": 643
+				"start": 622,
+				"end": 714
 			},
 			{
 				"type": "CSSComment",
 				"value": " c ",
-				"start": 653,
-				"end": 660,
+				"start": 724,
+				"end": 731,
 				"position": 2
 			}
 		],
 		"content": {
 			"start": 7,
-			"end": 669,
-			"styles": "\n\tdiv {\n\t\t/* a comma closing the value list is authored content, so it is kept */\n\t\ttransition: a,;\n\t\t/* the same, in a list that breaks one element per line */\n\t\ttransition:\n\t\t\ta 1s ease,\n\t\t\tb 2s ease,;\n\t\t/* a function's argument list takes the same rule */\n\t\tbackground: linear-gradient(red, blue,);\n\t\t/* and so does a nameless parenthesized group, which is one */\n\t\tborder-image: (red, blue,);\n\t\t/* a custom property substitutes its tokens verbatim */\n\t\t--x: a,;\n\t\t/* and the rule reaches a function nested in one */\n\t\t--y: rgb(1, 2, 3,);\n\t\t/* a comment in the list puts it on the source-text path, which spells the comma back too */\n\t\t--z: a /* c */, b,;\n\t}\n",
+			"end": 740,
+			"styles": "\n\tdiv {\n\t\t/* a comma closing the value list is authored content, so it is kept */\n\t\ttransition: a,;\n\t\t/* the same, in a list that breaks one element per line */\n\t\ttransition:\n\t\t\ta 1s ease,\n\t\t\tb 2s ease,;\n\t\t/* a function's argument list takes the same rule */\n\t\tbackground: linear-gradient(red, blue,);\n\t\t/* and so does a nameless parenthesized group, which is one */\n\t\tborder-image: (red, blue,);\n\t\t/* a custom property substitutes its tokens verbatim */\n\t\t--x: a,;\n\t\t/* behind an element of several words as well */\n\t\t--w: a 1s, b 2s,;\n\t\t/* and the rule reaches a function nested in one */\n\t\t--y: rgb(1, 2, 3,);\n\t\t/* a comment in the list puts it on the source-text path, which spells the comma back too */\n\t\t--z: a /* c */, b,;\n\t}\n",
 			"comment": null
 		}
 	},
 	"js": [],
 	"start": 0,
-	"end": 678,
+	"end": 749,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",

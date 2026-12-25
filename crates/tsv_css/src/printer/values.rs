@@ -1196,9 +1196,28 @@ impl<'a> Printer<'a> {
     /// )
     /// ```
     pub(super) fn build_space_fill_value_doc(&self, values: &[CssValue], ctx: ValueCtx) -> DocId {
+        self.space_fill_value_doc(&self.build_space_fill_parts(values, ctx))
+    }
+
+    /// The shape [`Self::build_space_fill_value_doc`] gives parts already built.
+    pub(super) fn space_fill_value_doc(&self, parts: &[DocId]) -> DocId {
         let d = self.d();
-        let parts = self.build_space_fill_parts(values, ctx);
-        d.group(d.indent(d.fill(&parts)))
+        d.group(d.indent(d.fill(parts)))
+    }
+
+    /// Put `end` — the text that follows a fill on its last line — inside the fill's last item.
+    ///
+    /// Inside the item, not a part of its own: a fill reads its parts as alternating items and
+    /// separators, so another part would land in a separator's place. And not behind the fill:
+    /// the fill does measure its last item with what follows, which decides whether the item
+    /// starts a line, but it then renders the item in a sub-render of its own, where a group's
+    /// measure ends with the item. A function alone on its line opens its parens for text in
+    /// the item, and would carry text behind the fill past the print width.
+    pub(super) fn append_to_last_item(&self, parts: &mut [DocId], end: DocId) {
+        debug_assert!(!parts.is_empty(), "a fill that holds its tail has an item");
+        if let Some(last) = parts.last_mut() {
+            *last = self.d().concat(&[*last, end]);
+        }
     }
 
     /// The members of a space-separated value list, each gap decided on its own, with

@@ -2,7 +2,7 @@
 	"css": {
 		"type": "StyleSheet",
 		"start": 0,
-		"end": 459,
+		"end": 757,
 		"attributes": [],
 		"children": [
 			{
@@ -187,6 +187,22 @@
 						}
 					]
 				}
+			},
+			{
+				"type": "Atrule",
+				"start": 507,
+				"end": 605,
+				"name": "media",
+				"prelude": "only screen and (min-width: 1000px), only screen and (orientation: aaaaaaaaaaaaaaaaaaaaaa)",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 647,
+				"end": 748,
+				"name": "media",
+				"prelude": "only screen and (min-width: 1000px),\n\t\tonly screen and (orientation: aaaaaaaaaaaaaaaaaaaaaaa)",
+				"block": null
 			}
 		],
 		"comments": [
@@ -207,18 +223,30 @@
 				"value": " 101 chars - breaks at each comma (one query per line) ",
 				"start": 266,
 				"end": 325
+			},
+			{
+				"type": "CSSComment",
+				"value": " no block, 100 chars with the `;` - stays inline ",
+				"start": 452,
+				"end": 505
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - breaks at each comma ",
+				"start": 607,
+				"end": 645
 			}
 		],
 		"content": {
 			"start": 7,
-			"end": 451,
-			"styles": "\n\t/* short comma-list - stays inline */\n\t@media screen, print {\n\t\ta {\n\t\t\tx: 1;\n\t\t}\n\t}\n\t/* 100 chars - stays inline (both formatters) */\n\t@media only screen and (min-width: 1000px), only screen and (orientation: aaaaaaaaaaaaaaaaaaaaa) {\n\t\ta {\n\t\t\tx: 1;\n\t\t}\n\t}\n\t/* 101 chars - breaks at each comma (one query per line) */\n\t@media only screen and (min-width: 1000px),\n\t\tonly screen and (orientation: aaaaaaaaaaaaaaaaaaaaaa) {\n\t\ta {\n\t\t\tx: 1;\n\t\t}\n\t}\n",
+			"end": 749,
+			"styles": "\n\t/* short comma-list - stays inline */\n\t@media screen, print {\n\t\ta {\n\t\t\tx: 1;\n\t\t}\n\t}\n\t/* 100 chars - stays inline (both formatters) */\n\t@media only screen and (min-width: 1000px), only screen and (orientation: aaaaaaaaaaaaaaaaaaaaa) {\n\t\ta {\n\t\t\tx: 1;\n\t\t}\n\t}\n\t/* 101 chars - breaks at each comma (one query per line) */\n\t@media only screen and (min-width: 1000px),\n\t\tonly screen and (orientation: aaaaaaaaaaaaaaaaaaaaaa) {\n\t\ta {\n\t\t\tx: 1;\n\t\t}\n\t}\n\t/* no block, 100 chars with the `;` - stays inline */\n\t@media only screen and (min-width: 1000px), only screen and (orientation: aaaaaaaaaaaaaaaaaaaaaa);\n\t/* 101 chars - breaks at each comma */\n\t@media only screen and (min-width: 1000px),\n\t\tonly screen and (orientation: aaaaaaaaaaaaaaaaaaaaaaa);\n",
 			"comment": null
 		}
 	},
 	"js": [],
 	"start": 0,
-	"end": 460,
+	"end": 758,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",

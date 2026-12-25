@@ -4,8 +4,12 @@
 		box-shadow: var(--a)
 			color-mix(in hsl, var(--b) var(--c, var(--d0000000000000000000000000000000000)), transparent);
 
-		/* Wrapped line 101 chars */
+		/* Wrapped line 102 chars - the function breaks */
 		box-shadow: var(--a)
-			color-mix(in hsl, var(--b) var(--c, var(--d00000000000000000000000000000000000)), transparent);
+			color-mix(
+				in hsl,
+				var(--b) var(--c, var(--d000000000000000000000000000000000000)),
+				transparent
+			);
 	}
 </style>

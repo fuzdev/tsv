@@ -12,6 +12,8 @@
 		border-image: (red, blue);
 		/* a custom property substitutes its tokens verbatim */
 		--x: a;
+		/* behind an element of several words as well */
+		--w: a 1s, b 2s;
 		/* and the rule reaches a function nested in one */
 		--y: rgb(1, 2, 3);
 		/* a comment in the list puts it on the source-text path, which spells the comma back too */

@@ -1,0 +1,315 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 4143,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 12,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 12,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "div",
+											"start": 9,
+											"end": 12
+										}
+									],
+									"start": 9,
+									"end": 12
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 13,
+					"end": 4134,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 105,
+							"end": 222,
+							"property": "box-shadow",
+							"value": "var(--a)\n\t\t\tcolor-mix(in hsl, var(--b) var(--c, var(--d0000000000000000000000000000000000)), transparent)"
+						},
+						{
+							"type": "Declaration",
+							"start": 266,
+							"end": 401,
+							"property": "box-shadow",
+							"value": "var(--a)\n\t\t\tcolor-mix(\n\t\t\t\tin hsl,\n\t\t\t\tvar(--b) var(--c, var(--d00000000000000000000000000000000000)),\n\t\t\t\ttransparent\n\t\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 453,
+							"end": 565,
+							"property": "--aaa",
+							"value": "var(--a)\n\t\t\tcolor-mix(in hsl, var(--b) var(--c, var(--d0000000000000000000000000000000000)), transparent)"
+						},
+						{
+							"type": "Declaration",
+							"start": 609,
+							"end": 739,
+							"property": "--aaa",
+							"value": "var(--a)\n\t\t\tcolor-mix(\n\t\t\t\tin hsl,\n\t\t\t\tvar(--b) var(--c, var(--d00000000000000000000000000000000000)),\n\t\t\t\ttransparent\n\t\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 797,
+							"end": 939,
+							"property": "margin",
+							"value": "var(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\tcolor-mix(in oklab, var(--bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb), #0000 20%) !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 983,
+							"end": 1143,
+							"property": "margin",
+							"value": "var(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\tcolor-mix(\n\t\t\t\tin oklab,\n\t\t\t\tvar(--bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb),\n\t\t\t\t#0000 20%\n\t\t\t) !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 1229,
+							"end": 1360,
+							"property": "transition",
+							"value": "opacity(red, blue),\n\t\t\tlinear-gradient(to right, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px, blue 20px 30%)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1404,
+							"end": 1553,
+							"property": "transition",
+							"value": "opacity(red, blue),\n\t\t\tlinear-gradient(\n\t\t\t\tto right,\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px,\n\t\t\t\tblue 20px 30%\n\t\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1614,
+							"end": 1745,
+							"property": "transition",
+							"value": "opacity(red, blue),\n\t\t\tlinear-gradient(to right, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px, blue 20px 30%) !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 1789,
+							"end": 1938,
+							"property": "transition",
+							"value": "opacity(red, blue),\n\t\t\tlinear-gradient(\n\t\t\t\tto right,\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px,\n\t\t\t\tblue 20px 30%\n\t\t\t) !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 2014,
+							"end": 2186,
+							"property": "transition",
+							"value": "a 1s,\n\t\t\tvar(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\t\tlinear-gradient(to right, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px, blue 20px 30%)"
+						},
+						{
+							"type": "Declaration",
+							"start": 2230,
+							"end": 2424,
+							"property": "transition",
+							"value": "a 1s,\n\t\t\tvar(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\t\tlinear-gradient(\n\t\t\t\t\tto right,\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px,\n\t\t\t\t\tblue 20px 30%\n\t\t\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 2537,
+							"end": 2709,
+							"property": "transition",
+							"value": "var(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\t\tlinear-gradient(to right, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px, blue 20px 30%),\n\t\t\tb 1s"
+						},
+						{
+							"type": "Declaration",
+							"start": 2753,
+							"end": 2947,
+							"property": "transition",
+							"value": "var(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\t\tlinear-gradient(\n\t\t\t\t\tto right,\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px,\n\t\t\t\t\tblue 20px 30%\n\t\t\t\t),\n\t\t\tb 1s"
+						},
+						{
+							"type": "Declaration",
+							"start": 3018,
+							"end": 3185,
+							"property": "--aaa",
+							"value": "var(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\t\tlinear-gradient(to right, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px, blue 20px 30%),\n\t\t\tb, c"
+						},
+						{
+							"type": "Declaration",
+							"start": 3229,
+							"end": 3418,
+							"property": "--aaa",
+							"value": "var(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\t\tlinear-gradient(\n\t\t\t\t\tto right,\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px,\n\t\t\t\t\tblue 20px 30%\n\t\t\t\t),\n\t\t\tb, c"
+						},
+						{
+							"type": "Declaration",
+							"start": 3505,
+							"end": 3672,
+							"property": "--aaa",
+							"value": "a 1s,\n\t\t\tvar(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\t\tlinear-gradient(to right, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px, blue 20px 30%)"
+						},
+						{
+							"type": "Declaration",
+							"start": 3716,
+							"end": 3905,
+							"property": "--aaa",
+							"value": "a 1s,\n\t\t\tvar(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\t\tlinear-gradient(\n\t\t\t\t\tto right,\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px,\n\t\t\t\t\tblue 20px 30%\n\t\t\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 3959,
+							"end": 4130,
+							"property": "background",
+							"value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\turl(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)"
+						}
+					]
+				},
+				"start": 9,
+				"end": 4134
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a space-separated value, its function alone on a line of 100 chars - stays flat ",
+				"start": 17,
+				"end": 102
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - the function breaks ",
+				"start": 226,
+				"end": 263
+			},
+			{
+				"type": "CSSComment",
+				"value": " a custom property: 100 chars stays flat ",
+				"start": 405,
+				"end": 450
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - the function breaks ",
+				"start": 569,
+				"end": 606
+			},
+			{
+				"type": "CSSComment",
+				"value": " `!important` counts too: 100 chars stays flat ",
+				"start": 743,
+				"end": 794
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - the function breaks ",
+				"start": 943,
+				"end": 980
+			},
+			{
+				"type": "CSSComment",
+				"value": " a comma list, its last function alone on a line of 100 chars - stays flat ",
+				"start": 1147,
+				"end": 1226
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - the function breaks ",
+				"start": 1364,
+				"end": 1401
+			},
+			{
+				"type": "CSSComment",
+				"value": " the same with `!important`: 100 chars stays flat ",
+				"start": 1557,
+				"end": 1611
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - the function breaks ",
+				"start": 1749,
+				"end": 1786
+			},
+			{
+				"type": "CSSComment",
+				"value": " the last function of a list's last item, 100 chars - stays flat ",
+				"start": 1942,
+				"end": 2011
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - the function breaks ",
+				"start": 2190,
+				"end": 2227
+			},
+			{
+				"type": "CSSComment",
+				"value": " the last function of an item the list goes on after, measured with its comma: 100 chars - stays flat ",
+				"start": 2428,
+				"end": 2534
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - the function breaks ",
+				"start": 2713,
+				"end": 2750
+			},
+			{
+				"type": "CSSComment",
+				"value": " the same in a custom property's list: 100 chars stays flat ",
+				"start": 2951,
+				"end": 3015
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - the function breaks ",
+				"start": 3189,
+				"end": 3226
+			},
+			{
+				"type": "CSSComment",
+				"value": " the last function of a custom property's last item, 100 chars - stays flat ",
+				"start": 3422,
+				"end": 3502
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - the function breaks ",
+				"start": 3676,
+				"end": 3713
+			},
+			{
+				"type": "CSSComment",
+				"value": " a `url()` has no break point: it overruns ",
+				"start": 3909,
+				"end": 3956
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 4135,
+			"styles": "\n\tdiv {\n\t\t/* a space-separated value, its function alone on a line of 100 chars - stays flat */\n\t\tbox-shadow: var(--a)\n\t\t\tcolor-mix(in hsl, var(--b) var(--c, var(--d0000000000000000000000000000000000)), transparent);\n\t\t/* 101 chars - the function breaks */\n\t\tbox-shadow: var(--a)\n\t\t\tcolor-mix(\n\t\t\t\tin hsl,\n\t\t\t\tvar(--b) var(--c, var(--d00000000000000000000000000000000000)),\n\t\t\t\ttransparent\n\t\t\t);\n\t\t/* a custom property: 100 chars stays flat */\n\t\t--aaa: var(--a)\n\t\t\tcolor-mix(in hsl, var(--b) var(--c, var(--d0000000000000000000000000000000000)), transparent);\n\t\t/* 101 chars - the function breaks */\n\t\t--aaa: var(--a)\n\t\t\tcolor-mix(\n\t\t\t\tin hsl,\n\t\t\t\tvar(--b) var(--c, var(--d00000000000000000000000000000000000)),\n\t\t\t\ttransparent\n\t\t\t);\n\t\t/* `!important` counts too: 100 chars stays flat */\n\t\tmargin: var(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\tcolor-mix(in oklab, var(--bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb), #0000 20%) !important;\n\t\t/* 101 chars - the function breaks */\n\t\tmargin: var(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\tcolor-mix(\n\t\t\t\tin oklab,\n\t\t\t\tvar(--bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb),\n\t\t\t\t#0000 20%\n\t\t\t) !important;\n\t\t/* a comma list, its last function alone on a line of 100 chars - stays flat */\n\t\ttransition:\n\t\t\topacity(red, blue),\n\t\t\tlinear-gradient(to right, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px, blue 20px 30%);\n\t\t/* 101 chars - the function breaks */\n\t\ttransition:\n\t\t\topacity(red, blue),\n\t\t\tlinear-gradient(\n\t\t\t\tto right,\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px,\n\t\t\t\tblue 20px 30%\n\t\t\t);\n\t\t/* the same with `!important`: 100 chars stays flat */\n\t\ttransition:\n\t\t\topacity(red, blue),\n\t\t\tlinear-gradient(to right, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px, blue 20px 30%) !important;\n\t\t/* 101 chars - the function breaks */\n\t\ttransition:\n\t\t\topacity(red, blue),\n\t\t\tlinear-gradient(\n\t\t\t\tto right,\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px,\n\t\t\t\tblue 20px 30%\n\t\t\t) !important;\n\t\t/* the last function of a list's last item, 100 chars - stays flat */\n\t\ttransition:\n\t\t\ta 1s,\n\t\t\tvar(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\t\tlinear-gradient(to right, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px, blue 20px 30%);\n\t\t/* 101 chars - the function breaks */\n\t\ttransition:\n\t\t\ta 1s,\n\t\t\tvar(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\t\tlinear-gradient(\n\t\t\t\t\tto right,\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px,\n\t\t\t\t\tblue 20px 30%\n\t\t\t\t);\n\t\t/* the last function of an item the list goes on after, measured with its comma: 100 chars - stays flat */\n\t\ttransition:\n\t\t\tvar(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\t\tlinear-gradient(to right, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px, blue 20px 30%),\n\t\t\tb 1s;\n\t\t/* 101 chars - the function breaks */\n\t\ttransition:\n\t\t\tvar(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\t\tlinear-gradient(\n\t\t\t\t\tto right,\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px,\n\t\t\t\t\tblue 20px 30%\n\t\t\t\t),\n\t\t\tb 1s;\n\t\t/* the same in a custom property's list: 100 chars stays flat */\n\t\t--aaa:\n\t\t\tvar(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\t\tlinear-gradient(to right, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px, blue 20px 30%),\n\t\t\tb, c;\n\t\t/* 101 chars - the function breaks */\n\t\t--aaa:\n\t\t\tvar(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\t\tlinear-gradient(\n\t\t\t\t\tto right,\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px,\n\t\t\t\t\tblue 20px 30%\n\t\t\t\t),\n\t\t\tb, c;\n\t\t/* the last function of a custom property's last item, 100 chars - stays flat */\n\t\t--aaa:\n\t\t\ta 1s,\n\t\t\tvar(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\t\tlinear-gradient(to right, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px, blue 20px 30%);\n\t\t/* 101 chars - the function breaks */\n\t\t--aaa:\n\t\t\ta 1s,\n\t\t\tvar(--aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)\n\t\t\t\tlinear-gradient(\n\t\t\t\t\tto right,\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 10px,\n\t\t\t\t\tblue 20px 30%\n\t\t\t\t);\n\t\t/* a `url()` has no break point: it overruns */\n\t\tbackground: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\turl(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa);\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 4144,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

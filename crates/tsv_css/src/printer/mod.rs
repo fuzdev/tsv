@@ -37,12 +37,18 @@ use std::borrow::Cow;
 use tsv_lang::{
     CommentFreeWindow, INDENT, OutputBuffer, Span, TAB_WIDTH, comments_to_emit_from,
     doc::{
-        self, DocContext,
+        self,
         arena::{DocArena, DocId},
     },
     has_comments_to_emit_from, is_format_ignore_directive,
     printing::{self, FoldedSource, LineBreaks, LineTable},
 };
+
+/// `text`'s first line — what a text written after a doc adds to the doc's last line, and so
+/// what the doc is fitted against. It spans lines only through a multi-line comment.
+pub(crate) fn first_line(text: &str) -> &str {
+    text.split('\n').next().unwrap_or(text)
+}
 
 /// Printer state for building output
 pub(crate) struct Printer<'a> {
@@ -571,9 +577,7 @@ impl<'a> Printer<'a> {
     /// [`Self::write_arena_doc_before`] — selectors and at-rule preludes — does the same, for
     /// the same reason.
     pub(crate) fn write_arena_doc(&mut self, d: DocId) {
-        if !self.try_write_arena_doc_flat(d, 0) {
-            self.render_arena_doc(d, "");
-        }
+        self.write_arena_doc_before(d, "");
     }
 
     /// The flat write-out every writer here tries first: `true` when the doc fit the rest
@@ -626,7 +630,7 @@ impl<'a> Printer<'a> {
     }
 
     /// Write a doc its caller follows with `tail` on the doc's **last line** — a selector's
-    /// `,` or ` {`, the ` {` or `;` after an at-rule prelude, a list item's `,` — fitted with
+    /// `,` or ` {`, the ` {` or `;` after an at-rule prelude, a declaration's `;` — fitted with
     /// that text behind it. The tail is one line, and it stays the caller's to write.
     ///
     /// The render gets the tail as ordinary text after the doc. A group whose flat line runs
@@ -635,6 +639,10 @@ impl<'a> Printer<'a> {
     /// argument's inner line) stops its look-ahead at that break and does not — prettier's
     /// rule, where the punctuation is printed after the doc and only the line it lands on
     /// carries it.
+    ///
+    /// ⚠️ A **fill** whose last item can open (a function) needs the tail inside that item:
+    /// `Printer::append_to_last_item` puts it there and has the reason, and
+    /// [`Self::write_arena_doc_holding`] writes such a doc.
     ///
     /// The rendered tail is dropped rather than kept, because what the caller writes is not
     /// always the text it measures: a comment can stand between a selector and its ` {`, and
@@ -663,20 +671,16 @@ impl<'a> Printer<'a> {
         self.render_arena_doc(doc, tail);
     }
 
-    /// [`Self::write_arena_doc_before`] for a tail only its width is known of: `reserve`
-    /// columns behind the doc's last line, charged by a node that renders nothing.
-    pub(crate) fn write_arena_doc_reserving(&mut self, doc: DocId, reserve: usize) {
-        if self.try_write_arena_doc_flat(doc, reserve) {
-            return;
-        }
-        let reserved = if reserve == 0 {
-            doc
+    /// Write a doc that ends in its own `tail`, less that tail:
+    /// [`Self::write_arena_doc_before`] for a doc holding the text its caller writes.
+    fn write_arena_doc_holding(&mut self, doc: DocId, tail: &str) {
+        if self.try_write_arena_doc_flat(doc, 0) {
+            let buffer = self.buffer.as_append_target();
+            debug_assert!(buffer.ends_with(tail), "the doc ends in its tail");
+            buffer.truncate(buffer.len() - tail.len());
         } else {
-            let d = self.d();
-            let marker = d.with_context(d.empty(), DocContext::reserving(reserve));
-            d.concat(&[doc, marker])
-        };
-        self.render_arena_doc(reserved, "");
+            self.render_arena_doc(doc, tail);
+        }
     }
 
     /// Get the formatted output

@@ -2,7 +2,7 @@
 	"css": {
 		"type": "StyleSheet",
 		"start": 0,
-		"end": 1485,
+		"end": 2331,
 		"attributes": [],
 		"children": [
 			{
@@ -38,7 +38,7 @@
 				"block": {
 					"type": "Block",
 					"start": 13,
-					"end": 1476,
+					"end": 2322,
 					"children": [
 						{
 							"type": "Declaration",
@@ -70,36 +70,64 @@
 						},
 						{
 							"type": "Declaration",
-							"start": 825,
-							"end": 934,
+							"start": 840,
+							"end": 935,
+							"property": "grid-template-columns",
+							"value": "[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  1fr [b] 2fr"
+						},
+						{
+							"type": "Declaration",
+							"start": 985,
+							"end": 1084,
+							"property": "grid-template-columns",
+							"value": "[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  1fr [b] 2fr"
+						},
+						{
+							"type": "Declaration",
+							"start": 1137,
+							"end": 1246,
 							"property": "grid-template-columns",
 							"value": "[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  1fr"
 						},
 						{
 							"type": "Declaration",
-							"start": 977,
-							"end": 1090,
+							"start": 1289,
+							"end": 1402,
 							"property": "grid-template-areas",
 							"value": "'aaaaaaaaaa aaaaaaaaaa aaaaaaaaaa aaaaaaaaaa aaaaaaaaaa aaaaaaaaaa aaaaaaaaaa aaaaaa' 'b'"
 						},
 						{
 							"type": "Declaration",
-							"start": 1134,
-							"end": 1247,
+							"start": 1446,
+							"end": 1559,
 							"property": "grid",
 							"value": "'abcdef' 1fr 'b' 2fr 'c' 3fr 'd' 4fr 'e' 5fr 'f' 6fr 'g' 7fr 'h' 8fr 'i' 9fr 'j' 10fr 'k' 11fr\n\t\t\t/ auto"
 						},
 						{
 							"type": "Declaration",
-							"start": 1347,
-							"end": 1472,
+							"start": 1659,
+							"end": 1784,
 							"property": "grid-template",
 							"value": "[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr minmax(100px, 1fr)\n\t\t\t/ auto 1fr"
+						},
+						{
+							"type": "Declaration",
+							"start": 1864,
+							"end": 2055,
+							"property": "grid-template-columns",
+							"value": "[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr\n\t\t\tminmax(1rem, ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc)"
+						},
+						{
+							"type": "Declaration",
+							"start": 2113,
+							"end": 2318,
+							"property": "grid-template-columns",
+							"value": "[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr\n\t\t\tminmax(\n\t\t\t\t1rem,\n\t\t\t\tcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t)"
 						}
 					]
 				},
 				"start": 9,
-				"end": 1476
+				"end": 2322
 			}
 		],
 		"comments": [
@@ -136,46 +164,84 @@
 			},
 			{
 				"type": "CSSComment",
-				"value": " a comment inside the value rides the row ",
+				"value": " 100 chars with a comment inside: the value stays inline ",
 				"start": 776,
-				"end": 822
+				"end": 837
 			},
 			{
 				"type": "CSSComment",
 				"value": " c ",
-				"start": 923,
-				"end": 930,
+				"start": 916,
+				"end": 923,
+				"position": 53
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars: it drops beneath the colon ",
+				"start": 939,
+				"end": 982
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1065,
+				"end": 1072,
+				"position": 54
+			},
+			{
+				"type": "CSSComment",
+				"value": " a comment inside the value rides the row ",
+				"start": 1088,
+				"end": 1134
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1235,
+				"end": 1242,
 				"position": 72
 			},
 			{
 				"type": "CSSComment",
 				"value": " area strings wrap the same way ",
-				"start": 938,
-				"end": 974
+				"start": 1250,
+				"end": 1286
 			},
 			{
 				"type": "CSSComment",
 				"value": " the grid shorthand with a slash ",
-				"start": 1094,
-				"end": 1131
+				"start": 1406,
+				"end": 1443
 			},
 			{
 				"type": "CSSComment",
 				"value": " a function before the slash keeps the grid's own gap: the slash wraps with the next row ",
-				"start": 1251,
-				"end": 1344
+				"start": 1563,
+				"end": 1656
+			},
+			{
+				"type": "CSSComment",
+				"value": " a last function alone on its row: 100 chars with its `;` stays flat ",
+				"start": 1788,
+				"end": 1861
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars: the function breaks on its own row ",
+				"start": 2059,
+				"end": 2110
 			}
 		],
 		"content": {
 			"start": 7,
-			"end": 1477,
-			"styles": "\n\tdiv {\n\t\t/* 100 chars: the value fits the colon's line and stays inline */\n\t\tgrid-template-columns: [a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr [b] 2fr;\n\t\t/* 101 chars: the value drops beneath the colon as a row */\n\t\tgrid-template-columns:\n\t\t\t[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr [b] 2fr;\n\t\t/* a long track list packs greedily into rows beneath the colon, each row at most 100 chars */\n\t\tgrid-template-columns:\n\t\t\t[abcd] 1fr [b] 2fr [c] 3fr [d] 4fr [e] 5fr [f] 6fr [g] 7fr [h] 8fr [i] 9fr [j] 10fr [k] 11fr\n\t\t\t[l] 12fr [m] 13fr;\n\t\t/* the leading comment run stays on the colon's line, outside the rows */\n\t\tgrid-template-columns: /* c */\n\t\t\t[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr [b] 2fr;\n\t\t/* a comment inside the value rides the row */\n\t\tgrid-template-columns:\n\t\t\t[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa /* c */ 1fr;\n\t\t/* area strings wrap the same way */\n\t\tgrid-template-areas:\n\t\t\t'aaaaaaaaaa aaaaaaaaaa aaaaaaaaaa aaaaaaaaaa aaaaaaaaaa aaaaaaaaaa aaaaaaaaaa aaaaaa' 'b';\n\t\t/* the grid shorthand with a slash */\n\t\tgrid:\n\t\t\t'abcdef' 1fr 'b' 2fr 'c' 3fr 'd' 4fr 'e' 5fr 'f' 6fr 'g' 7fr 'h' 8fr 'i' 9fr 'j' 10fr 'k' 11fr\n\t\t\t/ auto;\n\t\t/* a function before the slash keeps the grid's own gap: the slash wraps with the next row */\n\t\tgrid-template:\n\t\t\t[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr minmax(100px, 1fr)\n\t\t\t/ auto 1fr;\n\t}\n",
+			"end": 2323,
+			"styles": "\n\tdiv {\n\t\t/* 100 chars: the value fits the colon's line and stays inline */\n\t\tgrid-template-columns: [a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr [b] 2fr;\n\t\t/* 101 chars: the value drops beneath the colon as a row */\n\t\tgrid-template-columns:\n\t\t\t[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr [b] 2fr;\n\t\t/* a long track list packs greedily into rows beneath the colon, each row at most 100 chars */\n\t\tgrid-template-columns:\n\t\t\t[abcd] 1fr [b] 2fr [c] 3fr [d] 4fr [e] 5fr [f] 6fr [g] 7fr [h] 8fr [i] 9fr [j] 10fr [k] 11fr\n\t\t\t[l] 12fr [m] 13fr;\n\t\t/* the leading comment run stays on the colon's line, outside the rows */\n\t\tgrid-template-columns: /* c */\n\t\t\t[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr [b] 2fr;\n\t\t/* 100 chars with a comment inside: the value stays inline */\n\t\tgrid-template-columns: [a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa /* c */ 1fr [b] 2fr;\n\t\t/* 101 chars: it drops beneath the colon */\n\t\tgrid-template-columns:\n\t\t\t[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa /* c */ 1fr [b] 2fr;\n\t\t/* a comment inside the value rides the row */\n\t\tgrid-template-columns:\n\t\t\t[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa /* c */ 1fr;\n\t\t/* area strings wrap the same way */\n\t\tgrid-template-areas:\n\t\t\t'aaaaaaaaaa aaaaaaaaaa aaaaaaaaaa aaaaaaaaaa aaaaaaaaaa aaaaaaaaaa aaaaaaaaaa aaaaaa' 'b';\n\t\t/* the grid shorthand with a slash */\n\t\tgrid:\n\t\t\t'abcdef' 1fr 'b' 2fr 'c' 3fr 'd' 4fr 'e' 5fr 'f' 6fr 'g' 7fr 'h' 8fr 'i' 9fr 'j' 10fr 'k' 11fr\n\t\t\t/ auto;\n\t\t/* a function before the slash keeps the grid's own gap: the slash wraps with the next row */\n\t\tgrid-template:\n\t\t\t[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr minmax(100px, 1fr)\n\t\t\t/ auto 1fr;\n\t\t/* a last function alone on its row: 100 chars with its `;` stays flat */\n\t\tgrid-template-columns:\n\t\t\t[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr\n\t\t\tminmax(1rem, ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc);\n\t\t/* 101 chars: the function breaks on its own row */\n\t\tgrid-template-columns:\n\t\t\t[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr\n\t\t\tminmax(\n\t\t\t\t1rem,\n\t\t\t\tcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t);\n\t}\n",
 			"comment": null
 		}
 	},
 	"js": [],
 	"start": 0,
-	"end": 1486,
+	"end": 2332,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",

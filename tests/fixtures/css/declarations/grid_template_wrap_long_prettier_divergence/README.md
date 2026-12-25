@@ -5,8 +5,9 @@ boundary.
 
 tsv: breaks after the colon and packs the value greedily into rows beneath it, each row at most
 100 columns (`prop:⏎\t[a] … 1fr [b] 2fr;`); a leading comment run stays on the colon's line
-Prettier: never wraps a grid value — its grid rule joins same-line nodes with a literal space, so
-the line overruns by as much as the value is wide
+Prettier: never breaks between a grid value's members — its grid rule joins same-line nodes with a
+literal space, so the line overruns by as much as they are wide; only a function among them opens, its
+parens on the colon's line (`prop: [a] … 1fr minmax(⏎…⏎);`)
 
 ## Reason
 
@@ -24,6 +25,9 @@ A math operator after a function keeps the grid's own gap too (`unformatted_ours
 prettier's grid arm answers every top-level gap before its operator arm, so the `/` after
 `minmax(…)` wraps with the next row like any other member rather than staying on the function's
 line.
+
+A last function that lands on a row of its own is measured with its `;`: at 101 columns it opens its
+parens there, the shape both formatters give that row once it is authored.
 
 ## Related
 

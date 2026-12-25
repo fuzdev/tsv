@@ -717,7 +717,7 @@ Spec: `css-grid-1`
 - A grid value authored on one line past the print width wraps into rows **beneath the
   colon** (`prop:⏎\t[a] … 1fr [b] 2fr;`), the leading run kept on the colon's line — the one
   wrap shape the row read reproduces on the next pass (a first row left on the colon's line is
-  re-rowed by both formatters). Prettier never wraps a grid value
+  re-rowed by both formatters). Prettier never breaks between a grid value's members
   ([grid_template_wrap_long](../tests/fixtures/css/declarations/grid_template_wrap_long_prettier_divergence/))
 - ⚠️ A newline *inside* line names (`[a⏎b] 1fr`): prettier's value tokenizer makes `[a` and
   `b]` two nodes, so its grid rule breaks between them and keeps `1fr` beside `b]`; tsv breaks

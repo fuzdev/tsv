@@ -2,7 +2,7 @@
 
 Prettier does not implement line-width wrapping for `@container` queries. tsv wraps at 101+ chars.
 
-tsv: wraps at 101 chars (>100)
+tsv: wraps at 101 chars (>100), the ` {` or the `;` that ends the prelude counted
 Prettier: never wraps from compact input; preserves wrapping if input is already wrapped
 
 | Line width | tsv    | Prettier (from compact) |

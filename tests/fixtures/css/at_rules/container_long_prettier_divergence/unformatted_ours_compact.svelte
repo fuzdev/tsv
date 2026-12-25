@@ -12,4 +12,10 @@
 
 /* 103 chars - we wrap, Prettier stays inline */
 @container (min-width: 1000px) and (max-width: 2000px) and (height > 300px) and (a: 100aaaaaaaaaaa) { .d { color: yellow; } }
+
+/* 100 chars with the `;` of a rule with no block - stays inline (both agree) */
+@container a (min-width: 768px) and (max-width: 1024px) and (cccccccccccccccccccccccccccccccc: b);
+
+/* 101 chars with the `;` - we wrap, Prettier stays inline */
+@container a (min-width: 768px) and (max-width: 1024px) and (ccccccccccccccccccccccccccccccccc: b);
 </style>

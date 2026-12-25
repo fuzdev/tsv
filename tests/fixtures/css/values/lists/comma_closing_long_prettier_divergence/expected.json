@@ -2,7 +2,7 @@
 	"css": {
 		"type": "StyleSheet",
 		"start": 0,
-		"end": 871,
+		"end": 2015,
 		"attributes": [],
 		"children": [
 			{
@@ -38,7 +38,7 @@
 				"block": {
 					"type": "Block",
 					"start": 13,
-					"end": 862,
+					"end": 2006,
 					"children": [
 						{
 							"type": "Declaration",
@@ -67,11 +67,53 @@
 							"end": 858,
 							"property": "transition",
 							"value": "a 1s,\n\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 1s\n\t\t\t\tcccccccccccccccccccccccccccccccccccccccccccccc,"
+						},
+						{
+							"type": "Declaration",
+							"start": 952,
+							"end": 1069,
+							"property": "transition",
+							"value": "a 1s,\n\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 1s ccccccccccccccccccccccccccccccccccccccccccccccc, !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 1125,
+							"end": 1247,
+							"property": "transition",
+							"value": "a 1s,\n\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 1s\n\t\t\t\tcccccccccccccccccccccccccccccccccccccccccccccccc, !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 1325,
+							"end": 1420,
+							"property": "will-change",
+							"value": "aaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb, cccccccccccccccccccccccccc, !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 1477,
+							"end": 1576,
+							"property": "will-change",
+							"value": "aaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb, ccccccccccccccccccccccccccc, !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 1660,
+							"end": 1791,
+							"property": "transition",
+							"value": "opacity(red, blue),\n\t\t\tlinear-gradient(to right, ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc),"
+						},
+						{
+							"type": "Declaration",
+							"start": 1857,
+							"end": 2002,
+							"property": "transition",
+							"value": "opacity(red, blue),\n\t\t\tlinear-gradient(\n\t\t\t\tto right,\n\t\t\t\tcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t),"
 						}
 					]
 				},
 				"start": 9,
-				"end": 862
+				"end": 2006
 			}
 		],
 		"comments": [
@@ -112,18 +154,54 @@
 				"value": " one column more (101) and that element wraps at its space rather than overrunning ",
 				"start": 646,
 				"end": 733
+			},
+			{
+				"type": "CSSComment",
+				"value": " ` !important` is reserved behind the closing comma: at 100 the element stays flat ",
+				"start": 862,
+				"end": 949
+			},
+			{
+				"type": "CSSComment",
+				"value": " one column more (101) and the element wraps ",
+				"start": 1073,
+				"end": 1122
+			},
+			{
+				"type": "CSSComment",
+				"value": " a list on the colon's line counts both too: at 100 it stays there ",
+				"start": 1251,
+				"end": 1322
+			},
+			{
+				"type": "CSSComment",
+				"value": " one column more (101) breaks after the colon ",
+				"start": 1424,
+				"end": 1474
+			},
+			{
+				"type": "CSSComment",
+				"value": " a last function alone on its line counts the `,;`: at 100 it stays flat ",
+				"start": 1580,
+				"end": 1657
+			},
+			{
+				"type": "CSSComment",
+				"value": " one column more (101) and it breaks inside its parens ",
+				"start": 1795,
+				"end": 1854
 			}
 		],
 		"content": {
 			"start": 7,
-			"end": 863,
-			"styles": "\n\tdiv {\n\t\t/* a comment routes the value to the source-extracting path; at 100 columns it stays inline */\n\t\tbackground: linear-gradient(/* k */ #000 0%, #111 2%, #222 30%, #333 50%, #444 90%, #555 100%,);\n\t\t/* one column more (101) breaks those arguments one per line, closing comma on the last */\n\t\tbackground: linear-gradient(\n\t\t\t/* k */ #000 0%,\n\t\t\t#111 2%,\n\t\t\t#222 30%,\n\t\t\t#333 50%,\n\t\t\t#444 90%,\n\t\t\t#5555 100%,\n\t\t);\n\t\t/* a broken list reserves the `,;` its last element takes, so at 100 the element stays flat */\n\t\ttransition:\n\t\t\ta 1s,\n\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 1s ccccccccccccccccccccccccccccccccccccccccccccc,;\n\t\t/* one column more (101) and that element wraps at its space rather than overrunning */\n\t\ttransition:\n\t\t\ta 1s,\n\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 1s\n\t\t\t\tcccccccccccccccccccccccccccccccccccccccccccccc,;\n\t}\n",
+			"end": 2007,
+			"styles": "\n\tdiv {\n\t\t/* a comment routes the value to the source-extracting path; at 100 columns it stays inline */\n\t\tbackground: linear-gradient(/* k */ #000 0%, #111 2%, #222 30%, #333 50%, #444 90%, #555 100%,);\n\t\t/* one column more (101) breaks those arguments one per line, closing comma on the last */\n\t\tbackground: linear-gradient(\n\t\t\t/* k */ #000 0%,\n\t\t\t#111 2%,\n\t\t\t#222 30%,\n\t\t\t#333 50%,\n\t\t\t#444 90%,\n\t\t\t#5555 100%,\n\t\t);\n\t\t/* a broken list reserves the `,;` its last element takes, so at 100 the element stays flat */\n\t\ttransition:\n\t\t\ta 1s,\n\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 1s ccccccccccccccccccccccccccccccccccccccccccccc,;\n\t\t/* one column more (101) and that element wraps at its space rather than overrunning */\n\t\ttransition:\n\t\t\ta 1s,\n\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 1s\n\t\t\t\tcccccccccccccccccccccccccccccccccccccccccccccc,;\n\t\t/* ` !important` is reserved behind the closing comma: at 100 the element stays flat */\n\t\ttransition:\n\t\t\ta 1s,\n\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 1s ccccccccccccccccccccccccccccccccccccccccccccccc, !important;\n\t\t/* one column more (101) and the element wraps */\n\t\ttransition:\n\t\t\ta 1s,\n\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 1s\n\t\t\t\tcccccccccccccccccccccccccccccccccccccccccccccccc, !important;\n\t\t/* a list on the colon's line counts both too: at 100 it stays there */\n\t\twill-change: aaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb, cccccccccccccccccccccccccc, !important;\n\t\t/* one column more (101) breaks after the colon */\n\t\twill-change:\n\t\t\taaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb, ccccccccccccccccccccccccccc, !important;\n\t\t/* a last function alone on its line counts the `,;`: at 100 it stays flat */\n\t\ttransition:\n\t\t\topacity(red, blue),\n\t\t\tlinear-gradient(to right, ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc),;\n\t\t/* one column more (101) and it breaks inside its parens */\n\t\ttransition:\n\t\t\topacity(red, blue),\n\t\t\tlinear-gradient(\n\t\t\t\tto right,\n\t\t\t\tcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t),;\n\t}\n",
 			"comment": null
 		}
 	},
 	"js": [],
 	"start": 0,
-	"end": 872,
+	"end": 2016,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",

@@ -4,9 +4,9 @@ When a CSS space-separated value's content fills exactly to printWidth and the d
 trailing `;` becomes the 101st char, Prettier keeps the line at 101; tsv wraps to stay ≤100.
 
 tsv: wraps to respect printWidth (every line ≤100)
-Prettier: tolerates a **1-char** overage — the value content stays ≤100, the trailing `;`/`,`
-terminator is the lone 101st char (Prettier's `fill()` doesn't count the parent's trailing
-punctuation; it never exceeds by more — a value content of 101 wraps for both)
+Prettier: tolerates the overage — the value content stays ≤100 and what follows it runs past:
+one char for a bare `;` (a value content of 101 wraps for both), the whole ` !important;` behind an
+important value, since Prettier's `fill()` doesn't count what its parent prints after it
 
 ## Reason
 
@@ -17,5 +17,8 @@ See [conformance_prettier_css.md §CSS: Values](../../../../../../docs/conforman
 
 ## Related
 
+- [important_long](../important_long_prettier_divergence/) — the same boundary behind an ` !important`
+- [function_item_alone_long](../function_item_alone_long_prettier_divergence/) — the last item is a
+  function on a line of its own, which breaks inside its parens
 - [transform_long](../../functions/transform_long_prettier_divergence/) — same pattern for function-heavy values
 - [comma_space_separated_long](../comma_space_separated_long_prettier_divergence/) — comma + space variant

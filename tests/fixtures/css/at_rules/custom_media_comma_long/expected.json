@@ -1,0 +1,56 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 302,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Atrule",
+				"start": 54,
+				"end": 152,
+				"name": "custom-media",
+				"prelude": "--a screen and (min-width: 768px), (max-width: 1024px) and (aaaaaaaaaaaaaaaaaaa: b)",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 192,
+				"end": 293,
+				"name": "custom-media",
+				"prelude": "--a screen and (min-width: 768px),\n\t\t(max-width: 1024px) and (aaaaaaaaaaaaaaaaaaaa: b)",
+				"block": null
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " 100 chars with the `;` - stays inline ",
+				"start": 9,
+				"end": 52
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - one query per line ",
+				"start": 154,
+				"end": 190
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 294,
+			"styles": "\n\t/* 100 chars with the `;` - stays inline */\n\t@custom-media --a screen and (min-width: 768px), (max-width: 1024px) and (aaaaaaaaaaaaaaaaaaa: b);\n\t/* 101 chars - one query per line */\n\t@custom-media --a screen and (min-width: 768px),\n\t\t(max-width: 1024px) and (aaaaaaaaaaaaaaaaaaaa: b);\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 303,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

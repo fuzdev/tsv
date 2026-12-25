@@ -14,3 +14,4 @@ See [conformance_prettier_css.md §CSS: Layout](../../../../../../docs/conforman
 ## Related
 
 - [comma_space_separated_long](../comma_space_separated_long_prettier_divergence/) · [space_separated_long_wrap](../space_separated_long_wrap_prettier_divergence/) — sibling fill-boundary print-width divergences
+- [important_long](../important_long_prettier_divergence/) — the same fill behind an ` !important`, whose whole tail Prettier lets past

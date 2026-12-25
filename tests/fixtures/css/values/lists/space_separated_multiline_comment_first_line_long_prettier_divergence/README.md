@@ -4,7 +4,8 @@ A space-separated value holding a **multi-line** block comment whose **first** l
 print width on the colon's line.
 
 tsv: charges the comment's first line to the line it starts on — at 100 columns it stays there
-(`1px /* aaa…`), at 101 it drops to a fresh line; after the drop the next word is measured from the
+(`1px /* aaa…`), at 101 it drops to a fresh line, the last item of the value included: what follows
+it (`;`, ` !important;`) is on the comment's last line; after the drop the next word is measured from the
 comment's real last column and stays beside it (`b */ 2px`)
 Prettier: measures the comment as one string (`getStringWidth` over both lines, the newline counted
 as content), so it breaks ahead of the comment at 100 columns already, and after the drop wraps the

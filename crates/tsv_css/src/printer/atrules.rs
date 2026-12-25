@@ -20,11 +20,11 @@
 
 use std::borrow::Cow;
 
-use super::Printer;
 use super::boundary_ws::closer_pos;
 use super::selectors::first_anchor;
 use super::value_normalization;
 use super::value_normalization::ValueReader;
+use super::{Printer, first_line};
 use crate::ast;
 use crate::whitespace::Edge;
 use tsv_lang::Span;
@@ -102,12 +102,6 @@ fn media_query_list(content: &str) -> MediaQueryList<'_> {
         entries,
         closing_comma,
     }
-}
-
-/// `text`'s first line — what a text written after a doc adds to the doc's last line, and so
-/// what the doc is fitted against. A gap's text spans lines only through a multi-line comment.
-fn first_line(text: &str) -> &str {
-    text.split('\n').next().unwrap_or(text)
 }
 
 /// Where an at-rule's prelude region ends: its block's `{`, or its statement's `;` — the far
@@ -368,15 +362,15 @@ impl<'a> Printer<'a> {
     /// matching prettier); a single query becomes an `and`/`or` fill that wraps
     /// greedily at its `and`/`or` boundaries — one break for a query that overflows
     /// once, several for a very long one (a deliberate divergence — prettier never
-    /// wraps a single query). The trailing ` {` is reserved so the boundary breaks at
-    /// print width.
+    /// wraps a single query). The ` {` or `;` behind the prelude is measured with it, so the
+    /// boundary breaks at print width.
     /// ```css
     /// @media screen and (min-width: 768px) and (max-width: 1024px) and
     ///     (orientation: landscape) {
     /// ```
     fn print_media_prelude(&mut self, content: &str, has_block: bool) {
         let doc = self.build_media_prelude_doc(content);
-        self.write_arena_doc_before(doc, if has_block { " {" } else { "" });
+        self.write_arena_doc_before(doc, if has_block { " {" } else { ";" });
     }
 
     /// Build the doc tree for a media-reader prelude — `@media` or `@custom-media` (see
@@ -555,8 +549,8 @@ impl<'a> Printer<'a> {
     /// wrap decision and emission share a single representation (no measure pass to
     /// drift from emission). The condition parts join into a `fill` whose `line`s
     /// break at the `and`/`or` boundaries — the keyword stays on line 1, the
-    /// condition wraps to line 2 — with the trailing ` {` reserved so the boundary
-    /// breaks at print width. tsv wraps where prettier never does (a deliberate,
+    /// condition wraps to line 2 — with the ` {` or `;` behind it measured in the doc, so
+    /// the boundary breaks at print width. tsv wraps where prettier never does (a deliberate,
     /// cataloged divergence — see conformance_prettier_css.md §CSS: At-Rules):
     /// ```css
     /// @supports (display: grid) and (transform: rotate(45deg)) and (filter: blur(5px)) and
@@ -613,7 +607,7 @@ impl<'a> Printer<'a> {
             name_end_pos,
             (prelude_span, region_end),
         );
-        let tail = if atrule.block.is_some() { " {" } else { "" };
+        let tail = if atrule.block.is_some() { " {" } else { ";" };
         self.write_arena_doc_before(doc, tail);
     }
 

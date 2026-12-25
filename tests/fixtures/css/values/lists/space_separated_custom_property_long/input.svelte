@@ -7,8 +7,8 @@
 		--ssssss: var(--a)
 			color-mix(in hsl, var(--b) var(--c, var(--d0000000000000000000)), transparent);
 
-		/* Corpus case: long property name with nested vars (149 chars total) */
+		/* Long property name with nested vars, wrapped line 100 chars - color-mix stays inline */
 		--tab_hover_ssssss: var(--ssssss_inset_bottom_xs)
-			color-mix(in hsl, var(--ssssss_sssss) var(--ssssss_sssss, var(--ssssss_sssss_1)), transparent);
+			color-mix(in hsl, var(--ssssss_sssss) var(--ssssss_sssss, var(--ssssss_sssss1)), transparent);
 	}
 </style>

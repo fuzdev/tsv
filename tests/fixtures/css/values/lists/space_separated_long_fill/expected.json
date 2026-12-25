@@ -2,7 +2,7 @@
 	"css": {
 		"type": "StyleSheet",
 		"start": 0,
-		"end": 332,
+		"end": 372,
 		"attributes": [],
 		"children": [
 			{
@@ -38,7 +38,7 @@
 				"block": {
 					"type": "Block",
 					"start": 13,
-					"end": 323,
+					"end": 363,
 					"children": [
 						{
 							"type": "Declaration",
@@ -49,15 +49,15 @@
 						},
 						{
 							"type": "Declaration",
-							"start": 201,
-							"end": 319,
+							"start": 223,
+							"end": 359,
 							"property": "box-shadow",
-							"value": "var(--a)\n\t\t\tcolor-mix(in hsl, var(--b) var(--c, var(--d00000000000000000000000000000000000)), transparent)"
+							"value": "var(--a)\n\t\t\tcolor-mix(\n\t\t\t\tin hsl,\n\t\t\t\tvar(--b) var(--c, var(--d000000000000000000000000000000000000)),\n\t\t\t\ttransparent\n\t\t\t)"
 						}
 					]
 				},
 				"start": 9,
-				"end": 323
+				"end": 363
 			}
 		],
 		"comments": [
@@ -69,21 +69,21 @@
 			},
 			{
 				"type": "CSSComment",
-				"value": " Wrapped line 101 chars ",
+				"value": " Wrapped line 102 chars - the function breaks ",
 				"start": 170,
-				"end": 198
+				"end": 220
 			}
 		],
 		"content": {
 			"start": 7,
-			"end": 324,
-			"styles": "\n\tdiv {\n\t\t/* Wrapped line 100 chars */\n\t\tbox-shadow: var(--a)\n\t\t\tcolor-mix(in hsl, var(--b) var(--c, var(--d0000000000000000000000000000000000)), transparent);\n\n\t\t/* Wrapped line 101 chars */\n\t\tbox-shadow: var(--a)\n\t\t\tcolor-mix(in hsl, var(--b) var(--c, var(--d00000000000000000000000000000000000)), transparent);\n\t}\n",
+			"end": 364,
+			"styles": "\n\tdiv {\n\t\t/* Wrapped line 100 chars */\n\t\tbox-shadow: var(--a)\n\t\t\tcolor-mix(in hsl, var(--b) var(--c, var(--d0000000000000000000000000000000000)), transparent);\n\n\t\t/* Wrapped line 102 chars - the function breaks */\n\t\tbox-shadow: var(--a)\n\t\t\tcolor-mix(\n\t\t\t\tin hsl,\n\t\t\t\tvar(--b) var(--c, var(--d000000000000000000000000000000000000)),\n\t\t\t\ttransparent\n\t\t\t);\n\t}\n",
 			"comment": null
 		}
 	},
 	"js": [],
 	"start": 0,
-	"end": 333,
+	"end": 373,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",

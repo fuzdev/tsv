@@ -28,4 +28,10 @@
 			color: yellow;
 		}
 	}
+
+	/* 100 chars with the `;` of a rule with no block - stays inline (both agree) */
+	@container a (min-width: 768px) and (max-width: 1024px) and (cccccccccccccccccccccccccccccccc: b);
+
+	/* 101 chars with the `;` - we wrap, Prettier stays inline */
+	@container a (min-width: 768px) and (max-width: 1024px) and (ccccccccccccccccccccccccccccccccc: b);
 </style>

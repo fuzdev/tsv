@@ -7,10 +7,11 @@
 //! - Doc building for width calculations
 
 use super::values::{MemberList, ValueCtx};
-use super::{Printer, value_normalization};
+use super::{Printer, first_line, value_normalization};
 use crate::ast::{self, CssValue};
+use std::borrow::Cow;
 use tsv_lang::Span;
-use tsv_lang::doc::{DocBuf, DocContext, arena::DocId};
+use tsv_lang::doc::{DocBuf, arena::DocId};
 use tsv_lang::printing::{format_string_literal_into, visual_width};
 use tsv_lang::{PRINT_WIDTH, TAB_WIDTH};
 
@@ -166,22 +167,64 @@ fn for_each_important_tail_piece(
     }
 }
 
+/// What a declaration's last list item is followed by on its line: the authored closing comma,
+/// if any, then the declaration's `tail`.
+fn last_item_end(closing_comma: bool, tail: &str) -> Cow<'_, str> {
+    if closing_comma {
+        Cow::Owned(format!(",{tail}"))
+    } else {
+        Cow::Borrowed(tail)
+    }
+}
+
 impl<'a> Printer<'a> {
     /// Build the declaration's trailing text after the value: the `!important`
     /// keyword (normalized to ` !important`) plus any comments trailing it, or
     /// empty when the declaration isn't important.
     ///
-    /// The function paths' inline-vs-wrap width decisions measure this string, and
-    /// the emit (`write_declaration_end`) writes the same pieces
-    /// (`for_each_important_tail_piece`) — so the wrap check counts exactly the bytes
-    /// the emit appends. A value carrying `!important` therefore reserves the tail and
-    /// wraps when it would overrun the print width, matching prettier.
+    /// Every value path measures its last line with this text behind it
+    /// ([`Self::declaration_tail_line`]), and the emit (`write_declaration_end`) writes the
+    /// same pieces (`for_each_important_tail_piece`) — so a wrap decision counts exactly the
+    /// bytes the emit appends.
     fn declaration_tail(&self, decl: &ast::CssDeclaration) -> String {
         let mut out = String::new();
         if decl.is_important() {
             for_each_important_tail_piece(self.source, decl, |piece| out.push_str(piece));
         }
         out
+    }
+
+    /// What the declaration's end adds to its value's last line, and so what that line is
+    /// measured with: the `;`, behind the ` !important` tail when there is one. A comment in
+    /// the tail that spans lines carries the rest of it down, so the text stops at its first
+    /// line.
+    #[inline]
+    fn declaration_tail_line(&self, decl: &ast::CssDeclaration) -> Cow<'static, str> {
+        if decl.is_important() {
+            self.important_tail_line(decl)
+        } else {
+            Cow::Borrowed(";")
+        }
+    }
+
+    /// [`Self::declaration_tail_line`]'s `!important` arm: one constant, unless a comment can
+    /// stand in the tail.
+    #[cold]
+    #[inline(never)]
+    fn important_tail_line(&self, decl: &ast::CssDeclaration) -> Cow<'static, str> {
+        if !decl.has_block_comment {
+            let tail = " !important;";
+            debug_assert_eq!(tail, self.declaration_tail(decl) + ";");
+            return Cow::Borrowed(tail);
+        }
+        let mut tail = self.declaration_tail(decl);
+        let first_line_len = first_line(&tail).len();
+        if first_line_len == tail.len() {
+            tail.push(';');
+        } else {
+            tail.truncate(first_line_len);
+        }
+        Cow::Owned(tail)
     }
 
     /// Write the declaration ending: the optional `!important` tail and the semicolon
@@ -427,16 +470,17 @@ impl<'a> Printer<'a> {
     ///
     /// The two list kinds wrap differently, so each builds its own shape:
     /// - **comma** breaks *after* the colon — flat `prop: a, b`, broken
-    ///   `prop:\n\ta,\n\tb` — via `group(indent([line, comma_fill]))`. The group's
-    ///   flat-fit reserves the `;` through `comma_fill`'s own `trailing_reserve`, while
-    ///   the `line` covers the colon-space, so the boundary is exactly the width check
-    ///   `indent + property + ": " + ";" + join <= PRINT_WIDTH`.
+    ///   `prop:\n\ta,\n\tb` — via `group(indent([line, comma_fill]))`. The group measures
+    ///   the declaration's tail with the fill, whose last item holds it, and the `line` covers
+    ///   the colon-space, so the boundary is exactly the width check
+    ///   `indent + property + ": " + join + tail <= PRINT_WIDTH`.
     /// - **space** keeps `: ` literal and wraps only the tail — flat `prop: a b c`,
     ///   broken `prop: a b\n\tc` — via `indent(space_fill)`. A `space_fill` that fits
-    ///   renders byte-identical to a flat join; its last-item `trailing_reserve`
-    ///   makes the wrap decision a measure of the whole flat line would (and never leaks into the
-    ///   nested `var`/`calc`/`color-mix` groups, which render in the fill's forced flat
-    ///   mode — the boundary the suffix mechanism would have broken wrongly).
+    ///   renders byte-identical to a flat join.
+    ///
+    /// Both hold the declaration's tail — the `;`, or ` !important;` — in the fill's last item
+    /// (`append_to_last_item`), so a last word drops to a line of its own, and a function
+    /// alone on one opens its parens, rather than carry the tail past the print width.
     ///
     /// Value comments aren't in the CSS AST, so a comment-bearing list isn't routed
     /// here (the dispatch guard); it stays on the source-extracting comment path.
@@ -449,15 +493,26 @@ impl<'a> Printer<'a> {
             "the declaration dispatch routes only comma and space lists here"
         );
         let ctx = self.value_ctx();
+        let tail = self.declaration_tail_line(decl);
         let doc = match &decl.value {
             CssValue::CommaSeparated { values, span } => {
-                let fill =
-                    self.build_comma_fill_doc(self.view.values(*values), span.end_usize(), ctx);
-                if self.try_write_value_list_flat(fill) {
+                let values = self.view.values(*values);
+                let closing_comma = list_has_closing_comma(self.source, values, span.end_usize());
+                let (mut parts, mut last_words) =
+                    self.build_comma_fill_parts(values, closing_comma, ctx);
+                if self.try_write_value_list_flat(self.d().fill(&parts), &tail) {
                     self.write_declaration_end(decl);
                     return;
                 }
-                self.build_broken_head_value_decl_doc(fill, &[])
+                let tail_doc = self.d().text_pooled(&tail);
+                match parts.last_mut() {
+                    Some(last) if !last_words.is_empty() => {
+                        self.append_to_last_item(&mut last_words, tail_doc);
+                        *last = self.space_fill_value_doc(&last_words);
+                    }
+                    _ => self.append_to_last_item(&mut parts, tail_doc),
+                }
+                self.build_broken_head_value_decl_doc(self.d().fill(&parts), &[])
             }
             CssValue::List { values, .. } => {
                 let grid = Self::is_grid_row_property(decl.property_text(self.view, self.source));
@@ -471,12 +526,13 @@ impl<'a> Printer<'a> {
                 } else {
                     ctx
                 };
-                let parts = self.build_space_fill_parts(self.view.values(*values), members_ctx);
-                let fill = self.d().fill(&parts);
-                if self.try_write_value_list_flat(fill) {
+                let mut parts = self.build_space_fill_parts(self.view.values(*values), members_ctx);
+                if self.try_write_value_list_flat(self.d().fill(&parts), &tail) {
                     self.write_declaration_end(decl);
                     return;
                 }
+                self.append_to_last_item(&mut parts, self.d().text_pooled(&tail));
+                let fill = self.d().fill(&parts);
                 if grid {
                     self.build_broken_head_value_decl_doc(fill, &[])
                 } else {
@@ -498,17 +554,18 @@ impl<'a> Printer<'a> {
         };
         // The list's flat form was refused above, and the declaration doc's own flat try
         // would refuse it too, so the doc renders directly.
-        self.render_arena_doc(doc, "");
+        self.render_arena_doc(doc, &tail);
         self.write_declaration_end(decl);
     }
 
-    /// A list value's flat form — `: ` and the fill, the `;` reserved — written without the
-    /// declaration doc around the fill: `true` when it fit and was appended, `false` (buffer
-    /// untouched) when the list breaks and its declaration doc renders it.
-    fn try_write_value_list_flat(&mut self, fill: DocId) -> bool {
+    /// A list value's flat form — `: ` and the fill, measured with the declaration's `tail`
+    /// behind it — written without the declaration doc around the fill: `true` when it fit and
+    /// was appended, `false` (buffer untouched) when the list breaks and its declaration doc
+    /// renders it.
+    fn try_write_value_list_flat(&mut self, fill: DocId, tail: &str) -> bool {
         let mark = self.buffer.len();
         self.write(": ");
-        if self.try_write_arena_doc_flat(fill, 1) {
+        if self.try_write_arena_doc_flat(fill, visual_width(tail, TAB_WIDTH)) {
             return true;
         }
         self.buffer.as_append_target().truncate(mark);
@@ -720,7 +777,8 @@ impl<'a> Printer<'a> {
         self.write_broken_value_head(plan.hoisted);
         self.indent_level += 1;
         let ctx = self.value_ctx();
-        self.print_css_value_multiline(&decl.value, plan.first_members, ctx);
+        let tail = self.declaration_tail_line(decl);
+        self.print_css_value_multiline(&decl.value, plan.first_members, ctx, &tail);
         self.indent_level -= 1;
         self.write_declaration_end(decl);
     }
@@ -748,24 +806,10 @@ impl<'a> Printer<'a> {
         } else {
             self.write(": ");
             let doc = self.build_value_function_doc(name_span, args, span, self.value_ctx());
-            // Reserve the trailing `;` plus any ` !important` tail for the OUTERMOST
-            // function group's fit decision (the property + `: ` + tail + `;` boundary).
-            // Counting the tail makes an `!important` function wrap when the keyword
-            // would push it past the print width, instead of overrunning — matching
-            // prettier. The tail comes from `declaration_tail`, spelled by the same
-            // `for_each_important_tail_piece` walk the emit writes from, so measure and
-            // emit can't drift.
-            if decl.is_important() {
-                let mut tail = self.declaration_tail(decl);
-                if tail.contains('\n') {
-                    self.write_arena_doc_reserving(doc, 1 + visual_width(&tail, TAB_WIDTH));
-                } else {
-                    tail.push(';');
-                    self.write_arena_doc_before(doc, &tail);
-                }
-            } else {
-                self.write_arena_doc_before(doc, ";");
-            }
+            // The declaration's tail counts against the OUTERMOST function group's fit (the
+            // property + `: ` + value + tail boundary), so an `!important` function wraps when
+            // the keyword would push it past the print width, matching prettier.
+            self.write_arena_doc_before(doc, &self.declaration_tail_line(decl));
         }
         self.write_declaration_end(decl);
     }
@@ -798,14 +842,13 @@ impl<'a> Printer<'a> {
         // strings, so they keep different names rather than shadowing.
         let func_normalized = value_normalization::normalize_value_with_comments(func_source);
         // Visual width (not byte length) of `property: value !important;`. The multibyte
-        // comment's byte inflation is excluded by `visual_width`; the ` !important` tail is
-        // counted via `declaration_tail` (the same pieces the emit writes) so an important
-        // value wraps rather than overrunning the print width. `: ` is 2 cols, `;` is 1.
+        // comment's byte inflation is excluded by `visual_width`; the declaration's tail is
+        // what the emit puts behind the value on its line, so an important value wraps rather
+        // than overrunning the print width. `: ` is 2 cols.
         let inline_len = visual_width(decl.property_text(self.view, self.source), TAB_WIDTH)
             + 2
             + visual_width(&func_normalized, TAB_WIDTH)
-            + visual_width(&self.declaration_tail(decl), TAB_WIDTH)
-            + 1;
+            + visual_width(&self.declaration_tail_line(decl), TAB_WIDTH);
         let needs_wrap = self.indent_width() + inline_len > PRINT_WIDTH;
 
         self.write(": ");
@@ -831,17 +874,18 @@ impl<'a> Printer<'a> {
     /// CSS value comments aren't in the AST, so the value is re-emitted from its normalized
     /// source text (`extract_value_with_comments`) — but as a **fill over its space-separated
     /// parts**, not one write, so it wraps at the print width the way its comment-free twin
-    /// does (`build_space_value_decl_doc`: `: ` + `indent(fill)`, the `;` reserved). Every
-    /// part is a fill item, a comment included: a trailing comment wraps onto the continuation
-    /// by itself, and a **leading** run (`prop: /* c */ word`) parts from the first word when
-    /// the head does not fit — where prettier, which holds that run in postcss `raws.between`
-    /// glued to the word, overruns (`space_separated_leading_comment_long_prettier_divergence`).
-    /// Rendering the doc from the real current column is what makes a long property move the
-    /// boundary with it; a width test measured from the indent alone would not.
+    /// does (`build_space_value_decl_doc`: `: ` + `indent(fill)`, the tail in its last item).
+    /// Every part is a fill item, a comment included: a trailing comment wraps onto the
+    /// continuation by itself, and a **leading** run (`prop: /* c */ word`) parts from the
+    /// first word when the head does not fit — where prettier, which holds that run in postcss
+    /// `raws.between` glued to the word, overruns
+    /// (`space_separated_leading_comment_long_prettier_divergence`). Rendering the doc from the
+    /// real current column is what makes a long property move the boundary with it; a width test
+    /// measured from the indent alone would not.
     ///
     /// A **comma** list that reaches here (one `multiline_plan` declined to break: a leading
     /// run before single-node elements, a comment inside a function element, a custom
-    /// property's list) takes the comma twin's shape instead — `build_comma_fill_doc`'s
+    /// property's list) takes the comma twin's shape instead — `build_comma_fill_parts`'s
     /// break-after-the-colon group over a greedy element fill — via
     /// `build_comma_fill_doc_from_text`. The two are told apart by the AST's value kind, not
     /// the text: a comma inside a function's parens is not a list.
@@ -852,27 +896,28 @@ impl<'a> Printer<'a> {
             &decl.value,
             CssValue::CommaSeparated { values, .. } if self.view.values(*values).len() > 1
         );
-        if is_comma_list {
-            let doc = self.build_comma_fill_doc_from_text(&normalized);
-            self.write_arena_doc(doc);
+        let tail = self.declaration_tail_line(decl);
+        let doc = if is_comma_list {
+            self.build_comma_fill_doc_from_text(&normalized, &tail)
         } else {
             let mut parts = value_normalization::split_by_space_preserving_parens(&normalized);
-            let doc = if Self::is_grid_row_property(decl.property_text(self.view, self.source)) {
+            let tail_doc = self.d().text_pooled(&tail);
+            if Self::is_grid_row_property(decl.property_text(self.view, self.source)) {
                 // The leading run is the colon's, as on the comma shape; an all-comment
                 // value is not peeled, so its comments stay the rows they are.
                 let leading_run = peel_leading_comment_run(&mut parts);
-                let fill = self.build_fill_doc_from_strings(&parts);
+                let fill = self.build_fill_doc_from_strings(&parts, Some(tail_doc));
                 self.build_broken_head_value_decl_doc(fill, &leading_run)
             } else {
-                let fill = self.build_fill_doc_from_strings(&parts);
+                let fill = self.build_fill_doc_from_strings(&parts, Some(tail_doc));
                 self.build_space_value_decl_doc(fill)
-            };
-            self.write_arena_doc(doc);
-        }
+            }
+        };
+        self.write_arena_doc_holding(doc, &tail);
         self.write_declaration_end(decl);
     }
 
-    /// The comment-bearing comma list's doc — `build_comma_fill_doc`'s shape built from the
+    /// The comment-bearing comma list's doc — `build_comma_fill_parts`'s shape built from the
     /// normalized value TEXT, since the comments live in the text and not in the AST.
     ///
     /// Returns the whole `: value` doc, the colon included, because a **leading comment run**
@@ -886,9 +931,9 @@ impl<'a> Printer<'a> {
     /// Each element splits at its top-level spaces into its own `group(indent(fill))`, the
     /// per-element continuation the comment-free twin gives a space-separated item, its
     /// comma rides the element's content with a bare `line` after it, and the closing comma
-    /// is spelled back onto the last element (`has_closing_comma`) — the same reasons as
-    /// there.
-    fn build_comma_fill_doc_from_text(&self, value: &str) -> DocId {
+    /// is spelled back onto the last element (`has_closing_comma`), the declaration's `tail`
+    /// behind it — the same reasons as there.
+    fn build_comma_fill_doc_from_text(&self, value: &str, tail: &str) -> DocId {
         let d = self.d();
         let content = crate::escapes::trim_end_preserving_escape(value);
         let elements = value_normalization::split_args_by_comma(content);
@@ -903,23 +948,20 @@ impl<'a> Printer<'a> {
             if i == 0 {
                 leading_run = peel_leading_comment_run(&mut words);
             }
-            let element_doc = match words.as_slice() {
-                [] => d.empty(),
-                [word] => d.text_pooled(word),
-                words => {
-                    let fill = self.build_fill_doc_from_strings(words);
-                    d.group(d.indent(fill))
-                }
-            };
-            if i < elements.len() - 1 {
-                parts.push(d.concat(&[element_doc, d.text(",")]));
-                parts.push(d.line());
+            let is_last = i == elements.len() - 1;
+            let end = if is_last {
+                d.text_pooled(&last_item_end(closing_comma, tail))
             } else {
-                parts.push(element_doc);
+                d.text(",")
+            };
+            parts.push(match words.as_slice() {
+                [] => end,
+                [word] => d.concat(&[d.text_pooled(word), end]),
+                words => d.group(d.indent(self.build_fill_doc_from_strings(words, Some(end)))),
+            });
+            if !is_last {
+                parts.push(d.line());
             }
-        }
-        if closing_comma && let Some(last) = parts.pop() {
-            parts.push(d.concat(&[last, d.text(",")]));
         }
 
         self.build_broken_head_value_decl_doc(d.fill(&parts), &leading_run)
@@ -1109,6 +1151,7 @@ impl<'a> Printer<'a> {
         self.write_broken_value_head(plan.hoisted);
         self.indent_level += 1;
         let ctx = self.value_ctx();
+        let tail = self.declaration_tail_line(decl);
         let members = plan.members;
         let mut i = 0;
         // Whether member `i` opens a row, answered where the run before it ended.
@@ -1134,15 +1177,23 @@ impl<'a> Printer<'a> {
                 }
                 end += 1;
             }
-            if end - i == 1 {
+            if end - i == 1 && end < members.len() {
                 self.print_css_value(&members[i]);
             } else {
                 let mut docs = DocBuf::with_capacity(end - i);
                 for member in &members[i..end] {
                     docs.push(self.build_css_value_doc_in(member, ctx));
                 }
-                let run = self.glued_run_doc(&docs);
-                self.write_arena_doc(run);
+                let run = match docs.as_slice() {
+                    [member] => *member,
+                    docs => self.glued_run_doc(docs),
+                };
+                // The value's last run shares its line with the declaration's tail.
+                if end == members.len() {
+                    self.write_arena_doc_before(run, &tail);
+                } else {
+                    self.write_arena_doc(run);
+                }
             }
             i = end;
         }
@@ -1157,11 +1208,14 @@ impl<'a> Printer<'a> {
     /// one-per-line and greedy packing. A list that does *not* break is not routed here at
     /// all: it takes `print_decl_value_list`'s self-deciding doc (or, with comments,
     /// `print_decl_with_comments`), which does its own width-based wrapping.
+    ///
+    /// `tail` is what the caller writes behind the list, on the last element's line.
     fn print_css_value_multiline<'v>(
         &mut self,
         value: &'v CssValue,
         first_members: Option<&'v [CssValue]>,
         ctx: ValueCtx,
+        tail: &str,
     ) {
         debug_assert!(
             matches!(value, CssValue::CommaSeparated { .. }),
@@ -1179,15 +1233,19 @@ impl<'a> Printer<'a> {
         let closing_comma = list_has_closing_comma(self.source, values, span.end_usize());
         for (i, val) in values.iter().enumerate() {
             self.write_indent();
-            // Every item is measured with what its own line ends with, so a wrappable item breaks
-            // that many columns early rather than letting the terminator push the line to
-            // 101 (matching prettier and tsv's hard-print-width stance). That is the `,` a
-            // non-final item takes, or the `;` a final one does — except when a closing
-            // comma is coming, and the last line ends `,;`, two columns. A space-separated
-            // List value self-wraps via `build_space_fill_value_doc`'s
-            // `group(indent(fill))`; a non-List value (e.g. a gradient function) wraps via
-            // its own value group.
-            let doc = if let CssValue::List {
+            // Every item is measured with what its own line ends with, so a wrappable item
+            // breaks that many columns early rather than letting the terminator push the line
+            // to 101: the `,` a non-final item takes, or the declaration's tail for the final
+            // one, a closing comma ahead of it. A space-separated List value self-wraps via
+            // `space_fill_value_doc`'s `group(indent(fill))`; a non-List value (e.g. a
+            // gradient function) wraps via its own value group.
+            let is_last = i == values.len() - 1;
+            let end = if is_last {
+                last_item_end(closing_comma, tail)
+            } else {
+                Cow::Borrowed(",")
+            };
+            if let CssValue::List {
                 values: list_values,
                 ..
             } = val
@@ -1203,15 +1261,19 @@ impl<'a> Printer<'a> {
                     members: MemberList::CommaItem,
                     ..ctx
                 };
-                self.build_space_fill_value_doc(members, item)
+                let mut parts = self.build_space_fill_parts(members, item);
+                let flat = self.space_fill_value_doc(&parts);
+                if !self.try_write_arena_doc_flat(flat, visual_width(&end, TAB_WIDTH)) {
+                    self.append_to_last_item(&mut parts, self.d().text_pooled(&end));
+                    let doc = self.space_fill_value_doc(&parts);
+                    self.render_arena_doc(doc, &end);
+                }
             } else {
-                self.build_css_value_doc(val)
-            };
-            if i < values.len() - 1 {
-                self.write_arena_doc_before(doc, ",");
+                let doc = self.build_css_value_doc(val);
+                self.write_arena_doc_before(doc, &end);
+            }
+            if !is_last {
                 self.write(",\n");
-            } else {
-                self.write_arena_doc_before(doc, if closing_comma { ",;" } else { ";" });
             }
         }
         if closing_comma {
@@ -1219,9 +1281,9 @@ impl<'a> Printer<'a> {
         }
     }
 
-    /// Build a fill doc for comma-separated values
+    /// Build the fill parts for comma-separated values
     ///
-    /// Creates a doc that packs values greedily:
+    /// The fill packs values greedily:
     /// - In flat mode: `item1, item2, item3`
     /// - When broken: `item1, item2,\n  item3, item4,\n  item5`
     ///
@@ -1238,46 +1300,50 @@ impl<'a> Printer<'a> {
     /// comma would reach column 101 wraps (`comma_item_comma_long`). Carried by the
     /// separator instead, the comma was charged to neither, and both landed it at 101.
     ///
-    /// `list_end` bounds the list in the source so an authored **closing** comma is spelled
-    /// back (`list_has_closing_comma`). It rides on the last element's part rather than
-    /// becoming a part of its own: `fill` reads the parts as alternating content and
-    /// separators, so a bare `,` appended after the final content lands in separator
-    /// position and could be left stranded on its own line when the fill breaks.
-    ///
-    /// The bare fill: the `;` reserve and the break-after-the-colon group are the caller's
+    /// An authored **closing** comma (`list_has_closing_comma`) rides the last element the
+    /// same way. The declaration's tail joins it there once the list is known to break: the
+    /// caller adds it, and wraps the fill in the break-after-the-colon group
     /// (`build_broken_head_value_decl_doc`).
-    fn build_comma_fill_doc(&self, values: &[CssValue], list_end: usize, ctx: ValueCtx) -> DocId {
+    ///
+    /// A space-separated element is a fill of its own, and what follows it goes into THAT
+    /// fill's last item (`append_to_last_item`). So the second half of the answer is the last
+    /// element's own parts, for the caller to add the tail to; empty when that element is not
+    /// a list.
+    fn build_comma_fill_parts(
+        &self,
+        values: &[CssValue],
+        closing_comma: bool,
+        ctx: ValueCtx,
+    ) -> (DocBuf, DocBuf) {
         let d = self.d();
         let mut parts = DocBuf::new();
+        let mut last_words = DocBuf::new();
         for (i, val) in values.iter().enumerate() {
-            let element = if let CssValue::List {
-                values: list_values,
-                ..
-            } = val
-            {
-                // Space-separated values: build as group(indent(fill([sub1, line, sub2])))
-                // so fill can break within items with continuation indent
-                let sub_parts = self.build_space_fill_parts(self.view.values(*list_values), ctx);
-                let sub_fill = d.fill(&sub_parts);
-                let sub_indented = d.indent(sub_fill);
-                d.group(sub_indented)
+            let is_last = i == values.len() - 1;
+            let has_comma = !is_last || closing_comma;
+            parts.push(if let CssValue::List { values, .. } = val {
+                let mut words = self.build_space_fill_parts(self.view.values(*values), ctx);
+                if has_comma {
+                    self.append_to_last_item(&mut words, d.text(","));
+                }
+                let doc = self.space_fill_value_doc(&words);
+                if is_last {
+                    last_words = words;
+                }
+                doc
             } else {
-                self.build_css_value_doc_in(val, ctx)
-            };
-            if i < values.len() - 1 {
-                parts.push(d.concat(&[element, d.text(",")]));
+                let doc = self.build_css_value_doc_in(val, ctx);
+                if has_comma {
+                    d.concat(&[doc, d.text(",")])
+                } else {
+                    doc
+                }
+            });
+            if !is_last {
                 parts.push(d.line());
-            } else {
-                parts.push(element);
             }
         }
-        if list_has_closing_comma(self.source, values, list_end)
-            && let Some(last) = parts.pop()
-        {
-            parts.push(d.concat(&[last, d.text(",")]));
-        }
-
-        d.fill(&parts)
+        (parts, last_words)
     }
 
     /// The declaration doc of a space-separated value given its fill: `: ` + `indent(fill)`.
@@ -1286,14 +1352,12 @@ impl<'a> Printer<'a> {
     /// comment-bearing value takes (`print_decl_with_comments`), so the two cannot drift;
     /// a grid property's value takes `build_broken_head_value_decl_doc` from both instead.
     /// The fill packs greedily — flat `item1 item2 item3`, broken `item1 item2⏎\titem3` —
-    /// and the whole list is the declaration's value, so what follows it is the `;`: one
-    /// column, reserved on the fill's last item so it breaks rather than letting the
-    /// terminator push the line to 101. The `: ` is **inside** the doc: when the fill drops
-    /// an over-wide first item to a fresh line (`prop:⏎\titem`) the renderer trims it there,
-    /// where a `: ` written ahead of the doc survived as a trailing space.
+    /// and its last item holds the declaration's tail (`append_to_last_item`). The `: `
+    /// is **inside** the doc: when the fill drops an over-wide first item to a fresh line
+    /// (`prop:⏎\titem`) the renderer trims it there, where a `: ` written ahead of the doc
+    /// survived as a trailing space.
     fn build_space_value_decl_doc(&self, fill: DocId) -> DocId {
         let d = self.d();
-        let fill = d.with_context(fill, DocContext::reserving(1));
         d.concat(&[d.text(": "), d.indent(fill)])
     }
 
@@ -1312,10 +1376,10 @@ impl<'a> Printer<'a> {
     }
 
     /// The declaration doc of a value that breaks **after the colon** given its fill: `:` +
-    /// `group(indent([line, fill]))`, the `;` reserved on the fill's last item, a leading
+    /// `group(indent([line, fill]))`, the declaration's tail in the fill's last item, a leading
     /// comment run kept on the colon's line ahead of the group (`: /* c */`).
     ///
-    /// One shape for three values: the comma list (`build_comma_fill_doc`, and its text twin
+    /// One shape for three values: the comma list (`build_comma_fill_parts`, and its text twin
     /// `build_comma_fill_doc_from_text` for the comment-bearing list), and a **grid**
     /// property's space-separated value on both the AST and the text path — the row-shaped
     /// twin of `build_space_value_decl_doc`. The group breaks exactly when the fill would,
@@ -1333,7 +1397,6 @@ impl<'a> Printer<'a> {
     /// rule (`grid_template_wrap_long_prettier_divergence`).
     fn build_broken_head_value_decl_doc(&self, fill: DocId, leading_run: &[&str]) -> DocId {
         let d = self.d();
-        let fill = d.with_context(fill, DocContext::reserving(1));
         let body = d.group(d.indent(d.concat(&[d.line(), fill])));
         if leading_run.is_empty() {
             d.concat(&[d.text(":"), body])
@@ -1471,7 +1534,7 @@ impl<'a> Printer<'a> {
             };
 
         // Build and write fill doc
-        let fill_doc = self.build_fill_doc_from_strings(value_parts);
+        let fill_doc = self.build_fill_doc_from_strings(value_parts, None);
         if use_continuation {
             self.indent_level += 1;
         }
@@ -1483,8 +1546,9 @@ impl<'a> Printer<'a> {
 
     /// A fill over string parts — `[part1, line, part2, …]` — the text-path twin of
     /// `build_space_fill_parts`, for the comment-bearing values whose parts are slices of the
-    /// normalized source rather than AST nodes.
-    fn build_fill_doc_from_strings(&self, parts: &[&str]) -> DocId {
+    /// normalized source rather than AST nodes. The last item holds `end`, what follows the
+    /// fill on its last line (`append_to_last_item`).
+    fn build_fill_doc_from_strings(&self, parts: &[&str], end: Option<DocId>) -> DocId {
         let d = self.d();
         let mut doc_parts = DocBuf::with_capacity(parts.len() * 2);
         for (i, part) in parts.iter().enumerate() {
@@ -1499,6 +1563,9 @@ impl<'a> Printer<'a> {
                     None => line,
                 });
             }
+        }
+        if let Some(end) = end {
+            self.append_to_last_item(&mut doc_parts, end);
         }
         d.fill(&doc_parts)
     }

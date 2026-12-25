@@ -1,0 +1,263 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 2806,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 12,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 12,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "div",
+											"start": 9,
+											"end": 12
+										}
+									],
+									"start": 9,
+									"end": 12
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 13,
+					"end": 2797,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 101,
+							"end": 231,
+							"property": "grid-template-columns",
+							"value": "[a] 1fr\n\t\t\t[b] minmax(1rem, ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc)"
+						},
+						{
+							"type": "Declaration",
+							"start": 275,
+							"end": 419,
+							"property": "grid-template-columns",
+							"value": "[a] 1fr\n\t\t\t[b] minmax(\n\t\t\t\t1rem,\n\t\t\t\tcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 479,
+							"end": 609,
+							"property": "grid-template-columns",
+							"value": "[a] 1fr\n\t\t\t[b] minmax(1rem, cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc) !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 653,
+							"end": 797,
+							"property": "grid-template-columns",
+							"value": "[a] 1fr\n\t\t\t[b] minmax(\n\t\t\t\t1rem,\n\t\t\t\tccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t) !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 864,
+							"end": 986,
+							"property": "grid-template",
+							"value": "'a' 1fr\n\t\t\t/ minmax(1rem, ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1030,
+							"end": 1166,
+							"property": "grid-template",
+							"value": "'a' 1fr\n\t\t\t/ minmax(\n\t\t\t\t1rem,\n\t\t\t\tcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1258,
+							"end": 1371,
+							"property": "grid",
+							"value": "[a] 1fr\n\t\t\ta/(1px + ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1412,
+							"end": 1535,
+							"property": "grid",
+							"value": "[a] 1fr\n\t\t\ta/(\n\t\t\t\t1px + cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1595,
+							"end": 1708,
+							"property": "grid",
+							"value": "[a] 1fr\n\t\t\ta/(1px + cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc) !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 1749,
+							"end": 1872,
+							"property": "grid",
+							"value": "[a] 1fr\n\t\t\ta/(\n\t\t\t\t1px + ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t) !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 1963,
+							"end": 2076,
+							"property": "grid",
+							"value": "[a] 1fr\n\t\t\t100%-minmax(1rem, cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc)"
+						},
+						{
+							"type": "Declaration",
+							"start": 2120,
+							"end": 2247,
+							"property": "grid",
+							"value": "[a] 1fr\n\t\t\t100%-minmax(\n\t\t\t\t1rem,\n\t\t\t\tccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 2307,
+							"end": 2420,
+							"property": "grid",
+							"value": "[a] 1fr\n\t\t\t100%-minmax(1rem, ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc) !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 2464,
+							"end": 2591,
+							"property": "grid",
+							"value": "[a] 1fr\n\t\t\t100%-minmax(\n\t\t\t\t1rem,\n\t\t\t\tcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t) !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 2662,
+							"end": 2793,
+							"property": "grid-template-columns",
+							"value": "minmax(1rem, cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc)\n\t\t\t[a] 1fr"
+						}
+					]
+				},
+				"start": 9,
+				"end": 2797
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a last row ending in a function: 100 chars with its `;` - stays on its line ",
+				"start": 17,
+				"end": 98
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - the function breaks ",
+				"start": 235,
+				"end": 272
+			},
+			{
+				"type": "CSSComment",
+				"value": " 100 chars with `!important` - stays on its line ",
+				"start": 423,
+				"end": 476
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - the function breaks ",
+				"start": 613,
+				"end": 650
+			},
+			{
+				"type": "CSSComment",
+				"value": " a function behind a slash: 100 chars stays on its line ",
+				"start": 801,
+				"end": 861
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - the function breaks ",
+				"start": 990,
+				"end": 1027
+			},
+			{
+				"type": "CSSComment",
+				"value": " a last row ending in a group glued to its operator: 100 chars stays on its line ",
+				"start": 1170,
+				"end": 1255
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - the group breaks ",
+				"start": 1375,
+				"end": 1409
+			},
+			{
+				"type": "CSSComment",
+				"value": " 100 chars with `!important` - stays on its line ",
+				"start": 1539,
+				"end": 1592
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - the group breaks ",
+				"start": 1712,
+				"end": 1746
+			},
+			{
+				"type": "CSSComment",
+				"value": " a last row ending in a function glued to its sign: 100 chars stays on its line ",
+				"start": 1876,
+				"end": 1960
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - the function breaks ",
+				"start": 2080,
+				"end": 2117
+			},
+			{
+				"type": "CSSComment",
+				"value": " 100 chars with `!important` - stays on its line ",
+				"start": 2251,
+				"end": 2304
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - the function breaks ",
+				"start": 2424,
+				"end": 2461
+			},
+			{
+				"type": "CSSComment",
+				"value": " no `;` ends an inner row: its function takes the whole 100 ",
+				"start": 2595,
+				"end": 2659
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 2798,
+			"styles": "\n\tdiv {\n\t\t/* a last row ending in a function: 100 chars with its `;` - stays on its line */\n\t\tgrid-template-columns:\n\t\t\t[a] 1fr\n\t\t\t[b] minmax(1rem, ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc);\n\t\t/* 101 chars - the function breaks */\n\t\tgrid-template-columns:\n\t\t\t[a] 1fr\n\t\t\t[b] minmax(\n\t\t\t\t1rem,\n\t\t\t\tcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t);\n\t\t/* 100 chars with `!important` - stays on its line */\n\t\tgrid-template-columns:\n\t\t\t[a] 1fr\n\t\t\t[b] minmax(1rem, cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc) !important;\n\t\t/* 101 chars - the function breaks */\n\t\tgrid-template-columns:\n\t\t\t[a] 1fr\n\t\t\t[b] minmax(\n\t\t\t\t1rem,\n\t\t\t\tccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t) !important;\n\t\t/* a function behind a slash: 100 chars stays on its line */\n\t\tgrid-template:\n\t\t\t'a' 1fr\n\t\t\t/ minmax(1rem, ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc);\n\t\t/* 101 chars - the function breaks */\n\t\tgrid-template:\n\t\t\t'a' 1fr\n\t\t\t/ minmax(\n\t\t\t\t1rem,\n\t\t\t\tcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t);\n\t\t/* a last row ending in a group glued to its operator: 100 chars stays on its line */\n\t\tgrid:\n\t\t\t[a] 1fr\n\t\t\ta/(1px + ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc);\n\t\t/* 101 chars - the group breaks */\n\t\tgrid:\n\t\t\t[a] 1fr\n\t\t\ta/(\n\t\t\t\t1px + cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t);\n\t\t/* 100 chars with `!important` - stays on its line */\n\t\tgrid:\n\t\t\t[a] 1fr\n\t\t\ta/(1px + cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc) !important;\n\t\t/* 101 chars - the group breaks */\n\t\tgrid:\n\t\t\t[a] 1fr\n\t\t\ta/(\n\t\t\t\t1px + ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t) !important;\n\t\t/* a last row ending in a function glued to its sign: 100 chars stays on its line */\n\t\tgrid:\n\t\t\t[a] 1fr\n\t\t\t100%-minmax(1rem, cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc);\n\t\t/* 101 chars - the function breaks */\n\t\tgrid:\n\t\t\t[a] 1fr\n\t\t\t100%-minmax(\n\t\t\t\t1rem,\n\t\t\t\tccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t);\n\t\t/* 100 chars with `!important` - stays on its line */\n\t\tgrid:\n\t\t\t[a] 1fr\n\t\t\t100%-minmax(1rem, ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc) !important;\n\t\t/* 101 chars - the function breaks */\n\t\tgrid:\n\t\t\t[a] 1fr\n\t\t\t100%-minmax(\n\t\t\t\t1rem,\n\t\t\t\tcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t) !important;\n\t\t/* no `;` ends an inner row: its function takes the whole 100 */\n\t\tgrid-template-columns:\n\t\t\tminmax(1rem, cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc)\n\t\t\t[a] 1fr;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 2807,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

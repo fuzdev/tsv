@@ -136,4 +136,12 @@
 	@scope (
 		.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 	);
+
+	/* 100 chars, an empty limit - the root clause is measured through it, stays inline */
+	@scope (.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) to ();
+
+	/* 101 chars, an empty limit - the root clause opens */
+	@scope (
+		.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+	) to ();
 </style>

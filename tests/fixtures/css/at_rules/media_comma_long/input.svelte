@@ -18,4 +18,9 @@
 			x: 1;
 		}
 	}
+	/* no block, 100 chars with the `;` - stays inline */
+	@media only screen and (min-width: 1000px), only screen and (orientation: aaaaaaaaaaaaaaaaaaaaaa);
+	/* 101 chars - breaks at each comma */
+	@media only screen and (min-width: 1000px),
+		only screen and (orientation: aaaaaaaaaaaaaaaaaaaaaaa);
 </style>

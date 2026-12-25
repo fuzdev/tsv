@@ -20,6 +20,10 @@
 			[l] 12fr [m] 13fr;
 		/* the leading comment run stays on the colon's line, outside the rows */
 		grid-template-columns: /* c */ [a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr [b] 2fr;
+		/* 100 chars with a comment inside: the value stays inline */
+		grid-template-columns: [a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa /* c */ 1fr [b] 2fr;
+		/* 101 chars: it drops beneath the colon */
+		grid-template-columns: [a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa /* c */ 1fr [b] 2fr;
 		/* a comment inside the value rides the row */
 		grid-template-columns: [a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa /* c */ 1fr;
 		/* area strings wrap the same way */
@@ -33,6 +37,17 @@
 				100px,
 				1fr
 			) / auto 1fr;
+		/* a last function alone on its row: 100 chars with its `;` stays flat */
+		grid-template-columns:
+			[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr
+			minmax(1rem, ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc);
+		/* 101 chars: the function breaks on its own row */
+		grid-template-columns:
+			[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr
+			minmax(
+				1rem,
+				cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+			);
 	}
 </style>
 
@@ -49,6 +64,10 @@
 			[l] 12fr [m] 13fr;
 		/* the leading comment run stays on the colon's line, outside the rows */
 		grid-template-columns: /* c */ [a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr [b] 2fr;
+		/* 100 chars with a comment inside: the value stays inline */
+		grid-template-columns: [a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa /* c */ 1fr [b] 2fr;
+		/* 101 chars: it drops beneath the colon */
+		grid-template-columns: [a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa /* c */ 1fr [b] 2fr;
 		/* a comment inside the value rides the row */
 		grid-template-columns: [a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa /* c */ 1fr;
 		/* area strings wrap the same way */
@@ -61,5 +80,16 @@
 		grid-template:
 			[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr minmax(100px, 1fr)
 			/ auto 1fr;
+		/* a last function alone on its row: 100 chars with its `;` stays flat */
+		grid-template-columns:
+			[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr
+			minmax(1rem, ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc);
+		/* 101 chars: the function breaks on its own row */
+		grid-template-columns:
+			[a] aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1fr
+			minmax(
+				1rem,
+				cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+			);
 	}
 </style>

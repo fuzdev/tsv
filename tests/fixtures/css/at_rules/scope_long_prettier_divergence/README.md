@@ -18,7 +18,8 @@ whatever follows it up to the next place a break can land. The root is measured 
 — its selectors drop inside its parens. A root whose line would pass the print width with the
 `) to (` behind it opens itself, and the limit is then measured on the `) to (…) {` line. A root
 clause with no limit, and a limit clause with no root, are measured through their `) {` — or
-through the `);` of a rule with no block.
+through the `);` of a rule with no block. An empty limit (`to ()`) has no
+break of its own, so the root's line is measured through it, terminator included.
 
 The same rule holds inside a clause that opens: each selector of the broken list is measured on its
 own line through what follows it there — its `,` when another selector comes after it — and not

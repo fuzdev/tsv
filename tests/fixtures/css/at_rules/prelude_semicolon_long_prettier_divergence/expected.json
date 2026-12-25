@@ -1,0 +1,112 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 891,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Atrule",
+				"start": 71,
+				"end": 169,
+				"name": "custom-media",
+				"prelude": "--a screen and (min-width: 768px) and (max-width: 1024px) and (aaaaaaaaaaaaaaaa: b)",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 212,
+				"end": 313,
+				"name": "custom-media",
+				"prelude": "--a screen and (min-width: 768px) and (max-width: 1024px) and\n\t\t(aaaaaaaaaaaaaaaaa: b)",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 370,
+				"end": 468,
+				"name": "media",
+				"prelude": "screen and (min-width: 768px) and (max-width: 1024px) and (aaaaaaaaaaaaaaaaaaaaaaaaaaa: b)",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 495,
+				"end": 596,
+				"name": "media",
+				"prelude": "screen and (min-width: 768px) and (max-width: 1024px) and\n\t\t(aaaaaaaaaaaaaaaaaaaaaaaaaaaa: b)",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 656,
+				"end": 754,
+				"name": "supports",
+				"prelude": "(display: grid) and (transform: rotate(45deg)) and (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: b)",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 781,
+				"end": 882,
+				"name": "supports",
+				"prelude": "(display: grid) and (transform: rotate(45deg)) and\n\t\t(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: b)",
+				"block": null
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " `@custom-media`: 100 chars with the `;` - stays inline ",
+				"start": 9,
+				"end": 69
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - wraps after the `and` ",
+				"start": 171,
+				"end": 210
+			},
+			{
+				"type": "CSSComment",
+				"value": " `@media` with no block: 100 chars stays inline ",
+				"start": 316,
+				"end": 368
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - wraps ",
+				"start": 470,
+				"end": 493
+			},
+			{
+				"type": "CSSComment",
+				"value": " `@supports` with no block: 100 chars stays inline ",
+				"start": 599,
+				"end": 654
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars - wraps ",
+				"start": 756,
+				"end": 779
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 883,
+			"styles": "\n\t/* `@custom-media`: 100 chars with the `;` - stays inline */\n\t@custom-media --a screen and (min-width: 768px) and (max-width: 1024px) and (aaaaaaaaaaaaaaaa: b);\n\t/* 101 chars - wraps after the `and` */\n\t@custom-media --a screen and (min-width: 768px) and (max-width: 1024px) and\n\t\t(aaaaaaaaaaaaaaaaa: b);\n\n\t/* `@media` with no block: 100 chars stays inline */\n\t@media screen and (min-width: 768px) and (max-width: 1024px) and (aaaaaaaaaaaaaaaaaaaaaaaaaaa: b);\n\t/* 101 chars - wraps */\n\t@media screen and (min-width: 768px) and (max-width: 1024px) and\n\t\t(aaaaaaaaaaaaaaaaaaaaaaaaaaaa: b);\n\n\t/* `@supports` with no block: 100 chars stays inline */\n\t@supports (display: grid) and (transform: rotate(45deg)) and (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: b);\n\t/* 101 chars - wraps */\n\t@supports (display: grid) and (transform: rotate(45deg)) and\n\t\t(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: b);\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 892,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

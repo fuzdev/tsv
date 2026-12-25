@@ -20,5 +20,25 @@
 		   the wide first item every fill drops, the word after it beside its last line */
 		margin: /* aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 		b */ 1px;
+		/* the comment as the last item, its first line at 100 columns: it stays on the colon's line */
+		margin: aaaaaaaaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+			/* c
+		d */;
+		/* 101 columns: it drops */
+		margin: aaaaaaaaaaaaaaaaaaaaaaa cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+			/* c
+		d */;
+		/* ` !important` follows the comment's last line, so the first line's 100 columns are the same */
+		margin: aaaaaaaaaaaaaaaaaaaaaaa ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+			/* c
+		d */ !important;
+		/* 101 columns: it drops */
+		margin: aaaaaaaaaaaaaaaaaaaaaaa cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+			/* c
+		d */ !important;
+		/* the comment's last line takes the keyword to 100 columns: the first line is unmoved */
+		margin: aaa bbb
+			/* c
+		ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd */ !important;
 	}
 </style>

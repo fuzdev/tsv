@@ -2,7 +2,7 @@
 	"css": {
 		"type": "StyleSheet",
 		"start": 0,
-		"end": 3234,
+		"end": 3587,
 		"attributes": [],
 		"children": [
 			{
@@ -813,6 +813,22 @@
 				"name": "scope",
 				"prelude": "(\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\t)",
 				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 3316,
+				"end": 3414,
+				"name": "scope",
+				"prelude": "(.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) to ()",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 3474,
+				"end": 3578,
+				"name": "scope",
+				"prelude": "(\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\t) to ()",
+				"block": null
 			}
 		],
 		"comments": [
@@ -911,18 +927,30 @@
 				"value": " 101 chars, no block - the root clause opens ",
 				"start": 3070,
 				"end": 3119
+			},
+			{
+				"type": "CSSComment",
+				"value": " 100 chars, an empty limit - the root clause is measured through it, stays inline ",
+				"start": 3228,
+				"end": 3314
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars, an empty limit - the root clause opens ",
+				"start": 3417,
+				"end": 3472
 			}
 		],
 		"content": {
 			"start": 7,
-			"end": 3226,
-			"styles": "\n\t/* An @scope prelude wraps at 101 chars: the clause that does not fit opens its parens */\n\n\t/* 100 chars - the limit clause stays inline */\n\t@scope (.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) to (.b > .c) {\n\t\t.a {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* 101 chars - the limit clause opens */\n\t@scope (.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) to (\n\t\t.b > .c\n\t) {\n\t\t.b {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* 100 chars, root clause only - stays inline */\n\t@scope (.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) {\n\t\t.c {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* 101 chars, root clause only - the root clause opens */\n\t@scope (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\t) {\n\t\t.d {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* 121 chars inline - a selector list that does not fit breaks one selector per line */\n\t@scope (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1,\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa2,\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa3\n\t) to (.b) {\n\t\t.e {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* the limit clause opens and the root's line, with its `) to (`, is 100 chars */\n\t@scope (.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) to (\n\t\t.b\n\t) {\n\t\t.f {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* one more and that line would be 101 chars - the root clause opens instead */\n\t@scope (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\t) to (.b) {\n\t\t.g {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* the root clause's first selector is measured through its `,` alone: 100 chars stays inline */\n\t@scope (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:is(.xx, .yy),\n\t\t.b\n\t) to (.c) {\n\t\t.h {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* 101 chars - its pseudo-class arguments break */\n\t@scope (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:is(\n\t\t\t.xx,\n\t\t\t.yy\n\t\t),\n\t\t.b\n\t) to (.c) {\n\t\t.i {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* the limit clause's first selector, likewise: 100 chars stays inline */\n\t@scope (.r) to (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:is(.xx, .yy),\n\t\t.b\n\t) {\n\t\t.j {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* 101 chars - its pseudo-class arguments break */\n\t@scope (.r) to (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:is(\n\t\t\t.xx,\n\t\t\t.yy\n\t\t),\n\t\t.b\n\t) {\n\t\t.k {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* a clause's last selector is measured through nothing: its `)` lands on the next line */\n\t@scope (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:is(.xx, .yy)\n\t) {\n\t\t.l {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* 101 chars - its pseudo-class arguments break */\n\t@scope (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:is(\n\t\t\t.xx,\n\t\t\t.yy\n\t\t)\n\t) {\n\t\t.m {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* 100 chars, no block - the `);` is the whole suffix, stays inline */\n\t@scope (.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa);\n\n\t/* 101 chars, no block - the root clause opens */\n\t@scope (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\t);\n",
+			"end": 3579,
+			"styles": "\n\t/* An @scope prelude wraps at 101 chars: the clause that does not fit opens its parens */\n\n\t/* 100 chars - the limit clause stays inline */\n\t@scope (.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) to (.b > .c) {\n\t\t.a {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* 101 chars - the limit clause opens */\n\t@scope (.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) to (\n\t\t.b > .c\n\t) {\n\t\t.b {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* 100 chars, root clause only - stays inline */\n\t@scope (.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) {\n\t\t.c {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* 101 chars, root clause only - the root clause opens */\n\t@scope (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\t) {\n\t\t.d {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* 121 chars inline - a selector list that does not fit breaks one selector per line */\n\t@scope (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1,\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa2,\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa3\n\t) to (.b) {\n\t\t.e {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* the limit clause opens and the root's line, with its `) to (`, is 100 chars */\n\t@scope (.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) to (\n\t\t.b\n\t) {\n\t\t.f {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* one more and that line would be 101 chars - the root clause opens instead */\n\t@scope (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\t) to (.b) {\n\t\t.g {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* the root clause's first selector is measured through its `,` alone: 100 chars stays inline */\n\t@scope (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:is(.xx, .yy),\n\t\t.b\n\t) to (.c) {\n\t\t.h {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* 101 chars - its pseudo-class arguments break */\n\t@scope (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:is(\n\t\t\t.xx,\n\t\t\t.yy\n\t\t),\n\t\t.b\n\t) to (.c) {\n\t\t.i {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* the limit clause's first selector, likewise: 100 chars stays inline */\n\t@scope (.r) to (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:is(.xx, .yy),\n\t\t.b\n\t) {\n\t\t.j {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* 101 chars - its pseudo-class arguments break */\n\t@scope (.r) to (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:is(\n\t\t\t.xx,\n\t\t\t.yy\n\t\t),\n\t\t.b\n\t) {\n\t\t.k {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* a clause's last selector is measured through nothing: its `)` lands on the next line */\n\t@scope (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:is(.xx, .yy)\n\t) {\n\t\t.l {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* 101 chars - its pseudo-class arguments break */\n\t@scope (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:is(\n\t\t\t.xx,\n\t\t\t.yy\n\t\t)\n\t) {\n\t\t.m {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* 100 chars, no block - the `);` is the whole suffix, stays inline */\n\t@scope (.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa);\n\n\t/* 101 chars, no block - the root clause opens */\n\t@scope (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\t);\n\n\t/* 100 chars, an empty limit - the root clause is measured through it, stays inline */\n\t@scope (.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) to ();\n\n\t/* 101 chars, an empty limit - the root clause opens */\n\t@scope (\n\t\t.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n\t) to ();\n",
 			"comment": null
 		}
 	},
 	"js": [],
 	"start": 0,
-	"end": 3235,
+	"end": 3588,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",

@@ -2,7 +2,7 @@
 	"css": {
 		"type": "StyleSheet",
 		"start": 0,
-		"end": 826,
+		"end": 1176,
 		"attributes": [],
 		"children": [
 			{
@@ -248,6 +248,22 @@
 						}
 					]
 				}
+			},
+			{
+				"type": "Atrule",
+				"start": 902,
+				"end": 1000,
+				"name": "container",
+				"prelude": "a (min-width: 768px) and (max-width: 1024px) and (cccccccccccccccccccccccccccccccc: b)",
+				"block": null
+			},
+			{
+				"type": "Atrule",
+				"start": 1066,
+				"end": 1167,
+				"name": "container",
+				"prelude": "a (min-width: 768px) and (max-width: 1024px) and\n\t\t(ccccccccccccccccccccccccccccccccc: b)",
+				"block": null
 			}
 		],
 		"comments": [
@@ -280,18 +296,30 @@
 				"value": " 103 chars - we wrap, Prettier stays inline ",
 				"start": 632,
 				"end": 680
+			},
+			{
+				"type": "CSSComment",
+				"value": " 100 chars with the `;` of a rule with no block - stays inline (both agree) ",
+				"start": 820,
+				"end": 900
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 chars with the `;` - we wrap, Prettier stays inline ",
+				"start": 1003,
+				"end": 1064
 			}
 		],
 		"content": {
 			"start": 7,
-			"end": 818,
-			"styles": "\n\t/* @container wraps at 101 chars (we wrap at >100, Prettier never wraps) */\n\n\t/* 100 chars - stays inline (both agree) */\n\t@container (min-width: 1000px) and (max-width: 2000px) and (height > 300px) and (a: 100aaaaaaaa) {\n\t\t.a {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* 101 chars - we wrap, Prettier stays inline */\n\t@container (min-width: 1000px) and (max-width: 2000px) and (height > 300px) and\n\t\t(a: 100aaaaaaaaa) {\n\t\t.b {\n\t\t\tcolor: blue;\n\t\t}\n\t}\n\n\t/* 102 chars - we wrap, Prettier stays inline */\n\t@container (min-width: 1000px) and (max-width: 2000px) and (height > 300px) and\n\t\t(a: 100aaaaaaaaaa) {\n\t\t.c {\n\t\t\tcolor: green;\n\t\t}\n\t}\n\n\t/* 103 chars - we wrap, Prettier stays inline */\n\t@container (min-width: 1000px) and (max-width: 2000px) and (height > 300px) and\n\t\t(a: 100aaaaaaaaaaa) {\n\t\t.d {\n\t\t\tcolor: yellow;\n\t\t}\n\t}\n",
+			"end": 1168,
+			"styles": "\n\t/* @container wraps at 101 chars (we wrap at >100, Prettier never wraps) */\n\n\t/* 100 chars - stays inline (both agree) */\n\t@container (min-width: 1000px) and (max-width: 2000px) and (height > 300px) and (a: 100aaaaaaaa) {\n\t\t.a {\n\t\t\tcolor: red;\n\t\t}\n\t}\n\n\t/* 101 chars - we wrap, Prettier stays inline */\n\t@container (min-width: 1000px) and (max-width: 2000px) and (height > 300px) and\n\t\t(a: 100aaaaaaaaa) {\n\t\t.b {\n\t\t\tcolor: blue;\n\t\t}\n\t}\n\n\t/* 102 chars - we wrap, Prettier stays inline */\n\t@container (min-width: 1000px) and (max-width: 2000px) and (height > 300px) and\n\t\t(a: 100aaaaaaaaaa) {\n\t\t.c {\n\t\t\tcolor: green;\n\t\t}\n\t}\n\n\t/* 103 chars - we wrap, Prettier stays inline */\n\t@container (min-width: 1000px) and (max-width: 2000px) and (height > 300px) and\n\t\t(a: 100aaaaaaaaaaa) {\n\t\t.d {\n\t\t\tcolor: yellow;\n\t\t}\n\t}\n\n\t/* 100 chars with the `;` of a rule with no block - stays inline (both agree) */\n\t@container a (min-width: 768px) and (max-width: 1024px) and (cccccccccccccccccccccccccccccccc: b);\n\n\t/* 101 chars with the `;` - we wrap, Prettier stays inline */\n\t@container a (min-width: 768px) and (max-width: 1024px) and\n\t\t(ccccccccccccccccccccccccccccccccc: b);\n",
 			"comment": null
 		}
 	},
 	"js": [],
 	"start": 0,
-	"end": 827,
+	"end": 1177,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
