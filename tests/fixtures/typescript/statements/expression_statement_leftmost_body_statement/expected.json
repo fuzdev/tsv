@@ -1,0 +1,2594 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1806,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Text",
+				"start": 1719,
+				"end": 1721,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1721,
+				"end": 1805,
+				"name": "button",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 1730,
+						"end": 1790,
+						"name": "onclick",
+						"value": {
+							"type": "ExpressionTag",
+							"start": 1738,
+							"end": 1790,
+							"expression": {
+								"type": "ArrowFunctionExpression",
+								"start": 1739,
+								"end": 1789,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 1745,
+									"end": 1789,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 1749,
+											"end": 1786,
+											"expression": {
+												"type": "CallExpression",
+												"start": 1749,
+												"end": 1785,
+												"callee": {
+													"type": "MemberExpression",
+													"start": 1749,
+													"end": 1779,
+													"object": {
+														"type": "FunctionExpression",
+														"start": 1750,
+														"end": 1773,
+														"id": null,
+														"expression": false,
+														"generator": false,
+														"async": false,
+														"params": [],
+														"body": {
+															"type": "BlockStatement",
+															"start": 1762,
+															"end": 1773,
+															"body": [
+																{
+																	"type": "ExpressionStatement",
+																	"start": 1767,
+																	"end": 1769,
+																	"expression": {
+																		"type": "Identifier",
+																		"start": 1767,
+																		"end": 1768,
+																		"name": "a"
+																	}
+																}
+															]
+														}
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 1775,
+														"end": 1779,
+														"name": "call"
+													},
+													"computed": false,
+													"optional": false
+												},
+												"arguments": [
+													{
+														"type": "ThisExpression",
+														"start": 1780,
+														"end": 1784
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						}
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1792,
+							"end": 1796,
+							"raw": "\n\tb\n",
+							"data": "\n\tb\n"
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " the pair around the node that starts the statement survives a statement in that node's body",
+			"start": 20,
+			"end": 114
+		},
+		{
+			"type": "Line",
+			"value": " and one in a parameter default, a computed key, a field or a template",
+			"start": 655,
+			"end": 727
+		},
+		{
+			"type": "Line",
+			"value": " nested",
+			"start": 961,
+			"end": 970
+		},
+		{
+			"type": "Line",
+			"value": " in a chain that breaks, with a statement in its arguments too",
+			"start": 1134,
+			"end": 1198
+		},
+		{
+			"type": "Line",
+			"value": " as another statement's body",
+			"start": 1282,
+			"end": 1312
+		},
+		{
+			"type": "Line",
+			"value": " inside a function body",
+			"start": 1549,
+			"end": 1574
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1719,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1710,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 116,
+					"end": 151,
+					"expression": {
+						"type": "CallExpression",
+						"start": 116,
+						"end": 150,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 116,
+							"end": 144,
+							"object": {
+								"type": "FunctionExpression",
+								"start": 117,
+								"end": 138,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 129,
+									"end": 138,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 133,
+											"end": 135,
+											"expression": {
+												"type": "Identifier",
+												"start": 133,
+												"end": 134,
+												"name": "a"
+											}
+										}
+									]
+								}
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 140,
+								"end": 144,
+								"name": "call"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "ThisExpression",
+								"start": 145,
+								"end": 149
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the pair around the node that starts the statement survives a statement in that node's body",
+							"start": 20,
+							"end": 114
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 153,
+					"end": 194,
+					"expression": {
+						"type": "CallExpression",
+						"start": 153,
+						"end": 193,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 153,
+							"end": 187,
+							"object": {
+								"type": "FunctionExpression",
+								"start": 154,
+								"end": 181,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": true,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 172,
+									"end": 181,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 176,
+											"end": 178,
+											"expression": {
+												"type": "Identifier",
+												"start": 176,
+												"end": 177,
+												"name": "a"
+											}
+										}
+									]
+								}
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 183,
+								"end": 187,
+								"name": "call"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "ThisExpression",
+								"start": 188,
+								"end": 192
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 196,
+					"end": 231,
+					"expression": {
+						"type": "CallExpression",
+						"start": 196,
+						"end": 230,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 196,
+							"end": 228,
+							"object": {
+								"type": "CallExpression",
+								"start": 196,
+								"end": 223,
+								"callee": {
+									"type": "FunctionExpression",
+									"start": 197,
+									"end": 220,
+									"id": {
+										"type": "Identifier",
+										"start": 207,
+										"end": 208,
+										"name": "b"
+									},
+									"expression": false,
+									"generator": true,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BlockStatement",
+										"start": 211,
+										"end": 220,
+										"body": [
+											{
+												"type": "ExpressionStatement",
+												"start": 215,
+												"end": 217,
+												"expression": {
+													"type": "Identifier",
+													"start": 215,
+													"end": 216,
+													"name": "a"
+												}
+											}
+										]
+									}
+								},
+								"arguments": [],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 224,
+								"end": 228,
+								"name": "next"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 233,
+					"end": 259,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 233,
+						"end": 258,
+						"object": {
+							"type": "FunctionExpression",
+							"start": 234,
+							"end": 255,
+							"id": null,
+							"expression": false,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "BlockStatement",
+								"start": 246,
+								"end": 255,
+								"body": [
+									{
+										"type": "ExpressionStatement",
+										"start": 250,
+										"end": 252,
+										"expression": {
+											"type": "Identifier",
+											"start": 250,
+											"end": 251,
+											"name": "a"
+										}
+									}
+								]
+							}
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 257,
+							"end": 258,
+							"name": "c"
+						},
+						"computed": false,
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 261,
+					"end": 290,
+					"expression": {
+						"type": "CallExpression",
+						"start": 261,
+						"end": 289,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 261,
+							"end": 287,
+							"object": {
+								"type": "FunctionExpression",
+								"start": 262,
+								"end": 283,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 274,
+									"end": 283,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 278,
+											"end": 280,
+											"expression": {
+												"type": "Identifier",
+												"start": 278,
+												"end": 279,
+												"name": "a"
+											}
+										}
+									]
+								}
+							},
+							"property": {
+								"type": "Literal",
+								"start": 285,
+								"end": 286,
+								"value": 0,
+								"raw": "0"
+							},
+							"computed": true,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 292,
+					"end": 321,
+					"expression": {
+						"type": "ChainExpression",
+						"start": 292,
+						"end": 320,
+						"expression": {
+							"type": "CallExpression",
+							"start": 292,
+							"end": 320,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 292,
+								"end": 318,
+								"object": {
+									"type": "FunctionExpression",
+									"start": 293,
+									"end": 314,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BlockStatement",
+										"start": 305,
+										"end": 314,
+										"body": [
+											{
+												"type": "ExpressionStatement",
+												"start": 309,
+												"end": 311,
+												"expression": {
+													"type": "Identifier",
+													"start": 309,
+													"end": 310,
+													"name": "a"
+												}
+											}
+										]
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 317,
+									"end": 318,
+									"name": "c"
+								},
+								"computed": false,
+								"optional": true
+							},
+							"arguments": [],
+							"optional": false
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 323,
+					"end": 352,
+					"expression": {
+						"type": "CallExpression",
+						"start": 323,
+						"end": 351,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 323,
+							"end": 349,
+							"object": {
+								"type": "TSNonNullExpression",
+								"start": 323,
+								"end": 347,
+								"expression": {
+									"type": "FunctionExpression",
+									"start": 324,
+									"end": 345,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BlockStatement",
+										"start": 336,
+										"end": 345,
+										"body": [
+											{
+												"type": "ExpressionStatement",
+												"start": 340,
+												"end": 342,
+												"expression": {
+													"type": "Identifier",
+													"start": 340,
+													"end": 341,
+													"name": "a"
+												}
+											}
+										]
+									}
+								}
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 348,
+								"end": 349,
+								"name": "c"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 354,
+					"end": 384,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 354,
+						"end": 383,
+						"operator": "=",
+						"left": {
+							"type": "MemberExpression",
+							"start": 354,
+							"end": 379,
+							"object": {
+								"type": "FunctionExpression",
+								"start": 355,
+								"end": 376,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 367,
+									"end": 376,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 371,
+											"end": 373,
+											"expression": {
+												"type": "Identifier",
+												"start": 371,
+												"end": 372,
+												"name": "a"
+											}
+										}
+									]
+								}
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 378,
+								"end": 379,
+								"name": "c"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"right": {
+							"type": "Literal",
+							"start": 382,
+							"end": 383,
+							"value": 1,
+							"raw": "1"
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 386,
+					"end": 415,
+					"expression": {
+						"type": "BinaryExpression",
+						"start": 386,
+						"end": 414,
+						"left": {
+							"type": "FunctionExpression",
+							"start": 387,
+							"end": 409,
+							"id": {
+								"type": "Identifier",
+								"start": 396,
+								"end": 397,
+								"name": "b"
+							},
+							"expression": false,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "BlockStatement",
+								"start": 400,
+								"end": 409,
+								"body": [
+									{
+										"type": "ExpressionStatement",
+										"start": 404,
+										"end": 406,
+										"expression": {
+											"type": "Identifier",
+											"start": 404,
+											"end": 405,
+											"name": "a"
+										}
+									}
+								]
+							}
+						},
+						"operator": "+",
+						"right": {
+							"type": "Literal",
+							"start": 413,
+							"end": 414,
+							"value": 1,
+							"raw": "1"
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 417,
+					"end": 447,
+					"expression": {
+						"type": "TSAsExpression",
+						"start": 417,
+						"end": 446,
+						"expression": {
+							"type": "FunctionExpression",
+							"start": 418,
+							"end": 440,
+							"id": {
+								"type": "Identifier",
+								"start": 427,
+								"end": 428,
+								"name": "b"
+							},
+							"expression": false,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "BlockStatement",
+								"start": 431,
+								"end": 440,
+								"body": [
+									{
+										"type": "ExpressionStatement",
+										"start": 435,
+										"end": 437,
+										"expression": {
+											"type": "Identifier",
+											"start": 435,
+											"end": 436,
+											"name": "a"
+										}
+									}
+								]
+							}
+						},
+						"typeAnnotation": {
+							"type": "TSTypeReference",
+							"start": 445,
+							"end": 446,
+							"typeName": {
+								"type": "Identifier",
+								"start": 445,
+								"end": 446,
+								"name": "T"
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 449,
+					"end": 485,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 449,
+						"end": 484,
+						"object": {
+							"type": "ClassExpression",
+							"start": 450,
+							"end": 478,
+							"id": null,
+							"superClass": null,
+							"body": {
+								"type": "ClassBody",
+								"start": 456,
+								"end": 478,
+								"body": [
+									{
+										"type": "MethodDefinition",
+										"start": 460,
+										"end": 475,
+										"static": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 460,
+											"end": 461,
+											"name": "m"
+										},
+										"kind": "method",
+										"value": {
+											"type": "FunctionExpression",
+											"start": 461,
+											"end": 475,
+											"id": null,
+											"expression": false,
+											"generator": false,
+											"async": false,
+											"params": [],
+											"body": {
+												"type": "BlockStatement",
+												"start": 464,
+												"end": 475,
+												"body": [
+													{
+														"type": "ExpressionStatement",
+														"start": 469,
+														"end": 471,
+														"expression": {
+															"type": "Identifier",
+															"start": 469,
+															"end": 470,
+															"name": "a"
+														}
+													}
+												]
+											}
+										}
+									}
+								]
+							}
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 480,
+							"end": 484,
+							"name": "name"
+						},
+						"computed": false,
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 487,
+					"end": 525,
+					"expression": {
+						"type": "CallExpression",
+						"start": 487,
+						"end": 524,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 487,
+							"end": 522,
+							"object": {
+								"type": "ClassExpression",
+								"start": 488,
+								"end": 519,
+								"id": null,
+								"superClass": null,
+								"body": {
+									"type": "ClassBody",
+									"start": 494,
+									"end": 519,
+									"body": [
+										{
+											"type": "StaticBlock",
+											"start": 498,
+											"end": 516,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 510,
+													"end": 512,
+													"expression": {
+														"type": "Identifier",
+														"start": 510,
+														"end": 511,
+														"name": "a"
+													}
+												}
+											]
+										}
+									]
+								}
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 521,
+								"end": 522,
+								"name": "b"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 527,
+					"end": 579,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 527,
+						"end": 578,
+						"object": {
+							"type": "ClassExpression",
+							"start": 531,
+							"end": 570,
+							"decorators": [
+								{
+									"type": "Decorator",
+									"start": 531,
+									"end": 535,
+									"expression": {
+										"type": "Identifier",
+										"start": 532,
+										"end": 535,
+										"name": "dec"
+									}
+								}
+							],
+							"id": null,
+							"superClass": null,
+							"body": {
+								"type": "ClassBody",
+								"start": 544,
+								"end": 570,
+								"body": [
+									{
+										"type": "MethodDefinition",
+										"start": 549,
+										"end": 566,
+										"static": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 549,
+											"end": 550,
+											"name": "m"
+										},
+										"kind": "method",
+										"value": {
+											"type": "FunctionExpression",
+											"start": 550,
+											"end": 566,
+											"id": null,
+											"expression": false,
+											"generator": false,
+											"async": false,
+											"params": [],
+											"body": {
+												"type": "BlockStatement",
+												"start": 553,
+												"end": 566,
+												"body": [
+													{
+														"type": "ExpressionStatement",
+														"start": 559,
+														"end": 561,
+														"expression": {
+															"type": "Identifier",
+															"start": 559,
+															"end": 560,
+															"name": "a"
+														}
+													}
+												]
+											}
+										}
+									}
+								]
+							}
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 574,
+							"end": 578,
+							"name": "name"
+						},
+						"computed": false,
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 581,
+					"end": 610,
+					"expression": {
+						"type": "CallExpression",
+						"start": 581,
+						"end": 609,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 581,
+							"end": 607,
+							"object": {
+								"type": "ObjectExpression",
+								"start": 582,
+								"end": 604,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 586,
+										"end": 601,
+										"method": true,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 586,
+											"end": 587,
+											"name": "m"
+										},
+										"value": {
+											"type": "FunctionExpression",
+											"start": 587,
+											"end": 601,
+											"id": null,
+											"expression": false,
+											"generator": false,
+											"async": false,
+											"params": [],
+											"body": {
+												"type": "BlockStatement",
+												"start": 590,
+												"end": 601,
+												"body": [
+													{
+														"type": "ExpressionStatement",
+														"start": 595,
+														"end": 597,
+														"expression": {
+															"type": "Identifier",
+															"start": 595,
+															"end": 596,
+															"name": "a"
+														}
+													}
+												]
+											}
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 606,
+								"end": 607,
+								"name": "m"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 612,
+					"end": 652,
+					"expression": {
+						"type": "CallExpression",
+						"start": 612,
+						"end": 651,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 612,
+							"end": 649,
+							"object": {
+								"type": "ObjectExpression",
+								"start": 613,
+								"end": 646,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 617,
+										"end": 643,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 617,
+											"end": 618,
+											"name": "m"
+										},
+										"value": {
+											"type": "FunctionExpression",
+											"start": 620,
+											"end": 643,
+											"id": null,
+											"expression": false,
+											"generator": false,
+											"async": false,
+											"params": [],
+											"body": {
+												"type": "BlockStatement",
+												"start": 632,
+												"end": 643,
+												"body": [
+													{
+														"type": "ExpressionStatement",
+														"start": 637,
+														"end": 639,
+														"expression": {
+															"type": "Identifier",
+															"start": 637,
+															"end": 638,
+															"name": "a"
+														}
+													}
+												]
+											}
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 648,
+								"end": 649,
+								"name": "m"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 729,
+					"end": 783,
+					"expression": {
+						"type": "CallExpression",
+						"start": 729,
+						"end": 782,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 729,
+							"end": 776,
+							"object": {
+								"type": "FunctionExpression",
+								"start": 730,
+								"end": 770,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "AssignmentPattern",
+										"start": 743,
+										"end": 764,
+										"left": {
+											"type": "Identifier",
+											"start": 743,
+											"end": 744,
+											"name": "b"
+										},
+										"right": {
+											"type": "ArrowFunctionExpression",
+											"start": 747,
+											"end": 764,
+											"id": null,
+											"expression": false,
+											"generator": false,
+											"async": false,
+											"params": [],
+											"body": {
+												"type": "BlockStatement",
+												"start": 753,
+												"end": 764,
+												"body": [
+													{
+														"type": "ExpressionStatement",
+														"start": 758,
+														"end": 760,
+														"expression": {
+															"type": "Identifier",
+															"start": 758,
+															"end": 759,
+															"name": "a"
+														}
+													}
+												]
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 768,
+									"end": 770,
+									"body": []
+								}
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 772,
+								"end": 776,
+								"name": "call"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "ThisExpression",
+								"start": 777,
+								"end": 781
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " and one in a parameter default, a computed key, a field or a template",
+							"start": 655,
+							"end": 727
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 785,
+					"end": 823,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 785,
+						"end": 822,
+						"object": {
+							"type": "ObjectExpression",
+							"start": 786,
+							"end": 819,
+							"properties": [
+								{
+									"type": "Property",
+									"start": 790,
+									"end": 816,
+									"method": false,
+									"shorthand": false,
+									"computed": true,
+									"key": {
+										"type": "CallExpression",
+										"start": 791,
+										"end": 812,
+										"callee": {
+											"type": "ArrowFunctionExpression",
+											"start": 792,
+											"end": 809,
+											"id": null,
+											"expression": false,
+											"generator": false,
+											"async": false,
+											"params": [],
+											"body": {
+												"type": "BlockStatement",
+												"start": 798,
+												"end": 809,
+												"body": [
+													{
+														"type": "ExpressionStatement",
+														"start": 803,
+														"end": 805,
+														"expression": {
+															"type": "Identifier",
+															"start": 803,
+															"end": 804,
+															"name": "a"
+														}
+													}
+												]
+											}
+										},
+										"arguments": [],
+										"optional": false
+									},
+									"value": {
+										"type": "Literal",
+										"start": 815,
+										"end": 816,
+										"value": 1,
+										"raw": "1"
+									},
+									"kind": "init"
+								}
+							]
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 821,
+							"end": 822,
+							"name": "c"
+						},
+						"computed": false,
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 825,
+					"end": 874,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 825,
+						"end": 873,
+						"object": {
+							"type": "ClassExpression",
+							"start": 826,
+							"end": 867,
+							"id": null,
+							"superClass": null,
+							"body": {
+								"type": "ClassBody",
+								"start": 832,
+								"end": 867,
+								"body": [
+									{
+										"type": "PropertyDefinition",
+										"start": 836,
+										"end": 864,
+										"static": false,
+										"computed": true,
+										"key": {
+											"type": "CallExpression",
+											"start": 837,
+											"end": 858,
+											"callee": {
+												"type": "ArrowFunctionExpression",
+												"start": 838,
+												"end": 855,
+												"id": null,
+												"expression": false,
+												"generator": false,
+												"async": false,
+												"params": [],
+												"body": {
+													"type": "BlockStatement",
+													"start": 844,
+													"end": 855,
+													"body": [
+														{
+															"type": "ExpressionStatement",
+															"start": 849,
+															"end": 851,
+															"expression": {
+																"type": "Identifier",
+																"start": 849,
+																"end": 850,
+																"name": "a"
+															}
+														}
+													]
+												}
+											},
+											"arguments": [],
+											"optional": false
+										},
+										"value": {
+											"type": "Literal",
+											"start": 862,
+											"end": 863,
+											"value": 1,
+											"raw": "1"
+										}
+									}
+								]
+							}
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 869,
+							"end": 873,
+							"name": "name"
+						},
+						"computed": false,
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 876,
+					"end": 919,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 876,
+						"end": 918,
+						"object": {
+							"type": "ClassExpression",
+							"start": 877,
+							"end": 912,
+							"id": null,
+							"superClass": null,
+							"body": {
+								"type": "ClassBody",
+								"start": 883,
+								"end": 912,
+								"body": [
+									{
+										"type": "PropertyDefinition",
+										"start": 887,
+										"end": 909,
+										"static": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 887,
+											"end": 888,
+											"name": "b"
+										},
+										"value": {
+											"type": "ArrowFunctionExpression",
+											"start": 891,
+											"end": 908,
+											"id": null,
+											"expression": false,
+											"generator": false,
+											"async": false,
+											"params": [],
+											"body": {
+												"type": "BlockStatement",
+												"start": 897,
+												"end": 908,
+												"body": [
+													{
+														"type": "ExpressionStatement",
+														"start": 902,
+														"end": 904,
+														"expression": {
+															"type": "Identifier",
+															"start": 902,
+															"end": 903,
+															"name": "a"
+														}
+													}
+												]
+											}
+										}
+									}
+								]
+							}
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 914,
+							"end": 918,
+							"name": "name"
+						},
+						"computed": false,
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 921,
+					"end": 958,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 921,
+						"end": 957,
+						"object": {
+							"type": "ObjectExpression",
+							"start": 922,
+							"end": 954,
+							"properties": [
+								{
+									"type": "Property",
+									"start": 926,
+									"end": 951,
+									"method": false,
+									"shorthand": false,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 926,
+										"end": 927,
+										"name": "b"
+									},
+									"value": {
+										"type": "TemplateLiteral",
+										"start": 929,
+										"end": 951,
+										"expressions": [
+											{
+												"type": "ArrowFunctionExpression",
+												"start": 932,
+												"end": 949,
+												"id": null,
+												"expression": false,
+												"generator": false,
+												"async": false,
+												"params": [],
+												"body": {
+													"type": "BlockStatement",
+													"start": 938,
+													"end": 949,
+													"body": [
+														{
+															"type": "ExpressionStatement",
+															"start": 943,
+															"end": 945,
+															"expression": {
+																"type": "Identifier",
+																"start": 943,
+																"end": 944,
+																"name": "a"
+															}
+														}
+													]
+												}
+											}
+										],
+										"quasis": [
+											{
+												"type": "TemplateElement",
+												"start": 930,
+												"end": 930,
+												"value": {
+													"raw": "",
+													"cooked": ""
+												},
+												"tail": false
+											},
+											{
+												"type": "TemplateElement",
+												"start": 950,
+												"end": 950,
+												"value": {
+													"raw": "",
+													"cooked": ""
+												},
+												"tail": true
+											}
+										]
+									},
+									"kind": "init"
+								}
+							]
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 956,
+							"end": 957,
+							"name": "b"
+						},
+						"computed": false,
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 972,
+					"end": 1131,
+					"expression": {
+						"type": "CallExpression",
+						"start": 972,
+						"end": 1130,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 972,
+							"end": 1124,
+							"object": {
+								"type": "FunctionExpression",
+								"start": 973,
+								"end": 1118,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 985,
+									"end": 1118,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 989,
+											"end": 1075,
+											"expression": {
+												"type": "MemberExpression",
+												"start": 989,
+												"end": 1074,
+												"object": {
+													"type": "ClassExpression",
+													"start": 990,
+													"end": 1068,
+													"id": null,
+													"superClass": null,
+													"body": {
+														"type": "ClassBody",
+														"start": 996,
+														"end": 1068,
+														"body": [
+															{
+																"type": "MethodDefinition",
+																"start": 1001,
+																"end": 1064,
+																"static": false,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 1001,
+																	"end": 1002,
+																	"name": "m"
+																},
+																"kind": "method",
+																"value": {
+																	"type": "FunctionExpression",
+																	"start": 1002,
+																	"end": 1064,
+																	"id": null,
+																	"expression": false,
+																	"generator": false,
+																	"async": false,
+																	"params": [],
+																	"body": {
+																		"type": "BlockStatement",
+																		"start": 1005,
+																		"end": 1064,
+																		"body": [
+																			{
+																				"type": "ExpressionStatement",
+																				"start": 1011,
+																				"end": 1013,
+																				"expression": {
+																					"type": "Identifier",
+																					"start": 1011,
+																					"end": 1012,
+																					"name": "a"
+																				}
+																			},
+																			{
+																				"type": "ExpressionStatement",
+																				"start": 1018,
+																				"end": 1059,
+																				"expression": {
+																					"type": "CallExpression",
+																					"start": 1018,
+																					"end": 1058,
+																					"callee": {
+																						"type": "MemberExpression",
+																						"start": 1018,
+																						"end": 1056,
+																						"object": {
+																							"type": "ObjectExpression",
+																							"start": 1019,
+																							"end": 1053,
+																							"properties": [
+																								{
+																									"type": "Property",
+																									"start": 1026,
+																									"end": 1047,
+																									"method": true,
+																									"shorthand": false,
+																									"computed": false,
+																									"key": {
+																										"type": "Identifier",
+																										"start": 1026,
+																										"end": 1027,
+																										"name": "m"
+																									},
+																									"value": {
+																										"type": "FunctionExpression",
+																										"start": 1027,
+																										"end": 1047,
+																										"id": null,
+																										"expression": false,
+																										"generator": false,
+																										"async": false,
+																										"params": [],
+																										"body": {
+																											"type": "BlockStatement",
+																											"start": 1030,
+																											"end": 1047,
+																											"body": [
+																												{
+																													"type": "ExpressionStatement",
+																													"start": 1038,
+																													"end": 1040,
+																													"expression": {
+																														"type": "Identifier",
+																														"start": 1038,
+																														"end": 1039,
+																														"name": "a"
+																													}
+																												}
+																											]
+																										}
+																									},
+																									"kind": "init"
+																								}
+																							]
+																						},
+																						"property": {
+																							"type": "Identifier",
+																							"start": 1055,
+																							"end": 1056,
+																							"name": "m"
+																						},
+																						"computed": false,
+																						"optional": false
+																					},
+																					"arguments": [],
+																					"optional": false
+																				}
+																			}
+																		]
+																	}
+																}
+															}
+														]
+													}
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 1070,
+													"end": 1074,
+													"name": "name"
+												},
+												"computed": false,
+												"optional": false
+											}
+										},
+										{
+											"type": "ExpressionStatement",
+											"start": 1078,
+											"end": 1115,
+											"expression": {
+												"type": "CallExpression",
+												"start": 1078,
+												"end": 1114,
+												"callee": {
+													"type": "MemberExpression",
+													"start": 1078,
+													"end": 1108,
+													"object": {
+														"type": "FunctionExpression",
+														"start": 1079,
+														"end": 1102,
+														"id": null,
+														"expression": false,
+														"generator": false,
+														"async": false,
+														"params": [],
+														"body": {
+															"type": "BlockStatement",
+															"start": 1091,
+															"end": 1102,
+															"body": [
+																{
+																	"type": "ExpressionStatement",
+																	"start": 1096,
+																	"end": 1098,
+																	"expression": {
+																		"type": "Identifier",
+																		"start": 1096,
+																		"end": 1097,
+																		"name": "a"
+																	}
+																}
+															]
+														}
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 1104,
+														"end": 1108,
+														"name": "call"
+													},
+													"computed": false,
+													"optional": false
+												},
+												"arguments": [
+													{
+														"type": "ThisExpression",
+														"start": 1109,
+														"end": 1113
+													}
+												],
+												"optional": false
+											}
+										}
+									]
+								}
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 1120,
+								"end": 1124,
+								"name": "call"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "ThisExpression",
+								"start": 1125,
+								"end": 1129
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " nested",
+							"start": 961,
+							"end": 970
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1200,
+					"end": 1279,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1200,
+						"end": 1278,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 1200,
+							"end": 1276,
+							"object": {
+								"type": "CallExpression",
+								"start": 1200,
+								"end": 1271,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 1200,
+									"end": 1252,
+									"object": {
+										"type": "CallExpression",
+										"start": 1200,
+										"end": 1247,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 1200,
+											"end": 1228,
+											"object": {
+												"type": "FunctionExpression",
+												"start": 1201,
+												"end": 1222,
+												"id": null,
+												"expression": false,
+												"generator": false,
+												"async": false,
+												"params": [],
+												"body": {
+													"type": "BlockStatement",
+													"start": 1213,
+													"end": 1222,
+													"body": [
+														{
+															"type": "ExpressionStatement",
+															"start": 1217,
+															"end": 1219,
+															"expression": {
+																"type": "Identifier",
+																"start": 1217,
+																"end": 1218,
+																"name": "a"
+															}
+														}
+													]
+												}
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 1227,
+												"end": 1228,
+												"name": "b"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "ArrowFunctionExpression",
+												"start": 1229,
+												"end": 1246,
+												"id": null,
+												"expression": false,
+												"generator": false,
+												"async": false,
+												"params": [],
+												"body": {
+													"type": "BlockStatement",
+													"start": 1235,
+													"end": 1246,
+													"body": [
+														{
+															"type": "ExpressionStatement",
+															"start": 1240,
+															"end": 1242,
+															"expression": {
+																"type": "Identifier",
+																"start": 1240,
+																"end": 1241,
+																"name": "a"
+															}
+														}
+													]
+												}
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1251,
+										"end": 1252,
+										"name": "c"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 1253,
+										"end": 1270,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 1259,
+											"end": 1270,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 1264,
+													"end": 1266,
+													"expression": {
+														"type": "Identifier",
+														"start": 1264,
+														"end": 1265,
+														"name": "a"
+													}
+												}
+											]
+										}
+									}
+								],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 1275,
+								"end": 1276,
+								"name": "d"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " in a chain that breaks, with a statement in its arguments too",
+							"start": 1134,
+							"end": 1198
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 1314,
+					"end": 1409,
+					"test": {
+						"type": "Identifier",
+						"start": 1318,
+						"end": 1319,
+						"name": "b"
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 1323,
+						"end": 1360,
+						"expression": {
+							"type": "CallExpression",
+							"start": 1323,
+							"end": 1359,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 1323,
+								"end": 1353,
+								"object": {
+									"type": "FunctionExpression",
+									"start": 1324,
+									"end": 1347,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BlockStatement",
+										"start": 1336,
+										"end": 1347,
+										"body": [
+											{
+												"type": "ExpressionStatement",
+												"start": 1341,
+												"end": 1343,
+												"expression": {
+													"type": "Identifier",
+													"start": 1341,
+													"end": 1342,
+													"name": "a"
+												}
+											}
+										]
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 1349,
+									"end": 1353,
+									"name": "call"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"arguments": [
+								{
+									"type": "ThisExpression",
+									"start": 1354,
+									"end": 1358
+								}
+							],
+							"optional": false
+						}
+					},
+					"alternate": {
+						"type": "ExpressionStatement",
+						"start": 1369,
+						"end": 1409,
+						"expression": {
+							"type": "MemberExpression",
+							"start": 1369,
+							"end": 1408,
+							"object": {
+								"type": "ClassExpression",
+								"start": 1370,
+								"end": 1402,
+								"id": null,
+								"superClass": null,
+								"body": {
+									"type": "ClassBody",
+									"start": 1376,
+									"end": 1402,
+									"body": [
+										{
+											"type": "MethodDefinition",
+											"start": 1381,
+											"end": 1398,
+											"static": false,
+											"computed": false,
+											"key": {
+												"type": "Identifier",
+												"start": 1381,
+												"end": 1382,
+												"name": "m"
+											},
+											"kind": "method",
+											"value": {
+												"type": "FunctionExpression",
+												"start": 1382,
+												"end": 1398,
+												"id": null,
+												"expression": false,
+												"generator": false,
+												"async": false,
+												"params": [],
+												"body": {
+													"type": "BlockStatement",
+													"start": 1385,
+													"end": 1398,
+													"body": [
+														{
+															"type": "ExpressionStatement",
+															"start": 1391,
+															"end": 1393,
+															"expression": {
+																"type": "Identifier",
+																"start": 1391,
+																"end": 1392,
+																"name": "a"
+															}
+														}
+													]
+												}
+											}
+										}
+									]
+								}
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 1404,
+								"end": 1408,
+								"name": "name"
+							},
+							"computed": false,
+							"optional": false
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " as another statement's body",
+							"start": 1282,
+							"end": 1312
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 1411,
+					"end": 1455,
+					"init": null,
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 1422,
+						"end": 1455,
+						"expression": {
+							"type": "CallExpression",
+							"start": 1422,
+							"end": 1454,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 1422,
+								"end": 1452,
+								"object": {
+									"type": "ObjectExpression",
+									"start": 1423,
+									"end": 1449,
+									"properties": [
+										{
+											"type": "Property",
+											"start": 1428,
+											"end": 1445,
+											"method": true,
+											"shorthand": false,
+											"computed": false,
+											"key": {
+												"type": "Identifier",
+												"start": 1428,
+												"end": 1429,
+												"name": "m"
+											},
+											"value": {
+												"type": "FunctionExpression",
+												"start": 1429,
+												"end": 1445,
+												"id": null,
+												"expression": false,
+												"generator": false,
+												"async": false,
+												"params": [],
+												"body": {
+													"type": "BlockStatement",
+													"start": 1432,
+													"end": 1445,
+													"body": [
+														{
+															"type": "ExpressionStatement",
+															"start": 1438,
+															"end": 1440,
+															"expression": {
+																"type": "Identifier",
+																"start": 1438,
+																"end": 1439,
+																"name": "a"
+															}
+														}
+													]
+												}
+											},
+											"kind": "init"
+										}
+									]
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 1451,
+									"end": 1452,
+									"name": "m"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"arguments": [],
+							"optional": false
+						}
+					}
+				},
+				{
+					"type": "WhileStatement",
+					"start": 1457,
+					"end": 1506,
+					"test": {
+						"type": "Identifier",
+						"start": 1464,
+						"end": 1465,
+						"name": "b"
+					},
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 1469,
+						"end": 1506,
+						"expression": {
+							"type": "CallExpression",
+							"start": 1469,
+							"end": 1505,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 1469,
+								"end": 1499,
+								"object": {
+									"type": "FunctionExpression",
+									"start": 1470,
+									"end": 1493,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BlockStatement",
+										"start": 1482,
+										"end": 1493,
+										"body": [
+											{
+												"type": "ExpressionStatement",
+												"start": 1487,
+												"end": 1489,
+												"expression": {
+													"type": "Identifier",
+													"start": 1487,
+													"end": 1488,
+													"name": "a"
+												}
+											}
+										]
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 1495,
+									"end": 1499,
+									"name": "call"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"arguments": [
+								{
+									"type": "ThisExpression",
+									"start": 1500,
+									"end": 1504
+								}
+							],
+							"optional": false
+						}
+					}
+				},
+				{
+					"type": "LabeledStatement",
+					"start": 1508,
+					"end": 1546,
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 1511,
+						"end": 1546,
+						"expression": {
+							"type": "CallExpression",
+							"start": 1511,
+							"end": 1545,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 1511,
+								"end": 1539,
+								"object": {
+									"type": "FunctionExpression",
+									"start": 1512,
+									"end": 1533,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BlockStatement",
+										"start": 1524,
+										"end": 1533,
+										"body": [
+											{
+												"type": "ExpressionStatement",
+												"start": 1528,
+												"end": 1530,
+												"expression": {
+													"type": "Identifier",
+													"start": 1528,
+													"end": 1529,
+													"name": "a"
+												}
+											}
+										]
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 1535,
+									"end": 1539,
+									"name": "call"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"arguments": [
+								{
+									"type": "ThisExpression",
+									"start": 1540,
+									"end": 1544
+								}
+							],
+							"optional": false
+						}
+					},
+					"label": {
+						"type": "Identifier",
+						"start": 1508,
+						"end": 1509,
+						"name": "c"
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1576,
+					"end": 1642,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1582,
+							"end": 1641,
+							"id": {
+								"type": "Identifier",
+								"start": 1582,
+								"end": 1583,
+								"name": "d"
+							},
+							"init": {
+								"type": "ArrowFunctionExpression",
+								"start": 1586,
+								"end": 1641,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 1592,
+									"end": 1641,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 1596,
+											"end": 1633,
+											"expression": {
+												"type": "CallExpression",
+												"start": 1596,
+												"end": 1632,
+												"callee": {
+													"type": "MemberExpression",
+													"start": 1596,
+													"end": 1626,
+													"object": {
+														"type": "FunctionExpression",
+														"start": 1597,
+														"end": 1620,
+														"id": null,
+														"expression": false,
+														"generator": false,
+														"async": false,
+														"params": [],
+														"body": {
+															"type": "BlockStatement",
+															"start": 1609,
+															"end": 1620,
+															"body": [
+																{
+																	"type": "ExpressionStatement",
+																	"start": 1614,
+																	"end": 1616,
+																	"expression": {
+																		"type": "Identifier",
+																		"start": 1614,
+																		"end": 1615,
+																		"name": "a"
+																	}
+																}
+															]
+														}
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 1622,
+														"end": 1626,
+														"name": "call"
+													},
+													"computed": false,
+													"optional": false
+												},
+												"arguments": [
+													{
+														"type": "ThisExpression",
+														"start": 1627,
+														"end": 1631
+													}
+												],
+												"optional": false
+											}
+										},
+										{
+											"type": "ExpressionStatement",
+											"start": 1636,
+											"end": 1638,
+											"expression": {
+												"type": "Identifier",
+												"start": 1636,
+												"end": 1637,
+												"name": "a"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " inside a function body",
+							"start": 1549,
+							"end": 1574
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 1644,
+					"end": 1709,
+					"id": {
+						"type": "Identifier",
+						"start": 1650,
+						"end": 1651,
+						"name": "E"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 1652,
+						"end": 1709,
+						"body": [
+							{
+								"type": "MethodDefinition",
+								"start": 1656,
+								"end": 1706,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 1656,
+									"end": 1657,
+									"name": "m"
+								},
+								"kind": "method",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 1657,
+									"end": 1706,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BlockStatement",
+										"start": 1660,
+										"end": 1706,
+										"body": [
+											{
+												"type": "ExpressionStatement",
+												"start": 1665,
+												"end": 1702,
+												"expression": {
+													"type": "CallExpression",
+													"start": 1665,
+													"end": 1701,
+													"callee": {
+														"type": "MemberExpression",
+														"start": 1665,
+														"end": 1699,
+														"object": {
+															"type": "ObjectExpression",
+															"start": 1666,
+															"end": 1696,
+															"properties": [
+																{
+																	"type": "Property",
+																	"start": 1672,
+																	"end": 1691,
+																	"method": true,
+																	"shorthand": false,
+																	"computed": false,
+																	"key": {
+																		"type": "Identifier",
+																		"start": 1672,
+																		"end": 1673,
+																		"name": "m"
+																	},
+																	"value": {
+																		"type": "FunctionExpression",
+																		"start": 1673,
+																		"end": 1691,
+																		"id": null,
+																		"expression": false,
+																		"generator": false,
+																		"async": false,
+																		"params": [],
+																		"body": {
+																			"type": "BlockStatement",
+																			"start": 1676,
+																			"end": 1691,
+																			"body": [
+																				{
+																					"type": "ExpressionStatement",
+																					"start": 1683,
+																					"end": 1685,
+																					"expression": {
+																						"type": "Identifier",
+																						"start": 1683,
+																						"end": 1684,
+																						"name": "a"
+																					}
+																				}
+																			]
+																		}
+																	},
+																	"kind": "init"
+																}
+															]
+														},
+														"property": {
+															"type": "Identifier",
+															"start": 1698,
+															"end": 1699,
+															"name": "m"
+														},
+														"computed": false,
+														"optional": false
+													},
+													"arguments": [],
+													"optional": false
+												}
+											}
+										]
+									}
+								}
+							}
+						]
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

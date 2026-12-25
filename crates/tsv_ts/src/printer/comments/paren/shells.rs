@@ -349,17 +349,6 @@ impl<'a> Printer<'a> {
             return AsiOperandShell::Shell(self.append_shell_outside_run(seq, close, boundary_end));
         }
 
-        // The shell's `(` is the statement's first token whenever the statement's leftmost
-        // node is inside the operand, so it already discharges what the expression-statement
-        // wrap exists for — keeping the statement from starting with `{` / `function` /
-        // `class`. Clearing the target stops the operand adding a second pair inside this
-        // one (`(⏎\t({ a: 1 }) // c⏎) as const`). Not restored afterwards: a rebuild under a
-        // conditional group must reach the same answer, and the target is cleared per
-        // statement by `build_expression_statement_doc` regardless. A nested cast never
-        // owns the target (it is set for the statement's leftmost node only), so this is a
-        // no-op there.
-        self.expr_stmt_paren_target.set(None);
-
         // The opening-delimiter rule at this shell's `(`: a `//` the author glued to it
         // keeps that line ([`Self::split_located_paren_glued_run`]), as at every other
         // opening delimiter. The doc carries its own leading space.
@@ -391,7 +380,14 @@ impl<'a> Printer<'a> {
         if let Some(run) = leading_run {
             body.push(run);
         }
-        body.push(match &expr.kind {
+        // The shell's `(` is the statement's first token whenever the statement's leftmost
+        // node is inside the operand, so it already discharges what the expression-statement
+        // wrap exists for — keeping the statement from starting with `{` / `function` /
+        // `class`. Withholding the target stops the operand adding a second pair inside this
+        // one (`(⏎\t({ a: 1 }) // c⏎) as const`). Withheld for the operand's build alone: the
+        // statement's leftmost node may sit outside this shell and be built after it
+        // (`(let)[(b // c⏎)++].d().e().f()`).
+        let operand = self.with_expr_stmt_paren_target(None, || match &expr.kind {
             // Bare: the shell composed below IS the sequence's required pair. Its own
             // printer takes the owned-comment claim ([`Self::build_sequence_doc_bare`] →
             // the run form), so this arm needs none.
@@ -420,6 +416,7 @@ impl<'a> Printer<'a> {
                 )
             }),
         });
+        body.push(operand);
         if let Some((trailing, _needs_break)) = self.trailing_paren_comment_parts(gap, inner_end) {
             body.extend(trailing);
         }

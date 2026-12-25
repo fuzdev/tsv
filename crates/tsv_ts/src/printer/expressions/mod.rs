@@ -81,14 +81,15 @@ struct BinaryCastShell {
 
 impl<'a> Printer<'a> {
     /// Wrap `doc` in parens when `span` is the object/function/class node that
-    /// starts the enclosing expression statement (set by `build_expression_statement_doc`
-    /// via `leftmost_no_lookahead`). Consumes the target so it fires exactly once:
-    /// `(class {}).foo` wraps the class, not the whole member expression.
+    /// starts the enclosing expression statement
+    /// ([`Self::expr_stmt_nested_paren_target`]): `(class {}).foo` wraps the class, not the
+    /// whole member expression.
     pub(in crate::printer) fn maybe_wrap_expr_stmt_paren(&self, span: Span, doc: DocId) -> DocId {
         // Matched by span, not consumed: a chain may rebuild its base across
         // conditional-group variants (`({a: 1}).b().c()`), so consuming the target on
         // the first (possibly discarded) build would leave the selected variant
-        // unwrapped. The target is cleared once per statement in build_expression_statement.
+        // unwrapped. The target is scoped to its statement's own build
+        // ([`Self::with_expr_stmt_paren_target`]).
         if self.expr_stmt_paren_target.get() == Some(span) {
             self.d().parens(doc)
         } else {

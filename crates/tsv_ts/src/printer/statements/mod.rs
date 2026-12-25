@@ -506,28 +506,27 @@ impl<'a> Printer<'a> {
         stmt: ast::ExpressionStatement,
         nested_paren: Option<Span>,
     ) -> DocId {
-        self.expr_stmt_paren_target.set(nested_paren);
-
-        self.is_expression_statement.set(true);
-        let doc = match self.view.expr(stmt.expression) {
-            // One of prettier's two `printSequenceExpression` parent arms (the `for`
-            // head is the other): the operands after the first take a continuation
-            // indent. Claimed here rather than in the expression dispatch because
-            // that is where the parent is known — a sequence nested deeper inside
-            // this statement is an ordinary operand and keeps the default layout.
-            Expression {
-                span,
-                kind: ExpressionKind::SequenceExpression(seq),
-            } => self.build_sequence_doc(*seq, *span, SeqLayout::Indented),
-            // Everything else takes the ordinary dispatch, which is where a
-            // binary picks up the continuation indent an `ExpressionStatement`
-            // parent gets from prettier's fall-through (a labeled statement's
-            // body IS an expression statement, so it rides along).
-            expr => self.build_expression_doc(expr),
-        };
-        self.is_expression_statement.set(false);
-        self.expr_stmt_paren_target.set(None);
-        doc
+        self.with_expr_stmt_paren_target(nested_paren, || {
+            self.is_expression_statement.set(true);
+            let doc = match self.view.expr(stmt.expression) {
+                // One of prettier's two `printSequenceExpression` parent arms (the `for`
+                // head is the other): the operands after the first take a continuation
+                // indent. Claimed here rather than in the expression dispatch because
+                // that is where the parent is known — a sequence nested deeper inside
+                // this statement is an ordinary operand and keeps the default layout.
+                Expression {
+                    span,
+                    kind: ExpressionKind::SequenceExpression(seq),
+                } => self.build_sequence_doc(*seq, *span, SeqLayout::Indented),
+                // Everything else takes the ordinary dispatch, which is where a
+                // binary picks up the continuation indent an `ExpressionStatement`
+                // parent gets from prettier's fall-through (a labeled statement's
+                // body IS an expression statement, so it rides along).
+                expr => self.build_expression_doc(expr),
+            };
+            self.is_expression_statement.set(false);
+            doc
+        })
     }
 
     /// The non-directive expression statement's VALUE — the expression plus whatever parens
@@ -609,9 +608,8 @@ impl<'a> Printer<'a> {
         // Build the expression once — or not at all, when the freeze replaces its doc
         // with the verbatim slice. `is_expression_statement` is the context flag for chain
         // handling: it allows short identifier names to merge with the first call. The
-        // matching node's doc builder consumes the (non-consuming, span-matched) paren
-        // target and wraps itself; clear it afterward so it can't leak into a sibling
-        // statement.
+        // matching node's doc builder reads the span-matched paren target and wraps itself;
+        // the target is scoped to this build, so it can't leak into a sibling statement.
         // The plain statement IS its expression, so the `;` follows the value directly and
         // its gap may take over the value's trailing region ([`Printer::with_statement_tail`]);
         // a statement that wraps its value in parens of its own keeps the region inside them.

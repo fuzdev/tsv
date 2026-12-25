@@ -384,6 +384,10 @@ pub(crate) struct Printer<'a> {
     pub(crate) canonical: bool,
     /// Whether we're currently inside an expression statement (for chain merging decisions)
     /// Uses Cell for interior mutability so doc builders (&self) can set this
+    ///
+    /// Cleared rather than restored: the expression dispatch takes it on entry and hands it
+    /// to a chain alone, which reads it ahead of building anything, so a statement nested in
+    /// that chain finds no answer left to overwrite.
     pub(crate) is_expression_statement: Cell<bool>,
     /// Whether we're inside a curried arrow chain that `arrow_chain_should_break` forced
     /// open, on the DEFAULT arrow path (the flattened `build_arrow_chain_doc` never sets it —
@@ -529,8 +533,9 @@ pub(crate) struct Printer<'a> {
     /// member/binary/etc. chain: `(class {}).foo`, `({}).foo`, `(class {}) + 1`,
     /// `({a: 1}).b().c()`. Matches prettier's `startsWithNoLookaheadToken` traversal.
     /// Keyed by span (not consumed, like `leftmost_pair_target`) so a chain
-    /// rebuilding its base across conditional-group variants wraps consistently; cleared
-    /// once per statement in `build_expression_statement_doc`.
+    /// rebuilding its base across conditional-group variants wraps consistently; set and
+    /// restored around each statement-head build ([`Self::with_expr_stmt_paren_target`]),
+    /// since the target node's own body can hold statements.
     pub(crate) expr_stmt_paren_target: Cell<Option<Span>>,
     /// Spans of the ternaries whose enclosing parens must **expand** onto their own lines
     /// (`(⏎\tcond ? a : b⏎) as T`) instead of hanging — prettier's

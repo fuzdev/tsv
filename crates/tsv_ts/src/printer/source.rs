@@ -472,11 +472,12 @@ impl<'a> Printer<'a> {
     /// Run `f` with [`Self::expr_stmt_paren_target`] set to `target`, restoring whatever
     /// was there before.
     ///
-    /// Restore, not clear: a statement-head position can nest inside another one
-    /// (a `for` header inside an expression statement whose own target is still live),
-    /// so clearing would strand the outer wrap. Scoped rather than open-coded because the
-    /// callers have early returns above them, and a restore skipped by one leaks a paren
-    /// onto the next sibling — a shape the fixtures don't reach.
+    /// Every write of the target goes through here. Restore, not clear: a statement-head
+    /// position nests inside another one — a function, class or object the outer statement
+    /// starts with holds statements of its own — and the outer node asks for its pair after
+    /// they are built (`(function () { a; }).call(this);`), so clearing would strand it.
+    /// Scoped rather than open-coded because a restore skipped by an early return leaks a
+    /// paren onto the next sibling — a shape the fixtures don't reach.
     pub(crate) fn with_expr_stmt_paren_target<R>(
         &self,
         target: Option<Span>,
