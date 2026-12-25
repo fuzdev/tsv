@@ -19,7 +19,7 @@ use tsv_lang::store::push_row;
 use tsv_lang::{Error, Span, TAB_WIDTH};
 
 use super::expression_lookahead::{
-    ArrowHead, has_line_terminator_between, matching_angle_close,
+    ArrowHead, has_line_terminator_between, is_greater_equal_op, matching_angle_close,
     type_args_follower_refused_by_tsc_alone, type_args_follower_refuses,
 };
 use super::expression_type_args::TypeArgScan;
@@ -2718,7 +2718,8 @@ impl<'a> Parser<'a> {
     /// properties, a declarator list, parameter defaults, enum members. tsc and
     /// acorn-typescript read those as comparisons because both parse the list for real
     /// and back off it (`parseTypeArgumentsInExpression` under `tryParse`,
-    /// `tsTryParseAndCatch`); so does this.
+    /// `tsTryParseAndCatch`); so does this. A tail the type grammar closes on the `>` of a
+    /// `>=` spells no list either: that is one token, and the lookahead matched a later `>`.
     ///
     /// **What is tried is the tail alone.** The `<` and the first argument are parsed
     /// committed ([`Parser::parse_type_argument_list_head`]), as is a list with no
@@ -2820,7 +2821,11 @@ impl<'a> Parser<'a> {
             // no separator: the lookahead graded everything this list holds
             return self.parse_type_argument_list_tail(start, first).map(Some);
         }
-        let tail = self.parse_type_argument_list_tail(start, first);
+        let mut tail = self.parse_type_argument_list_tail(start, first);
+        // A `>=` closes no list: `fn(a < b, c >= d, e > (f, g))`.
+        if tail.is_ok() && is_greater_equal_op(self.source.as_bytes(), self.prev_end - 1) {
+            tail = Err(self.error_msg("Type arguments cannot be followed by this token"));
+        }
         match self.settle(tail) {
             Ok(type_arguments) => Ok(Some(type_arguments)),
             Err(error)

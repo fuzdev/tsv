@@ -1020,9 +1020,14 @@ argument and matches delimiters behind its first `,`, so the parser tries the li
 checkpoint (`Parser::parse_type_arguments_or_rewind`): the `<` and the first argument are
 read committed — a failure there is the list's own, which is what keeps every region
 above claimed — and where the type grammar stops past the separator, the parse rewinds
-and the `<` is the comparison operator both oracles read. That takes every carrier of
-comma siblings: call and `new` arguments, array elements, a sequence, object properties,
-a declarator list, parameter and destructuring defaults, enum members —
+and the `<` is the comparison operator both oracles read. A `>=` is one token and closes
+no list, there or behind the first argument (`fn(a < b, c >= d, e > (f, g))`,
+`x = c < d >= e || f > (g, h)`,
+[relational_sibling_greater_equal](../tests/fixtures/typescript/expressions/binary/relational_sibling_greater_equal/)).
+A list nested in the first argument still claims its region past one, a **known
+over-rejection** (`fn(a < b < c, d >= e, f >> (g, h))`). The fallback takes every carrier
+of comma siblings: call and `new` arguments, array elements, a sequence, object
+properties, a declarator list, parameter and destructuring defaults, enum members —
 [relational_sibling_value_tail](../tests/fixtures/typescript/expressions/binary/relational_sibling_value_tail/),
 and in a template
 [svelte/expressions/relational_sibling_value_tail](../tests/fixtures/svelte/expressions/relational_sibling_value_tail/).

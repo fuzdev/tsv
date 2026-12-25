@@ -109,6 +109,107 @@ fn error(source: &str) -> (String, String) {
     (message, header)
 }
 
+/// A `>=` is one token, so its `>` closes no list, though a `>` further on is one the
+/// lookahead takes for the close: past a separator, where the type parser would stop on it,
+/// and behind the first argument, where the lookahead must refuse the list itself.
+#[test]
+fn a_greater_equal_closes_no_list() {
+    for source in [
+        "fn(a < b, c >= d, e > (f, g));",
+        "fn(a < b, c >= d, e > `t`);",
+        "fn(a < b, c >= d, e >= f, g > (h, i));",
+        "fn(i < n, j >= m, k > (l + 1) * 2);",
+        "x = [a < b, c >= d, e > (f, g)];",
+        "class C {\n\tp = fn(a < b, c >= d, e > (f, g));\n}",
+        // the first argument, whatever operand ends there
+        "x = c < d >= e || f > (g, h);",
+        "x = c < d >= e > (f, g);",
+        "fn(c < d >= e, f > (g, h));",
+        "fn(a < b.c >= d, e > (f, g));",
+        "fn(a < b[c] >= d, e > (f, g));",
+        "fn(a < 1 >= d, e > (f, g));",
+        "fn(a < typeof b >= d, e > (f, g));",
+        // a second `<` in the tail, whose own list the `>=` would close
+        "fn(a < b, c < d >= e, f > (g, h));",
+    ] {
+        assert_two_comparisons(source, source);
+    }
+    for (source, printed) in [
+        (
+            "fn(a < b, c<d>= e, f > (g, h));",
+            "fn(a < b, c < d >= e, f > (g, h));",
+        ),
+        (
+            "fn(a < b, (c >= d), e > (f, g));",
+            "fn(a < b, c >= d, e > (f, g));",
+        ),
+        (
+            "new A < b >= c, d > (e, f);",
+            "(new A() < b >= c, d > (e, f));",
+        ),
+        // a shift assignment, whose last `>` the `=` takes
+        (
+            "fn(a < b<c, d >>= e, f > (g, h));",
+            "fn(a < b < c, d >>= e, f > (g, h));",
+        ),
+        (
+            "fn(a < b<c<d, i >>>= e, f > (g, h));",
+            "fn(a < b < c < d, i >>>= e, f > (g, h));",
+        ),
+    ] {
+        assert_two_comparisons(source, printed);
+    }
+    // a closer whose parenthesized operand holds another `>`: the first pass settles the pair
+    for source in [
+        "fn(a < b, c >= d, e > (!(f > g)));",
+        "fn(a < b, c >= d, e > (void (f > g)));",
+        "fn(a < b, c >= d, e > (f(g > h)));",
+        "fn(a < b, c >= d, e > (f[g > h]));",
+        "fn(a < b, (c >= d), e > (!(f > g)));",
+    ] {
+        assert!(!has_type_arguments(&stable(source)), "{source}");
+    }
+}
+
+/// A `>` glued to an arrow or to an equality is no comparison and no list's close to either
+/// parser, and neither is a `>=` with no operand behind it. Past a gap the `>=` compares the
+/// instantiation the list makes.
+#[test]
+fn an_equals_token_glued_to_a_close_stays_rejected() {
+    for source in [
+        "f<A>=> x;",
+        "f<A, B>=> x;",
+        "f<A>== x;",
+        "f<A, B>== x;",
+        "f<A, B>=;",
+    ] {
+        assert!(rejects(source), "{source}");
+    }
+    for (source, printed) in [
+        ("f<A, B>(x);", "f<A, B>(x);"),
+        ("x = f<A, B> >= c;", "x = (f<A, B>) >= c;"),
+    ] {
+        assert_eq!(stable(source), printed);
+        assert!(has_type_arguments(source), "{source}");
+    }
+}
+
+/// A nest that closes on a `>=` behind three more `>` is no expression, and is refused once
+/// rather than graded again from every `<` in it.
+#[test]
+fn a_nest_closed_on_a_greater_equal_is_refused_once() {
+    let depth = 1000;
+    let source = format!(
+        "x = f{}{}= y, g > (1);",
+        "<A".repeat(depth),
+        ">".repeat(depth)
+    );
+    let start = Instant::now();
+    assert!(rejects(&source));
+    let elapsed = start.elapsed();
+    assert!(elapsed < Duration::from_secs(2), "{elapsed:?}");
+}
+
 #[test]
 fn a_tail_that_is_no_list_reads_as_two_comparisons() {
     for (source, printed) in [

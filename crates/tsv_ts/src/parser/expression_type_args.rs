@@ -864,6 +864,14 @@ fn type_arg_region_walk(
                     continue 'operand;
                 }
 
+                // `>=` is one token too, and closes no list: `c < d >= e || f > (g, h)` is
+                // comparisons, whatever `>` stands further on. Behind three more `>` it is no
+                // expression, and the claim stands: refused, a nest that closes there would be
+                // graded again from each `<` in it.
+                b'>' if is_greater_equal_op(bytes, pos) && !bytes[..pos].ends_with(b">>>") => {
+                    return false;
+                }
+
                 // At the list's own level a `>` closes the list and a `,` separates its
                 // arguments. Each is confirmed by scanning for the matching `>` — which
                 // rejects a trailing identifier, so `a < b > c` stays a comparison. (`,` is
