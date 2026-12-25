@@ -537,7 +537,7 @@ impl<'a> Printer<'a> {
     /// at every one of these positions is the `{`, the previous child's `;` / `}` / `*/`, or
     /// the `<style>`'s `>`. Emitted after the indent this printer regenerates, flush against
     /// the head.
-    pub(crate) fn write_head_boundary_ws(&mut self, start: u32) {
+    pub(super) fn write_head_boundary_ws(&mut self, start: u32) {
         let kept = self.preserved_boundary_ws(0, start);
         if !kept.is_empty() {
             self.write(&kept);
@@ -562,7 +562,7 @@ impl<'a> Printer<'a> {
     ///
     /// Unfloored for the reason [`Self::write_head_boundary_ws`] is: the backward scan
     /// settles at a comment's `*/` at the latest, since a directive always precedes the node.
-    pub(crate) fn frozen_slice_span(&self, span: Span) -> Span {
+    pub(super) fn frozen_slice_span(&self, span: Span) -> Span {
         if !self.holds_boundary_ws {
             return span;
         }
@@ -585,7 +585,7 @@ impl<'a> Printer<'a> {
     /// the gap, and both block emitters regenerate it. Floored on the last child's end so the
     /// sweep can never reach into a declaration's own value, where the same code point is
     /// CONTENT (`color: a<NBSP>b`); with no child at all the floor is the `{`.
-    pub(crate) fn write_block_tail_boundary_ws(
+    pub(super) fn write_block_tail_boundary_ws(
         &mut self,
         children: &[CssBlockChild],
         block_span: Span,

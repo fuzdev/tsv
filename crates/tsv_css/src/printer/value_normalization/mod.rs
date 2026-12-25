@@ -8,9 +8,9 @@ mod colors;
 mod numbers;
 mod splitting;
 
-pub(crate) use colors::format_color_from_source;
-pub(crate) use numbers::normalize_dimension_from_source;
-pub(crate) use splitting::{
+pub(super) use colors::format_color_from_source;
+pub(super) use numbers::normalize_dimension_from_source;
+pub(super) use splitting::{
     collapse_whitespace_runs, has_closing_comma, normalize_css_whitespace, normalize_is_noop_in,
     split_args_by_comma, split_by_space_preserving_parens,
 };
@@ -39,7 +39,7 @@ use tsv_lang::printing::format_string_literal;
 /// `@container` is on neither list — prettier keeps its params raw — so it never reaches
 /// this function and its prelude stays verbatim.
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(crate) enum ValueReader {
+pub(super) enum ValueReader {
     /// A declaration value, plus an `@supports` / `@import` prelude: `parseValue`
     /// (postcss-values-parser) → `value-*` nodes, printed as
     /// `printCssNumber(value) + printUnit(unit)` / `value-word`.
@@ -163,7 +163,7 @@ pub(crate) enum ValueReader {
 /// (`@media (url(1.50): a)`, `@custom-media --a url(1.50)`). The `#` arm below is the mirror
 /// image: it *is* restricted to [`ValueReader::Value`], since `adjustNumbers` has no hash
 /// concept at all.
-pub(crate) fn normalize_value_text(input: &str, path: ValueReader) -> String {
+pub(super) fn normalize_value_text(input: &str, path: ValueReader) -> String {
     let bytes = input.as_bytes();
     let mut out = String::with_capacity(input.len());
     let mut i = 0;
@@ -838,7 +838,7 @@ fn ident_sequence_end(s: &str, start: usize) -> usize {
 /// [`feature_name_end`] draws that line. The value after a `:` is preserved, and so is a
 /// name that is case-*sensitive* rather than a keyword — a custom media `--*` above all
 /// (see [`feature_name_preserves_case`]).
-pub(crate) fn lowercase_media_feature_names(query: &str) -> Cow<'_, str> {
+pub(super) fn lowercase_media_feature_names(query: &str) -> Cow<'_, str> {
     let bytes = query.as_bytes();
     // Cheap bail: nothing to lowercase without an uppercase ASCII letter.
     if !bytes.iter().any(u8::is_ascii_uppercase) {
@@ -1178,7 +1178,7 @@ fn lowercase_feature_name(name: &str) -> Cow<'_, str> {
 /// whitespace beside it kept as one space (`boundary_run_spelling`). The trim that takes
 /// the run off the name and the spelling that restores it read one class, so the run is
 /// emitted exactly once.
-pub(crate) fn extract_property_name(
+pub(super) fn extract_property_name(
     decl_source: &str,
     colon_pos: usize,
     has_block_comment: bool,
@@ -1329,7 +1329,7 @@ fn trim_property_part_wide(property_part: &str) -> &str {
 ///
 /// Takes the already-extracted name (see [`extract_property_name`]); only the ASCII
 /// letters of a bare identifier are lowercased.
-pub(crate) fn lowercase_property_name(name: Cow<'_, str>) -> Cow<'_, str> {
+pub(super) fn lowercase_property_name(name: Cow<'_, str>) -> Cow<'_, str> {
     // Cheapest discriminator first: an all-lowercase name (the overwhelming common
     // case) has nothing to do, so bail before the substring scans below — a word at a
     // time, since every name takes this walk and nearly none has anything to find.
@@ -1358,7 +1358,7 @@ pub(crate) fn lowercase_property_name(name: Cow<'_, str>) -> Cow<'_, str> {
 /// Takes the name's **source** slice (`CssAtrule.name_span`), not the decoded
 /// `CssAtrule.name`: an escaped name still carries its `\` here, so the escape-guard
 /// below is what preserves it (the decoded form would hold a raw control char instead).
-pub(crate) fn lowercase_at_rule_name(name: &str) -> Cow<'_, str> {
+pub(super) fn lowercase_at_rule_name(name: &str) -> Cow<'_, str> {
     if !tsv_lang::swar::has_ascii_uppercase(name.as_bytes()) || name.contains('\\') {
         return Cow::Borrowed(name);
     }
@@ -1383,7 +1383,7 @@ pub(crate) fn lowercase_at_rule_name(name: &str) -> Cow<'_, str> {
 /// let source = "margin: 10px  /* test */  20px;";
 /// assert_eq!(extract_value_with_comments(source, 6), "10px /* test */ 20px");
 /// ```
-pub(crate) fn extract_value_with_comments(decl_source: &str, colon_pos: usize) -> String {
+pub(super) fn extract_value_with_comments(decl_source: &str, colon_pos: usize) -> String {
     normalize_value_with_comments(&decl_source[colon_pos + 1..])
 }
 
@@ -1400,7 +1400,7 @@ pub(crate) fn extract_value_with_comments(decl_source: &str, colon_pos: usize) -
 /// the gaps the comments sit in, then [`normalize_value_text`] for the tokens between
 /// them. This is the one name every declaration path asks both by — the width check
 /// included, so a measure and its emit can never pick different spellings.
-pub(crate) fn normalize_value_with_comments(value: &str) -> String {
+pub(super) fn normalize_value_with_comments(value: &str) -> String {
     normalize_value_text(&normalize_css_whitespace(value), ValueReader::Value)
 }
 
@@ -1408,7 +1408,7 @@ pub(crate) fn normalize_value_with_comments(value: &str) -> String {
 /// argument: the same whitespace pass (runs collapsed, paren padding trimmed, one space
 /// after a comma and around a comment), then [`ValueReader::AnyValue`]'s token pass, which
 /// requotes strings and leaves every number, unit and hash as written.
-pub(crate) fn normalize_any_value_with_comments(value: &str) -> String {
+pub(super) fn normalize_any_value_with_comments(value: &str) -> String {
     normalize_value_text(&normalize_css_whitespace(value), ValueReader::AnyValue)
 }
 

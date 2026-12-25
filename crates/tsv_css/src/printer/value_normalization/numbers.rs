@@ -21,7 +21,7 @@ use std::borrow::Cow;
 /// dimension is already canonical — neither the number nor the unit was rewritten,
 /// so the returned slice **is** `raw`; the caller (`build_dimension_doc`) maps that
 /// to an allocation-free `source_span`, mirroring the TS literal path.
-pub(crate) fn normalize_dimension_from_source(raw: &str) -> Cow<'_, str> {
+pub(in crate::printer) fn normalize_dimension_from_source(raw: &str) -> Cow<'_, str> {
     let (num_part, unit_part) = split_number_and_unit(raw);
 
     // Not a number we recognize (e.g. a bare identifier) — leave untouched.
@@ -62,7 +62,7 @@ fn split_number_and_unit(raw: &str) -> (&str, &str) {
 /// exponent, since exponents are rare in CSS and always-owning them keeps the
 /// borrow invariant (`Cow::Borrowed` ⟺ output byte-identical to `num`) trivially
 /// sound without a canonical-exponent check.
-pub(crate) fn normalize_css_number(num: &str) -> Cow<'_, str> {
+pub(super) fn normalize_css_number(num: &str) -> Cow<'_, str> {
     // A byte scan, not `num.find(['e', 'E'])`: the char-array pattern decodes a
     // char per step, and this runs once per number — the densest construct in a
     // stylesheet — for an exponent that is almost never there. `e`/`E` are ASCII,
@@ -108,7 +108,7 @@ ascii_keyword_set! {
     /// path has no unit gate at all: `printUnit` passes an unknown unit straight through,
     /// so `@supports (a: 1.50abc)` is `1.5abc` where `@media` keeps `1.50abc`. See
     /// `ValueReader`.
-    pub(crate) fn is_known_css_unit;
+    pub(super) fn is_known_css_unit;
 
     // Absolute length
     "px", "cm", "mm", "in", "pt", "pc", "q",
@@ -149,7 +149,7 @@ ascii_keyword_set! {
 /// the uppercase-free test is all that stays in line; the set lookup and the lowercasing
 /// are [`canonical_cased_unit`]'s.
 #[inline]
-pub(crate) fn canonical_unit(unit: &str) -> Cow<'_, str> {
+pub(super) fn canonical_unit(unit: &str) -> Cow<'_, str> {
     if !unit.bytes().any(|b| b.is_ascii_uppercase()) {
         return Cow::Borrowed(unit);
     }

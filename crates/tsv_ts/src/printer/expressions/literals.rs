@@ -62,7 +62,7 @@ fn rebuild_string_literal(literal: &ast::Literal, source: &str) -> String {
 ///
 /// The `Cow` face of [`string_literal_prints_verbatim`], for the caller that wants
 /// the printed *text* (its length, in `is_short_arg`) rather than a doc node.
-pub(crate) fn format_string_literal_from_ast<'s>(
+pub(super) fn format_string_literal_from_ast<'s>(
     literal: &ast::Literal,
     source: &'s str,
 ) -> Cow<'s, str> {
@@ -83,7 +83,7 @@ pub(crate) fn format_string_literal_from_ast<'s>(
 /// see prettier#1555).
 ///
 /// `raw` is the literal *with* its surrounding quotes (the source slice).
-pub(crate) fn format_directive(raw: &str) -> String {
+pub(in crate::printer) fn format_directive(raw: &str) -> String {
     // `raw` is the directive literal with its surrounding quotes (≥2 bytes), so
     // stripping one quote from each end is in bounds.
     let content = &raw[1..raw.len() - 1];
@@ -108,7 +108,7 @@ pub(crate) fn format_directive(raw: &str) -> String {
 ///
 /// BigInt literals are only lowercased (Prettier's `printBigInt`); the BigInt
 /// grammar has no exponent or fraction, so the rest of the pipeline is inert.
-pub(crate) fn normalize_number_literal(raw: &str) -> Cow<'_, str> {
+fn normalize_number_literal(raw: &str) -> Cow<'_, str> {
     // Prettier short-circuits single-character literals (`0`, `1`) — a numeric
     // literal's only single-char form is one ASCII digit, already canonical, so
     // borrow (`len == 1` is the ASCII-fast equivalent of `chars().count() == 1`).

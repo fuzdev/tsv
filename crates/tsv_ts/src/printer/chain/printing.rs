@@ -94,7 +94,7 @@ impl BaseShape {
 /// - `expanded`: If true, use forced call expansion (hardlines)
 /// - `skip_comments`: If true, skip comments for member nodes (used when comments
 ///   are handled separately by add_comments_and_break)
-pub(crate) fn print_node_inner<'a>(
+pub(super) fn print_node_inner<'a>(
     node: &ChainNode<'a>,
     printer: &Printer<'_>,
     expanded: bool,
@@ -644,7 +644,7 @@ pub(crate) fn print_node_inner<'a>(
 }
 
 /// Print a single chain node (normal mode)
-pub(crate) fn print_node<'a>(node: &ChainNode<'a>, printer: &Printer<'_>) -> DocId {
+pub(super) fn print_node<'a>(node: &ChainNode<'a>, printer: &Printer<'_>) -> DocId {
     print_node_inner(node, printer, false, false)
 }
 
@@ -653,12 +653,12 @@ pub(crate) fn print_node<'a>(node: &ChainNode<'a>, printer: &Printer<'_>) -> Doc
 //
 
 /// Print a single chain group
-pub(crate) fn print_group<'a>(group: &ChainGroup<'a>, printer: &Printer<'_>) -> DocId {
+pub(super) fn print_group<'a>(group: &ChainGroup<'a>, printer: &Printer<'_>) -> DocId {
     print_group_inner(group, printer, false, false)
 }
 
 /// Print a chain group with forced call expansion
-pub(crate) fn print_group_expanded<'a>(group: &ChainGroup<'a>, printer: &Printer<'_>) -> DocId {
+pub(super) fn print_group_expanded<'a>(group: &ChainGroup<'a>, printer: &Printer<'_>) -> DocId {
     print_group_inner(group, printer, true, false)
 }
 
@@ -666,7 +666,7 @@ pub(crate) fn print_group_expanded<'a>(group: &ChainGroup<'a>, printer: &Printer
 ///
 /// Used by ChainPartsBuilder in expanded path where `add_comments_and_break`
 /// already handles comments for the first member (emitting before the line break).
-pub(crate) fn print_group_skip_first_comments<'a>(
+pub(super) fn print_group_skip_first_comments<'a>(
     group: &ChainGroup<'a>,
     printer: &Printer<'_>,
 ) -> DocId {
@@ -674,7 +674,7 @@ pub(crate) fn print_group_skip_first_comments<'a>(
 }
 
 /// Print a chain group with forced call expansion, skipping block comments for the first member
-pub(crate) fn print_group_expanded_skip_first_comments<'a>(
+pub(super) fn print_group_expanded_skip_first_comments<'a>(
     group: &ChainGroup<'a>,
     printer: &Printer<'_>,
 ) -> DocId {
@@ -792,7 +792,7 @@ fn group_forces_list_break(group: &ChainGroup<'_>, printer: &Printer<'_>) -> boo
 /// so a base that breaks internally still keeps its lookups glued to the `)`/`}`
 /// it ends on. The per-member counterpart of [`computed_lookup_doc`], which
 /// breaks *inside* its brackets instead.
-pub(crate) fn member_lookup_group(d: &DocArena, lookup: DocId) -> DocId {
+pub(super) fn member_lookup_group(d: &DocArena, lookup: DocId) -> DocId {
     d.group(d.indent(d.concat(&[d.softline(), lookup])))
 }
 
@@ -924,7 +924,7 @@ fn print_member_access(
 /// Used by the chain builder to route chains with inside-bracket comments
 /// through the conditional_group path (instead of fill), so the bracket
 /// content can break internally.
-pub(crate) fn has_inside_bracket_comments<'a>(node: &ChainNode<'a>, printer: &Printer<'_>) -> bool {
+pub(super) fn has_inside_bracket_comments<'a>(node: &ChainNode<'a>, printer: &Printer<'_>) -> bool {
     if let ChainNode::ComputedMember {
         expr,
         object_end,
@@ -949,7 +949,7 @@ pub(crate) fn has_inside_bracket_comments<'a>(node: &ChainNode<'a>, printer: &Pr
 /// skipping over comments to avoid matching `[` inside comments.
 ///
 /// For `?.[`, returns the position of `?` (the start of the optional chain syntax).
-pub(crate) fn find_bracket_position(source: &str, start: u32, end: u32) -> u32 {
+pub(in crate::printer) fn find_bracket_position(source: &str, start: u32, end: u32) -> u32 {
     find_computed_bracket(source, start, end).open
 }
 
@@ -964,7 +964,7 @@ pub(crate) fn find_bracket_position(source: &str, start: u32, end: u32) -> u32 {
 /// comment reached no emitter at all. Returning both positions from the one scan is
 /// what keeps them from disagreeing.
 #[derive(Debug, Clone, Copy)]
-pub(crate) struct ComputedBracket {
+pub(super) struct ComputedBracket {
     /// Start of the lookup's token run: the `?` of a contiguous `?.[`, else the `[`.
     /// The chain-level gap before the lookup ends here, so a comment the author wrote
     /// between a spaced `?.` and its `[` still falls inside that gap.
@@ -976,12 +976,12 @@ pub(crate) struct ComputedBracket {
 impl ComputedBracket {
     /// The `[` itself. Derived from [`Self::inside`], which the scan set from the real
     /// bracket — never from [`Self::open`], which is the `?` on a contiguous `?.[`.
-    pub(crate) const fn bracket_pos(self) -> u32 {
+    pub(super) const fn bracket_pos(self) -> u32 {
         self.inside - 1
     }
 }
 
-pub(crate) fn find_computed_bracket(source: &str, start: u32, end: u32) -> ComputedBracket {
+pub(super) fn find_computed_bracket(source: &str, start: u32, end: u32) -> ComputedBracket {
     let bytes = source.as_bytes();
     let start_pos = start as usize;
     let end_pos = end as usize;
@@ -1040,7 +1040,7 @@ pub(crate) fn find_computed_bracket(source: &str, start: u32, end: u32) -> Compu
 // "same-line trails, later-line breaks, never merge" rule lives in one place. Only the
 // emission differs per shape — dot (here) / operator / comma — which is intentional
 // (this dot path also owns the blank-line preservation ABOVE the leading run).
-pub(crate) fn push_gap_comments_and_break(
+pub(super) fn push_gap_comments_and_break(
     parts: &mut DocBuf,
     printer: &Printer<'_>,
     object_end: u32,
@@ -1093,11 +1093,7 @@ pub(crate) fn push_gap_comments_and_break(
 /// break emitter ([`push_gap_comments_and_break`]) stops at its start, and the member access
 /// it breaks before (`print_member_access` under `skip_comments`) prints it.
 #[inline]
-pub(crate) fn after_dot_run_start(
-    printer: &Printer<'_>,
-    object_end: u32,
-    property_start: u32,
-) -> Option<u32> {
+fn after_dot_run_start(printer: &Printer<'_>, object_end: u32, property_start: u32) -> Option<u32> {
     if !printer.has_format_ignore || !printer.chain_has_comments() {
         return None;
     }
@@ -1234,7 +1230,7 @@ fn push_break_and_leading_run(
 /// boundary-less `line_suffix` copy would flush at the end of the line, merging consecutive
 /// comments into one). The `[` scan is skipped on a comment-free chain, where every gap
 /// query is empty regardless of the bound.
-pub(crate) fn node_comment_gap(node: &ChainNode<'_>, printer: &Printer<'_>) -> Option<(u32, u32)> {
+pub(super) fn node_comment_gap(node: &ChainNode<'_>, printer: &Printer<'_>) -> Option<(u32, u32)> {
     let (object_end, property_start) = node.comment_range()?;
     if matches!(node, ChainNode::ComputedMember { .. }) && printer.chain_has_comments() {
         let bracket_open = find_bracket_position(printer.get_source(), object_end, property_start);
@@ -1259,7 +1255,7 @@ pub(crate) fn node_comment_gap(node: &ChainNode<'_>, printer: &Printer<'_>) -> O
 /// whose gap answered `true` reaches the `[` scan.
 #[expect(clippy::inline_always)]
 #[inline(always)]
-pub(crate) fn chain_gap_share_any(
+pub(super) fn chain_gap_share_any(
     node: &ChainNode<'_>,
     source: &str,
     mut f: impl FnMut(u32, u32) -> bool,
@@ -1291,7 +1287,7 @@ pub(crate) fn chain_gap_share_any(
 /// they cannot disagree about where the chain breaks. `property_start` is the index's start:
 /// the gap read is the one up to the `[`, honoring `skip` ([`chain_gap_any`]); the whole-gap
 /// existence test ahead of it is only a prefilter.
-pub(crate) fn computed_gap_has_own_line_block(
+pub(in crate::printer) fn computed_gap_has_own_line_block(
     printer: &Printer<'_>,
     object_end: u32,
     property_start: u32,
@@ -1312,7 +1308,7 @@ pub(crate) fn computed_gap_has_own_line_block(
 /// computed lookup. Outlined: the chain's grouping and the member-only builder's comment test
 /// ask it only once a node is known to be computed.
 #[inline(never)]
-pub(crate) fn computed_node_gap_has_own_line_block(
+pub(super) fn computed_node_gap_has_own_line_block(
     node: &ChainNode<'_>,
     printer: &Printer<'_>,
 ) -> bool {
@@ -1353,7 +1349,7 @@ pub(crate) fn computed_node_gap_has_own_line_block(
 /// node is never the chain's TRAILING member, since `apply_paren_gaps` attributes a paren gap
 /// to a member node already pushed when a LATER one is linearized, so that scan can never meet
 /// a hole.
-pub(crate) fn chain_gap_any(
+pub(super) fn chain_gap_any(
     gap: (u32, u32),
     skip: Option<Span>,
     mut f: impl FnMut(u32, u32) -> bool,
@@ -1366,7 +1362,7 @@ pub(crate) fn chain_gap_any(
 }
 
 /// The chain-level comment gap before a group's first node — see [`node_comment_gap`].
-pub(crate) fn group_comment_gap(
+pub(super) fn group_comment_gap(
     group: &ChainGroup<'_>,
     printer: &Printer<'_>,
 ) -> Option<(u32, u32)> {
@@ -1378,11 +1374,7 @@ pub(crate) fn group_comment_gap(
 /// Returns:
 /// - `hardline` when no blank line in source
 /// - `literalline + hardline` when blank line should be preserved
-pub(crate) fn build_chain_line_break(
-    printer: &Printer<'_>,
-    object_end: u32,
-    property_start: u32,
-) -> DocId {
+fn build_chain_line_break(printer: &Printer<'_>, object_end: u32, property_start: u32) -> DocId {
     let d = printer.arena();
 
     // Check for blank line preservation (only when no comments - comments handle their own spacing)

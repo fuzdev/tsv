@@ -22,7 +22,7 @@ pub(in crate::printer) mod blocks;
 mod compact_span;
 pub(in crate::printer) mod conditional;
 pub(in crate::printer) mod functions;
-pub(crate) mod literals;
+pub(in crate::printer) mod literals;
 mod objects;
 pub(in crate::printer) mod operators;
 mod patterns;
@@ -119,7 +119,7 @@ impl<'a> Printer<'a> {
     /// be a single line: a comment bound to `expr`'s first token is prepended *inside*
     /// the doc, so a paren any parent synthesizes around it lands outside the pair. See
     /// `comments/owned.rs`.
-    pub(crate) fn build_expression_doc(&self, expr: &Expression) -> DocId {
+    pub(in crate::printer) fn build_expression_doc(&self, expr: &Expression) -> DocId {
         let doc = self.build_expression_doc_dispatch(expr);
         self.prepend_owned_leading_comment(expr, doc)
     }
@@ -1422,7 +1422,7 @@ impl<'a> Printer<'a> {
     /// Inlined to its kind test, so every argument that is no `as` / `satisfies` — nearly
     /// all of them, at every hug gate — pays no call.
     #[inline]
-    pub(crate) fn cast_shell_run_leads(&self, arg: &Expression) -> bool {
+    pub(in crate::printer) fn cast_shell_run_leads(&self, arg: &Expression) -> bool {
         matches!(
             arg.kind,
             ExpressionKind::TSAsExpression(_) | ExpressionKind::TSSatisfiesExpression(_)
@@ -1846,7 +1846,7 @@ impl<'a> Printer<'a> {
     /// what makes the instantiation a step of the left-spine walk
     /// ([`Printer::hoisted_left_side_child`]); where one does, the run stays inside it.
     /// The builder and this read the same context, so they cannot part on the pair.
-    pub(crate) fn instantiation_operand_prints_pair(
+    pub(in crate::printer) fn instantiation_operand_prints_pair(
         &self,
         inst_expr: &crate::ast::TSInstantiationExpression,
         span: Span,
@@ -2213,7 +2213,10 @@ impl<'a> Printer<'a> {
     /// now-redundant parens (`(a?.b)!` → `a?.b!`), so they are restored per-context
     /// here. Normalizes to the `!`-outside form, matching the Sprint-2 sealed-base
     /// rendering (`push_sealed_chain_base` / the chain linearizer's non-null arm).
-    pub(crate) fn build_sealed_non_null_paren_doc(&self, expr: &Expression) -> Option<DocId> {
+    pub(in crate::printer) fn build_sealed_non_null_paren_doc(
+        &self,
+        expr: &Expression,
+    ) -> Option<DocId> {
         let ExpressionKind::TSNonNullExpression(non_null) = &expr.kind else {
             return None;
         };
@@ -2259,7 +2262,7 @@ impl<'a> Printer<'a> {
 
     /// Build expression doc with indentation added to line breaks
     /// Used when expression is inside inline parens like `(expr)!`
-    pub(crate) fn build_expression_doc_with_indent_on_break(&self, expr: &Expression) -> DocId {
+    fn build_expression_doc_with_indent_on_break(&self, expr: &Expression) -> DocId {
         match &expr.kind {
             ExpressionKind::BinaryExpression(binary) => {
                 // Build binary chain with indented continuations
@@ -2470,7 +2473,7 @@ impl<'a> Printer<'a> {
     /// Structure: operand1 " /", line, operand2 " /", line, operand3
     /// In flat: `a / b / c`
     /// In break: `a /\nb /\nc` (with outer indent providing indentation)
-    pub(crate) fn build_binary_chain_for_parens(
+    pub(in crate::printer) fn build_binary_chain_for_parens(
         &self,
         binary: &BinaryExpression,
         span: Span,

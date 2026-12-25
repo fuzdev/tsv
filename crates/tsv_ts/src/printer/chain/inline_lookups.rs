@@ -126,7 +126,7 @@ pub(super) fn resolve_inline_lookups(
 ///
 /// The caller declines for any comment in `member`'s span, so the node's gap emitters have
 /// nothing to print and no `lineSuffixBoundary` is owed between the two halves.
-pub(crate) fn build_lookup_after_operand_doc(
+pub(in crate::printer) fn build_lookup_after_operand_doc(
     member: &MemberExpression,
     span: Span,
     object_doc: DocId,

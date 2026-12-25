@@ -42,7 +42,7 @@ use tsv_lang::doc::arena::{DocArena, DocId};
 /// Prettier tuned it empirically until output "looked right".
 ///
 /// Reference: prettier/src/language-js/print/assignment.js
-pub(crate) const MIN_OVERLAP_FOR_BREAK: usize = 3;
+pub(super) const MIN_OVERLAP_FOR_BREAK: usize = 3;
 
 /// Assignment layout strategies (matches prettier's chooseLayout return values)
 ///
@@ -79,7 +79,7 @@ pub enum AssignmentLayout {
 /// The two facts are mutually exclusive — a property key is never a destructuring
 /// pattern — so they are one parameter rather than two bools that could both be set.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum AssignmentLeft {
+pub(in crate::printer) enum AssignmentLeft {
     /// Nothing the layout keys on.
     Plain,
 
@@ -100,7 +100,7 @@ impl AssignmentLeft {
     /// The object-literal property's spelling: `ShortKey` when its key is short enough
     /// for prettier's `isObjectPropertyWithShortKey`, `Plain` otherwise. A property key
     /// is never a destructuring pattern, so this is the whole of that caller's answer.
-    pub(crate) fn short_key(is_short_key: bool) -> Self {
+    pub(super) fn short_key(is_short_key: bool) -> Self {
         if is_short_key {
             Self::ShortKey
         } else {
@@ -174,7 +174,7 @@ impl<'a> Printer<'a> {
 /// reached (a short key, or a simple value) — see [`Printer::build_assignment_layout`].
 /// Prettier computes `canBreakLeftDoc` eagerly; on a real corpus two thirds of those
 /// answers went unread, a doc walk apiece.
-pub(crate) fn choose_layout(
+fn choose_layout(
     right_expr: &Expression,
     left: AssignmentLeft,
     can_break_left: bool,
@@ -320,7 +320,10 @@ pub(crate) fn is_curried_arrow_chain_that_breaks(view: AstView<'_>, expr: &Expre
 /// ([`is_curried_arrow_chain_that_breaks`], which the seam breaks for instead). Such a chain
 /// takes the fluid layout and prints the operator→value gap's run behind its own softline
 /// ([`Printer::build_led_curried_chain_doc`]).
-pub(crate) fn is_curried_arrow_chain_owning_break(view: AstView<'_>, expr: &Expression) -> bool {
+pub(in crate::printer) fn is_curried_arrow_chain_owning_break(
+    view: AstView<'_>,
+    expr: &Expression,
+) -> bool {
     is_curried_arrow_chain(view, expr) && !is_curried_arrow_chain_that_breaks(view, expr)
 }
 
@@ -355,7 +358,7 @@ pub(crate) fn is_curried_arrow_chain(view: AstView<'_>, expr: &Expression) -> bo
 /// declines on it is the assignment RHS, where `choose_layout` answers the same question
 /// with `AssignmentLayout::BreakAfterOperator` and so renders the break itself — see
 /// `should_use_arrow_chain_layout`.
-pub(crate) fn arrow_chain_should_break(
+pub(in crate::printer) fn arrow_chain_should_break(
     view: AstView<'_>,
     arrow: &ast::ArrowFunctionExpression,
 ) -> bool {
@@ -403,7 +406,10 @@ pub(crate) fn arrow_chain_should_break(
 /// Note: prettier does NOT include RegexLiteral here. Regex falls through to Fluid layout,
 /// which produces the same output since regex can't break internally — the declarator twin
 /// names it outright to reach the same place.
-pub(crate) fn should_break_after_operator(expr: &Expression, printer: &Printer<'_>) -> bool {
+pub(in crate::printer) fn should_break_after_operator(
+    expr: &Expression,
+    printer: &Printer<'_>,
+) -> bool {
     // Unwrap wrapper expressions to get to the core
     let core_expr = unwrap_expression(printer.view, expr);
 
@@ -644,7 +650,7 @@ impl Printer<'_> {
 /// comments via `call_arg_has_comments`, complex type args).
 ///
 /// We have `DocArena::will_break()` infrastructure if a real gap ever surfaces.
-pub(crate) fn is_poorly_breakable_chain(expr: &Expression, printer: &Printer<'_>) -> bool {
+fn is_poorly_breakable_chain(expr: &Expression, printer: &Printer<'_>) -> bool {
     let walk = PoorlyBreakableWalk {
         printer,
         // A member-gap comment only withholds the operator break on a chain prettier
@@ -963,7 +969,11 @@ fn call_arg_has_comments(call: &ast::CallExpression, span: Span, printer: &Print
 /// Used for break-after-operator layout decisions: when a type assertion call has long args,
 /// we break after `=` instead of inside the call. If the call has short/trivial args, the
 /// type annotation can break instead.
-pub(crate) fn is_type_assertion_call(view: AstView<'_>, expr: &Expression, source: &str) -> bool {
+pub(in crate::printer) fn is_type_assertion_call(
+    view: AstView<'_>,
+    expr: &Expression,
+    source: &str,
+) -> bool {
     let call = match &expr.kind {
         ExpressionKind::TSAsExpression(as_expr) => match &view.expr(as_expr.expression).kind {
             ExpressionKind::CallExpression(call) => call,
@@ -1009,7 +1019,7 @@ fn is_member_only_chain(view: AstView<'_>, expr: &Expression) -> bool {
 /// UNDECORATED class is on the list because a decorated one never reaches it: prettier's
 /// `shouldBreakAfterOperator` answers it first, as both of tsv's layout twins do
 /// (`class_expr_has_decorators`).
-pub(crate) fn is_simple_value(view: AstView<'_>, expr: &Expression) -> bool {
+pub(in crate::printer) fn is_simple_value(view: AstView<'_>, expr: &Expression) -> bool {
     matches!(
         &expr.kind,
         ExpressionKind::Literal(lit) if matches!(
@@ -1029,7 +1039,7 @@ pub(crate) fn is_simple_value(view: AstView<'_>, expr: &Expression) -> bool {
 /// Bundles the inputs describing comments, the value-head freeze and grouping-paren
 /// boundaries around the RHS, so the layout entry point takes one value instead of
 /// four loose args.
-pub(crate) struct RhsCommentInfo {
+pub(in crate::printer) struct RhsCommentInfo {
     /// Inline comments between the operator and the RHS (e.g. `x = /** @type {T} */ (e)`);
     /// `None` when the caller handles comments separately.
     pub comments: Option<DocId>,
@@ -1072,7 +1082,7 @@ impl RhsCommentInfo {
     /// range it was taken over are one fact, and a second copy is a second answer waiting to
     /// drift. `false` where there is no gap, which is exactly right — a gap with no comments
     /// has no comment leading the RHS.
-    pub(crate) fn indentable_leads_value(&self) -> bool {
+    fn indentable_leads_value(&self) -> bool {
         self.gap.is_some_and(|gap| gap.indentable_leads_value)
     }
 
@@ -1081,7 +1091,7 @@ impl RhsCommentInfo {
     ///
     /// ⚠️ Only for a caller whose gap is provably comment-free **on page** — see the
     /// [`RhsCommentInfo::gap`] field, whose `None` this produces.
-    pub(crate) fn frozen_only(frozen: Option<Span>) -> Self {
+    pub(super) fn frozen_only(frozen: Option<Span>) -> Self {
         Self {
             comments: None,
             has_line_comment: false,
@@ -1103,7 +1113,7 @@ impl<'a> Printer<'a> {
     /// the two declarator value builders, which build their value without it.
     ///
     /// Keyed by span and not consumed, like `expr_stmt_paren_target`.
-    pub(crate) fn mark_assignment_value(&self, value: &Expression) {
+    pub(in crate::printer) fn mark_assignment_value(&self, value: &Expression) {
         self.assignment_value_target.set(Some(value.span()));
     }
 
@@ -1122,7 +1132,7 @@ impl<'a> Printer<'a> {
     /// `operator` is the operator's doc (`:`, ` =`, ` +=`, …), built by the caller where
     /// its spelling is a literal — a constant there, where a `&'static str` threaded down
     /// to this one `text()` site would be a runtime match at every layout.
-    pub(crate) fn build_assignment_layout(
+    pub(in crate::printer) fn build_assignment_layout(
         &self,
         left_doc: DocId,
         operator: DocId,
@@ -1622,7 +1632,10 @@ impl<'a> Printer<'a> {
         reason = "the shape test alone answers a non-chain: inlined, with no call"
     )]
     #[inline(always)]
-    pub(crate) fn has_breaking_comments_in_member_chain(&self, expr: &Expression) -> bool {
+    pub(in crate::printer) fn has_breaking_comments_in_member_chain(
+        &self,
+        expr: &Expression,
+    ) -> bool {
         // Only check member-only chains (no calls)
         if !is_member_only_chain(self.view, expr) {
             return false;
@@ -1645,7 +1658,10 @@ impl<'a> Printer<'a> {
     /// (`chain::computed_gap_has_own_line_block`) — so that value hugs the `=` as its `//`
     /// twin does (`const v = abc⏎\t/* c */⏎\t[k]();`), where reading only the `//` hung it
     /// below the operator with the chain a level further in.
-    pub(crate) fn has_breaking_comments_in_call_chain(&self, expr: &Expression) -> bool {
+    pub(in crate::printer) fn has_breaking_comments_in_call_chain(
+        &self,
+        expr: &Expression,
+    ) -> bool {
         chain_has_calls(self.view, expr) && self.has_breaking_comments_in_chain(expr)
     }
 
@@ -1656,7 +1672,7 @@ impl<'a> Printer<'a> {
     /// expand internally and should not use fluid layout. The import itself handles
     /// its own expansion, so the assignment should use default layout.
     /// Handles both direct imports and `await import(...)`.
-    pub(crate) fn has_import_with_trailing_comments(&self, expr: &Expression) -> bool {
+    pub(in crate::printer) fn has_import_with_trailing_comments(&self, expr: &Expression) -> bool {
         match &expr.kind {
             ExpressionKind::ImportExpression(import) => {
                 let paren_close = expr.span.end;

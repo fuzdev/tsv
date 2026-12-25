@@ -68,7 +68,7 @@ fn is_reserved_namespace_miss(name: &str) -> bool {
 /// `parent.type !== 'Root'`, the placement half of the root-only meta tag rule
 /// ([`RootOnlyMetaTag`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum ElementParent {
+pub(super) enum ElementParent {
     Root,
     Nested,
 }
@@ -79,7 +79,7 @@ pub(crate) enum ElementParent {
 /// then `svelte_meta_invalid_placement` — so they are parse errors here, at the same
 /// point ([`SvelteParser::admit_root_only_meta_tag`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum RootOnlyMetaTag {
+pub(super) enum RootOnlyMetaTag {
     Head,
     Options,
     Window,
@@ -88,7 +88,7 @@ pub(crate) enum RootOnlyMetaTag {
 }
 
 impl RootOnlyMetaTag {
-    pub(crate) fn from_tag_name(name: &str) -> Option<Self> {
+    fn from_tag_name(name: &str) -> Option<Self> {
         Some(match name.strip_prefix("svelte:")? {
             "head" => Self::Head,
             "options" => Self::Options,
@@ -209,7 +209,7 @@ fn is_tag_name_tail_run(tail: &str) -> bool {
 }
 
 /// Result type for parsing elements - either a regular element or a special element.
-pub(crate) enum ParsedElement {
+pub(super) enum ParsedElement {
     Element(Element),
     SpecialElement(SpecialElement),
 }
@@ -307,7 +307,7 @@ impl<'a> SvelteParser<'a> {
     /// outside the root is `svelte_meta_invalid_placement`; a tag that passes both is
     /// recorded as seen. The seen set is per component, so a tag anywhere earlier at the
     /// root counts, whatever sits between the two.
-    pub(crate) fn admit_root_only_meta_tag(
+    pub(super) fn admit_root_only_meta_tag(
         &mut self,
         tag: RootOnlyMetaTag,
         tag_name: &str,
@@ -337,7 +337,7 @@ impl<'a> SvelteParser<'a> {
     ///
     /// `parent` says whether the element is a direct child of the component root, which the
     /// root-only meta tags require ([`RootOnlyMetaTag`]).
-    pub(crate) fn parse_element_or_special(
+    pub(super) fn parse_element_or_special(
         &mut self,
         parent: ElementParent,
     ) -> Result<ParsedElement, Error> {

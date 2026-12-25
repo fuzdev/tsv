@@ -24,7 +24,11 @@ impl<'a> Printer<'a> {
     /// `gap_start` is the byte after the list's `<`: the seam's glue answer
     /// ([`Self::union_seam_hugs`]) — a block in the `<`→argument gap declines the hug at
     /// the seam, the union taking the list's group path with the run handed in.
-    pub(crate) fn type_arg_union_prints_hugged(&self, gap_start: u32, ty: &TSType) -> bool {
+    pub(in crate::printer::types) fn type_arg_union_prints_hugged(
+        &self,
+        gap_start: u32,
+        ty: &TSType,
+    ) -> bool {
         // `union_seam_hugs` subsumes `union_hug_shape`, so the shape is not re-tested
         // here — the brace clause is the only thing this position adds.
         matches!(unwrap_parenthesized(self.view, ty), TSType::Union(u)
@@ -103,7 +107,7 @@ impl<'a> Printer<'a> {
     /// the weak link — the on-page fast path would fall through and the emit-keyed
     /// pairwise scan would report "no comments" for an owned one, hugging a union whose
     /// members the printer expands.
-    pub(crate) fn union_prints_hugged(&self, union: &TSUnionType) -> bool {
+    pub(in crate::printer) fn union_prints_hugged(&self, union: &TSUnionType) -> bool {
         self.union_prints_hugged_with(union, UnionLeadingGap::Parent)
     }
 

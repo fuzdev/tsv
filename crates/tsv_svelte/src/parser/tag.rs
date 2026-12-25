@@ -19,7 +19,7 @@ impl<'a> SvelteParser<'a> {
     /// Parse a template tag starting with {@
     ///
     /// Dispatches to specific tag parsers based on the keyword.
-    pub(crate) fn parse_template_tag(&mut self) -> Result<FragmentNode, Error> {
+    pub(super) fn parse_template_tag(&mut self) -> Result<FragmentNode, Error> {
         let start = self.current_start();
 
         // We're at {@, consume it
@@ -137,7 +137,7 @@ impl<'a> SvelteParser<'a> {
     /// lexer's identifier class (`is_id_continue`, plus `\`, which opens a `\u` escape
     /// continuing the name), never a narrower one: an alphabetic-run read would stop at
     /// `_`, `$`, a digit or `·` and over-reject each of those names.
-    pub(crate) fn opens_declaration_tag(&self) -> bool {
+    fn opens_declaration_tag(&self) -> bool {
         let after_brace = self.current_end();
         let rest = &self.source[after_brace..];
         let word = rest.trim_start_matches(is_svelte_ws);
@@ -154,7 +154,7 @@ impl<'a> SvelteParser<'a> {
     /// At a `{` (`LeftBrace`), parse either a `{const}`/`{let}` declaration tag
     /// or an ordinary `{expr}` mustache, whichever the lookahead indicates.
     /// Shared by the root, element-children, and block-children fragment loops.
-    pub(crate) fn parse_brace_tag(&mut self) -> Result<FragmentNode, Error> {
+    pub(super) fn parse_brace_tag(&mut self) -> Result<FragmentNode, Error> {
         if self.opens_declaration_tag() {
             self.parse_declaration_tag(self.current_start())
         } else {
@@ -167,7 +167,7 @@ impl<'a> SvelteParser<'a> {
     /// strings), so this delegates and rejects only a comment trailing the
     /// declaration before `}`, which Svelte does not allow. `{@const}` keeps its
     /// own `parse_const_tag`.
-    pub(crate) fn parse_declaration_tag(&mut self, start: usize) -> Result<FragmentNode, Error> {
+    fn parse_declaration_tag(&mut self, start: usize) -> Result<FragmentNode, Error> {
         let tag_content_start = self.current_end();
         let (tag_content, after_close) = self.scan_block_tag_content(tag_content_start)?;
 

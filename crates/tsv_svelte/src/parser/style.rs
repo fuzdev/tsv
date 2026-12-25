@@ -8,7 +8,7 @@ use super::find_raw_text_close;
 use super::parser_impl::SvelteParser;
 
 impl<'a> SvelteParser<'a> {
-    pub(crate) fn parse_style_tag(&mut self) -> Result<Style, Error> {
+    pub(super) fn parse_style_tag(&mut self) -> Result<Style, Error> {
         let start = self.current_start();
 
         // Expect <

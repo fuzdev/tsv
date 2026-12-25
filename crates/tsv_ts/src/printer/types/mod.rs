@@ -29,7 +29,7 @@
 mod composite;
 pub(in crate::printer) mod function_types;
 mod head_memo;
-pub(crate) mod helpers;
+pub(in crate::printer) mod helpers;
 mod import_type;
 mod keyword_types;
 mod leading_edge;

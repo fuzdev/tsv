@@ -13,7 +13,7 @@ use super::parser_impl::SvelteParser;
 /// argument to `block_invalid_placement` / `tag_invalid_placement`, so the messages
 /// [`SvelteParser::check_sequence_placement`] builds read exactly as the canonical parser's.
 #[derive(Debug, Clone, Copy)]
-pub(crate) enum SequenceLocation {
+pub(super) enum SequenceLocation {
     /// `<textarea>` RCDATA content — Svelte's sole RCDATA element.
     InsideTextarea,
     /// An attribute value, quoted or not, a directive's and a style directive's included.
@@ -37,7 +37,7 @@ impl<'a> SvelteParser<'a> {
     /// directive values). Position-based callers that own their own cursor — the
     /// attribute-value sequence readers — use `parse_expression_tag_at`, which runs
     /// the same scan + parse without touching the lexer.
-    pub(crate) fn parse_expression_tag(&mut self) -> Result<ExpressionTag, Error> {
+    pub(super) fn parse_expression_tag(&mut self) -> Result<ExpressionTag, Error> {
         // Verify we're at opening brace — a `{/` included, which the lexer calls a block
         // close but a directive value reads as a regex-led expression
         // (`current_opens_directive_value`).
@@ -69,7 +69,7 @@ impl<'a> SvelteParser<'a> {
     /// from one of them is the whole bug. The two routes this cannot serve — the directive
     /// arms, which take their `{…}` off the token stream — ask
     /// [`Self::check_sequence_placement`] directly.
-    pub(crate) fn parse_sequence_expression_tag_at(
+    pub(super) fn parse_sequence_expression_tag_at(
         &mut self,
         brace_pos: usize,
         location: SequenceLocation,
@@ -91,7 +91,7 @@ impl<'a> SvelteParser<'a> {
     /// The marker need not be glued to the `{`: [`BlockOrTagMarker::in_sequence_at`] skips the
     /// gap and owns the question of why tsv is wider here than `read_sequence` is. The error is
     /// still reported **at the brace**, matching Svelte's own `block_invalid_placement` index.
-    pub(crate) fn check_sequence_placement(
+    pub(super) fn check_sequence_placement(
         &self,
         brace_pos: usize,
         location: SequenceLocation,
@@ -136,10 +136,7 @@ impl<'a> SvelteParser<'a> {
     /// last, for every island those refuse, [`scan_to_matching_brace`] (nested braces,
     /// strings, comments, regex and template literals skipped) and a parse of the slice it
     /// bounds, which reports every error.
-    pub(crate) fn parse_expression_tag_at(
-        &mut self,
-        brace_pos: usize,
-    ) -> Result<ExpressionTag, Error> {
+    fn parse_expression_tag_at(&mut self, brace_pos: usize) -> Result<ExpressionTag, Error> {
         debug_assert_eq!(
             self.source.as_bytes().get(brace_pos),
             Some(&b'{'),
@@ -232,7 +229,7 @@ impl<'a> SvelteParser<'a> {
     /// `Ok(None)`, nothing merged and the lexer untouched, for every head that reading
     /// refuses and for every head spelled otherwise — a keyword with no whitespace after it.
     /// The caller then scans to the head's `}` and parses the slice, which owns every error.
-    pub(crate) fn parse_keyword_head_to_brace(
+    pub(super) fn parse_keyword_head_to_brace(
         &mut self,
         head_start: usize,
         keywords: &[&[u8]],
@@ -270,7 +267,7 @@ impl<'a> SvelteParser<'a> {
     /// bounded parse can run the refusal inside the island's parse
     /// ([`Self::parse_ts_expression_checked`]). `shape` is the bare path's own answer to it,
     /// since a bare island is pushed without asking.
-    pub(crate) fn parse_head_to_brace(
+    pub(super) fn parse_head_to_brace(
         &mut self,
         expr_start: usize,
         shape: BareIsland,
@@ -373,7 +370,7 @@ pub(crate) fn scan_to_matching_brace(bytes: &[u8], scan_start: usize) -> Option<
 /// with the same grammar — for a paren that delimits an EXPRESSION, which may hold a regex
 /// literal (`{#each xs as item (/[)]/.test(s))}`), unlike a binding pattern's brackets
 /// (`match_bracket`). `scan_start` is the first byte inside the `(`.
-pub(crate) fn scan_to_matching_paren(bytes: &[u8], scan_start: usize) -> Option<usize> {
+pub(super) fn scan_to_matching_paren(bytes: &[u8], scan_start: usize) -> Option<usize> {
     tsv_lang::source_scan::scan_to_matching_paren(
         bytes,
         scan_start,
@@ -392,7 +389,7 @@ pub(crate) fn scan_to_matching_paren(bytes: &[u8], scan_start: usize) -> Option<
 /// assertion for a type-argument list, each ending the head at a `}` inside the regex.
 /// Started past the keyword, the head's first `/` stands where an expression begins,
 /// which is what it is to the parser that reads the head.
-pub(crate) fn scan_head_to_matching_brace(bytes: &[u8], scan_start: usize) -> Option<usize> {
+pub(super) fn scan_head_to_matching_brace(bytes: &[u8], scan_start: usize) -> Option<usize> {
     let Some(from) = head_keyword_end(bytes, scan_start, ascii_head_ws_end) else {
         return scan_wide_head_to_matching_brace(bytes, scan_start);
     };

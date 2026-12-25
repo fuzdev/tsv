@@ -34,19 +34,19 @@ fn expression_comment(
     comment
 }
 
-pub(crate) struct SvelteParser<'a> {
+pub(super) struct SvelteParser<'a> {
     /// The document's TypeScript stores, one instance across the template and
     /// every embedded island. Empty only inside [`Self::with_island_stores`], the one reader:
     /// a host check runs during the embedded parse and borrows the whole parser, so the
     /// `&mut` the parse takes has to be out of the parser first.
     stores: Option<&'a mut AstStores>,
     /// The document's CSS stores, which the top-level `<style>`'s parse takes.
-    pub(crate) css: &'a mut CssStores,
+    pub(super) css: &'a mut CssStores,
     /// The document's own stores: the template's lists, built on their scratch stacks, and
     /// its text pool.
-    pub(crate) own: &'a mut SvelteOwn,
-    pub(crate) source: &'a str, // Full original source
-    pub(crate) lexer: Lexer<'a>,
+    pub(super) own: &'a mut SvelteOwn,
+    pub(super) source: &'a str, // Full original source
+    pub(super) lexer: Lexer<'a>,
     /// The current token, in document coordinates. The lexer writes it in place
     /// (`Lexer::next_token_into`); consuming a cached lookahead moves the whole token in.
     /// Read through [`current_kind`](Self::current_kind),
@@ -55,45 +55,45 @@ pub(crate) struct SvelteParser<'a> {
     current: Token,
     /// One-token lookahead, lexed in place like `current` (document coordinates);
     /// cleared whenever the lexer is re-seeked.
-    pub(crate) peek: Option<Token>,
+    pub(super) peek: Option<Token>,
     /// The frame the template's comments are pushed onto, on the own half's
     /// [`comment_scratch`](crate::ast::SvelteOwn::comment_scratch), open for the whole
     /// parse: every expression island's comments, copied out of the TypeScript half as the
     /// island is parsed, and the ones the template reader reads itself
     /// ([`Self::try_read_js_comment`]). The root merges the frame with the scripts' comment
     /// runs into `Root.comments` and closes it.
-    pub(crate) expression_comments: ListMark<Comment>,
+    expression_comments: ListMark<Comment>,
     /// The frame the wire-only parameter lists of the `{#snippet}` heads that hold a
     /// grouping pair are pushed onto, open for the whole parse: in read order — which is
     /// source order, since a head is read before its body. See
     /// [`ast::SnippetWireParameters`].
-    pub(crate) snippet_wire_parameters: ListMark<ast::SnippetWireParameters>,
+    pub(super) snippet_wire_parameters: ListMark<ast::SnippetWireParameters>,
     /// True while the nearest *element* ancestor is `<svelte:head>` — mirrors Svelte's
     /// `parent_is_head` (`1-parse/state/element.js`): set entering a head's children, reset by a
     /// nested RegularElement/Component, transparent through other special elements and blocks.
     /// Gates `<title>` → `TitleElement`. Saved/restored around each element's children.
-    pub(crate) in_svelte_head: bool,
+    pub(super) in_svelte_head: bool,
     /// True while inside a `<template shadowrootmode>` — mirrors Svelte's
     /// `parent_is_shadowroot_template` (any ancestor RegularElement carrying a `shadowrootmode`
     /// attribute). Monotonic within a subtree (descendants inherit) but scoped to the template
     /// (restored for siblings). Suppresses `<slot>` → `SlotElement` (it stays a `RegularElement`).
-    pub(crate) in_shadowroot_template: bool,
+    pub(super) in_shadowroot_template: bool,
     /// The root-only meta tags read so far, one bit each (`RootOnlyMetaTag::bit`) — Svelte's
     /// `parser.meta_tags`, which makes a second one in the component a parse error.
-    pub(crate) root_only_meta_tags_seen: u8,
+    pub(super) root_only_meta_tags_seen: u8,
     /// Set on reading a raw-text element nested in the markup — see
     /// [`ast::Root::holds_nested_raw_text`]. Never cleared: a speculative read that is
     /// later rewound can only leave it set for a document that holds none, which costs the
     /// printer the analysis the flag gates and changes no answer.
-    pub(crate) holds_nested_raw_text: bool,
+    pub(super) holds_nested_raw_text: bool,
     /// The deepest markup nesting a nested raw-text element was read at — the depth the
     /// printer's own parse of its body starts from ([`ast::Root::nested_raw_text_nesting`]).
-    pub(crate) nested_raw_text_nesting: u32,
+    pub(super) nested_raw_text_nesting: u32,
     /// The document's depth count against `tsv_lang`'s nesting limit ([`DepthBudget`]):
     /// the markup's own nesting, which every embedded TypeScript or CSS parse starts from
     /// ([`Self::island_nesting`]), so the budget is document-wide — markup and islands
     /// share it.
-    pub(crate) depth: DepthBudget,
+    depth: DepthBudget,
 }
 
 /// The wire levels between the innermost markup node the parser has counted and an
@@ -106,7 +106,7 @@ const ISLAND_LEVELS: u32 = 2;
 /// A point in the parser's embedded-parse ledgers to rewind to — see
 /// [`SvelteParser::embedded_parse_mark`].
 #[derive(Debug, Clone, Copy)]
-pub(crate) struct EmbeddedParseMark {
+pub(super) struct EmbeddedParseMark {
     comments: ListMark<Comment>,
     snippet_wire_parameters: ListMark<ast::SnippetWireParameters>,
     #[cfg(feature = "_internal_ast_census")]
@@ -197,7 +197,7 @@ fn id_continue_run_end(s: &str, from: usize) -> usize {
 }
 
 impl<'a> SvelteParser<'a> {
-    pub(crate) fn new(source: &'a str, stores: &'a mut SvelteStores) -> Result<Self, Error> {
+    pub(super) fn new(source: &'a str, stores: &'a mut SvelteStores) -> Result<Self, Error> {
         let mut lexer = Lexer::new(source);
         let mut current = Token {
             kind: TokenKind::Eof,
@@ -234,7 +234,7 @@ impl<'a> SvelteParser<'a> {
     /// leave the parser as they found it. `parse` holds `&Self`, which cannot reach this
     /// seam again, so the stores are taken only once at a time.
     #[expect(clippy::expect_used)]
-    pub(crate) fn with_island_stores<T>(
+    pub(super) fn with_island_stores<T>(
         &mut self,
         parse: impl FnOnce(&Self, &mut AstStores) -> T,
     ) -> T {
@@ -249,14 +249,14 @@ impl<'a> SvelteParser<'a> {
 
     /// Push an expression the parser built itself (a shorthand's synthesized identifier).
     #[inline]
-    pub(crate) fn push_ts_expr(&mut self, expr: Expression) -> ExprId {
+    pub(super) fn push_ts_expr(&mut self, expr: Expression) -> ExprId {
         tsv_ts::__private::push(self.stores_mut(), expr)
     }
 
     /// The document's stores, for an operation outside an island parse.
     #[expect(clippy::expect_used)]
     #[inline]
-    pub(crate) fn stores_mut(&mut self) -> &mut AstStores {
+    pub(super) fn stores_mut(&mut self) -> &mut AstStores {
         self.stores
             .as_deref_mut()
             .expect("the island stores are out only while a `&Self` is held")
@@ -265,7 +265,7 @@ impl<'a> SvelteParser<'a> {
     /// The document's stores, read outside an island parse.
     #[expect(clippy::expect_used)]
     #[inline]
-    pub(crate) fn ts_stores(&self) -> &AstStores {
+    pub(super) fn ts_stores(&self) -> &AstStores {
         self.stores
             .as_deref()
             .expect("the island stores are out only while a `&Self` is held")
@@ -275,7 +275,7 @@ impl<'a> SvelteParser<'a> {
     /// document's stores.
     #[expect(clippy::expect_used)]
     #[inline]
-    pub(crate) fn merge_island_comments(&mut self, comments: Run<Comment>) {
+    pub(super) fn merge_island_comments(&mut self, comments: Run<Comment>) {
         if comments.is_empty() {
             return;
         }
@@ -298,7 +298,7 @@ impl<'a> SvelteParser<'a> {
     /// a merge, never a sort. A comment of the frame out of order would be a reader that
     /// parsed an island out of source order: a debug build asserts it, and a release build
     /// sorts the frame first rather than hand the printer's binary searches an unordered list.
-    pub(crate) fn flush_root_comments(&mut self, scripts: [Run<Comment>; 2]) -> Run<Comment> {
+    pub(super) fn flush_root_comments(&mut self, scripts: [Run<Comment>; 2]) -> Run<Comment> {
         let mark = self.expression_comments;
         let template = self.own.comment_scratch.frame_mut(mark);
         let ordered = template.is_sorted_by_key(|comment| comment.span.start);
@@ -328,7 +328,7 @@ impl<'a> SvelteParser<'a> {
 
     /// The view reading the document's stores outside an island parse.
     #[inline]
-    pub(crate) fn ts_view(&self) -> AstView<'_> {
+    pub(super) fn ts_view(&self) -> AstView<'_> {
         self.ts_stores().view()
     }
 
@@ -337,7 +337,7 @@ impl<'a> SvelteParser<'a> {
     /// left on every path out.
     #[expect(clippy::inline_always)]
     #[inline(always)]
-    pub(crate) fn nested<T>(
+    pub(super) fn nested<T>(
         &mut self,
         units: u32,
         f: impl FnOnce(&mut Self) -> Result<T, Error>,
@@ -353,7 +353,7 @@ impl<'a> SvelteParser<'a> {
     /// The nesting an embedded island parse starts from: the markup's, plus the levels
     /// between the markup and the island's root ([`ISLAND_LEVELS`]).
     #[inline]
-    pub(crate) fn island_nesting(&self) -> u32 {
+    pub(super) fn island_nesting(&self) -> u32 {
         self.depth.nesting() + ISLAND_LEVELS
     }
 
@@ -368,14 +368,14 @@ impl<'a> SvelteParser<'a> {
     /// the node scratch stack. Built whole before the push, so a frame its build opened is
     /// flushed first.
     #[inline]
-    pub(crate) fn push_node(&mut self, node: FragmentNode) {
+    pub(super) fn push_node(&mut self, node: FragmentNode) {
         self.own.runs.node_scratch.push(node);
     }
 
     /// Push a parsed element or special element onto the fragment frame in progress,
     /// returning the end of its span.
     #[inline]
-    pub(crate) fn push_parsed_element(&mut self, element: ParsedElement) -> usize {
+    pub(super) fn push_parsed_element(&mut self, element: ParsedElement) -> usize {
         match element {
             ParsedElement::Element(elem) => {
                 let end = elem.span.end_usize();
@@ -396,12 +396,12 @@ impl<'a> SvelteParser<'a> {
     /// recursions, and an inlining of the flush would widen every one of those recursive
     /// frames.
     #[inline(never)]
-    pub(crate) fn flush_nodes(&mut self, mark: ListMark<FragmentNode>) -> Run<FragmentNode> {
+    pub(super) fn flush_nodes(&mut self, mark: ListMark<FragmentNode>) -> Run<FragmentNode> {
         let runs = &mut self.own.runs;
         flush_run(&mut runs.node_scratch, &mut runs.nodes, mark)
     }
 
-    pub(crate) fn advance(&mut self) -> Result<(), Error> {
+    pub(super) fn advance(&mut self) -> Result<(), Error> {
         match self.peek.take() {
             Some(token) => {
                 self.current = token;
@@ -418,7 +418,7 @@ impl<'a> SvelteParser<'a> {
     /// Lex the next token into the lookahead slot unless it is cached there already, in
     /// place as [`advance`](Self::advance) lexes into the current one. A failed lex leaves
     /// the slot empty, as it found it.
-    pub(crate) fn fill_peek(&mut self) -> Result<(), Error> {
+    pub(super) fn fill_peek(&mut self) -> Result<(), Error> {
         if self.peek.is_none() {
             let slot = self.peek.insert(Token {
                 kind: TokenKind::Eof,
@@ -435,35 +435,35 @@ impl<'a> SvelteParser<'a> {
 
     /// The current token's kind.
     #[inline]
-    pub(crate) fn current_kind(&self) -> TokenKind {
+    pub(super) fn current_kind(&self) -> TokenKind {
         self.current.kind
     }
 
     /// The current token's start, a document byte offset.
     #[inline]
-    pub(crate) fn current_start(&self) -> usize {
+    pub(super) fn current_start(&self) -> usize {
         self.current.start as usize
     }
 
     /// The current token's end, a document byte offset.
     #[inline]
-    pub(crate) fn current_end(&self) -> usize {
+    pub(super) fn current_end(&self) -> usize {
         self.current.end as usize
     }
 
-    pub(crate) fn current_pos(&self) -> (usize, usize) {
+    pub(super) fn current_pos(&self) -> (usize, usize) {
         (self.current_start(), self.current_end())
     }
 
     /// The current token's verbatim source text. Returns `&'a str` (borrowing the
     /// immutable source), not `&self` — so callers can hold it across `advance()`
     /// (and other `&mut self` calls) without a borrow-escape `.to_string()`.
-    pub(crate) fn current_value(&self) -> &'a str {
+    pub(super) fn current_value(&self) -> &'a str {
         // current_start/end are global, so use them directly
         &self.source[self.current_start()..self.current_end()]
     }
 
-    pub(crate) fn check(&self, kind: TokenKind) -> bool {
+    pub(super) fn check(&self, kind: TokenKind) -> bool {
         self.current_kind() == kind
     }
 
@@ -472,7 +472,7 @@ impl<'a> SvelteParser<'a> {
     /// into its callers — the element parser among them, whose frame every level of element
     /// nesting pays, and which an inlined advance grows.
     #[inline(never)]
-    pub(crate) fn expect(&mut self, kind: TokenKind) -> Result<(), Error> {
+    pub(super) fn expect(&mut self, kind: TokenKind) -> Result<(), Error> {
         if !self.check(kind) {
             return Err(self.error_expected_kind(kind));
         }
@@ -488,7 +488,7 @@ impl<'a> SvelteParser<'a> {
     /// error it never builds.
     #[cold]
     #[inline(never)]
-    pub(crate) fn error_expected_kind(&self, kind: TokenKind) -> Error {
+    pub(super) fn error_expected_kind(&self, kind: TokenKind) -> Error {
         self.error_expected_found(&kind.to_string())
     }
 
@@ -500,7 +500,7 @@ impl<'a> SvelteParser<'a> {
     /// token: the lexer's identifier scan is narrower than the run, so a token-only compare
     /// answers yes for `<script%x>` / `<style%x>` / `<svelte:options%x>` and routes a name
     /// Svelte rejects into the raw-text or options parser, which never grades it again.
-    pub(crate) fn is_next_tag(&mut self, tag_name: &str) -> Result<bool, Error> {
+    pub(super) fn is_next_tag(&mut self, tag_name: &str) -> Result<bool, Error> {
         if !self.check(TokenKind::LeftAngle) {
             return Ok(false);
         }
@@ -521,7 +521,7 @@ impl<'a> SvelteParser<'a> {
     /// Peek at the next token to check if it matches the given kind
     /// Does not consume current token or advance parser
     /// Returns true if next token matches kind, false otherwise
-    pub(crate) fn is_next_token(&mut self, kind: TokenKind) -> Result<bool, Error> {
+    pub(super) fn is_next_token(&mut self, kind: TokenKind) -> Result<bool, Error> {
         self.fill_peek()?;
         Ok(self.peek.as_ref().is_some_and(|p| p.kind == kind))
     }
@@ -529,7 +529,7 @@ impl<'a> SvelteParser<'a> {
     /// Parse a text node if there's a gap between the last position and current position.
     /// The Svelte lexer skips whitespace, so gaps represent text/whitespace content.
     /// The node is pushed onto the fragment frame in progress.
-    pub(crate) fn capture_text_if_gap(&mut self, last_end: usize) -> Result<(), Error> {
+    pub(super) fn capture_text_if_gap(&mut self, last_end: usize) -> Result<(), Error> {
         if self.current_start() > last_end {
             let text = self.parse_text(last_end, self.current_start())?;
             self.push_node(FragmentNode::Text(text));
@@ -547,7 +547,7 @@ impl<'a> SvelteParser<'a> {
     /// `{expr}` tag, a JS comment, a mid-tag attribute resync). A caller resuming into a
     /// KNOWN mode past an unrelated token must set `self.lexer.inside_tag` explicitly
     /// first — see `parse_rcdata_content`, which states template mode after `</textarea>`.
-    pub(crate) fn advance_to_position(&mut self, pos: usize) -> Result<(), Error> {
+    pub(super) fn advance_to_position(&mut self, pos: usize) -> Result<(), Error> {
         // Resume the lexer at the new position (its mode is kept); any lookahead was lexed
         // from the old one.
         self.lexer.seek(pos);
@@ -566,7 +566,7 @@ impl<'a> SvelteParser<'a> {
     /// Both name readers that mirror Svelte's `read_tag` need this — the tag name
     /// (`parser/element.rs`) and the attribute/directive name (`parser/attribute.rs`) — since
     /// each reads a raw run the lexer's narrower identifier scan can stop short of.
-    pub(crate) fn advance_past_name(&mut self, name_end: usize) -> Result<(), Error> {
+    pub(super) fn advance_past_name(&mut self, name_end: usize) -> Result<(), Error> {
         if name_end == self.current_end() {
             self.advance()
         } else {
@@ -581,7 +581,7 @@ impl<'a> SvelteParser<'a> {
     /// to the template's comment frame and the lexer is advanced past the comment.
     ///
     /// Returns `true` if a comment was consumed, `false` if it's a regular slash.
-    pub(crate) fn try_read_js_comment(&mut self) -> Result<bool, Error> {
+    pub(super) fn try_read_js_comment(&mut self) -> Result<bool, Error> {
         let pos = self.current_start();
         let bytes = self.source.as_bytes();
 
@@ -646,22 +646,22 @@ impl<'a> SvelteParser<'a> {
     // Note: No #[inline] - error paths are cold paths, inlining would just bloat code size
 
     /// Create error with custom message at current position
-    pub(crate) fn error_msg(&self, message: &str) -> Error {
+    pub(super) fn error_msg(&self, message: &str) -> Error {
         Error::invalid_syntax(message.to_string(), self.current_start())
     }
 
     /// Create error with custom message at specified position
-    pub(crate) fn error_msg_at(&self, message: &str, position: usize) -> Error {
+    pub(super) fn error_msg_at(&self, message: &str, position: usize) -> Error {
         Error::invalid_syntax(message.to_string(), position)
     }
 
     /// Create "Expected X" error at specified position
-    pub(crate) fn error_expected_at(what: &str, position: usize) -> Error {
+    pub(super) fn error_expected_at(what: &str, position: usize) -> Error {
         Error::invalid_syntax(format!("Expected {what}"), position)
     }
 
     /// Create "Expected X, found Y" error at current position
-    pub(crate) fn error_expected_found(&self, what: &str) -> Error {
+    pub(super) fn error_expected_found(&self, what: &str) -> Error {
         Error::invalid_syntax(
             // The field, not `current_kind()`: formatting borrows it in place, where the
             // accessor's copy would take a stack slot in every frame this inlines into.
@@ -671,18 +671,18 @@ impl<'a> SvelteParser<'a> {
     }
 
     /// Create "Unclosed X" error at specified position
-    pub(crate) fn error_unclosed_at(&self, what: &str, position: usize) -> Error {
+    pub(super) fn error_unclosed_at(&self, what: &str, position: usize) -> Error {
         Error::invalid_syntax(format!("Unclosed {what}"), position)
     }
 
     /// Create "Duplicate X found" error at current position
-    pub(crate) fn error_duplicate(&self, what: &str) -> Error {
+    fn error_duplicate(&self, what: &str) -> Error {
         self.error_duplicate_at(what, self.current_start())
     }
 
     /// Create "Duplicate X found" error at `position` — the repeated construct's start,
     /// for a repeat that is only known once the whole construct has been read.
-    pub(crate) fn error_duplicate_at(&self, what: &str, position: usize) -> Error {
+    pub(super) fn error_duplicate_at(&self, what: &str, position: usize) -> Error {
         Error::invalid_syntax(format!("Duplicate {what} found"), position)
     }
 
@@ -692,7 +692,7 @@ impl<'a> SvelteParser<'a> {
     /// The `{:…}` braces are spelled here rather than by the caller so the continuation
     /// guards (`{:then}`, `{:catch}`, `{:else}`) share one wording, and so no call site
     /// carries a literal that reads as a format argument.
-    pub(crate) fn error_duplicate_clause(&self, keyword: &str) -> Error {
+    pub(super) fn error_duplicate_clause(&self, keyword: &str) -> Error {
         self.error_duplicate(&format!("{{:{keyword}}} clause"))
     }
 
@@ -704,7 +704,7 @@ impl<'a> SvelteParser<'a> {
     /// `{:else}` and one `{:else if}`, so calling either a duplicate names a thing the
     /// author did not write. What is taken is the block's single alternate, and the
     /// clearest way to say so is to name the pair.
-    pub(crate) fn error_clause_after(&self, clause: &str, predecessor: &str) -> Error {
+    pub(super) fn error_clause_after(&self, clause: &str, predecessor: &str) -> Error {
         Error::invalid_syntax(
             format!("{{:{clause}}} cannot follow {{:{predecessor}}}"),
             self.current_start(),
@@ -740,7 +740,7 @@ impl<'a> SvelteParser<'a> {
     /// `is_alphanumeric() || '_' || '$'` — diverging in both of the directions above
     /// (`{℘}` rejected though canonical accepts it, `{a²}` accepted though canonical stops
     /// the identifier at the `²` and then fails to eat `}`).
-    pub(crate) fn read_identifier(
+    pub(super) fn read_identifier(
         &self,
         s: &'a str,
         offset: usize,
@@ -784,7 +784,7 @@ impl<'a> SvelteParser<'a> {
     }
 
     /// Create "Unknown X: Y" error at specified position
-    pub(crate) fn error_unknown_at(&self, kind: &str, value: &str, position: usize) -> Error {
+    pub(super) fn error_unknown_at(&self, kind: &str, value: &str, position: usize) -> Error {
         Error::invalid_syntax(format!("Unknown {kind}: {value}"), position)
     }
 
@@ -818,7 +818,7 @@ impl<'a> SvelteParser<'a> {
     /// (`{a b}` → `Expected '}'`): the island's own parser sees only its end of input there,
     /// while the document goes on past it. A slice bounded by a construct rather than a
     /// delimiter names the construct (`end of snippet name`).
-    pub(crate) fn parse_ts_expression(
+    pub(super) fn parse_ts_expression(
         &mut self,
         source: &str,
         base_offset: usize,
@@ -849,7 +849,7 @@ impl<'a> SvelteParser<'a> {
     /// host refusal run inside the parse is such a failure, while one run after it leaves
     /// the comparison standing and rejects a head Svelte compiles
     /// (`{@render f<T, U><V>(x)}`, which tsc's reading makes a sequence).
-    pub(crate) fn parse_ts_expression_checked(
+    pub(super) fn parse_ts_expression_checked(
         &mut self,
         source: &str,
         base_offset: usize,
@@ -888,7 +888,7 @@ impl<'a> SvelteParser<'a> {
     /// `, index` it must continue with — given the expression and that stop, and it runs
     /// inside the island's parse for the reason [`Self::parse_ts_expression_checked`]
     /// states: under tsc's comparison `{#each f<T, U><V>(x) as item}` stops at the `,`.
-    pub(crate) fn parse_ts_expression_partial(
+    fn parse_ts_expression_partial(
         &mut self,
         source: &str,
         base_offset: usize,
@@ -933,7 +933,7 @@ impl<'a> SvelteParser<'a> {
     /// sequence reading reports (`{#each a, b as A[] as item}` takes `Expected '}'` at its
     /// first `as`, as it does with no fallback, and as Svelte reports it in a `ts`
     /// document).
-    pub(crate) fn parse_head_expression_partial(
+    pub(super) fn parse_head_expression_partial(
         &mut self,
         source: &str,
         base_offset: usize,
@@ -1002,7 +1002,7 @@ impl<'a> SvelteParser<'a> {
     /// the sub-parser's own stop position is not offered because the lexer's
     /// lookahead has already swallowed the trailing trivia by then (see
     /// `tsv_ts::__private::parse_type_annotation_partial`).
-    pub(crate) fn parse_ts_type_annotation(
+    pub(super) fn parse_ts_type_annotation(
         &mut self,
         source: &str,
         base_offset: usize,
@@ -1028,7 +1028,7 @@ impl<'a> SvelteParser<'a> {
     ///
     /// That reader attaches the separately-parsed annotation by appending the annotated row
     /// in the bare one's place (`attach_pattern_type_annotation`).
-    pub(crate) fn parse_ts_pattern(
+    pub(super) fn parse_ts_pattern(
         &mut self,
         source: &str,
         base_offset: usize,
@@ -1057,7 +1057,7 @@ impl<'a> SvelteParser<'a> {
     /// under one key that the writer's binary search may or may not pick — so rewinding
     /// one and forgetting the other reads as correct until the entries stop being
     /// identical.
-    pub(crate) fn embedded_parse_mark(&self) -> EmbeddedParseMark {
+    pub(super) fn embedded_parse_mark(&self) -> EmbeddedParseMark {
         EmbeddedParseMark {
             comments: self.own.comment_scratch.mark(),
             snippet_wire_parameters: self.own.runs.wire_param_scratch.mark(),
@@ -1068,7 +1068,7 @@ impl<'a> SvelteParser<'a> {
 
     /// Drop everything the embedded parses since `mark` registered, leaving the
     /// parser as if they had not run. See [`embedded_parse_mark`](Self::embedded_parse_mark).
-    pub(crate) fn rewind_embedded_parses(&mut self, mark: EmbeddedParseMark) {
+    pub(super) fn rewind_embedded_parses(&mut self, mark: EmbeddedParseMark) {
         #[cfg(feature = "_internal_ast_census")]
         tsv_lang::ast_census_probe::rewind(mark.ast_census_mark);
         self.own.comment_scratch.truncate(mark.comments);
@@ -1082,7 +1082,7 @@ impl<'a> SvelteParser<'a> {
     /// `VariableDeclaration`) and collect any comments. `host_check` is the tag's refusal
     /// of the statement, run inside the island's parse for the reason
     /// [`Self::parse_ts_expression_checked`] states.
-    pub(crate) fn parse_ts_statement(
+    pub(super) fn parse_ts_statement(
         &mut self,
         source: &str,
         base_offset: usize,

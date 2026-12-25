@@ -90,7 +90,7 @@ fn unquoted_url_token_at(s: &str, start: usize) -> Option<&str> {
 ///     "url('path with spaces')"
 /// );
 /// ```
-pub(crate) fn normalize_css_whitespace(s: &str) -> Cow<'_, str> {
+pub(in crate::printer) fn normalize_css_whitespace(s: &str) -> Cow<'_, str> {
     // Fast path: input with no byte the normalizer acts on normalizes to itself.
     // With no ASCII whitespace (to collapse), no `(`/`)` (paren-space stripping),
     // no `,` (comma spacing), no `/` (comment spacing) and no quote (string
@@ -350,7 +350,7 @@ pub(crate) fn normalize_css_whitespace(s: &str) -> Cow<'_, str> {
 /// the item is kept in the output verbatim except for this whitespace collapse, so
 /// it renders on one line and matches prettier (see conformance_svelte.md §CSS
 /// Corrections). Idempotent by construction — the collapsed form is a fixed point.
-pub(crate) fn collapse_whitespace_runs(s: &str) -> Cow<'_, str> {
+pub(in crate::printer) fn collapse_whitespace_runs(s: &str) -> Cow<'_, str> {
     // Fast path: nothing to collapse — no run needs rewriting when every whitespace
     // byte is already a lone ASCII space with non-whitespace on both sides (the
     // common single-spaced form). Whitespace inside a `'…'`/`/*…*/` interior only
@@ -477,7 +477,7 @@ const NORMALIZE_STRUCTURAL: [u8; 6] = [b'(', b')', b',', b'/', b'\'', b'"'];
 /// 0x0E–0x1F — none of them CSS whitespace, none acted on): the word's `< 0x21` floor refuses
 /// them, and a refused span merely takes [`normalize_css_whitespace`], which hands it back as
 /// its own text. Every other byte class is answered identically.
-pub(crate) fn normalize_is_noop_in(source: &str, span: Span) -> bool {
+pub(in crate::printer) fn normalize_is_noop_in(source: &str, span: Span) -> bool {
     let bytes = source.as_bytes();
     let (from, end) = (span.start as usize, span.end as usize);
     let noop =
@@ -499,7 +499,7 @@ fn is_normalize_noop_byte(b: u8) -> bool {
 ///
 /// Used for space-separated values like `var(--b) color-mix(...)`.
 /// Returns individual values that can be wrapped independently.
-pub(crate) fn split_by_space_preserving_parens(content: &str) -> Vec<&str> {
+pub(in crate::printer) fn split_by_space_preserving_parens(content: &str) -> Vec<&str> {
     split_top_level(content, |b| b == b' ' || b == b'\t', true)
 }
 
@@ -509,7 +509,7 @@ pub(crate) fn split_by_space_preserving_parens(content: &str) -> Vec<&str> {
 /// Handles nested parentheses correctly so `func(a, b)` inside an arg isn't split.
 /// Skips over block comments so commas inside `/* a, b */` aren't treated as separators.
 /// Skips over quoted strings so commas inside `"a, b"` aren't treated as separators.
-pub(crate) fn split_args_by_comma(content: &str) -> Vec<&str> {
+pub(in crate::printer) fn split_args_by_comma(content: &str) -> Vec<&str> {
     split_top_level(content, |b| b == b',', false)
 }
 
@@ -526,7 +526,7 @@ pub(crate) fn split_args_by_comma(content: &str) -> Vec<&str> {
 ///
 /// `content` must have no trailing whitespace, or the space after the comma becomes a
 /// (whitespace-only) final part and hides it.
-pub(crate) fn has_closing_comma(content: &str, parts: &[&str]) -> bool {
+pub(in crate::printer) fn has_closing_comma(content: &str, parts: &[&str]) -> bool {
     let consumed: usize = parts.iter().map(|part| part.len()).sum();
     !parts.is_empty() && content.len() == consumed + parts.len()
 }

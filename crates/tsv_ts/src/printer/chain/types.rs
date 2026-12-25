@@ -15,7 +15,7 @@ use tsv_lang::Span;
 /// this is the single buffer every [`ChainGroup`] is a sub-slice of — as is the
 /// peeled trailing member tail, which is named as a pair of runs over it rather
 /// than collected into a second buffer (`builder::TailRuns`).
-pub(crate) type ChainNodeVec<'a> = SmallVec<[ChainNode<'a>; 8]>;
+pub(in crate::printer) type ChainNodeVec<'a> = SmallVec<[ChainNode<'a>; 8]>;
 
 /// Stack-friendly buffer for the grouped chain — `group_chain_nodes` builds this
 /// once per chain. A [`ChainGroup`] is two words (a borrowed sub-slice), so the
@@ -23,7 +23,7 @@ pub(crate) type ChainNodeVec<'a> = SmallVec<[ChainNode<'a>; 8]>;
 /// (`a.b().c()` and friends) is common in real code — a two-call chain is already
 /// 3 groups — so `4` keeps the common shapes on the stack while the genuinely long
 /// chains, which break anyway, spill to the heap.
-pub(crate) type ChainGroupVec<'a> = SmallVec<[ChainGroup<'a>; 4]>;
+pub(in crate::printer) type ChainGroupVec<'a> = SmallVec<[ChainGroup<'a>; 4]>;
 
 /// Stack-friendly buffer of chain-node references — for the member-only and
 /// base-call flatten passes that collect `&ChainNode` before printing. `8` covers
@@ -46,7 +46,7 @@ pub(super) type ChainNodeRefVec<'n, 'a> = SmallVec<[&'n ChainNode<'a>; 8]>;
 /// The link's `?.` is deliberately NOT here: it is `call.optional`, readable from the node's
 /// own `call`, and a second copy is a flag with two producers that can only ever disagree.
 #[derive(Debug, Clone, Copy)]
-pub(crate) struct ChainCall {
+pub(in crate::printer) struct ChainCall {
     /// This call keeps `printCallExpression`'s own layout rules — it is not a link the
     /// member-chain redirect swallowed. Set by `mark_own_call_layout` after linearization;
     /// `new` seeds it `true`, the value for a chain nothing entered.
@@ -63,7 +63,7 @@ pub(crate) struct ChainCall {
 
 impl ChainCall {
     /// A link's facts before the chain-wide passes decide them.
-    pub(crate) fn new() -> Self {
+    fn new() -> Self {
         Self {
             own_call_layout: true,
             ungroup_args: false,
@@ -81,7 +81,7 @@ impl ChainCall {
 /// field rather than reading one byte.
 #[derive(Debug, Clone, Copy)]
 #[repr(u8)]
-pub(crate) enum ChainNode<'a> {
+pub(in crate::printer) enum ChainNode<'a> {
     /// Base expression: identifier, literal, complex expr in parens
     ///
     /// `paren_comment_end`, when `Some`, marks the end of the region (just past the
@@ -177,7 +177,7 @@ const _: () = assert!(tsv_lang::store::STORE_CHECK || size_of::<ChainNode<'stati
 /// The two arms are a partition of one region, so exactly one emitter prints its
 /// comments — deliberately not a "someone else claimed this" flag.
 #[derive(Debug, Clone, Copy)]
-pub(crate) enum NonNullGap {
+pub(in crate::printer) enum NonNullGap {
     /// The region belongs to the `!`, which prints its comments just before
     /// itself: `aaa /* c */!.bbb`. `operand_end` is where the operand expression
     /// ends; `bang_end` is just past the `!`.
@@ -213,7 +213,7 @@ pub(super) fn is_numeric_index(expr: &ast::Expression) -> bool {
 /// layout keys on, prettier's `breakClosingParen` and `shouldNotIndent`'s
 /// `isCallOrNewExpression(grandparent)`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum BaseParent {
+pub(in crate::printer) enum BaseParent {
     /// A non-computed member access (`.prop`, `?.prop`, `.#p`): the one parent a ternary
     /// base drops its `)` onto its own line for.
     Member,
@@ -225,7 +225,7 @@ pub(crate) enum BaseParent {
 
 impl<'a> ChainNode<'a> {
     /// Create a new base node
-    pub(crate) fn base(expr: &'a ast::Expression, needs_parens: bool) -> Self {
+    pub(super) fn base(expr: &'a ast::Expression, needs_parens: bool) -> Self {
         Self::Base {
             expr,
             needs_parens,
@@ -240,7 +240,7 @@ impl<'a> ChainNode<'a> {
     /// optional chain reached without a `!` (`( // c⏎a?.b).ddd`,
     /// `( // c⏎a?.b)()`). `paren_leading_start` is the `(`, i.e. the enclosing
     /// member/call node's own start.
-    pub(crate) fn sealed_base(expr: &'a ast::Expression, paren_leading_start: u32) -> Self {
+    pub(super) fn sealed_base(expr: &'a ast::Expression, paren_leading_start: u32) -> Self {
         Self::Base {
             expr,
             needs_parens: true,
@@ -258,7 +258,7 @@ impl<'a> ChainNode<'a> {
     /// bounds the region to scan for a trailing comment from the parens, emitted
     /// inside them before `)` — the scan may find nothing (a comment-free sealed
     /// chain), in which case the printer renders bare parens.
-    pub(crate) fn paren_base_before_non_null(
+    pub(super) fn paren_base_before_non_null(
         expr: &'a ast::Expression,
         paren_leading_start: u32,
         paren_comment_end: u32,
@@ -274,7 +274,7 @@ impl<'a> ChainNode<'a> {
     }
 
     /// Create a new call node
-    pub(crate) fn call(call: &'a ast::CallExpression, span: Span) -> Self {
+    pub(super) fn call(call: &'a ast::CallExpression, span: Span) -> Self {
         Self::Call {
             call,
             span,
@@ -283,7 +283,7 @@ impl<'a> ChainNode<'a> {
     }
 
     /// Create a new member node
-    pub(crate) fn member(
+    pub(super) fn member(
         property: IdentName,
         optional: bool,
         object_end: u32,
@@ -299,7 +299,7 @@ impl<'a> ChainNode<'a> {
     }
 
     /// Create a new private member node: .#prop
-    pub(crate) fn private_member(
+    pub(super) fn private_member(
         property: IdentName,
         optional: bool,
         object_end: u32,
@@ -317,7 +317,7 @@ impl<'a> ChainNode<'a> {
     }
 
     /// Create a new computed member node
-    pub(crate) fn computed_member(
+    pub(super) fn computed_member(
         expr: &'a ast::Expression,
         optional: bool,
         object_end: u32,
@@ -336,7 +336,7 @@ impl<'a> ChainNode<'a> {
     ///
     /// The bounds are derived here rather than at the call sites, so the two
     /// linearization entry points cannot hand the node different ones.
-    pub(crate) fn non_null(
+    pub(super) fn non_null(
         view: AstView<'_>,
         non_null: ast::TSNonNullExpression,
         span: Span,
@@ -350,25 +350,25 @@ impl<'a> ChainNode<'a> {
     }
 
     /// Create a new non-null node whose region a parenthesized operand keeps
-    pub(crate) fn non_null_after_paren_operand() -> Self {
+    pub(super) fn non_null_after_paren_operand() -> Self {
         Self::NonNull {
             gap: NonNullGap::InsideOperandParens,
         }
     }
 
     /// Check if this is a call node
-    pub(crate) const fn is_call(&self) -> bool {
+    pub(super) const fn is_call(&self) -> bool {
         matches!(self, Self::Call { .. })
     }
 
     /// Whether this is a call whose argument list prints without its own group
     /// ([`ChainCall::ungroup_args`]).
-    pub(crate) const fn ungroups_args(&self) -> bool {
+    pub(super) const fn ungroups_args(&self) -> bool {
         matches!(self, Self::Call { facts, .. } if facts.ungroup_args)
     }
 
     /// Check if this is a member node (including computed)
-    pub(crate) const fn is_member(&self) -> bool {
+    pub(super) const fn is_member(&self) -> bool {
         matches!(
             self,
             Self::Member { .. } | Self::PrivateMember { .. } | Self::ComputedMember { .. }
@@ -379,7 +379,7 @@ impl<'a> ChainNode<'a> {
     /// own (prettier's `printMemberExpression` gives each a `group(indent([softline,
     /// lookup]))`), as opposed to a computed `[i]`, which its `shouldInline` glues
     /// (`node.computed`) and which sheds width inside its own brackets.
-    pub(crate) const fn is_dot_lookup(&self) -> bool {
+    pub(super) const fn is_dot_lookup(&self) -> bool {
         matches!(self, Self::Member { .. } | Self::PrivateMember { .. })
     }
 
@@ -388,7 +388,7 @@ impl<'a> ChainNode<'a> {
     /// verbatim slice prints that region itself (a frozen chain base): left open there, the gap
     /// printed the slice's stripped-shell comment a second time. A no-op on a node with no
     /// object gap, or one already opening at or past `start`.
-    pub(crate) fn open_gap_at_least(&mut self, start: u32) {
+    pub(super) fn open_gap_at_least(&mut self, start: u32) {
         if let Self::Member { object_end, .. }
         | Self::PrivateMember { object_end, .. }
         | Self::ComputedMember { object_end, .. } = self
@@ -405,7 +405,7 @@ impl<'a> ChainNode<'a> {
     /// of its own but is never one of them: the `!` binds under `[no LineTerminator
     /// here]`, so a break before it is a syntax error and the node prints that region
     /// itself (see [`NonNullGap`]).
-    pub(crate) fn comment_range(&self) -> Option<(u32, u32)> {
+    pub(super) fn comment_range(&self) -> Option<(u32, u32)> {
         match self {
             Self::Member {
                 object_end,
@@ -439,7 +439,7 @@ impl<'a> ChainNode<'a> {
     ///
     /// Deliberately not applied to the *layout* predicates, which keep asking the whole
     /// widened range: a comment anywhere in it still occupies the page here.
-    pub(crate) const fn paren_gap_skip(&self) -> Option<Span> {
+    pub(super) const fn paren_gap_skip(&self) -> Option<Span> {
         match self {
             Self::Member { paren_gap_skip, .. }
             | Self::PrivateMember { paren_gap_skip, .. }
@@ -449,7 +449,7 @@ impl<'a> ChainNode<'a> {
     }
 
     /// Check if this is a non-null node
-    pub(crate) const fn is_non_null(&self) -> bool {
+    pub(super) const fn is_non_null(&self) -> bool {
         matches!(self, Self::NonNull { .. })
     }
 
@@ -461,7 +461,7 @@ impl<'a> ChainNode<'a> {
     /// optional — exactly the nesting the public AST wraps. Read by
     /// [`super::inline_lookups::resolve_inline_lookups`], where that wrapper stops two
     /// of prettier's `shouldInline` ancestor walks.
-    pub(crate) const fn is_optional_link(&self) -> bool {
+    pub(super) const fn is_optional_link(&self) -> bool {
         match self {
             Self::Member { optional, .. }
             | Self::PrivateMember { optional, .. }
@@ -472,17 +472,17 @@ impl<'a> ChainNode<'a> {
     }
 
     /// Check if this is a numeric computed accessor like `[0]`, `[1]`
-    pub(crate) fn is_numeric_accessor(&self) -> bool {
+    pub(super) fn is_numeric_accessor(&self) -> bool {
         matches!(self, Self::ComputedMember { expr, .. } if is_numeric_index(expr))
     }
 
     /// Check if this is a computed member access
-    pub(crate) const fn is_computed(&self) -> bool {
+    pub(super) const fn is_computed(&self) -> bool {
         matches!(self, Self::ComputedMember { .. })
     }
 
     /// Get the property name channel (+ its span start) for Member nodes
-    pub(crate) const fn property(&self) -> Option<(IdentName, u32)> {
+    pub(super) const fn property(&self) -> Option<(IdentName, u32)> {
         match self {
             Self::Member {
                 property,
@@ -494,7 +494,7 @@ impl<'a> ChainNode<'a> {
     }
 
     /// Get the CallExpression if this is a Call node
-    pub(crate) fn as_call_expression(&self) -> Option<&'a ast::CallExpression> {
+    pub(super) fn as_call_expression(&self) -> Option<&'a ast::CallExpression> {
         if let Self::Call { call, .. } = self {
             Some(call)
         } else {
@@ -517,13 +517,13 @@ impl<'a> ChainNode<'a> {
 /// it points into shortens to it at the call site and one parameter
 /// covers both.
 #[derive(Debug, Clone, Copy)]
-pub(crate) struct ChainGroup<'a> {
+pub(in crate::printer) struct ChainGroup<'a> {
     pub nodes: &'a [ChainNode<'a>],
 }
 
 impl<'a> ChainGroup<'a> {
     /// The view of `nodes` this group covers.
-    pub(crate) fn new(nodes: &'a [ChainNode<'a>]) -> Self {
+    pub(super) fn new(nodes: &'a [ChainNode<'a>]) -> Self {
         Self { nodes }
     }
 }

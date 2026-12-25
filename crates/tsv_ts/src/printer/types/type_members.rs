@@ -188,7 +188,7 @@ impl<'a> Printer<'a> {
     /// line comment forces a hardline). A comment *inside* `<>` is left to the
     /// type-param doc — the gap search is bounded at `<`, not `>`, so it isn't
     /// emitted twice. Then `>`→`(` and signature end→`;`.
-    pub(crate) fn build_method_signature_member_doc(
+    fn build_method_signature_member_doc(
         &self,
         method: &ast::TSMethodSignature,
         deferred: &mut DocBuf,

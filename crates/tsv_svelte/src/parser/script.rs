@@ -10,7 +10,7 @@ use super::parser_impl::SvelteParser;
 
 impl<'a> SvelteParser<'a> {
     /// Parse a script tag: `<script lang="ts">...</script>`
-    pub(crate) fn parse_script_tag(&mut self) -> Result<Script, Error> {
+    pub(super) fn parse_script_tag(&mut self) -> Result<Script, Error> {
         let start = self.current_start();
 
         // Expect <

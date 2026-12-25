@@ -567,7 +567,7 @@ impl<'a> Printer<'a> {
     ///
     /// This is extracted from `build_arrow_doc_wrapping` to support the special case
     /// where call expressions need to build arrows with conditional parens around the body.
-    pub(crate) fn build_arrow_signature_doc(
+    pub(in crate::printer) fn build_arrow_signature_doc(
         &self,
         arrow: &ast::ArrowFunctionExpression,
         span: Span,

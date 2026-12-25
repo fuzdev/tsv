@@ -71,7 +71,7 @@ fn attr_name_end(source: &str, start: usize) -> usize {
 /// element reader adds is a separate `if` there that the static reader simply does not have.
 /// Whenever this enum is consulted, it is that structural difference being asked about.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum AttributeReader {
+pub(super) enum AttributeReader {
     /// `read_attribute`: JS comments between attributes, `{...spread}` / `{shorthand}` /
     /// `{@attach}`, directives, `{expr}` values, and whitespace before the `=`.
     Element,
@@ -152,7 +152,7 @@ impl<'a> SvelteParser<'a> {
     ///
     /// The list is flushed into its run here, at the end of the tag head, so no attribute
     /// frame stays open across the element's children.
-    pub(crate) fn parse_attributes(&mut self) -> Result<Run<AttributeNode>, Error> {
+    pub(super) fn parse_attributes(&mut self) -> Result<Run<AttributeNode>, Error> {
         let mark = self.parse_attribute_frame(AttributeReader::Element)?;
         Ok(self.flush_attributes(mark))
     }
@@ -160,14 +160,14 @@ impl<'a> SvelteParser<'a> {
     /// Parse the attribute list of a top-level `<script>` / `<style>` tag head, which Svelte
     /// reads with [`AttributeReader::Static`] — no comments, no spread/shorthand/attach, no
     /// directives, and a raw value in which `{a: A}` is literal text rather than an expression.
-    pub(crate) fn parse_attributes_literal(&mut self) -> Result<Run<AttributeNode>, Error> {
+    pub(super) fn parse_attributes_literal(&mut self) -> Result<Run<AttributeNode>, Error> {
         let mark = self.parse_attribute_frame(AttributeReader::Static)?;
         Ok(self.flush_attributes(mark))
     }
 
     /// Flush the attribute frame `mark` opened into its run.
     #[inline]
-    pub(crate) fn flush_attributes(&mut self, mark: ListMark<AttributeNode>) -> Run<AttributeNode> {
+    pub(super) fn flush_attributes(&mut self, mark: ListMark<AttributeNode>) -> Run<AttributeNode> {
         let runs = &mut self.own.runs;
         flush_run(&mut runs.attribute_scratch, &mut runs.attributes, mark)
     }
@@ -175,7 +175,7 @@ impl<'a> SvelteParser<'a> {
     /// Read an attribute list onto a frame of the attribute scratch stack, returning its mark
     /// with the frame still open, for a caller that edits the list before it flushes it
     /// ([`Self::flush_attributes`]).
-    pub(crate) fn parse_attribute_frame(
+    pub(super) fn parse_attribute_frame(
         &mut self,
         reader: AttributeReader,
     ) -> Result<ListMark<AttributeNode>, Error> {
@@ -747,7 +747,7 @@ impl<'a> SvelteParser<'a> {
     /// - A call expression: {@attach tooltip("hi")}
     /// - A conditional: {@attach a ? fn1 : fn2}
     /// - An arrow function: {@attach (el) => el.focus()}
-    pub(crate) fn parse_attach_tag(&mut self) -> Result<AttachTag, Error> {
+    fn parse_attach_tag(&mut self) -> Result<AttachTag, Error> {
         // We're at the `{` of `{@attach expr}`; scan forward to find the closing `}`.
         let start = self.current_start();
 
@@ -1213,7 +1213,7 @@ impl<'a> SvelteParser<'a> {
     /// Pushes the value's parts — mixed text and expressions — onto a frame of the value
     /// scratch stack and returns its mark with the frame still open: the caller reads it,
     /// then flushes it into a run or discards it.
-    pub(crate) fn parse_attribute_value(&mut self) -> Result<ListMark<AttributeValue>, Error> {
+    fn parse_attribute_value(&mut self) -> Result<ListMark<AttributeValue>, Error> {
         // Any value not starting with a quote is unquoted, read as a Svelte
         // `read_sequence` — a run of Text + {expr} chunks to the terminator regex.
         // Covers a bare identifier (`data-attr=value`), a single expression
@@ -1329,9 +1329,7 @@ impl<'a> SvelteParser<'a> {
     ///
     /// Like [`Self::parse_attribute_value`], returns the mark of the frame its parts are on,
     /// still open.
-    pub(crate) fn parse_unquoted_attribute_value(
-        &mut self,
-    ) -> Result<ListMark<AttributeValue>, Error> {
+    fn parse_unquoted_attribute_value(&mut self) -> Result<ListMark<AttributeValue>, Error> {
         // `src`/`bytes` borrow the source data (lifetime `'a`), so they stay valid
         // across the `&mut self` `parse_expression_tag_at` call below.
         let src = self.source;

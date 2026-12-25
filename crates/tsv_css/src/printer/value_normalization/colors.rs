@@ -152,7 +152,7 @@ fn write_color_syntax(
 /// * `color` - The parsed color
 /// * `source` - The original source code
 /// * `span` - The span of the color in source
-pub(crate) fn format_color_from_source<'s>(
+pub(in crate::printer) fn format_color_from_source<'s>(
     color: &Color,
     source: &'s str,
     span: Span,

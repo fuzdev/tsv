@@ -28,7 +28,7 @@ pub(crate) use boundary_ws::source_holds_boundary_ws;
 mod declarations;
 mod rules;
 mod selectors;
-pub(crate) mod value_normalization;
+mod value_normalization;
 mod values;
 
 use crate::ast::{Comment, CssBlockChild, CssDeclaration, CssNode, CssView, ParsedCssRef};
@@ -46,33 +46,33 @@ use tsv_lang::{
 
 /// `text`'s first line — what a text written after a doc adds to the doc's last line, and so
 /// what the doc is fitted against. It spans lines only through a multi-line comment.
-pub(crate) fn first_line(text: &str) -> &str {
+fn first_line(text: &str) -> &str {
     text.split('\n').next().unwrap_or(text)
 }
 
 /// Printer state for building output
-pub(crate) struct Printer<'a> {
+struct Printer<'a> {
     /// Output buffer
     buffer: OutputBuffer,
     /// Current indentation level
-    pub(crate) indent_level: usize,
+    indent_level: usize,
     /// Arena allocator for doc nodes (borrowed so a multi-file driver can reuse
     /// one arena across files; see [`DocArena::reset`]).
-    pub(crate) arena: &'a DocArena,
+    arena: &'a DocArena,
     /// Original source (for blank line detection and raw value extraction)
-    pub(crate) source: &'a str,
+    source: &'a str,
     /// All comments sorted by span.start
-    pub(crate) comments: &'a [Comment],
+    comments: &'a [Comment],
     /// Reads what the stores of the tree being printed hold.
-    pub(crate) view: CssView<'a>,
+    view: CssView<'a>,
     /// The document's line-break table with its builder's verdict — what the two line
     /// questions below read, by a bounded scan of `source` with the table as the fallback
     /// (`printing::is_same_line_scan` and siblings).
-    pub(crate) line_table: LineTable<'a>,
+    line_table: LineTable<'a>,
     /// True while printing the body of an `@keyframes` block, so the `from`/`to`
     /// keyframe-selector keywords can be lowercased (they're case-insensitive
     /// keywords there; outside keyframes a `from`/`to` type selector is preserved).
-    pub(crate) in_keyframes: bool,
+    in_keyframes: bool,
     /// Where the value being printed sits, as its separator rule reads it: inside an
     /// `@utility` block (Tailwind's directive, whose `--value(--name-*)` glues its
     /// trailing `*`), and whether the declaration is a `font` shorthand or a custom
@@ -80,11 +80,11 @@ pub(crate) struct Printer<'a> {
     /// the declaration's duration rather than threaded through every value doc builder;
     /// the one genuinely value-scoped bit, an enclosing `calc()`, rides the recursion
     /// instead (`values::ValueCtx`).
-    pub(crate) value_scope: values::ValueScope,
+    value_scope: values::ValueScope,
     /// Whether `source` holds a boundary-whitespace member ANYWHERE — the document-level
     /// precondition every claim in [`boundary_ws`] is gated on. See
     /// [`boundary_ws::source_holds_boundary_ws`] for why one scan can answer for all of them.
-    pub(crate) holds_boundary_ws: bool,
+    holds_boundary_ws: bool,
     /// The comment-free window this printer's searches drew (`tsv_lang::CommentFreeWindow`):
     /// every comment lookup here reads it ahead of the search, through the two wrappers
     /// below rather than the free function over `self.comments`. A stylesheet's array is
@@ -95,13 +95,13 @@ pub(crate) struct Printer<'a> {
     /// list's comma, a pseudo-argument list's `(`, an `of` keyword claims the gap ahead of
     /// the selector it opens when that gap holds a boundary member, and the selector's own
     /// first anchor must then claim nothing. See `boundary_ws::Printer::claim_lead_gap`.
-    pub(crate) claimed_lead: std::cell::Cell<Option<u32>>,
+    claimed_lead: std::cell::Cell<Option<u32>>,
 }
 
 impl<'a> Printer<'a> {
     /// Create a new printer for a standalone stylesheet with source, comments and the
     /// document's line table.
-    pub(crate) fn new(
+    fn new(
         arena: &'a DocArena,
         source: &'a str,
         comments: &'a [Comment],
@@ -166,7 +166,7 @@ impl<'a> Printer<'a> {
     /// printer's form of `tsv_lang::comments_to_emit_in_range`, reading the comment-free
     /// window ([`Self::comment_free_gap`]) ahead of the search.
     #[inline]
-    pub(crate) fn comments_to_emit_between(
+    fn comments_to_emit_between(
         &self,
         start: u32,
         end: u32,
@@ -181,7 +181,7 @@ impl<'a> Printer<'a> {
     /// **to emit**: whether *this* caller has a comment to print in `[start, end)` — the
     /// existence form of [`Self::comments_to_emit_between`].
     #[inline]
-    pub(crate) fn has_comments_to_emit_between(&self, start: u32, end: u32) -> bool {
+    fn has_comments_to_emit_between(&self, start: u32, end: u32) -> bool {
         has_comments_to_emit_from(
             self.comment_free_gap.comments(),
             self.first_index_between(start, end),
@@ -191,7 +191,7 @@ impl<'a> Printer<'a> {
 
     /// Get a reference to the doc arena (convenience for `self.arena`).
     #[inline]
-    pub(crate) fn d(&self) -> &DocArena {
+    fn d(&self) -> &DocArena {
         self.arena
     }
 
@@ -208,7 +208,7 @@ impl<'a> Printer<'a> {
     /// `CssSyntaxError: Unknown word`). There is no oracle to match there, which is why this
     /// stays a range question and the blank-line rule does not.
     #[inline]
-    pub(crate) fn is_same_line(&self, prev_end: u32, curr_start: u32) -> bool {
+    fn is_same_line(&self, prev_end: u32, curr_start: u32) -> bool {
         printing::is_same_line_scan(
             self.source.as_bytes(),
             self.line_table,
@@ -253,7 +253,7 @@ impl<'a> Printer<'a> {
     /// the subset relation under test rather than merely asserted here. `is_same_line` deliberately
     /// keeps the shared class: it decides whether a comment TRAILS a node, where the wider reading
     /// is the conservative one (its own line) and nothing is regenerated beside it.
-    pub(crate) fn has_blank_line_between(&self, prev_end: u32, curr_start: u32) -> bool {
+    fn has_blank_line_between(&self, prev_end: u32, curr_start: u32) -> bool {
         let blank = css_blank_line_between(self.source, prev_end, curr_start);
         debug_assert!(
             !blank
@@ -280,7 +280,7 @@ impl<'a> Printer<'a> {
     /// at its three sites, so each ask paid a call, four callee-saved pushes and the epilogue
     /// for a one-byte answer.
     #[inline]
-    pub(crate) fn has_value_comments_in_decl(&self, decl: &CssDeclaration) -> bool {
+    fn has_value_comments_in_decl(&self, decl: &CssDeclaration) -> bool {
         // Free O(1) negative gate: `has_block_comment` (recorded at parse time from the
         // lexer's comment tokens) is false iff no `/* … */` appears anywhere in the
         // declaration — property→colon gap or value/`!important`/trailing region. No block
@@ -351,7 +351,7 @@ impl<'a> Printer<'a> {
     /// consumes strings and unquoted `url(...)` whole, so a `/*` inside them is not a
     /// comment token, and a `(` inside a comment is part of the one Comment token —
     /// neither can miscount the depth.
-    pub(crate) fn value_node_count(&self, span: Span, from: Option<u32>) -> usize {
+    fn value_node_count(&self, span: Span, from: Option<u32>) -> usize {
         let start = from.map_or(span.start, |from| span.start.max(from));
         if start >= span.end {
             return 0;
@@ -413,7 +413,7 @@ impl<'a> Printer<'a> {
     /// uses, and the same rule the property→colon gap takes
     /// (`multi_comment_before_colon`). Spans rather than built text keeps this allocation-
     /// free, so the predicate path can ask the question as cheaply as the emit path.
-    pub(crate) fn leading_value_comment_run(&self, value_span: Span) -> Option<(Span, u32)> {
+    fn leading_value_comment_run(&self, value_span: Span) -> Option<(Span, u32)> {
         let text = value_span.text(self.source);
         let mut lexer = Lexer::at_offset(text, value_span.start as usize);
         let mut run_end = None;
@@ -434,7 +434,7 @@ impl<'a> Printer<'a> {
     }
 
     /// Write a string to the buffer
-    pub(crate) fn write(&mut self, s: &str) {
+    fn write(&mut self, s: &str) {
         self.buffer.write(s);
     }
 
@@ -453,7 +453,7 @@ impl<'a> Printer<'a> {
     /// `selectors.rs::span_leaf_doc`: a *terminator* is dropped because the following
     /// separator re-terminates the escape, while a *payload* is kept and the separator
     /// is dropped instead. Either way exactly one space reaches the output.
-    pub(crate) fn write_block_open(&mut self) {
+    fn write_block_open(&mut self) {
         if self.buffer.ends_with(' ') {
             self.write("{\n");
         } else {
@@ -464,7 +464,7 @@ impl<'a> Printer<'a> {
     /// Write indentation based on current indent level
     ///
     /// Used for printing nested structures like CSS rules.
-    pub(crate) fn write_indent(&mut self) {
+    fn write_indent(&mut self) {
         tsv_lang::write_indent(&mut self.buffer, self.indent_level, INDENT);
     }
 
@@ -473,7 +473,7 @@ impl<'a> Printer<'a> {
     /// For continuation lines in the imperative `@import` media-query list wrap, which
     /// indents one or two levels past the statement. The caller writes the preceding
     /// newline; this only emits the (deeper) indentation.
-    pub(crate) fn write_indent_extra(&mut self, extra: usize) {
+    fn write_indent_extra(&mut self, extra: usize) {
         self.indent_level += extra;
         self.write_indent();
         self.indent_level -= extra;
@@ -485,7 +485,7 @@ impl<'a> Printer<'a> {
     /// The gate is the width measure the leaf takes anyway: a leaf it finds plain holds no
     /// `\t` / `\n` for such a terminator to be.
     #[inline(never)]
-    pub(crate) fn leaf_span_doc(&self, span: Span) -> DocId {
+    fn leaf_span_doc(&self, span: Span) -> DocId {
         let (start, end) = (span.start_usize(), span.end_usize());
         if printing::next_width_relevant_in(self.source.as_bytes(), start, end) == end {
             self.d().source_span_plain(span)
@@ -497,7 +497,7 @@ impl<'a> Printer<'a> {
     /// [`Self::leaf_span_doc`] for a leaf whose width is not its byte length.
     #[cold]
     #[inline(never)]
-    pub(crate) fn respaced_leaf_doc(&self, span: Span) -> DocId {
+    fn respaced_leaf_doc(&self, span: Span) -> DocId {
         match crate::escapes::respace_hex_terminators(span.text(self.source)) {
             Cow::Borrowed(_) => self.d().source_span(span, self.source),
             Cow::Owned(text) => self.d().text_pooled(&text),
@@ -508,7 +508,7 @@ impl<'a> Printer<'a> {
     /// terminator's space, then the separator. A separator that breaks trims the space away,
     /// and its newline is the terminator
     /// ([`hex_terminator_then_gap`](crate::escapes::hex_terminator_then_gap)).
-    pub(crate) fn behind_hex_terminator(&self, separator: DocId) -> DocId {
+    fn behind_hex_terminator(&self, separator: DocId) -> DocId {
         let d = self.d();
         d.concat(&[d.text(" "), separator])
     }
@@ -519,14 +519,14 @@ impl<'a> Printer<'a> {
     }
 
     /// The current column position (for doc-builder width calculations).
-    pub(crate) fn current_column(&self) -> usize {
+    fn current_column(&self) -> usize {
         self.buffer.current_column(TAB_WIDTH)
     }
 
     /// Get the visual width of current indentation in characters
     ///
     /// Converts indent level to actual character width based on tab_width.
-    pub(crate) fn indent_width(&self) -> usize {
+    fn indent_width(&self) -> usize {
         self.indent_level * TAB_WIDTH
     }
 
@@ -576,7 +576,7 @@ impl<'a> Printer<'a> {
     /// instead (`.a\ , .b` → `.a\,`, one class named `a,` — the selector list is gone).
     /// [`Self::write_arena_doc_before`] — selectors and at-rule preludes — does the same, for
     /// the same reason.
-    pub(crate) fn write_arena_doc(&mut self, d: DocId) {
+    fn write_arena_doc(&mut self, d: DocId) {
         self.write_arena_doc_before(d, "");
     }
 
@@ -657,7 +657,7 @@ impl<'a> Printer<'a> {
     /// [`Self::write_arena_doc`] does — and the tail is *precisely* the punctuation that makes
     /// it matter: a selector can end in an escaped space (`.a\ `), and the `,` or ` {` lands
     /// right after it.
-    pub(crate) fn write_arena_doc_before(&mut self, doc: DocId, tail: &str) {
+    fn write_arena_doc_before(&mut self, doc: DocId, tail: &str) {
         debug_assert!(!tail.contains('\n'), "a tail is one line");
         if self.try_write_arena_doc_flat(doc, printing::visual_width(tail, TAB_WIDTH)) {
             return;
@@ -684,7 +684,7 @@ impl<'a> Printer<'a> {
     }
 
     /// Get the formatted output
-    pub(crate) fn into_string(self) -> String {
+    fn into_string(self) -> String {
         self.buffer.into_string()
     }
 
@@ -947,14 +947,14 @@ impl<'a> Printer<'a> {
     /// covered (see `tsv_lang::comment_ledger`). Doc-side raw slices —
     /// `d.source_span(…)` for a glued compound selector or an unparseable one — record
     /// through `record_verbatim_range` at their own sites.
-    pub(crate) fn write_verbatim_span(&mut self, span: Span) {
+    fn write_verbatim_span(&mut self, span: Span) {
         #[cfg(feature = "_internal_comment_check")]
         tsv_lang::comment_ledger::record_verbatim_range(self.source, span.start, span.end);
 
         self.write(span.text(self.source));
     }
 
-    pub(crate) fn print_css_comment(&mut self, comment: &Comment) {
+    fn print_css_comment(&mut self, comment: &Comment) {
         // One of the crate's two comment-emission seams (the other is
         // `comment_blocks_in_range`). Also prints the *AST-node* comments — a
         // `CssBlockChild::Comment` — whose span is registered too (by
@@ -975,7 +975,7 @@ impl<'a> Printer<'a> {
     /// Multi-line comment interiors stay verbatim under Svelte `<style>` embedding:
     /// the CSS renders at its final indent, so an interior line keeps its content at
     /// column 0 with no post-hoc re-indent.
-    pub(crate) fn comment_blocks_in_range(&self, start: u32, end: u32) -> String {
+    fn comment_blocks_in_range(&self, start: u32, end: u32) -> String {
         let mut out = String::new();
         self.push_comment_blocks_in_range(&mut out, start, end, " ");
         out
@@ -992,13 +992,7 @@ impl<'a> Printer<'a> {
     ///
     /// Appends rather than returning a `String` because the attribute selector's rebuild
     /// asks this once per interior gap, into one buffer it is already building.
-    pub(crate) fn push_comment_blocks_in_range(
-        &self,
-        out: &mut String,
-        start: u32,
-        end: u32,
-        sep: &str,
-    ) {
+    fn push_comment_blocks_in_range(&self, out: &mut String, start: u32, end: u32, sep: &str) {
         let mut first = true;
         for comment in self.comments_to_emit_between(start, end) {
             // The crate's other comment-emission seam (see `print_css_comment`). Sound to
@@ -1115,11 +1109,7 @@ impl<'a> Printer<'a> {
     /// a trailing comment after a nested at-rule's `}` and a format-ignore inside
     /// an at-rule body — were each "one of the three loops handled case X, another
     /// didn't"; with a single routine there is no "another".
-    pub(crate) fn print_css_block_children(
-        &mut self,
-        children: &[CssBlockChild],
-        start_index: usize,
-    ) {
+    fn print_css_block_children(&mut self, children: &[CssBlockChild], start_index: usize) {
         let mut i = start_index;
         let mut format_ignore_next = false;
         while i < children.len() {

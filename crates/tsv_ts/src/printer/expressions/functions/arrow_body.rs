@@ -676,7 +676,7 @@ impl<'a> Printer<'a> {
     /// A block body terminates any curried-arrow chain — arrows nested inside it (callbacks,
     /// object-property arrows) are NOT part of the chain, so the stacked-chain flag is cleared
     /// so they aren't force-broken after `=>`. Mirrors the innermost expression-body case.
-    pub(crate) fn arrow_block_body_doc(&self, block: &ast::BlockStatement) -> DocId {
+    pub(in crate::printer) fn arrow_block_body_doc(&self, block: &ast::BlockStatement) -> DocId {
         if let Some((span, doc)) = self.arrow_body_inject.get()
             && span == block.span.start
         {
@@ -1011,7 +1011,11 @@ impl<'a> Printer<'a> {
     /// forbids, and alone among the sibling value seams. The rule is body-kind independent
     /// here by construction: a body that does not hug opens below `=>` through the layout,
     /// comment or no comment, so this only ever decides a body that *could* have hugged.
-    pub(crate) fn has_own_line_post_arrow_comment(&self, sig_end: u32, body_start: u32) -> bool {
+    pub(in crate::printer) fn has_own_line_post_arrow_comment(
+        &self,
+        sig_end: u32,
+        body_start: u32,
+    ) -> bool {
         self.comment_hangs_value_after_operator(sig_end, body_start)
     }
 
@@ -1062,7 +1066,7 @@ impl<'a> Printer<'a> {
     /// Geometry only: the arm also requires the body doc to `will_break`, which the caller
     /// answers against the body it is about to inject, so no probe builds a doc of its own.
     /// A body that FITS keeps the glued hug in both formatters (`=> /* c */ ({ a: 1 })`).
-    pub(crate) fn arrow_gap_broke_after_run(
+    pub(in crate::printer) fn arrow_gap_broke_after_run(
         &self,
         arrow: &ast::ArrowFunctionExpression,
         span: Span,

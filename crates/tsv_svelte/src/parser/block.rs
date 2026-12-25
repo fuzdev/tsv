@@ -309,7 +309,7 @@ impl<'a> SvelteParser<'a> {
     /// Parse a control flow block starting with {#
     ///
     /// Dispatches to specific block parsers based on the keyword.
-    pub(crate) fn parse_block(&mut self) -> Result<FragmentNode, Error> {
+    pub(super) fn parse_block(&mut self) -> Result<FragmentNode, Error> {
         // two wire levels: the block and the `Fragment` its children sit in (the depth
         // limit's count)
         self.nested(2, Self::parse_block_body)

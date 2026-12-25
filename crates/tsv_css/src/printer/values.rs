@@ -83,30 +83,30 @@ impl ValueOperator {
 /// declaration's duration (`Printer::value_scope`) instead of threading them through
 /// every doc builder.
 #[derive(Clone, Copy, Default)]
-pub(crate) struct ValueScope {
+pub(super) struct ValueScope {
     /// The declaration is `font` or a custom property, whose glued `/` beside a font-size
     /// operand stays glued (prettier's §"Formatting `font` property", `isPossibleFontSize`).
-    pub(crate) font_shorthand: bool,
+    pub(super) font_shorthand: bool,
     /// The declaration sits in an `@utility` block, where a word followed by `*` is
     /// glued — Tailwind's `--value(--tab-size-*)`.
-    pub(crate) in_utility_at_rule: bool,
+    pub(super) in_utility_at_rule: bool,
     /// The declaration's whole value is one `{…}` block (`--x: { color: red; }`), and
     /// this is its span. css-syntax-3 singles that block out ("a top-level {}-block is
     /// only allowed as the entire value of a non-custom property"), and prettier never
     /// grades it at the value level — it reads the declaration as a nested rule, or
     /// throws — so its own braces keep their authored gaps where a brace *inside* a
     /// value is glued to its interior. `css/values/variables/block_value_*`.
-    pub(crate) whole_value_block: Option<Span>,
+    pub(super) whole_value_block: Option<Span>,
 }
 
 /// What a value's surroundings contribute to its separator rule: its [`ValueScope`] plus
 /// what the value recursion sets at each function and group it enters.
 #[derive(Clone, Copy)]
-pub(crate) struct ValueCtx {
+pub(super) struct ValueCtx {
     /// Fixed before the value is reached.
-    pub(crate) scope: ValueScope,
+    pub(super) scope: ValueScope,
     /// The nearest enclosing function, where its name changes the gap rule.
-    pub(crate) nearest: NearestFunction,
+    pub(super) nearest: NearestFunction,
     /// The members are a math expression: the nearest enclosing named function is a math
     /// function ([`FunctionName::Math`], or `calc()`), or an arbitrary substitution
     /// function ([`FunctionName::Substitution`]) or a nameless group inside one. Its `+` / `-` gaps
@@ -115,17 +115,17 @@ pub(crate) struct ValueCtx {
     /// and an invalid one and a formatter must not invent or remove one. ⚠️ Wider than
     /// prettier, which keeps the gap only under the nearest `calc()`
     /// (`css/values/functions/math_function_sum_gap_prettier_divergence`).
-    pub(crate) in_math: bool,
+    pub(super) in_math: bool,
     /// Which list the members are, where that changes their gap rule. Cleared to
     /// [`MemberList::Plain`] at every function and group.
-    pub(crate) members: MemberList,
+    pub(super) members: MemberList,
 }
 
 /// The nearest enclosing function, as the gap rule reads it ([`ValueCtx::nearest`]) — one
 /// axis, since a function has one name. Each is prettier's `insideValueFunctionNode` or
 /// its colour-adjuster cousin, whose answers rest on the closest `value-func` alone.
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(crate) enum NearestFunction {
+pub(super) enum NearestFunction {
     /// None, or one whose name the gap rule does not read.
     Other,
     /// `calc()` — prettier's `insideValueFunctionNode(path, "calc")`, whose `findAncestor`
@@ -150,7 +150,7 @@ pub(crate) enum NearestFunction {
 /// Which list a value's members are, as their gap rule reads it ([`ValueCtx::members`]) —
 /// one axis, since a member list is at most one of these.
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(crate) enum MemberList {
+pub(super) enum MemberList {
     /// Any other member list.
     Plain,
     /// One item's of a broken comma list, whose layout turns on the item being more than

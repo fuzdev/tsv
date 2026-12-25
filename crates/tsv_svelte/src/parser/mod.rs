@@ -61,7 +61,7 @@ impl<'a> SvelteParser<'a> {
     ///
     /// Script and style tags can appear in any order, before/after/between markup.
     /// This parser handles all orderings by parsing linearly and categorizing nodes.
-    pub(crate) fn parse_root(&mut self) -> Result<Root, Error> {
+    fn parse_root(&mut self) -> Result<Root, Error> {
         let mut instance = None;
         let mut module = None;
         let mut css = None;
@@ -291,7 +291,7 @@ impl<'a> SvelteParser<'a> {
 /// range slicing — all zero-copy). Searching by content (`str::find`) misattributes
 /// the position whenever the text also occurs earlier in `outer` — `{@html html}`
 /// resolved the expression to the `html` inside the keyword.
-pub(crate) fn subslice_offset(outer: &str, inner: &str) -> usize {
+fn subslice_offset(outer: &str, inner: &str) -> usize {
     debug_assert!(
         (inner.as_ptr() as usize) >= (outer.as_ptr() as usize)
             && (inner.as_ptr() as usize) + inner.len() <= (outer.as_ptr() as usize) + outer.len(),
@@ -319,13 +319,13 @@ pub(crate) fn subslice_offset(outer: &str, inner: &str) -> usize {
 ///   `<style>` in markup, which Svelte reads through its generic element parser: it
 ///   rejects `</script  >` there, and tsv matches that (verified parity). Migrating it
 ///   to the whitespace-tolerant scan would introduce a divergence.
-pub(crate) fn find_raw_text_close(source: &str, from: usize, tag: &[u8]) -> Option<usize> {
+fn find_raw_text_close(source: &str, from: usize, tag: &[u8]) -> Option<usize> {
     find_tag_close(source, from, tag, true)
 }
 
 /// Exact-`</tag>` sibling of `find_raw_text_close` (no whitespace before `>`); see there
 /// for the whitespace-tolerant-vs-exact split and why both exist.
-pub(crate) fn find_exact_tag_close(source: &str, from: usize, tag: &[u8]) -> Option<usize> {
+fn find_exact_tag_close(source: &str, from: usize, tag: &[u8]) -> Option<usize> {
     find_tag_close(source, from, tag, false)
 }
 
@@ -343,7 +343,7 @@ pub(crate) fn find_exact_tag_close(source: &str, from: usize, tag: &[u8]) -> Opt
 /// tolerates attributes on the close (`</textarea data-x >`, not just `\s*>`), it matches
 /// the tag name case-insensitively (`</TEXTAREA>`), and it reports the `>` offset (the
 /// reader needs it for the element end).
-pub(crate) fn rcdata_close_at(source: &str, i: usize, tag: &[u8]) -> Option<(usize, usize)> {
+fn rcdata_close_at(source: &str, i: usize, tag: &[u8]) -> Option<(usize, usize)> {
     let bytes = source.as_bytes();
     if bytes.get(i) != Some(&b'<') || bytes.get(i + 1) != Some(&b'/') {
         return None;
@@ -509,7 +509,7 @@ pub(crate) fn find_top_level_delim(
 /// escape bug. Template literals (in a pattern default like `{ a = `…` }`) are
 /// intercepted and skipped interpolation-aware via `skip_template_literal`, since
 /// `skip_trivia`'s opaque `` ` ``-to-`` ` `` scan mis-pairs across a nested template.
-pub(crate) fn match_bracket(
+fn match_bracket(
     bytes: &[u8],
     open_pos: usize,
     end: usize,

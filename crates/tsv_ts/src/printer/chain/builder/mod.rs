@@ -723,7 +723,7 @@ fn groups_exceed_cutoff(
 /// The comment half of the label — `nodeHasComment`, which sends a short chain down the
 /// long path — is not asked here; the poorly-breakable walk's own member-gap comment gate
 /// answers it, scoped the way that walk needs (a same-line gap comment only).
-pub(crate) fn call_prints_as_member_chain(
+pub(in crate::printer) fn call_prints_as_member_chain(
     call: &CallExpression,
     span: Span,
     printer: &Printer<'_>,

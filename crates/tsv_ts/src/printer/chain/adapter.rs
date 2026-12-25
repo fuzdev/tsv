@@ -13,19 +13,19 @@ use tsv_lang::doc::arena::{DocArena, DocId};
 use tsv_lang::{ClassifiedComments, Comment, Span};
 
 impl<'a> Printer<'a> {
-    pub(crate) fn arena(&self) -> &DocArena {
+    pub(in crate::printer) fn arena(&self) -> &DocArena {
         self.arena
     }
 
-    pub(crate) fn ident_doc(&self, name: ast::IdentName, name_start: u32) -> DocId {
+    pub(super) fn ident_doc(&self, name: ast::IdentName, name_start: u32) -> DocId {
         self.ident_name_doc(name, name_start)
     }
 
-    pub(crate) fn in_for_init(&self) -> bool {
+    pub(super) fn in_for_init(&self) -> bool {
         self.in_for_init.get()
     }
 
-    pub(crate) fn print_call_args(
+    pub(super) fn print_call_args(
         &self,
         call: &ast::CallExpression,
         span: Span,
@@ -34,7 +34,7 @@ impl<'a> Printer<'a> {
         self.build_call_args_doc_for_chain(call, span, facts)
     }
 
-    pub(crate) fn print_call_args_expanded(
+    pub(super) fn print_call_args_expanded(
         &self,
         call: &ast::CallExpression,
         span: Span,
@@ -43,7 +43,7 @@ impl<'a> Printer<'a> {
         self.build_call_args_doc_for_chain_expanded(call, span, facts)
     }
 
-    pub(crate) fn build_chain_block_comments_doc(
+    pub(in crate::printer) fn build_chain_block_comments_doc(
         &self,
         start: u32,
         end: u32,
@@ -56,7 +56,7 @@ impl<'a> Printer<'a> {
         self.format_block_comments(&block_comments, spacing)
     }
 
-    pub(crate) fn build_computed_member_line_comment_bracket(
+    pub(super) fn build_computed_member_line_comment_bracket(
         &self,
         open: &'static str,
         bracket: ComputedBracket,
@@ -103,29 +103,29 @@ impl<'a> Printer<'a> {
         ))
     }
 
-    pub(crate) fn get_property_span(&self, expr: &ast::Expression) -> Span {
+    pub(super) fn get_property_span(&self, expr: &ast::Expression) -> Span {
         expr.span()
     }
 
-    pub(crate) fn is_expression_statement(&self) -> bool {
+    pub(super) fn is_expression_statement(&self) -> bool {
         self.is_expression_statement.get()
     }
 
-    pub(crate) fn clear_expression_statement(&self) {
+    pub(super) fn clear_expression_statement(&self) {
         self.is_expression_statement.set(false);
     }
 
-    pub(crate) fn chain_has_comments(&self) -> bool {
+    pub(super) fn chain_has_comments(&self) -> bool {
         self.chain_has_comments.get()
     }
 
-    pub(crate) fn set_chain_has_comments(&self, has_comments: bool) -> bool {
+    pub(super) fn set_chain_has_comments(&self, has_comments: bool) -> bool {
         let prev = self.chain_has_comments.get();
         self.chain_has_comments.set(has_comments);
         prev
     }
 
-    pub(crate) fn restore_chain_has_comments(&self, prev: bool) {
+    pub(super) fn restore_chain_has_comments(&self, prev: bool) {
         self.chain_has_comments.set(prev);
     }
 
@@ -135,7 +135,7 @@ impl<'a> Printer<'a> {
     /// and the gap's two sides cannot drift into a double-print
     /// (`ClassifiedComments::from_index_advancing` — see its ⚠️ for why the advance
     /// is not `from_index`'s one behavior).
-    pub(crate) fn classify_comments(&self, start: u32, end: u32) -> ClassifiedComments<'_> {
+    pub(super) fn classify_comments(&self, start: u32, end: u32) -> ClassifiedComments<'_> {
         ClassifiedComments::from_index_advancing(
             self.comment_free_gap.comments(),
             self.first_index_between(start, end),
@@ -154,19 +154,25 @@ impl<'a> Printer<'a> {
     /// [`tsv_lang::GapTrailScan::new`]), so neither can read a comment printed after a
     /// kept pair's `)` as own-line. Feed it the gap's comments in source order through
     /// [`Self::chain_gap_trail`].
-    pub(crate) const fn chain_gap_trail_scan_fixed(&self, start: u32) -> tsv_lang::GapTrailScan {
+    pub(in crate::printer) const fn chain_gap_trail_scan_fixed(
+        &self,
+        start: u32,
+    ) -> tsv_lang::GapTrailScan {
         tsv_lang::GapTrailScan::fixed(start)
     }
 
     /// A chain gap's trail scan opening at `start` in the emitter's own reading
     /// ([`tsv_lang::GapTrailScan::new`], the scan [`Self::classify_comments`] walks).
-    pub(crate) const fn chain_gap_trail_scan(&self, start: u32) -> tsv_lang::GapTrailScan {
+    pub(in crate::printer) const fn chain_gap_trail_scan(
+        &self,
+        start: u32,
+    ) -> tsv_lang::GapTrailScan {
         tsv_lang::GapTrailScan::new(start)
     }
 
     /// How `comment`, the next comment of the gap `scan` walks, stands — see
     /// [`tsv_lang::GapTrailScan`].
-    pub(crate) fn chain_gap_trail(
+    pub(in crate::printer) fn chain_gap_trail(
         &self,
         scan: &mut tsv_lang::GapTrailScan,
         comment: &Comment,
@@ -187,7 +193,7 @@ impl<'a> Printer<'a> {
     /// the argument. This emitter keeps its own spelling only because it builds a
     /// `ClassifiedComments` rather than answering a `bool`, and an unconditional second
     /// classify would cost every hole-less gap (the common case) for nothing.
-    pub(crate) fn classify_chain_gap(
+    pub(super) fn classify_chain_gap(
         &self,
         start: u32,
         end: u32,
@@ -205,7 +211,7 @@ impl<'a> Printer<'a> {
     /// (`method() /* c */`). The named entry for
     /// [`format_block_comments`](Self::format_block_comments) at `Leading` spacing,
     /// so the spacing rule lives once.
-    pub(crate) fn build_trailing_block_doc(&self, comments: &[&Comment]) -> DocId {
+    pub(super) fn build_trailing_block_doc(&self, comments: &[&Comment]) -> DocId {
         self.format_block_comments(comments, CommentSpacing::Leading)
     }
 
@@ -219,7 +225,7 @@ impl<'a> Printer<'a> {
     /// a hardline at minimum — would render a blank line under the comment. Prettier
     /// plants its boundary at a member lookup whose following `softline` may collapse
     /// (`print/member.js`); a chain gap is the case where it may not.
-    pub(crate) fn build_deferred_line_comments_doc(&self, comments: &[&Comment]) -> DocId {
+    pub(super) fn build_deferred_line_comments_doc(&self, comments: &[&Comment]) -> DocId {
         let d = self.d();
         if comments.is_empty() {
             return d.empty();
@@ -232,7 +238,7 @@ impl<'a> Printer<'a> {
         d.concat(&parts)
     }
 
-    pub(crate) fn get_source(&self) -> &str {
+    pub(super) fn get_source(&self) -> &str {
         self.source
     }
 }
@@ -243,11 +249,7 @@ impl<'a> Printer<'a> {
     /// one). Every comment gets the space — a chain gap's block run is never at line
     /// start — so this is the plain-`true` consumer of
     /// [`Printer::push_block_comment_spaced`], which owns what the spacing means.
-    pub(crate) fn format_block_comments(
-        &self,
-        block_comments: &[&Comment],
-        spacing: CommentSpacing,
-    ) -> DocId {
+    fn format_block_comments(&self, block_comments: &[&Comment], spacing: CommentSpacing) -> DocId {
         let d = self.d();
         if block_comments.is_empty() {
             return d.empty();

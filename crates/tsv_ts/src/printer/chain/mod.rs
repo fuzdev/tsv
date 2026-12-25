@@ -54,13 +54,13 @@ pub(super) use analysis::{
     linearize_chain_from_call_into, linearize_chain_from_member_into,
     linearize_chain_from_non_null_into,
 };
-pub(crate) use analysis::{
+pub(super) use analysis::{
     call_callee_paren_leading_start_of, chain_mid_chain_paren_gaps, child_stops_optional_chain,
     tag_paren_leading_start, transparent_callee_sealed_chain, transparent_instantiation_callee,
 };
 pub(super) use builder::call_prints_as_member_chain;
 pub(super) use inline_lookups::build_lookup_after_operand_doc;
-pub(crate) use printing::{computed_gap_has_own_line_block, find_bracket_position};
+pub(super) use printing::{computed_gap_has_own_line_block, find_bracket_position};
 #[cfg(feature = "_internal_buffer_stats")]
 pub(super) use types::ChainGroupVec;
 pub(super) use types::{ChainCall, ChainNode, ChainNodeVec};

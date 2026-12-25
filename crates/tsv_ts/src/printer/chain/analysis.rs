@@ -42,19 +42,19 @@ use tsv_lang::{Comment, Span, TAB_WIDTH, has_line_spanning_comments_to_emit_in_r
 /// passed beside this: a walk step's other arguments fill the argument registers, so one
 /// more word would travel on the stack at every link.
 #[derive(Clone, Copy)]
-pub(crate) struct LinearizeInput<'a, 'i> {
-    pub(crate) printer: &'i Printer<'a>,
+pub(in crate::printer) struct LinearizeInput<'a, 'i> {
+    pub(in crate::printer) printer: &'i Printer<'a>,
     /// The heads that keep the author's shell behind a `typeof` or a unary `-` in a
     /// comma-list region (`Printer::region_kept_shell_targets`), `None` in the document
     /// with no region marks, so an ordinary chain probes no set.
-    pub(crate) region_kept_shells: Option<&'i SpanMarks>,
+    pub(in crate::printer) region_kept_shells: Option<&'i SpanMarks>,
 }
 
 impl<'a> LinearizeInput<'a, '_> {
     /// The view the chain's edges resolve through: the printer's, whose lifetime the
     /// linearized nodes borrow for.
     #[inline]
-    pub(crate) fn view(self) -> AstView<'a> {
+    fn view(self) -> AstView<'a> {
         self.printer.view
     }
 }
@@ -110,7 +110,7 @@ fn linearize_chain<'a>(expr: &'a Expression, input: LinearizeInput<'a, '_>) -> C
 /// Linearize starting from a CallExpression (avoids cloning to wrap in Expression)
 ///
 /// Returns whether the chain holds a long-curried pair ([`finalize_chain_nodes`]).
-pub(crate) fn linearize_chain_from_call_into<'a>(
+pub(in crate::printer) fn linearize_chain_from_call_into<'a>(
     call: &'a ast::CallExpression,
     span: Span,
     input: LinearizeInput<'a, '_>,
@@ -129,7 +129,7 @@ pub(crate) fn linearize_chain_from_call_into<'a>(
 /// Linearize starting from a MemberExpression (avoids cloning to wrap in Expression)
 ///
 /// Returns whether the chain holds a long-curried pair ([`finalize_chain_nodes`]).
-pub(crate) fn linearize_chain_from_member_into<'a>(
+pub(in crate::printer) fn linearize_chain_from_member_into<'a>(
     member: &'a ast::MemberExpression,
     span: Span,
     input: LinearizeInput<'a, '_>,
@@ -154,7 +154,7 @@ pub(crate) fn linearize_chain_from_member_into<'a>(
 /// reached (a `//` there makes `needs_parens` true, a block comment takes its
 /// trailing-comment branch), so only the comment-free case arrives here. Nested
 /// non-nulls go through the walk's own step ([`non_null_step`]), which does gate.
-pub(crate) fn linearize_chain_from_non_null_into<'a>(
+pub(in crate::printer) fn linearize_chain_from_non_null_into<'a>(
     non_null: ast::TSNonNullExpression,
     span: Span,
     input: LinearizeInput<'a, '_>,
@@ -331,7 +331,7 @@ type ParenGap = (usize, usize, u32, u32);
 /// will linearize it. Asked by a walk that must not hand such a comment to a site above
 /// the chain ([`crate::printer::Printer::left_spine_run_claim`]), where it would print
 /// twice.
-pub(crate) fn chain_mid_chain_paren_gaps(
+pub(in crate::printer) fn chain_mid_chain_paren_gaps(
     root: &Expression,
     input: LinearizeInput<'_, '_>,
 ) -> SmallVec<[(u32, u32); 2]> {
@@ -547,7 +547,7 @@ fn fix_callee_base_parens(nodes: &mut [ChainNode<'_>], input: LinearizeInput<'_,
 /// we let the chain flatten (`parent_optional` skips the boundary). The public-AST
 /// converter still preserves acorn's nested `ChainExpression` for that case; this
 /// is a printer-only normalization.
-pub(crate) fn child_stops_optional_chain(
+pub(in crate::printer) fn child_stops_optional_chain(
     view: AstView<'_>,
     parent_start: u32,
     parent_optional: bool,
@@ -577,7 +577,7 @@ pub(crate) fn child_stops_optional_chain(
 /// reads the same one. A pair whose doc emits a trailing gap the window does not skip
 /// double-prints; the reverse DROPS. It answered differently with and without a `!`
 /// for as long as the trailing half was keyed on the operand's KIND instead.
-pub(crate) fn chain_paren_leading_gap(
+pub(in crate::printer) fn chain_paren_leading_gap(
     view: AstView<'_>,
     expr: &Expression,
     comments: &[Comment],
@@ -634,7 +634,7 @@ fn call_callee_paren_leading_start(
 ///
 /// `callee` is `call.callee` as the caller resolved it — every caller holds it for its own
 /// reads.
-pub(crate) fn call_callee_paren_leading_start_of<'a>(
+pub(in crate::printer) fn call_callee_paren_leading_start_of<'a>(
     view: AstView<'a>,
     call: &ast::CallExpression,
     callee: &'a Expression,
@@ -668,7 +668,7 @@ fn iife_callee_paren_leading_start(callee: &Expression, span: Span) -> Option<u3
 /// on a node; the tag's own printer consumes it as its leading gap's open. Spelled here
 /// beside its siblings, and in their shape, because it is the same question and the
 /// family answering it in one place is the point ([`chain_paren_leading_gap`]).
-pub(crate) fn tag_paren_leading_start(
+pub(in crate::printer) fn tag_paren_leading_start(
     view: AstView<'_>,
     tagged: &ast::TaggedTemplateExpression,
     span: Span,
@@ -1120,7 +1120,7 @@ fn member_object_step<'a>(
 /// the list, and ahead of an optional call's `?.` when it comes from here) and
 /// [`get_chain_base_start`]. A reader that answered on its own would print the list in the
 /// wrong place or lose the comments between the expression and the `<`.
-pub(crate) fn transparent_instantiation_callee<'a>(
+pub(in crate::printer) fn transparent_instantiation_callee<'a>(
     view: AstView<'a>,
     call: &'a ast::CallExpression,
 ) -> Option<&'a ast::TSInstantiationExpression> {
@@ -1178,7 +1178,7 @@ fn transparent_instantiation_call(call: &ast::CallExpression) -> bool {
 /// (`x = ( // c⏎(a?.b)<T>)?.(d).e`) would be neither hoisted nor hung, and would move on the next
 /// pass; and the callee gap reads that pair's trailing gap past the callee's end, which
 /// is the `>`.
-pub(crate) fn transparent_callee_sealed_chain<'a>(
+pub(in crate::printer) fn transparent_callee_sealed_chain<'a>(
     view: AstView<'a>,
     call: &'a ast::CallExpression,
 ) -> Option<(&'a Expression, u32)> {
@@ -1769,7 +1769,7 @@ fn is_factory_name(name: IdentName, name_start: u32, printer: &Printer<'_>) -> b
 /// the printed node's own span, which the chain doc needs for its source lookups.
 /// `long_curried` is what the linearizer returned: whether the chain holds a long-curried
 /// pair at all, without which the marks have nothing to decide.
-pub(crate) fn build_linearized_chain_doc(
+pub(in crate::printer) fn build_linearized_chain_doc(
     nodes: &mut [ChainNode<'_>],
     long_curried: bool,
     head_expr: &Expression,

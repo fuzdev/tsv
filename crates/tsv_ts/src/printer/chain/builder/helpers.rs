@@ -26,14 +26,14 @@ pub(super) fn gap_has_break_forcing_comments(classified: &ClassifiedComments<'_>
 ///
 /// Encapsulates the logic for interleaving comments, line breaks, and groups
 /// when building the rest of a chain (everything after the first group).
-pub(crate) struct ChainPartsBuilder<'a, 'p, 'pr> {
+struct ChainPartsBuilder<'a, 'p, 'pr> {
     parts: &'p mut DocBuf,
     printer: &'a Printer<'pr>,
     use_expanded: bool,
 }
 
 impl<'a, 'p, 'pr> ChainPartsBuilder<'a, 'p, 'pr> {
-    pub(crate) fn new(
+    fn new(
         parts: &'p mut DocBuf,
         printer: &'a Printer<'pr>,
         use_expanded: bool,
@@ -58,7 +58,7 @@ impl<'a, 'p, 'pr> ChainPartsBuilder<'a, 'p, 'pr> {
 
     /// Add a group without a preceding line break, but with trailing comments
     /// Used for trailing member accesses that should stay on same line as `})`
-    pub(crate) fn add_group_no_break(&mut self, group: &ChainGroup<'_>) {
+    fn add_group_no_break(&mut self, group: &ChainGroup<'_>) {
         self.add_trailing_comments_only(group);
         self.add_group_doc(group);
     }
