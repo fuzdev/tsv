@@ -1910,7 +1910,7 @@ impl<'a> Printer<'a> {
     /// broke-after HALF** ([`Self::broke_after_run_holds_multiline_block`]) — the split is
     /// not incidental, it is the two sides of one seam. The whole function answers the
     /// block half of the leading-edge **ownership** question (`EdgeRun::Breaking`, read by
-    /// `stripped_paren_hang_has_leading_run` in `types/mod.rs` — such a run in a stripped
+    /// `stripped_paren_hang_has_leading_run` in `types/stripped_shells.rs` — such a run in a stripped
     /// shell is the ENCLOSING gap's to lay out, at that gap's continuation indent, since a
     /// break the shell opens at its own indent is one the reparse re-lays), the conditional
     /// BRANCH's twin of that claim (`branch_claim_and_start` in `types/composite.rs` — a
