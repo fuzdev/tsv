@@ -937,10 +937,10 @@ mod welded_marker_burial_tests {
         // Ordinary content, arbitrarily wrapped.
         let plain = a.group(a.concat(&[a.indent(a.text("x")), a.line()]));
         a.debug_check_buried_welded_marker(plain);
-        // A WithContext without the marker flag descends without firing. The flag has to be a
-        // BUILD-side one — the CSS printer's `trailing_reserve` marker is the real instance — since
-        // `with_context`'s own tripwire holds the render-side flags to a `Fill`.
-        let flagged = a.with_context(a.text("y"), DocContext::reserving(4));
-        a.debug_check_buried_welded_marker(a.group(a.concat(&[flagged, a.line()])));
+        // A WithContext without the marker flag descends without firing. A context with no flag
+        // is the one a non-`Fill` can carry: the marker is a build-side flag, and
+        // `with_context`'s own tripwire holds the render-side ones to a `Fill`.
+        let unflagged = a.with_context(a.text("y"), DocContext::default());
+        a.debug_check_buried_welded_marker(a.group(a.concat(&[unflagged, a.line()])));
     }
 }

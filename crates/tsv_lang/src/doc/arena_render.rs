@@ -290,9 +290,9 @@ fn update_pos_for_text_unicode(pos: &mut usize, s: &str) {
 
 /// Width remaining on the current line for a group's fits check: the print
 /// width minus the current column, saturating at zero before the `isize` cast.
-/// Text a host writes after the doc is not subtracted here: it rides a trailing
-/// reserve node (`DocContext::reserving`) that the fits walk charges when its
-/// lookahead reaches it flat, so it counts on the doc's last line alone.
+/// Text a host writes after the doc is not subtracted here: it is text in the doc tree
+/// that the fits walk charges when its lookahead reaches it flat, so it counts on the
+/// doc's last line alone.
 #[inline]
 fn remaining_width(pos: usize, render: &RenderConfig) -> isize {
     render.print_width.saturating_sub(pos) as isize

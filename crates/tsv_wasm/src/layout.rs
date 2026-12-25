@@ -21,7 +21,7 @@ use tsv_ts::ast::{
 
 // `DocContext` rides inline in `DocNode::WithContext`; see its native pin in `tsv_lang`
 // for the budget it is held to.
-const _: () = assert!(size_of::<DocContext>() == 4);
+const _: () = assert!(size_of::<DocContext>() == 2);
 // The doc node store's element: `Group` sizes it on wasm32 (pointers and `usize` are half
 // width), where the locality and allocator budget matters most. See the native pin in
 // `tsv_lang`'s `doc/arena/mod.rs` for the drivers.

@@ -366,8 +366,8 @@ impl DocArena {
     ///
     /// The other flags are deliberately exempt, because they are read at BUILD time off whatever
     /// shape they mark: [`DocContext::glued_lead`] and [`DocContext::glued_atom`] mark an element
-    /// doc for the welded walk ([`Self::welded_entry`]), and [`DocContext::trailing_reserve`] marks
-    /// a bare `empty()` in the CSS printer. Asserting on those would fire on correct code.
+    /// doc for the welded walk ([`Self::welded_entry`]). Asserting on those would fire on correct
+    /// code.
     pub fn with_context(&self, doc: DocId, context: DocContext) -> DocId {
         #[cfg(debug_assertions)]
         debug_assert!(

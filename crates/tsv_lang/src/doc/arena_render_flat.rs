@@ -16,20 +16,20 @@
 //! nothing but the fallback.
 //!
 //! The walk carries `left`, the columns still free: it starts at
-//! `print_width − reserve − start_column` (saturating) — `reserve` being what the caller
-//! writes after the doc on its line, which its fallback render charges as a trailing
-//! reserve node — and gives up a text's cached width, one column per flat `line`, and
-//! each [`DocContext::trailing_reserve`] it passes. Call what it gives up from some point
-//! on the walk's *future charge*. The walk accepts only if `left` never goes negative, so
-//! at every point the future charge is at most `left`.
+//! `print_width − reserve − start_column` (saturating) — `reserve` being the width of what
+//! the caller writes after the doc on its line, which its fallback render has as text
+//! behind the doc — and gives up a text's cached width and one column per flat `line`.
+//! Call what it gives up from some point on the walk's *future charge*. The walk accepts
+//! only if `left` never goes negative, so at every point the future charge is at most
+//! `left`.
 //!
 //! **The whole charge is known before the walk starts: it is the root's layout cell.** On
 //! any doc the walk accepts, the cell is exactly the sum of what the walk gives up — text
-//! widths, one column per flat `Normal` line, context reserves — since the cell sums the
-//! same three things over the same nodes (the kinds the walk descends are the ones the cell
-//! sums or forwards). And every node the cell cannot sum — a forced break, a newline text,
-//! a line suffix — makes it a sentinel, which exceeds any budget. So the walk refuses up
-//! front when the cell exceeds `left`'s starting value, which is exactly the docs it would
+//! widths, one column per flat `Normal` line — since the cell sums the same two things
+//! over the same nodes (the kinds the walk descends are the ones the cell sums or
+//! forwards). And every node the cell cannot sum — a forced break, a newline text, a line
+//! suffix — makes it a sentinel, which exceeds any budget. So the walk refuses up front
+//! when the cell exceeds `left`'s starting value, which is exactly the docs it would
 //! refuse on width or on a newline text; past that test `left` never goes negative, and a
 //! release build charges nothing as it walks. What the walk still refuses on its own are
 //! the kinds the cell does not see: a conditional, pre-broken or keyed group, `if_break`,
@@ -37,25 +37,22 @@
 //! charge as the argument above does and assert that `left` never runs out, that no
 //! newline text is reached, and that an accepted walk ends at exactly `budget − cell`.
 //!
-//! The renderer's `pos` at the same point is `start_column` plus the text and line
-//! columns alone (a reserve moves no column), and the width its group checks measure
-//! against is `print_width − pos`. A fill measures against `print_width − pos`, less its
-//! own context's reserve on its final segment — a reserve the walk gave up when it
-//! entered that context. Either way **the renderer's budget at a point is at least the
-//! walk's `left` there.**
+//! The renderer's `pos` at the same point is `start_column` plus the same text and line
+//! columns, and the width its group checks and its fills measure against is
+//! `print_width − pos`: **the renderer's budget at a point is at least the walk's `left`
+//! there.**
 //!
 //! Every layout decision the renderer takes on an accepted doc is an
 //! `arena_fits_with_lookahead` call (or `arena_fits_multi`, a wrapper over it) with no
 //! suffix pending. That walk charges the measured doc flat — a text its cached width, a
-//! `Normal` line one column, a `Soft` line none, a context its reserve: the walk's own
-//! charges, node for node — then the rest commands in document order, and stops with
-//! "fits" at the first line it meets in break mode or when the commands run out (a
-//! group in the look-ahead inherits its command's mode, so in break mode the measure
-//! may end inside it — fewer charges, never more). What it charges is therefore a run
-//! of nodes that all lie ahead of the decision point in document order, each at the
-//! walk's price: a part of the walk's future charge. So every such call answers "fits",
-//! and it remains to read off, kind by kind, what the renderer does when every fits
-//! call says yes.
+//! `Normal` line one column, a `Soft` line none: the walk's own charges, node for node —
+//! then the rest commands in document order, and stops with "fits" at the first line it
+//! meets in break mode or when the commands run out (a group in the look-ahead inherits
+//! its command's mode, so in break mode the measure may end inside it — fewer charges,
+//! never more). What it charges is therefore a run of nodes that all lie ahead of the
+//! decision point in document order, each at the walk's price: a part of the walk's
+//! future charge. So every such call answers "fits", and it remains to read off, kind by
+//! kind, what the renderer does when every fits call says yes.
 //!
 //! # Node kinds
 //!
@@ -79,23 +76,22 @@
 //!   ladder may pick a later state), a pre-broken one and a keyed one (the render
 //!   records its mode for readers the walk has no map for) are refused.
 //! - **`Fill`**: the fill renderer never reads the enclosing mode. With a default
-//!   context, or one that only reserves, its hold and flow arms are off, and each
-//!   round asks: does the content fit (alone, or with the rest commands on the final
-//!   segment); for a collapsible line in a content slot, does it fit together with the
-//!   part after it; on the last pair, does the separator fit ahead of the rest; and
-//!   otherwise do content, separator and next content fit together. Each is a fits call
-//!   of the shape above, so each says yes, and on yes every arm renders its content and
-//!   its separator through the single-doc sub-render **in flat mode** — the same loop
-//!   as the top level, where a nested group passes through or measures (and fits) and a
-//!   nested fill repeats this paragraph with the sub-render's commands as its rest. No
-//!   arm reached on yes writes a newline or trims. So a fill is its parts, flat, in
-//!   order: the walk sets `flat` and continues as for a concat.
+//!   context its hold and flow arms are off, and each round asks: does the content fit
+//!   (alone, or with the rest commands on the final segment); for a collapsible line in a
+//!   content slot, does it fit together with the part after it; on the last pair, does
+//!   the separator fit ahead of the rest; and otherwise do content, separator and next
+//!   content fit together. Each is a fits call of the shape above, so each says yes, and
+//!   on yes every arm renders its content and its separator through the single-doc
+//!   sub-render **in flat mode** — the same loop as the top level, where a nested group
+//!   passes through or measures (and fits) and a nested fill repeats this paragraph with
+//!   the sub-render's commands as its rest. No arm reached on yes writes a newline or
+//!   trims. So a fill is its parts, flat, in order: the walk sets `flat` and continues as
+//!   for a concat.
 //! - **`Indent`, `Dedent`, `Align`, `AlignRoot`**: these change the indent a later
 //!   line break would write. An accepted doc breaks no line.
 //! - **`WithContext`** carrying no layout flag: the renderer descends (handing the
-//!   context to a fill directly under it, read above); the fits walk charges the
-//!   reserve, and so does this one. Any flag — the Svelte flow and glue policies, the
-//!   flow probe and its hold — is refused.
+//!   context to a fill directly under it, read above). Any flag — the Svelte flow and
+//!   glue policies, the flow probe and its hold — is refused.
 //! - **Everything else is refused**: `MultilineText`, `IfBreak`, `IndentIfBreak`,
 //!   `LineSuffix`, `LineSuffixBoundary`, `EmbedEnd`, `BreakParent`, `FlushBreak`,
 //!   `FlowProbeEnd`, `GatedState`. Several render to nothing in some states; none is
@@ -182,7 +178,7 @@ const MAX_DEPTH: u32 = 48;
 /// The arguments are those entries' less their `embed`, which the renderer does not read,
 /// plus `reserve`: the columns the caller writes after the doc on the same
 /// line, charged against the budget here as the caller's fallback render charges them
-/// through a trailing reserve node (a flat write is one line, its last). `output` need
+/// as text behind the doc (a flat write is one line, its last). `output` need
 /// not be empty.
 ///
 /// It replaces those two entries only — a trimming entry strips a trailing space this
@@ -246,12 +242,6 @@ pub(super) fn try_print_flat(
         return false;
     }
     let mut left = budget as isize;
-    #[cfg(any(
-        debug_assertions,
-        feature = "_internal_swallow_check",
-        feature = "_internal_comment_check"
-    ))]
-    let reserved;
     let wrote = {
         let nodes: &[DocNode] = &store;
         let children = arena.borrow_children();
@@ -273,23 +263,8 @@ pub(super) fn try_print_flat(
             // The renderer's own gate, at the purpose every output entry renders with.
             #[cfg(feature = "_internal_comment_check")]
             ledger_on: comment_ledger::comment_check_enabled() && arena.has_comment_docs(),
-            #[cfg(any(
-                debug_assertions,
-                feature = "_internal_swallow_check",
-                feature = "_internal_comment_check"
-            ))]
-            reserved: std::cell::Cell::new(0),
         };
-        let wrote = walk.write(doc, false, output, &mut left, 0);
-        #[cfg(any(
-            debug_assertions,
-            feature = "_internal_swallow_check",
-            feature = "_internal_comment_check"
-        ))]
-        {
-            reserved = walk.reserved.get();
-        }
-        wrote
+        walk.write(doc, false, output, &mut left, 0)
     };
     drop(store);
     if !wrote {
@@ -328,10 +303,9 @@ pub(super) fn try_print_flat(
             rendered,
             "a doc written flat rendered as something else"
         );
-        // The cell is everything the walk gave up; less the reserves, it is the columns
-        // the written text occupies.
+        // The cell is everything the walk gave up: the columns the written text occupies.
         assert_eq!(
-            start_column + cell as usize - reserved,
+            start_column + cell as usize,
             pos,
             "a doc written flat left the renderer at another column"
         );
@@ -355,14 +329,6 @@ struct FlatWalk<'a> {
     swallow_on: bool,
     #[cfg(feature = "_internal_comment_check")]
     ledger_on: bool,
-    /// The trailing reserves the walk has given up, which the twin takes back out of
-    /// the charge to get the column.
-    #[cfg(any(
-        debug_assertions,
-        feature = "_internal_swallow_check",
-        feature = "_internal_comment_check"
-    ))]
-    reserved: std::cell::Cell<usize>,
 }
 
 /// Refuse the doc — the walk's `return false`, with the reason named at the site. The
@@ -510,18 +476,6 @@ impl FlatWalk<'_> {
                     if context.has_layout_flag() {
                         refuse!("context flag");
                     }
-                    let reserve = context.trailing_reserve();
-                    if CHARGE {
-                        *left -= reserve as isize;
-                        assert!(*left >= 0, "the root's layout cell said the doc fits");
-                    }
-                    #[cfg(any(
-                        debug_assertions,
-                        feature = "_internal_swallow_check",
-                        feature = "_internal_comment_check"
-                    ))]
-                    self.reserved
-                        .set(self.reserved.get() + usize::from(reserve));
                     id = *doc;
                 }
                 DocNode::MultilineText { .. } => refuse!("multiline text"),
@@ -696,18 +650,15 @@ mod tests {
     }
 
     #[test]
-    fn a_context_charges_its_reserve() {
+    fn a_default_context_charges_nothing_of_its_own() {
         let a = DocArena::new();
         let parts = [a.text("a"), a.line(), a.text("b")];
-        let reserving = |doc| a.with_context(doc, DocContext::reserving(3));
-        assert_charges(&a, reserving(a.fill(&parts)), 6, "a b");
-        assert_charges(&a, reserving(a.group(a.concat(&parts))), 6, "a b");
-        assert_charges(&a, reserving(a.text("ab")), 5, "ab");
-        // Nested reserves add.
-        assert_charges(&a, reserving(reserving(a.text("ab"))), 8, "ab");
-        // A reserve inside a fill part, and after the text it follows.
-        let inner = a.fill(&[a.text("a"), a.line(), reserving(a.text("b"))]);
-        assert_charges(&a, inner, 6, "a b");
+        let with = |doc| a.with_context(doc, DocContext::default());
+        assert_charges(&a, with(a.fill(&parts)), 3, "a b");
+        assert_charges(&a, with(a.group(a.concat(&parts))), 3, "a b");
+        assert_charges(&a, with(with(a.text("ab"))), 2, "ab");
+        let inner = a.fill(&[a.text("a"), a.line(), with(a.text("b"))]);
+        assert_charges(&a, inner, 3, "a b");
     }
 
     /// The root's layout cell is the walk's whole charge, so it alone decides a refusal on
@@ -837,7 +788,7 @@ mod tests {
                 line,
                 a.concat(&[a.text("a"), line, a.text("b")]),
                 a.indent(a.concat(&[a.text("a"), line])),
-                a.with_context(a.concat(&[line, a.text("b")]), DocContext::reserving(1)),
+                a.with_context(a.concat(&[line, a.text("b")]), DocContext::default()),
                 // A group does not make its SIBLING flat.
                 a.concat(&[a.group(a.text("a")), line]),
                 a.concat(&[a.fill(&[a.text("a"), a.line(), a.text("b")]), line]),
@@ -991,10 +942,9 @@ mod tests {
             }
             88..=93 => {
                 let inner = generate(a, rng, depth - 1, flat, aligned);
-                let reserve = rng.below(4);
                 leaf(
-                    a.with_context(inner.doc, DocContext::reserving(reserve)),
-                    inner.cost + reserve,
+                    a.with_context(inner.doc, DocContext::default()),
+                    inner.cost,
                     inner.accepted,
                 )
             }

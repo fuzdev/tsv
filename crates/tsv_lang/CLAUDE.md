@@ -106,7 +106,7 @@ There is **no string interner**. Every name a printer emits is recovered from th
 
 `PRINT_WIDTH` / `TAB_WIDTH` / `INDENT` are constants; tsv has no runtime configuration ([../../CLAUDE.md §Internal Configuration](../../CLAUDE.md#internal-configuration-rust-library-only)). `EmbedContext` is not configuration but per-input *state*: how a TypeScript doc is built for the place it is embedded in.
 
-⚠️ **The context carries no width, and every field acts at build.** No render entry takes the context. Text a host writes after an embedded doc (a closing tag, a prelude's ` {`, a selector's `,`) is a trailing reserve node (`DocContext::reserving`) appended behind the doc, so it counts on the doc's last line alone.
+⚠️ **The context carries no width, and every field acts at build.** No render entry takes the context. Text a host writes after an embedded doc (a closing tag, a prelude's ` {`, a selector's `,`) is ordinary text in the doc tree behind it, so it counts on the doc's last line alone. A fill whose last item can open takes that text inside the item: `append_to_last_item` in `tsv_css` has the reason.
 
 Its fields, each read by `tsv_ts`'s doc builders (`src/config.rs` has the cases):
 

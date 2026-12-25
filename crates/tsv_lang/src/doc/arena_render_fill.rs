@@ -93,12 +93,6 @@ pub(super) fn render_fill_iterative(
         // after the fill, where every look-ahead measurement below applies.
         let final_with_rest = is_final_segment && !rest_commands.is_empty();
 
-        let available = if is_final_segment {
-            remaining.saturating_sub(context.trailing_reserve() as usize)
-        } else {
-            remaining
-        };
-
         // Flow boundary, forced-break follower — ONE condition shared by Case 1's `content_fits`
         // and Case 2's `sep_fits` (the same boundary rule, differing only in where the separator
         // sits): the node after this fill is already multiline (wrapped attributes, a block-body
@@ -137,7 +131,7 @@ pub(super) fn render_fill_iterative(
             };
             fits_flat(content, lookahead, remaining)
         } else {
-            fits_flat(content, &[], available)
+            fits_flat(content, &[], remaining)
         };
 
         // A collapsible `line` in the CONTENT slot is 1 column flat, so measuring it ALONE is
@@ -181,12 +175,7 @@ pub(super) fn render_fill_iterative(
                     SmallVec::new()
                 };
                 with_sep.push(ArenaCommand::new(indent, Mode::Flat, parts[offset + 1]));
-                let budget = if final_with_rest {
-                    remaining
-                } else {
-                    available
-                };
-                fits_flat(content, &with_sep, budget)
+                fits_flat(content, &with_sep, remaining)
             } else {
                 content_fits
             };
@@ -332,7 +321,7 @@ pub(super) fn render_fill_iterative(
         let both_fit = arena_fits_multi(
             arena,
             &[content, separator, next_content],
-            available,
+            remaining,
             Mode::Flat,
             has_line_suffix,
         );

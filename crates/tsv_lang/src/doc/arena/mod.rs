@@ -391,12 +391,10 @@ const _: () = assert!(!std::mem::needs_drop::<DocNode>());
 //
 // ⚠️ The drivers are **`Text`** on 64-bit (a `DocText` is 24 B, from `Static`'s fat pointer plus
 // its width slot) and **`Group`** on wasm32 (16 B). `WithContext` is *not* one on either target
-// (8 B, so 16 B of slack on 64-bit and 8 B on wasm32) — but it is the variant most likely to grow,
+// (6 B, so 18 B of slack on 64-bit and 10 B on wasm32) — but it is the variant most likely to grow,
 // since it carries a `DocContext` by value and a field added there lands on *every* node in the
-// store. That is why `DocContext::trailing_reserve` is a `u16` (it is a column count; as a `usize`
-// it alone held the whole node store at 32 B), why its layout flags are one packed `u16`, and why
-// `DocContext` carries its own size assert with the exact threshold. Check that one first when
-// this pin moves.
+// store. That is why its layout flags are one packed `u16`, and why `DocContext` carries its own
+// size assert with the exact threshold. Check that one first when this pin moves.
 //
 // ⚠️ **The packing that buys 24 B is also charged at every `match` over a `DocNode`, and that
 // cost is invisible to a profile board.** `Text` is the niche-carrying variant, so `DocText`'s

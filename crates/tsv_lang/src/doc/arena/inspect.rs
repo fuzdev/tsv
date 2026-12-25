@@ -114,15 +114,7 @@ impl DocArena {
                     sum.min(LAYOUT_WIDTH_MAX)
                 }
             }
-            DocNode::WithContext { doc, context } => {
-                let v = child(*doc);
-                if v > LAYOUT_WIDTH_MAX {
-                    v
-                } else {
-                    v.saturating_add(u32::from(context.trailing_reserve()))
-                        .min(LAYOUT_WIDTH_MAX)
-                }
-            }
+            DocNode::WithContext { doc, .. } => child(*doc),
             DocNode::LineSuffix(_)
             | DocNode::LineSuffixBoundary
             | DocNode::EmbedEnd { .. }

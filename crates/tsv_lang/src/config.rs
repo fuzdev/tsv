@@ -73,8 +73,7 @@ pub enum RootChain {
 /// the print width from the column the render is handed. (Same reason a build-time
 /// `current_column()` is always 0: build-time width state is disconnected from the render
 /// column, and only `fits()` knows it.) Text the host writes after an embedded doc is
-/// charged by a trailing reserve node (`DocContext::reserving`) appended behind the doc, so
-/// it counts on the doc's last line alone, as any following text does.
+/// ordinary text in the doc tree behind it, so it counts on the doc's last line alone.
 ///
 /// Deliberately lifetime-free and `Copy`: borrowed per-document inputs
 /// (source, comments, the `line_breaks` table) travel as separate parameters

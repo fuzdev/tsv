@@ -1718,14 +1718,6 @@ mod arena_tests {
     }
 
     #[test]
-    fn test_fits_flat_width_with_context_trailing_reserve() {
-        let a = DocArena::new();
-        let doc = a.with_context(a.text("abcd"), DocContext::reserving(3));
-        // 4 content + 3 reserved = 7
-        assert_flat_width(&a, doc, 7);
-    }
-
-    #[test]
     fn test_fits_flat_width_cached_non_ascii() {
         let a = DocArena::new();
         // "café" is non-ASCII, so its width is precomputed (cached_width = Some(4));

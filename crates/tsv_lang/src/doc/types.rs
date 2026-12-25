@@ -2,23 +2,17 @@
 
 use crate::Span;
 
-/// Context for doc rendering - provides hints about trailing punctuation
-/// that affect how content is rendered.
-///
-/// This allows fills to make better packing decisions by knowing about
-/// punctuation that will be added by the parent (e.g., semicolons in CSS,
-/// commas in object properties).
+/// Context for doc rendering — how a fill treats its boundaries.
 ///
 /// The layout flags are deliberate per-fill render policies set by the language
-/// printers (Svelte boundary rules, CSS trailing punctuation), packed into one
+/// printers (Svelte boundary rules, a CSS prelude's glued head), packed into one
 /// private flag word — read through the named getters ([`Self::glued_lead`], …),
 /// set through the matching `with_*` builders.
+///
+/// It holds no width. Text that follows a doc on its line is part of the doc tree, so
+/// every measure that reaches it counts it.
 #[derive(Debug, Clone, Default)]
 pub struct DocContext {
-    /// Reserved trailing columns — [`Self::trailing_reserve`] carries the contract,
-    /// [`Self::reserving`] is the sole setter.
-    trailing_reserve: u16,
-
     /// The per-fill layout flag bits — one packed word rather than `bool` fields, so a new flag
     /// never moves `DocNode`'s size (the note below the struct carries the budget). Read through
     /// the named getters ([`Self::break_before_wide_flow`],
@@ -30,15 +24,13 @@ pub struct DocContext {
 // `DocContext` is stored **inline** in `DocNode::WithContext`, whose size is `const`-asserted per
 // target — 16 B on wasm32, the tightest budget and the one the shipped npm packages build under
 // (that pin, and this struct's own wasm32 one, live in `tsv_wasm`, the one crate compiled for
-// wasm32). Nothing in `npm run check` builds wasm32, so without this assert a context that
-// outgrows the budget passes every gate and fails only at `npm run build:packages` (it already
-// did once: growing the context blew the `DocNode` assert, invisibly to the whole gate chain).
+// wasm32, where `npm run typecheck:wasm32` grades them).
 //
 // This pins the cost **here**, natively, where a field would be added. `WithContext`'s payload is
-// `DocId` + this struct = 8 B, comfortably under wasm32's 16 B budget with room for the enum tag.
+// `DocId` + this struct = 6 B, comfortably under wasm32's 16 B budget with room for the enum tag.
 // The layout flags are one packed `u16` (11 bits free), so a new flag is size-free until the
-// seventeenth; only a new *field* (or widening `trailing_reserve`) can move this number, and it
-// has ~8 B of slack before the wasm32 `DocNode` assert blows.
+// seventeenth; only a new *field* can move this number, and it has ~10 B of slack before the
+// wasm32 `DocNode` assert blows.
 //
 // Note this is the ONLY budget in play — `WithContext` is not what sizes `DocNode` on either
 // target. See the `DocNode` size assert in `arena/mod.rs` for the variants that actually are.
@@ -46,7 +38,7 @@ pub struct DocContext {
 // Every exact size pin here is rustc's layout, not a guarantee, so it compiles in the test
 // build only: a layout change fails `cargo test`, never a consumer's build.
 #[cfg(all(test, target_pointer_width = "64"))]
-const _: () = assert!(size_of::<DocContext>() == 4);
+const _: () = assert!(size_of::<DocContext>() == 2);
 
 impl DocContext {
     const BREAK_BEFORE_WIDE_FLOW: u16 = 1 << 0;
@@ -55,39 +47,7 @@ impl DocContext {
     const FLOW_BREAK_PROBE: u16 = 1 << 3;
     const HOLD_LINE_AFTER_BROKEN_FLOW: u16 = 1 << 4;
 
-    /// A context that only reserves `columns` trailing columns — the CSS trailing-punctuation
-    /// case, and the sole reason [`Self::trailing_reserve`] exists.
-    ///
-    /// Callers hold their widths as `usize`, so the clamp lives here rather than at each of them.
-    /// It is unobservable: a reserve at all near `u16::MAX` already means "nothing fits", which is
-    /// what saturating produces.
-    #[must_use]
-    pub fn reserving(columns: usize) -> Self {
-        Self {
-            trailing_reserve: u16::try_from(columns).unwrap_or(u16::MAX),
-            ..Self::default()
-        }
-    }
-
-    /// Reserve N chars when checking if content fits.
-    ///
-    /// This prevents greedy fills from packing to exactly printWidth,
-    /// which would be exceeded when the parent adds trailing punctuation.
-    ///
-    /// Example: CSS declarations add ";" after the value, so reserve 1 char.
-    ///
-    /// `u16`, not `usize`: this is a **column count**, bounded in practice by print width, and
-    /// `DocContext` is stored *inline* in `DocNode::WithContext`, whose size is `const`-asserted
-    /// per target (see the note beneath the struct). Widening it spends the budget that the
-    /// layout flags need.
-    #[inline]
-    #[must_use]
-    pub const fn trailing_reserve(&self) -> u16 {
-        self.trailing_reserve
-    }
-
-    /// Whether any layout flag is set — a context for which this is `false` does nothing
-    /// but reserve [`Self::trailing_reserve`] columns.
+    /// Whether any layout flag is set — a context for which this is `false` does nothing.
     #[inline]
     #[must_use]
     pub(super) const fn has_layout_flag(&self) -> bool {

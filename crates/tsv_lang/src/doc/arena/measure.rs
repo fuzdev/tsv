@@ -163,8 +163,7 @@ pub(super) fn fold_cells(ids: &[DocId], cells: &[u32]) -> u32 {
 ///   walk both arms (`traverseDoc`). A printer that puts content prettier keeps outside an
 ///   `ifBreak` into both arms answers that content's break itself, with `will_break` on the
 ///   content (the `return`/`throw` and `await` parens do).
-/// - `WithContext` — its doc's width plus the context's trailing reserve (clamped); a
-///   sentinel passes through.
+/// - `WithContext` — its doc's cell.
 /// - `LineSuffix`, `LineSuffixBoundary`, `EmbedEnd`, `FlushBreak` are `SOFT`: none
 ///   occupies a column, but each carries state the fits walk needs (a pending suffix, a
 ///   pending flush), which a width would hide from it. `SOFT` means "walk it", never "it
@@ -199,15 +198,7 @@ pub(super) fn node_cell(node: &DocNode, cells: &[u32]) -> u32 {
             }
         }
         DocNode::IfBreak { flat_doc, .. } => soften_forced_break(cells[flat_doc.index()]),
-        DocNode::WithContext { doc, context } => {
-            let v = cells[doc.index()];
-            if v > LAYOUT_WIDTH_MAX {
-                v
-            } else {
-                v.saturating_add(u32::from(context.trailing_reserve()))
-                    .min(LAYOUT_WIDTH_MAX)
-            }
-        }
+        DocNode::WithContext { doc, .. } => cells[doc.index()],
         DocNode::LineSuffix(_)
         | DocNode::LineSuffixBoundary
         | DocNode::EmbedEnd { .. }
@@ -954,17 +945,14 @@ mod layout_cell_tests {
     }
 
     #[test]
-    fn a_context_adds_its_reserve_to_a_width_and_passes_a_sentinel() {
-        let with = |reserve| DocNode::WithContext {
+    fn a_context_forwards_its_docs_cell() {
+        let with = DocNode::WithContext {
             doc: DocId(0),
-            context: DocContext::reserving(reserve),
+            context: DocContext::default().with_glued_lead(true),
         };
-        assert_eq!(node_cell(&with(3), &[10]), 13);
-        assert_eq!(node_cell(&with(0), &[10]), 10);
-        assert_eq!(node_cell(&with(3), &[MAX]), MAX);
-        assert_eq!(node_cell(&with(3), &[MAX - 1]), MAX);
-        assert_eq!(node_cell(&with(3), &[FORCED]), FORCED);
-        assert_eq!(node_cell(&with(3), &[SOFT]), SOFT);
+        for cell in [0, 10, MAX, SOFT, FORCED] {
+            assert_eq!(node_cell(&with, &[cell]), cell);
+        }
     }
 
     #[test]
@@ -1002,8 +990,8 @@ mod layout_cell_tests {
         assert_eq!(cell(softened), SOFT);
         assert!(!a.will_break(softened));
         assert_eq!(cell(a.group_break(a.text("ab"))), FORCED);
-        let reserving = a.with_context(flat, DocContext::reserving(2));
-        assert_eq!(cell(reserving), 6);
+        let glued = a.with_context(flat, DocContext::default().with_glued_lead(true));
+        assert_eq!(cell(glued), 4);
         assert_eq!(cell(a.fill(&[a.text("a"), a.line(), a.text("b")])), 3);
         // A pair, built through the ranged push's two-child path.
         assert_eq!(cell(a.concat(&[a.text("ab"), a.text("cd")])), 4);

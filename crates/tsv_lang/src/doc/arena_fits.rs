@@ -35,8 +35,8 @@ fn flat_width(arena: &DocArena, id: DocId, cells: &[u32]) -> Option<u32> {
 /// `pending_flush` below.
 ///
 /// A fits decision needs only the fixed [`crate::TAB_WIDTH`] and the caller's
-/// `remaining_width`. Text a host writes after an embedded doc is a trailing reserve
-/// node in the rest commands, charged here when the look-ahead reaches it flat.
+/// `remaining_width`. Text a host writes after an embedded doc is text in the rest
+/// commands, charged here when the look-ahead reaches it flat.
 pub(super) fn arena_fits_with_lookahead(
     arena: &DocArena,
     doc: DocId,
@@ -272,11 +272,7 @@ pub(super) fn arena_fits_with_lookahead(
                     }
                 }
 
-                DocNode::WithContext { doc, context } => {
-                    remaining -= context.trailing_reserve() as isize;
-                    if remaining < 0 {
-                        return false;
-                    }
+                DocNode::WithContext { doc, .. } => {
                     current_id = *doc;
                     continue;
                 }
@@ -401,7 +397,7 @@ mod break_mode_fits_tests {
     //! walk**. The `fits_flat` / `assert_flat_width` guards in `doc::mod.rs` cover
     //! only Flat mode, where the `flat_width` fast path answers before the
     //! walk runs — so the Break-mode width-accounting arms (a `Text`, a
-    //! `MultilineText` first line, an `IfBreak`, a `WithContext` trailing reserve)
+    //! `MultilineText` first line, an `IfBreak`)
     //! had no assertion, and `cargo mutants` flagged their arithmetic as surviving.
     //!
     //! No corpus grades this: a fits verdict changes the *output* only when it
@@ -410,7 +406,6 @@ mod break_mode_fits_tests {
     //! ([`super::super::arena`]'s `pooled_text_width_tests` documents the same
     //! blind spot). Each case pins the exact fit/no-fit boundary; break an arm and
     //! watch one assertion flip.
-    use super::super::DocContext;
     use super::super::arena::{DocArena, DocId};
     use super::super::types::Mode;
     use super::arena_fits;
@@ -471,15 +466,5 @@ mod break_mode_fits_tests {
         let a = DocArena::new();
         let doc = a.if_break(a.text("WWWW"), a.text("y"));
         assert_break_boundary(&a, doc, 4);
-    }
-
-    #[test]
-    fn break_mode_with_context_reserves_trailing_width() {
-        // `WithContext` arm reserves `trailing_reserve` up front
-        // (`remaining -= reserve`, then an inline `remaining < 0` guard) before
-        // descending: 4 content + 3 reserved = 7.
-        let a = DocArena::new();
-        let doc = a.with_context(a.text("abcd"), DocContext::reserving(3));
-        assert_break_boundary(&a, doc, 7);
     }
 }
