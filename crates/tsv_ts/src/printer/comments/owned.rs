@@ -778,7 +778,7 @@ impl<'a> Printer<'a> {
     /// already knows its span start is the left edge — **which is a per-caller fact, not a
     /// property of this function**, so a new caller owes that argument:
     ///
-    /// - `build_arrow_sig_doc` (`calls/arg_wrapping.rs`) and `build_arrow_chain_doc`
+    /// - `build_arrow_sig_doc` (`calls/arg_wrapping/arrow_sig.rs`) and `build_arrow_chain_doc`
     ///   (`expressions/functions/arrow_chain.rs`) reassemble an arrow from signature + body; an arrow is
     ///   always its own left edge.
     /// - `build_export_default_declaration_doc` (`statements/modules/mod.rs`) reassembles

@@ -5,7 +5,7 @@
 //
 // Every state LADDER here is the plain-call / `new` one read through `ArgOpener` — the chain
 // spelling differs only in what a state opens with (its own `(` / `?.(` rather than a callee
-// doc), so `arg_wrapping.rs` owns the layouts and this file owns the strategy selection. What
+// doc), so `arg_wrapping/` owns the layouts and this file owns the strategy selection. What
 // is still this file's alone is the selection ORDER and the arms the other trees have no twin
 // for (the force-expanded hugs, the classify-and-wrap fallback).
 

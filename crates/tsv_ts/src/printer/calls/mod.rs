@@ -14,7 +14,7 @@
 // - **module_paths.rs**: Module path patterns (require, import.meta)
 // - **arg_comments.rs**: Comment handling in argument lists
 // - **arg_predicates.rs**: Call-argument and arrow shape predicates
-// - **arg_wrapping.rs**: Argument classification and wrapping utilities
+// - **arg_wrapping/**: Argument classification and wrapping utilities
 // - **call_formatting.rs**: Main call expression formatting logic
 // - **expand_last.rs**: Prettier's `shouldExpandLastArg` layout, shared by calls and `new`
 // - **new_expression.rs**: `new` expression formatting (shares the call wrapping patterns)
