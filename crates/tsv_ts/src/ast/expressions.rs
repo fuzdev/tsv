@@ -833,7 +833,9 @@ impl BinaryExpression {
     /// tsv cannot rebalance the tree itself — `parse` is a drop-in replacement for acorn's
     /// public JSON AST, and acorn keeps `a ?? (b ?? c)` right-nested. So the normalization
     /// lives here and in the printer's chain flattening, which is the same rule
-    /// ([`BinaryOperator::rebalances_with`]).
+    /// ([`BinaryOperator::rebalances_with`]). The printer's own step
+    /// (`Printer::flattenable_right`) also stops at a pair it keeps, so a question about the
+    /// last operand as PRINTED asks that one.
     ///
     /// Not every rule needs it: one that is symmetric in the two operands
     /// (`should_group_binary_continuation`, `is_simple_call_argument`) answers the same on

@@ -446,19 +446,25 @@ pub(crate) fn print_node_inner<'a>(
             // matching Prettier and the object/class computed-key paths. Inside a
             // for-header init, an `in` binary is wrapped too (`for (x = arr[(a in b)];
             // …)`) — the brackets make the bare `in` reachable here, unlike a chain
-            // base/callee whose parens are structurally mandatory. A sequence
+            // base/callee whose parens are structurally mandatory. The pair the author wrote
+            // around a comparison stays where a comma-list region keeps it
+            // (`fn(a < b, c[(d > e)])`), and none is added to a bare one: the brackets close
+            // ahead of any follower (`fn(a < b, c[d > <U>x])`). A sequence
             // self-parenthesizes via `build_sequence_doc`.
-            let raw_inner = printer.build_expression_doc_claiming_outermost(expr);
-            let inner = if needs_parens(
+            let in_pair = needs_parens(
                 printer.view,
                 expr,
                 ParenContext::ComputedPropertyKey,
                 printer.in_for_init(),
-            ) {
-                d.parens(raw_inner)
-            } else {
-                raw_inner
-            };
+            ) || printer.region_adds_pair(expr);
+            let inner = printer.build_around_relational_sibling_pair(expr, || {
+                let raw_inner = printer.build_expression_doc_claiming_outermost(expr);
+                if in_pair {
+                    d.parens(raw_inner)
+                } else {
+                    raw_inner
+                }
+            });
 
             // Debug-only witness for the `is_poorly_breakable_chain` assert: a break the
             // index forces is the index's own (see `Printer::computed_index_breaks`).

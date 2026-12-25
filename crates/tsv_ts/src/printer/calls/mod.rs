@@ -759,6 +759,14 @@ fn callee_is_curried_member_chain_call(view: AstView<'_>, callee: &ast::Expressi
     )
 }
 
+/// Whether a call on `callee` prints as a link of the chain `callee` heads
+/// ([`Printer::build_call_doc`]): no curried call on a member chain, and memberish or itself
+/// holding a call.
+pub(in crate::printer) fn callee_heads_chain(view: AstView<'_>, callee: &ast::Expression) -> bool {
+    !callee_is_curried_member_chain_call(view, callee)
+        && (is_memberish(callee) || chain_has_calls(view, callee))
+}
+
 /// One link of `expr`'s object spine — through a member's object or a `!`'s operand — or the
 /// spine's end: the call it reaches first, with its span, or `None` where it reaches anything
 /// else. The one statement of the spine rule, so the walk the printer takes
@@ -875,7 +883,11 @@ impl<'a> Printer<'a> {
     /// ([`Self::call_takes_template_bypass_beyond_shape`]).
     #[expect(clippy::inline_always)]
     #[inline(always)]
-    fn call_takes_template_bypass(&self, call: &ast::CallExpression, span: Span) -> bool {
+    pub(in crate::printer) fn call_takes_template_bypass(
+        &self,
+        call: &ast::CallExpression,
+        span: Span,
+    ) -> bool {
         // The shape test comes first: it reads the argument list alone, where the rest
         // needs the callee gap resolved to know where the `(` follows.
         is_sole_multiline_template_arg(self.view, self.view.expr_list(call.arguments))
@@ -1050,6 +1062,15 @@ impl<'a> Printer<'a> {
                         | ast::ExpressionKind::ObjectExpression(_)
                 )
             });
+            // This route builds the arguments itself, so it marks them as every list owner
+            // does, ahead of the first question about one.
+            self.mark_relational_sibling_authored_pairs(
+                self.view
+                    .expr_list(call.arguments)
+                    .iter()
+                    .copied()
+                    .map(Some),
+            );
             let any_arg_empty_line = any_arg_empty_line(self.view.expr_list(call.arguments), self);
             let paren_open = callee.span().end;
             // Whole-call comment-presence gate (one binary search over the argument

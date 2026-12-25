@@ -249,8 +249,7 @@ impl<'a> Printer<'a> {
         // shouldInlineLogicalExpression: when the outermost logical has a non-empty
         // object/array on the right, keep operator and RHS on the same line.
         // Prettier ref: `printBinaryishExpressions` + `shouldInlineLogicalExpression` (`print/binaryish.js`)
-        let should_inline_last =
-            super::super::assignment::should_inline_logical_expression(self.view, binary);
+        let should_inline_last = self.should_inline_logical_expression(binary);
 
         // Resolve the assignment-value layout, the one style keyed on a *property of the
         // chain* rather than on the position alone. An inlining chain there is flat: the
@@ -268,7 +267,7 @@ impl<'a> Printer<'a> {
         // printer runs, so its links are tsv's flattened operators in order, each link's
         // `node.right` the operand after that operator (`ChainOperator::hugs_right`), and
         // the root's the last operand — which is what `should_inline_logical_expression`
-        // reads (`BinaryExpression::rebalanced_right`). A chain whose every operator hugs
+        // reads (`Printer::flattenable_right`). A chain whose every operator hugs
         // has no line for either answer to act on, a two-operand inlining chain among them —
         // so the arm hands every inlining chain to the continuation-indent layout, which
         // asks that question itself and is flat when it holds.

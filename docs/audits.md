@@ -1919,17 +1919,18 @@ same tree. The doctrine is [§Authoring Convergence
 Philosophy](./conformance_prettier.md#authoring-convergence-philosophy); this is its one
 non-whitespace instance, and unlike the whitespace one it has **no dual-stable remainder** — a
 redundant paren carries no authoring signal either formatter honors. (Authored pairs in an
-open type-argument region ARE held per authoring, for soundness rather than as a signal, and
-neither site class below splices them: the clarity pair behind a flagged `>`, the pair
-around a non-last comma-list element holding a `<` ahead of a later element's flagged closer —
-item 8 of the doctrine's enumerated remainder — and, between those two elements, the pairs the
-printer's style decides: behind `typeof` or a unary `-`, around an assignment, an arrow
-function's conditional body or its lone parameter.)
+open type-argument region ARE held per authoring, for soundness rather than as a signal: item 8
+of the doctrine's enumerated remainder. The logical splice can reach one kind:
+`f(a && (b && c < d), e > (g, h))` keeps its pair, so splicing that pair into the bare
+`f(a && b && c < d, e > (g, h))` would be reported as a finding though both spellings are meant.
+No fixture holds such a bare chain; `tests/relational_sibling_authored_pair.rs` pins the shapes.
+Neither site class below splices any other held pair.)
 
 **Why it exists.** tsv cannot rebalance: acorn keeps the right-nested shape and tsv's wire must
 match it (the drop-in AST contract, priority #1). So every rule prettier asks of the rebalanced
-tree, tsv asks through a rebalanced *view* — `BinaryExpression::rebalanced_right`, named for
-prettier's `isUnbalancedLogicalTree`. That is a per-rule obligation across every caller, and **a
+tree, tsv asks through a rebalanced *view* — `BinaryExpression::rebalanced_right`, or the
+printer's own `flattenable_right`, which also stops at a pair it keeps — named for prettier's
+`isUnbalancedLogicalTree`. That is a per-rule obligation across every caller, and **a
 rule left on the raw `binary.right` is invisible on every paren-free authoring** — which is
 every authoring a formatted corpus contains, since tsv's own output normalizes the parens away.
 One half of `should_inline_logical_expression` was exactly that: it passed every fixture *and*

@@ -287,8 +287,8 @@ impl<'a> Printer<'a> {
     }
 
     /// Wrap a ternary consequent/alternate doc in clarity parens when its `expr`
-    /// needs them, or in the author's pair a comma-list owner keeps around it
-    /// ([`Printer::relational_sibling_pair_is_kept`]). The single seam both layouts
+    /// needs them, or in the author's pair a comma-list owner keeps around it (`kept`,
+    /// [`Printer::relational_sibling_pair_is_kept`]). The single seam both layouts
     /// (inline + line-comment) route through, so a branch can't get parenthesized in one
     /// and bare in the other.
     ///
@@ -313,10 +313,11 @@ impl<'a> Printer<'a> {
         &self,
         expr: &ast::Expression,
         doc: DocId,
+        kept: bool,
         shell_boundary: Option<u32>,
         position_parens: bool,
     ) -> DocId {
-        if !ternary_branch_needs_parens(expr) && !self.relational_sibling_pair_is_kept(expr) {
+        if !kept && !ternary_branch_needs_parens(expr) {
             return doc;
         }
         if shell_boundary
@@ -325,6 +326,63 @@ impl<'a> Printer<'a> {
             return doc;
         }
         self.d().parens(doc)
+    }
+
+    /// A branch's value through the shell builder ([`Self::build_ternary_branch_expr_doc`]),
+    /// inside the pair it takes ([`Self::parenthesize_ternary_branch`]). A consequent's gap
+    /// belongs to the scan ahead of the `:`, so its `boundary_end` is its own end and a comment
+    /// written last inside it prints behind the pair; an alternate's shell keeps one inside.
+    fn build_ternary_branch_doc(
+        &self,
+        expr: &ast::Expression,
+        indent_binary: bool,
+        boundary_end: u32,
+        position_parens: bool,
+    ) -> DocId {
+        self.build_in_ternary_branch_pair(expr, boundary_end == expr.span().end, |kept| {
+            let doc = self.build_ternary_branch_expr_doc(
+                expr,
+                indent_binary,
+                boundary_end,
+                position_parens,
+            );
+            self.parenthesize_ternary_branch(expr, doc, kept, Some(boundary_end), position_parens)
+        })
+    }
+
+    /// [`Self::build_ternary_branch_doc`] at the line-comment layout, whose own trailing-gap
+    /// scan prints a branch's stripped shell, so no shell builder stands between the two.
+    fn build_unshelled_ternary_branch_doc(&self, expr: &ast::Expression) -> DocId {
+        self.build_in_ternary_branch_pair(expr, true, |kept| {
+            let doc = self.wrap_for_init_in(expr, self.build_expression_doc(expr));
+            self.parenthesize_ternary_branch(expr, doc, kept, None, false)
+        })
+    }
+
+    /// `build`'s doc of the branch `expr`, told whether a region keeps a pair around it
+    /// ([`Printer::relational_sibling_pair_is_kept`]). Where one does, the comments of a
+    /// stripped shell at the branch's start print ahead of the pair
+    /// ([`Printer::build_pair_and_leading_run_past`]: the branch's gap prints every comment up
+    /// to [`Self::branch_gap_end`]), and with `gap_ends_at_branch` those of one at its end
+    /// behind it.
+    fn build_in_ternary_branch_pair(
+        &self,
+        expr: &ast::Expression,
+        gap_ends_at_branch: bool,
+        build: impl FnOnce(bool) -> DocId,
+    ) -> DocId {
+        if !self.relational_sibling_pair_is_kept(expr) {
+            return build(false);
+        }
+        let (run, pair) =
+            self.build_pair_and_leading_run_past(expr, self.branch_gap_end(expr), || {
+                if gap_ends_at_branch {
+                    self.build_minted_pair_doc(expr, || build(true))
+                } else {
+                    build(true)
+                }
+            });
+        self.prepend_opt(run, pair)
     }
 
     /// Whether either BRANCH gap holds an honored directive — the layout gate's half of
@@ -420,7 +478,13 @@ impl<'a> Printer<'a> {
             branch_parens,
             self.build_frozen_expression_doc(expr, frozen),
         );
-        Some(self.parenthesize_ternary_branch(expr, inner, None, false))
+        Some(self.parenthesize_ternary_branch(
+            expr,
+            inner,
+            self.relational_sibling_pair_is_kept(expr),
+            None,
+            false,
+        ))
     }
 
     /// Wrap a ternary test doc in parens when its `expr` needs them (arrow/yield are
@@ -464,14 +528,25 @@ impl<'a> Printer<'a> {
         span: Span,
         ordinary: impl FnOnce() -> DocId,
     ) -> DocId {
-        let test = self.build_left_spine_operand_doc(
-            span.start,
-            self.view.expr(cond.test),
-            FrozenOperandPair::Emitted,
-            ordinary,
-        );
-        let test = self.parenthesize_ternary_test(self.view.expr(cond.test), test);
-        self.wrap_for_init_in(self.view.expr(cond.test), test)
+        let expr = self.view.expr(cond.test);
+        let build = || {
+            let test = self.build_left_spine_operand_doc(
+                span.start,
+                expr,
+                FrozenOperandPair::Emitted,
+                ordinary,
+            );
+            self.parenthesize_ternary_test(expr, test)
+        };
+        // Only the trailing run: a leading one is the conditional's own left spine's. A test a
+        // directive freezes prints that run in its slice.
+        let test =
+            if self.relational_sibling_pair_is_kept(expr) && !self.directive_leads(expr, None) {
+                self.build_minted_pair_doc(expr, build)
+            } else {
+                build()
+            };
+        self.wrap_for_init_in(expr, test)
     }
 
     /// Give a nested ternary's TEST the geometry its position takes ([`TernaryNesting`]).
@@ -630,6 +705,7 @@ impl<'a> Printer<'a> {
             .then(|| {
                 self.left_spine_run_claim(cond_span, cond_span.start, test, || {
                     ternary_test_needs_parens(test)
+                        || self.relational_sibling_pair_is_kept(test)
                         || self.left_spine_shell_has_own_line_comment(test)
                 })
             })
@@ -855,16 +931,10 @@ impl<'a> Printer<'a> {
             // Bound the consequent's own paren-comment scan at its end — the
             // consequent-to-`:` comment is emitted by `comments_before_colon` above, so a
             // wider boundary would double-emit it.
-            let consequent = self.build_ternary_branch_expr_doc(
+            let branch = self.build_ternary_branch_doc(
                 self.view.expr(cond.consequent),
                 indent_binary_test,
                 consequent_end,
-                false,
-            );
-            let branch = self.parenthesize_ternary_branch(
-                self.view.expr(cond.consequent),
-                consequent,
-                Some(consequent_end),
                 false,
             );
             d.indent(self.prepend_opt(run, branch))
@@ -878,10 +948,13 @@ impl<'a> Printer<'a> {
         // A host that takes no comment at the value's end keeps the author's pair around a
         // commented alternate (`Printer::value_end_kept_pair`), a same-line block and a
         // nested conditional included, so the comment stays inside it: the shell builder of
-        // the ordinary branch retains it.
+        // the ordinary branch retains it. A comma-list region keeps the pair around a nested
+        // conditional too (`fn(x ? y : (z ? w : a < b), c > (d, e))`), printed as any other
+        // branch's.
         let alternate_keeps_pair = self
             .value_end_kept_pair(self.view.expr(cond.alternate))
-            .is_some();
+            .is_some()
+            || self.relational_sibling_pair_is_kept(self.view.expr(cond.alternate));
         let alternate_doc = if let ast::ExpressionKind::ConditionalExpression(nested) =
             &self.view.expr(cond.alternate).kind
             && !alternate_keeps_pair
@@ -919,16 +992,10 @@ impl<'a> Printer<'a> {
         } else {
             let run = colon_pos
                 .and_then(|c| self.build_branch_comment_run(c + 1, alternate_start, d.line()));
-            let alternate = self.build_ternary_branch_expr_doc(
+            let branch = self.build_ternary_branch_doc(
                 self.view.expr(cond.alternate),
                 indent_binary_test,
                 cond_span.end,
-                alternate_keeps_pair,
-            );
-            let branch = self.parenthesize_ternary_branch(
-                self.view.expr(cond.alternate),
-                alternate,
-                Some(cond_span.end),
                 alternate_keeps_pair,
             );
             d.indent(self.prepend_opt(run, branch))
@@ -1079,17 +1146,8 @@ impl<'a> Printer<'a> {
         } else {
             // Clarity parens (`(a ?? b)`, `(x as T)`) exactly as the inline layout
             // applies them — the line-comment path must not drop them.
-            let expr_doc = self.wrap_for_init_in(
-                self.view.expr(cond.consequent),
-                self.build_expression_doc(self.view.expr(cond.consequent)),
-            );
             (
-                self.parenthesize_ternary_branch(
-                    self.view.expr(cond.consequent),
-                    expr_doc,
-                    None,
-                    false,
-                ),
+                self.build_unshelled_ternary_branch_doc(self.view.expr(cond.consequent)),
                 false,
             )
         };
@@ -1129,9 +1187,10 @@ impl<'a> Printer<'a> {
         // A host that takes no comment at the value's end keeps the author's pair around a
         // commented alternate (`Printer::value_end_kept_pair`): the shell builder retains it
         // and prints the alternate's trailing gap inside it, which the gap emitter below then
-        // leaves alone.
-        let alternate_keeps_pair =
-            alternate_frozen.is_none() && self.value_end_kept_pair(alternate).is_some();
+        // leaves alone. So does a comma-list region around any alternate.
+        let alternate_keeps_pair = alternate_frozen.is_none()
+            && (self.value_end_kept_pair(alternate).is_some()
+                || self.relational_sibling_pair_is_kept(alternate));
         // Alternate expression - nested conditionals cascade the break without extra indent
         // The `:`→alternate value head, the consequent's mirror.
         let alternate_doc = if let Some((frozen, (open, close))) = alternate_frozen_pair {
@@ -1139,13 +1198,7 @@ impl<'a> Printer<'a> {
         } else if let Some(frozen) = alternate_frozen {
             d.indent(frozen)
         } else if alternate_keeps_pair {
-            let expr_doc = self.build_ternary_branch_expr_doc(alternate, true, cond_span.end, true);
-            d.indent(self.parenthesize_ternary_branch(
-                alternate,
-                expr_doc,
-                Some(cond_span.end),
-                true,
-            ))
+            d.indent(self.build_ternary_branch_doc(alternate, true, cond_span.end, true))
         } else if let ast::ExpressionKind::ConditionalExpression(nested) = &alternate.kind {
             // Recursively use breaking layout - no indent wrapper (has its own structure)
             self.build_conditional_doc_with_line_comments(
@@ -1156,8 +1209,7 @@ impl<'a> Printer<'a> {
         } else {
             // Regular expressions get indent wrapper, plus the same clarity parens
             // the inline layout applies (`(a ?? b)`, `(x as T)`).
-            let expr_doc = self.wrap_for_init_in(alternate, self.build_expression_doc(alternate));
-            d.indent(self.parenthesize_ternary_branch(alternate, expr_doc, None, false))
+            d.indent(self.build_unshelled_ternary_branch_doc(alternate))
         };
 
         self.push_ternary_branch_value(&mut q_parts, alternate_placement, alternate_doc);

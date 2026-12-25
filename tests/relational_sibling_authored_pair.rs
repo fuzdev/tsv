@@ -1,16 +1,20 @@
 //! The authored pair a comma list keeps around an element holding a `<` / `<<`, and around
 //! every node holding one inside it, when a later element holds a binary the parser flagged
-//! as able to close the type-argument region the `<` opens
-//! (`Printer::mark_relational_sibling_authored_pairs`,
+//! as able to close the type-argument region the `<` opens, and the pair it keeps around every
+//! node holding that closer (`Printer::mark_relational_sibling_authored_pairs`,
 //! `docs/conformance_prettier_ts.md` §Relational chain type-argument parens, "An authored pair
-//! around an earlier comma sibling").
+//! around an earlier comma sibling" and "An authored pair around the closer").
 //!
 //! The carrier sweep, the width boundary and the comment placements around the kept pair are
-//! fixture claims (`expressions/binary/relational_sibling_authored_pair*_prettier_divergence`).
+//! fixture claims
+//! (`expressions/binary/relational_{sibling,region_closer}_authored_pair*_prettier_divergence`).
 //! What is pinned here is what a fixture would carry only as a pile of near-identical cells:
 //! the owner walk's boundaries one shape per rule, each comment placement at each kind of
-//! list, a frozen element, the plain-JS reading, and the realistic lines the rule exists for.
-//! Every case is a fixed point whose reparse keeps the program the source wrote.
+//! list, a frozen element, the plain-JS reading, and the realistic lines the rule exists for;
+//! and the chains a fixture must not hold, since `paren:audit` would splice a second pair into
+//! prettier's bare spelling and find it kept (`docs/audits.md`). Every case is a fixed point
+//! whose reparse keeps the program the source wrote, save the flattened chains, which are the
+//! author's value in another tree.
 
 use serde_json::Value;
 
@@ -297,10 +301,10 @@ fn a_pair_around_the_comparison_an_element_ends_on_stays() {
 
 #[test]
 fn every_authored_pair_around_a_comparison_stays_and_no_other() {
-    // Inside the region a pair around a node holding a `<` / `<<` prints as the author wrote
-    // it, wherever the node stands in the element: on its tail, left of another operator, a
-    // conditional's test, inside an element whose own pair is kept. A pair around a node
-    // that holds none follows the ordinary rules.
+    // Inside the region a pair around a node holding a `<` / `<<` or a possible closer prints
+    // as the author wrote it, wherever the node stands in the element: on its tail, left of
+    // another operator, a conditional's test, inside an element whose own pair is kept. A pair
+    // around a node that holds none follows the ordinary rules.
     for (source, expected) in [
         // A sole argument's own list parens are not an authored pair around its chain.
         (
@@ -405,7 +409,7 @@ fn every_authored_pair_around_a_comparison_stays_and_no_other() {
         ),
         (
             "fn(a < b, () => (c => (c > (f, g))));",
-            "fn(a < b, () => (c => c > (f, g)));",
+            "fn(a < b, () => (c => (c > (f, g))));",
         ),
         (
             "useMemo(lo < hi, () => (v => v > (lo + hi) / 2));",
@@ -428,6 +432,24 @@ fn every_authored_pair_around_a_comparison_stays_and_no_other() {
         (
             "fn(() => ( // k\n c => c < d), e > (f, g));",
             "fn(\n\t() => // k\n\t\t(c => c < d),\n\te > (f, g)\n);",
+        ),
+        // A closer in an element ahead of the last one, and one in the `<` holder's own.
+        (
+            "fn(a < b, (c > (d, g)), e > f);",
+            "fn(a < b, (c > (d, g)), e > f);",
+        ),
+        (
+            "fn(a < b && (c > d), e > f);",
+            "fn(a < b && (c > d), e > f);",
+        ),
+        // A shift or a `>=` the parser flags as no closer is an ordinary node.
+        (
+            "fn(a < b, (c >> d), (e > f));",
+            "fn(a < b, c >> d, (e > f));",
+        ),
+        (
+            "fn(a < b, (c >= d), (e > f));",
+            "fn(a < b, c >= d, (e > f));",
         ),
         // An `await` operand and an `as` operand.
         (
@@ -560,35 +582,2035 @@ fn realistic_range_checks_keep_their_program() {
 }
 
 #[test]
-fn a_blank_line_inside_a_kept_pair_keeps_the_comparisons() {
-    // TODO: a blank line the author left inside the kept pair is not a fixed point: the
-    // list's blank-line rule reads it as a blank between the elements, so the first pass
-    // opens the list around it and the second, with the blank now really between them,
-    // collapses it again. The same instability holds for an assignment's pair
-    // (`fn((a = b⏎⏎), c)`). Both passes keep the two comparisons; the rows pin that, and the
-    // two layouts as they stand, until the blank rule reads the pair.
-    for (source, first, second) in [
+fn a_blank_line_inside_a_kept_pair_is_no_blank_between_arguments() {
+    // A blank the author left ahead of a printed pair's `)` is inside the argument, so the
+    // list neither opens for it nor prints it: read as one between the arguments, it would
+    // open the list on one pass and be gone on the next. A pair that strips leaves the blank
+    // between the arguments, where it stays.
+    for (source, expected) in [
         (
             "fn((a < b\n\n), (c) => c > (d - e) * 2);",
-            "fn(\n\t(a < b),\n\n\t(c) => c > (d - e) * 2\n);\n",
-            "fn((a < b), (c) => c > (d - e) * 2);\n",
+            "fn((a < b), (c) => c > (d - e) * 2);",
         ),
         (
             "fn((a < b\n\n), [c > (d, e)]);",
-            "fn(\n\t(a < b),\n\n\t[c > (d, e)]\n);\n",
-            "fn((a < b), [c > (d, e)]);\n",
+            "fn((a < b), [c > (d, e)]);",
+        ),
+        ("fn(a < b, (c > d()\n\n), f);", "fn(a < b, (c > d()), f);"),
+        (
+            "new Cls(a < b, (c > d\n\n), f);",
+            "new Cls(a < b, (c > d), f);",
         ),
         (
-            "fn((a = b\n\n), c);",
-            "fn(\n\t(a = b),\n\n\tc\n);\n",
-            "fn((a = b), c);\n",
+            "x.y().fn(a < b, (c > d\n\n), f);",
+            "x.y().fn(a < b, (c > d), f);",
+        ),
+        (
+            "foo()(a < b, (c > d\n\n), () => { g(); });",
+            "foo()(a < b, (c > d), () => {\n\tg();\n});",
+        ),
+        (
+            "import((a < b\n\n), c > (d, e));",
+            "import((a < b), c > (d, e));",
+        ),
+        // Outside a region: each pair an argument prints of its own.
+        ("fn((a = b\n\n), c);", "fn((a = b), c);"),
+        ("fn((a, b\n\n), c);", "fn((a, b), c);"),
+        ("fn(((a, b\n\n)), c);", "fn((a, b), c);"),
+        ("new Cls((a, b\n\n), c);", "new Cls((a, b), c);"),
+        ("x.y().fn((a, b\n\n), c);", "x.y().fn((a, b), c);"),
+        ("import((a, b\n\n), c);", "import((a, b), c);"),
+        (
+            "for (let x = fn(('k' in y\n\n), c); ;) {}",
+            "for (let x = fn(('k' in y), c); ;) {}",
+        ),
+        // Past every closing `)`, whichever a blank stands ahead of.
+        (
+            "fn(((a, b\n\n)\n\n), // k\n c);",
+            "fn(\n\t(a, b), // k\n\tc\n);",
+        ),
+        (
+            "fn(((a, b\n\n)\n\n), // k\n\n c);",
+            "fn(\n\t(a, b), // k\n\n\tc\n);",
+        ),
+        // Beside a comment, on either side of the `)`.
+        ("fn((a, b /* k */\n\n), c);", "fn((a, b) /* k */, c);"),
+        (
+            "fn((a, b\n\n/* k */\n), c);",
+            "fn(\n\t(a, b),\n\t/* k */\n\tc\n);",
+        ),
+        ("fn((a, b\n\n), // k\nc);", "fn(\n\t(a, b), // k\n\tc\n);"),
+        // A second blank, past the pair and a comment, is one between the arguments. A `)`
+        // alone hides it, as it does where no blank stands inside the pair.
+        (
+            "fn((a, b\n\n), // k\n\n c);",
+            "fn(\n\t(a, b), // k\n\n\tc\n);",
+        ),
+        (
+            "o.a((x = y\n\n), // k\n\n c);",
+            "o.a(\n\t(x = y), // k\n\n\tc\n);",
+        ),
+        (
+            "import((a, b\n\n), // k\n\n c);",
+            "import(\n\t(a, b), // k\n\n\tc\n);",
+        ),
+        (
+            "new Cls((a, b\n\n), // k\n\n c);",
+            "new Cls(\n\t(a, b), // k\n\n\tc\n);",
+        ),
+        (
+            "new Cls((a, b\n\n), /* k */\n\n c);",
+            "new Cls(\n\t(a, b), /* k */\n\n\tc\n);",
+        ),
+        (
+            "new Cls(a < b, (c > d\n\n), // k\n\n e);",
+            "new Cls(\n\ta < b,\n\t(c > d), // k\n\n\te\n);",
+        ),
+        (
+            "o.p(e).q((a, b\n\n), /* k */\n\n c).r();",
+            "o.p(e)\n\t.q(\n\t\t(a, b), /* k */\n\n\t\tc\n\t)\n\t.r();",
+        ),
+        (
+            "foo()((a, b\n\n), /* k */\n\n c);",
+            "foo()(\n\t(a, b), /* k */\n\n\tc\n);",
+        ),
+        ("fn(a < b, (c > d\n\n),\n\n e);", "fn(a < b, (c > d), e);"),
+        ("fn(a < b, (c > d),\n\n e);", "fn(a < b, (c > d), e);"),
+        ("fn((a, b\n\n)\n\n, c);", "fn((a, b), c);"),
+        // A pair that strips, and `import()`'s assignment, which prints bare.
+        ("fn((a\n\n), c);", "fn(\n\ta,\n\n\tc\n);"),
+        ("fn(a < b, (c\n\n), d);", "fn(\n\ta < b,\n\tc,\n\n\td\n);"),
+        ("import((x = 1\n\n), c);", "import(\n\tx = 1,\n\n\tc\n);"),
+        // A blank past the `)` is dropped with or without one inside it.
+        ("fn((a, b),\n\nc);", "fn((a, b), c);"),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_kept_pair_ends_a_same_operator_logical_chain() {
+    // Prettier rebalances `a && (b && c)` into one flat chain, which strips the pair; a pair a
+    // region keeps is an operand of its own instead, on either side of the region.
+    for source in [
+        // An assignment's value, where prettier adds a pair of its own around the assignment.
+        "fn(x = a && (b && c < d), e > (f, g));",
+        // The comparison ahead of the pair's own operator.
+        "fn(a && (b < c && d), e > (f, g));",
+        "fn(a && (b < c && { d }), e > (f, g));",
+        "fn(a || (b < c || [d]), e > (f, g));",
+        "fn(a && (b < c && d) && e, f > (g, h));",
+        "fn((a && (b < c && { d })).p, e > (f, g));",
+        // The closer inside it.
+        "fn(a < b, f && (c > (d, e) && g));",
+        "fn(a < b, f && (g && (c > (d, e))));",
+        "x = a < b < (c && (d >> `t` && e));",
+    ] {
+        assert_eq!(stable(source), source);
+    }
+}
+
+#[test]
+fn a_same_operator_chain_flattens_where_no_region_keeps_its_pair() {
+    // The pair holds neither end of the region, or no region is open, so the chain prints
+    // rebalanced as prettier's does — another tree of the same value, so only the text and its
+    // fixed point are asked.
+    for (source, expected) in [
+        (
+            "fn(a < b, c && (d && e), f > (g, h));",
+            "fn(a < b, c && d && e, f > (g, h));",
+        ),
+        ("fn(a && (b && c < d), e);", "fn(a && b && c < d, e);"),
+        (
+            "fn(a && (b && c < d), e >= (f, g));",
+            "fn(a && b && c < d, e >= (f, g));",
+        ),
+        ("fn(a && (b && c > d), e);", "fn(a && b && c > d, e);"),
+        (
+            "fn(c > (d, e), a && (b && f < g));",
+            "fn(c > (d, e), a && b && f < g);",
+        ),
+        ("x = a && (b && c < d);", "x = a && b && c < d;"),
+        (
+            "if (a && (b && c > (d, e))) {}",
+            "if (a && b && c > (d, e)) {\n}",
         ),
     ] {
-        let once = tsv_ts::format(source).expect("the case formats");
-        assert_eq!(once, first, "{source}");
-        assert_eq!(tree(source), tree(&once), "the program changed: {source}");
-        let twice = tsv_ts::format(&once).expect("the output formats");
-        assert_eq!(twice, second, "{source}");
-        assert_eq!(stable(&twice), second.trim_end());
+        let output = tsv_ts::format(source).expect("the case formats");
+        assert_eq!(output.trim_end(), expected, "{source}");
+        assert_eq!(tsv_ts::format(&output).expect("the output formats"), output);
     }
+}
+
+#[test]
+fn a_chain_ending_on_a_kept_pair_hugs_no_object() {
+    // A logical chain whose last operand is an object or array literal keeps it on the
+    // operator's line, and an assignment of one keeps the value on the `=` line. Where the
+    // last operand is a kept pair the chain breaks ahead of that pair instead, and only the
+    // chain inside the pair hugs — one row for each layout that asks.
+    for (source, expected) in [
+        // A call argument, for an object and for an array.
+        (
+            "fn(readyToValidateTheRequest && (requestedWindowStart < availableWindowEnd && { requestedWindowStart, availableWindowEnd, validationOptions }), e > (f, g));",
+            "fn(\n\treadyToValidateTheRequest &&\n\t\t(requestedWindowStart < availableWindowEnd && {\n\t\t\trequestedWindowStart,\n\t\t\tavailableWindowEnd,\n\t\t\tvalidationOptions\n\t\t}),\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(readyToValidateTheRequest && (requestedWindowStart < availableWindowEnd && [requestedWindowStart, availableWindowEnd, validationOptions]), e > (f, g));",
+            "fn(\n\treadyToValidateTheRequest &&\n\t\t(requestedWindowStart < availableWindowEnd && [\n\t\t\trequestedWindowStart,\n\t\t\tavailableWindowEnd,\n\t\t\tvalidationOptions\n\t\t]),\n\te > (f, g)\n);",
+        ),
+        // An array element, a sequence operand and an arrow body.
+        (
+            "x = [readyToValidateTheRequest && (requestedWindowStart < availableWindowEnd && { requestedWindowStart, availableWindowEnd, validationOptions }), e > (f, g)];",
+            "x = [\n\treadyToValidateTheRequest &&\n\t\t(requestedWindowStart < availableWindowEnd && {\n\t\t\trequestedWindowStart,\n\t\t\tavailableWindowEnd,\n\t\t\tvalidationOptions\n\t\t}),\n\te > (f, g)\n];",
+        ),
+        (
+            "(readyToValidateTheRequest && (requestedWindowStart < availableWindowEnd && { requestedWindowStart, availableWindowEnd, validationOptions }), e > (f, g));",
+            "(readyToValidateTheRequest &&\n\t(requestedWindowStart < availableWindowEnd && {\n\t\trequestedWindowStart,\n\t\tavailableWindowEnd,\n\t\tvalidationOptions\n\t}),\n\te > (f, g));",
+        ),
+        (
+            "fn(() => readyToValidateTheRequest && (requestedWindowStart < availableWindowEnd && { requestedWindowStart, availableWindowEnd, validationOptions }), e > (f, g));",
+            "fn(\n\t() =>\n\t\treadyToValidateTheRequest &&\n\t\t(requestedWindowStart < availableWindowEnd && {\n\t\t\trequestedWindowStart,\n\t\t\tavailableWindowEnd,\n\t\t\tvalidationOptions\n\t\t}),\n\te > (f, g)\n);",
+        ),
+        // An assignment's value, and a conditional one's test.
+        (
+            "fn(x = readyToValidateTheRequest && (requestedWindowStart < availableWindowEnd && { requestedWindowStart, availableWindowEnd, validationOptions }), e > (f, g));",
+            "fn(\n\tx =\n\t\treadyToValidateTheRequest &&\n\t\t(requestedWindowStart < availableWindowEnd && {\n\t\t\trequestedWindowStart,\n\t\t\tavailableWindowEnd,\n\t\t\tvalidationOptions\n\t\t}),\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(x = readyToValidateTheRequest && (requestedWindowStart < availableWindowEnd && { requestedWindowStart, availableWindowEnd, validationOptions }) ? e : f, g > (h, i));",
+            "fn(\n\tx =\n\t\treadyToValidateTheRequest &&\n\t\t(requestedWindowStart < availableWindowEnd && {\n\t\t\trequestedWindowStart,\n\t\t\tavailableWindowEnd,\n\t\t\tvalidationOptions\n\t\t})\n\t\t\t? e\n\t\t\t: f,\n\tg > (h, i)\n);",
+        ),
+        // A member object, whose chain breaks inside its own pair.
+        (
+            "fn((readyToValidateTheRequest && (requestedWindowStart < availableWindowEnd && { requestedWindowStart, availableWindowEnd, validationOptions })).p, e > (f, g));",
+            "fn(\n\t(\n\t\treadyToValidateTheRequest &&\n\t\t(requestedWindowStart < availableWindowEnd && {\n\t\t\trequestedWindowStart,\n\t\t\tavailableWindowEnd,\n\t\t\tvalidationOptions\n\t\t})\n\t).p,\n\te > (f, g)\n);",
+        ),
+        // The closer's side.
+        (
+            "fn(a < b, readyToValidateTheRequest && (requestedWindowStart > (availableWindowEnd, e) && { requestedWindowStart, availableWindowEnd, validationOptions }));",
+            "fn(\n\ta < b,\n\treadyToValidateTheRequest &&\n\t\t(requestedWindowStart > (availableWindowEnd, e) && {\n\t\t\trequestedWindowStart,\n\t\t\tavailableWindowEnd,\n\t\t\tvalidationOptions\n\t\t})\n);",
+        ),
+        // The control: the same chain with no region open hugs at every operator.
+        (
+            "fn(readyToValidateTheRequest && { requestedWindowStart, availableWindowEnd, validationOptions, e: f < g }, h);",
+            "fn(\n\treadyToValidateTheRequest && {\n\t\trequestedWindowStart,\n\t\tavailableWindowEnd,\n\t\tvalidationOptions,\n\t\te: f < g\n\t},\n\th\n);",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_for_header_keeps_the_pair_around_its_last_operand() {
+    // The last operand prints through the clause's own shell builder: one pair for the
+    // author's and the `[~In]` rule's, a block on its own side of it, and a `//` or an
+    // own-line block inside the pair the comment retains.
+    for (source, expected) in [
+        (
+            "for (a < b, (/* k\n */ c > d); ;) {}",
+            "for (\n\ta < b,\n\t\t(/* k\n\t\t */ c > d);\n\t;\n) {}",
+        ),
+        (
+            "for (a < b, (c > d // k\n); ;) {}",
+            "for (\n\ta < b,\n\t\t(\n\t\t\tc > d // k\n\t\t);\n\t;\n) {}",
+        ),
+        (
+            "for (a < b, (c > d\n/* k */); ;) {}",
+            "for (\n\ta < b,\n\t\t(\n\t\t\tc > d\n\t\t\t/* k */\n\t\t);\n\t;\n) {}",
+        ),
+        // A chain behind the operand's own operator, in both clauses.
+        (
+            "for (a < b, e && (c > d // k\n); ;) {}",
+            "for (\n\ta < b,\n\t\te &&\n\t\t\t(\n\t\t\t\tc > d // k\n\t\t\t);\n\t;\n) {}",
+        ),
+        (
+            "for (; ; a < b, e && (c > d // k\n)) {}",
+            "for (\n\t;\n\t;\n\ta < b,\n\t\te &&\n\t\t\t(\n\t\t\t\tc > d // k\n\t\t\t)\n) {}",
+        ),
+        // A frozen operand, and one that hands the header a bare `in`.
+        (
+            "for (a < b,\n// prettier-ignore\n(c  >  d); ;) {}",
+            "for (\n\ta < b,\n\t\t// prettier-ignore\n\t\t(c  >  d);\n\t;\n) {}",
+        ),
+        (
+            "for (a < b,\n// prettier-ignore\n(c  >  d /* k */); ;) {}",
+            "for (\n\ta < b,\n\t\t// prettier-ignore\n\t\t(c  >  d) /* k */;\n\t;\n) {}",
+        ),
+        (
+            "for (a < b,\n// prettier-ignore\n(c  >  d // k\n); ;) {}",
+            "for (\n\ta < b,\n\t\t// prettier-ignore\n\t\t(\n\t\t\tc  >  d // k\n\t\t);\n\t;\n) {}",
+        ),
+        (
+            "for (a < b,\n// prettier-ignore\n(c  in  d > e); ;) {}",
+            "for (\n\ta < b,\n\t\t// prettier-ignore\n\t\t(c  in  d > e);\n\t;\n) {}",
+        ),
+        (
+            "for (a < b, (c in d > e); ;) {}",
+            "for (a < b, ((c in d) > e); ;) {}",
+        ),
+        (
+            "for (a < b, (d && c in e > f); ;) {}",
+            "for (a < b, (d && (c in e) > f); ;) {}",
+        ),
+        ("for (a < b, (c in d); ;) {}", "for (a < b, (c in d); ;) {}"),
+        (
+            "for (a < b, (c > d in e); ;) {}",
+            "for (a < b, (c > d in e); ;) {}",
+        ),
+        // An assignment, whose pair and whose value's pair are each printed once.
+        (
+            "for (a < b, (x = c > d); ;) {}",
+            "for (a < b, (x = c > d); ;) {}",
+        ),
+        (
+            "for (a < b, x = (c > d); ;) {}",
+            "for (a < b, x = (c > d); ;) {}",
+        ),
+        (
+            "for (a < b, (x = (c > d)); ;) {}",
+            "for (a < b, (x = (c > d)); ;) {}",
+        ),
+        // The pair a comparison owes ahead of an assertion, with none written.
+        (
+            "for (a < b, c > <U>x; ;) {}",
+            "for (a < b, (c > <U>x); ;) {}",
+        ),
+        (
+            "for (; ; a < b, c > <U>x) {}",
+            "for (; ; a < b, (c > <U>x)) {}",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn an_import_keeps_the_pair_around_its_options() {
+    for (source, expected) in [
+        (
+            "import(a < b, (/* k\n */ c > d));",
+            "import(\n\ta < b,\n\t(/* k\n\t */ c > d)\n);",
+        ),
+        (
+            "import(a < b, (c > d // k\n));",
+            "import(\n\ta < b,\n\t(c > d) // k\n);",
+        ),
+        // Frozen, with a region and without.
+        (
+            "import(a < b,\n// prettier-ignore\n(c  >  d));",
+            "import(\n\ta < b,\n\t// prettier-ignore\n\t(c  >  d)\n);",
+        ),
+        (
+            "import(a,\n// prettier-ignore\n(c  >  d));",
+            "import(\n\ta,\n\t// prettier-ignore\n\tc  >  d\n);",
+        ),
+        // One pair, not two.
+        ("import(a < b, (x = c > d));", "import(a < b, (x = c > d));"),
+        ("import(a < b, x = (c > d));", "import(a < b, x = (c > d));"),
+        (
+            "for (y = import(a < b, (c in d > e)); ;) {}",
+            "for (y = import(a < b, ((c in d) > e)); ;) {}",
+        ),
+        (
+            "for (y = import(a < b, (c > d in e)); ;) {}",
+            "for (y = import(a < b, (c > d in e)); ;) {}",
+        ),
+        (
+            "for (y = import((c < d in e), f > (g, h)); ;) {}",
+            "for (y = import((c < d in e), f > (g, h)); ;) {}",
+        ),
+        // A block of several lines leading the options breaks the list, never the chain
+        // behind it.
+        (
+            "import(a < b, (/* k\n */ c > d in e));",
+            "import(\n\ta < b,\n\t(/* k\n\t */ c > d in e)\n);",
+        ),
+        // An object in a kept pair takes the layout of one without.
+        (
+            "import(a < b, ({ p: c > d }));",
+            "import(a < b, ({ p: c > d }));",
+        ),
+        (
+            "import(a < b, ({ requestedWindowStart: c > d, availableWindowEnd, validationOptions: { strict, e } }));",
+            "import(a < b, ({\n\trequestedWindowStart: c > d,\n\tavailableWindowEnd,\n\tvalidationOptions: { strict, e }\n}));",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_comment_inside_a_kept_pair_a_statement_ends_on_prints_once() {
+    // The statement asks where its value's printed content ends before the list or the chain
+    // is built, so the pairs the region keeps have to be known by then: a comment inside one
+    // is not a stripped shell's, which the terminator gap would print again.
+    for (source, expected) in [
+        (
+            "(a < b, e && (c > d // k\n));",
+            "(a < b,\n\te &&\n\t\t(\n\t\t\tc > d // k\n\t\t));",
+        ),
+        (
+            "(a < b, e && (c > d /* k\n */));",
+            "(a < b,\n\te &&\n\t\t(\n\t\t\tc > d /* k\n\t\t\t */\n\t\t));",
+        ),
+        (
+            "(a, (b < c, e && (f > g // k\n)));",
+            "(a,\n\t(b < c,\n\te &&\n\t\t(\n\t\t\tf > g // k\n\t\t)));",
+        ),
+        (
+            "export default (a < b, e && (c > d // k\n));",
+            "export default (a < b,\ne &&\n\t(\n\t\tc > d // k\n\t));",
+        ),
+        (
+            "a < b < (c >> `t` // k\n);",
+            "a <\n\tb <\n\t(\n\t\tc >> `t` // k\n\t);",
+        ),
+        (
+            "x = e && a < b < (c >> `t` // k\n);",
+            "x =\n\te &&\n\ta <\n\t\tb <\n\t\t(\n\t\t\tc >> `t` // k\n\t\t);",
+        ),
+        (
+            "const y = () => a < b < (c >> `t` // k\n);",
+            "const y = () =>\n\ta <\n\tb <\n\t(\n\t\tc >> `t` // k\n\t);",
+        ),
+        // An arrow in a kept pair, whose own comment stands behind its body.
+        (
+            "a < b, (() => (c > d) /* k */);",
+            "(a < b, (() => (c > d))); /* k */",
+        ),
+        (
+            "a < b, (() => (c > d) // k\n);",
+            "(a < b, (() => (c > d))); // k",
+        ),
+        (
+            "export default (a < b, (() => (c > d) /* k */));",
+            "export default (a < b, (() => (c > d))); /* k */",
+        ),
+        (
+            "a < b, (x = () => (c > d) /* k */);",
+            "(a < b, (x = () => (c > d))); /* k */",
+        ),
+        (
+            "a < b, (y ? z : () => (c > d) /* k */);",
+            "(a < b, (y ? z : () => (c > d))); /* k */",
+        ),
+        // A run of same-line blocks still leaves the statement.
+        (
+            "(a < b, e && (c > d /* k */));",
+            "(a < b, e && (c > d)); /* k */",
+        ),
+        (
+            "x = a < b < (c >> `t` /* k */);",
+            "x = a < b < (c >> `t`); /* k */",
+        ),
+    ] {
+        let output = stable(source);
+        assert_eq!(output, expected, "{source}");
+        assert_eq!(output.matches('k').count(), 1, "{source}: {output}");
+    }
+}
+
+#[test]
+fn a_wide_list_breaks_around_a_kept_pair() {
+    for (source, expected) in [
+        (
+            "x = [a < b, (readyToValidateTheRequestrequestedWindowStart > (availableWindowEnd, e)) && validationOptions];",
+            "x = [\n\ta < b,\n\t(readyToValidateTheRequestrequestedWindowStart > (availableWindowEnd, e)) && validationOptions\n];",
+        ),
+        (
+            "(a < b, (readyToValidateTheRequestrequestedWindowStart > (availableWindowEnd, validationOptionsForRequest)) && readyToValidateTheRequest);",
+            "(a < b,\n\t(readyToValidateTheRequestrequestedWindowStart\n\t\t> (availableWindowEnd, validationOptionsForRequest)) && readyToValidateTheRequest);",
+        ),
+        (
+            "x = [readyToValidateTheRequest && (requestedWindowStartavailableWindowEnd < validationOptions && readyToValidateTheRequest), e > (f, g)];",
+            "x = [\n\treadyToValidateTheRequest &&\n\t\t(requestedWindowStartavailableWindowEnd < validationOptions && readyToValidateTheRequest),\n\te > (f, g)\n];",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_computed_index_keeps_the_pair() {
+    for source in [
+        "fn(a < b, c[(d > e)]);",
+        "fn(a < b, c?.[(d > e)].f);",
+        "fn(a < b, c[(d < e)], f > (g, h));",
+    ] {
+        assert_eq!(stable(source), source);
+    }
+    // The pair a comparison owes ahead of an assertion is owed for what can follow it, and
+    // inside the brackets nothing can: the bare spelling stays bare.
+    for source in ["fn(a < b, c[d > <U>x]);", "fn(a < b, c[(d > <U>x)]);"] {
+        assert_eq!(stable(source), source);
+    }
+    // Outside a region the index prints as everywhere else.
+    assert_eq!(stable("c[(d > e)];"), "c[d > e];");
+}
+
+#[test]
+fn a_pair_the_printer_adds_is_the_kept_pair() {
+    // A node whose own position prints a pair around it takes no second one from the region:
+    // the object an arrow body opens on, the pair that holds a comment behind a prefix
+    // operator, the `for` header's pair around an `in`, and the pair an angle-bracket cast
+    // breaks open. On a second pass each is a pair in the source like any other.
+    for source in [
+        "fn(i < n, () => ({ ok: c > d }) as T);",
+        "fn(i < n, () => ({ ok: c > d }) satisfies T);",
+        "fn(i < n, () => ({ ok: c > d })!);",
+        "fn(i < n, () => ({ ok: c > d }) && p);",
+        "fn(i < n, () => ({ ok: c > d }) + 1);",
+        "fn(i < n, () => ({ ok: c > d }) > p);",
+        "fn(i < n, () => ({ ok: c > d }) ? p : q);",
+        "fn(i < n, () => ({ ok: c > d })(p));",
+        "fn(i < n, () => ({ ok: c > d })`x`);",
+        "fn(i < n, () => ({ ok: c > d }).x);",
+        "x = [i < n, () => ({ ok: c > d }) as T];",
+        "import(i < n, () => ({ ok: c > d }) as T);",
+        // The comment's pair, around a member and a non-null, the closer or the `<` inside.
+        "fn(a < b, !(/* k */ (c > d).m));",
+        "fn(a < b, !(/* k */ (c < d).m), e > (f, g));",
+        "fn(a < b, typeof (/* k */ ((c > d)!).m));",
+        "fn(a < b, delete (/* k */ (c > d).m));",
+        "fn(a < b, !(f(c > d) /* k */));",
+        "fn(a < b, !(/* k */ f(c > d) /* l */));",
+        // A clarity pair stands beside the comment's, as outside a region.
+        "fn(a < b, !((x = c > d) /* k */));",
+        // The `[~In]` pair, at each position that decides its pair by itself.
+        "for (let x = fn(a < b, x = ('k' in (c > d))); ;) {}",
+        "for (let x = fn(a < b, x = ('k' in (c < d)), e > (f, g)); ;) {}",
+        "for (let x = fn(a < b, ('k' in (c > d)) ? y : z); ;) {}",
+        "for (let x = fn(a < b, y ? ('k' in (c > d)) : z); ;) {}",
+        "for (let x = fn(a < b, y ? z : ('k' in (c > d))); ;) {}",
+        "for (let x = fn(a < b, x = (/* k */ 'k' in (c > d))); ;) {}",
+    ] {
+        assert_eq!(stable(source), source);
+    }
+    for (source, expected) in [
+        (
+            "fn(a < b, !/* k */ (c > d).m);",
+            "fn(a < b, !(/* k */ (c > d).m));",
+        ),
+        (
+            "fn(a < b, !// k\nf(c > d));",
+            "fn(\n\ta < b,\n\t!( // k\n\t\tf(c > d)\n\t)\n);",
+        ),
+        (
+            "fn(a < b, !(f(c > d) // k\n));",
+            "fn(\n\ta < b,\n\t!(\n\t\tf(c > d) // k\n\t)\n);",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+    let wide = "q".repeat(85);
+    assert_eq!(
+        stable(&format!("fn(a < b, <T>f(c > {wide}, y).z);")),
+        format!("fn(\n\ta < b,\n\t<T>(\n\t\tf(c > {wide}, y)\n\t\t\t.z\n\t)\n);")
+    );
+}
+
+/// A comparison owes a pair ahead of an angle-bracket assertion only where the `<` prints
+/// first behind its `>`: a pair the author wrote around the closer opens on a `(` there.
+#[test]
+fn a_comparison_owes_no_pair_ahead_of_an_operand_that_keeps_one() {
+    for (source, expected) in [
+        (
+            "fn(a < b, f() > (<U>g(x > (d)) + 1));",
+            "fn(a < b, f() > (<U>g(x > d) + 1));",
+        ),
+        (
+            "fn(a < b, f() > (<U>g(x > d)));",
+            "fn(a < b, f() > (<U>g(x > d)));",
+        ),
+        (
+            "fn(a < b, f() > (<U>g(x > d)).m);",
+            "fn(a < b, f() > (<U>g(x > d)).m);",
+        ),
+        (
+            "fn(a < b, f() > <U>g(x > (d)) + 1);",
+            "fn(a < b, (f() > <U>g(x > d) + 1));",
+        ),
+        (
+            "fn(a < b, f() > (<U>g(x) + 1));",
+            "fn(a < b, (f() > <U>g(x) + 1));",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+/// A `yield` operand that breaks hangs in a pair the printer adds, which the reparse reads as
+/// the author's: bare and paired, the operand prints one form.
+#[test]
+fn a_yield_operand_that_breaks_hangs_in_one_pair() {
+    let (wide, wider) = ("c".repeat(45), "d".repeat(45));
+    for operand in [
+        format!("{wide} > {wider}"),
+        format!("{wide} && {wider} > e"),
+        "(q && (c > d.e)) + function* () { yield h; }".to_owned(),
+        "c > // k\nd".to_owned(),
+    ] {
+        for star in ["", "*"] {
+            let bare = stable(&format!(
+                "function* g() {{ fn(a < b, yield{star} {operand}); }}"
+            ));
+            let paired = stable(&format!(
+                "function* g() {{ fn(a < b, yield{star} ({operand})); }}"
+            ));
+            assert_eq!(bare, paired);
+            assert!(bare.contains(&format!("yield{star} (\n")), "{bare}");
+        }
+    }
+    // A comment ahead of the operand stays ahead of a flat pair and hangs inside a broken one.
+    let led = stable(&format!(
+        "function* g() {{ fn(a < b, yield /* k */ ({wide} > ({wider})) && e); }}"
+    ));
+    assert!(led.contains("yield (\n\t\t\t/* k */ ("), "{led}");
+    let flat = "function* g() {\n\tfn(a < b, yield /* k */ (c > (d, e)));\n}";
+    assert_eq!(stable(flat), flat);
+    let flat = "function* g() {\n\tfn(a < b, yield (c > (d, e)));\n}";
+    assert_eq!(stable(flat), flat);
+    // The pair a comparison owes ahead of an assertion's `<` hangs the same way.
+    let long = "c".repeat(82);
+    for star in ["", "*"] {
+        let output = stable(&format!(
+            "function* g() {{ fn(a < b, yield{star} {long} > <U>d); }}"
+        ));
+        assert!(output.contains(&format!("yield{star} (\n")), "{output}");
+    }
+    // A comment written inside the pair stands ahead of it, as at every position.
+    assert_eq!(
+        stable("function* g() { fn(a < b, yield (/* @__PURE__ */ (c as T) > d)); }"),
+        "function* g() {\n\tfn(a < b, yield /* @__PURE__ */ ((c as T) > d));\n}"
+    );
+}
+
+#[test]
+fn a_decorated_class_an_arrow_returns_prints_its_one_pair() {
+    let printed = "fn(\n\ta < b,\n\t() =>\n\t\t(\n\t\t\t@dec(c > d)\n\t\t\tclass {}\n\t\t)\n);";
+    for source in [
+        "fn(a < b, () => @dec(c > d) class {});",
+        "fn(a < b, () => (@dec(c > d) class {}));",
+    ] {
+        assert_eq!(stable(source), printed);
+    }
+}
+
+#[test]
+fn an_arrow_body_keeps_the_authored_pair() {
+    // Around the whole body, whatever the body is and whichever layout prints the arrow: a
+    // lone argument, the last of several, a `new` and a member chain's call.
+    for body in [
+        "(x ? y : c > d)",
+        "(g(c > d))",
+        "(g(c > d)!)",
+        "([c > d])",
+        "({ p: c > d } ? y : z)",
+        "({ p: c > d }.m)",
+        "({ p: c > d }) ? y : z",
+        "({ p: c > d })",
+    ] {
+        for source in [
+            format!("fn(a < b, () => {body});"),
+            format!("fn(a < b, () => {body}, e > (f, g));"),
+            format!("fn(a < b, (u) => (v) => {body}, e > (f, g));"),
+            format!("fn(a < b, new G(() => {body}));"),
+            format!("fn(a < b, new G(h, () => {body}));"),
+        ] {
+            assert_eq!(stable(&source), source);
+        }
+        for call in ["g", "g.h().i"] {
+            for head in ["", "h, "] {
+                let source = format!("fn(a < b, {call}({head}() => {body}), e > (f, g));");
+                let flat: String = stable(&source).split_whitespace().collect();
+                let expected: String = source.split_whitespace().collect();
+                assert_eq!(flat, expected);
+            }
+        }
+    }
+    // A body that breaks keeps it too: without it, what follows the arrow closes the list.
+    let wide = "q".repeat(80);
+    assert_eq!(
+        stable(&format!("fn((x) => (d ? e : {wide} < g), h > (i, j));")),
+        format!("fn(\n\t(x) =>\n\t\t(d ? e : {wide} < g),\n\th > (i, j)\n);")
+    );
+    let wide = "q".repeat(79);
+    assert_eq!(
+        stable(&format!("fn(a < b, () => (y ? {wide} : c > (d, e)));")),
+        format!("fn(a < b, () =>\n\t(y ? {wide} : c > (d, e))\n);")
+    );
+    // One that holds neither end is the ordinary ternary pair, gone where the body breaks.
+    let wide = "q".repeat(85);
+    assert_eq!(
+        stable(&format!("fn(a < b, () => (x ? {wide} : z), c > (d, e));")),
+        format!("fn(\n\ta < b,\n\t() =>\n\t\tx ? {wide} : z,\n\tc > (d, e)\n);")
+    );
+}
+
+#[test]
+fn a_comment_under_nested_kept_pairs_settles_in_one_pass() {
+    // A comment written last inside a nested kept pair prints behind the outermost of the
+    // pairs it ended, and one that leads a pair's first operand prints ahead of the pair,
+    // where the reparse reads each: neither moves one pair per pass.
+    for (source, expected) in [
+        (
+            "fn(a < b, (y && (c > d /* k */)));",
+            "fn(a < b, (y && (c > d)) /* k */);",
+        ),
+        (
+            "fn(a < b, (y === (c > d /* k */)));",
+            "fn(a < b, (y === (c > d)) /* k */);",
+        ),
+        (
+            "fn(a < b, (y && (z && (c > d /* k */))));",
+            "fn(a < b, (y && (z && (c > d))) /* k */);",
+        ),
+        (
+            "fn(a < b, (!l ? i : e > (f || c/* k */)));",
+            "fn(a < b, (!l ? i : e > (f || c)) /* k */);",
+        ),
+        (
+            "fn((y && (a < b /* k */)), c > (d, e));",
+            "fn((y && (a < b)) /* k */, c > (d, e));",
+        ),
+        (
+            "x = [a < b, (y && (c > d /* k */))];",
+            "x = [a < b, (y && (c > d)) /* k */];",
+        ),
+    ] {
+        let output = stable(source);
+        assert_eq!(output, expected, "{source}");
+        assert_eq!(output.matches("/* k */").count(), 1, "{source}");
+    }
+    for source in [
+        "fn(a < b, y && (z && ((c > (d, e))\n/* k */\n)));",
+        "fn(p <= (h < t), ((\n// k\nx && l) ? d > q : h && q));",
+        "((y < u) > (i < v), ((// k\nu ? k : j) > w));",
+        "fn(a < b, ((\n// k\nx && l) ? d > q : y), z);",
+        "fn(a < b, (y && (c > d // k\n)));",
+    ] {
+        let output = stable(source);
+        let printed = output.matches("// k").count() + output.matches("/* k").count();
+        assert_eq!(printed, 1, "{source}: {output}");
+    }
+}
+
+#[test]
+fn a_run_leading_a_kept_pair_settles_in_one_pass_at_every_position() {
+    // The run sits in a shell the printer strips on the kept pair's left spine, and prints
+    // ahead of the pair, on the line the position gives a comment of its own.
+    for (source, expected) in [
+        (
+            "(y < u, ((// k\nu ? k : j) > w));",
+            "(y < u,\n\t// k\n\t((u ? k : j) > w));",
+        ),
+        (
+            "import(y < u, ((/* k */\nu ? k : j) > w));",
+            "import(y < u, /* k */ ((u ? k : j) > w));",
+        ),
+        (
+            "for (y < u, ((// k\nu ? k : j) > w), z; ;) {}",
+            "for (\n\ty < u,\n\t\t// k\n\t\t((u ? k : j) > w),\n\t\tz;\n\t;\n) {}",
+        ),
+        (
+            "for (y < u, ((/* k */\nu ? k : j) > w); ;) {}",
+            "for (y < u, /* k */ ((u ? k : j) > w); ;) {}",
+        ),
+        (
+            "fn(y < u, x = ((/* k */\nu ? k : j) > w));",
+            "fn(y < u, x = /* k */ ((u ? k : j) > w));",
+        ),
+        (
+            "fn(y < u, () => ((// k\nu ? k : j) > w));",
+            "fn(\n\ty < u,\n\t() =>\n\t\t// k\n\t\t((u ? k : j) > w)\n);",
+        ),
+        (
+            "fn(y < u, p ? ((// k\nu ? k : j) > w) : q);",
+            "fn(\n\ty < u,\n\tp\n\t\t? // k\n\t\t\t((u ? k : j) > w)\n\t\t: q\n);",
+        ),
+        (
+            "fn(y < u, p ? q : ((/* k */\nu ? k : j) > w));",
+            "fn(y < u, p ? q : /* k */ ((u ? k : j) > w));",
+        ),
+        (
+            "fn(y < u, p // j\n? ((/* k */\nu ? k : j) > w) : q);",
+            "fn(\n\ty < u,\n\tp // j\n\t\t? /* k */\n\t\t\t((u ? k : j) > w)\n\t\t: q\n);",
+        ),
+        (
+            "fn(y < u, (y && (z && ((/* k */\nu ? k : j) > w))));",
+            "fn(y < u, (y && (z && /* k */ ((u ? k : j) > w))));",
+        ),
+        (
+            "fn(y < u, { p: ((// k\nu ? k : j) > w) });",
+            "fn(y < u, {\n\tp:\n\t\t// k\n\t\t((u ? k : j) > w)\n});",
+        ),
+        (
+            "fn(y < u, { p: ((/* k */\nu ? k : j) > w) });",
+            "fn(y < u, { p: /* k */ ((u ? k : j) > w) });",
+        ),
+        (
+            "fn(y < u, `${((/* k */\nu ? k : j) > w)}`);",
+            "fn(y < u, `${/* k */ ((u ? k : j) > w)}`);",
+        ),
+        (
+            "fn(y < u, p[((/* k */\nu ? k : j) > w)]);",
+            "fn(y < u, p[/* k */ ((u ? k : j) > w)]);",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_run_ending_a_kept_pair_settles_in_one_pass_at_every_position() {
+    // The comment sits in a shell the printer strips at the kept pair's right edge. It prints
+    // behind the pair, or inside it where the position's own shell holds such a comment.
+    for (source, expected) in [
+        (
+            "fn(a < b, (c > (d/* k */)));",
+            "fn(a < b, (c > d) /* k */);",
+        ),
+        (
+            "fn(a < b, (m = (c > (d/* k */))) => 1);",
+            "fn(a < b, (m = (c > d) /* k */) => 1);",
+        ),
+        (
+            "fn(a < b, { p: (c > (d/* k */)) });",
+            "fn(a < b, { p: (c > d) /* k */ });",
+        ),
+        (
+            "fn(a < b, { [(c > (d/* k */))]: 1 });",
+            "fn(a < b, { [(c > d) /* k */]: 1 });",
+        ),
+        (
+            "fn(a < b, z[(c > (d/* k */))]);",
+            "fn(a < b, z[(c > d) /* k */]);",
+        ),
+        (
+            "fn(a < b, `${(c > (d/* k */))}`);",
+            "fn(a < b, `${(c > d) /* k */}`);",
+        ),
+        (
+            "fn(a < b, (m, (c > (d/* k */))));",
+            "fn(a < b, (m, (c > d)) /* k */);",
+        ),
+        (
+            "fn(a < b, (c > (d/* k */)) ? y : z);",
+            "fn(a < b, (c > d) /* k */ ? y : z);",
+        ),
+        (
+            "fn(a < b, y ? (c > (d/* k */)) : z);",
+            "fn(a < b, y ? (c > d) /* k */ : z);",
+        ),
+        (
+            "fn(a < b, y ? z : (c > (d/* k */)));",
+            "fn(a < b, y ? z : (c > d /* k */));",
+        ),
+        (
+            "fn(a < b, y // j\n? z : (c > (d/* k */)));",
+            "fn(\n\ta < b,\n\ty // j\n\t\t? z\n\t\t: (c > d /* k */)\n);",
+        ),
+        (
+            "fn(a < b, x = (c > (d/* k */)));",
+            "fn(a < b, x = (c > d /* k */));",
+        ),
+        (
+            "for ((a < b), (c > (d/* k */)); ;) {}",
+            "for ((a < b), (c > d) /* k */; ;) {}",
+        ),
+        (
+            "import(a < b, (c > (d/* k */)));",
+            "import(a < b, (c > d) /* k */);",
+        ),
+        // A block of several lines, behind an operand whose own pair the region leaves out.
+        (
+            "fn(a < b, (c > (d<T>/* k\n */)));",
+            "fn(\n\ta < b,\n\t(c > d<T>) /* k\n\t */\n);",
+        ),
+        // Through an arrow's body in a pair of its own, whichever state builds the body.
+        (
+            "fn(a < b, () => (c > (d/* k */)));",
+            "fn(a < b, () => (c > d) /* k */);",
+        ),
+        (
+            "fn(a < b, (p => (c > (d/* k */))));",
+            "fn(a < b, (p => (c > d)) /* k */);",
+        ),
+        (
+            "fn(a < b, (p => (q => (c > (d/* k */)))));",
+            "fn(a < b, (p => (q => (c > d))) /* k */);",
+        ),
+        (
+            "fn(a < b, (p => (c > d /* k */)));",
+            "fn(a < b, (p => (c > d /* k */)));",
+        ),
+        (
+            "fn(a < b, (() => (y ? z : c > (d/* k */))));",
+            "fn(a < b, (() => (y ? z : c > d)) /* k */);",
+        ),
+        (
+            "fn(a < b, new G(m, (() => (y ? z : c > (d/* k */)))));",
+            "fn(a < b, new G(m, (() => (y ? z : c > d)) /* k */));",
+        ),
+    ] {
+        let output = stable(source);
+        assert_eq!(output, expected, "{source}");
+        assert_eq!(output.matches("/* k").count(), 1, "{source}");
+    }
+}
+
+#[test]
+fn an_annotation_leading_a_kept_pair_stands_where_any_comment_does() {
+    // A cast's comment types the pair behind it, so it never moves ahead of a wider one, and an
+    // annotation glued to a token of its own prints with that token.
+    for source in [
+        "fn(a < b, (/** @type {T} */ (c) > d));",
+        "fn(a < b, (y && (/** @type {T} */ (c) > d)));",
+        "fn(a < b, /** @type {T} */ (c > d));",
+        "fn(a < b, (y && (/** @type {T} */ (c && e) > d)));",
+        "fn(a < b, y || ((/** @type {T} */ c.m > d) && z));",
+        "fn(a < b, (/* @__PURE__ */ c() > d));",
+        "fn(a < b, ((/* @__PURE__ */ c() || e) > d));",
+        // A pair that is no region's, or that a cast's operand prints, holds the run.
+        "fn(a < b, (/* @__PURE__ */ (() => 1)() > c) as T);",
+        "fn(a < b, (/* @__PURE__ */ (f, g)() > c)!);",
+        "fn(a < b, /* @__PURE__ */ ((f, g)() > c).m);",
+        "fn(\n\ta < b,\n\ty\n\t\t? z\n\t\t: // j\n\t\t\t(/** @type {T} */ g ? c > d : e)\n);",
+        // Outside a region the printer adds no such pair, and the annotation stays at its site.
+        "/* @__PURE__ */ (b() || c) + d ? 1 : 2;",
+    ] {
+        assert_eq!(stable(source), source);
+    }
+    // One ahead of a `(` belongs to no token, so the position's gap prints it, ahead of the pair.
+    for (source, expected) in [
+        (
+            "fn(a < b, (/* @__PURE__ */ (() => 1)() > c));",
+            "fn(a < b, /* @__PURE__ */ ((() => 1)() > c));",
+        ),
+        // A cast bound to its token stays with it, and the comment ahead of it leaves alone.
+        (
+            "fn(a < b, y || ((/* k */ /** @type {T} */ (c) > d) && z));",
+            "fn(a < b, y || /* k */ ((/** @type {T} */ (c) > d) && z));",
+        ),
+        // One bound to none stays inside, where it types no pair.
+        (
+            "fn(a < b, y || ((((/** @type {T} */\nc)).m > d) && z));",
+            "fn(a < b, y || ((/** @type {T} */ c.m > d) && z));",
+        ),
+        (
+            "(a < b, (/* @__PURE__ */ (() => 1)() > c));",
+            "(a < b, /* @__PURE__ */ ((() => 1)() > c));",
+        ),
+        (
+            "x = [a < b, (/* @__PURE__ */ (() => 1)() > c)];",
+            "x = [a < b, /* @__PURE__ */ ((() => 1)() > c)];",
+        ),
+        (
+            "fn(a < b, () => (/* @__PURE__ */ (() => 1)() > c));",
+            "fn(a < b, () => /* @__PURE__ */ ((() => 1)() > c));",
+        ),
+        (
+            "fn(a < b, y ? z : (/* @__PURE__ */ (() => 1)() > c));",
+            "fn(a < b, y ? z : /* @__PURE__ */ ((() => 1)() > c));",
+        ),
+        (
+            "fn(a < b, y ? (/* @__PURE__ */ (() => 1)() > c) : z);",
+            "fn(a < b, y ? /* @__PURE__ */ ((() => 1)() > c) : z);",
+        ),
+        (
+            "fn(a < b, (x = (/* @__PURE__ */ (() => 1)() > c)));",
+            "fn(a < b, (x = /* @__PURE__ */ ((() => 1)() > c)));",
+        ),
+        (
+            "fn(a < b, y || (/* @__PURE__ */ (() => 1)() > c));",
+            "fn(a < b, y || /* @__PURE__ */ ((() => 1)() > c));",
+        ),
+        (
+            "fn(a < b, { p: (/* @__PURE__ */ (() => 1)() > c) });",
+            "fn(a < b, { p: /* @__PURE__ */ ((() => 1)() > c) });",
+        ),
+        (
+            "fn(a < b, `${(/* @__PURE__ */ (() => 1)() > c)}`);",
+            "fn(a < b, `${/* @__PURE__ */ ((() => 1)() > c)}`);",
+        ),
+        (
+            "fn(a < b, g((/* @__PURE__ */ (() => 1)() > c)));",
+            "fn(a < b, g(/* @__PURE__ */ ((() => 1)() > c)));",
+        ),
+        (
+            "fn((/* @__PURE__ */ (() => 1)() < c), d > (e, f));",
+            "fn(/* @__PURE__ */ ((() => 1)() < c), d > (e, f));",
+        ),
+        // A target further down the pair's left spine, under a chain, a cast or a shell.
+        (
+            "fn(a < b, (/* @__PURE__ */ (() => 1)()[0].n()! > c));",
+            "fn(a < b, /* @__PURE__ */ ((() => 1)()[0].n()! > c));",
+        ),
+        (
+            "fn(a < b, (/* @__PURE__ */ ((() => 1)() as T) > c));",
+            "fn(a < b, /* @__PURE__ */ (((() => 1)() as T) > c));",
+        ),
+        (
+            "fn(a < b, ((/* @__PURE__ */ (() => 1)()) > c));",
+            "fn(a < b, /* @__PURE__ */ ((() => 1)() > c));",
+        ),
+        (
+            "fn(a < b, (/* @__PURE__ */ (c()) > d));",
+            "fn(a < b, /* @__PURE__ */ (c() > d));",
+        ),
+        (
+            "fn(a < b, (/* @__PURE__ */ (c() || e) > d));",
+            "fn(a < b, /* @__PURE__ */ ((c() || e) > d));",
+        ),
+        // A branch behind a line comment.
+        (
+            "fn(\n\ta < b,\n\ty // j\n\t\t? z\n\t\t: (/* @__PURE__ */ (f, g)() > c)\n);",
+            "fn(\n\ta < b,\n\ty // j\n\t\t? z\n\t\t: /* @__PURE__ */ ((f, g)() > c)\n);",
+        ),
+        // A branch's conditional, whose test shell the branch gap prints.
+        (
+            "fn(a < b, y ? (/* @__PURE__ */ (f, g)() ? c > d : e) : z);",
+            "fn(a < b, y ? /* @__PURE__ */ ((f, g)() ? c > d : e) : z);",
+        ),
+        (
+            "fn(a < b, y ? z : (/* @__PURE__ */ (f, g)() ? c > d : e));",
+            "fn(a < b, y ? z : /* @__PURE__ */ ((f, g)() ? c > d : e));",
+        ),
+        // The rest of the run, before the annotation or after it.
+        (
+            "fn(a < b, (/* k */ /* @__PURE__ */ (() => 1)() > c));",
+            "fn(a < b, /* k */ /* @__PURE__ */ ((() => 1)() > c));",
+        ),
+        (
+            "fn(a < b, (// j\n/* @__PURE__ */ (() => 1)() > c));",
+            "fn(\n\ta < b, // j\n\t/* @__PURE__ */ ((() => 1)() > c)\n);",
+        ),
+        (
+            "fn(a < b, (/* @__PURE__ */ // j\n(() => 1)() > c));",
+            "fn(\n\ta < b, /* @__PURE__ */ // j\n\t((() => 1)() > c)\n);",
+        ),
+        (
+            "fn(a < b, (/* @__PURE__ */ /** @type {T} */ (d) > c));",
+            "fn(a < b, /* @__PURE__ */ (/** @type {T} */ (d) > c));",
+        ),
+        (
+            "fn(a < b, x = (/* k\n */ /* @__PURE__ */ (c > d) ? p : q));",
+            "fn(\n\ta < b,\n\tx =\n\t\t/* k\n\t\t */ /* @__PURE__ */ ((c > d) ? p : q)\n);",
+        ),
+        (
+            "fn(a < b, (/* @__PURE__ */\n\n(f, g)() > c));",
+            "fn(\n\ta < b, /* @__PURE__ */\n\n\t((f, g)() > c)\n);",
+        ),
+        (
+            "fn(a < b, y ? z : (/* @__PURE__ */\n\n(f, g)() > c));",
+            "fn(\n\ta < b,\n\ty\n\t\t? z\n\t\t: /* @__PURE__ */\n\n\t\t\t((f, g)() > c)\n);",
+        ),
+        // A pair of the annotation's own token's, a sequence's first operand and an enclosing pair.
+        (
+            "fn(a < b, (/* k */ /* @__PURE__ */ g() > d));",
+            "fn(a < b, /* k */ (/* @__PURE__ */ g() > d));",
+        ),
+        (
+            "fn(a < b, ((/* k */ /* @__PURE__ */ g()) > d));",
+            "fn(a < b, /* k */ (/* @__PURE__ */ g() > d));",
+        ),
+        (
+            "fn(a < b, y ? z : ((/* k */ /* @__PURE__ */ g()) ? c > d : e));",
+            "fn(a < b, y ? z : /* k */ (/* @__PURE__ */ g() ? c > d : e));",
+        ),
+        (
+            "function f() {\n\treturn ((/* @__PURE__ */\n(f, g)() < b), c > d);\n}",
+            "function f() {\n\treturn (\n\t\t/* @__PURE__ */\n\t\t((f, g)() < b), c > d\n\t);\n}",
+        ),
+        (
+            "x = !((/* @__PURE__ */\n(f, g)() < b), c > d);",
+            "x = !(\n\t/* @__PURE__ */\n\t(((f, g)() < b), c > d)\n);",
+        ),
+        (
+            "fn(a < b, (/* @__PURE__ */\n(f, g)() > c) as T);",
+            "fn(\n\ta < b,\n\t(\n\t\t/* @__PURE__ */\n\t\t(f, g)() > c\n\t) as T\n);",
+        ),
+        // An assignment's value whose own printer places the run, printed once.
+        (
+            "fn(a < b, (x = (/* @__PURE__ */ /* k */ (x) => (y) => c > d)));",
+            "fn(a < b, (x = (/* @__PURE__ */ /* k */ (x) => (y) => c > d)));",
+        ),
+        (
+            "const s = [a < b, (h = (/* @__PURE__ */ /* istanbul ignore next */ (s) => (t) => s > t))];",
+            "const s = [a < b, (h = (/* @__PURE__ */ /* istanbul ignore next */ (s) => (t) => s > t))];",
+        ),
+        (
+            "check(i < n, (x = /* m\n */ (/* @__PURE__ */ (() => make())() > c)));",
+            "check(\n\ti < n,\n\t(x =\n\t\t/* m\n\t\t */ /* @__PURE__ */ ((() => make())() > c))\n);",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_pair_holding_a_directive_is_not_kept() {
+    // What the directive freezes is the position's to decide, as outside a region.
+    for (source, expected) in [
+        // In the pair, not directly behind the `,`.
+        (
+            "fn(a < b, (/* format-ignore */ (g(e > (f)))) as T);",
+            "fn(a < b, /* format-ignore */ g(e > f) as T);",
+        ),
+        (
+            "fn(a < b, (\n// prettier-ignore\nc  +  1 > (d)));",
+            "fn(\n\ta < b,\n\t// prettier-ignore\n\tc  +  1 > (d)\n);",
+        ),
+        (
+            "fn(a < b, (\n(\n// prettier-ignore\nc  +  1) > (d)));",
+            "fn(\n\ta < b,\n\t// prettier-ignore\n\tc  +  1 > d\n);",
+        ),
+        (
+            "fn(a < b, (\n(\n// format-ignore\nc  +  1).m > (d)));",
+            "fn(\n\ta < b,\n\t// format-ignore\n\t(c  +  1).m > d\n);",
+        ),
+        (
+            "x = [a < b, (\n(\n// prettier-ignore\nc  +  1) > d)];",
+            "x = [\n\ta < b,\n\t// prettier-ignore\n\tc  +  1 > d\n];",
+        ),
+        (
+            "fn(a < b, ((\n// prettier-ignore\n( // k\nc  +  1) > d).m()));",
+            "fn(\n\ta < b,\n\t// prettier-ignore\n\t(( // k\nc  +  1) > d).m()\n);",
+        ),
+        (
+            "fn(a < b, !(\n// prettier-ignore\n(\n// k\nc  >  d) + 1));",
+            "fn(\n\ta < b,\n\t!(\n\t\t// prettier-ignore\n\t\t(\n// k\nc  >  d) + 1\n\t)\n);",
+        ),
+        (
+            "fn(a < b, new (\n// prettier-ignore\n( // k\nc) > d)(x));",
+            "fn(\n\ta < b,\n\tnew\n\t\t// prettier-ignore\n\t\t(( // k\nc) > d)(x)\n);",
+        ),
+        (
+            "fn(a < b, (\n// prettier-ignore\nc > d && (e /* k */)) ? x : y);",
+            "fn(\n\ta < b,\n\t// prettier-ignore\n\tc > d && (e /* k */) ? x : y\n);",
+        ),
+        (
+            "fn(a < b, (\n// prettier-ignore\nh.g(c  >  d))(x));",
+            "fn(\n\ta < b,\n\t// prettier-ignore\n\th.g(c  >  d)(x)\n);",
+        ),
+        (
+            "fn(a < b, ((\n// prettier-ignore\n(c  +  1) > d).m()) as T);",
+            "fn(\n\ta < b,\n\t// prettier-ignore\n\t((c  +  1) > d).m() as T\n);",
+        ),
+        (
+            "fn(a < b, (/* format-ignore */ c > d));",
+            "fn(a < b, /* format-ignore */ c > d);",
+        ),
+        // Nor is any pair inside it: with the outer pair gone, a `(` behind the `>` would
+        // open the arguments of a generic call.
+        (
+            "fn(a < b, (/* format-ignore */ c > (g(e > f))));",
+            "fn(a < b, /* format-ignore */ c > g(e > f));",
+        ),
+        (
+            "fn(a < b, (/* format-ignore */ (x) => c > (g(e > f))));",
+            "fn(a < b, /* format-ignore */ (x) => c > g(e > f));",
+        ),
+        // In a pair the left operand needs, but one the printer moves the comment out of.
+        (
+            "fn(a < b, ((\n// prettier-ignore\nfunction () {}) / 2 > (d)));",
+            "fn(\n\ta < b,\n\t// prettier-ignore\n\t(function () {}) / 2\n\t\t> d\n);",
+        ),
+        (
+            "fn(a < b, ((/* prettier-ignore */\n[1,0]) > (g(e > (f)))).m);",
+            "fn(a < b, /* prettier-ignore */ ([1, 0] > g(e > f)).m);",
+        ),
+        // Ahead of a pair a prefix operator's shell for the comment stands in for.
+        (
+            "fn(a < b, ! /* prettier-ignore */ (e * ((c > (d)) && f)));",
+            "fn(a < b, !(/* prettier-ignore */ e * (c > d && f)));",
+        ),
+        (
+            "fn(a < b, void /* prettier-ignore */ ((c > (d)) && f));",
+            "fn(a < b, void (/* prettier-ignore */ c > d && f));",
+        ),
+        // The last operand of a `for` header's clause takes no pair, a `<` inside or not.
+        (
+            "for (; ; a < b, ((\n// format-ignore\ng((c   >   d)) << e)?.[0])) z;",
+            "for (\n\t;\n\t;\n\ta < b,\n\t\t// format-ignore\n\t\t(g((c   >   d)) << e)?.[0]\n)\n\tz;",
+        ),
+        (
+            "for (a < b, ((\n// format-ignore\n[1,0]) < d || e > (f, g)); ;) {}",
+            "for (\n\ta < b,\n\t\t// format-ignore\n\t\t[1,0] < d || e > (f, g);\n\t;\n) {}",
+        ),
+        (
+            "for ((/* format-ignore */ a < b), c > (d, e); ;) {}",
+            "for ((/* format-ignore */ a < b), c > (d, e); ;) {}",
+        ),
+        // Just ahead of an assignment, the pair around both being the printer's.
+        (
+            "fn(a < b, g[/* prettier-ignore */ x = (c > (d))]);",
+            "fn(a < b, g[(/* prettier-ignore */ x = c > d)]);",
+        ),
+        // A shell further out holds it.
+        (
+            "fn(a < b, (\n// format-ignore\n({ k: c > d }))!);",
+            "fn(\n\ta < b,\n\t// format-ignore\n\t{ k: c > d }!\n);",
+        ),
+        // A pair around the `<` is kept, the comments its slice prints not repeated.
+        (
+            "fn((\n// prettier-ignore\na  <  b), c > (d, e));",
+            "fn(\n\t// prettier-ignore\n\t(a  <  b),\n\tc > (d, e)\n);",
+        ),
+        (
+            "fn((\n// prettier-ignore\na  <  b && (e /* k */)) ? x : y, c > (d, e));",
+            "fn(\n\t// prettier-ignore\n\t(a  <  b && (e /* k */)) ? x : y,\n\tc > (d, e)\n);",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+    // One in a shell of the `<`'s operand prints inside the kept pair, where the next pass
+    // reads it as leading the whole argument.
+    let first = tsv_ts::format("fn(((\n// prettier-ignore\na)  <  b), c > (d, e));")
+        .expect("the case formats");
+    assert_eq!(
+        first,
+        "fn(\n\t(// prettier-ignore\n\ta < b),\n\tc > (d, e)\n);\n"
+    );
+    assert_eq!(
+        stable(&first),
+        "fn(\n\t// prettier-ignore\n\t(a < b),\n\tc > (d, e)\n);"
+    );
+}
+
+#[test]
+fn a_directive_that_does_not_lead_a_node_leaves_its_pair() {
+    // Behind the node's first token, however deep, or ahead of the pair itself, it leads some
+    // other node. Counting it would make the answer one a pair the printer adds can change.
+    for (source, expected) in [
+        (
+            "fn(a < b, x || (c > (d)) && g(() => {\n// prettier-ignore\ny  +  1;\n}));",
+            "fn(\n\ta < b,\n\tx ||\n\t\t((c > d) &&\n\t\t\tg(() => {\n\t\t\t\t// prettier-ignore\n\t\t\t\ty  +  1;\n\t\t\t}))\n);",
+        ),
+        // Written ahead of the `,` it prints behind it, where one on the `,`'s line freezes
+        // nothing.
+        (
+            "fn(a < b// prettier-ignore\n, { k: (c > d) });",
+            "fn(\n\ta < b, // prettier-ignore\n\t{ k: (c > d) }\n);",
+        ),
+        (
+            "fn(a < b, /* prettier-ignore */ { k:  (c > d) });",
+            "fn(a < b, /* prettier-ignore */ { k: (c > d) });",
+        ),
+        (
+            "fn(a < b, x && pick({\n// prettier-ignore\nm: [1,  0]\n}, (c > d)) || y);",
+            "fn(\n\ta < b,\n\t(x &&\n\t\tpick(\n\t\t\t{\n\t\t\t\t// prettier-ignore\n\t\t\t\tm: [1,  0]\n\t\t\t},\n\t\t\t(c > d)\n\t\t)) ||\n\t\ty\n);",
+        ),
+        (
+            "fn(z < 0, x && g(() => {\n// prettier-ignore\nm(1,  0);\n}, a < b, (c > (d + e) * f)) || y);",
+            "fn(\n\tz < 0,\n\t(x &&\n\t\tg(\n\t\t\t() => {\n\t\t\t\t// prettier-ignore\n\t\t\t\tm(1,  0);\n\t\t\t},\n\t\t\ta < b,\n\t\t\t(c > (d + e) * f)\n\t\t)) ||\n\t\ty\n);",
+        ),
+        (
+            "fn(z < 0, (x && g(() => {\n// prettier-ignore\nm(1,  0);\n}, a < b, (c > (d + e) * f))) || y);",
+            "fn(\n\tz < 0,\n\t(x &&\n\t\tg(\n\t\t\t() => {\n\t\t\t\t// prettier-ignore\n\t\t\t\tm(1,  0);\n\t\t\t},\n\t\t\ta < b,\n\t\t\t(c > (d + e) * f)\n\t\t)) ||\n\t\ty\n);",
+        ),
+        (
+            "assert(lo < hi, ((max > (hi - lo) / 2) && rows.every((r) => {\n// prettier-ignore\nr  +  1; })));",
+            "assert(\n\tlo < hi,\n\t((max > (hi - lo) / 2) &&\n\t\trows.every((r) => {\n\t\t\t// prettier-ignore\n\t\t\tr  +  1;\n\t\t}))\n);",
+        ),
+        (
+            "for (a < b, x || (c > (d, e)) && /* format-ignore */ g; ;) {}",
+            "for (a < b, x || ((c > (d, e)) && /* format-ignore */ g); ;) {}",
+        ),
+        (
+            "fn(a < b, ...(c > (d)) ? /* format-ignore */ y : z);",
+            "fn(a < b, ...((c > d) ? /* format-ignore */ y : z));",
+        ),
+        (
+            "fn(a < b, (c > (d)) && /* format-ignore */ y as T);",
+            "fn(a < b, (c > d) && (/* format-ignore */ y as T));",
+        ),
+        (
+            "fn(a < b, p ? q ? (c > (d)) : /* format-ignore */ y : z);",
+            "fn(a < b, p ? (q ? (c > d) : /* format-ignore */ y) : z);",
+        ),
+        (
+            "function* q() { fn(a < b, yield (c > (d)) ? /* format-ignore */ y : z); }",
+            "function* q() {\n\tfn(a < b, yield (c > d) ? /* format-ignore */ y : z);\n}",
+        ),
+        // A signature, a member gap.
+        (
+            "fn(a < b, (async (/* format-ignore */ x) => c > (d)));",
+            "fn(a < b, (async (/* format-ignore */ x) => c > d));",
+        ),
+        (
+            "fn(a < b, (/* @__PURE__ */ (g)(c > d)\n// prettier-ignore\n.m()));",
+            "fn(a < b, /* @__PURE__ */ ((g)(c > d)\n// prettier-ignore\n.m()));",
+        ),
+        (
+            "fn(i < n, (/* format-ignore */ x) => (max > (hi - lo) / 2));",
+            "fn(i < n, (/* format-ignore */ x) => (max > (hi - lo) / 2));",
+        ),
+        (
+            "fn(a < b, (\n// prettier-ignore\n{ a,   b },\nc\n) => (n > (a + b) * 2));",
+            "fn(\n\ta < b,\n\t(\n\t\t// prettier-ignore\n\t\t{ a,   b },\n\t\tc\n\t) => (n > (a + b) * 2)\n);",
+        ),
+        (
+            "fn(a < b, ((/* format-ignore */ x) => c > (g(e > f))));",
+            "fn(a < b, ((/* format-ignore */ x) => c > (g(e > f))));",
+        ),
+        // The pair the printer adds around the left operand holds it on the next pass.
+        (
+            "fn(a < b, /* prettier-ignore */ x % 2 * g(e < f, (c > (d + 1) * 2)));",
+            "fn(a < b, (/* prettier-ignore */ x % 2) * g(e < f, (c > (d + 1) * 2)));",
+        ),
+        (
+            "assert(i < n, /* prettier-ignore */ a && (b > c) || d);",
+            "assert(i < n, (/* prettier-ignore */ a && (b > c)) || d);",
+        ),
+        (
+            "fn(a < b, /* prettier-ignore */ (x) => (c > (d, e)));",
+            "fn(a < b, /* prettier-ignore */ (x) => (c > (d, e)));",
+        ),
+        // Ahead of the pair, whatever the token ahead of it.
+        (
+            "fn(a < b, /* prettier-ignore */ (c > (d, e)));",
+            "fn(a < b, /* prettier-ignore */ (c > (d, e)));",
+        ),
+        (
+            "fn(a < b, g(/* prettier-ignore */ (c > (d, e))));",
+            "fn(a < b, g(/* prettier-ignore */ (c > (d, e))));",
+        ),
+        (
+            "fn(a < b, g[x = /* prettier-ignore */ (c > (d))]);",
+            "fn(a < b, g[(x = /* prettier-ignore */ (c > d))]);",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_pair_around_the_head_of_a_chain_is_the_chains() {
+    // The chain flattens it, so a prefix operator's shell holds the comment that leads the head.
+    for (source, expected) in [
+        (
+            "fn(a < b, !(/* k */ g(c > d)).m);",
+            "fn(a < b, !(/* k */ g(c > d).m));",
+        ),
+        (
+            "fn(a < b, !(/* k */ g(c > d))[0]);",
+            "fn(a < b, !(/* k */ g(c > d)[0]));",
+        ),
+        (
+            "fn(a < b, !(/* k */ g(c > d))(x));",
+            "fn(a < b, !(/* k */ g(c > d)(x)));",
+        ),
+        (
+            "fn(a < b, void (/* k */ [c > d])!.m);",
+            "fn(a < b, void (/* k */ [c > d]!.m));",
+        ),
+        (
+            "fn(a < b, !(/* k */ g[c > d])!(x));",
+            "fn(a < b, !(/* k */ g[c > d]!(x)));",
+        ),
+        (
+            "fn(a < b, `${(/* k\n */ g(c > d)).m}`);",
+            "fn(\n\ta < b,\n\t`${\n\t\t/* k\n\t\t */ g(c > d).m\n\t}`\n);",
+        ),
+        (
+            "fn(a < b, delete (/* why */ cache.get((v) => v > 1)).m);",
+            "fn(a < b, delete (/* why */ cache.get((v) => v > 1).m));",
+        ),
+        (
+            "fn(a < b, +(/* k */ g(c > d)).m());",
+            "fn(a < b, +(/* k */ g(c > d).m()));",
+        ),
+        (
+            "fn(a < b, ~(/* k */ g(c > d)).m);",
+            "fn(a < b, ~(/* k */ g(c > d).m));",
+        ),
+        // One the chain does not flatten holds its comment.
+        (
+            "fn(a < b, !(/* k */ g(c > d))!);",
+            "fn(a < b, !(/* k */ g(c > d))!);",
+        ),
+        (
+            "fn(a < b, !(/* k */ g.h(c > d))(x));",
+            "fn(a < b, !(/* k */ g.h(c > d))(x));",
+        ),
+        (
+            "fn(a < b, !(/* k */ g(c > d))`t`.m);",
+            "fn(a < b, !(/* k */ g(c > d))`t`.m);",
+        ),
+        (
+            "fn(a < b, (g(c > d))(`\n`));",
+            "fn(\n\ta < b,\n\t(g(c > d))(`\n`)\n);",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn an_assignment_an_arrow_returns_never_opens_on_a_brace() {
+    // Bare, as a region leaves an assignment's pair, the body's `{` would begin a block.
+    for (source, expected) in [
+        (
+            "fn(a < b, () => ({ k: c > d }).m = y);",
+            "fn(a < b, () => ({ k: c > d }.m = y));",
+        ),
+        (
+            "fn(a < b, () => ({ k: c > d })[0].f(x)!.m += y);",
+            "fn(a < b, () => ({ k: c > d }[0].f(x)!.m += y));",
+        ),
+        (
+            "fn(a < b, () => async () => ({}).m = c > d);",
+            "fn(a < b, () => async () => ({}.m = c > d));",
+        ),
+        (
+            "fn(a < b, () => ({ k: c > d })`t`.m = y);",
+            "fn(a < b, () => (({ k: c > d })`t`.m = y));",
+        ),
+        (
+            "fn(a < b, () => ({ k } = c > d));",
+            "fn(a < b, () => ({ k } = c > d));",
+        ),
+        (
+            "fn(a < b, () => ({ k: c > d }).m ? x : e);",
+            "fn(a < b, () => ({ k: c > d }).m ? x : e);",
+        ),
+        // Any other head is the author's to pair or not.
+        (
+            "fn(a < b, () => (function () {})(c > d).m = y);",
+            "fn(a < b, () => (function () {})(c > d).m = y);",
+        ),
+        (
+            "fn(a < b, () => x = ({ k: c > d }).m = y);",
+            "fn(a < b, () => x = { k: c > d }.m = y);",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_new_callee_holding_a_call_prints_one_pair_around_it_all() {
+    // Nothing down a `new` callee's spine is the region's: the pair around the whole callee is
+    // the one a bare call in it takes, or `new` would end at that call's own arguments.
+    for (source, expected) in [
+        (
+            "fn(a < b, new (((c > d)!)<T>)(x));",
+            "fn(a < b, new ((c > d)!<T>)(x));",
+        ),
+        (
+            "fn(a < b, new (g(c > d)).m(x));",
+            "fn(a < b, new (g(c > d).m)(x));",
+        ),
+        (
+            "assert(i < n, new (require(m > 1 ? 'a' : 'b')).Foo(x));",
+            "assert(i < n, new (require(m > 1 ? 'a' : 'b').Foo)(x));",
+        ),
+        (
+            "fn(a < b, new (import(c > d)).m(x));",
+            "fn(a < b, new (import(c > d).m)(x));",
+        ),
+        (
+            "fn(a < b, new (g(c > d))[0](x));",
+            "fn(a < b, new (g(c > d)[0])(x));",
+        ),
+        (
+            "fn(a < b, new (g(c > d))!.m(x));",
+            "fn(a < b, new (g(c > d)!.m)(x));",
+        ),
+        (
+            "fn(a < b, new (o[c > d]()).m(x));",
+            "fn(a < b, new (o[c > d]().m)(x));",
+        ),
+        (
+            "fn(a < b, new ((c > d).m()).m(x));",
+            "fn(a < b, new ((c > d).m().m)(x));",
+        ),
+        (
+            "fn(a << b, new (g(c >> d)).m(x));",
+            "fn(a << b, new (g(c >> d).m)(x));",
+        ),
+        (
+            "fn(a < b, new (g(c > d)).m`t`(x));",
+            "fn(a < b, new (g(c > d).m`t`)(x));",
+        ),
+        (
+            "fn(a < b, class extends (new (g(c > d)).m(x)) {});",
+            "fn(a < b, class extends (new (g(c > d).m)(x)) {});",
+        ),
+        (
+            "fn(a < b, new ((g(c > d))`t`.m)(x));",
+            "fn(a < b, new (g(c > d)`t`.m)(x));",
+        ),
+        (
+            "fn(a < b, new (g(c > d))!(x));",
+            "fn(a < b, new (g(c > d)!)(x));",
+        ),
+        (
+            "fn(a < b, new (g(c > d))!!(x));",
+            "fn(a < b, new (g(c > d)!!)(x));",
+        ),
+        (
+            "fn(a < b, new (g(c > d)!)!!<T>(x));",
+            "fn(a < b, new (g(c > d)!!!)<T>(x));",
+        ),
+        (
+            "pick(lo < hi, new (registry.find((v) => v > lo))!!(opts));",
+            "pick(lo < hi, new (registry.find((v) => v > lo)!!)(opts));",
+        ),
+        (
+            "fn(a < b, new (import(c > d))!!(x));",
+            "fn(a < b, new (import(c > d)!!)(x));",
+        ),
+        (
+            "fn(a < b, new (g(c > d))`t`(x));",
+            "fn(a < b, new (g(c > d)`t`)(x));",
+        ),
+        // An opener inside the head as well.
+        (
+            "fn(new (g(c < d)).m(x), e > (f, g));",
+            "fn(new (g(c < d).m)(x), e > (f, g));",
+        ),
+        (
+            "fn(new (g(c < d))!!(x), e > (f, g));",
+            "fn(new (g(c < d)!!)(x), e > (f, g));",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+    // The callee's arguments and its index are positions of their own.
+    for source in [
+        "fn(a < b, new (g(c > d))(x));",
+        "fn(a < b, new (g((c > d)).m)(x));",
+        "fn(a < b, new c[(d > 1)].m(x));",
+    ] {
+        assert_eq!(stable(source), source);
+    }
+}
+
+#[test]
+fn a_comment_in_an_assignment_targets_shell_stays_with_the_target() {
+    for (source, expected) in [
+        (
+            "(( // k\nc) = a < b), c > d;",
+            "((( // k\n\tc\n) = a < b),\n\tc > d);",
+        ),
+        (
+            "if (!(( /* k */\nm) = re.exec(s))) x;",
+            "if (!(/* k */ m = re.exec(s))) x;",
+        ),
+        (
+            "await (( /* k */\nm) = re.exec(s));",
+            "await (/* k */ m = re.exec(s));",
+        ),
+        (
+            "fn(a < b, (( // k\nc) = d > e));",
+            "fn(\n\ta < b,\n\t(( // k\n\t\tc\n\t) = d > e)\n);",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_comment_ending_a_pair_a_for_header_ends_on_prints_once() {
+    for (source, expected) in [
+        (
+            "for (a < b, (c > (d /* k */) /* j */); ; ) x;",
+            "for (a < b, (c > d) /* k */ /* j */; ;) x;",
+        ),
+        (
+            "for (; ; a < b, (c > (d /* k */) /* j */)) x;",
+            "for (; ; a < b, (c > d) /* k */ /* j */) x;",
+        ),
+        (
+            "for (a < b, (c > (d /* k */) // j\n); ; ) x;",
+            "for (\n\ta < b,\n\t\t(\n\t\t\tc > d /* k */ // j\n\t\t);\n\t;\n)\n\tx;",
+        ),
+        (
+            "for (; ; a < b, (c > (d /* k */) // j\n)) x;",
+            "for (\n\t;\n\t;\n\ta < b,\n\t\t(\n\t\t\tc > d /* k */ // j\n\t\t)\n)\n\tx;",
+        ),
+        // Beside a directive that freezes the pair, which prints its bytes.
+        (
+            "for (a < b,\n// prettier-ignore\n(c  >  (d /* k */) /* j */); ; ) x;",
+            "for (\n\ta < b,\n\t\t// prettier-ignore\n\t\t(c  >  (d /* k */)) /* j */;\n\t;\n)\n\tx;",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_non_null_under_a_commented_one_keeps_its_leading_run() {
+    // The inner `!` keeps a pair that holds the run, and the outer one, with a comment ahead
+    // of its `!`, prints that pair whole: the kept pair around both claims nothing.
+    for source in [
+        "fn(d < e, ((/* k */ c > f)! /* j */!));",
+        "fn(d < e, y ? ((/* k */ c > f)! /* j */!) : z);",
+        "fn(d < e, ((/* k */ c && g)! /* j */! > f));",
+        "fn(d < e, (((/* k */ c > f)! /* j */!)! /* l */!));",
+        "fn(\n\td < e,\n\t(( // k\n\t\tc > f\n\t)! /* j */!)\n);",
+        // A chain flattens both, and the run leads it.
+        "fn(d < e, /* k */ ((c && g)! /* j */!.m > f));",
+        // Outside a region, below any pair.
+        "x = !(/* k */ c + f)! /* j */!;",
+        "x = ((/* k */ c + f)! /* j */! + 1) ** 2;",
+    ] {
+        assert_eq!(stable(source), source);
+    }
+    for (source, expected) in [
+        (
+            "fn(d < e, ((/* k */ (c && g))! /* j */!.m > f));",
+            "fn(d < e, /* k */ ((c && g)! /* j */!.m > f));",
+        ),
+        (
+            "fn(d < e, ((/* k */ (c && g))! /* j */! /* l */!.m > f));",
+            "fn(d < e, /* k */ ((c && g)! /* j */! /* l */!.m > f));",
+        ),
+        // No comment parts the two, so the outer `!` flattens the inner one.
+        (
+            "fn(d < e, ((/* k */ (c && g))!! > f));",
+            "fn(d < e, /* k */ ((c && g)!! > f));",
+        ),
+        // The statement prints the run ahead of the head's pair, which then claims nothing.
+        (
+            "((// k\n(a < b)!).m), c > (d, e);",
+            "// k\n(((a < b)!.m), c > (d, e));",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+/// A comment a kept pair prints behind its `)` trails the argument, so no layout that builds
+/// the arrow from its signature and body is taken: the arguments stay on one line or each
+/// takes its own.
+#[test]
+fn a_comment_ending_a_kept_arrow_pair_breaks_the_arguments_out() {
+    let (long, longer) = ("b".repeat(30), "c".repeat(30));
+    for (comment, trailed) in [("/* k */", " /* k */"), ("// k\n", " // k")] {
+        for call in ["fn(", "new C(", "fn?.(", "x.y.z("] {
+            let source =
+                format!("{call}a < b, (() => a > d ? {long} : {longer} > (z {comment})));");
+            assert_eq!(
+                stable(&source),
+                format!("{call}\n\ta < b,\n\t(() => a > d ? {long} : {longer} > z){trailed}\n);"),
+                "{source}"
+            );
+        }
+    }
+    assert_eq!(
+        stable(&format!(
+            "fn(a < b, z, ((x: T): U => a ? {long} : cccccccccccccccccccc > (d /* k */)));"
+        )),
+        format!("fn(a < b, z, ((x: T): U => a ? {long} : cccccccccccccccccccc > d) /* k */);")
+    );
+}
+
+/// A comment in the shells ahead of a pair a `!` keeps, under a prefix operator whose own
+/// shell stays, prints once: the site that takes it out of the shells prints it, and the
+/// pair's own builder reads its gap past it.
+#[test]
+fn a_run_ahead_of_a_non_null_pair_under_a_prefix_operator_prints_once() {
+    for (source, expected) in [
+        (
+            "fn(a < b, typeof (((/* k */ /* @__PURE__ */ c > (d))!).m));",
+            "fn(a < b, typeof (/* k */ ((/* @__PURE__ */ c > d)!).m));",
+        ),
+        (
+            "fn(a < b, typeof (((/* k */\nc > (d))!).m));",
+            "fn(a < b, typeof (/* k */ ((c > d)!).m));",
+        ),
+        (
+            "fn(a < b, -(((/* @__PURE__ */\nc > d)!).m));",
+            "fn(a < b, -(/* @__PURE__ */ ((c > d)!).m));",
+        ),
+        (
+            "fn(a < b, -(((/* k */\nc > d)!)()));",
+            "fn(a < b, -(/* k */ ((c > d)!)()));",
+        ),
+        (
+            "fn(-(((/* k */ /* @__PURE__ */ c < d)!)[0]), e > (f, g));",
+            "fn(-(/* k */ ((/* @__PURE__ */ c < d)!)[0]), e > (f, g));",
+        ),
+        // Outside a region the shells go, and the comment leads what is left.
+        (
+            "x = typeof (/* k */ ((/* @__PURE__ */ c > (d))!).m);",
+            "x = typeof (/* k */ (/* @__PURE__ */ c > d)!.m);",
+        ),
+        (
+            "x = -(((/* @__PURE__ */\nc + d)!).m);",
+            "x = -(/* @__PURE__ */ (c + d)!.m);",
+        ),
+        (
+            "x = -(((/* k */\nc + d)!).m);",
+            "x = -(/* k */ (c + d)!.m);",
+        ),
+        // The pair around a callee, its shell below another the prefix operator keeps.
+        (
+            "fn(a < b, !(/* k */ (x as T).get((v) => v > 1))!(y));",
+            "fn(a < b, !(/* k */ ((x as T).get((v) => v > 1))!(y)));",
+        ),
+        (
+            "fn(a < b, ((/* k */ (1).m(c > d))!(x)));",
+            "fn(a < b, /* k */ (((1).m(c > d))!(x)));",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_run_leading_a_paired_test_stands_ahead_of_the_pair() {
+    assert_eq!(
+        stable("fn(a < b, ((/* k */ (c > d)) && e) ? 1 : 2);"),
+        "fn(a < b, /* k */ ((c > d) && e) ? 1 : 2);"
+    );
+}
+
+#[test]
+fn a_for_header_sequence_keeps_the_pair_around_an_in() {
+    // The sequence's pair already fences the `in` from the header, so the region's pair is
+    // the only one there and prints once.
+    for source in [
+        "for (x = fn(a < b, (m, (y in (c > d)))); ;) {}",
+        "for (let x = (a < b, (y in (c > d))); ;) {}",
+        "for (x = (a < b, y in (c > d)); ;) {}",
+        "for (x = fn(a < b, (y in (c > d))); ;) {}",
+    ] {
+        assert_eq!(stable(source), source);
+    }
+}
+
+#[test]
+fn an_import_breaks_around_options_led_by_a_block_of_several_lines() {
+    // Outside a region too: the block breaks the list and leaves the chain behind it whole,
+    // as at any call's argument.
+    assert_eq!(
+        stable("import(a, /* k\n */ b + c + d);"),
+        "import(\n\ta,\n\t/* k\n\t */ b + c + d\n);"
+    );
+    assert_eq!(
+        stable("fn(a, /* k\n */ b + c + d);"),
+        "fn(\n\ta,\n\t/* k\n\t */ b + c + d\n);"
+    );
+}
+
+#[test]
+fn an_assignment_chain_and_a_nested_alternate_keep_the_pair() {
+    // The two positions that print a nested node of their own kind without its pair: an
+    // assignment chain's link and a conditional's alternate.
+    for source in [
+        "fn(p = q = (r = a < b), c > (d, e));",
+        "fn(p = (q = r = a < b), c > (d, e));",
+        "fn(p = q += (r = a < b), c > (d, e));",
+        "fn(p = (q = a < b), c > (d, e));",
+        "fn(a < b, p = q = (r = c > (d, e)));",
+        "fn(x ? y : (z ? w : a < b), c > (d, e));",
+        "fn(a < b, x ? y : (z ? w : c > (d, e)));",
+        "x = [x ? y : (z ? w : a < b), c > (d, e)];",
+        "new Cls(x ? y : (z ? w : a < b), c > (d, e));",
+        "assert(ok ? true : (strict ? lo <= hi : lo < hi), max > (hi - lo) / 2);",
+    ] {
+        assert_eq!(stable(source), source);
+    }
+    assert!(
+        stable("fn(x ? y : // k\n(z ? w : a < b), c > (d, e));").contains("(z ? w : a < b)"),
+        "the alternate behind a line comment keeps its pair"
+    );
+}
+
+#[test]
+fn a_curried_call_ending_in_a_callback_keeps_the_pair() {
+    for (source, expected) in [
+        (
+            "foo()((a < b), c > (d, e), () => { g(); });",
+            "foo()((a < b), c > (d, e), () => {\n\tg();\n});",
+        ),
+        (
+            "foo()(a < b, (c > d), function () { g(); });",
+            "foo()(a < b, (c > d), function () {\n\tg();\n});",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_run_leading_a_paired_nested_alternate_prints_once() {
+    // The branch's gap prints a comment up to the nested test's own first token, so the pair
+    // around the nested conditional claims only what lies past it.
+    for (source, expected) in [
+        (
+            "fn(a < b, y ? z : ((/* k */ (c > d)) ? p : q));",
+            "fn(a < b, y ? z : /* k */ ((c > d) ? p : q));",
+        ),
+        (
+            "fn(y ? z : ((/* k */ (a < b)) ? p : q), c > d());",
+            "fn(y ? z : /* k */ ((a < b) ? p : q), c > d());",
+        ),
+        (
+            "fn(a < b, y ? z : ((/* k */ (c > d) && r) ? p : q));",
+            "fn(a < b, y ? z : /* k */ (((c > d) && r) ? p : q));",
+        ),
+        (
+            "fn(a < b, y ? z : ((// k\n(c > d)) ? p : q));",
+            "fn(\n\ta < b,\n\ty\n\t\t? z\n\t\t: // k\n\t\t\t((c > d) ? p : q)\n);",
+        ),
+    ] {
+        let output = stable(source);
+        assert_eq!(output, expected, "{source}");
+        assert_eq!(output.matches('k').count(), 1, "{source}: {output}");
+    }
+}
+
+#[test]
+fn a_last_arrow_argument_hugs_inside_its_kept_pair() {
+    // The pair holds in every layout the last argument takes, so the line it is measured on
+    // is the line it prints on.
+    let wide = "limitValueForTheCurrentRow > (lowerBoundary + upperBoundary) / 2";
+    for (name, columns) in [("v", 100), ("v1", 101), ("v12", 102)] {
+        let flat = format!("useMemo(lo < h, ((v) => pick({name}, {wide})));");
+        assert_eq!(flat.len(), columns);
+        let broken = format!("useMemo(lo < h, ((v) =>\n\tpick({name}, {wide})\n));");
+        assert_eq!(stable(&flat), if columns == 100 { flat } else { broken });
+    }
+    let long = "limitValueForTheCurrentRow > (lowerBoundary + upperBounds) / 2 ? value : other1";
+    for (head, tail) in [("useMemo(", ""), ("new Memo(", ""), ("o.memo(", ".z()")] {
+        assert_eq!(
+            stable(&format!("{head}lo < hi, ((v) => {long})){tail};")),
+            format!("{head}lo < hi, ((v) =>\n\t{long}\n)){tail};")
+        );
+    }
+    for source in [
+        "fn(a < b, (() => ({ k: c > d })));",
+        "fn(a < b, (() => [c > d]));",
+        "new C(a < b, (() => ({ k: c > d })));",
+        "o.fn(a < b, (() => ({ k: c > d }))).z();",
+        "fn(a < b, (() => (x) => ({ k: c > d })));",
+    ] {
+        assert_eq!(stable(source), source);
+    }
+    let key = "k".repeat(70);
+    assert_eq!(
+        stable(&format!("fn(a < b, (() => ({{ {key}: c > d, e: 1 }})));")),
+        format!("fn(a < b, (() => ({{\n\t{key}: c > d,\n\te: 1\n}})));")
+    );
+}
+
+#[test]
+fn a_pair_of_the_printers_own_leaves_a_leading_comment_inside() {
+    // No region: a comment in a stripped shell at the operand's edge stays on the operand the
+    // author put it on.
+    for (source, expected) in [
+        (
+            "const total = base + ((/* tax */ (price * rate)) || 0);",
+            "const total = base + (/* tax */ price * rate || 0);",
+        ),
+        (
+            "x = ready && ((/* cached */ (a + b)) ? p : q);",
+            "x = ready && (/* cached */ a + b ? p : q);",
+        ),
+        (
+            "x = width - ((/* px */ (a * b)) - c);",
+            "x = width - (/* px */ a * b - c);",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_block_of_several_lines_stays_in_the_inner_of_two_kept_pairs() {
+    // The operand owns the block, and the inner pair holds it, not the outer one.
+    assert_eq!(
+        stable("fn(a < b, ((/* k\n */ i, x) ? (u > v) : w));"),
+        "fn(\n\ta < b,\n\t((/* k\n\t */ i, x)\n\t\t? (u > v)\n\t\t: w)\n);"
+    );
+    // Outside the kept pair's own groups, so its operators do not break for it.
+    assert_eq!(
+        stable("fn(c >> ((/* k\n */ x >= d) < (l < o)), a > b);"),
+        "fn(\n\tc >>\n\t\t(/* k\n\t\t */ x >= d < (l < o)),\n\ta > b\n);"
+    );
+    for (tail, printed) in [
+        ("== 1", "==\n\t\t1"),
+        ("&& e", "&& e"),
+        ("? p : q", "\n\t\t? p\n\t\t: q"),
+        (".m", ".m"),
+    ] {
+        let glue = if tail.starts_with('.') || printed.starts_with('\n') {
+            ""
+        } else {
+            " "
+        };
+        assert_eq!(
+            stable(&format!("fn(a < b, ((/*\n * k\n */ c > d) {tail}));")),
+            format!("fn(\n\ta < b,\n\t((/*\n\t * k\n\t */ c > d){glue}{printed})\n);")
+        );
+    }
+}
+
+#[test]
+fn a_kept_arrow_pair_closes_below_a_body_a_line_comment_drops() {
+    // The `//` leads the body from a stripped shell in it, or from the `=>`'s own gap.
+    for (source, expected) in [
+        (
+            "fn(a < b, ((q) => ((// k\nc > d) ? y : z)));",
+            "fn(a < b, ((q) =>\n\t// k\n\t((c > d) ? y : z)\n));",
+        ),
+        (
+            "fn(a < b, ((q) => // k\n((c > d) ? y : z)));",
+            "fn(a < b, ((q) => // k\n\t((c > d) ? y : z)\n));",
+        ),
+        (
+            "o.p.fn(a < b, ((q) => ((// k\nc > d)())));",
+            "o.p.fn(a < b, ((q) =>\n\t// k\n\t((c > d)())\n));",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+/// Heads whose grouping pair decides what a construct around them binds to, `@` standing for
+/// the shell and each holding a `>` in a list or an operand of its own.
+const HEADS: &[&str] = &[
+    "(g(c > d))",
+    "((g(c > d)))",
+    "(h.g(c > d))",
+    "(g(c > d).m)",
+    "(o[c > d])",
+    "(o[c > d]())",
+    "(import(c > d))",
+    "(g`${c > d}`)",
+    "(g(c > d)!)",
+    "(q?.g(c > d))",
+    "(q?.[c > d])",
+    "(new g(c > d))",
+    "(new g(c > d).m)",
+    "((c > d).m)",
+    "((c > d).m())",
+    "((c > d)())",
+    "((c > d)!)",
+    "((c > d) as T)",
+    "(<T>g(c > d))",
+    "(g<T>(c > d))",
+    "((x) => c > d)",
+    "(async () => c > d)",
+    "(function (x = c > d) {})",
+    "(class extends g(c > d) {})",
+    "({ k: c > d })",
+    "([c > d])",
+    "(await g(c > d))",
+    "(-g(c > d))",
+    "(typeof g(c > d))",
+    "(x = c > d)",
+    "(e, g(c > d))",
+    "(g(c > d) + e)",
+    "(g(c > d) ?? e)",
+    "(c > d && e)",
+    "(e ? f : c > d)",
+    "(x in g(c > d))",
+    "(o[c > d]++)",
+    "(c > d)",
+];
+
+/// Constructs that read the shell of the head they stand on.
+const AROUND: &[&str] = &[
+    "@",
+    "new @(y)",
+    "new @",
+    "new @.m(y)",
+    "new @.m",
+    "new @[0](y)",
+    "new @!(y)",
+    "new @!.m(y)",
+    "new @`t`(y)",
+    "new @.m`t`(y)",
+    "new @<T>(y)",
+    "new @.m.n(y).k",
+    "new (@.m)(y)",
+    "new (@.m(y))(z)",
+    "new (new @(y))(z)",
+    "@.m",
+    "@.m()",
+    "@?.m.n",
+    "(@?.m).n",
+    "(@?.m)()",
+    "@[0]",
+    "@(y).m",
+    "@!",
+    "@!.m",
+    "@!!",
+    "@`t`",
+    "@.m`t`",
+    "@<T>",
+    "@<T>(y)",
+    "(@<T>).m",
+    "class extends @ {}",
+    "class extends @.m {}",
+    "class extends @<T> {}",
+    "class { [@] = 1 }",
+    "await @",
+    "await @.m",
+    "typeof @",
+    "typeof @.m",
+    "-@",
+    "!@.m",
+    "@ ** 2",
+    "2 ** @",
+    "@ as T",
+    "(@ as T).m",
+    "<T>@",
+    "@ + e",
+    "e / @",
+    "@ && e",
+    "e ?? @.m",
+    "@ ? e : f",
+    "e ? f : @",
+    "() => @",
+    "() => @.m",
+    "(x) => @`t`",
+    "x = @",
+    "[...@]",
+    "{ k: @ }",
+    "`${@}`",
+    "e in @",
+];
+
+#[test]
+fn a_head_binds_as_written_in_a_region() {
+    let (mut moved, mut checked) = (Vec::new(), 0);
+    for (position, opener) in [
+        ("fn(a < b, @);", false),
+        ("for (let i = (a < b, @); ; ) {}", false),
+        ("fn(@, c > (d, e));", true),
+        ("export default (@, c > (d, e));", true),
+    ] {
+        for around in AROUND {
+            for head in HEADS {
+                // An optional chain's shell ahead of a `?.`, or of a `!` nothing follows, is
+                // redundant: both spellings stop at the same nullish values.
+                if head.starts_with("(q?.") && (around.contains("@?.") || *around == "@!") {
+                    continue;
+                }
+                let mut element = around.replace('@', head);
+                if opener {
+                    element = element.replace("c > d", "c < d");
+                }
+                let source = position.replace('@', &element);
+                // A shell some constructs may not hold (`2 ** (x) => …`) is no source.
+                if tsv_ts::parse_to_json(&source).is_err() {
+                    continue;
+                }
+                checked += 1;
+                let output = tsv_ts::format(&source).unwrap();
+                if tsv_ts::parse_to_json(&output).is_err() || tree(&source) != tree(&output) {
+                    moved.push(format!("{source} -> {output}"));
+                }
+            }
+        }
+    }
+    assert!(checked > 8000, "only {checked} sources parsed");
+    assert!(moved.is_empty(), "moved:\n{}", moved.join("\n"));
 }

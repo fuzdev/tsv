@@ -2623,6 +2623,8 @@ impl<'a> Printer<'a> {
                 ),
             start: self.view.expr(*options).span().start,
             end: self.view.expr(*options).span().end,
+            // The specifier is a string literal, which prints no pair.
+            blank_from: arg_end,
         });
 
         if let Some(doc) = build_import_args_comment_layout(

@@ -210,7 +210,7 @@ pub(crate) fn choose_layout(
     // Prettier ref: `shouldBreakAfterOperator` (`print/assignment.js`)
     //   `isBinaryish(rightNode) && !shouldInlineLogicalExpression(rightNode)`
     if let ExpressionKind::BinaryExpression(binary) = &right_expr.kind
-        && !should_inline_logical_expression(printer.view, binary)
+        && !printer.should_inline_logical_expression(binary)
     {
         return AssignmentLayout::BreakAfterOperator;
     }
@@ -229,7 +229,7 @@ pub(crate) fn choose_layout(
 
     // Conditional expressions with binary test → break after operator
     // Prettier ref: `shouldBreakAfterOperator` (`print/assignment.js`)
-    if conditional_should_break_after_op(printer.view, right_expr) {
+    if conditional_should_break_after_op(printer, right_expr) {
         return AssignmentLayout::BreakAfterOperator;
     }
 
@@ -265,32 +265,37 @@ pub(crate) fn choose_layout(
     AssignmentLayout::Fluid
 }
 
-/// Check if a binary expression is a logical expression with an inlinable RHS.
-///
-/// Returns true when a LogicalExpression (`&&`, `||`, `??`) has a non-empty object,
-/// non-empty array, or JSX element on the right side. These cases should NOT use
-/// BreakAfterOperator — the RHS handles its own expansion.
-///
-/// The right operand asked about is [`ast::BinaryExpression::rebalanced_right`], not
-/// `binary.right`: prettier normalizes a same-operator right-nested logical tree away at
-/// PARSE time, so `a ?? (b ?? [1])` is `(a ?? b) ?? [1]` at every question the printer asks.
-/// Reading `binary.right` here is what made the paren-nested authoring diverge AND rewrite
-/// its own output on a second pass (`logical/inline_chain_paren_nested_long`).
-///
-/// Prettier ref: `shouldInlineLogicalExpression` (`print/binaryish.js`)
-pub(crate) fn should_inline_logical_expression(
-    view: AstView<'_>,
-    binary: &ast::BinaryExpression,
-) -> bool {
-    if !binary.operator.is_logical() {
-        return false;
-    }
+impl<'a> Printer<'a> {
+    /// Whether `binary` is a logical expression whose last operand hugs its operator: a
+    /// non-empty object or array literal, which handles its own expansion, so the
+    /// assignment must not break after its operator either.
+    ///
+    /// The last operand is the rebalanced chain's ([`Self::flattenable_right`]), never
+    /// `binary.right`: prettier reads `a ?? (b ?? [1])` as `(a ?? b) ?? [1]`. The walk stops
+    /// at a pair a comma-list region keeps, since the chain then ends on that pair
+    /// (`fn(a && (b < c && { d }), e > (f, g))`). A pair kept only for a comment at the
+    /// value's end does not stop it.
+    ///
+    /// Prettier ref: `shouldInlineLogicalExpression` (`print/binaryish.js`), whose JSX arm
+    /// has no counterpart here.
+    pub(in crate::printer) fn should_inline_logical_expression(
+        &self,
+        binary: &ast::BinaryExpression,
+    ) -> bool {
+        if !binary.operator.is_logical() {
+            return false;
+        }
 
-    match &binary.rebalanced_right(view).kind {
-        ExpressionKind::ObjectExpression(obj) => !obj.properties.is_empty(),
-        ExpressionKind::ArrayExpression(arr) => !arr.elements.is_empty(),
-        // Note: Prettier also checks isJsxElement, but JSX is not supported in tsv
-        _ => false,
+        let mut node = binary;
+        while let Some(right) = self.flattenable_right(node, false) {
+            node = right;
+        }
+        match &self.view.expr(node.right).kind {
+            ExpressionKind::ObjectExpression(obj) => !obj.properties.is_empty(),
+            ExpressionKind::ArrayExpression(arr) => !arr.elements.is_empty(),
+            // Note: Prettier also checks isJsxElement, but JSX is not supported in tsv
+            _ => false,
+        }
     }
 }
 
@@ -1267,9 +1272,11 @@ impl<'a> Printer<'a> {
         // (`mark_jsdoc_cast_value_gap`), and every value built here is an assignment's.
         self.mark_jsdoc_cast_value_gap(right_expr);
         self.mark_assignment_value(right_expr);
-        // The only pair this seam prints around its RHS is the for-header `[~In]` one
-        // (`wrap_for_init_in` below); a class field and an object property wrap their
-        // position's pair outside this layout and hoist at their own seams.
+        // The one pair this seam's hoist answers for is the for-header `[~In]` one
+        // (`wrap_for_init_in` below). A pair a comma-list region keeps around the RHS claims
+        // the runs at its own edges ([`Printer::build_in_relational_sibling_pair`] below); a
+        // class field and an object property wrap their position's pair outside this layout
+        // and hoist at their own seams.
         let seam_prints_pair = self.for_init_in_needs_parens(right_expr);
         // A chain whose heads force the break never reaches the chain layout here — this
         // seam owns that break — and one under a hang stands where the hang puts it. Any
@@ -1305,11 +1312,9 @@ impl<'a> Printer<'a> {
                 if let Some(boundary) = rhs_info.boundary {
                     self.build_value_doc_keeping_pair(right_expr, boundary)
                 } else {
-                    self.wrap_relational_sibling_pair(
-                        right_expr,
-                        false,
-                        self.build_expression_doc(right_expr),
-                    )
+                    self.build_in_relational_sibling_pair(right_expr, || {
+                        self.build_expression_doc(right_expr)
+                    })
                 }
             };
             if !is_curried_chain {

@@ -7,7 +7,7 @@ Prettier: `fn(a < b, c > /r/.test(d))`
 
 ## Reason
 
-**Semantic preservation.** Without the pair, the `<` and the `>` bound a type-argument list, and a `/` past the `>` is no expression that list can be followed by — tsc reports `Expression expected`, acorn-typescript `Unexpected token`, and tsv rejects the line too. So prettier's output is not a program, in a call and in an array alike. tsv keeps the authored pair, which ends the first element before the comma, and the line stays the two comparisons the author wrote. The rule does not read what follows the `>`: the regex is one more follower the same pair answers.
+**Semantic preservation.** Without the pair, the `<` and the `>` bound a type-argument list, and no expression can go on with a `/` straight after such a list — tsc reports `Expression expected`, acorn-typescript `Unexpected token`, and tsv rejects the line too. So prettier's output is not a program, in a call and in an array alike. tsv keeps the authored pair, which ends the first element before the comma, and the line stays the two comparisons the author wrote. The rule does not read what follows the `>`: the regex is one more follower the same pair answers.
 
 Prettier throws on its own output, so its chain stops at `output_prettier.svelte` and no `audit_signature.txt` can follow it — the erroring pass F4b tolerates.
 

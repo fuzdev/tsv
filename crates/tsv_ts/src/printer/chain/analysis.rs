@@ -2018,10 +2018,15 @@ fn widened_claim_holes(
 ///
 /// A frozen member is a base ([`frozen_member_stops_walk`]), so the walk stops there as
 /// the linearizer does: past it, a member written on a parenthesized object
-/// (`(arr)⏎// prettier-ignore⏎[k].p`) would answer the object's start, inside the slice.
+/// (`(arr)⏎// prettier-ignore⏎[k].p`) would answer the object's start, inside the slice. So
+/// is a head that keeps the author's shell in a comma-list region
+/// ([`Printer::region_keeps_shell`]: `fn(a < b, typeof ((c > d)!).m)`), whose pair it prints.
 fn get_chain_base_start<'a>(printer: &Printer<'a>, mut expr: &'a Expression) -> u32 {
     let view = printer.view;
     loop {
+        if printer.region_keeps_shell(expr) {
+            return expr.span().start;
+        }
         expr = match &expr.kind {
             ExpressionKind::MemberExpression(member) if printer.member_lookup_frozen(member) => {
                 return expr.span().start;

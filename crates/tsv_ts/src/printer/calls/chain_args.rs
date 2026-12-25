@@ -18,6 +18,7 @@ use super::arg_comments::{
     PartitionedComments, any_arg_empty_line, any_comment_forces_expansion, build_arg_gap_docs,
     build_empty_args_parens_doc, emit_last_arg_trailing_comments, first_arg_has_any_comments,
     has_inter_argument_comments, has_trailing_comments_on_args, last_arg_has_comments,
+    last_arg_has_trailing_comments,
 };
 use super::arg_predicates::{
     arrow_body_breaks_after_space, arrow_body_is_call_through_non_null, hugs_as_container,
@@ -341,6 +342,9 @@ fn build_call_args_doc_for_chain_impl(
         own_call_layout,
         ungroup_args,
     } = facts;
+    // Marked ahead of the first question about an argument's pair: the blank gate below asks
+    // whether each prints one.
+    printer.mark_relational_sibling_authored_pairs(arguments.iter().copied().map(Some));
     // Prettier's `anyArgEmptyLine` — the shared predicate, so a member chain's arguments
     // answer the blank question exactly as a plain call's do.
     let any_arg_empty_line = any_arg_empty_line(arguments, printer);
@@ -385,7 +389,7 @@ fn build_call_args_doc_for_chain_impl(
             .expr_list(call.arguments)
             .last()
             .is_some_and(|last| {
-                printer.has_comments_to_emit_between(printer.view.expr(*last).span().end, span.end)
+                last_arg_has_trailing_comments(printer, printer.view.expr(*last), span.end)
             });
     // A spread's stripped parens can hide a comment *before* the argument's own end,
     // where no scan above reaches it and the collapsing paths below drop it.
@@ -475,7 +479,6 @@ fn build_call_args_doc_for_chain_impl(
     // Only the chain HEAD can be one — a link's callee is a member expression — and with one
     // argument only the single-argument and force-expanded builders ever hold it.
     mark_boolean_coercion_argument(printer, call);
-    printer.mark_relational_sibling_authored_pairs(arguments.iter().copied().map(Some));
 
     // Prettier's React-hook deps-array layout — the FIRST thing `printCallArguments` asks,
     // above `anyArgEmptyLine` and every specialized layout, and above the chain's own
@@ -805,7 +808,10 @@ fn build_chain_args_force_expand(
             } else {
                 // Measure the no-comment gap's blank once; the top of the next iteration
                 // reuses it (same gap, same guard) instead of re-scanning the window.
-                printer.is_next_line_empty(arg_end, printer.blank_scan_end(arg_end, next_arg_start))
+                printer.arg_gap_holds_blank(
+                    printer.view.expr(*arg),
+                    printer.blank_scan_end(arg_end, next_arg_start),
+                )
             };
             // Carry the no-comment gap's blank forward; a comment gap's blank is emitted
             // here, and the next iteration's top guard skips the reuse, so leave it false.
@@ -979,7 +985,7 @@ fn build_chain_args_single(
                 sig_doc,
                 body_doc,
                 false,
-                BrokenBodyClose::of(printer, arrow),
+                BrokenBodyClose::of(printer, arrow).around(printer, arg),
                 arrow_doc,
                 arrow_doc,
             ),
@@ -1469,6 +1475,7 @@ fn build_chain_args_multi(
                 &head_parts,
                 printed_last_arg_doc,
                 all_args_broken,
+                printer.view.expr(*last),
                 || printer.build_arg_expression_doc(printer.view.expr(*last)),
             ),
         );
@@ -1586,7 +1593,7 @@ fn build_chain_args_multi(
     if call.arguments.len() >= 2
         && !comments_force_expansion
         && !(has_any_comments && last_arg_commented)
-        && let Some(&Expression { span: arrow_span, kind: ExpressionKind::ArrowFunctionExpression(arrow) }) = printer.view.opt_expr(arguments.last().copied())
+        && let Some(last @ &Expression { span: arrow_span, kind: ExpressionKind::ArrowFunctionExpression(arrow) }) = printer.view.opt_expr(arguments.last().copied())
         && let arrow = printer.view.arrow_fn(arrow)
         && let ast::ArrowFunctionBody::Expression(body_expr) = &arrow.body
         // …and it reads the body through prettier's `stripChainElementWrappers`, so a call
@@ -1645,7 +1652,7 @@ fn build_chain_args_multi(
                 sig_doc,
                 body_doc,
                 arrow_body_breaks_after_space(printer, arrow, printer.view.expr(*body_expr)),
-                BrokenBodyClose::of(printer, arrow),
+                BrokenBodyClose::of(printer, arrow).around(printer, last),
                 last_arg_doc,
                 all_args_broken,
             ),

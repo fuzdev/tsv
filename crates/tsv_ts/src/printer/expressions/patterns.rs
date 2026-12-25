@@ -442,14 +442,13 @@ impl<'a> Printer<'a> {
                 assign_span.end,
             )
         } else if let ExpressionKind::AssignmentExpression(_) = &self.view.expr(assign.right).kind
-            && self
-                .value_end_kept_pair(self.view.expr(assign.right))
-                .is_some()
+            && self.value_pair_is_kept(self.view.expr(assign.right))
         {
-            // A host that takes no comment at the value's end keeps the author's pair around
-            // a nested assignment holding one before its `)` (`Printer::value_end_kept_pair`):
-            // stripped, the comment would end the value (`a = b = (c = d /* c */)` printing
-            // `a = b = c = d /* c */`). Inside the pair the assignment is a chain of its own.
+            // A nested assignment whose pair is kept ([`Printer::value_pair_is_kept`]) prints
+            // inside it, a chain of its own. Stripped, a comma-list region would open a
+            // type-argument list (`fn(p = q = (r = a < b), c > (d, e))`), and at a host that
+            // takes no comment at the value's end the comment before the `)` would end the
+            // value (`a = b = (c = d /* c */)` printing `a = b = c = d /* c */`).
             self.build_value_doc_keeping_pair(self.view.expr(assign.right), assign_span.end)
         } else if let ExpressionKind::AssignmentExpression(rhs_assign) =
             &self.view.expr(assign.right).kind
@@ -1830,12 +1829,14 @@ impl<'a> Printer<'a> {
             // the value claims its owned multi-line comment itself, beneath the parens this
             // position adds — `build_gap_value_doc` would prepend it outside the pair.
             let rhs_doc = self.build_value_under_hoist(hoisted_run, right, || {
-                let rhs_doc = self.build_expression_doc_claiming_outermost(right);
-                if position_parens {
-                    d.parens(rhs_doc)
-                } else {
-                    rhs_doc
-                }
+                self.build_around_relational_sibling_pair(right, || {
+                    let rhs_doc = self.build_expression_doc_claiming_outermost(right);
+                    if position_parens {
+                        d.parens(rhs_doc)
+                    } else {
+                        rhs_doc
+                    }
+                })
             });
             let value_doc = if let Some(run) = hoisted_run {
                 // The hoisted run REPLACES the gap's own emitter, never joins it — it is

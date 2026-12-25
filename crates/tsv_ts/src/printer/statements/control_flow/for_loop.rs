@@ -804,6 +804,7 @@ impl<'a> Printer<'a> {
                             )
                             .is_none() =>
                 {
+                    self.mark_sequence_region_ahead_of_build(*seq);
                     self.view.expr(*last)
                 }
                 _ => return end,
@@ -1250,42 +1251,33 @@ impl<'a> Printer<'a> {
                         // keyed on the same ambient flag, so the init clause wraps and the
                         // update clause does not — and places it INSIDE the trailing comment
                         // (`(aaa in bbb) /* c */`), which is why the operand is built there
-                        // rather than wrapped here.
+                        // rather than wrapped here. The author's pair the clause's region
+                        // keeps takes the same place, for the same reason.
                         self.build_for_clause_operand_doc(self.view.expr(*e), seq_span.end, frozen)
                     } else {
                         // The authored pair the clause keeps around a comparison
-                        // ([`Printer::mark_relational_sibling_authored_pairs`]) is asked
-                        // FIRST, because it is also a pair the header's `[~In]` rule would
-                        // otherwise add: the frozen arm is told so and adds none, and the
-                        // unfrozen arm's `build_elem` adds its own only around an `in`
-                        // binary, which then supplies the kept pair.
-                        let kept = self.relational_sibling_pair_is_kept(self.view.expr(*e));
-                        // A frozen operand prints its stripped shells in its own slice.
-                        prev_gap = if frozen.is_some() {
-                            self.view.expr(*e).span().end
+                        // ([`Printer::mark_relational_sibling_authored_pairs`]) is one the
+                        // header's `[~In]` rule would add around a slice holding a bare `in`,
+                        // so the frozen arm is told of it and adds none. Around an `in` binary
+                        // itself the pair is the rule's, which `build_elem` prints.
+                        let expr = self.view.expr(*e);
+                        if let Some(frozen) = frozen {
+                            // A frozen operand prints its stripped shells in its own slice.
+                            prev_gap = expr.span().end;
+                            let kept = self.relational_sibling_pair_is_kept(expr);
+                            let slice = self.wrap_frozen_for_init_in(
+                                expr,
+                                frozen,
+                                kept,
+                                self.build_frozen_expression_doc(expr, frozen),
+                            );
+                            if kept { d.parens(slice) } else { slice }
                         } else {
-                            self.pair_trailing_gap_start(self.view.expr(*e))
-                        };
-                        let core = frozen.map_or_else(
-                            || {
-                                self.with_claimed_right_spine_run(
-                                    prev_gap,
-                                    self.view.expr(*e).span().end,
-                                    || build_elem(self.view.expr(*e)),
-                                )
-                            },
-                            |frozen| {
-                                self.wrap_frozen_for_init_in(
-                                    self.view.expr(*e),
-                                    frozen,
-                                    kept,
-                                    self.build_frozen_expression_doc(self.view.expr(*e), frozen),
-                                )
-                            },
-                        );
-                        let in_pair_printed =
-                            frozen.is_none() && self.for_init_in_needs_parens(self.view.expr(*e));
-                        self.wrap_relational_sibling_pair(self.view.expr(*e), in_pair_printed, core)
+                            prev_gap = self.pair_trailing_gap_start(expr);
+                            self.with_claimed_right_spine_run(prev_gap, expr.span().end, || {
+                                self.build_in_relational_sibling_pair(expr, || build_elem(expr))
+                            })
+                        }
                     });
                     if i == 0 {
                         first_end = docs.len();

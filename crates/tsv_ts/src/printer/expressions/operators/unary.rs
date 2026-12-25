@@ -214,15 +214,17 @@ impl<'a> Printer<'a> {
         // operand's.
         // Asked three times below (the exception here, the comment-holder inner wrap,
         // and the plain path), always with the same operand + context — compute once.
-        let arg_needs_parens = self.needs_parens_at_operand_end(
-            argument,
-            ParenContext::UnaryArgument {
-                parent_op: unary.operator,
-            },
-        );
+        let ctx = ParenContext::UnaryArgument {
+            parent_op: unary.operator,
+        };
+        let arg_needs_parens = self.needs_parens_at_operand_end(argument, ctx);
+        // A pair only a comma-list region keeps is this shell where a comment leads the
+        // operand: the reparse reads the shell as the author's pair.
+        let region_pair_alone = arg_needs_parens && self.operand_pair_is_the_regions(argument, ctx);
         let operand_encloses_owned_comment =
             matches!(argument.kind, ExpressionKind::SequenceExpression(_))
                 || (arg_needs_parens
+                    && !region_pair_alone
                     && !self.is_dividend_tail(argument)
                     && !matches!(argument.kind, ExpressionKind::BinaryExpression(_)));
         // Anchored at `leading_run_start`, not `operator_end`: the glued `//` above already
@@ -322,10 +324,12 @@ impl<'a> Printer<'a> {
             // strips it (`!(x + y /* c */)`). Assignment/ternary operands keep their
             // parens for clarity in both formatters, so leave those untouched.
             // Nor does a dividend tail's pair nest inside it: that pair exists to put a `)`
-            // between the body's `}` and the `/`, which the shell's own does.
+            // between the body's `}` and the `/`, which the shell's own does. Nor does the
+            // pair a region alone keeps.
             let needs_paren_wrap = arg_needs_parens
                 && !matches!(argument.kind, ExpressionKind::BinaryExpression(_))
-                && !self.is_dividend_tail(argument);
+                && !self.is_dividend_tail(argument)
+                && !region_pair_alone;
             let inner = if needs_paren_wrap {
                 d.parens(inner)
             } else {

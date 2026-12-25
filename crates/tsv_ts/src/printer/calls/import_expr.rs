@@ -118,6 +118,9 @@ pub(in crate::printer) struct ImportOptionsArg {
     pub doc: DocId,
     pub start: u32,
     pub end: u32,
+    /// Where the scan for the author's blank behind the specifier starts
+    /// ([`Printer::arg_blank_scan_start`]).
+    pub blank_from: u32,
 }
 
 /// The `import(…)` argument body for every input the plain layouts cannot print — a
@@ -199,8 +202,8 @@ pub(in crate::printer) fn build_import_args_comment_layout(
     let has_trailing_comments = printer.has_comments_to_emit_between(options.end, paren_close);
     // A blank line in the source→options gap (with no comment there) is preserved like
     // every other argument gap; the comment case re-derives it comment-aware below.
-    let inter_blank_no_comments =
-        !has_inter_comments && printer.is_next_line_empty(source_end, options.start);
+    let inter_blank_no_comments = !has_inter_comments
+        && printer.blank_follows_arg(source_end, options.blank_from, options.start);
 
     // All comment cases — plus a blank-line gap — share one layout: a comment in the
     // inter-argument gap (source→options), which the plain layouts never examine and
@@ -219,7 +222,8 @@ pub(in crate::printer) fn build_import_args_comment_layout(
         return None;
     }
 
-    let inter = PartitionedComments::for_routed_arg_gap(printer, source_end, options.start);
+    let mut inter = PartitionedComments::for_routed_arg_gap(printer, source_end, options.start);
+    inter.blank_from = options.blank_from;
 
     // Source arg + comma: before-comma blocks trail the source; stranded after-comma
     // blocks and line comments follow the comma.
@@ -339,9 +343,9 @@ fn build_import_args_doc(
     let open = d.concat(&[head, d.text("(")]);
 
     // The two arguments are a comma list like a call's, so the list owner's authored-pair
-    // rule reaches them too ([`Printer::mark_relational_sibling_authored_pairs`]): a source
-    // holding a `<` keeps its pair when the options hold a closer. Marked ahead of either
-    // argument's build, as every list owner marks.
+    // rule reaches them too ([`Printer::mark_relational_sibling_authored_pairs`]): where
+    // the source holds a `<` and the options a closer, each keeps its pair. Marked ahead of
+    // either argument's build, as every list owner marks.
     printer.mark_relational_sibling_authored_pairs(
         [Some(import_expr.source), import_expr.options].into_iter(),
     );
@@ -350,27 +354,23 @@ fn build_import_args_doc(
     // like any other, so an own-line directive in the head→source gap (which spans the
     // `(`, matching the leading-comment scan above it) or in the source→options gap
     // freezes the argument that follows it. The two items are named fields rather than a
-    // slice, so each asks the seam with its own gap anchor.
-    let frozen_source = printer.gap_frozen_span(leading_scan_start, source.span());
-
+    // slice, so each asks the seam with its own gap anchor, `gap_start`.
+    //
     // Parenthesize an `in` argument inside a for-header init (`for (a = import(m,
     // (b in c));…)`); a no-op elsewhere. Dynamic-import args are hand-rolled here
     // rather than routed through `needs_parens(Argument)`, so apply the rule directly —
-    // and the kept comparison pair with it, which that `in` pair already supplies when
-    // both apply. The frozen arm asks `needs_parens(Argument)`, which answers both.
-    let raw_source_doc = frozen_source.map_or_else(
-        || {
-            printer.wrap_relational_sibling_pair(
-                source,
-                printer.for_init_in_needs_parens(source),
-                printer.wrap_for_init_in(
-                    source,
-                    printer.build_expression_doc_claiming_outermost(source),
-                ),
-            )
-        },
-        |frozen| printer.build_frozen_arg_doc(source, frozen),
-    );
+    // and the kept comparison pair beside it. The frozen arm asks `needs_parens(Argument)`,
+    // which answers both. One builder for the two arguments, so neither can miss a pair the
+    // other takes.
+    let build_arg_doc = |gap_start: u32, arg: &ast::Expression| {
+        if let Some(frozen) = printer.gap_frozen_span(gap_start, arg.span()) {
+            return printer.build_frozen_arg_doc(arg, frozen);
+        }
+        printer.build_in_relational_sibling_pair(arg, || {
+            printer.wrap_for_init_in(arg, printer.build_expression_doc_claiming_outermost(arg))
+        })
+    };
+    let raw_source_doc = build_arg_doc(leading_scan_start, source);
     // The `(`→specifier gap splits three ways: the run the `(` line keeps, the run that
     // leads the specifier, and whether the parens must open.
     let leading =
@@ -380,24 +380,26 @@ fn build_import_args_doc(
     let source_end = source.span().end;
     let paren_close = span.end;
 
-    let options_arg = import_expr
-        .options
-        .as_ref()
-        .map(|options| ImportOptionsArg {
-            doc: printer
-                .gap_frozen_span(source_end, printer.view.expr(*options).span())
-                .map_or_else(
-                    || {
-                        printer.wrap_for_init_in(
-                            printer.view.expr(*options),
-                            printer.build_expression_doc(printer.view.expr(*options)),
-                        )
-                    },
-                    |frozen| printer.build_frozen_arg_doc(printer.view.expr(*options), frozen),
-                ),
-            start: printer.view.expr(*options).span().start,
-            end: printer.view.expr(*options).span().end,
-        });
+    let options_arg = import_expr.options.map(|options| {
+        let options = printer.view.expr(options);
+        ImportOptionsArg {
+            doc: build_arg_doc(source_end, options),
+            start: options.span().start,
+            end: options.span().end,
+            // An assignment is the one argument whose pair this list leaves off, unless a
+            // region keeps it or a directive froze it.
+            blank_from: if !matches!(source.kind, ast::ExpressionKind::AssignmentExpression(_))
+                || printer.relational_sibling_pair_is_kept(source)
+                || printer
+                    .gap_frozen_span(leading_scan_start, source.span())
+                    .is_some()
+            {
+                printer.arg_blank_scan_start(source)
+            } else {
+                source_end
+            },
+        }
+    });
 
     // Every comment gap, and the author blank between the arguments, is answered by the
     // shared layout — the same one the TS import TYPE takes, so the two constructs can't

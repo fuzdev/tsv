@@ -1447,8 +1447,9 @@ pub fn build_bare_sequence_operand_docs(
             .enumerate()
             .map(|(i, expr)| {
                 build(i).then(|| {
-                    let doc = printer.build_root_expression_doc(view.expr(*expr));
-                    printer.wrap_bare_list_operand(view.expr(*expr), doc)
+                    let expr = view.expr(*expr);
+                    printer
+                        .build_bare_list_operand(expr, || printer.build_root_expression_doc(expr))
                 })
             })
             .collect()

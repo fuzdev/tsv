@@ -9,7 +9,6 @@ use crate::printer::{
     analysis, class_expr_has_decorators, conditional_should_break_after_op, is_curried_arrow_chain,
     is_curried_arrow_chain_that_breaks, is_module_path_fluid_call, is_multiline_string_literal,
     is_simple_value, is_type_assertion_call, needs_parens, should_break_after_operator,
-    should_inline_logical_expression,
 };
 use smallvec::smallvec;
 use std::cell::LazyCell;
@@ -449,12 +448,12 @@ impl<'a> Printer<'a> {
         // Prettier ref: `shouldBreakAfterOperator` (`print/assignment.js`) +
         // `shouldInlineLogicalExpression` (`print/binaryish.js`)
         let is_non_inline_binary = if let ExpressionKind::BinaryExpression(binary) = &init.kind {
-            !should_inline_logical_expression(self.view, binary)
+            !self.should_inline_logical_expression(binary)
         } else {
             false
         };
         let needs_break_after_op_layout =
-            is_non_inline_binary || conditional_should_break_after_op(self.view, init);
+            is_non_inline_binary || conditional_should_break_after_op(self, init);
 
         // The operator→value hang — prettier's `chooseLayout` fourth disjunct plus the
         // own-line JSDoc cast beside it, both in [`Printer::value_hangs_under_operator`],

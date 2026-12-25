@@ -883,13 +883,24 @@ impl<'a> Printer<'a> {
                     let value_doc = self.build_property_value_doc_as(value, None, true);
                     d.concat(&[key_doc, d.text(": "), value_doc])
                 } else if needs_parens {
-                    // Build manually with parens
-                    let value_doc = d.concat(&[
-                        d.text("("),
-                        self.build_object_property_value_doc(value, None),
-                        d.text(")"),
-                    ]);
-                    d.concat(&[key_doc, d.text(": "), value_doc])
+                    // Build manually with parens, a run in the value's stripped shells ahead of
+                    // them: on lines of its own under the key when it breaks the line, as at a
+                    // value printed bare.
+                    let build = || d.parens(self.build_object_property_value_doc(value, None));
+                    let (run, pair) = if self.relational_sibling_pair_is_kept(value) {
+                        self.build_pair_and_leading_run(value, || {
+                            self.build_minted_pair_doc(value, build)
+                        })
+                    } else {
+                        (None, build())
+                    };
+                    let hangs = run.is_some_and(|run| d.will_break(run));
+                    let value_doc = self.prepend_opt(run, pair);
+                    if hangs {
+                        d.concat(&[key_doc, d.text(":"), d.indent_hardline(value_doc)])
+                    } else {
+                        d.concat(&[key_doc, d.text(": "), value_doc])
+                    }
                 } else {
                     // No parens needed: use unified assignment layout
                     let is_short_key = self.is_short_property_key(key, prop.computed);
@@ -1266,18 +1277,21 @@ impl<'a> Printer<'a> {
     /// clarity — an assignment (`[(x = 0)]`) or, inside a for-header init, an `in`
     /// binary (`for (…[(a in b)]…)`, via `needs_parens`' ambient for-init rule).
     /// Shared by object and class computed property/method keys. (The computed
-    /// member-*access* index applies the same rule inline in the chain printer,
-    /// which threads `in_for_init` explicitly.)
+    /// member-*access* index is decided in the chain printer: the same positions, but never
+    /// the pair a comparison owes ahead of an assertion, so `c[d > <U>x]` stays bare where a
+    /// key prints `[(d > <U>x)]`.)
     pub(in crate::printer) fn build_computed_key_expr_doc(&self, key: &Expression) -> DocId {
         // The `[`→key gap cannot hang a leading cast's break — no operator line to end —
         // so the cast reflows onto the `[`'s line (`Printer::with_jsdoc_cast_cannot_hang_gap`).
         self.with_jsdoc_cast_cannot_hang_gap(key, || {
-            let doc = self.build_expression_doc_claiming_outermost(key);
-            if self.needs_parens(key, super::ParenContext::ComputedPropertyKey) {
-                self.d().parens(doc)
-            } else {
-                doc
-            }
+            self.build_around_relational_sibling_pair(key, || {
+                let doc = self.build_expression_doc_claiming_outermost(key);
+                if self.needs_parens(key, super::ParenContext::ComputedPropertyKey) {
+                    self.d().parens(doc)
+                } else {
+                    doc
+                }
+            })
         })
     }
 

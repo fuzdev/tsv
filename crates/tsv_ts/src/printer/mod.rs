@@ -80,7 +80,6 @@ pub(crate) use comments::{leading_regex_start, left_spine_has_no_shell};
 use decorators::class_expr_has_decorators;
 pub(crate) use decorators::decorator_takes_pair;
 pub use expressions::assignment::AssignmentLayout;
-pub(crate) use expressions::assignment::should_inline_logical_expression;
 use expressions::assignment::{
     arrow_chain_should_break, is_simple_value, is_type_assertion_call, should_break_after_operator,
 };
@@ -968,10 +967,10 @@ pub(crate) struct Printer<'a> {
     /// position asks about it — one built inside the comparison the collector records
     /// ahead of; an operand and the node it leads share a start, never a span.
     pub(crate) withheld_clarity_pair_targets: SpanMarks,
-    /// Authored pairs around a node holding a `<` / `<<` inside a comma-list region
-    /// ([`Self::mark_region_source_pairs`]), marked ahead of the element builds and read
-    /// wherever the printer decides that node's pair: [`Self::needs_parens`] at every
-    /// position, a conditional's test and branches, an assignment's value, and the
+    /// Authored pairs around a node holding a `<` / `<<` or a possible closer inside a
+    /// comma-list region ([`Self::mark_region_source_pairs`]), marked ahead of the element
+    /// builds and read wherever the printer decides that node's pair: [`Self::needs_parens`]
+    /// at every position, a conditional's test and branches, an assignment's value, and the
     /// carriers that print their elements themselves. Keyed by span and never consumed so
     /// conditional-group candidates share the same answer.
     pub(crate) relational_sibling_pair_targets: SpanMarks,

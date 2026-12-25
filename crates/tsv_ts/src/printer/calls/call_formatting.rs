@@ -1242,7 +1242,8 @@ fn build_call_with_arg_comments(
                 // (`C`), emitted inline with it.
                 pc.emit_leading_comments_inline_aware(&mut arg_parts, printer);
             } else {
-                let has_blank_line = printer.is_next_line_empty(arg_end, next_arg_start);
+                let has_blank_line =
+                    printer.arg_gap_holds_blank(printer.view.expr(*arg), next_arg_start);
                 if has_blank_line {
                     // No comments but blank line between args
                     force_expansion = true;

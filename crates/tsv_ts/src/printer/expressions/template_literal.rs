@@ -91,16 +91,15 @@ impl<'a> Printer<'a> {
                 // a `shouldNotIndent` position (`parent.type === "TemplateLiteral"`,
                 // `shouldNotIndent` in `print/binaryish.js`), so a binary here keeps its continuation lines at the
                 // interpolation's own column.
-                let expr_inner = match frozen {
-                    Some(frozen) => self.build_frozen_expression_doc(expr, frozen),
-                    None => self.build_value_with_outermost_owned_comment(expr, || {
-                        self.build_flat_chain_expression_doc(expr)
+                let in_pair = self.needs_parens(expr, ParenContext::TemplateLiteralExpression);
+                let parens = |doc| if in_pair { d.parens(doc) } else { doc };
+                let expr_doc = match frozen {
+                    Some(frozen) => parens(self.build_frozen_expression_doc(expr, frozen)),
+                    None => self.build_around_relational_sibling_pair(expr, || {
+                        parens(self.build_value_with_outermost_owned_comment(expr, || {
+                            self.build_flat_chain_expression_doc(expr)
+                        }))
                     }),
-                };
-                let expr_doc = if self.needs_parens(expr, ParenContext::TemplateLiteralExpression) {
-                    d.parens(expr_inner)
-                } else {
-                    expr_inner
                 };
 
                 // Collect comments in the interpolation region (gated: when the

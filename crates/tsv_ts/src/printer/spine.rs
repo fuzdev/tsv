@@ -176,7 +176,8 @@ impl<'a> Printer<'a> {
     /// ([`Self::binary_printed_last_operand`]). A child that sits behind a grouping shell
     /// (`yield (x)`, `() => (x)`, `x = (y = …)`) ends the walk at the parent's end — whether
     /// that shell prints is its parent printer's decision, not re-derived here — so a comment
-    /// in a shell below it still defers (a known gap); a kept pair ends it at the pair's `)`; a
+    /// in a shell below it still defers (a known gap), except an arrow's body in a pair a region
+    /// keeps ([`Self::arrow_body_pair_ends_arrow`]); a kept pair ends it at the pair's `)`; a
     /// child a format-ignore directive freezes ends it at the parent's end
     /// ([`Self::right_spine_child_frozen`]).
     pub(in crate::printer) fn right_spine_printed_end(&self, expr: &ast::Expression) -> u32 {
@@ -221,13 +222,29 @@ impl<'a> Printer<'a> {
                 }) => *argument,
                 _ => return expr.span().end,
             };
-            if self.view.expr(next).span().end != expr.span().end
-                || self.right_spine_child_frozen(expr, self.view.expr(next))
+            let child = self.view.expr(next);
+            if (child.span().end != expr.span().end
+                && !self.arrow_body_pair_ends_arrow(expr, child))
+                || self.right_spine_child_frozen(expr, child)
             {
                 return expr.span().end;
             }
-            expr = self.view.expr(next);
+            expr = child;
         }
+    }
+
+    /// Whether `child` is `parent`'s arrow body inside a pair a comma-list region keeps, with
+    /// no comment behind it in that pair. A comment written last inside the body then ends
+    /// the arrow as well, and prints behind the arrow's own pair, where the reparse reads one
+    /// written between the two `)`s.
+    fn arrow_body_pair_ends_arrow(
+        &self,
+        parent: &ast::Expression,
+        child: &ast::Expression,
+    ) -> bool {
+        matches!(parent.kind, ast::ExpressionKind::ArrowFunctionExpression(_))
+            && self.relational_sibling_pair_is_kept(child)
+            && !self.has_comments_to_emit_between(child.span().end, parent.span().end)
     }
 
     /// Whether a format-ignore directive in the gap between `parent`'s delimiter and `child`

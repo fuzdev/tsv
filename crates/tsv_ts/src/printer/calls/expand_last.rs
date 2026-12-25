@@ -289,6 +289,7 @@ pub(super) fn try_expand_last_arg(
             &head_parts,
             last_arg_doc,
             all_args_broken,
+            last,
             || printer.build_expression_doc(last),
         ));
     }
@@ -296,7 +297,7 @@ pub(super) fn try_expand_last_arg(
     if last_is_function {
         // Expression arrow with a call / conditional body: the head arguments stay inline and
         // only the body breaks after `=>` (`fn({ a: 1 }, (x) =>⏎\tcall(x, …)⏎)`).
-        if let Some(&ast::Expression { span: arrow_span, kind: ast::ExpressionKind::ArrowFunctionExpression(arrow) }) = last_arg
+        if let Some(last @ &ast::Expression { span: arrow_span, kind: ast::ExpressionKind::ArrowFunctionExpression(arrow) }) = last_arg
             && let arrow = printer.view.arrow_fn(arrow)
             && let ast::ArrowFunctionBody::Expression(body_expr) = &arrow.body
             && (arrow_body_is_call_through_non_null(printer.view, printer.view.expr(*body_expr))
@@ -327,7 +328,7 @@ pub(super) fn try_expand_last_arg(
                 sig_doc,
                 body_doc,
                 arrow_body_breaks_after_space(printer, arrow, printer.view.expr(*body_expr)),
-                BrokenBodyClose::of(printer, arrow),
+                BrokenBodyClose::of(printer, arrow).around(printer, last),
                 last_arg_doc,
                 all_args_broken,
             ));
@@ -356,7 +357,10 @@ pub(super) fn try_expand_last_arg(
                 obj_reuse,
                 &head_parts,
                 all_args_broken,
-                || printer.build_expression_doc(arg),
+                || {
+                    printer
+                        .build_in_relational_sibling_pair(arg, || printer.build_expression_doc(arg))
+                },
             ));
         }
 

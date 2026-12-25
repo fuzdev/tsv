@@ -327,16 +327,40 @@ impl<'a> Printer<'a> {
     /// shell, nothing defers past a separator that terminates no statement, and a
     /// self-parenthesizing operand takes the gap inside the pair it prints for itself —
     /// which is why it routes to the clause's own builder rather than growing an emitter or
-    /// a tail of its own. `position_parens` is always false: nothing parenthesizes a
-    /// sequence operand, so the `[~In]` wrap is the only pair the position adds, exactly
-    /// the one the clause's `build_elem` would.
+    /// a shell of its own.
+    ///
+    /// `position_parens` is always false: a header clause adds no style pair to an operand.
+    /// Its two pairs, the `[~In]` rule's and the region's, are one where both apply
+    /// ([`ShellTail::ForClauseOperand`]), and stand inside the shell's own block run. A run
+    /// in a stripped shell at either edge of the operand prints outside the region's pair
+    /// ([`Self::build_pair_between_edge_runs`]), ahead of the shell's own run. Where a comment
+    /// of that run retains the shell, the shell is the region's pair, and its gap opens at the
+    /// operand's printed end and prints both.
     pub(crate) fn build_for_clause_operand_doc(
         &self,
         expr: &ast::Expression,
         boundary_end: u32,
         frozen: Option<Span>,
     ) -> DocId {
-        self.build_for_init_value_doc(expr, boundary_end, false, frozen)
+        // Around an operand a directive leads the clause prints no pair, as outside a region.
+        let kept = self.relational_sibling_pair_is_kept(expr) && !self.directive_leads(expr, None);
+        let tail = if kept {
+            ShellTail::ForClauseOperand
+        } else {
+            ShellTail::ForClauseSeparator
+        };
+        let build =
+            |boundary_end| self.build_shell_value_doc(expr, boundary_end, tail, false, frozen);
+        if frozen.is_some() || !kept {
+            return build(boundary_end);
+        }
+        let end = expr.span().end;
+        if self.shell_gap_holds_unplaceable_comment(end, boundary_end) {
+            return self.build_behind_leading_run_if(expr, true, || build(boundary_end));
+        }
+        let pair = self.build_pair_between_edge_runs(expr, || build(end));
+        let run = self.build_comments_between(end, boundary_end, CommentSpacing::Leading);
+        self.d().concat(&[pair, run])
     }
 
     /// The value's own doc inside a shell arm that does NOT print the pair itself: the
@@ -415,18 +439,6 @@ impl<'a> Printer<'a> {
         position_parens: bool,
         frozen: Option<Span>,
     ) -> DocId {
-        // No comment of any kind from the value's start to the shell's close: the
-        // statement-tail hand-over finds no region (`statement_tail_region_walk` asks this
-        // range's to-emit subset) and the trailing gap holds no paren comment, so the value
-        // is the shell's inner doc — answered before the gap start is located.
-        if frozen.is_none() && self.gap_known_comment_free(expr.span().start, boundary_end) {
-            let doc = self.build_shell_inner_doc(expr, None);
-            return match tail {
-                ShellTail::ForClauseSeparator => self.wrap_for_init_in(expr, doc),
-                ShellTail::StatementTerminator => doc,
-            };
-        }
-        let expr_end = self.shell_trailing_gap_start(expr, boundary_end, frozen, false);
         // The for-header's `[~In]` parens are applied HERE rather than by the caller,
         // because only the paths below know where they belong relative to the shell's
         // comment. They are tsv's parens, not the author's, so a comment written AFTER
@@ -439,14 +451,24 @@ impl<'a> Printer<'a> {
         // the node's ([`Printer::wrap_frozen_for_init_in`]) — a verbatim slice has no inner
         // positions to parenthesize a deeper `in` at — and skips it where the calling
         // POSITION already supplies a pair (`position_parens`, which is how
-        // `for (let k = (a = b in c); ;)` keeps exactly one).
-        let wrap_in = |doc: DocId| match (tail, frozen) {
-            (ShellTail::ForClauseSeparator, Some(frozen)) => {
-                self.wrap_frozen_for_init_in(expr, frozen, position_parens, doc)
-            }
-            (ShellTail::ForClauseSeparator, None) => self.wrap_for_init_in(expr, doc),
-            (ShellTail::StatementTerminator, _) => doc,
+        // `for (let k = (a = b in c); ;)` keeps exactly one). The author's pair a sequence
+        // clause's region keeps around its last operand stands in the same place.
+        let wrap_in = |doc: DocId| match tail {
+            ShellTail::StatementTerminator => doc,
+            ShellTail::ForClauseOperand => self.d().parens(doc),
+            ShellTail::ForClauseSeparator => match frozen {
+                Some(frozen) => self.wrap_frozen_for_init_in(expr, frozen, position_parens, doc),
+                None => self.wrap_for_init_in(expr, doc),
+            },
         };
+        // No comment of any kind from the value's start to the shell's close: the
+        // statement-tail hand-over finds no region (`statement_tail_region_walk` asks this
+        // range's to-emit subset) and the trailing gap holds no paren comment, so the value
+        // is the shell's inner doc — answered before the gap start is located.
+        if frozen.is_none() && self.gap_known_comment_free(expr.span().start, boundary_end) {
+            return wrap_in(self.build_shell_inner_doc(expr, None));
+        }
+        let expr_end = self.shell_trailing_gap_start(expr, boundary_end, frozen, false);
 
         // A shell that closes the enclosing statement's value hands its trailing region —
         // its own gap and a commented region inside the value that ends with it — to the
@@ -490,7 +512,7 @@ impl<'a> Printer<'a> {
                 // host that takes no comment at the value's end
                 // (`EmbedContext::value_end_takes_no_comment`) has no terminator for it to
                 // defer past, so its value takes the expanded shell too.
-                None if (tail == ShellTail::ForClauseSeparator
+                None if (tail != ShellTail::StatementTerminator
                     || self.embed.value_end_takes_no_comment)
                     && self.shell_gap_holds_unplaceable_comment(expr_end, boundary_end) =>
                 {

@@ -919,14 +919,25 @@ impl<'a> Printer<'a> {
         // comment sat in front of the `(`, where a `/** @type {T} */` is a JSDoc cast the
         // author never wrote.
         if self.needs_parens(expr, ParenContext::Argument) {
-            return self
-                .d()
-                .parens(self.build_value_with_outermost_owned_comment(expr, || {
-                    self.build_expression_doc(expr)
-                }));
+            return self.build_list_value_pair_doc(expr);
         }
         self.build_value_with_outermost_owned_comment(expr, || {
             self.build_list_value_doc_body::<ARRAY_ELEMENT>(expr)
+        })
+    }
+
+    /// A list element inside the pair it prints ([`Self::build_list_value_doc_uncached`]).
+    ///
+    /// A comment the author wrote in a stripped shell at either edge of the element prints
+    /// outside a pair a region keeps, where the reparse reads it
+    /// ([`Printer::build_around_relational_sibling_pair`]:
+    /// `fn(a < b, (y && (c > d /* c */)))`). Left inside, it takes one pass per pair to come
+    /// out.
+    #[inline(never)]
+    fn build_list_value_pair_doc(&self, expr: &Expression) -> DocId {
+        self.build_around_relational_sibling_pair(expr, || {
+            self.d()
+                .parens(self.build_pair_interior(expr, || self.build_expression_doc(expr)))
         })
     }
 
@@ -1259,9 +1270,17 @@ impl<'a> Printer<'a> {
                 // (`<T>(⏎\t/* c */ a⏎)`), as prettier prints it. Welded onto the cast instead,
                 // it would sit outside the parens it leads into and the conditional group would
                 // measure `<T>/* c */ (` as the broken form's first line.
+                // That pair is a region's too, so its operand takes no second one inside it.
+                let broken_operand = if self
+                    .operand_pair_is_the_regions(expression, ParenContext::AngleBracketAssertion)
+                {
+                    inner_expr
+                } else {
+                    expr_doc
+                };
                 let expr_contents = d.group_break(d.concat(&[
                     d.if_break(d.text("("), d.empty()),
-                    d.indent(d.concat(&[d.softline(), after_close_doc, expr_doc])),
+                    d.indent(d.concat(&[d.softline(), after_close_doc, broken_operand])),
                     d.softline(),
                     d.if_break(d.text(")"), d.empty()),
                 ]));
@@ -2289,7 +2308,7 @@ impl<'a> Printer<'a> {
         // shouldInlineLogicalExpression: when the outermost logical has a non-empty
         // object/array on the right, keep operator and RHS on the same line.
         // Prettier ref: `printBinaryishExpressions` + `shouldInlineLogicalExpression` (`print/binaryish.js`)
-        let should_inline_last = assignment::should_inline_logical_expression(self.view, binary);
+        let should_inline_last = self.should_inline_logical_expression(binary);
         // isInlineLogicalExpression: every operator hugs, so prettier returns
         // group(parts) with no indent ([`ChainOperator::every_hugs`]).
         let every_hugs = ChainOperator::every_hugs(&operators, should_inline_last);
@@ -2430,12 +2449,11 @@ impl<'a> Printer<'a> {
             // Add current operator
             operators.push(ChainOperator::of(expr));
 
-            // Also flatten the right side where prettier REBALANCES it, removing the
-            // redundant parens ([`BinaryOperator::rebalances_with`] — logical operators
-            // only; arithmetic preserves right-side parens).
-            if let ExpressionKind::BinaryExpression(right_binary) = &self.view.expr(expr.right).kind
-                && expr.operator.rebalances_with(right_binary.operator)
-            {
+            // Also flatten the right side where prettier rebalances it. No pair is kept here
+            // for the value's end, the one answer `ends_chain` adds: that pair holds a comment,
+            // and the only commented chain that reaches this collector is one whose trailing
+            // comments an enclosing gap has claimed.
+            if let Some(right_binary) = self.flattenable_right(expr, false) {
                 self.collect_binary_operands_for_indent(right_binary, operands, operators);
                 continue;
             }
@@ -2474,7 +2492,7 @@ impl<'a> Printer<'a> {
         // leads its line ([`ChainOperator::leads_line`]), `operand1, line, "> " operand2`,
         // and for one its object/array operand hugs, `operand1 " && " operand2`
         // (shouldInlineLogicalExpression of each link, `printBinaryishExpressionPart`).
-        let should_inline_last = assignment::should_inline_logical_expression(self.view, binary);
+        let should_inline_last = self.should_inline_logical_expression(binary);
         let mut parts: DocBuf = DocBuf::new();
 
         for (i, operand) in operands.iter().enumerate() {

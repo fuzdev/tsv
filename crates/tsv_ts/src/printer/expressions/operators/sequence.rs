@@ -165,24 +165,30 @@ impl<'a> Printer<'a> {
         // (`(a, // x⏎/* y⏎*/ b ? c : d)`). The first operand's is the run builders' claim
         // ([`Printer::build_doc_with_outermost_owned_comment_at`]), which the `Hanging` line-comment
         // twin declines on purpose.
-        let core = frozen.map_or_else(
-            || {
-                if i == 0 {
-                    self.build_expression_doc(expr)
-                } else {
-                    self.build_expression_doc_claiming_outermost(expr)
-                }
-            },
-            |frozen| self.build_frozen_expression_doc(expr, frozen),
-        );
-        if (matches!(expr.kind, ExpressionKind::AssignmentExpression(_))
-            && !self.region_withholds_pair(expr))
-            || self.relational_sibling_pair_is_kept(expr)
-        {
-            d.parens(core)
-        } else {
-            core
+        let region_pair = self.sequence_operand_pair_is_kept(expr);
+        let in_pair = region_pair
+            || (matches!(expr.kind, ExpressionKind::AssignmentExpression(_))
+                && !self.region_withholds_pair(expr));
+        if let Some(frozen) = frozen {
+            let core = self.build_frozen_expression_doc(expr, frozen);
+            return if in_pair { d.parens(core) } else { core };
         }
+        let build = || {
+            if i == 0 {
+                self.build_expression_doc(expr)
+            } else {
+                self.build_expression_doc_claiming_outermost(expr)
+            }
+        };
+        if !in_pair {
+            return build();
+        }
+        if !region_pair {
+            return d.parens(build());
+        }
+        // A region's pair stands between the operand's stripped shells and the comma gaps, as
+        // at a list element's ([`Printer::build_list_value_pair_doc`]).
+        self.build_pair_between_edge_runs(expr, || d.parens(build()))
     }
 
     /// Shape a comma-joined operand run per [`SeqLayout`] — prettier's three arms in one
@@ -254,10 +260,7 @@ impl<'a> Printer<'a> {
         // enclosing claimer prints.
         let (float_start, float_end) = match self.claimed_left_spine_run.get() {
             Some(claim) if claim.claimer == span => (span.start, claim.region.end.max(run_start)),
-            Some(claim) if claim.region.start <= span.start && span.start < claim.region.end => {
-                (claim.region.end, run_start)
-            }
-            _ => (span.start, run_start),
+            _ => (self.past_claimed_left_spine_run(span.start), run_start),
         };
         if float_start < float_end {
             self.append_floated_leading_comments(&mut parts, float_start, float_end);
@@ -350,14 +353,8 @@ impl<'a> Printer<'a> {
         // A claimed left-spine region is the envelope's to float — or the enclosing
         // claimer's to print — so it no more breaks the operands than the edge does.
         let scan_start = match self.claimed_left_spine_run.get() {
-            Some(claim)
-                if claim.claimer == seq_span
-                    || (claim.region.start <= interior_start
-                        && interior_start < claim.region.end) =>
-            {
-                claim.region.end.max(interior_start)
-            }
-            _ => interior_start,
+            Some(claim) if claim.claimer == seq_span => claim.region.end.max(interior_start),
+            _ => self.past_claimed_left_spine_run(interior_start),
         };
         // Line comments anywhere up to `trailing_end` (incl. the last operand's
         // trailing comment, which lives outside `seq_span` in value positions) need
@@ -464,6 +461,7 @@ impl<'a> Printer<'a> {
                     .map_or(0, |e| self.view.expr(*e).span().end);
             };
             let (before, last) = (self.view.expr(*before), self.view.expr(*last));
+            self.mark_sequence_region_ahead_of_build(seq);
             if self.member_gap_frozen(before.span().end, last.span().start) {
                 return last.span().end;
             }

@@ -256,7 +256,10 @@ pub(in crate::printer) fn has_leftmost_arrow_body_parens(
 
 /// Whether the node at an arrow body's leftmost position that takes a pair is the body
 /// itself (a bare object, a bare decorated class) rather than a node inside it.
-fn arrow_body_is_its_own_leftmost_pair(view: AstView<'_>, expr: &ast::Expression) -> bool {
+pub(in crate::printer) fn arrow_body_is_its_own_leftmost_pair(
+    view: AstView<'_>,
+    expr: &ast::Expression,
+) -> bool {
     leftmost_arrow_body_parens_span(view, expr) == Some(expr.span())
 }
 

@@ -1003,8 +1003,10 @@ pub(crate) fn ends_with_instantiation_close(
         }
         // The PRINTED right operand: a same-operator logical chain nested to the right
         // (`a ?? (b ?? f<T>)`) prints rebalanced, with no pair (`a ?? b ?? f<T>`), so its
-        // last operand is the innermost right one (`rebalanced_right`, the view the binary
-        // printer reads). Every other operator's right operand is its own.
+        // last operand is the innermost right one (`BinaryExpression::rebalanced_right`). A
+        // pair a comma-list region keeps there is not seen, which costs nothing: every
+        // position that reads this walk pairs a logical operand by kind. Every other
+        // operator's right operand is its own.
         ExpressionKind::BinaryExpression(binary) => {
             let right = binary.rebalanced_right(view);
             let ctx = ParenContext::BinaryRight {
@@ -2101,8 +2103,11 @@ fn binary_child_pair(
 ///   An instantiation operand's pair is the exception, withheld authored or not: it is
 ///   the pair that ENDS the comparison, so the token past it — which the walk cannot see
 ///   — decides whether the comparison needs a pair of its own, and only the bare spelling
-///   lets the parent ask ([`prints_bare_behind_region_close`]): `(c > (f<T>)) == 1`
-///   prints `c > f<T> == 1`, and `(c > f<T>) >= 1` keeps its pair.
+///   lets the parent ask ([`prints_bare_behind_region_close`]): `c > f<T> == 1` prints
+///   bare, and `c > f<T> >= 1` prints `(c > f<T>) >= 1`. The comparison's own authored
+///   pair is a separate question, which a comma-list region answers yes
+///   (`Printer::relational_sibling_pair_is_kept`): `(c > (f<T>)) == 1` prints
+///   `(c > f<T>) == 1`.
 /// - **a pair the tree owes, or one whose `)` keeps two tokens apart**, ends the walk
 ///   with nothing withheld at all — the operand still opens on a `(`, so leaving out the
 ///   pairs above it would change the output and not what it reads as. The second kind is
@@ -2130,17 +2135,8 @@ fn binary_child_pair(
 // first two. Each is a pair the printed tokens need as they stand (the dividend rule asks
 // no position, the instantiation's bare spelling is a line break, and the literal's is
 // one the number printer does not emit), so the answer there is a pair on the `<` side,
-// synthesized where no authored pair is present. A comma-list owner retains an
-// authored whole-element pair, which does not answer this invented-pair gap. The authored
-// twin: a comparison whose right operand opens on a kept pair loses its OWN authored pair
-// wherever the position asks none — behind a clarity pair the author wrote
-// (`fn(a < b, (c > (await d)) == 1)` prints `c > (await d) == 1`, the call
-// `a<b, c>(await d)` compared) and behind a pair the tree owes (`fn(a < b, (c > (d && e)))`
-// prints `c > (d && e)`, as do `(d > e)`, `(d ? e : g)` and `(d as T)` operands), under a
-// joining parent as well (`(c > (await d)) >= 1`) — where that pair is the one the region
-// needs. Each such input is one tsc rejects (its recovering list parse stops at the inner
-// `(`), so only acorn-typescript's reading is lost; the answer would be
-// [`region_close_opens_on_angle_bracket`]'s pair, widened from a `<` first token to a `(`.
+// or around the comparison, synthesized where no authored pair is present: a comma-list
+// owner keeps the author's (`Printer::relational_sibling_pair_is_kept`), and invents none.
 pub(in crate::printer) fn clarity_pairs_behind_region_close(
     view: AstView<'_>,
     close: &BinaryExpression,
@@ -2232,21 +2228,21 @@ fn prints_bare_behind_region_close(
 /// reading is the one every parser takes from the output.
 ///
 /// The first token is read down the printed left spine ([`printed_left_spine_step`]): a pair
-/// that still prints on it — owed, authored, or one the walk does not withhold — opens the
+/// that still prints on it — owed, authored, one the walk does not withhold, or one the
+/// region keeps where the position would strip it (`region_adds_pair`) — opens the
 /// operand on a `(` instead, and the comparison owes nothing.
-// TODO: one position prints the comparison through neither `Printer::needs_parens` nor
-// `Printer::relational_sibling_pair_is_kept` — the LAST operand of a `for` header's
-// sequence init (`Printer::build_for_clause_operand_doc`), so
-// `for (a < b, (c > <U>x); ;) {}` still prints `c > <U>x` there.
 pub(in crate::printer) fn region_close_opens_on_angle_bracket(
     view: AstView<'_>,
     close: &BinaryExpression,
     in_for_init: bool,
     source_holds_pair: impl Fn(&Expression) -> bool,
+    region_adds_pair: impl Fn(&Expression) -> bool,
 ) -> bool {
     let withheld = clarity_pairs_behind_region_close(view, close, in_for_init, source_holds_pair);
     let prints_pair = |node: &Expression, parenthesized: bool| {
-        prints_its_own_paren_pair(node) || (parenthesized && !withheld.contains(&node.span()))
+        prints_its_own_paren_pair(node)
+            || (parenthesized && !withheld.contains(&node.span()))
+            || region_adds_pair(node)
     };
     let mut node = view.expr(close.right);
     let root_pair = binary_operand_pair(view, node, close.operator, true, in_for_init);

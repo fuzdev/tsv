@@ -296,9 +296,13 @@ impl<'a> Printer<'a> {
             LeadingBreak::Soft | LeadingBreak::None
                 if let ExpressionKind::BinaryExpression(binary) = &arg.kind
                     && (matches!(edge, LeadingBreak::Soft)
-                        || self.yield_binary_takes_bare_pair(yield_expr, yield_expr_span, arg)) =>
+                        || self.yield_binary_takes_hanging_pair(
+                            yield_expr,
+                            yield_expr_span,
+                            arg,
+                        )) =>
             {
-                self.build_yield_binary_pair_doc(parts, leading_comments_opt, binary, arg.span)
+                self.build_yield_binary_pair_doc(parts, leading_comments_opt, binary, arg)
             }
             LeadingBreak::Soft => {
                 let pair = self.build_asi_soft_pair(tail);
@@ -316,15 +320,18 @@ impl<'a> Printer<'a> {
 
     /// Whether a binary `yield` operand whose edge prints no break still takes the binary
     /// arm's pair ([`Self::build_yield_binary_pair_doc`]): no pair the target, the operand
-    /// or a leftmost decorated class owes of its own, and no comment past the operand.
-    fn yield_binary_takes_bare_pair(
+    /// or a leftmost decorated class owes of its own, and no comment past the operand. A
+    /// pair a comma-list region keeps around the operand, or a comparison there owes, is the
+    /// arm's own once it breaks.
+    fn yield_binary_takes_hanging_pair(
         &self,
         yield_expr: ast::YieldExpression,
         yield_expr_span: Span,
         arg: &ast::Expression,
     ) -> bool {
         self.leftmost_pair_target.get().is_none()
-            && !self.needs_parens(arg, ParenContext::YieldArgument)
+            && (!self.needs_parens(arg, ParenContext::YieldArgument)
+                || self.relational_sibling_pair_is_kept(arg))
             && (yield_expr.delegate || !left_spine_holds_decorated_class(self.view, arg))
             && !self.has_comments_on_page_between(arg.span.end, yield_expr_span.end)
     }
@@ -336,7 +343,7 @@ impl<'a> Printer<'a> {
         mut parts: DocBuf,
         leading_comments_opt: Option<DocId>,
         binary: &ast::BinaryExpression,
-        arg_span: Span,
+        arg: &ast::Expression,
     ) -> DocId {
         let d = self.d();
         // The binary arm's pair, as at `return` (`Printer::build_binary_paren_doc`): the ungrouped
@@ -347,7 +354,8 @@ impl<'a> Printer<'a> {
         // open right before its `@`, which the next pass reads as the author's pair around the
         // class (`build_yield_doc`) and moves onto it — a known gap, since the bare form is the one
         // acorn rejects; closing it means telling that pair from the author's by its `)`. A pair
-        // the operand keeps of its own (an authored relational pair) stays its own.
+        // a comma-list region keeps around the operand prints flat too, and breaks to the same
+        // form: the bare operand's broken pair is one the next pass reads as the author's.
         //
         // TODO: a width window here is not F1: `yield ((/* d */⏎a).b ** Z) ** q` with `Z` a run of
         // 68–80 `z`s at a two-tab depth (`yield*`: 67–80; the window moves with the indentation)
@@ -356,17 +364,20 @@ impl<'a> Printer<'a> {
         // (`DocArena::glue_leading_comment_lines`), which measured worse here, so the boundary the
         // `left_spine_shell_comment_nested_pair` fixture pins (83 `z`s) sits past the window rather
         // than in it.
-        let expr_doc = self.prepend_opt(
-            leading_comments_opt,
-            self.build_binary_chain_doc_ungrouped(binary, arg_span),
-        );
+        let chain = self.build_binary_chain_doc_ungrouped(binary, arg.span);
+        let expr_doc = self.prepend_opt(leading_comments_opt, chain);
         let broken = d.concat(&[
             d.text("("),
             d.indent(d.concat(&[d.softline(), d.group(expr_doc)])),
             d.softline(),
             d.text(")"),
         ]);
-        let pair = d.if_break(broken, expr_doc);
+        let flat = if self.needs_parens(arg, ParenContext::YieldArgument) {
+            self.prepend_opt(leading_comments_opt, d.parens(chain))
+        } else {
+            expr_doc
+        };
+        let pair = d.if_break(broken, flat);
         let force_break = d.will_break(expr_doc);
         if cfg!(debug_assertions) {
             self.debug_assert_argument_edge_holds(if force_break {

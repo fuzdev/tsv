@@ -773,6 +773,10 @@ impl<'a> Printer<'a> {
     ///   trails the operand inside the shape;
     /// - with neither, the pair is bare.
     ///
+    /// The leading run is read past an armed left-spine claim
+    /// ([`Self::past_claimed_left_spine_run`]): a comment the claimer moved out of a stripped
+    /// shell stands ahead of the whole expression, not in this pair too.
+    ///
     /// So exactly ONE shell is built however many of the two gaps hold comments. Two
     /// nest; none leaves the `//` glued to a `(` that never breaks and the operand at
     /// the enclosing indent.
@@ -802,6 +806,9 @@ impl<'a> Printer<'a> {
     ) -> DocId {
         let d = self.d();
         let (gap_start, operand_start) = leading_gap;
+        let gap_start = self
+            .past_claimed_left_spine_run(gap_start)
+            .min(operand_start);
         if self.required_pair_takes_leading_shell(gap_start, operand_start) {
             return self.build_leading_run_expanded_shell_doc(
                 gap_start,
@@ -924,9 +931,9 @@ impl<'a> Printer<'a> {
         // inside the pair where one prints, ahead of the bare operand where the
         // stripped run leads the statement (and there a line comment's hardline
         // separator is what keeps the statement after it on its own line). The bare
-        // operand of an instantiation is a left-spine hoist site, so it declines a region
-        // an enclosing claimer prints (`await ((// c⏎a))<T>`); no claim reaches an
-        // assignment target, where this is the plain gap run. The span names no claimer.
+        // operand of an instantiation and a bare assignment target are left-spine hoist
+        // sites, so they decline a region an enclosing claimer prints (`await ((// c⏎a))<T>`,
+        // `fn((// c⏎a).b = 1)`). The span names no claimer.
         let lead = self.removed_paren_comments_opt(
             Span::new(node_start, target.span().end),
             leading_start,

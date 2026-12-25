@@ -1,9 +1,11 @@
-//! Comma-list owners keep the source's pairs between a comparison and a later sibling's
-//! possible type-argument closer: an authored pair around the comparison, and the pairs the
-//! printer's style decides inside the region the two bound.
+//! The pairs a comma list keeps as the author wrote them, from an element holding a `<` to a
+//! later one whose `>` may close the type-argument region it opens: a pair around any node
+//! holding either operator, and the pairs the printer's style decides between the two.
 
-use super::Printer;
+use super::calls::callee_heads_chain;
+use super::comments::printed_left_spine_step;
 use super::expressions::functions::has_leftmost_arrow_body_parens;
+use super::{Printer, class_expr_has_decorators};
 use crate::ast::AstView;
 use crate::ast::{
     ArrowFunctionBody, ArrowFunctionExpression, BinaryExpression, BinaryOperator, Decorator,
@@ -28,6 +30,13 @@ enum ChildSlot {
     TemplateExpression,
     /// An arrow function's expression body.
     ArrowBody,
+    /// A `new` expression's callee, or a head down its spine
+    /// ([`Printer::mark_region_source_pairs`]).
+    NewCallee,
+    /// The object of a member, or the callee of a call printed as a link of its chain
+    /// ([`callee_heads_chain`]), through any `!`: the chain prints no pair there but one the
+    /// tree requires.
+    ChainHead,
     /// Every other position.
     Other,
 }
@@ -37,7 +46,7 @@ impl ChildSlot {
     /// it — every position but `Other` — so that, in a region, the pair follows the source
     /// ([`Printer::mark_region_source_pairs`]).
     fn assignment_pair_follows_source(self) -> bool {
-        !matches!(self, Self::Other)
+        !matches!(self, Self::Other | Self::NewCallee | Self::ChainHead)
     }
 }
 
@@ -272,6 +281,13 @@ fn opens_region(binary: &BinaryExpression) -> bool {
     )
 }
 
+/// Whether `binary` is one of the two ends a type-argument region can have: a `<` / `<<`
+/// ([`opens_region`]), or an operator the parser flagged as one that may close it
+/// (`BinaryExpression::may_close_type_arguments`).
+fn bounds_region(binary: &BinaryExpression) -> bool {
+    opens_region(binary) || binary.may_close_type_arguments
+}
+
 /// Whether `expr` holds a binary `<` / `<<` ([`opens_region`]).
 fn holds_region_opener(view: AstView<'_>, expr: &Expression) -> bool {
     expression_holds_binary(view, expr, opens_region)
@@ -285,18 +301,21 @@ fn holds_region_closer(view: AstView<'_>, expr: &Expression) -> bool {
 
 /// Whether `expr` prints a pair of its own that the pair found around it would double: a
 /// sequence, whose own pair is the one the walk finds (`fn((a < b, c), d > (e, f))` would
-/// print `((a < b, c))`), and a JSDoc cast, whose own pair holds the comparison, so a
-/// redundant one around the cast is left out as prettier leaves it.
+/// print `((a < b, c))`), a decorated class, and a JSDoc cast, whose own pair holds the
+/// comparison, so a redundant one around the cast is left out as prettier leaves it.
 ///
 /// An assignment is not one: its authored pair is kept like any other node's, since a
 /// carrier that prints its operands itself — a `for` header's clause — prints no pair of
 /// the assignment's style, and stripped there `(x = a < b), e > (f, g)` reads as one
 /// generic call.
-fn supplies_its_own_pair(expr: &Expression) -> bool {
-    matches!(
-        expr.kind,
-        ExpressionKind::SequenceExpression(_) | ExpressionKind::CommentBoundPair(_)
-    )
+fn supplies_its_own_pair(view: AstView<'_>, expr: &Expression) -> bool {
+    match expr.kind {
+        ExpressionKind::SequenceExpression(_) | ExpressionKind::CommentBoundPair(_) => true,
+        ExpressionKind::ClassExpression(class) => {
+            class_expr_has_decorators(view, view.class_expr(class))
+        }
+        _ => false,
+    }
 }
 
 impl<'a> Printer<'a> {
@@ -310,8 +329,8 @@ impl<'a> Printer<'a> {
     /// cannot change that flag on the next pass. Inside the `<` holder and every later
     /// element, the closer's own included, the pairs the printer would decide follow the
     /// source ([`Self::mark_region_source_pairs`]): an authored pair around a node holding
-    /// a `<` / `<<` is kept, the element itself included, as is one around a curried chain
-    /// or its next head, and none of the printer's style is added.
+    /// a `<` / `<<` or a possible closer is kept, the element itself included, as is one
+    /// around a curried chain or its next head, and none of the printer's style is added.
     ///
     /// No pair is ever synthesized where the source has none. Array holes remain list
     /// positions. The source preflight — a `<` byte ahead of the last element — keeps the
@@ -378,6 +397,34 @@ impl<'a> Printer<'a> {
         }
     }
 
+    /// [`Self::mark_relational_sibling_authored_pairs`] for a sequence whose trailing gap is
+    /// walked before the sequence is built — a statement's terminator gap
+    /// ([`Printer::sequence_printed_end`]), a `for` header's update clause. The walk reads the
+    /// pairs the region keeps: unmarked, it takes a comment inside a kept pair for a stripped
+    /// shell's, and the comment prints inside the pair and again in the gap. Only a comment in
+    /// the last operand, or in the shells it closes in, can move the walk's answer, so a
+    /// sequence without one is left to its own build.
+    pub(in crate::printer) fn mark_sequence_region_ahead_of_build(
+        &self,
+        seq: crate::ast::SequenceExpression,
+    ) {
+        // The region walk's own first gate, asked ahead of the shell scan below.
+        if !self.view.holds_type_argument_closer() {
+            return;
+        }
+        let expressions = self.view.expr_list(seq.expressions);
+        let Some(last) = self.view.opt_expr(expressions.last().copied()) else {
+            return;
+        };
+        let mut end = last.span().end;
+        while let Some(after_close) = self.paren_shell_close_after(end) {
+            end = after_close;
+        }
+        if self.has_comments_to_emit_between(last.span().start, end) {
+            self.mark_relational_sibling_authored_pairs(expressions.iter().copied().map(Some));
+        }
+    }
+
     /// The chain twin of [`Self::mark_relational_sibling_authored_pairs`]: a `<` whose left
     /// operand holds a `<` / `<<` and whose right operand holds a binary the parser flagged
     /// `may_close_type_arguments` bounds a region inside one comparison chain, and the
@@ -387,7 +434,8 @@ impl<'a> Printer<'a> {
     /// (``f < typeof (b) < C >> `t` ``) leaves a `<`…`>>` run every parser reads as a
     /// type-argument list. Called by both chain collectors down the chain's left spine,
     /// ahead of any operand's build and ahead of the flattening question, which asks the
-    /// marks.
+    /// marks. [`Self::binary_printed_last_operand`] calls it too, when it walks to a value's
+    /// end before the chain is built.
     ///
     /// Answers whether the spine below `node` is covered, so the collector stops asking:
     /// `node` marked its operands, or an earlier walk covered `node`
@@ -446,14 +494,17 @@ impl<'a> Printer<'a> {
 
     /// From the `<` holder to the closer ([`Self::mark_relational_sibling_authored_pairs`]),
     /// the pairs the printer otherwise decides print iff the author wrote them, for `expr`
-    /// and every expression child of it ([`any_expression_child`], whose boundary —
-    /// function, class and block bodies — is this walk's), each node's question whether it
-    /// holds a `<` / `<<` ([`opens_region`]) answered bottom-up so the walk stays linear:
+    /// and every expression child of it ([`any_expression_child`], whose boundary — function,
+    /// class and block bodies — is this walk's). Whether each node holds an end of a region
+    /// ([`bounds_region`]) is answered bottom-up, so the walk stays linear:
     ///
-    /// - a pair around a node holding a `<` / `<<`, at whatever position, unless the node
-    ///   prints a pair of its own there ([`supplies_its_own_pair`])
-    ///   ([`Self::relational_sibling_pair_is_kept`]), and one around a curried chain or
-    ///   around its next head, whatever the head holds;
+    /// - a pair around a node holding a `<` / `<<` or a possible closer, at whatever position
+    ///   and whatever follows the closer ([`Self::relational_sibling_pair_is_kept`]), unless
+    ///   the node prints a pair of its own there ([`supplies_its_own_pair`]) or stands on the
+    ///   spine of a `new` callee, where a pair changes what is constructed and the printer
+    ///   wraps the callee whole around any bare call (`new (g(c > d)!)(x)`,
+    ///   [`Printer::new_callee_holds_bare_call`]), or heads a chain, which flattens its pair;
+    ///   and one around a curried chain or its next head, whatever the head holds;
     /// - an assignment at a position whose pair is style — an argument, an array element,
     ///   a sequence operand, a property value, a template substitution, an arrow body —
     ///   and an arrow function's conditional body ([`Self::region_withholds_pair`]);
@@ -478,8 +529,8 @@ impl<'a> Printer<'a> {
     /// [`expression_holds_binary`] does. It enters the nodes in the order a recursion
     /// would, setting each node's marks on the way down ([`Self::mark_region_node`]), and
     /// decides each node's own pair on the way back up, once every child has answered
-    /// whether it holds a `<` / `<<` — the one order that matters, since the marks are sets
-    /// and nothing the walk asks reads them.
+    /// whether it holds an end of a region — the one order that matters, since the marks are
+    /// sets and nothing the walk asks reads them.
     fn mark_region_source_pairs<'e>(&self, expr: &'e Expression, slot: ChildSlot)
     where
         'a: 'e,
@@ -494,7 +545,11 @@ impl<'a> Printer<'a> {
         struct Visited<'e> {
             expr: &'e Expression,
             list_end: Option<u32>,
-            holds_opener: bool,
+            slot: ChildSlot,
+            holds_bound: bool,
+            /// Whether it, or a node it stands in, leads with a format-ignore directive
+            /// ([`Printer::directive_leads`]).
+            behind_directive: bool,
             parent: Option<usize>,
         }
         let mut steps: SmallVec<[Step<'e>; 16]> = smallvec![Step::Enter(expr, slot, None)];
@@ -504,18 +559,48 @@ impl<'a> Printer<'a> {
                 Step::Enter(expr, slot, parent) => {
                     let list_end = self.mark_region_node(expr, slot);
                     let index = visited.len();
+                    let parent_node = parent.map(|i| &visited[i]);
+                    let behind_directive = parent_node.is_some_and(|node| node.behind_directive)
+                        || self.directive_leads(expr, parent_node.map(|node| node.expr));
                     visited.push(Visited {
                         expr,
                         list_end,
-                        holds_opener: matches!(
+                        slot,
+                        behind_directive,
+                        holds_bound: matches!(
                             &expr.kind,
-                            ExpressionKind::BinaryExpression(binary) if opens_region(binary)
+                            ExpressionKind::BinaryExpression(binary) if bounds_region(binary)
                         ),
                         parent,
                     });
                     steps.push(Step::Leave(index));
                     let first_child = steps.len();
+                    // the first child of each of these kinds is the head it opens on
+                    let mut head_slot = match &expr.kind {
+                        ExpressionKind::NewExpression(_) => Some(ChildSlot::NewCallee),
+                        ExpressionKind::TSNonNullExpression(_)
+                            if matches!(slot, ChildSlot::NewCallee | ChildSlot::ChainHead) =>
+                        {
+                            Some(slot)
+                        }
+                        ExpressionKind::MemberExpression(_)
+                        | ExpressionKind::CallExpression(_)
+                        | ExpressionKind::TaggedTemplateExpression(_)
+                        | ExpressionKind::TSInstantiationExpression(_)
+                            if matches!(slot, ChildSlot::NewCallee) =>
+                        {
+                            Some(slot)
+                        }
+                        ExpressionKind::MemberExpression(_) => Some(ChildSlot::ChainHead),
+                        ExpressionKind::CallExpression(call) => {
+                            (callee_heads_chain(self.view, self.view.expr(call.callee))
+                                && !self.call_takes_template_bypass(call, expr.span()))
+                            .then_some(ChildSlot::ChainHead)
+                        }
+                        _ => None,
+                    };
                     any_expression_child(self.view, expr, |child, slot| {
+                        let slot = head_slot.take().unwrap_or(slot);
                         steps.push(Step::Enter(child, slot, Some(index)));
                         false
                     });
@@ -524,15 +609,17 @@ impl<'a> Printer<'a> {
                 }
                 Step::Leave(index) => {
                     let node = &visited[index];
-                    let (holds_opener, parent) = (node.holds_opener, node.parent);
-                    if holds_opener
-                        && !supplies_its_own_pair(node.expr)
+                    let (holds_bound, parent) = (node.holds_bound, node.parent);
+                    if holds_bound
+                        && !matches!(node.slot, ChildSlot::NewCallee | ChildSlot::ChainHead)
+                        && !supplies_its_own_pair(self.view, node.expr)
                         && self.holds_authored_pair(node.expr, node.list_end)
+                        && (!node.behind_directive || holds_region_opener(self.view, node.expr))
                     {
                         self.mark_relational_sibling_pair(node.expr.span());
                     }
                     if let Some(parent) = parent {
-                        visited[parent].holds_opener |= holds_opener;
+                        visited[parent].holds_bound |= holds_bound;
                     }
                 }
             }
@@ -557,10 +644,7 @@ impl<'a> Printer<'a> {
                 self.region_walked_elements.mark(expr.span());
                 list_end
             }
-            ChildSlot::PropertyValue
-            | ChildSlot::TemplateExpression
-            | ChildSlot::ArrowBody
-            | ChildSlot::Other => None,
+            _ => None,
         };
         match &expr.kind {
             ExpressionKind::AssignmentExpression(assign) => {
@@ -573,8 +657,11 @@ impl<'a> Printer<'a> {
                         .mark(self.view.expr(assign.left).span());
                     self.has_region_source_marks.set(true);
                 }
+                // Nor bare where an arrow body would open on its `{`, which begins a block.
                 if slot.assignment_pair_follows_source()
                     && !self.holds_authored_pair(expr, list_end)
+                    && !(matches!(slot, ChildSlot::ArrowBody)
+                        && has_leftmost_arrow_body_parens(self.view, self.view.expr(assign.left)))
                 {
                     self.mark_region_bare(expr.span());
                 }
@@ -586,11 +673,6 @@ impl<'a> Printer<'a> {
                 if arrow.params_start.is_none() {
                     self.mark_region_bare(expr.span());
                 }
-                // TODO: an arrow's conditional body takes its pair only while it stays on the
-                // `=>` line, a kept one included, so an authored pair around a conditional
-                // whose own tail ends on a comparison is lost once the body breaks
-                // (`(x) =>⏎a ? b : c < d,`), and the line reads as a generic call on the next
-                // pass.
                 if let ArrowFunctionBody::Expression(body) = &arrow.body {
                     match self.view.expr(*body).kind {
                         ExpressionKind::ConditionalExpression(_)
@@ -638,6 +720,64 @@ impl<'a> Printer<'a> {
         self.paren_shell_close_after(expr.span().end)
             .is_some_and(|close| list_end.is_none_or(|end| close < end))
             && self.opens_behind_paren(expr)
+    }
+
+    /// Whether a format-ignore directive leads `expr`: one between the token ahead of it and
+    /// its own first token, an arrow's `(` included, the `(`s of its left spine stepped over.
+    /// A directive ahead of the pair around `expr` leads that pair, which stays, but for the
+    /// operand of a prefix operator (`parent`), whose shell for the comment is the one pair
+    /// around both.
+    ///
+    /// What a directive freezes is the position's to decide, pairs included, so a pair only a
+    /// possible closer would keep is not kept around such a node, nor any inside it: with the
+    /// outer pair gone, an inner one's `(` can stand directly behind the `>`. One that freezes
+    /// nothing where it stands counts too: printed on a line of its own, it does. Two do not,
+    /// since the next pass would read them as leading another node:
+    /// - one directly behind a `,`: one written ahead of the `,` prints there, and one that
+    ///   freezes takes the whole element as written;
+    /// - one its token owns, in a pair the left spine requires: it stays there, the printer's
+    ///   own pair around it or the author's, so it leads neither what stands around the pair
+    ///   nor, `parent` requiring it, `expr` in it.
+    pub(in crate::printer) fn directive_leads(
+        &self,
+        expr: &Expression,
+        parent: Option<&Expression>,
+    ) -> bool {
+        let start = expr.span().start;
+        if !self.has_format_ignore || !self.source.is_char_boundary(start as usize) {
+            return false;
+        }
+        let from = match parent {
+            Some(parent) if matches!(parent.kind, ExpressionKind::UnaryExpression(_)) => {
+                parent.span().start
+            }
+            _ => self.prev_significant_pos(start).unwrap_or(0),
+        };
+        let step = |node| printed_left_spine_step(self.view, node, self.in_for_init.get());
+        // Where the first required pair opens, from which an owned comment does not count.
+        let mut required_from = parent
+            .and_then(step)
+            .filter(|(child, in_pair)| *in_pair && child.span() == expr.span())
+            .map(|_| from);
+        let mut leaf = expr;
+        while let Some((child, in_pair)) = step(leaf) {
+            if in_pair && required_from.is_none() {
+                required_from = Some(leaf.span().start);
+            }
+            leaf = child;
+        }
+        let to = leaf.span().start;
+        let first = match self.source.as_bytes().get(from as usize) {
+            Some(b',') => self
+                .next_significant_byte(from + 1, to)
+                .map_or(to, |at| at as u32),
+            _ => from,
+        };
+        self.comments_in_source_between(first, to).any(|comment| {
+            tsv_lang::is_format_ignore_directive(comment.content(self.source))
+                && !(comment.owned_by_node
+                    && required_from.is_some_and(|from| comment.span.start >= from))
+        })
     }
 
     /// Whether the token before `expr` is a `(`, whitespace and comments stepped over. A
@@ -732,42 +872,93 @@ impl<'a> Printer<'a> {
         matches!(body.kind, ExpressionKind::ConditionalExpression(_))
             && !has_leftmost_arrow_body_parens(self.view, body)
             && !self.region_withholds_pair(body)
+            && !self.region_adds_pair(body)
     }
 
-    /// `doc` inside the authored pair the list owner kept around `expr`
+    /// `build`'s doc inside the authored pair the list owner kept around `expr`
     /// ([`Self::relational_sibling_pair_is_kept`]), for a carrier that prints its elements
-    /// itself rather than through `needs_parens(Argument)`. `already_parenthesized` is the
-    /// position's own pair around the same element (a `for` header's `[~In]` pair), which
-    /// is the kept pair when present: wrapping again would print it twice.
-    pub(in crate::printer) fn wrap_relational_sibling_pair(
+    /// itself rather than through `needs_parens(Argument)`. The position's own pair around
+    /// the same element (a `for` header's `[~In]` pair) answers no there, so it is never
+    /// printed twice.
+    pub(in crate::printer) fn build_in_relational_sibling_pair(
         &self,
         expr: &Expression,
-        already_parenthesized: bool,
-        doc: DocId,
+        build: impl FnOnce() -> DocId,
     ) -> DocId {
-        if !already_parenthesized && self.relational_sibling_pair_is_kept(expr) {
-            self.d().parens(doc)
+        if !self.relational_sibling_pair_is_kept(expr) {
+            return build();
+        }
+        self.build_pair_between_edge_runs(expr, || self.d().parens(build()))
+    }
+
+    /// `build`'s doc, which prints the pair a region keeps around `expr` where it keeps one,
+    /// and the comments the author wrote in a stripped shell at either edge of `expr`,
+    /// outside that pair, where the reparse reads them
+    /// ([`Self::build_pair_between_edge_runs`]).
+    pub(in crate::printer) fn build_around_relational_sibling_pair(
+        &self,
+        expr: &Expression,
+        build: impl FnOnce() -> DocId,
+    ) -> DocId {
+        if !self.relational_sibling_pair_is_kept(expr) {
+            return build();
+        }
+        self.build_pair_between_edge_runs(expr, build)
+    }
+
+    /// `build`'s doc, the inside of a pair around `expr`, behind the multi-line block `expr`
+    /// owns. A pair a region keeps strips the shells inside it, so its `(` can stand ahead of
+    /// a comment past `expr`'s own start
+    /// ([`Printer::build_value_with_left_spine_owned_comment`]), short of a sequence, whose own
+    /// pair holds it.
+    pub(in crate::printer) fn build_pair_interior(
+        &self,
+        expr: &Expression,
+        build: impl FnOnce() -> DocId,
+    ) -> DocId {
+        if !self.has_owned_comments {
+            build()
+        } else if !self.relational_sibling_pair_is_kept(expr) {
+            self.build_value_with_outermost_owned_comment(expr, build)
+        } else if self.left_spine_opens_in_sequence_pair(expr) {
+            build()
         } else {
-            doc
+            self.build_value_with_left_spine_owned_comment(expr, build)
         }
     }
 
-    /// `doc` inside the pair a comma-list region keeps around a **bare** list's operand
-    /// `expr` — an operand its host prints without a sequence's pair, through
+    /// `build`'s doc, a pair printed around `expr`, between the comments the author wrote in
+    /// a stripped shell at either edge of `expr`: ahead of its `(`
+    /// ([`Printer::build_pair_and_leading_run`]) and behind its `)`
+    /// ([`Printer::build_minted_pair_doc`]).
+    pub(in crate::printer) fn build_pair_between_edge_runs(
+        &self,
+        expr: &Expression,
+        build: impl FnOnce() -> DocId,
+    ) -> DocId {
+        self.build_behind_leading_run_if(expr, true, || self.build_minted_pair_doc(expr, build))
+    }
+
+    /// `build`'s doc inside the pair a comma-list region keeps around a **bare** list's
+    /// operand `expr` — an operand its host prints without a sequence's pair, through
     /// `crate::__private::build_bare_sequence_operand_docs`: the authored pair around a node
-    /// holding a comparison ([`Self::wrap_relational_sibling_pair`]), and the authored pair around
-    /// an assignment operand inside the region, which a sequence prints as the pair of its own
-    /// style and the region rules leave to the source (`(x = a < b), c > (d, e)`;
-    /// [`Self::mark_region_source_pairs`]).
-    pub(crate) fn wrap_bare_list_operand(&self, expr: &Expression, doc: DocId) -> DocId {
-        if matches!(expr.kind, ExpressionKind::AssignmentExpression(_))
-            && self.region_walked_elements.is_marked(expr.span())
-            && !self.region_withholds_pair(expr)
-        {
-            self.d().parens(doc)
-        } else {
-            self.wrap_relational_sibling_pair(expr, false, doc)
-        }
+    /// holding an end of the region ([`Self::relational_sibling_pair_is_kept`]), and the
+    /// authored pair around an assignment operand inside the region, which a sequence prints
+    /// as the pair of its own style and the region rules leave to the source
+    /// (`(x = a < b), c > (d, e)`; [`Self::mark_region_source_pairs`]).
+    pub(crate) fn build_bare_list_operand(
+        &self,
+        expr: &Expression,
+        build: impl FnOnce() -> DocId,
+    ) -> DocId {
+        let in_pair = self.relational_sibling_pair_is_kept(expr)
+            || (matches!(expr.kind, ExpressionKind::AssignmentExpression(_))
+                && self.region_walked_elements.is_marked(expr.span())
+                && !self.region_withholds_pair(expr));
+        self.build_behind_leading_run_if(expr, in_pair, || {
+            let doc = build();
+            if in_pair { self.d().parens(doc) } else { doc }
+        })
     }
 
     /// An assignment's value through the value shell
@@ -780,8 +971,10 @@ impl<'a> Printer<'a> {
         boundary_end: u32,
     ) -> DocId {
         let kept = self.value_pair_is_kept(expr);
-        let inner = self.build_expression_doc_with_paren_comments(expr, boundary_end, kept);
-        self.wrap_value_position_parens(expr, boundary_end, kept, inner)
+        self.build_behind_leading_run_if(expr, self.relational_sibling_pair_is_kept(expr), || {
+            let inner = self.build_expression_doc_with_paren_comments(expr, boundary_end, kept);
+            self.wrap_value_position_parens(expr, boundary_end, kept, inner)
+        })
     }
 
     /// [`Self::build_value_doc_keeping_pair`] for a value an honored directive freezes: the
@@ -804,24 +997,62 @@ impl<'a> Printer<'a> {
     /// (`{#each a = (b /* c */)}` printing `{#each a = b /* c */}`, which Svelte rejects).
     /// A sequence prints a pair of its own, which holds such a comment itself
     /// (`Printer::build_shell_value_doc`).
-    fn value_pair_is_kept(&self, expr: &Expression) -> bool {
+    pub(in crate::printer) fn value_pair_is_kept(&self, expr: &Expression) -> bool {
         self.relational_sibling_pair_is_kept(expr)
             || (!matches!(expr.kind, ExpressionKind::SequenceExpression(_))
                 && self.value_end_kept_pair(expr).is_some())
     }
 
-    /// The pair recorded by the list owner, with a document-level fast gate so an ordinary
-    /// expression never probes the set. Marks are never consumed: every layout candidate
-    /// asks the same question of the same span.
+    /// Whether a pair around `expr` is recorded, and its own position adds none
+    /// ([`Self::own_position_prints_pair`]): one the author wrote in a comma-list region, or
+    /// the one [`Self::mark_trailing_as_assertion_pair`] keeps. A document-level fast gate
+    /// means an ordinary expression never probes the set. Marks are never consumed: every
+    /// layout candidate asks the same question of the same span.
+    #[inline]
+    pub(in crate::printer) fn region_adds_pair(&self, expr: &Expression) -> bool {
+        self.has_relational_sibling_pairs.get()
+            && self.relational_sibling_pair_targets.is_marked(expr.span())
+            && !self.own_position_prints_pair(expr)
+    }
+
+    /// [`Self::relational_sibling_pair_is_kept`] for a sequence's operand, which takes no
+    /// `[~In]` pair from a `for` header: the sequence prints its own pair, and an `in`
+    /// inside that needs none.
+    pub(in crate::printer) fn sequence_operand_pair_is_kept(&self, expr: &Expression) -> bool {
+        (self.has_relational_sibling_pairs.get()
+            && self.for_init_in_needs_parens(expr)
+            && self.relational_sibling_pair_targets.is_marked(expr.span()))
+            || self.relational_sibling_pair_is_kept(expr)
+    }
+
+    /// Whether the pair around `expr` in the source is one the printer adds there whoever
+    /// asks, so that the mark must not add it again: the pair an arrow body opens on
+    /// (`() => ({ ok: c > d }) as T`, [`Printer::leftmost_pair_target`]) and the `for`
+    /// header's `[~In]` pair ([`Self::for_init_in_needs_parens`]).
+    fn own_position_prints_pair(&self, expr: &Expression) -> bool {
+        self.leftmost_pair_target.get() == Some(expr.span()) || self.for_init_in_needs_parens(expr)
+    }
+
+    /// Whether `expr` prints a recorded pair ([`Self::region_adds_pair`]) or one it owes.
     ///
-    /// Also the pair a comparison owes behind its own region-closing `>` when a `<` follows
-    /// it ([`Self::comparison_owes_region_pair`]), authored or not: the positions that ask
-    /// this rather than [`Self::needs_parens`] (a ternary's test and branches, a sequence
+    /// The second is the pair a comparison owes behind its own region-closing `>` when a `<`
+    /// follows it ([`Self::comparison_owes_region_pair`]), authored or not: the positions that
+    /// ask this rather than [`Self::needs_parens`] (a ternary's test and branches, a sequence
     /// operand, an arrow body) must print that pair too.
+    ///
+    /// Asked of every operand, argument and value, so the document-level gate is inline and
+    /// the answer is not: a pair is recorded or owed only where one was marked or the parse
+    /// flagged a closer.
     #[inline]
     pub(in crate::printer) fn relational_sibling_pair_is_kept(&self, expr: &Expression) -> bool {
-        (self.has_relational_sibling_pairs.get()
-            && self.relational_sibling_pair_targets.is_marked(expr.span()))
-            || self.comparison_owes_region_pair(expr)
+        (self.has_relational_sibling_pairs.get() || self.view.holds_type_argument_closer())
+            && self.region_pair_is_kept(expr)
+    }
+
+    /// [`Self::relational_sibling_pair_is_kept`] past its gate, out of line.
+    #[cold]
+    #[inline(never)]
+    fn region_pair_is_kept(&self, expr: &Expression) -> bool {
+        self.region_adds_pair(expr) || self.comparison_owes_region_pair(expr)
     }
 }

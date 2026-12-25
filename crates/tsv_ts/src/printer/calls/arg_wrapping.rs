@@ -21,9 +21,9 @@ use super::arg_predicates::{
 use crate::ast;
 use crate::ast::AstView;
 use crate::printer::expressions::functions::{
-    SoleParamForm, SoleParamShape, arrow_signature_has_breaking_comments,
-    arrow_signature_refuses_hug, arrow_token_end, function_return_hug_break, nested_member_lines,
-    prepend_leading, sole_param_literal,
+    SoleParamForm, SoleParamShape, arrow_body_is_its_own_leftmost_pair,
+    arrow_signature_has_breaking_comments, arrow_signature_refuses_hug, arrow_token_end,
+    function_return_hug_break, nested_member_lines, prepend_leading, sole_param_literal,
 };
 use smallvec::{SmallVec, smallvec};
 use tsv_lang::Span;
@@ -476,16 +476,36 @@ impl Printer<'_> {
     /// A body whose leftmost token takes its own pair INSIDE it is built through that seam
     /// ([`Printer::build_inner_leftmost_parens_arrow_body_doc`]), as the whole arrow builds it.
     pub(super) fn build_arrow_arg_body_doc(&self, body_expr: &ast::Expression) -> DocId {
-        self.build_inner_leftmost_parens_arrow_body_doc(body_expr)
-            .unwrap_or_else(|| self.build_expression_doc_claiming_outermost(body_expr))
+        self.build_arrow_arg_body_doc_with(body_expr, || {
+            self.build_expression_doc_claiming_outermost(body_expr)
+        })
     }
 
     /// [`Self::build_arrow_arg_body_doc`] for the states that build their body unclaimed (the
     /// member chain's force-expanded and multi-argument states): the leftmost pair, else the
     /// plain expression doc.
     pub(super) fn build_arrow_arg_body_doc_unclaimed(&self, body_expr: &ast::Expression) -> DocId {
+        self.build_arrow_arg_body_doc_with(body_expr, || self.build_expression_doc(body_expr))
+    }
+
+    /// The pair such a body takes inside the arrow, around `build`: the author's, where a
+    /// comma-list region keeps it, else the leftmost token's own. A body that takes its own
+    /// pair whole (a bare object) is the caller's to wrap.
+    fn build_arrow_arg_body_doc_with(
+        &self,
+        body_expr: &ast::Expression,
+        build: impl Fn() -> DocId,
+    ) -> DocId {
+        if self.region_adds_pair(body_expr)
+            && !arrow_body_is_its_own_leftmost_pair(self.view, body_expr)
+        {
+            return self.build_around_relational_sibling_pair(body_expr, || {
+                self.d()
+                    .parens(self.with_position_pair(body_expr.span().end, &build))
+            });
+        }
         self.build_inner_leftmost_parens_arrow_body_doc(body_expr)
-            .unwrap_or_else(|| self.build_expression_doc(body_expr))
+            .unwrap_or_else(build)
     }
 }
 
@@ -883,6 +903,25 @@ pub(super) struct ArrowGapBreak {
     close: BrokenBodyClose,
 }
 
+impl ArrowGapBreak {
+    /// The `expandLastArg` printing of `last` without the pair a region keeps around it, and
+    /// the close that prints that pair ([`BrokenBodyClose::around`]): the `)` drops below the
+    /// body with the call's. `None` where no pair is kept, or no prebuild covers the body.
+    fn build_in_own_pair(
+        &self,
+        printer: &Printer<'_>,
+        last: &ast::Expression,
+    ) -> Option<(DocId, BrokenBodyClose)> {
+        if self.inject.is_none() || !printer.relational_sibling_pair_is_kept(last) {
+            return None;
+        }
+        let expanded = printer.with_arrow_body_inject(self.inject, || {
+            build_expand_last_arg_doc(printer, || printer.build_expression_doc(last))
+        });
+        Some((expanded, self.close.around(printer, last)))
+    }
+}
+
 /// Does the last argument's arrow **break its `=>`→body gap**, dropping the body onto its
 /// own line — and therefore the call's `)` with it, unless the arrow holds a dangling comment
 /// ([`BrokenBodyClose`])?
@@ -1070,6 +1109,7 @@ fn build_arrow_gap_break_state(
     d.group_break(d.concat(&[
         opener.open,
         d.concat(head_parts),
+        close.pair_open(d),
         d.group_break(last_arg_doc),
         close.doc(d),
     ]))
@@ -1181,9 +1221,21 @@ pub(super) fn build_arrow_gap_break_single_arg_doc(
     build: impl Fn() -> DocId,
 ) -> DocId {
     let d = printer.d();
-    let docs = build_arrow_gap_break_arg_docs(printer, gap_break.inject, arg, build)
-        .with_leading(d, leading);
-    build_arrow_gap_break_ladder(d, opener, &[], docs.expanded, docs.printed, gap_break.close)
+    let mut docs = build_arrow_gap_break_arg_docs(printer, gap_break.inject, arg, build);
+    // A leading run stands ahead of the pair, so there the argument keeps printing both.
+    let pair = leading
+        .is_none()
+        .then(|| gap_break.build_in_own_pair(printer, arg))
+        .flatten();
+    let close = match pair {
+        Some((expanded, close)) => {
+            docs.expanded = expanded;
+            close
+        }
+        None => gap_break.close,
+    };
+    let docs = docs.with_leading(d, leading);
+    build_arrow_gap_break_ladder(d, opener, &[], docs.expanded, docs.printed, close)
 }
 
 /// The same layout for the **multi-argument** sites, whose `printedArguments` docs already
@@ -1195,6 +1247,10 @@ pub(super) fn build_arrow_gap_break_single_arg_doc(
 /// one rule about this layout. A caller that already asked it (the plain-call/`new` expand-last
 /// path asks it for every arm below this one too) simply gets the same answer twice, which
 /// `will_break` is a memoized lookup for.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the ladder's pieces are each the caller's own; a struct would only rename them"
+)]
 pub(super) fn build_arrow_gap_break_multi_arg_doc(
     printer: &Printer<'_>,
     opener: ArgOpener,
@@ -1202,6 +1258,7 @@ pub(super) fn build_arrow_gap_break_multi_arg_doc(
     head_parts: &[DocId],
     printed_last_arg_doc: DocId,
     all_args_broken: DocId,
+    last: &ast::Expression,
     build: impl FnOnce() -> DocId,
 ) -> DocId {
     let d = printer.d();
@@ -1211,16 +1268,18 @@ pub(super) fn build_arrow_gap_break_multi_arg_doc(
     // The state reads the `expandLastArg` printing (flat parameters) and the fallback the
     // `printedArguments` one — see [`build_arrow_gap_break_ladder`] for why neither can stand
     // in for the other.
-    let expanded =
-        build_arrow_gap_break_expanded(printer, gap_break.inject, printed_last_arg_doc, build);
-    build_arrow_gap_break_ladder(
-        d,
-        opener,
-        head_parts,
-        expanded,
-        all_args_broken,
-        gap_break.close,
-    )
+    let (expanded, close) = gap_break
+        .build_in_own_pair(printer, last)
+        .unwrap_or_else(|| {
+            let expanded = build_arrow_gap_break_expanded(
+                printer,
+                gap_break.inject,
+                printed_last_arg_doc,
+                build,
+            );
+            (expanded, gap_break.close)
+        });
+    build_arrow_gap_break_ladder(d, opener, head_parts, expanded, all_args_broken, close)
 }
 
 /// The body an own-line-post-arrow argument can have **pre-built and injected**, so its two
@@ -2899,6 +2958,7 @@ fn build_break_body_state(
     d.concat(&[
         opener.open,
         d.concat(head_parts),
+        close.pair_open(d),
         sig_doc,
         d.text(arrow_before_broken_body(conditional_body)),
         d.indent_hardline(body_doc),
@@ -2914,28 +2974,46 @@ fn build_break_body_state(
 /// (`!hasComment(node)`). The comments it can carry there are its dangling ones
 /// ([`Printer::arrow_holds_dangling_comment`]), so `fn(a, () /* c */ =>⏎\tb());` keeps the
 /// `)` on the body's line.
+///
+/// A pair a comma-list region keeps around the arrow ([`Self::around`]) closes at the same
+/// place, ahead of the call's `)` (`fn(a < b, (() =>⏎\tc > d ? e : f⏎));`).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub(super) enum BrokenBodyClose {
-    /// `)` on its own line (`⏎)`).
-    OwnLine,
-    /// `)` right after the body (`b())`).
-    Glued,
+pub(super) struct BrokenBodyClose {
+    /// Whether the `)` takes a line of its own (`⏎)`) or follows the body (`b())`).
+    own_line: bool,
+    /// Whether the arrow prints inside a pair of its own, which the state prints with it.
+    pair: bool,
 }
 
 impl BrokenBodyClose {
     /// The close for the last argument `arrow`.
     pub(super) fn of(printer: &Printer<'_>, arrow: &ast::ArrowFunctionExpression) -> Self {
-        if printer.arrow_holds_dangling_comment(arrow) {
-            Self::Glued
-        } else {
-            Self::OwnLine
+        Self {
+            own_line: !printer.arrow_holds_dangling_comment(arrow),
+            pair: false,
         }
     }
 
+    /// This close for a state that prints the argument `arg` from its signature and body
+    /// rather than whole, so that the pair a region keeps around it is the state's to print.
+    pub(super) fn around(self, printer: &Printer<'_>, arg: &ast::Expression) -> Self {
+        Self {
+            pair: printer.relational_sibling_pair_is_kept(arg),
+            ..self
+        }
+    }
+
+    /// The `(` of the argument's own pair, ahead of its signature.
+    fn pair_open(self, d: &DocArena) -> DocId {
+        if self.pair { d.text("(") } else { d.empty() }
+    }
+
     fn doc(self, d: &DocArena) -> DocId {
-        match self {
-            Self::OwnLine => d.concat(&[d.hardline(), d.text(")")]),
-            Self::Glued => d.text(")"),
+        let close = d.text(if self.pair { "))" } else { ")" });
+        if self.own_line {
+            d.concat(&[d.hardline(), close])
+        } else {
+            close
         }
     }
 }
@@ -3309,8 +3387,10 @@ pub(super) fn build_args_joined_with_comments(
                 // DEFERRED to the next iteration's top, which owns the blank's own pair.
                 parts.push(d.text(","));
                 let arg_end = printer.view.expr(*arg).span().end;
-                prev_gap_has_blank = printer
-                    .is_next_line_empty(arg_end, printer.blank_scan_end(arg_end, next_arg_start));
+                prev_gap_has_blank = printer.arg_gap_holds_blank(
+                    printer.view.expr(*arg),
+                    printer.blank_scan_end(arg_end, next_arg_start),
+                );
                 if !prev_gap_has_blank {
                     parts.push(d.hardline());
                 }

@@ -29,6 +29,13 @@ c  >  (d, e)} />
 <input bind:value={(a<b),// k
 c>(d,e)} />
 
+<!-- A pair around the setter, or around its body, prints as written -->
+<input bind:value={()=>lo<hi,(v)=>(v>(lo+hi)/2&&set(v))} />
+<input bind:value={()=>lo<hi,((v)=>v>(lo+hi)/2&&set(v))} />
+<input bind:value={()=>lo<hi,(v)=>(v>(lo+hi)/2)&&set(v)} />
+<input bind:value={a<b,(c>(d,e))} />
+<input bind:value={()=>a<b,/* k */((v)=>v>(a,b))} />
+
 <!-- The pair stays where no operand opens a region or none closes it -->
 <input bind:value={()=>lo,(v)=>v>(lo+hi)/2&&set(v)} />
 <input bind:value={()=>lo<hi,(v)=>set(v)} />

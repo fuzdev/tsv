@@ -12,7 +12,7 @@ governs every entry here live in [conformance_prettier.md](./conformance_prettie
 - Module path calls — ◆print_width — [path_calls_long](../tests/fixtures/typescript/modules/imports/path_calls_long_prettier_divergence/)
 - Instantiation expression parens — ◆prettier_bug — [instantiation_paren_type_args_follow](../tests/fixtures/typescript/typescript_specific/generics/instantiation_paren_type_args_follow_prettier_divergence/), [instantiation_target_paren](../tests/fixtures/typescript/expressions/assignment/instantiation_target_paren_svelte_prettier_divergence/), [instantiation_sealed_chain](../tests/fixtures/typescript/typescript_specific/generics/instantiation_sealed_chain_prettier_divergence/), [instantiation_paren_assertion_follow](../tests/fixtures/typescript/typescript_specific/generics/instantiation_paren_assertion_follow_prettier_divergence/)
 - Optional call's instantiation callee in a template — ◆design_choice — [optional_chain_instantiation_callee_template](../tests/fixtures/typescript/expressions/calls/optional_chain_instantiation_callee_template_prettier_divergence/)
-- Relational chain type-argument parens — ◆prettier_bug — [relational_region_inner_gt_break_long](../tests/fixtures/typescript/expressions/binary/relational_region_inner_gt_break_long_prettier_divergence/), [callee_comparison_over_assertion](../tests/fixtures/typescript/expressions/new/callee_comparison_over_assertion_prettier_divergence/), [less_than_index_comparison_over_assertion](../tests/fixtures/typescript/syntax/disambiguation/less_than_index_comparison_over_assertion_prettier_divergence/), [relational_region_inner_gt_clarity_pair](../tests/fixtures/typescript/expressions/binary/relational_region_inner_gt_clarity_pair_prettier_divergence/), [relational_region_inner_gt_clarity_pair_long](../tests/fixtures/typescript/expressions/binary/relational_region_inner_gt_clarity_pair_long_prettier_divergence/), [relational_region_inner_gt_clarity_pair_recovered_list](../tests/fixtures/typescript/expressions/binary/relational_region_inner_gt_clarity_pair_recovered_list_prettier_divergence/), [relational_region_inner_gt_instantiation_operand](../tests/fixtures/typescript/expressions/binary/relational_region_inner_gt_instantiation_operand_prettier_divergence/), [relational_region_inner_gt_assertion_operand](../tests/fixtures/typescript/expressions/binary/relational_region_inner_gt_assertion_operand_prettier_divergence/), [relational_sibling_authored_pair](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_prettier_divergence/), [relational_sibling_authored_pair_regex_follow](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_regex_follow_prettier_divergence/), [relational_sibling_authored_pair_long](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_long_prettier_divergence/), [relational_sibling_authored_pair_shift](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_shift_prettier_divergence/), [relational_sibling_authored_pair_comment](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_comment_prettier_divergence/), [relational_sibling_authored_pair_prettier_ignore](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_prettier_ignore_prettier_divergence/), [relational_sibling_authored_pair_nested](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_nested_prettier_divergence/), [relational_region_prefix_shell](../tests/fixtures/typescript/expressions/binary/relational_region_prefix_shell_prettier_divergence/), [relational_region_prefix_shell_regex_follow](../tests/fixtures/typescript/expressions/binary/relational_region_prefix_shell_regex_follow_prettier_divergence/), [relational_region_prefix_shell_long](../tests/fixtures/typescript/expressions/binary/relational_region_prefix_shell_long_prettier_divergence/), [relational_region_style_pair](../tests/fixtures/typescript/expressions/binary/relational_region_style_pair_prettier_divergence/), [relational_region_style_pair_long](../tests/fixtures/typescript/expressions/binary/relational_region_style_pair_long_prettier_divergence/), [relational_region_arrow_param_pair](../tests/fixtures/typescript/expressions/binary/relational_region_arrow_param_pair_prettier_divergence/), [function_relational_region](../tests/fixtures/svelte/directives/bind/function_relational_region_prettier_divergence/), [relational_chain_shift_region_authored_pair](../tests/fixtures/typescript/expressions/binary/relational_chain_shift_region_authored_pair_prettier_divergence/), [relational_chain_shift_region_authored_pair_rejected_output](../tests/fixtures/typescript/expressions/binary/relational_chain_shift_region_authored_pair_rejected_output_prettier_divergence/)
+- Relational chain type-argument parens — ◆prettier_bug — [relational_region_inner_gt_break_long](../tests/fixtures/typescript/expressions/binary/relational_region_inner_gt_break_long_prettier_divergence/), [callee_comparison_over_assertion](../tests/fixtures/typescript/expressions/new/callee_comparison_over_assertion_prettier_divergence/), [less_than_index_comparison_over_assertion](../tests/fixtures/typescript/syntax/disambiguation/less_than_index_comparison_over_assertion_prettier_divergence/), [relational_region_inner_gt_clarity_pair](../tests/fixtures/typescript/expressions/binary/relational_region_inner_gt_clarity_pair_prettier_divergence/), [relational_region_inner_gt_clarity_pair_long](../tests/fixtures/typescript/expressions/binary/relational_region_inner_gt_clarity_pair_long_prettier_divergence/), [relational_region_inner_gt_clarity_pair_recovered_list](../tests/fixtures/typescript/expressions/binary/relational_region_inner_gt_clarity_pair_recovered_list_prettier_divergence/), [relational_region_inner_gt_instantiation_operand](../tests/fixtures/typescript/expressions/binary/relational_region_inner_gt_instantiation_operand_prettier_divergence/), [relational_region_inner_gt_assertion_operand](../tests/fixtures/typescript/expressions/binary/relational_region_inner_gt_assertion_operand_prettier_divergence/), [relational_sibling_authored_pair](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_prettier_divergence/), [relational_sibling_authored_pair_regex_follow](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_regex_follow_prettier_divergence/), [relational_sibling_authored_pair_long](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_long_prettier_divergence/), [relational_sibling_authored_pair_shift](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_shift_prettier_divergence/), [relational_sibling_authored_pair_comment](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_comment_prettier_divergence/), [relational_sibling_authored_pair_prettier_ignore](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_prettier_ignore_prettier_divergence/), [relational_sibling_authored_pair_nested](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_nested_prettier_divergence/), [relational_sibling_authored_pair_logical_chain](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_logical_chain_prettier_divergence/), [relational_sibling_authored_pair_logical_chain_long](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_logical_chain_long_prettier_divergence/), [relational_region_closer_authored_pair](../tests/fixtures/typescript/expressions/binary/relational_region_closer_authored_pair_prettier_divergence/), [relational_region_closer_authored_pair_rejected_input](../tests/fixtures/typescript/expressions/binary/relational_region_closer_authored_pair_rejected_input_prettier_divergence/), [relational_region_closer_authored_pair_comment](../tests/fixtures/typescript/expressions/binary/relational_region_closer_authored_pair_comment_prettier_divergence/), [relational_region_closer_authored_pair_long](../tests/fixtures/typescript/expressions/binary/relational_region_closer_authored_pair_long_prettier_divergence/), [relational_region_closer_authored_pair_shift](../tests/fixtures/typescript/expressions/binary/relational_region_closer_authored_pair_shift_prettier_divergence/), [relational_region_closer_authored_pair_regex_follow](../tests/fixtures/typescript/expressions/binary/relational_region_closer_authored_pair_regex_follow_prettier_divergence/), [relational_region_prefix_shell](../tests/fixtures/typescript/expressions/binary/relational_region_prefix_shell_prettier_divergence/), [relational_region_prefix_shell_regex_follow](../tests/fixtures/typescript/expressions/binary/relational_region_prefix_shell_regex_follow_prettier_divergence/), [relational_region_prefix_shell_long](../tests/fixtures/typescript/expressions/binary/relational_region_prefix_shell_long_prettier_divergence/), [relational_region_style_pair](../tests/fixtures/typescript/expressions/binary/relational_region_style_pair_prettier_divergence/), [relational_region_style_pair_long](../tests/fixtures/typescript/expressions/binary/relational_region_style_pair_long_prettier_divergence/), [relational_region_arrow_param_pair](../tests/fixtures/typescript/expressions/binary/relational_region_arrow_param_pair_prettier_divergence/), [function_relational_region](../tests/fixtures/svelte/directives/bind/function_relational_region_prettier_divergence/), [relational_chain_shift_region_authored_pair](../tests/fixtures/typescript/expressions/binary/relational_chain_shift_region_authored_pair_prettier_divergence/), [relational_chain_shift_region_authored_pair_rejected_output](../tests/fixtures/typescript/expressions/binary/relational_chain_shift_region_authored_pair_rejected_output_prettier_divergence/)
 - `readonly` tuple or parenthesized operand read as a value — ◆design_choice ◆prettier_bug — [call_type_args_readonly_tuple_index](../tests/fixtures/typescript/typescript_specific/generics/call_type_args_readonly_tuple_index_prettier_divergence/)
 - Non-null parenthesized base — ◆design_choice — [non_null_paren_base_long](../tests/fixtures/typescript/expressions/member/non_null_paren_base_long_prettier_divergence/)
 - Non-null callee in a member chain — ◆design_choice — [non_null_callee_long](../tests/fixtures/typescript/expressions/calls/chained/non_null_callee_long_prettier_divergence/)
@@ -537,47 +537,43 @@ and never over the print width. A `>=` re-scans to something the list parse aban
 a line as any operator does, as does a `>` whose follower is a `+`, `-` or `<` tsc refuses
 outright — the rule does not read the follower, since the break is free either way.
 
-**An authored pair around an earlier comma sibling.** A non-last element holding a
-binary `<` / `<<` keeps its authored pair when a later sibling holds a binary the
-parser marked `may_close_type_arguments`. `fn((a < b), c > (d, e))` stays as written:
-stripped, it is the generic call `fn(a<b, c>(d, e))` to every parser. The owner's
-walk reaches every expression child, stopping at function, class and block bodies.
-The closer's follower is not read and no pair is synthesized on a bare element.
-A doubled pair becomes one; a sequence or JSDoc cast supplies its own, and an assignment
-keeps the pair the author wrote, a `for` header's clause included.
-The rule's superset keeps the harmless pair in `fn((a < b), c > d)` too, beside
-`fn(a < b, c > d)` — the same soundness warrant as the clarity-pair hold below.
-The same holds at every depth of the region: from the `<` element to the closer's, both
-included, a pair the author wrote around any node holding a `<` / `<<` prints as written,
-wherever the printer would otherwise decide it. Where the comparison is the last thing the
-element prints — an arrow's expression body
-(`xs.filter((x) => (x < max), (y) => y > (lo + hi) / 2)`), a conditional's alternate, a
-binary's right operand (`assert(ready && (lo < hi), max > (hi - lo) * step)`), an
-assignment's value, a `yield` operand — its right operand would run on to the element's
-comma, and the stripped line is the same generic call. As a comparison's or shift's LEFT
-operand (`check(ok = (1 << bits) < limit, value >> (bits - 8))`), tsc's type grammar reads a
-nested list or closes a `>>` as two `>`s, and the stripped line is one tsc rejects. Elsewhere
+**An authored pair around an earlier comma sibling.** A non-last element holding a binary `<` /
+`<<` keeps its authored pair when a later sibling holds a binary the parser marked
+`may_close_type_arguments`. `fn((a < b), c > (d, e))` stays as written: stripped, it is the
+generic call `fn(a<b, c>(d, e))` to every parser. The owner's walk reaches every expression
+child, stopping at function, class and block bodies. The closer's follower is not read and no
+pair is synthesized on a bare element. A doubled pair becomes one. The rule's superset keeps the
+harmless pair in `fn((a < b), c > d)` too, beside `fn(a < b, c > d)` — the same soundness
+warrant as the clarity-pair hold below. The same holds at every depth of the region: from the
+`<` element to the closer's, both included, a pair the author wrote around any node holding a
+`<` / `<<` prints as written, wherever the printer would otherwise decide it, as does one around
+any node holding the closer (the next entry). Where the comparison is the last thing the element
+prints — an arrow's expression body (`xs.filter((x) => (x < max), (y) => y > (lo + hi) / 2)`), a
+conditional's alternate, a binary's right operand
+(`assert(ready && (lo < hi), max > (hi - lo) * step)`), an assignment's value, a `yield` operand
+— its right operand would run on to the element's comma, and the stripped line is the same
+generic call. As a comparison's or shift's LEFT operand
+(`check(ok = (1 << bits) < limit, value >> (bits - 8))`), tsc's type grammar reads a nested list
+or closes a `>>` as two `>`s, and the stripped line is one tsc rejects. Elsewhere
 (`(c < d) ? e : f`, `(c < d) || e`) the stripped line still reads as the two comparisons; the
-pair stays because the author wrote it. An arrow that is another arrow's body keeps its pair
-as well (`fn(() => (c => c < d), e > (f, g))`), where the curried chain would print it bare and
-the line read as the generic call. Around a curried chain, or around its next head, an
-authored pair stays whatever the head holds (`useMemo(lo < hi, () => (v => v > (lo + hi) /
-2))`): printed bare, a head's `=>` follows another inside the region, a line tsv's own parse
-can refuse (`useMemo(lo < hi, () => v => v > (lo + hi) / 2)` does). A plain call whose sole
-argument is the chain (`g((c => d => e))`) is the exception: its own bracket bounds the chain,
-so the pair strips and the line still reads as written. A kept pair ends the chain, so a typed or generic head inside it
-(`fn(() => ((c): boolean => c < d), e > (f, g))`) prints as an ordinary arrow body, not as a
-curried chain broken open. A comparison inside a bracket of its own
-(`fn(g(h, (c < d)), …)`, `[(c < d)]`) opens no region the later `>` closes, so its pair
-follows the ordinary rules. A sequence and a JSDoc cast supply their own pair; an
-assignment's authored pair is kept at every carrier, a `for` header's clause included, where
-stripped (`(x = a < b), e > (f, g)`) the line reads as one generic call. **Known
-gap**: a same-operator logical chain still rebalances through a kept pair
-(`assert(ready && (ok && lo < hi), …)` prints `ready && ok && lo < hi`), and the line reads as
-a generic call. **Known gap**: a blank line the
-author left inside a kept pair (`fn((a < b⏎⏎), c > (d, e))`) is not a fixed point — the first
-pass opens the list with the blank between the elements and the second collapses it, as it
-does for an assignment's pair (`fn((a = b⏎⏎), c)`). Both passes keep the two comparisons.
+pair stays because the author wrote it. An arrow that is another arrow's body keeps its pair as
+well (`fn(() => (c => c < d), e > (f, g))`), where the curried chain would print it bare and the
+line read as the generic call. Around a curried chain, or around its next head, an authored pair
+stays whatever the head holds (`useMemo(lo < hi, () => (v => v > (lo + hi) / 2))`): printed
+bare, a head's `=>` follows another inside the region, a line tsv's own parse can refuse
+(`useMemo(lo < hi, () => v => v > (lo + hi) / 2)` does). A plain call whose sole argument is the
+chain (`g((c => d => e))`) is the exception: its own bracket bounds the chain, so the pair
+strips and the line still reads as written. A kept pair ends the chain, so a typed or generic
+head inside it (`fn(() => ((c): boolean => c < d), e > (f, g))`) prints as an ordinary arrow
+body, not as a curried chain broken open. A `<` whose own bracket closes ahead of the later `>`
+(`fn(g(h, (c < d)), …)`, `[(c < d)]`) opens no region that `>` can close, so its pair follows
+the ordinary rules unless another `<` opens one around it. A sequence and a JSDoc cast supply
+their own pair; an assignment's authored pair is kept at every carrier, a `for` header's clause
+included, where stripped (`(x = a < b), e > (f, g)`) the line reads as one generic call. A kept
+pair also stands inside a chain of one logical operator, which otherwise rebalances and prints
+without it: `check(a && (b && lo < hi), max > (hi - lo) * step)` keeps the pair, and stripped,
+its last operand runs on to the comma as any other element's would. A pair there that holds
+neither end of the region flattens as everywhere else, and so does every pair outside one.
 Pinned by
 [relational_sibling_authored_pair](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_prettier_divergence/),
 [relational_sibling_authored_pair_regex_follow](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_regex_follow_prettier_divergence/),
@@ -587,9 +583,70 @@ the comment placements in
 the frozen elements in
 [relational_sibling_authored_pair_prettier_ignore](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_prettier_ignore_prettier_divergence/),
 the pairs inside an element in
-[relational_sibling_authored_pair_nested](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_nested_prettier_divergence/)
+[relational_sibling_authored_pair_nested](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_nested_prettier_divergence/),
+those inside a logical chain in
+[relational_sibling_authored_pair_logical_chain](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_logical_chain_prettier_divergence/) and
+[relational_sibling_authored_pair_logical_chain_long](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_logical_chain_long_prettier_divergence/),
 and the 100/101 boundary in
 [relational_sibling_authored_pair_long](../tests/fixtures/typescript/expressions/binary/relational_sibling_authored_pair_long_prettier_divergence/).
+
+**An authored pair around the closer.** The other end of the same region: from the element holding
+the `<` to the one holding the closer, a pair the author wrote around any node that holds a binary
+the parser marked `may_close_type_arguments` prints as written, wherever the printer would otherwise
+decide it. Where a layout prints the node without asking about a pair, the pair goes, as outside a
+region: at a member's object or a call's callee (`(c[d > (e, f)]).g`, `(g(c > d))()`), around a
+plain call's sole argument that is an array, an object or a function (`g(([c > d]))`), around a
+decorator's expression (`@(dec(c > d)) class {}`), and around a conditional in the consequent of one
+that breaks. In each the node's own bracket, a pair kept inside it, or the `:` ahead of the alternate
+holds the `>` apart from the `<` as the stripped pair did. Nor is a pair kept down the spine of a
+`new` callee, where it decides what is constructed: the one pair printed there is the callee's own,
+around all of it (`new (g(c > d))!(x)` prints `new (g(c > d)!)(x)`), as outside a region.
+`check(lo < hi, (max > (hi - lo) / 2) && ok)` is two tests; stripped, the `(` behind the `>` commits
+the list, and the line is the generic call `lo<hi, max>(hi - lo)` to acorn-typescript, to tsv's own
+parse and to tsc. Svelte compiles that call from a component's template, and prettier's own second
+pass writes it out. As written, the `(` behind the comma opens at most a parenthesized type, and a
+comparison inside one is no type, so no list reaches the closer. That holds of the pair around the
+comparison and of one around anything the comparison stands in: a logical chain
+(`(c > (d, e) && f)`), a conditional, an arrow's body or the arrow itself, an assignment's value,
+the shift that closes a region inside one chain (`` a < b < (c >> `t`) ``). Every comma list asks it
+of every element, `import()`'s options and the last operand of a `for` header's init and update
+included. The follower is not read, so a pair that guarded nothing stays too, one in a bracket the
+region's `<` stands outside of included (`fn(a < b, (c > d) && e)`, `fn(a < b, [(c > d)])`,
+`fn(a < b, e[(c > d)])`), beside the bare spelling, which gains none: one fixed point per authoring,
+as for the pairs around the `<`. A node a format-ignore directive leads, one between the token ahead
+of it and its own first token, is the directive's and not the region's: the pair around it and every
+pair inside it print as outside one, unless the pair holds a `<` or `<<` of its own
+(`fn((/* format-ignore */ a < b), c > (d, e))` keeps its pair). Around the last operand of a `for`
+header's clause that one goes too. A directive ahead of the pair, or deeper in the node, leaves the
+pair alone, as does one directly behind a `,` (`a < b, /* format-ignore */ [(c > d)]`), which
+freezes the whole element or nothing, or one glued to a token in a pair the left operand needs
+(`fn(a < b, (/* format-ignore */ x % 2) * g((c > d)))`), which stays in that pair. tsc rejects most
+of these lines as written when a `(` follows the `>`, since its recovering list parse takes the pair
+for a parenthesized type (`')' expected`). So in a `<script lang="ts">` or a `.ts` file prettier
+throws on them, while in a template it reads them and strips the pair. **Known gap**: the pair
+around the comparison stays, but a redundant one around its left operand's head strips
+(`fn(a < b, ((c).d > (e, f)))` prints `(c.d > (e, f))`), and a pair the printer adds behind the `>`
+still prints (`(c > 0..toFixed())` prints `(c > (0).toFixed())`, `(c > function () {} / 2)` prints
+`(c > (function () {}) / 2)`): acorn-typescript, Svelte and tsv read the output as the input, and
+tsc rejects it. A frozen comparison whose pair strips (`fn(a < b, (⏎// format-ignore⏎c > (d, e)))`)
+reads as the generic call. Where such a directive stands below a kept pair that holds a `<`, on the
+head of a member chain or a longer operand
+(`import(a < b, ((⏎// format-ignore⏎[1,0]) < d || e > (f, g)))`), it prints inside the pair on the
+first pass and ahead of it on the second, which no longer freezes what it froze. One ahead of a
+call's `(` prints inside it, where it leads the first argument: a pair around the argument stays,
+but one deeper in it (`g /* format-ignore */ (x((c > d)))`) goes on the second pass.
+Pinned by
+[relational_region_closer_authored_pair](../tests/fixtures/typescript/expressions/binary/relational_region_closer_authored_pair_prettier_divergence/),
+the script spellings prettier throws on in
+[relational_region_closer_authored_pair_rejected_input](../tests/fixtures/typescript/expressions/binary/relational_region_closer_authored_pair_rejected_input_prettier_divergence/),
+the comment placements in
+[relational_region_closer_authored_pair_comment](../tests/fixtures/typescript/expressions/binary/relational_region_closer_authored_pair_comment_prettier_divergence/),
+the 100/101 boundary in
+[relational_region_closer_authored_pair_long](../tests/fixtures/typescript/expressions/binary/relational_region_closer_authored_pair_long_prettier_divergence/),
+the shifts in
+[relational_region_closer_authored_pair_shift](../tests/fixtures/typescript/expressions/binary/relational_region_closer_authored_pair_shift_prettier_divergence/)
+and the regex follower in
+[relational_region_closer_authored_pair_regex_follow](../tests/fixtures/typescript/expressions/binary/relational_region_closer_authored_pair_regex_follow_prettier_divergence/).
 
 **An authored pair behind `typeof` or a sign.** From that `<` element to the later
 element's flagged `>`, both included, a pair the author wrote directly behind `typeof` or a
@@ -658,8 +715,9 @@ pair turns the binding into one generic call, a value Svelte's compiler rejects 
 **An authored pair in one comparison chain.** The same region inside ONE chain: a `<` whose
 left operand holds a `<` / `<<` and whose right operand holds a `>>` or `>>>` the parser
 flagged closes a region the two open, and inside both operands both comma-list rules above
-apply: the pairs the author wrote stay, and the printer's style pairs (an assignment's, an
-arrow's conditional body's, a lone parameter's) are left out where the author wrote none.
+apply: the pairs the author wrote stay, one around the closer itself among them
+(``f < A < (C >> `t`)``), and the printer's style pairs (an assignment's, an arrow's
+conditional body's, a lone parameter's) are left out where the author wrote none.
 ``(f < A) < C >> `t` `` is two comparisons with a shift on the right; stripped,
 ``f < A < C >> `t` `` is the tagged template ``f<A<C>>`t` `` to tsc, to acorn-typescript and to
 tsv's own parse, and prettier's own second pass writes it out. A sequence, an assignment pair
@@ -719,10 +777,8 @@ What ends that walk:
   that ends on one of the first two. Each is a pair the printed tokens need as they stand: the
   dividend rule is asked of every position alike, the instantiation's bare spelling is a line
   break, and the literal's is one the number printer does not emit. The answer there is a pair
-  on the `<` side. The authored twin: a comparison whose right operand keeps an authored clarity
-  pair loses its own authored pair under a parent that owes it none
-  (`fn(a < b, (c > (await d)) == 1)` prints `c > (await d) == 1`, the call `a<b, c>(await d)`
-  compared).
+  on the `<` side, or around the comparison, where the author's own already stays
+  (`fn(a < b, (c > (await d)) == 1)`, "An authored pair around the closer").
 
 **An instantiation operand.** Prettier 3.10 puts a clarity pair around an instantiation
 operand under every binary operator but the logical ones, a bare `f<T>` (except on the right
@@ -733,8 +789,10 @@ the generic call `a<b, c>(f<T>)`, which prettier's own second pass writes out. t
 there, and — the one difference from the cells above — leaves out an AUTHORED pair too: the pair
 is the comparison's last token, so whether the comparison needs a pair of its own is the token
 past it to decide, and only the bare spelling lets that token ask. Ahead of a follower that does
-not join the instantiation's `>` the comparison prints bare (`fn(a < b, c > f<T> == d)`), and
-ahead of one that does it keeps its pair (`fn(a < b, (c > f<T>) >= d)`, which prettier prints as
+not join the instantiation's `>` a comparison written bare prints bare
+(`fn(a < b, c > f<T> == d)`; one the author paired keeps that pair, `(c > f<T>) == d`), and
+ahead of one that does it takes a pair of its own
+(`fn(a < b, (c > f<T>) >= d)`, which prettier prints as
 the call `a<b, c>(f<T>) >= d`) — [relational_region_inner_gt_instantiation_operand](../tests/fixtures/typescript/expressions/binary/relational_region_inner_gt_instantiation_operand_prettier_divergence/).
 
 **An angle-bracket assertion operand.** Printed bare behind such a `>`, an assertion puts its
@@ -1101,6 +1159,7 @@ tsv accepts these inputs and our formatter keeps them stable, but prettier's par
 - Ambient generator signature (`declare function* g(): Iterator<number>;`) — `Generators are not allowed in an ambient context.` (TS1221; a *checker* grammar error, not a parse error — see below) — [declare/function/generator](../tests/fixtures/typescript/typescript_specific/declare/function/generator_prettier_divergence/)
 - Bodiless generator signature in a namespace body (`declare namespace N { function* g(): void; }`, and the plain-`namespace` spelling) — `A function signature cannot be declared as a generator.` (TS1221 / TS1222) — [namespace/generator_signature](../tests/fixtures/typescript/declarations/namespace/generator_signature_prettier_divergence/)
 - Non-simple update operand — an optional chain (`a?.b++`, `++a?.b`, `a?.b!--`), a call (`foo()++`, `--foo()`), a literal (`1++`) — `Invalid left-hand side expression in unary operation` (typescript-estree promotes the ecma262 §13.4.1 early error, TS2777 / TS2357 checker-side in tsc, to a parse failure; tsv defers it; **also** a Svelte divergence, acorn enforcing the same early error — see [conformance_svelte_ts.md §TypeScript Corrections](./conformance_svelte_ts.md#typescript-corrections)) — [unary/update_nonsimple_target](../tests/fixtures/typescript/expressions/unary/update_nonsimple_target_svelte_prettier_divergence/)
+- A pair around the comparison that closes a type-argument region, with a `(` behind its `>` (`check(lo < hi, (max > (hi - lo) / 2) && ok);`) — `')' expected.` (TS1005: tsc's recovering list parse takes the pair for a parenthesized type; acorn-typescript, and Svelte through it, read the two comparisons, and tsv keeps the pair, [§TypeScript](#typescript), "An authored pair around the closer") — [relational_region_closer_authored_pair_rejected_input](../tests/fixtures/typescript/expressions/binary/relational_region_closer_authored_pair_rejected_input_prettier_divergence/)
 - Ambient `async` signature (`declare async function f(): Promise<void>;`) — `'async' modifier cannot be used in an ambient context.` (TS1040; **also** a Svelte divergence, acorn rejecting the bare form) — [declare/function/async](../tests/fixtures/typescript/typescript_specific/declare/function/async_svelte_prettier_divergence/), and with a comment in each gap of the head — the `declare`→`async` one being reachable from no other construct — [declare/function/async_keyword_comment](../tests/fixtures/typescript/typescript_specific/declare/function/async_keyword_comment_svelte_prettier_divergence/)
 - `readonly` on a method signature (`interface I { readonly x(): void }`) — `'readonly' modifier can only appear on a property declaration or index signature.` (TS1024, a checker error tsc's parser leaves alone; **also** a Svelte divergence, acorn rejecting it in the parser) — [types/method_signature_readonly](../tests/fixtures/typescript/types/method_signature_readonly_svelte_prettier_divergence/)
 - `@supports (margin: 0))` — unbalanced-paren `@supports` prelude; prettier's CSS parser (postcss, not `typescript`) throws — `Unbalanced parenthesis` — [supports_unbalanced_paren](../tests/fixtures/css/at_rules/supports_unbalanced_paren_prettier_divergence/)

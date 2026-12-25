@@ -8,9 +8,11 @@ use super::{
     printed_left_spine_step,
 };
 use crate::ast;
+use crate::parser::is_jsdoc_type_cast_comment;
 use crate::printer::ParenContext;
 use crate::printer::chain::{chain_paren_leading_gap, tag_paren_leading_start};
 use tsv_lang::Span;
+use tsv_lang::doc::arena::DocId;
 use tsv_lang::source_scan::{has_newline_after_position, has_newline_before_position};
 
 impl<'a> Printer<'a> {
@@ -174,7 +176,8 @@ impl<'a> Printer<'a> {
     }
 
     /// Whether the grouping shell the parser erased between `expr` and its left-spine
-    /// `child` is one the printer RE-EMITS — a pair `needs_parens` requires there.
+    /// `child` is one the printer RE-EMITS — a pair the position requires, or one a comma-list
+    /// region keeps ([`Printer::relational_sibling_pair_is_kept`]).
     ///
     /// The two comment classes answer the enclosing "does this run reach the keyword's
     /// line?" question differently, and this is the whole of the difference. A `//`, or any
@@ -201,7 +204,8 @@ impl<'a> Printer<'a> {
         // exactly where the printer SYNTHESIZES a pair the author never wrote, and this
         // caller wants only the re-emitted ones.
         expr.span().start != child.span().start
-            && left_side_child_is_parenthesized(self.view, expr, child, self.in_for_init.get())
+            && (left_side_child_is_parenthesized(self.view, expr, child, self.in_for_init.get())
+                || self.relational_sibling_pair_is_kept(child))
     }
 
     /// The walk down `expr`'s left spine through every shell whose run the printer hoists
@@ -306,6 +310,23 @@ impl<'a> Printer<'a> {
             node = child;
         }
         node
+    }
+
+    /// Whether [`Self::stripped_left_spine_leaf`]'s walk down `expr` goes through a sequence:
+    /// the pair it always prints then holds the comment the leaf owns, as a pair the printer
+    /// re-emits does.
+    pub(in crate::printer) fn left_spine_opens_in_sequence_pair(
+        &self,
+        expr: &ast::Expression,
+    ) -> bool {
+        let mut node = expr;
+        while !matches!(node.kind, ast::ExpressionKind::SequenceExpression(_)) {
+            match self.stripped_left_side_child(node) {
+                Some(child) => node = child,
+                None => return false,
+            }
+        }
+        true
     }
 
     /// Whether a stripped shell on the expression's left spine holds a comment the hoist
@@ -497,9 +518,17 @@ impl<'a> Printer<'a> {
             return None;
         }
         self.left_spine_run_claim_walk(node, start, child, child_in_pair)
+            .filter(|claim| {
+                if self.relational_sibling_pair_is_kept(child) {
+                    !self.kept_pair_run_stays_per_site(claim.region)
+                } else {
+                    !self.left_spine_region_stays_per_site(claim.region.start, claim.region.end)
+                }
+            })
     }
 
-    /// [`Self::left_spine_run_claim`] past its one-byte gate.
+    /// [`Self::left_spine_run_claim`] past its one-byte gate, ahead of the question which
+    /// comments of the region may move at all, a caller's own.
     #[inline(never)]
     fn left_spine_run_claim_walk(
         &self,
@@ -519,43 +548,136 @@ impl<'a> Printer<'a> {
         }
         let mut below_pair = child_in_pair().then(|| child.span().start);
         let mut leaf = child;
+        let mut in_chain = false;
         for (node, next) in self.hoisted_left_spine(child) {
-            // A non-null is a hoist site either way: a link of the member / call chain
-            // above it, its operand's shell inside that chain's head window, or a
-            // standalone one, whose own leading run declines the claimed region
+            // A non-null is a hoist site, but for the one the match names: a link of the
+            // member / call chain above it, its operand's shell inside that chain's head
+            // window, or a standalone one, whose own leading run declines the claimed region
             // (`Printer::build_ts_non_null_doc`).
-            if !matches!(
-                node.kind,
-                ast::ExpressionKind::MemberExpression(_)
-                    | ast::ExpressionKind::CallExpression(_)
-                    | ast::ExpressionKind::TSNonNullExpression(_)
-                    | ast::ExpressionKind::BinaryExpression(_)
-                    | ast::ExpressionKind::TaggedTemplateExpression(_)
-                    | ast::ExpressionKind::ConditionalExpression(_)
-                    | ast::ExpressionKind::SequenceExpression(_)
-                    | ast::ExpressionKind::TSAsExpression(_)
-                    | ast::ExpressionKind::TSSatisfiesExpression(_)
-                    | ast::ExpressionKind::UpdateExpression(_)
-                    | ast::ExpressionKind::TSInstantiationExpression(_)
-            ) {
+            let is_hoist_site = match &node.kind {
+                // A standalone non-null with a comment ahead of its `!` builds its operand
+                // whole, not as a chain it flattens, so an operand that is a non-null keeping
+                // a pair of its own keeps the run in it
+                // (`Printer::build_commented_non_null_operand_doc`).
+                ast::ExpressionKind::TSNonNullExpression(non_null) => {
+                    let operand = self.view.expr(non_null.expression).span();
+                    in_chain
+                        || next.span() == operand
+                        || !self.has_comments_to_emit_between(operand.end, node.span().end)
+                }
+                _ => matches!(
+                    node.kind,
+                    ast::ExpressionKind::MemberExpression(_)
+                        | ast::ExpressionKind::CallExpression(_)
+                        | ast::ExpressionKind::BinaryExpression(_)
+                        | ast::ExpressionKind::TaggedTemplateExpression(_)
+                        | ast::ExpressionKind::ConditionalExpression(_)
+                        | ast::ExpressionKind::SequenceExpression(_)
+                        | ast::ExpressionKind::TSAsExpression(_)
+                        | ast::ExpressionKind::TSSatisfiesExpression(_)
+                        | ast::ExpressionKind::UpdateExpression(_)
+                        | ast::ExpressionKind::TSInstantiationExpression(_)
+                ),
+            };
+            if !is_hoist_site {
                 break;
             }
-            if below_pair.is_none()
-                && left_side_child_is_parenthesized(self.view, node, next, self.in_for_init.get())
-            {
-                below_pair = Some(next.span().start);
+            if left_side_child_is_parenthesized(self.view, node, next, self.in_for_init.get()) {
+                below_pair = below_pair.or_else(|| Some(next.span().start));
             }
             leaf = next;
+            in_chain = matches!(
+                node.kind,
+                ast::ExpressionKind::MemberExpression(_) | ast::ExpressionKind::CallExpression(_)
+            ) || (in_chain
+                && matches!(node.kind, ast::ExpressionKind::TSNonNullExpression(_)));
         }
         let leaf_start = leaf.span().start;
         let below_pair = below_pair?;
-        (below_pair < leaf_start
-            && self.has_comments_to_emit_between(below_pair, leaf_start)
-            && !self.left_spine_region_stays_per_site(start, leaf_start))
-        .then(|| LeftSpineClaim {
-            claimer: node,
-            region: Span::new(start, leaf_start),
-        })
+        (below_pair < leaf_start && self.has_comments_to_emit_between(below_pair, leaf_start)).then(
+            || LeftSpineClaim {
+                claimer: node,
+                region: Span::new(start, leaf_start),
+            },
+        )
+    }
+
+    /// `build`'s doc, a pair a position prints around `expr`, and the comment run that prints
+    /// ahead of its `(`: a run the author wrote in a shell on `expr`'s left spine
+    /// (`fn(p, ((// c⏎x && l).y = 1))`), claimed from the sites below ([`Self::left_spine_run_claim`]).
+    ///
+    /// For a position whose own gap emitter stops at `expr`'s start, so that no enclosing node
+    /// has claimed the run: left to its own site it would print just inside the pair, where the
+    /// reparse reads it as the position's gap and moves it out on the next pass. The claimer is
+    /// an empty span, which no node has, since every site inside `build` must decline the run.
+    ///
+    /// A type cast's comment stays: printed ahead of a `(` it casts what that pair holds, so
+    /// ahead of this one it would cast `expr` whole.
+    pub(in crate::printer) fn build_pair_and_leading_run(
+        &self,
+        expr: &ast::Expression,
+        build: impl FnOnce() -> DocId,
+    ) -> (Option<DocId>, DocId) {
+        self.build_pair_and_leading_run_past(expr, expr.span().start, build)
+    }
+
+    /// [`Self::build_pair_and_leading_run`] for a position whose gap emitter runs past
+    /// `expr`'s start, to `gap_end` — a conditional's branch, whose gap takes in a nested
+    /// conditional's test shell. What the gap prints is claimed from the sites in `build` too,
+    /// and left out of the run.
+    pub(in crate::printer) fn build_pair_and_leading_run_past(
+        &self,
+        expr: &ast::Expression,
+        gap_end: u32,
+        build: impl FnOnce() -> DocId,
+    ) -> (Option<DocId>, DocId) {
+        let start = expr.span().start;
+        let claimer = Span::new(start, start);
+        let claim = (!left_spine_has_no_shell(self.source, expr))
+            .then(|| self.left_spine_run_claim_walk(claimer, start, expr, || true))
+            .flatten()
+            .filter(|claim| !self.kept_pair_run_stays_per_site(claim.region))
+            .or_else(|| {
+                self.has_comments_to_emit_between(start, gap_end)
+                    .then(|| LeftSpineClaim {
+                        claimer,
+                        region: Span::new(start, gap_end),
+                    })
+            });
+        let pair = self.with_left_spine_claim(claim, build);
+        let run = claim.and_then(|claim| self.build_rhs_comments_opt(gap_end, claim.region.end));
+        (run, pair)
+    }
+
+    /// Whether the run ahead of a kept pair holds a comment that may not leave the pair: a
+    /// format-ignore directive, as at every claim ([`Self::left_spine_region_stays_per_site`]),
+    /// or a type cast's comment no token binds, which ahead of the pair would cast all of it.
+    /// A bound one ([`tsv_lang::Comment::owned_by_node`]) prints with its token, whoever claims
+    /// the rest of the run. A bundler annotation leaves.
+    #[cold]
+    fn kept_pair_run_stays_per_site(&self, region: Span) -> bool {
+        self.comments_in_source_between(region.start, region.end)
+            .any(|c| {
+                self.is_honored_directive(c)
+                    || (c.is_block
+                        && !c.owned_by_node
+                        && is_jsdoc_type_cast_comment(c.content(self.source)))
+            })
+    }
+
+    /// [`Self::build_pair_and_leading_run`]'s two parts as one doc, where `in_pair` says the
+    /// position prints a pair around `expr` at all; a plain call where it does not.
+    pub(in crate::printer) fn build_behind_leading_run_if(
+        &self,
+        expr: &ast::Expression,
+        in_pair: bool,
+        build: impl FnOnce() -> DocId,
+    ) -> DocId {
+        if !in_pair {
+            return build();
+        }
+        let (run, pair) = self.build_pair_and_leading_run(expr, build);
+        self.prepend_opt(run, pair)
     }
 
     /// Whether a left-spine region holds a comment whose own site must keep printing it, so
@@ -566,12 +688,24 @@ impl<'a> Printer<'a> {
     /// - a bundler annotation (`/* @__PURE__ */`, [`tsv_lang::is_tree_shaking_annotation`],
     ///   matched anywhere in the comment, so `/** @__PURE__ */` too) — it marks the
     ///   call or function it is printed in front of, and the claim would print it in front
-    ///   of the whole region's pairs instead, where it marks nothing.
+    ///   of the whole region's pairs instead.
     fn left_spine_region_stays_per_site(&self, start: u32, end: u32) -> bool {
         self.comments_in_source_between(start, end).any(|c| {
             self.is_honored_directive(c)
                 || (c.is_block && tsv_lang::is_tree_shaking_annotation(c.content(self.source)))
         })
+    }
+
+    /// Where a site whose leading gap opens at `gap_start` reads it from: past the armed
+    /// claim's region ([`Printer::claimed_left_spine_run`]) where the gap opens inside it,
+    /// since the claimer prints that part.
+    pub(in crate::printer) fn past_claimed_left_spine_run(&self, gap_start: u32) -> u32 {
+        match self.claimed_left_spine_run.get() {
+            Some(claim) if claim.region.start <= gap_start && gap_start < claim.region.end => {
+                claim.region.end
+            }
+            _ => gap_start,
+        }
     }
 
     /// Run `build` with `claim` armed ([`Printer::claimed_left_spine_run`]); a plain call

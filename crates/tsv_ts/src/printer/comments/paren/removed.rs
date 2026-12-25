@@ -273,16 +273,13 @@ impl<'a> Printer<'a> {
         outer_start: u32,
         inner_start: u32,
     ) -> Option<DocId> {
-        let mut outer_start = outer_start;
-        if let Some(claim) = self.claimed_left_spine_run.get() {
-            if claim.claimer == node {
-                return self
-                    .build_rhs_comments_opt(claim.region.start, claim.region.end.max(inner_start));
-            }
-            if claim.region.start <= outer_start && outer_start < claim.region.end {
-                outer_start = claim.region.end;
-            }
+        if let Some(claim) = self.claimed_left_spine_run.get()
+            && claim.claimer == node
+        {
+            return self
+                .build_rhs_comments_opt(claim.region.start, claim.region.end.max(inner_start));
         }
+        let outer_start = self.past_claimed_left_spine_run(outer_start);
         (outer_start < inner_start)
             .then(|| self.build_rhs_comments_opt(outer_start, inner_start))
             .flatten()

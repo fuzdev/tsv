@@ -261,14 +261,18 @@ pub(crate) fn is_string_literal(expr: &ast::Expression) -> bool {
 /// ```
 ///
 /// Prettier ref: `shouldBreakAfterOperator` (`print/assignment.js`)
-pub(crate) fn conditional_should_break_after_op(view: AstView<'_>, expr: &ast::Expression) -> bool {
+#[inline]
+pub(crate) fn conditional_should_break_after_op(
+    printer: &Printer<'_>,
+    expr: &ast::Expression,
+) -> bool {
     if let ast::ExpressionKind::ConditionalExpression(cond) = &expr.kind {
         // Check if test is binaryish (BinaryExpression includes logical operators like &&, ||),
         // but exclude logical expressions with inline-able RHS (non-empty object/array).
         // Prettier ref: `shouldBreakAfterOperator` (`print/assignment.js`)
         // `isBinaryish(test) && !shouldInlineLogicalExpression(test)`
-        if let ast::ExpressionKind::BinaryExpression(binary) = &view.expr(cond.test).kind {
-            !super::expressions::assignment::should_inline_logical_expression(view, binary)
+        if let ast::ExpressionKind::BinaryExpression(binary) = &printer.view.expr(cond.test).kind {
+            !printer.should_inline_logical_expression(binary)
         } else {
             false
         }

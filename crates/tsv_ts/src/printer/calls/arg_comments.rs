@@ -8,7 +8,7 @@
 use crate::ast::AstView;
 use smallvec::SmallVec;
 
-use super::super::{LeadingGlue, Printer};
+use super::super::{LeadingGlue, ParenContext, Printer};
 use crate::ast;
 use crate::printer::comments::ShareSite;
 use tsv_lang::Span;
@@ -61,6 +61,7 @@ impl<'a> Printer<'a> {
     ) -> InterArgGap<'a> {
         let mut pc =
             PartitionedComments::for_routed_arg_gap(self, prev_arg.span().end, next_arg_start);
+        pc.blank_from = self.arg_blank_scan_start(prev_arg);
         if !self.paren_interior_separates_run(interior) {
             pc.emit_trailing_comments_around_comma(parts, self);
             return InterArgGap {
@@ -96,6 +97,67 @@ impl<'a> Printer<'a> {
         self.args_frozen_span(container_start, args, i)
             .is_none()
             .then_some(interior)
+    }
+
+    /// Whether the author left a blank line between the argument `arg` and what follows it,
+    /// read up to `upper` ([`Self::blank_follows_arg`]).
+    ///
+    /// Asked by the layout gate every argument list shares ([`any_arg_empty_line`]) and by
+    /// each loop that emits a comment-free gap's blank, so no list opens for a blank it does
+    /// not print, nor stays flat over one it would.
+    pub(super) fn arg_gap_holds_blank(&self, arg: &ast::Expression, upper: u32) -> bool {
+        let end = arg.span().end;
+        self.is_next_line_empty(end, upper) && self.blank_stands_past_pair(arg, upper)
+    }
+
+    /// [`Self::arg_gap_holds_blank`] past its scan, out of line: a blank between arguments is
+    /// rare, and the layout gate asks at every gap.
+    #[cold]
+    #[inline(never)]
+    fn blank_stands_past_pair(&self, arg: &ast::Expression, upper: u32) -> bool {
+        self.blank_follows_arg(arg.span().end, self.arg_blank_scan_start(arg), upper)
+    }
+
+    /// Whether a blank line stands behind an argument ending at `end`, read from `scan_start`
+    /// ([`Self::arg_blank_scan_start`]) up to `upper`: Prettier's `isNextLineEmpty`
+    /// ([`Printer::is_next_line_empty`]).
+    ///
+    /// The scan stops at a `)`, so a pair around the argument hides a blank past it unless a
+    /// comment on the pair's line carries the scan over (`fn((a, b), // c⏎⏎ d)`). Read from
+    /// past the pair, a blank counts under that same condition, or the reparse of the list
+    /// opened around it would find none.
+    pub(super) fn blank_follows_arg(&self, end: u32, scan_start: u32, upper: u32) -> bool {
+        (scan_start == end
+            || self.find_end_with_trailing_comments(scan_start, u32::MAX, upper) > scan_start)
+            && self.is_next_line_empty(scan_start, upper)
+    }
+
+    /// Where the scan for a blank line behind the argument `arg` starts, `arg` not the list's
+    /// last: its end, or past its closing `)`s where a blank stands ahead of the `)` of a pair
+    /// the argument prints (`fn((a, b⏎⏎), c)`, `fn(a < b, (c > d⏎⏎), e)`).
+    ///
+    /// The argument's span ends inside that pair, so a scan from there reads the blank as one
+    /// between the arguments, where the reparse of the list opened around it finds none and
+    /// collapses it again (Prettier takes the same two passes to the same form, without the
+    /// blank). A second blank, past the pair and a comment, is one between the arguments
+    /// (`fn((a, b⏎⏎), // c⏎⏎ d)`), and is still found.
+    pub(super) fn arg_blank_scan_start(&self, arg: &ast::Expression) -> u32 {
+        let end = arg.span().end;
+        let Some(mut after_close) = self
+            .paren_shell_close_after(end)
+            .filter(|&after_close| self.is_next_line_empty(end, after_close - 1))
+        else {
+            return end;
+        };
+        if !(matches!(arg.kind, ast::ExpressionKind::SequenceExpression(_))
+            || self.needs_parens(arg, ParenContext::Argument))
+        {
+            return end;
+        }
+        while let Some(outer) = self.paren_shell_close_after(after_close) {
+            after_close = outer;
+        }
+        after_close
     }
 
     /// Whether the region between `prev_arg` and the next argument holds anything for
@@ -369,8 +431,8 @@ pub(super) fn has_inter_argument_comments_slice(
 /// flat LAYOUT — a call whose argument carries a comment is no test call, and keeps its blank).
 pub(super) fn any_arg_empty_line(arguments: &[ast::ExprId], printer: &Printer<'_>) -> bool {
     arguments.windows(2).any(|pair| {
-        printer.is_next_line_empty(
-            printer.view.expr(pair[0]).span().end,
+        printer.arg_gap_holds_blank(
+            printer.view.expr(pair[0]),
             printer.view.expr(pair[1]).span().start,
         )
     })
@@ -611,8 +673,18 @@ pub(super) fn last_arg_has_comments(
         }
     }
 
-    // Trailing: comments after last arg, before closing paren
+    last_arg_has_trailing_comments(printer, last, call_end)
+}
+
+/// Whether comments trail `last`, a call's last argument, ahead of the closing paren: those
+/// past its span, and those the pair a region keeps around it prints behind its `)`.
+pub(super) fn last_arg_has_trailing_comments(
+    printer: &Printer<'_>,
+    last: &ast::Expression,
+    call_end: u32,
+) -> bool {
     printer.has_comments_to_emit_between(last.span().end, call_end)
+        || printer.kept_pair_trailing_region(last).is_some()
 }
 
 /// Check if the first arg has any comments (leading or trailing).
@@ -894,6 +966,9 @@ pub(crate) struct PartitionedComments<'a> {
     /// comma then sits against that argument, which moves where an author blank before the
     /// next argument is measured from ([`Self::has_blank_line_in_gap`]).
     behind_interior: bool,
+    /// Where the scan for an author's blank in the gap starts: `start`, or past the pair the
+    /// previous argument prints ([`Printer::arg_blank_scan_start`]).
+    pub blank_from: u32,
     /// The gap the comments were partitioned over: `start` is the preceding element's
     /// end, `end` the following element's start. The emit/query methods operate on
     /// this gap (comma scan, blank-line check, dangling-comment base), so they read
@@ -950,6 +1025,7 @@ impl<'a> PartitionedComments<'a> {
             leading,
             leads: SmallVec::new(),
             behind_interior: false,
+            blank_from: start,
             start,
             end,
         }
@@ -1066,6 +1142,7 @@ impl<'a> PartitionedComments<'a> {
             leading,
             leads: SmallVec::new(),
             behind_interior: false,
+            blank_from: start,
             start,
             end,
         }
@@ -1275,6 +1352,9 @@ impl<'a> PartitionedComments<'a> {
     /// compare could show it — the dropped-blank output is its own fixed point.
     /// `is_next_line_empty` is that predicate, and it already steps over a trailing
     /// comment on the argument's own line, so no hand-rolled `check_start` is needed.
+    ///
+    /// The scan starts past a pair the previous argument prints with a blank ahead of its `)`
+    /// ([`Printer::arg_blank_scan_start`], the comment-free gap's reading).
     pub(super) fn has_blank_line_in_gap(&self, printer: &Printer<'_>) -> bool {
         let check_end = if !self.leading.is_empty() {
             self.leading[0].span.start
@@ -1293,7 +1373,7 @@ impl<'a> PartitionedComments<'a> {
                 .unwrap_or(self.start);
             return printer.blank_before_next_item(from, check_end);
         }
-        printer.is_next_line_empty(self.start, check_end)
+        printer.blank_follows_arg(self.start, self.blank_from, check_end)
     }
 
     /// Emit trailing comments (block then line) with leading spaces to a parts vector.

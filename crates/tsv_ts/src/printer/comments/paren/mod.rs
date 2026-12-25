@@ -53,11 +53,16 @@ enum ShellTail {
     /// `return` / `throw` argument, `export default`. A following `;` ends the statement,
     /// so a trailing block defers past it (see [`Printer::build_expression_doc_with_paren_comments`]).
     StatementTerminator,
-    /// A `for` header CLAUSE's own value — the init declarator, the last operand of a
-    /// clause that is a sequence, and every value whose shell closes where the clause does
-    /// ([`Printer::shell_closes_for_clause`]). A following `;` separates clauses, so nothing
-    /// defers.
+    /// A `for` header CLAUSE's own value: the init declarator, and every value whose shell
+    /// closes where the clause does ([`Printer::shell_closes_for_clause`]). A following `;`
+    /// separates clauses, so nothing defers.
     ForClauseSeparator,
+    /// The last operand of a clause that is a sequence: [`Self::ForClauseSeparator`], plus
+    /// the pair a comma-list region prints around the operand
+    /// ([`Printer::relational_sibling_pair_is_kept`]), which every other value asks at its
+    /// own position. It is no `position_parens` pair: a block the author wrote before its
+    /// `)` prints behind it, as at every other list element.
+    ForClauseOperand,
 }
 
 /// Which leading runs [`Printer::leading_run_reparses_owned`] may call owned on the reparse:

@@ -1,0 +1,1829 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1030,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Text",
+				"start": 827,
+				"end": 829,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "ExpressionTag",
+				"start": 829,
+				"end": 881,
+				"expression": {
+					"type": "CallExpression",
+					"start": 830,
+					"end": 880,
+					"callee": {
+						"type": "Identifier",
+						"start": 830,
+						"end": 835,
+						"name": "check"
+					},
+					"arguments": [
+						{
+							"type": "LogicalExpression",
+							"start": 836,
+							"end": 855,
+							"left": {
+								"type": "Identifier",
+								"start": 836,
+								"end": 837,
+								"name": "a"
+							},
+							"operator": "&&",
+							"right": {
+								"type": "LogicalExpression",
+								"start": 842,
+								"end": 854,
+								"left": {
+									"type": "Identifier",
+									"start": 842,
+									"end": 843,
+									"name": "b"
+								},
+								"operator": "&&",
+								"right": {
+									"type": "BinaryExpression",
+									"start": 847,
+									"end": 854,
+									"left": {
+										"type": "Identifier",
+										"start": 847,
+										"end": 849,
+										"name": "lo"
+									},
+									"operator": "<",
+									"right": {
+										"type": "Identifier",
+										"start": 852,
+										"end": 854,
+										"name": "hi"
+									}
+								}
+							}
+						},
+						{
+							"type": "BinaryExpression",
+							"start": 857,
+							"end": 879,
+							"left": {
+								"type": "Identifier",
+								"start": 857,
+								"end": 860,
+								"name": "max"
+							},
+							"operator": ">",
+							"right": {
+								"type": "BinaryExpression",
+								"start": 863,
+								"end": 879,
+								"left": {
+									"type": "BinaryExpression",
+									"start": 864,
+									"end": 871,
+									"left": {
+										"type": "Identifier",
+										"start": 864,
+										"end": 866,
+										"name": "hi"
+									},
+									"operator": "-",
+									"right": {
+										"type": "Identifier",
+										"start": 869,
+										"end": 871,
+										"name": "lo"
+									}
+								},
+								"operator": "*",
+								"right": {
+									"type": "Identifier",
+									"start": 875,
+									"end": 879,
+									"name": "step"
+								}
+							}
+						}
+					],
+					"optional": false
+				}
+			},
+			{
+				"type": "Text",
+				"start": 881,
+				"end": 882,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 882,
+				"end": 956,
+				"name": "div",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 887,
+						"end": 949,
+						"name": "data-attr",
+						"value": {
+							"type": "ExpressionTag",
+							"start": 897,
+							"end": 949,
+							"expression": {
+								"type": "CallExpression",
+								"start": 898,
+								"end": 948,
+								"callee": {
+									"type": "Identifier",
+									"start": 898,
+									"end": 903,
+									"name": "check"
+								},
+								"arguments": [
+									{
+										"type": "LogicalExpression",
+										"start": 904,
+										"end": 923,
+										"left": {
+											"type": "Identifier",
+											"start": 904,
+											"end": 905,
+											"name": "a"
+										},
+										"operator": "&&",
+										"right": {
+											"type": "LogicalExpression",
+											"start": 910,
+											"end": 922,
+											"left": {
+												"type": "Identifier",
+												"start": 910,
+												"end": 911,
+												"name": "b"
+											},
+											"operator": "&&",
+											"right": {
+												"type": "BinaryExpression",
+												"start": 915,
+												"end": 922,
+												"left": {
+													"type": "Identifier",
+													"start": 915,
+													"end": 917,
+													"name": "lo"
+												},
+												"operator": "<",
+												"right": {
+													"type": "Identifier",
+													"start": 920,
+													"end": 922,
+													"name": "hi"
+												}
+											}
+										}
+									},
+									{
+										"type": "BinaryExpression",
+										"start": 925,
+										"end": 947,
+										"left": {
+											"type": "Identifier",
+											"start": 925,
+											"end": 928,
+											"name": "max"
+										},
+										"operator": ">",
+										"right": {
+											"type": "BinaryExpression",
+											"start": 931,
+											"end": 947,
+											"left": {
+												"type": "BinaryExpression",
+												"start": 932,
+												"end": 939,
+												"left": {
+													"type": "Identifier",
+													"start": 932,
+													"end": 934,
+													"name": "hi"
+												},
+												"operator": "-",
+												"right": {
+													"type": "Identifier",
+													"start": 937,
+													"end": 939,
+													"name": "lo"
+												}
+											},
+											"operator": "*",
+											"right": {
+												"type": "Identifier",
+												"start": 943,
+												"end": 947,
+												"name": "step"
+											}
+										}
+									}
+								],
+								"optional": false
+							}
+						}
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 956,
+				"end": 957,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "IfBlock",
+				"elseif": false,
+				"start": 957,
+				"end": 1029,
+				"test": {
+					"type": "CallExpression",
+					"start": 962,
+					"end": 1012,
+					"callee": {
+						"type": "Identifier",
+						"start": 962,
+						"end": 967,
+						"name": "check"
+					},
+					"arguments": [
+						{
+							"type": "LogicalExpression",
+							"start": 968,
+							"end": 987,
+							"left": {
+								"type": "Identifier",
+								"start": 968,
+								"end": 969,
+								"name": "a"
+							},
+							"operator": "&&",
+							"right": {
+								"type": "LogicalExpression",
+								"start": 974,
+								"end": 986,
+								"left": {
+									"type": "Identifier",
+									"start": 974,
+									"end": 975,
+									"name": "b"
+								},
+								"operator": "&&",
+								"right": {
+									"type": "BinaryExpression",
+									"start": 979,
+									"end": 986,
+									"left": {
+										"type": "Identifier",
+										"start": 979,
+										"end": 981,
+										"name": "lo"
+									},
+									"operator": "<",
+									"right": {
+										"type": "Identifier",
+										"start": 984,
+										"end": 986,
+										"name": "hi"
+									}
+								}
+							}
+						},
+						{
+							"type": "BinaryExpression",
+							"start": 989,
+							"end": 1011,
+							"left": {
+								"type": "Identifier",
+								"start": 989,
+								"end": 992,
+								"name": "max"
+							},
+							"operator": ">",
+							"right": {
+								"type": "BinaryExpression",
+								"start": 995,
+								"end": 1011,
+								"left": {
+									"type": "BinaryExpression",
+									"start": 996,
+									"end": 1003,
+									"left": {
+										"type": "Identifier",
+										"start": 996,
+										"end": 998,
+										"name": "hi"
+									},
+									"operator": "-",
+									"right": {
+										"type": "Identifier",
+										"start": 1001,
+										"end": 1003,
+										"name": "lo"
+									}
+								},
+								"operator": "*",
+								"right": {
+									"type": "Identifier",
+									"start": 1007,
+									"end": 1011,
+									"name": "step"
+								}
+							}
+						}
+					],
+					"optional": false
+				},
+				"consequent": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "RegularElement",
+							"start": 1013,
+							"end": 1024,
+							"name": "p",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 1016,
+										"end": 1020,
+										"raw": "text",
+										"data": "text"
+									}
+								]
+							}
+						}
+					]
+				},
+				"alternate": null
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A pair inside a chain of one logical operator stays",
+			"start": 20,
+			"end": 74
+		},
+		{
+			"type": "Line",
+			"value": " Every pair on the way down to the comparison stays",
+			"start": 501,
+			"end": 554
+		},
+		{
+			"type": "Line",
+			"value": " A block comment stays on its side of the pair",
+			"start": 637,
+			"end": 685
+		},
+		{
+			"type": "Block",
+			"value": " k ",
+			"start": 696,
+			"end": 703
+		},
+		{
+			"type": "Block",
+			"value": " k ",
+			"start": 739,
+			"end": 746
+		},
+		{
+			"type": "Block",
+			"value": " k ",
+			"start": 796,
+			"end": 803
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 827,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 818,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 76,
+					"end": 127,
+					"expression": {
+						"type": "CallExpression",
+						"start": 76,
+						"end": 126,
+						"callee": {
+							"type": "Identifier",
+							"start": 76,
+							"end": 81,
+							"name": "check"
+						},
+						"arguments": [
+							{
+								"type": "LogicalExpression",
+								"start": 82,
+								"end": 101,
+								"left": {
+									"type": "Identifier",
+									"start": 82,
+									"end": 83,
+									"name": "a"
+								},
+								"operator": "&&",
+								"right": {
+									"type": "LogicalExpression",
+									"start": 88,
+									"end": 100,
+									"left": {
+										"type": "Identifier",
+										"start": 88,
+										"end": 89,
+										"name": "b"
+									},
+									"operator": "&&",
+									"right": {
+										"type": "BinaryExpression",
+										"start": 93,
+										"end": 100,
+										"left": {
+											"type": "Identifier",
+											"start": 93,
+											"end": 95,
+											"name": "lo"
+										},
+										"operator": "<",
+										"right": {
+											"type": "Identifier",
+											"start": 98,
+											"end": 100,
+											"name": "hi"
+										}
+									}
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 103,
+								"end": 125,
+								"left": {
+									"type": "Identifier",
+									"start": 103,
+									"end": 106,
+									"name": "max"
+								},
+								"operator": ">",
+								"right": {
+									"type": "BinaryExpression",
+									"start": 109,
+									"end": 125,
+									"left": {
+										"type": "BinaryExpression",
+										"start": 110,
+										"end": 117,
+										"left": {
+											"type": "Identifier",
+											"start": 110,
+											"end": 112,
+											"name": "hi"
+										},
+										"operator": "-",
+										"right": {
+											"type": "Identifier",
+											"start": 115,
+											"end": 117,
+											"name": "lo"
+										}
+									},
+									"operator": "*",
+									"right": {
+										"type": "Identifier",
+										"start": 121,
+										"end": 125,
+										"name": "step"
+									}
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A pair inside a chain of one logical operator stays",
+							"start": 20,
+							"end": 74
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 129,
+					"end": 180,
+					"expression": {
+						"type": "CallExpression",
+						"start": 129,
+						"end": 179,
+						"callee": {
+							"type": "Identifier",
+							"start": 129,
+							"end": 134,
+							"name": "check"
+						},
+						"arguments": [
+							{
+								"type": "LogicalExpression",
+								"start": 135,
+								"end": 154,
+								"left": {
+									"type": "Identifier",
+									"start": 135,
+									"end": 136,
+									"name": "a"
+								},
+								"operator": "||",
+								"right": {
+									"type": "LogicalExpression",
+									"start": 141,
+									"end": 153,
+									"left": {
+										"type": "Identifier",
+										"start": 141,
+										"end": 142,
+										"name": "b"
+									},
+									"operator": "||",
+									"right": {
+										"type": "BinaryExpression",
+										"start": 146,
+										"end": 153,
+										"left": {
+											"type": "Identifier",
+											"start": 146,
+											"end": 148,
+											"name": "lo"
+										},
+										"operator": "<",
+										"right": {
+											"type": "Identifier",
+											"start": 151,
+											"end": 153,
+											"name": "hi"
+										}
+									}
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 156,
+								"end": 178,
+								"left": {
+									"type": "Identifier",
+									"start": 156,
+									"end": 159,
+									"name": "max"
+								},
+								"operator": ">",
+								"right": {
+									"type": "BinaryExpression",
+									"start": 162,
+									"end": 178,
+									"left": {
+										"type": "BinaryExpression",
+										"start": 163,
+										"end": 170,
+										"left": {
+											"type": "Identifier",
+											"start": 163,
+											"end": 165,
+											"name": "hi"
+										},
+										"operator": "-",
+										"right": {
+											"type": "Identifier",
+											"start": 168,
+											"end": 170,
+											"name": "lo"
+										}
+									},
+									"operator": "*",
+									"right": {
+										"type": "Identifier",
+										"start": 174,
+										"end": 178,
+										"name": "step"
+									}
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 182,
+					"end": 233,
+					"expression": {
+						"type": "CallExpression",
+						"start": 182,
+						"end": 232,
+						"callee": {
+							"type": "Identifier",
+							"start": 182,
+							"end": 187,
+							"name": "check"
+						},
+						"arguments": [
+							{
+								"type": "LogicalExpression",
+								"start": 188,
+								"end": 207,
+								"left": {
+									"type": "Identifier",
+									"start": 188,
+									"end": 189,
+									"name": "a"
+								},
+								"operator": "??",
+								"right": {
+									"type": "LogicalExpression",
+									"start": 194,
+									"end": 206,
+									"left": {
+										"type": "Identifier",
+										"start": 194,
+										"end": 195,
+										"name": "b"
+									},
+									"operator": "??",
+									"right": {
+										"type": "BinaryExpression",
+										"start": 199,
+										"end": 206,
+										"left": {
+											"type": "Identifier",
+											"start": 199,
+											"end": 201,
+											"name": "lo"
+										},
+										"operator": "<",
+										"right": {
+											"type": "Identifier",
+											"start": 204,
+											"end": 206,
+											"name": "hi"
+										}
+									}
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 209,
+								"end": 231,
+								"left": {
+									"type": "Identifier",
+									"start": 209,
+									"end": 212,
+									"name": "max"
+								},
+								"operator": ">",
+								"right": {
+									"type": "BinaryExpression",
+									"start": 215,
+									"end": 231,
+									"left": {
+										"type": "BinaryExpression",
+										"start": 216,
+										"end": 223,
+										"left": {
+											"type": "Identifier",
+											"start": 216,
+											"end": 218,
+											"name": "hi"
+										},
+										"operator": "-",
+										"right": {
+											"type": "Identifier",
+											"start": 221,
+											"end": 223,
+											"name": "lo"
+										}
+									},
+									"operator": "*",
+									"right": {
+										"type": "Identifier",
+										"start": 227,
+										"end": 231,
+										"name": "step"
+									}
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 235,
+					"end": 304,
+					"expression": {
+						"type": "CallExpression",
+						"start": 235,
+						"end": 303,
+						"callee": {
+							"type": "Identifier",
+							"start": 235,
+							"end": 241,
+							"name": "assert"
+						},
+						"arguments": [
+							{
+								"type": "LogicalExpression",
+								"start": 242,
+								"end": 280,
+								"left": {
+									"type": "Identifier",
+									"start": 242,
+									"end": 245,
+									"name": "obj"
+								},
+								"operator": "&&",
+								"right": {
+									"type": "LogicalExpression",
+									"start": 250,
+									"end": 279,
+									"left": {
+										"type": "MemberExpression",
+										"start": 250,
+										"end": 257,
+										"object": {
+											"type": "Identifier",
+											"start": 250,
+											"end": 253,
+											"name": "obj"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 254,
+											"end": 257,
+											"name": "arr"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"operator": "&&",
+									"right": {
+										"type": "BinaryExpression",
+										"start": 261,
+										"end": 279,
+										"left": {
+											"type": "Identifier",
+											"start": 261,
+											"end": 262,
+											"name": "i"
+										},
+										"operator": "<",
+										"right": {
+											"type": "MemberExpression",
+											"start": 265,
+											"end": 279,
+											"object": {
+												"type": "MemberExpression",
+												"start": 265,
+												"end": 272,
+												"object": {
+													"type": "Identifier",
+													"start": 265,
+													"end": 268,
+													"name": "obj"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 269,
+													"end": 272,
+													"name": "arr"
+												},
+												"computed": false,
+												"optional": false
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 273,
+												"end": 279,
+												"name": "length"
+											},
+											"computed": false,
+											"optional": false
+										}
+									}
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 282,
+								"end": 302,
+								"left": {
+									"type": "Identifier",
+									"start": 282,
+									"end": 286,
+									"name": "size"
+								},
+								"operator": ">",
+								"right": {
+									"type": "BinaryExpression",
+									"start": 289,
+									"end": 302,
+									"left": {
+										"type": "BinaryExpression",
+										"start": 290,
+										"end": 297,
+										"left": {
+											"type": "Identifier",
+											"start": 290,
+											"end": 292,
+											"name": "hi"
+										},
+										"operator": "-",
+										"right": {
+											"type": "Identifier",
+											"start": 295,
+											"end": 297,
+											"name": "lo"
+										}
+									},
+									"operator": "/",
+									"right": {
+										"type": "Literal",
+										"start": 301,
+										"end": 302,
+										"value": 2,
+										"raw": "2"
+									}
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 306,
+					"end": 363,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 312,
+							"end": 362,
+							"id": {
+								"type": "Identifier",
+								"start": 312,
+								"end": 314,
+								"name": "a1"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 317,
+								"end": 362,
+								"elements": [
+									{
+										"type": "LogicalExpression",
+										"start": 318,
+										"end": 337,
+										"left": {
+											"type": "Identifier",
+											"start": 318,
+											"end": 319,
+											"name": "a"
+										},
+										"operator": "&&",
+										"right": {
+											"type": "LogicalExpression",
+											"start": 324,
+											"end": 336,
+											"left": {
+												"type": "Identifier",
+												"start": 324,
+												"end": 325,
+												"name": "b"
+											},
+											"operator": "&&",
+											"right": {
+												"type": "BinaryExpression",
+												"start": 329,
+												"end": 336,
+												"left": {
+													"type": "Identifier",
+													"start": 329,
+													"end": 331,
+													"name": "lo"
+												},
+												"operator": "<",
+												"right": {
+													"type": "Identifier",
+													"start": 334,
+													"end": 336,
+													"name": "hi"
+												}
+											}
+										}
+									},
+									{
+										"type": "BinaryExpression",
+										"start": 339,
+										"end": 361,
+										"left": {
+											"type": "Identifier",
+											"start": 339,
+											"end": 342,
+											"name": "max"
+										},
+										"operator": ">",
+										"right": {
+											"type": "BinaryExpression",
+											"start": 345,
+											"end": 361,
+											"left": {
+												"type": "BinaryExpression",
+												"start": 346,
+												"end": 353,
+												"left": {
+													"type": "Identifier",
+													"start": 346,
+													"end": 348,
+													"name": "hi"
+												},
+												"operator": "-",
+												"right": {
+													"type": "Identifier",
+													"start": 351,
+													"end": 353,
+													"name": "lo"
+												}
+											},
+											"operator": "*",
+											"right": {
+												"type": "Identifier",
+												"start": 357,
+												"end": 361,
+												"name": "step"
+											}
+										}
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 365,
+					"end": 422,
+					"expression": {
+						"type": "CallExpression",
+						"start": 365,
+						"end": 421,
+						"callee": {
+							"type": "Identifier",
+							"start": 365,
+							"end": 370,
+							"name": "check"
+						},
+						"arguments": [
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 371,
+								"end": 396,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "LogicalExpression",
+									"start": 377,
+									"end": 396,
+									"left": {
+										"type": "Identifier",
+										"start": 377,
+										"end": 378,
+										"name": "a"
+									},
+									"operator": "&&",
+									"right": {
+										"type": "LogicalExpression",
+										"start": 383,
+										"end": 395,
+										"left": {
+											"type": "Identifier",
+											"start": 383,
+											"end": 384,
+											"name": "b"
+										},
+										"operator": "&&",
+										"right": {
+											"type": "BinaryExpression",
+											"start": 388,
+											"end": 395,
+											"left": {
+												"type": "Identifier",
+												"start": 388,
+												"end": 390,
+												"name": "lo"
+											},
+											"operator": "<",
+											"right": {
+												"type": "Identifier",
+												"start": 393,
+												"end": 395,
+												"name": "hi"
+											}
+										}
+									}
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 398,
+								"end": 420,
+								"left": {
+									"type": "Identifier",
+									"start": 398,
+									"end": 401,
+									"name": "max"
+								},
+								"operator": ">",
+								"right": {
+									"type": "BinaryExpression",
+									"start": 404,
+									"end": 420,
+									"left": {
+										"type": "BinaryExpression",
+										"start": 405,
+										"end": 412,
+										"left": {
+											"type": "Identifier",
+											"start": 405,
+											"end": 407,
+											"name": "hi"
+										},
+										"operator": "-",
+										"right": {
+											"type": "Identifier",
+											"start": 410,
+											"end": 412,
+											"name": "lo"
+										}
+									},
+									"operator": "*",
+									"right": {
+										"type": "Identifier",
+										"start": 416,
+										"end": 420,
+										"name": "step"
+									}
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 424,
+					"end": 456,
+					"expression": {
+						"type": "SequenceExpression",
+						"start": 425,
+						"end": 454,
+						"expressions": [
+							{
+								"type": "LogicalExpression",
+								"start": 425,
+								"end": 442,
+								"left": {
+									"type": "Identifier",
+									"start": 425,
+									"end": 426,
+									"name": "a"
+								},
+								"operator": "&&",
+								"right": {
+									"type": "LogicalExpression",
+									"start": 431,
+									"end": 441,
+									"left": {
+										"type": "Identifier",
+										"start": 431,
+										"end": 432,
+										"name": "b"
+									},
+									"operator": "&&",
+									"right": {
+										"type": "BinaryExpression",
+										"start": 436,
+										"end": 441,
+										"left": {
+											"type": "Identifier",
+											"start": 436,
+											"end": 437,
+											"name": "c"
+										},
+										"operator": "<",
+										"right": {
+											"type": "Identifier",
+											"start": 440,
+											"end": 441,
+											"name": "d"
+										}
+									}
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 444,
+								"end": 454,
+								"left": {
+									"type": "Identifier",
+									"start": 444,
+									"end": 445,
+									"name": "e"
+								},
+								"operator": ">",
+								"right": {
+									"type": "SequenceExpression",
+									"start": 449,
+									"end": 453,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 449,
+											"end": 450,
+											"name": "f"
+										},
+										{
+											"type": "Identifier",
+											"start": 452,
+											"end": 453,
+											"name": "g"
+										}
+									]
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "ForStatement",
+					"start": 458,
+					"end": 499,
+					"init": {
+						"type": "SequenceExpression",
+						"start": 463,
+						"end": 492,
+						"expressions": [
+							{
+								"type": "LogicalExpression",
+								"start": 463,
+								"end": 480,
+								"left": {
+									"type": "Identifier",
+									"start": 463,
+									"end": 464,
+									"name": "a"
+								},
+								"operator": "&&",
+								"right": {
+									"type": "LogicalExpression",
+									"start": 469,
+									"end": 479,
+									"left": {
+										"type": "Identifier",
+										"start": 469,
+										"end": 470,
+										"name": "b"
+									},
+									"operator": "&&",
+									"right": {
+										"type": "BinaryExpression",
+										"start": 474,
+										"end": 479,
+										"left": {
+											"type": "Identifier",
+											"start": 474,
+											"end": 475,
+											"name": "c"
+										},
+										"operator": "<",
+										"right": {
+											"type": "Identifier",
+											"start": 478,
+											"end": 479,
+											"name": "d"
+										}
+									}
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 482,
+								"end": 492,
+								"left": {
+									"type": "Identifier",
+									"start": 482,
+									"end": 483,
+									"name": "e"
+								},
+								"operator": ">",
+								"right": {
+									"type": "SequenceExpression",
+									"start": 487,
+									"end": 491,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 487,
+											"end": 488,
+											"name": "f"
+										},
+										{
+											"type": "Identifier",
+											"start": 490,
+											"end": 491,
+											"name": "g"
+										}
+									]
+								}
+							}
+						]
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 497,
+						"end": 499,
+						"body": []
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 556,
+					"end": 597,
+					"expression": {
+						"type": "CallExpression",
+						"start": 556,
+						"end": 596,
+						"callee": {
+							"type": "Identifier",
+							"start": 556,
+							"end": 558,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "LogicalExpression",
+								"start": 559,
+								"end": 583,
+								"left": {
+									"type": "Identifier",
+									"start": 559,
+									"end": 560,
+									"name": "a"
+								},
+								"operator": "&&",
+								"right": {
+									"type": "LogicalExpression",
+									"start": 565,
+									"end": 582,
+									"left": {
+										"type": "Identifier",
+										"start": 565,
+										"end": 566,
+										"name": "b"
+									},
+									"operator": "&&",
+									"right": {
+										"type": "LogicalExpression",
+										"start": 571,
+										"end": 581,
+										"left": {
+											"type": "Identifier",
+											"start": 571,
+											"end": 572,
+											"name": "c"
+										},
+										"operator": "&&",
+										"right": {
+											"type": "BinaryExpression",
+											"start": 576,
+											"end": 581,
+											"left": {
+												"type": "Identifier",
+												"start": 576,
+												"end": 577,
+												"name": "d"
+											},
+											"operator": "<",
+											"right": {
+												"type": "Identifier",
+												"start": 580,
+												"end": 581,
+												"name": "e"
+											}
+										}
+									}
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 585,
+								"end": 595,
+								"left": {
+									"type": "Identifier",
+									"start": 585,
+									"end": 586,
+									"name": "f"
+								},
+								"operator": ">",
+								"right": {
+									"type": "SequenceExpression",
+									"start": 590,
+									"end": 594,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 590,
+											"end": 591,
+											"name": "g"
+										},
+										{
+											"type": "Identifier",
+											"start": 593,
+											"end": 594,
+											"name": "h"
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Every pair on the way down to the comparison stays",
+							"start": 501,
+							"end": 554
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 599,
+					"end": 635,
+					"expression": {
+						"type": "CallExpression",
+						"start": 599,
+						"end": 634,
+						"callee": {
+							"type": "Identifier",
+							"start": 599,
+							"end": 601,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "LogicalExpression",
+								"start": 602,
+								"end": 621,
+								"left": {
+									"type": "Identifier",
+									"start": 602,
+									"end": 603,
+									"name": "a"
+								},
+								"operator": "&&",
+								"right": {
+									"type": "LogicalExpression",
+									"start": 608,
+									"end": 620,
+									"left": {
+										"type": "Identifier",
+										"start": 608,
+										"end": 609,
+										"name": "b"
+									},
+									"operator": "&&",
+									"right": {
+										"type": "BinaryExpression",
+										"start": 614,
+										"end": 619,
+										"left": {
+											"type": "Identifier",
+											"start": 614,
+											"end": 615,
+											"name": "c"
+										},
+										"operator": "<",
+										"right": {
+											"type": "Identifier",
+											"start": 618,
+											"end": 619,
+											"name": "d"
+										}
+									}
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 623,
+								"end": 633,
+								"left": {
+									"type": "Identifier",
+									"start": 623,
+									"end": 624,
+									"name": "e"
+								},
+								"operator": ">",
+								"right": {
+									"type": "SequenceExpression",
+									"start": 628,
+									"end": 632,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 628,
+											"end": 629,
+											"name": "f"
+										},
+										{
+											"type": "Identifier",
+											"start": 631,
+											"end": 632,
+											"name": "g"
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 687,
+					"end": 729,
+					"expression": {
+						"type": "CallExpression",
+						"start": 687,
+						"end": 728,
+						"callee": {
+							"type": "Identifier",
+							"start": 687,
+							"end": 689,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "LogicalExpression",
+								"start": 690,
+								"end": 715,
+								"left": {
+									"type": "Identifier",
+									"start": 690,
+									"end": 691,
+									"name": "a"
+								},
+								"operator": "&&",
+								"right": {
+									"type": "LogicalExpression",
+									"start": 704,
+									"end": 714,
+									"left": {
+										"type": "Identifier",
+										"start": 704,
+										"end": 705,
+										"name": "b"
+									},
+									"operator": "&&",
+									"right": {
+										"type": "BinaryExpression",
+										"start": 709,
+										"end": 714,
+										"left": {
+											"type": "Identifier",
+											"start": 709,
+											"end": 710,
+											"name": "c"
+										},
+										"operator": "<",
+										"right": {
+											"type": "Identifier",
+											"start": 713,
+											"end": 714,
+											"name": "d"
+										}
+									},
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " k ",
+											"start": 696,
+											"end": 703
+										}
+									]
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 717,
+								"end": 727,
+								"left": {
+									"type": "Identifier",
+									"start": 717,
+									"end": 718,
+									"name": "e"
+								},
+								"operator": ">",
+								"right": {
+									"type": "SequenceExpression",
+									"start": 722,
+									"end": 726,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 722,
+											"end": 723,
+											"name": "f"
+										},
+										{
+											"type": "Identifier",
+											"start": 725,
+											"end": 726,
+											"name": "g"
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A block comment stays on its side of the pair",
+							"start": 637,
+							"end": 685
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 731,
+					"end": 773,
+					"expression": {
+						"type": "CallExpression",
+						"start": 731,
+						"end": 772,
+						"callee": {
+							"type": "Identifier",
+							"start": 731,
+							"end": 733,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "LogicalExpression",
+								"start": 734,
+								"end": 759,
+								"left": {
+									"type": "Identifier",
+									"start": 734,
+									"end": 735,
+									"name": "a"
+								},
+								"operator": "&&",
+								"right": {
+									"type": "LogicalExpression",
+									"start": 748,
+									"end": 758,
+									"left": {
+										"type": "Identifier",
+										"start": 748,
+										"end": 749,
+										"name": "b"
+									},
+									"operator": "&&",
+									"right": {
+										"type": "BinaryExpression",
+										"start": 753,
+										"end": 758,
+										"left": {
+											"type": "Identifier",
+											"start": 753,
+											"end": 754,
+											"name": "c"
+										},
+										"operator": "<",
+										"right": {
+											"type": "Identifier",
+											"start": 757,
+											"end": 758,
+											"name": "d"
+										}
+									},
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " k ",
+											"start": 739,
+											"end": 746
+										}
+									]
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 761,
+								"end": 771,
+								"left": {
+									"type": "Identifier",
+									"start": 761,
+									"end": 762,
+									"name": "e"
+								},
+								"operator": ">",
+								"right": {
+									"type": "SequenceExpression",
+									"start": 766,
+									"end": 770,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 766,
+											"end": 767,
+											"name": "f"
+										},
+										{
+											"type": "Identifier",
+											"start": 769,
+											"end": 770,
+											"name": "g"
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 775,
+					"end": 817,
+					"expression": {
+						"type": "CallExpression",
+						"start": 775,
+						"end": 816,
+						"callee": {
+							"type": "Identifier",
+							"start": 775,
+							"end": 777,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "LogicalExpression",
+								"start": 778,
+								"end": 795,
+								"left": {
+									"type": "Identifier",
+									"start": 778,
+									"end": 779,
+									"name": "a"
+								},
+								"operator": "&&",
+								"right": {
+									"type": "LogicalExpression",
+									"start": 784,
+									"end": 794,
+									"left": {
+										"type": "Identifier",
+										"start": 784,
+										"end": 785,
+										"name": "b"
+									},
+									"operator": "&&",
+									"right": {
+										"type": "BinaryExpression",
+										"start": 789,
+										"end": 794,
+										"left": {
+											"type": "Identifier",
+											"start": 789,
+											"end": 790,
+											"name": "c"
+										},
+										"operator": "<",
+										"right": {
+											"type": "Identifier",
+											"start": 793,
+											"end": 794,
+											"name": "d"
+										}
+									},
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " k ",
+											"start": 796,
+											"end": 803
+										}
+									]
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 805,
+								"end": 815,
+								"left": {
+									"type": "Identifier",
+									"start": 805,
+									"end": 806,
+									"name": "e"
+								},
+								"operator": ">",
+								"right": {
+									"type": "SequenceExpression",
+									"start": 810,
+									"end": 814,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 810,
+											"end": 811,
+											"name": "f"
+										},
+										{
+											"type": "Identifier",
+											"start": 813,
+											"end": 814,
+											"name": "g"
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

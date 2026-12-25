@@ -95,8 +95,8 @@ impl<'a> Printer<'a> {
         // Add current operator
         operators.push(ChainOperator::of(expr));
 
-        // Also flatten the right side where prettier rebalances it ([`Self::rebalanced_right`]).
-        if let Some(right_binary) = self.rebalanced_right(expr, ends_chain) {
+        // Also flatten the right side where prettier rebalances it ([`Self::flattenable_right`]).
+        if let Some(right_binary) = self.flattenable_right(expr, ends_chain) {
             self.collect_binary_chain_with_spans(
                 right_binary,
                 operands,
@@ -151,10 +151,21 @@ impl<'a> Printer<'a> {
     ) -> ChainOperand {
         let span = operand.span();
         match self.chain_end_operand_shape(operand, parent_op) {
-            ChainEndShape::Bare => ChainOperand {
-                doc: self.build_binary_operand_doc(operand, parent_op, true),
-                span,
-            },
+            ChainEndShape::Bare => {
+                // The comments a pair a region keeps around this operand prints behind its `)`
+                // ([`Self::build_minted_pair_doc`]) end the chain, so the chain's own trailing
+                // emitter prints them ([`Self::wrap_chain_with_paren_comments`]), past the
+                // continuation's indent and group: the reparse finds them there.
+                let end = self
+                    .kept_pair_trailing_region(operand)
+                    .map_or(span.end, |region| region.start);
+                ChainOperand {
+                    doc: self.with_claimed_right_spine_run(end, span.end, || {
+                        self.build_binary_operand_doc(operand, parent_op, true)
+                    }),
+                    span: Span::new(span.start, end),
+                }
+            }
             ChainEndShape::Inline { open, close } => {
                 // A run of same-line blocks stays inline, inside the kept pair.
                 let d = self.d();
@@ -237,9 +248,12 @@ impl<'a> Printer<'a> {
     /// The right side of `expr` as the binary [`Self::collect_binary_chain_link`] flattens
     /// into, if it does: prettier REBALANCES it, which removes the redundant parens
     /// (`a && (b && c)` becomes `a && b && c`, [`BinaryOperator::rebalances_with`] —
-    /// logical operators only; arithmetic preserves right-side parens), unless it is the
-    /// chain's last operand and its pair is kept for the value's end.
-    fn rebalanced_right<'e>(
+    /// logical operators only; arithmetic preserves right-side parens), unless a comma-list
+    /// region keeps the author's pair ([`Self::relational_sibling_pair_is_kept`]:
+    /// `fn(a && (b && c < d), e > (f, g))`) or it is the chain's last operand and its pair
+    /// is kept for the value's end. Read by both chain collectors, so the two cannot flatten
+    /// one chain two ways.
+    pub(in crate::printer::expressions) fn flattenable_right<'e>(
         &self,
         expr: &'e ast::BinaryExpression,
         ends_chain: bool,
@@ -249,6 +263,7 @@ impl<'a> Printer<'a> {
     {
         if let ExpressionKind::BinaryExpression(right_binary) = &self.view.expr(expr.right).kind
             && expr.operator.rebalances_with(right_binary.operator)
+            && !self.relational_sibling_pair_is_kept(self.view.expr(expr.right))
             && !(ends_chain
                 && self
                     .value_end_kept_pair(self.view.expr(expr.right))
@@ -271,10 +286,16 @@ impl<'a> Printer<'a> {
     where
         'a: 'e,
     {
+        // A statement tail asks this ahead of the chain's build, so the region's pairs are
+        // marked here first. The root link is enough: every deeper one lies in its left
+        // operand, and the last operand is in its right.
+        self.mark_relational_chain_region(binary);
         let mut node = binary;
-        while let Some(right) = self.rebalanced_right(node, true) {
+        while let Some(right) = self.flattenable_right(node, true) {
             node = right;
         }
+        // The clarity pair a region leaves out behind its closer, too: the shape asks it.
+        self.withhold_clarity_pairs_behind_region_close(node);
         match self.chain_end_operand_shape(self.view.expr(node.right), node.operator) {
             ChainEndShape::Bare => Ok(self.view.expr(node.right)),
             ChainEndShape::Inline { close, .. } | ChainEndShape::Opened { close, .. } => Err(close),
@@ -502,28 +523,48 @@ impl<'a> Printer<'a> {
         // operand's own group ([`Printer::build_value_with_outermost_owned_comment`]).
         // Asked only where the pair is KEPT — see that seam's ⚠️.
         if self.needs_parens(operand, ctx) || (is_right && self.is_dividend_tail(operand)) {
-            // A pair the printer MINTS around an operand whose right spine ends in stripped
-            // shells: the shells' same-line blocks print after the minted `)`, where the
-            // reparse reads them (the shell-trailing gap of the pair it now sees).
-            let region = self.minted_pair_trailing_region(operand, MintedPairFollower::Operator);
-            let build = || {
-                let inner = self.build_value_with_outermost_owned_comment(operand, || {
-                    self.build_chain_aware_operand_doc(operand)
-                });
-                self.build_operand_pair_doc(operand, inner)
-            };
-            let Some(region) = region else {
-                return build();
-            };
-            let outer = self.claimed_right_spine_run.replace(Some(region));
-            let pair = build();
-            self.claimed_right_spine_run.set(outer);
-            let mut parts: DocBuf = smallvec![pair];
-            self.append_trailing_paren_comments(&mut parts, region.start, region.end);
-            self.d().concat(&parts)
+            let region_pair = is_right && self.relational_sibling_pair_is_kept(operand);
+            self.build_behind_leading_run_if(operand, region_pair, || {
+                self.build_minted_pair_doc(operand, || {
+                    let inner = self.build_pair_interior(operand, || {
+                        self.build_chain_aware_operand_doc(operand)
+                    });
+                    self.build_operand_pair_doc(operand, inner)
+                })
+            })
         } else {
             self.build_chain_aware_operand_doc(operand)
         }
+    }
+
+    /// `build`'s pair around `operand`, with the comments of the stripped shells the operand's
+    /// right spine ends in printed after the pair's `)`
+    /// ([`Self::minted_pair_trailing_region`]), where the reparse reads them: the
+    /// shell-trailing gap of the pair it now sees.
+    pub(in crate::printer) fn build_minted_pair_doc(
+        &self,
+        operand: &Expression,
+        build: impl FnOnce() -> DocId,
+    ) -> DocId {
+        let Some(region) = self.minted_pair_trailing_region(operand, MintedPairFollower::Operator)
+        else {
+            return build();
+        };
+        let pair = self.with_claimed_right_spine_run(region.start, region.end, build);
+        let mut parts: DocBuf = smallvec![pair];
+        self.append_trailing_paren_comments(&mut parts, region.start, region.end);
+        self.d().concat(&parts)
+    }
+
+    /// The region at the end of `operand` a pair kept around it prints behind its `)`
+    /// ([`Self::minted_pair_trailing_region`]).
+    pub(in crate::printer) fn kept_pair_trailing_region(
+        &self,
+        operand: &Expression,
+    ) -> Option<Span> {
+        self.relational_sibling_pair_is_kept(operand)
+            .then(|| self.minted_pair_trailing_region(operand, MintedPairFollower::Operator))
+            .flatten()
     }
 
     /// Whether the stripped shells on `expr`'s left spine hold a comment that breaks the line

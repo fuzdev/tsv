@@ -212,20 +212,24 @@ impl<'a> Printer<'a> {
     #[cold]
     #[inline(never)]
     fn region_close_opens_on_angle_bracket(&self, close: &ast::BinaryExpression) -> bool {
-        region_close_opens_on_angle_bracket(self.view, close, self.in_for_init.get(), |operand| {
-            self.source_holds_pair_around(operand)
-        })
+        region_close_opens_on_angle_bracket(
+            self.view,
+            close,
+            self.in_for_init.get(),
+            |operand| self.source_holds_pair_around(operand),
+            |operand| self.region_adds_pair(operand),
+        )
     }
 
     /// The pairs a comma-list region keeps where the author wrote them, asked only in a
-    /// document that marked one: an authored pair around a node holding a comparison, at
-    /// every position ([`Self::relational_sibling_pair_is_kept`]), and the shell around an
+    /// document that marked one: an authored pair around a node holding either end of it, at
+    /// every position ([`Self::region_adds_pair`]), and the shell around an
     /// assignment target or the head a `typeof` / unary `-` operand opens on
     /// ([`Self::region_keeps_shell`]).
     #[cold]
     #[inline(never)]
     fn region_keeps_authored_pair(&self, expr: &ast::Expression, ctx: ParenContext) -> bool {
-        self.relational_sibling_pair_is_kept(expr)
+        self.region_adds_pair(expr)
             || (matches!(
                 ctx,
                 ParenContext::AssignmentTarget { .. }
@@ -335,6 +339,21 @@ impl<'a> Printer<'a> {
         ctx: ParenContext,
     ) -> bool {
         self.needs_parens(expr, ctx) || self.is_dividend_tail(expr)
+    }
+
+    /// Whether the pair `expr` prints at an operand's end ([`Self::needs_parens_at_operand_end`])
+    /// is a comma-list region's alone. A host with a pair of its own around the operand — the
+    /// unary shell that holds a comment, the angle-bracket cast's broken one — prints that one
+    /// pair for both: on the next pass its own is the author's, which the region would keep
+    /// inside it.
+    pub(in crate::printer) fn operand_pair_is_the_regions(
+        &self,
+        expr: &ast::Expression,
+        ctx: ParenContext,
+    ) -> bool {
+        self.region_adds_pair(expr)
+            && !needs_parens(self.view, expr, ctx, self.in_for_init.get())
+            && !self.is_dividend_tail(expr)
     }
 
     /// Whether `expr` is a function or class expression a division's left operand ends on
