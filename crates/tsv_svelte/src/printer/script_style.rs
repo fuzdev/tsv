@@ -7,7 +7,7 @@
 use crate::ast;
 use crate::printer::Printer;
 use tsv_lang::TAB_WIDTH;
-use tsv_lang::doc::{self, DocBuf, DocContext, arena::DocId};
+use tsv_lang::doc::{self, DocBuf, arena::DocId};
 
 impl<'a> Printer<'a> {
     /// Format a Script tag
@@ -201,8 +201,8 @@ impl<'a> Printer<'a> {
     /// or the total line width exceeds print_width.
     ///
     /// `has_content`: when false, the closing tag follows on the same line
-    /// (e.g., `<script lang="ts"></script>`), so the render reserves its width on the
-    /// tag's last line.
+    /// (e.g., `<script lang="ts"></script>`), so the tag is measured with it. The caller
+    /// writes it.
     ///
     /// Flat: `<tag attr1 attr2>`
     /// Break: `<tag\n\tattr1\n\tattr2\n>`
@@ -239,16 +239,21 @@ impl<'a> Printer<'a> {
         };
 
         // When empty (no content), the closing tag follows on the same line as the tag's
-        // `>`: `<script lang="ts"></script>`. A measurement-only trailing node (it renders
-        // nothing) reserves its width, so the group breaks when that whole line exceeds
-        // print_width.
-        let doc = if has_content {
-            group
+        // `>`: `<script lang="ts"></script>`. It is in the doc to be measured, so the group
+        // breaks when that whole line exceeds print_width, and dropped from the rendered
+        // piece: every caller closes its section itself, a frozen body's included
+        // (`write_frozen_section`).
+        let (doc, closing_len) = if has_content {
+            (group, 0)
         } else {
-            // "</tag>" = 3 + tag_name.len()
-            let closing_tag_width = 3 + tag_name.len();
-            let marker = d.with_context(d.empty(), DocContext::reserving(closing_tag_width));
-            d.concat(&[group, marker])
+            let mut w = d.pool_writer();
+            w.push_str("</");
+            w.push_str(tag_name);
+            w.push('>');
+            (
+                d.concat(&[group, w.finish_text()]),
+                "</>".len() + tag_name.len(),
+            )
         };
         let col = self.buffer.current_column(TAB_WIDTH);
         // Render into the arena-parked scratch (one warm buffer, no per-tag alloc).
@@ -261,7 +266,7 @@ impl<'a> Printer<'a> {
             self.source(),
             &mut output,
         );
-        self.write(&output);
+        self.write(&output[..output.len() - closing_len]);
         self.arena.park_render_scratch(output);
     }
 }

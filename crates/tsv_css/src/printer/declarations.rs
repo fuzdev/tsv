@@ -498,7 +498,7 @@ impl<'a> Printer<'a> {
         };
         // The list's flat form was refused above, and the declaration doc's own flat try
         // would refuse it too, so the doc renders directly.
-        self.render_arena_doc(doc);
+        self.render_arena_doc(doc, "");
         self.write_declaration_end(decl);
     }
 
@@ -728,8 +728,8 @@ impl<'a> Printer<'a> {
     /// Print declaration with function value.
     ///
     /// A comment-free value renders through the shared `build_value_function_doc`
-    /// group: the renderer's own fit check — with the trailing `;` reserved via
-    /// `write_arena_doc_reserving` — decides flat-vs-wrapped, so the wrap decision
+    /// group: the renderer's own fit check — with the trailing `;` behind it, via
+    /// `write_arena_doc_before` — decides flat-vs-wrapped, so the wrap decision
     /// and the emission are a single doc and cannot drift. A value with comments
     /// stays on the imperative source-extraction path, since CSS value comments
     /// aren't stored in the AST and so can't be expressed as a doc — but it takes the
@@ -755,8 +755,17 @@ impl<'a> Printer<'a> {
             // prettier. The tail comes from `declaration_tail`, spelled by the same
             // `for_each_important_tail_piece` walk the emit writes from, so measure and
             // emit can't drift.
-            let tail_width = visual_width(&self.declaration_tail(decl), TAB_WIDTH);
-            self.write_arena_doc_reserving(doc, 1 + tail_width);
+            if decl.is_important() {
+                let mut tail = self.declaration_tail(decl);
+                if tail.contains('\n') {
+                    self.write_arena_doc_reserving(doc, 1 + visual_width(&tail, TAB_WIDTH));
+                } else {
+                    tail.push(';');
+                    self.write_arena_doc_before(doc, &tail);
+                }
+            } else {
+                self.write_arena_doc_before(doc, ";");
+            }
         }
         self.write_declaration_end(decl);
     }
@@ -1170,7 +1179,7 @@ impl<'a> Printer<'a> {
         let closing_comma = list_has_closing_comma(self.source, values, span.end_usize());
         for (i, val) in values.iter().enumerate() {
             self.write_indent();
-            // Every item reserves what its own line ends with, so a wrappable item breaks
+            // Every item is measured with what its own line ends with, so a wrappable item breaks
             // that many columns early rather than letting the terminator push the line to
             // 101 (matching prettier and tsv's hard-print-width stance). That is the `,` a
             // non-final item takes, or the `;` a final one does — except when a closing
@@ -1178,11 +1187,6 @@ impl<'a> Printer<'a> {
             // List value self-wraps via `build_space_fill_value_doc`'s
             // `group(indent(fill))`; a non-List value (e.g. a gradient function) wraps via
             // its own value group.
-            let reserve = if closing_comma && i == values.len() - 1 {
-                2
-            } else {
-                1
-            };
             let doc = if let CssValue::List {
                 values: list_values,
                 ..
@@ -1203,9 +1207,11 @@ impl<'a> Printer<'a> {
             } else {
                 self.build_css_value_doc(val)
             };
-            self.write_arena_doc_reserving(doc, reserve);
             if i < values.len() - 1 {
+                self.write_arena_doc_before(doc, ",");
                 self.write(",\n");
+            } else {
+                self.write_arena_doc_before(doc, if closing_comma { ",;" } else { ";" });
             }
         }
         if closing_comma {

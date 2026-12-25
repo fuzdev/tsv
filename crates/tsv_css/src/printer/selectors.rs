@@ -9,7 +9,7 @@
 // ## Architecture
 //
 // Doc-first (like `values.rs`): every selector is built as ONE `group`/`indent`/
-// `line`/`softline` doc tree and rendered once via `write_arena_doc_reserving`. The
+// `line`/`softline` doc tree and rendered once via `write_arena_doc_before`. The
 // renderer makes the wrapping decisions, so width measurement and emission share a
 // single representation — there is no separate measurement pass to drift from
 // emission. The list level (the "2+ selectors always break" rule and the
@@ -79,11 +79,11 @@ impl<'a> Printer<'a> {
             return;
         }
         // What the rule writes after its selector on the last line: the block's ` {`.
-        let block_open = " {".len();
+        let block_open = " {";
         if self.has_comments_to_emit_between(list.span.start, list.span.end) {
             // The inline form: its last line is the list's, the ` {` behind it.
             let doc = self.build_comma_list_doc(selectors, false);
-            self.write_arena_doc_reserving(doc, block_open);
+            self.write_arena_doc_before(doc, block_open);
             return;
         }
         if selectors.len() >= 2 {
@@ -102,8 +102,8 @@ impl<'a> Printer<'a> {
                     self.write(",\n");
                     self.write_indent();
                 }
-                let suffix = if i == last { block_open } else { ",".len() };
-                self.print_complex_selector(complex, suffix);
+                let tail = if i == last { block_open } else { "," };
+                self.print_complex_selector(complex, tail);
             }
         } else {
             self.print_complex_selector(&selectors[0], block_open);
@@ -113,12 +113,12 @@ impl<'a> Printer<'a> {
     /// Format a selector list in a nested context that wraps inside its own
     /// parentheses — `@scope (root) to (limit)`. The caller writes the `(`/`)`; this
     /// renders the inner list, breaking each selector onto its own indented line
-    /// when the line, with `reserve` behind it, does not fit (never the always-break
+    /// when the line, with `tail` behind it, does not fit (never the always-break
     /// top-level rule).
     ///
-    /// `reserve` is the width of what the caller writes after the list on its line — the
-    /// `)` and everything behind it up to the next place a break can land — which the fit
-    /// reserves on the list's last line, so the list opens rather than leave that line over
+    /// `tail` is what the caller writes after the list on its line — the
+    /// `)` and everything behind it up to the next place a break can land — which is
+    /// measured with the list's last line, so the list opens rather than leave that line over
     /// the print width; a selector the open list puts on a line of its own is measured
     /// through what follows it there — its `,`, or nothing for the last, whose `)` lands on
     /// the next line.
@@ -132,7 +132,7 @@ impl<'a> Printer<'a> {
         &mut self,
         list: &ast::SelectorList,
         paren: Span,
-        reserve: usize,
+        tail: &str,
     ) {
         if self.view.complex_selectors(list.selectors).is_empty() {
             return;
@@ -143,7 +143,7 @@ impl<'a> Printer<'a> {
         // trailing softline so the closing `)` (written by the caller) lands at the
         // base level when broken.
         let doc = d.group(d.concat(&[d.indent(d.concat(&[d.softline(), inner])), d.softline()]));
-        self.write_arena_doc_reserving(doc, reserve);
+        self.write_arena_doc_before(doc, tail);
     }
 
     /// The contents of a selector list in PARENS — a pseudo-class's argument list (`:is()`,
@@ -276,14 +276,14 @@ impl<'a> Printer<'a> {
         d.concat(&parts)
     }
 
-    /// Render a single complex selector by building its doc and printing it, charging
-    /// the `suffix` columns written after it (` {` or `,`) to its last line alone, so a
+    /// Render a single complex selector by building its doc and printing it, measuring
+    /// the `tail` written after it (` {` or `,`) with its last line alone, so a
     /// selector that would overflow once the punctuation lands breaks, while a line a
     /// later break ends (the head before a broken pseudo's argument list) is measured
     /// without it.
-    fn print_complex_selector(&mut self, complex: &ast::ComplexSelector, suffix: usize) {
+    fn print_complex_selector(&mut self, complex: &ast::ComplexSelector, tail: &str) {
         let doc = self.build_complex_selector_doc(complex);
-        self.write_arena_doc_reserving(doc, suffix);
+        self.write_arena_doc_before(doc, tail);
     }
 
     //

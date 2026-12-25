@@ -568,11 +568,11 @@ impl<'a> Printer<'a> {
     /// space too (`.a\ `, a class named `a `), with the `,` / ` {` its caller appends landing
     /// right after it: trim the payload and the stranded backslash escapes that punctuation
     /// instead (`.a\ , .b` → `.a\,`, one class named `a,` — the selector list is gone).
-    /// [`Self::write_arena_doc_reserving`] — selectors, at-rule preludes and the `@scope`
-    /// clause's selector list — does the same, for the same reason.
+    /// [`Self::write_arena_doc_before`] — selectors and at-rule preludes — does the same, for
+    /// the same reason.
     pub(crate) fn write_arena_doc(&mut self, d: DocId) {
         if !self.try_write_arena_doc_flat(d, 0) {
-            self.render_arena_doc(d);
+            self.render_arena_doc(d, "");
         }
     }
 
@@ -593,8 +593,9 @@ impl<'a> Printer<'a> {
     }
 
     /// Render a doc through the CSS entry point (escape-aware line trims, no final-line
-    /// trim) and write it.
-    fn render_arena_doc(&mut self, d: DocId) {
+    /// trim) and write it, less the `tail` it ends in: text its caller put there to be
+    /// measured and writes itself ([`Self::write_arena_doc_before`]).
+    fn render_arena_doc(&mut self, d: DocId, tail: &str) {
         let current_col = self.current_column();
         // Render into the arena-parked scratch: one warm buffer across the
         // file's rules instead of an alloc/free per rule.
@@ -619,34 +620,51 @@ impl<'a> Printer<'a> {
             &mut output,
             opens_on_indentation,
         );
-        self.write(&output);
+        debug_assert!(output.ends_with(tail), "the doc ends in its tail");
+        self.write(&output[..output.len() - tail.len()]);
         self.arena.park_render_scratch(output);
     }
 
-    /// Render a doc, charging `reserve` columns of trailing punctuation the caller
-    /// writes after it (a declaration's `;`, a selector's `,` or ` {`, the ` {`/`;` after
-    /// an at-rule prelude, the `)` after an `@scope` clause's selector list) to the doc's
-    /// **last line** only.
+    /// Write a doc its caller follows with `tail` on the doc's **last line** — a selector's
+    /// `,` or ` {`, the ` {` or `;` after an at-rule prelude, a list item's `,` — fitted with
+    /// that text behind it. The tail is one line, and it stays the caller's to write.
     ///
-    /// The render appends a measurement-only trailing node (it renders nothing) after the
-    /// doc. A group whose flat line runs to the doc's end reaches that node and counts it,
-    /// but a group a later break separates from it (a nested `calc`, a pseudo's argument
-    /// list followed by another one, a `:global(…)` argument's inner line) stops its
-    /// look-ahead at that break and never reserves the columns — prettier's rule, where
-    /// the punctuation is printed after the doc and only the line it lands on carries it.
-    /// A fill-based prelude carries the reserve as its own context too
-    /// (`DocContext::reserving`), for the final-segment measures that take no look-ahead.
+    /// The render gets the tail as ordinary text after the doc. A group whose flat line runs
+    /// to the doc's end reaches it and counts it, but a group a later break separates from it
+    /// (a nested `calc`, a pseudo's argument list followed by another one, a `:global(…)`
+    /// argument's inner line) stops its look-ahead at that break and does not — prettier's
+    /// rule, where the punctuation is printed after the doc and only the line it lands on
+    /// carries it.
     ///
-    /// The flat write-out is tried first with the reserve charged against its budget, so
-    /// the doc that fits — nearly every one — builds no marker: a doc written flat is one
-    /// line, its last, and the flat walk charges the reserve as the trailing node would
-    /// (`print_width − reserve − column` against the doc's width), so the two accept the
-    /// same docs.
+    /// The rendered tail is dropped rather than kept, because what the caller writes is not
+    /// always the text it measures: a comment can stand between a selector and its ` {`, and
+    /// the block opener gives up its space to a selector ending in one
+    /// ([`Self::write_block_open`]).
+    ///
+    /// The flat write-out is tried first with the tail's width charged against its budget, so
+    /// the doc that fits — nearly every one — builds no node for it: a doc written flat is one
+    /// line, its last, and the two accept the same docs.
     ///
     /// Preserves the rendered piece's trailing whitespace for the same reason
-    /// [`Self::write_arena_doc`] does — and the reserve is *precisely* the punctuation
-    /// that makes it matter: a selector can end in an escaped space (`.a\ `), and the `,`,
-    /// ` {` or `)` the caller appends lands right after it.
+    /// [`Self::write_arena_doc`] does — and the tail is *precisely* the punctuation that makes
+    /// it matter: a selector can end in an escaped space (`.a\ `), and the `,` or ` {` lands
+    /// right after it.
+    pub(crate) fn write_arena_doc_before(&mut self, doc: DocId, tail: &str) {
+        debug_assert!(!tail.contains('\n'), "a tail is one line");
+        if self.try_write_arena_doc_flat(doc, printing::visual_width(tail, TAB_WIDTH)) {
+            return;
+        }
+        let doc = if tail.is_empty() {
+            doc
+        } else {
+            let d = self.d();
+            d.concat(&[doc, d.text_pooled(tail)])
+        };
+        self.render_arena_doc(doc, tail);
+    }
+
+    /// [`Self::write_arena_doc_before`] for a tail only its width is known of: `reserve`
+    /// columns behind the doc's last line, charged by a node that renders nothing.
     pub(crate) fn write_arena_doc_reserving(&mut self, doc: DocId, reserve: usize) {
         if self.try_write_arena_doc_flat(doc, reserve) {
             return;
@@ -658,7 +676,7 @@ impl<'a> Printer<'a> {
             let marker = d.with_context(d.empty(), DocContext::reserving(reserve));
             d.concat(&[doc, marker])
         };
-        self.render_arena_doc(reserved);
+        self.render_arena_doc(reserved, "");
     }
 
     /// Get the formatted output

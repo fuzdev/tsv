@@ -7,7 +7,7 @@
 // ## Architecture
 //
 // Doc-first (like `selectors.rs`/`values.rs`): each prelude is built as one doc tree
-// and rendered through the renderer via the shared `write_arena_doc_reserving` (the
+// and rendered through the renderer via the shared `write_arena_doc_before` (the
 // writer the `@scope` clause's selector list uses too), so the wrap decision and emission
 // share a single representation — no measurement pass to drift from emission. `@supports`/`@container`
 // conditions and the `@media`/`@import` single-query `and`/`or` wrap are `fill`s; the
@@ -29,7 +29,6 @@ use crate::ast;
 use crate::whitespace::Edge;
 use tsv_lang::Span;
 use tsv_lang::doc::{DocBuf, DocContext, arena::DocId};
-use tsv_lang::printing::visual_width;
 use tsv_lang::{PRINT_WIDTH, TAB_WIDTH};
 
 /// Whether `atom` is a media-query `and`/`or` connector (ASCII case-insensitive per
@@ -105,11 +104,10 @@ fn media_query_list(content: &str) -> MediaQueryList<'_> {
     }
 }
 
-/// The display width of `text`'s first line — what a text written after a doc adds to the
-/// doc's last line, and so what the doc is fitted against. A gap's text spans lines only
-/// through a multi-line comment.
-fn first_line_width(text: &str) -> usize {
-    visual_width(text.split('\n').next().unwrap_or(text), TAB_WIDTH)
+/// `text`'s first line — what a text written after a doc adds to the doc's last line, and so
+/// what the doc is fitted against. A gap's text spans lines only through a multi-line comment.
+fn first_line(text: &str) -> &str {
+    text.split('\n').next().unwrap_or(text)
 }
 
 /// Where an at-rule's prelude region ends: its block's `{`, or its statement's `;` — the far
@@ -160,15 +158,15 @@ impl<'a> ConditionKind<'a> {
 }
 
 /// The render context of an at-rule prelude's `and`/`or` fill (`@media`, `@supports`,
-/// `@container`): the `;`/`{` reserve, and the head marked **glued** — the at-rule's name and
-/// its space are written ahead of the doc, so nothing in the fill separates the first
+/// `@container`): the head marked **glued** — the at-rule's name and its space are written
+/// ahead of the doc, so nothing in the fill separates the first
 /// segment from them, and the fill's fresh-line drop may not land in front of it. Without
 /// the mark an over-wide first segment (a long feature value, a multi-line comment whose
 /// first line overruns) dropped to its own line and left the name's space stranded as
 /// trailing whitespace (`@media ⏎\t\t(min-width: …`). The head renders in place and the
 /// wrap lands at the `and` after it (`prelude_first_segment_long_prettier_divergence`).
-fn prelude_fill_context(reserve: usize) -> DocContext {
-    DocContext::reserving(reserve).with_glued_lead(true)
+fn prelude_fill_context() -> DocContext {
+    DocContext::default().with_glued_lead(true)
 }
 
 impl<'a> Printer<'a> {
@@ -248,14 +246,14 @@ impl<'a> Printer<'a> {
                             continue;
                         }
                         // Doc-based formatting normalizes quotes and spacing. The last
-                        // value is followed by the rule's `;`, so reserve it — a value
+                        // value is followed by the rule's `;`, so it is measured with it — a value
                         // group that can break (`supports(…)`, `layer(…)`) must break one
                         // column sooner, the same boundary the media-query fill above
                         // already measures for itself. Without it a 101-char
                         // `@import … supports(…);` sat one char over print width.
-                        let reserve = usize::from(i == values.len() - 1 && atrule.block.is_none());
+                        let is_statement_end = i == values.len() - 1 && atrule.block.is_none();
                         let doc = self.build_css_value_doc(value);
-                        self.write_arena_doc_reserving(doc, reserve);
+                        self.write_arena_doc_before(doc, if is_statement_end { ";" } else { "" });
                         prev_end = value.span().end;
                     }
                     // Trailing comments between the last value and the `;` (e.g.
@@ -377,14 +375,13 @@ impl<'a> Printer<'a> {
     ///     (orientation: landscape) {
     /// ```
     fn print_media_prelude(&mut self, content: &str, has_block: bool) {
-        let reserve = if has_block { " {".len() } else { 0 };
-        let doc = self.build_media_prelude_doc(content, reserve);
-        self.write_arena_doc_reserving(doc, reserve);
+        let doc = self.build_media_prelude_doc(content);
+        self.write_arena_doc_before(doc, if has_block { " {" } else { "" });
     }
 
     /// Build the doc tree for a media-reader prelude — `@media` or `@custom-media` (see
     /// `print_media_prelude`).
-    fn build_media_prelude_doc(&self, content: &str, reserve: usize) -> DocId {
+    fn build_media_prelude_doc(&self, content: &str) -> DocId {
         let d = self.d();
         // Normalize numbers + string quotes in the raw prelude (`.5px` → `0.5px`,
         // `"x"` → `'x'`). Comments preserved. `@media` and `@custom-media` are the two
@@ -431,7 +428,7 @@ impl<'a> Printer<'a> {
 
         // Single query: wrap greedily at its `and`/`or` boundaries. `text` already has a
         // deletable closing comma removed, and keeps one the entries need (`@media ,`).
-        self.build_and_or_wrap_doc(text, reserve)
+        self.build_and_or_wrap_doc(text)
     }
 
     /// Build an `and`/`or`-wrapping fill for a single media query (raw string).
@@ -460,7 +457,7 @@ impl<'a> Printer<'a> {
     /// [`Self::write_condition_prelude`]), so the guard belongs here at the source rather
     /// than at either tail. The leading end is the same question read from the other side,
     /// and `!segment.is_empty()` already answers it.
-    fn build_and_or_wrap_doc(&self, query: &str, reserve: usize) -> DocId {
+    fn build_and_or_wrap_doc(&self, query: &str) -> DocId {
         let d = self.d();
         let atoms = value_normalization::split_by_space_preserving_parens(query);
 
@@ -494,7 +491,7 @@ impl<'a> Printer<'a> {
         }
 
         let fill = d.fill(&fill_parts);
-        let fill = d.with_context(fill, prelude_fill_context(reserve));
+        let fill = d.with_context(fill, prelude_fill_context());
         d.indent(fill)
     }
 
@@ -610,19 +607,14 @@ impl<'a> Printer<'a> {
         // The tail gap's far end: the block's `{`, or the statement's `;`.
         let region_end = prelude_region_end(atrule);
 
-        let reserve = if atrule.block.is_some() {
-            " {".len()
-        } else {
-            0
-        };
         let doc = self.build_condition_query_doc(
             kind,
             condition,
             name_end_pos,
             (prelude_span, region_end),
-            reserve,
         );
-        self.write_arena_doc_reserving(doc, reserve);
+        let tail = if atrule.block.is_some() { " {" } else { "" };
+        self.write_arena_doc_before(doc, tail);
     }
 
     /// Build the doc for an `@import` prelude's `supports()` call.
@@ -733,9 +725,7 @@ impl<'a> Printer<'a> {
     /// A single condition has no break point — it's a plain concat (head, content, tail),
     /// emitted inline like prettier. Two or more conditions become `indent(fill([...]))`:
     /// the connector (`and`/`or`) and any comments split around it ride a breakable
-    /// separator (the connector stays on the line before the break), and the trailing
-    /// ` {`/`;` is reserved via the fill's `trailing_reserve` so the boundary breaks at
-    /// print width.
+    /// separator (the connector stays on the line before the break).
     ///
     /// Every gap of the query — ahead of each part, split at the part's connector run into
     /// the side before the run and the side after it, and the tail after the last part — is
@@ -754,7 +744,6 @@ impl<'a> Printer<'a> {
         condition: &ast::ConditionQuery,
         name_end_pos: u32,
         (prelude_span, region_end): (Span, u32),
-        reserve: usize,
     ) -> DocId {
         let d = self.d();
         let parts = self.view.condition_parts(condition.parts);
@@ -908,7 +897,7 @@ impl<'a> Printer<'a> {
         }
 
         let fill = d.fill(&fill_parts);
-        let fill = d.with_context(fill, prelude_fill_context(reserve));
+        let fill = d.with_context(fill, prelude_fill_context());
         d.indent(fill)
     }
 
@@ -1128,7 +1117,7 @@ impl<'a> Printer<'a> {
         // What follows the last clause's list on its line: its `)`, the pre-`{` gap (only
         // when a clause exists — a bare `@scope /* c */ {` comment is the leading gap
         // above), and the terminator the at-rule writes after the prelude.
-        let terminator_width = if atrule.block.is_some() { 2 } else { 1 };
+        let terminator = if atrule.block.is_some() { " {" } else { ";" };
         let last_end = limit
             .map(|l| l.clause.paren.end)
             .or_else(|| root.map(|r| r.paren.end));
@@ -1139,12 +1128,10 @@ impl<'a> Printer<'a> {
         // The terminator lands on the tail's last line, so it counts against the clause's
         // line only when the tail stays on it (a multi-line comment in the pre-`{` gap
         // carries it down).
-        let tail_width = first_line_width(&tail)
-            + if tail.contains('\n') {
-                0
-            } else {
-                terminator_width
-            };
+        let mut tail_line = String::from(first_line(&tail));
+        if !tail.contains('\n') {
+            tail_line.push_str(terminator);
+        }
 
         match (root, limit) {
             (Some(root), Some(limit)) => {
@@ -1171,16 +1158,18 @@ impl<'a> Printer<'a> {
                 let limit_is_empty = limit_paren[1..limit_paren.len() - 1]
                     .bytes()
                     .all(|b| b.is_ascii_whitespace());
-                let root_suffix =
-                    first_line_width(&bridge) + if limit_is_empty { tail_width } else { 0 };
+                let mut root_line = String::from(first_line(&bridge));
+                if limit_is_empty {
+                    root_line.push_str(&tail_line);
+                }
                 self.write(if claimed { "(" } else { " (" });
-                self.print_selector_list_nested(&root.list, root.paren, root_suffix);
+                self.print_selector_list_nested(&root.list, root.paren, &root_line);
                 self.write(&bridge);
-                self.print_selector_list_nested(&limit.clause.list, limit.clause.paren, tail_width);
+                self.print_selector_list_nested(&limit.clause.list, limit.clause.paren, &tail_line);
             }
             (Some(clause), None) => {
                 self.write(if claimed { "(" } else { " (" });
-                self.print_selector_list_nested(&clause.list, clause.paren, tail_width);
+                self.print_selector_list_nested(&clause.list, clause.paren, &tail_line);
             }
             (None, Some(limit)) => {
                 self.write(if claimed { "to" } else { " to" });
@@ -1190,7 +1179,7 @@ impl<'a> Printer<'a> {
                     before_token,
                 );
                 self.write(if claimed { "(" } else { " (" });
-                self.print_selector_list_nested(&limit.clause.list, limit.clause.paren, tail_width);
+                self.print_selector_list_nested(&limit.clause.list, limit.clause.paren, &tail_line);
             }
             (None, None) => return,
         }
@@ -1265,11 +1254,11 @@ impl<'a> Printer<'a> {
 
         // The terminator follows the group on its last line: `;` for the statement form,
         // ` {` for a block (not `@custom-selector` grammar, but accepted like any prelude).
-        let reserve = if atrule.block.is_some() { 2 } else { 1 };
+        let tail = if atrule.block.is_some() { " {" } else { ";" };
         if !claimed {
             self.write(" ");
         }
-        self.write_arena_doc_reserving(doc, reserve);
+        self.write_arena_doc_before(doc, tail);
 
         // Trailing gap: after the list, before the `;` / `{` (the prelude span's end).
         self.write_prelude_gap(list.span.end, span.end, Edge::Flush);
@@ -1345,8 +1334,8 @@ impl<'a> Printer<'a> {
         if text.contains("/*") || queries.len() <= 1 {
             // `text` already has a deletable closing comma removed, and keeps one the
             // entries need (`@import url('a.css'),;`).
-            let doc = self.build_and_or_wrap_doc(text, 1);
-            self.write_arena_doc_reserving(doc, 1);
+            let doc = self.build_and_or_wrap_doc(text);
+            self.write_arena_doc_before(doc, ";");
         } else {
             self.print_import_media_query_fill(&queries, closing_comma);
         }
