@@ -1053,7 +1053,12 @@ refused are those that can be read off where the type grammar stopped:
   name `c.d`, `(c) < d >> (e, f)` as a nested list closed with the outer one). Those two
   tokens are all a name continues with where a parenthesized type stops, so a pair ahead
   of any other token is no refusal: `fn(a < b, (c & d) !== 0 && e > (f, g))` and
-  `fn(a < b, (c)(d) > (e, f))` are two comparisons;
+  `fn(a < b, (c)(d) > (e, f))` are two comparisons. Nor is one the printer keeps ahead of a
+  `<<`, past a line break too, where it is the operand's whole text so far: the shells of
+  *names alone behind a `<<`* above (`fn(i < n, (b & 255) << 8, h >>> (32 - r))`,
+  [relational_sibling_kept_pair_shift](../tests/fixtures/typescript/expressions/binary/relational_sibling_kept_pair_shift/)).
+  Behind a `|` or a `&`, or doubled, such a pair is still refused
+  (`fn(a < b, e | (c & d) << 8, f >>> (g - 1))`);
 - **at a `[` or a `<` past a line break** — the break ends a type and the printer folds
   it (`c⏎[d]` prints as the indexed access `c[d]`, `c⏎<d>` as the reference `c<d>` with
   its own argument list).
@@ -1062,7 +1067,7 @@ Each would print two comparisons as a line every parser reads as a call, so the 
 error stands instead —
 [relational_sibling_value_tail_refused](../tests/fixtures/typescript/expressions/binary/relational_sibling_value_tail_refused_svelte_divergence/).
 The refusal asks where the list stopped, and never whether the rewritten tokens would
-reach the `>` or whether the printer strips the pair at all, so it is wider than the
+reach the `>` or, that `<<` aside, whether the printer strips the pair, so it is wider than the
 hazard (`fn(a < b, (c | d).e > (f, g))` is refused with the rest), and narrower in one
 place: a shell behind a PREFIX operator stops the list AT its `(`, which reads there as a
 call's. Wherever such a shell stands in the tail

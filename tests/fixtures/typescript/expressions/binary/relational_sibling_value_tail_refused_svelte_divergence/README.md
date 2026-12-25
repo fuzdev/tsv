@@ -21,15 +21,18 @@ list**, which is read off where the type grammar stopped:
   name left bare takes the member or the list behind it: `(c).d` prints as `c.d`, a
   qualified name, and `(c) < d >> (e, f)` as `c < d >> (e, f)`, a nested list closed with
   the outer one. A pair ahead of any other token is no refusal
-  (`fn(a < b, (c & d) !== 0 && e > (f, g))` is two comparisons);
+  (`fn(a < b, (c & d) !== 0 && e > (f, g))` is two comparisons), nor is one the printer
+  keeps ahead of a `<<`, where it is the operand's whole text so far
+  ([relational_sibling_kept_pair_shift](../relational_sibling_kept_pair_shift/)); behind a `|`
+  or a `&`, or doubled, it is still refused;
 - **at a `[` or a `<` past a line break** — the break ends a type, and the printer folds
   it: `c⏎[d]` prints as `c[d]`, an indexed access type, and `c⏎<d>` as `c<d>`, a
   reference with its own argument list.
 
 Each rewritten line is one every parser reads as another program, so the rejection is
 loud where the alternative is silent. It is also wider than the hazard: it asks where
-the list stopped, and never whether the rewritten tokens would in fact reach the `>` or
-whether the printer strips the pair at all, so `fn(a < b, (c | d).e > (f, g))` is
+the list stopped, and never whether the rewritten tokens would in fact reach the `>` or,
+that `<<` aside, whether the printer strips the pair, so `fn(a < b, (c | d).e > (f, g))` is
 rejected with the rest. A list that stops at the first `=>` it meets is no refusal: between
 the two comparisons the printer keeps an arrow function's lone parameter written bare, so
 `fn(a < b, c => c > (d - e) * 2)` prints as written

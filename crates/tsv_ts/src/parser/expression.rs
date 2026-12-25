@@ -7,9 +7,9 @@ use crate::ast::{
     ImportExpression, ImportPhase, Literal, LiteralValue, MemberExpression, MetaProperty,
     NewExpression, PackedF64, ParenthesizedExpression, RegexLiteral, Run, SequenceExpression,
     SpreadElement, StmtId, Super, TSAsExpression, TSInstantiationExpression, TSNonNullExpression,
-    TSSatisfiesExpression, TSTypeAssertion, TSTypeParameterInstantiation, TaggedTemplateExpression,
-    TemplateLiteral, ThisExpression, UnaryExpression, UnaryOperator, UpdateExpression,
-    UpdateOperator, YieldExpression,
+    TSSatisfiesExpression, TSType, TSTypeAssertion, TSTypeParameterInstantiation,
+    TaggedTemplateExpression, TemplateLiteral, ThisExpression, UnaryExpression, UnaryOperator,
+    UpdateExpression, UpdateOperator, YieldExpression,
 };
 use crate::lexer::{KeywordKind, TokenKind};
 use crate::printer::{CallShape, ParenContext};
@@ -22,7 +22,7 @@ use super::expression_lookahead::{
     ArrowHead, has_line_terminator_between, is_greater_equal_op, matching_angle_close,
     type_args_follower_refused_by_tsc_alone, type_args_follower_refuses,
 };
-use super::expression_type_args::TypeArgScan;
+use super::expression_type_args::{TypeArgScan, shell_is_kept_ahead_of_shift};
 use super::scan::{
     LeadingZeroLiteral, classify_leading_zero, parse_number_literal, skip_whitespace,
     skip_whitespace_and_comments,
@@ -2915,13 +2915,16 @@ impl<'a> Parser<'a> {
     ///   `(c) < d >> (e)` as a nested list closed with the outer one. Those two tokens
     ///   are all a name continues with where a parenthesized type stops, so behind a
     ///   `)` the fallback is taken at every other (`(c & d) !== 0 && e > (f, g)`,
-    ///   `(c)(d) > (e, f)`);
+    ///   `(c)(d) > (e, f)`), and at a `<<` behind a shell the printer keeps ahead of one
+    ///   (`(c & 255) << 8, d >>> (e, f)`), past a line break too. That shell has to be the row
+    ///   the type parser pushed last and hold no pair of its own, so one behind a `|` or a `&`
+    ///   and a doubled one are still refused;
     /// - **at a `[` or a `<` past a line break** — the break ends a type, and the
     ///   printer folds it: `c⏎[d]` prints as the indexed access `c[d]`, `c⏎<d>` as the
     ///   reference `c<d>` with its own argument list.
     ///
     /// It asks where the list stopped, and never whether the rewritten tokens would
-    /// reach the `>` or whether the printer strips the pair at all, so it also refuses
+    /// reach the `>` or, that `<<` aside, whether the printer strips the pair, so it also refuses
     /// tails no rewrite completes (`fn(a < b, (c | d).e > (f, g))`). That errs toward the
     /// loud answer: a rejection the author can write around, against a second program
     /// printed in silence.
@@ -2949,12 +2952,29 @@ impl<'a> Parser<'a> {
                 .get(lt as usize..self.current.start as usize)
                 .is_some_and(|tail| tail.windows(2).any(|pair| pair == b"=>")),
             TokenKind::BracketOpen => self.had_line_terminator,
-            TokenKind::LessThan | TokenKind::LeftShift => {
-                self.had_line_terminator || behind_paren()
+            TokenKind::LessThan => self.had_line_terminator || behind_paren(),
+            TokenKind::LeftShift => {
+                (self.had_line_terminator || behind_paren())
+                    && !self.behind_shell_kept_ahead_of_shift()
             }
             TokenKind::Dot => behind_paren(),
             _ => false,
         }
+    }
+
+    /// Whether the token just consumed closes a paren shell the printer keeps ahead of a
+    /// `<<`, the type parser having read the shell last.
+    fn behind_shell_kept_ahead_of_shift(&self) -> bool {
+        matches!(
+            self.stores.tys.last(),
+            Some(TSType::Parenthesized(shell))
+                if shell.span.end as usize == self.prev_token_end()
+                    && shell_is_kept_ahead_of_shift(
+                        self.source.as_bytes(),
+                        self.local_pos(shell.span.start),
+                        self.prev_end,
+                    )
+        )
     }
 
     /// Flatten a `foo<T>` `TSInstantiationExpression` operand into its inner

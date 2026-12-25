@@ -439,6 +439,10 @@ fn a_tail_the_printer_would_complete_stays_rejected() {
         "fn(a < b, ((c)).d > (e, f));",
         "fn(a < b, (c)\n\t.d > (e, f));",
         "fn(a < b, (c) < d >> (e, f));",
+        "fn(a < b, (c) << d, e >>> (f, g));",
+        // (stripped, its `&` in a bracket)
+        "fn(a < b, (c[d & e]) << f, g >>> (h, i));",
+        "fn(a < b, c\n\t<< d, e >>> (f, g));",
         // (wider than the hazard: the printer keeps this pair)
         "fn(a < b, (c | d).e > (f, g));",
         // The list stopped at a `[` or a `<` past a line break, which the printer folds.
@@ -454,6 +458,41 @@ fn a_tail_the_printer_would_complete_stays_rejected() {
         error("fn(a < b, (c).d > (e, f));"),
         ("Expected '>', found '.'".to_owned(), "1:14".to_owned())
     );
+}
+
+/// A `<<` behind a pair the printer keeps ahead of it opens no list in the source or in the
+/// output, so the fallback is taken there.
+#[test]
+fn a_shift_behind_a_kept_pair_is_not_refused() {
+    for source in [
+        "fn(i < n, (b & 255) << 8, h >>> (32 - r));",
+        "fn(i < n, (b | c) << 8, h >>> (32 - r));",
+        "fn(i < n, k, (b & 255) << 8, h >>> `t`);",
+        "x = [i < n, (b & 255) << 8, h >>> (32 - r)];",
+    ] {
+        assert_two_comparisons(source, source);
+    }
+    assert_two_comparisons(
+        "fn(i < n, (b & 255) << 8 | h >>> (32 - r));",
+        "fn(i < n, ((b & 255) << 8) | (h >>> (32 - r)));",
+    );
+    assert_two_comparisons(
+        "fn(i < n, (b & 255)\n\t<< 8, h >>> (32 - r));",
+        "fn(i < n, (b & 255) << 8, h >>> (32 - r));",
+    );
+    // a comment the printer takes past the `)` and a pair further on with another `>` in it:
+    // the printed tail reads back the same
+    for source in [
+        "fn(i < n, (b & 255 // c\n) << 8, h >>> (32 - r));",
+        "fn(i < n, (b & 255) // c\n<< 8, h >>> (32 - r));",
+        "fn(a < b, c < (d & e) << 1, (f > g), h >>> (i - j));",
+        "fn(a < b, c < (d & e) << 1, f > g, h >>> (i - j));",
+    ] {
+        assert!(!has_type_arguments(&stable(source)), "{source}");
+    }
+    // an instantiation's pair, whose `<` is a list of its own
+    let source = "fn(i < n, (A<B>) << s, h >>> (32 - r));";
+    assert_eq!(stable(source), source);
 }
 
 #[test]

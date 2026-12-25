@@ -1332,7 +1332,7 @@ fn shift_is_operator(
 /// parameter list (`(a, b | c)`, `(a = b | c)`): a run of names behind such a shell is its
 /// reject. No other operator is asked about: a shell holding one is no type, and the walk ends
 /// the region at it.
-fn shell_is_kept_ahead_of_shift(bytes: &[u8], open: usize, end: usize) -> bool {
+pub(super) fn shell_is_kept_ahead_of_shift(bytes: &[u8], open: usize, end: usize) -> bool {
     let mut pos = skip_whitespace_and_comments(bytes, open + 1);
     // the assertions heading the shell
     while bytes.get(pos) == Some(&b'<') {

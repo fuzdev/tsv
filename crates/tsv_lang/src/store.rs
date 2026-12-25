@@ -593,6 +593,12 @@ impl<T> Store<T> {
         self.view().get(id)
     }
 
+    /// The row pushed last, `None` for a store holding none.
+    #[inline]
+    pub fn last(&self) -> Option<&T> {
+        self.rows.get(1..)?.last()
+    }
+
     /// The rows of `run` as a plain slice, with one range check for the whole run.
     #[inline]
     pub fn slice(&self, run: Run<T>) -> &[T] {
