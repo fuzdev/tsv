@@ -1,0 +1,159 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 1237,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 12,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 12,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "div",
+											"start": 9,
+											"end": 12
+										}
+									],
+									"start": 9,
+									"end": 12
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 13,
+					"end": 1228,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 87,
+							"end": 194,
+							"property": "background",
+							"value": "max(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1px, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)\n\t\t\t2px 3px"
+						},
+						{
+							"type": "Declaration",
+							"start": 290,
+							"end": 398,
+							"property": "background",
+							"value": "max(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1px, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb) 2px 3px"
+						},
+						{
+							"type": "Declaration",
+							"start": 477,
+							"end": 582,
+							"property": "background",
+							"value": "max(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1px, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb) *\n\t\t\t2 1px"
+						},
+						{
+							"type": "Declaration",
+							"start": 638,
+							"end": 744,
+							"property": "background",
+							"value": "max(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1px, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb) * 2 1px"
+						},
+						{
+							"type": "Declaration",
+							"start": 837,
+							"end": 953,
+							"property": "background",
+							"value": "max(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1px, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)\n\t\t\t2px"
+						},
+						{
+							"type": "Declaration",
+							"start": 972,
+							"end": 1083,
+							"property": "width",
+							"value": "calc(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa + bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)\n\t\t\t1px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1113,
+							"end": 1224,
+							"property": "--prop",
+							"value": "max(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)\n\t\t\t1px"
+						}
+					]
+				},
+				"start": 9,
+				"end": 1228
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " 100 columns: the first function stays flat and the rest wraps ",
+				"start": 17,
+				"end": 84
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 columns: the function drops to a line of its own, and the rest follows it there ",
+				"start": 198,
+				"end": 287
+			},
+			{
+				"type": "CSSComment",
+				"value": " an operator counts with the function: at 100 columns it stays flat ",
+				"start": 402,
+				"end": 474
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 columns: it drops, its operator with it ",
+				"start": 586,
+				"end": 635
+			},
+			{
+				"type": "CSSComment",
+				"value": " exactly 100 columns on a line of its own: it stays flat there and the rest wraps ",
+				"start": 748,
+				"end": 834
+			},
+			{
+				"type": "CSSComment",
+				"value": " calc() ",
+				"start": 957,
+				"end": 969
+			},
+			{
+				"type": "CSSComment",
+				"value": " a custom property ",
+				"start": 1087,
+				"end": 1110
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 1229,
+			"styles": "\n\tdiv {\n\t\t/* 100 columns: the first function stays flat and the rest wraps */\n\t\tbackground: max(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1px, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)\n\t\t\t2px 3px;\n\t\t/* 101 columns: the function drops to a line of its own, and the rest follows it there */\n\t\tbackground:\n\t\t\tmax(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1px, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb) 2px 3px;\n\t\t/* an operator counts with the function: at 100 columns it stays flat */\n\t\tbackground: max(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1px, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb) *\n\t\t\t2 1px;\n\t\t/* 101 columns: it drops, its operator with it */\n\t\tbackground:\n\t\t\tmax(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1px, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb) * 2 1px;\n\t\t/* exactly 100 columns on a line of its own: it stays flat there and the rest wraps */\n\t\tbackground:\n\t\t\tmax(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1px, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)\n\t\t\t2px;\n\t\t/* calc() */\n\t\twidth:\n\t\t\tcalc(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa + bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)\n\t\t\t1px;\n\t\t/* a custom property */\n\t\t--prop:\n\t\t\tmax(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)\n\t\t\t1px;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 1238,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}
