@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 400,
+	"end": 507,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -63,17 +63,47 @@
 			"value": " c6",
 			"start": 372,
 			"end": 377
+		},
+		{
+			"type": "Line",
+			"value": " A chain with no call",
+			"start": 392,
+			"end": 415
+		},
+		{
+			"type": "Line",
+			"value": " c7",
+			"start": 423,
+			"end": 428
+		},
+		{
+			"type": "Line",
+			"value": " c8",
+			"start": 439,
+			"end": 444
+		},
+		{
+			"type": "Line",
+			"value": " c9",
+			"start": 466,
+			"end": 471
+		},
+		{
+			"type": "Line",
+			"value": " c10",
+			"start": 482,
+			"end": 488
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 399,
+		"end": 506,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 390,
+			"end": 497,
 			"body": [
 				{
 					"type": "ExpressionStatement",
@@ -327,6 +357,146 @@
 							}
 						]
 					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 417,
+					"end": 452,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 417,
+						"end": 451,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 417,
+							"end": 418,
+							"name": "x"
+						},
+						"right": {
+							"type": "MemberExpression",
+							"start": 431,
+							"end": 451,
+							"object": {
+								"type": "MemberExpression",
+								"start": 431,
+								"end": 438,
+								"object": {
+									"type": "Identifier",
+									"start": 431,
+									"end": 432,
+									"name": "x"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 437,
+									"end": 438,
+									"name": "a"
+								},
+								"computed": false,
+								"optional": false,
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c8",
+										"start": 439,
+										"end": 444
+									}
+								]
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 449,
+								"end": 450,
+								"name": "y"
+							},
+							"computed": true,
+							"optional": false,
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " c7",
+									"start": 423,
+									"end": 428
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A chain with no call",
+							"start": 392,
+							"end": 415
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 454,
+					"end": 496,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 460,
+							"end": 495,
+							"id": {
+								"type": "Identifier",
+								"start": 460,
+								"end": 461,
+								"name": "z"
+							},
+							"init": {
+								"type": "MemberExpression",
+								"start": 474,
+								"end": 495,
+								"object": {
+									"type": "MemberExpression",
+									"start": 474,
+									"end": 481,
+									"object": {
+										"type": "Identifier",
+										"start": 474,
+										"end": 475,
+										"name": "x"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 480,
+										"end": 481,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false,
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c10",
+											"start": 482,
+											"end": 488
+										}
+									]
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 493,
+									"end": 494,
+									"name": "y"
+								},
+								"computed": true,
+								"optional": false,
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c9",
+										"start": 466,
+										"end": 471
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
 				}
 			],
 			"sourceType": "module"

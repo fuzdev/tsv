@@ -1,0 +1,1530 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 2946,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A `//` between a callee and its argument list takes no width: the `=` breaks only when the",
+			"start": 20,
+			"end": 113
+		},
+		{
+			"type": "Line",
+			"value": " callee is over width",
+			"start": 115,
+			"end": 138
+		},
+		{
+			"type": "Line",
+			"value": " Empty arguments, comment past the print width",
+			"start": 141,
+			"end": 189
+		},
+		{
+			"type": "Line",
+			"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+			"start": 206,
+			"end": 298
+		},
+		{
+			"type": "Line",
+			"value": " Empty arguments, callee at 100",
+			"start": 307,
+			"end": 340
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 441,
+			"end": 445
+		},
+		{
+			"type": "Line",
+			"value": " Empty arguments, callee at 101",
+			"start": 454,
+			"end": 487
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 591,
+			"end": 595
+		},
+		{
+			"type": "Line",
+			"value": " With an argument, comment past the print width",
+			"start": 605,
+			"end": 654
+		},
+		{
+			"type": "Line",
+			"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+			"start": 671,
+			"end": 763
+		},
+		{
+			"type": "Line",
+			"value": " With an argument, callee at 100",
+			"start": 773,
+			"end": 807
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 908,
+			"end": 912
+		},
+		{
+			"type": "Line",
+			"value": " With an argument, callee at 101",
+			"start": 922,
+			"end": 956
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1060,
+			"end": 1064
+		},
+		{
+			"type": "Line",
+			"value": " Optional call, comment past the print width",
+			"start": 1075,
+			"end": 1121
+		},
+		{
+			"type": "Line",
+			"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+			"start": 1138,
+			"end": 1230
+		},
+		{
+			"type": "Line",
+			"value": " Optional call, callee at 100",
+			"start": 1242,
+			"end": 1273
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1374,
+			"end": 1378
+		},
+		{
+			"type": "Line",
+			"value": " Optional call, callee at 101",
+			"start": 1390,
+			"end": 1421
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1525,
+			"end": 1529
+		},
+		{
+			"type": "Line",
+			"value": " Plain callee",
+			"start": 1542,
+			"end": 1557
+		},
+		{
+			"type": "Line",
+			"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+			"start": 1573,
+			"end": 1665
+		},
+		{
+			"type": "Line",
+			"value": " Plain callee, optional call",
+			"start": 1675,
+			"end": 1705
+		},
+		{
+			"type": "Line",
+			"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+			"start": 1721,
+			"end": 1813
+		},
+		{
+			"type": "Line",
+			"value": " Assignment",
+			"start": 1824,
+			"end": 1837
+		},
+		{
+			"type": "Line",
+			"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+			"start": 1849,
+			"end": 1941
+		},
+		{
+			"type": "Line",
+			"value": " Awaited",
+			"start": 1951,
+			"end": 1961
+		},
+		{
+			"type": "Line",
+			"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+			"start": 1985,
+			"end": 2077
+		},
+		{
+			"type": "Line",
+			"value": " `new`",
+			"start": 2087,
+			"end": 2095
+		},
+		{
+			"type": "Line",
+			"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+			"start": 2117,
+			"end": 2209
+		},
+		{
+			"type": "Line",
+			"value": " `new`, callee at 101",
+			"start": 2219,
+			"end": 2242
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 2346,
+			"end": 2350
+		},
+		{
+			"type": "Line",
+			"value": " `import()`",
+			"start": 2361,
+			"end": 2374
+		},
+		{
+			"type": "Line",
+			"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+			"start": 2395,
+			"end": 2487
+		},
+		{
+			"type": "Line",
+			"value": " A second `//`",
+			"start": 2499,
+			"end": 2515
+		},
+		{
+			"type": "Line",
+			"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+			"start": 2533,
+			"end": 2625
+		},
+		{
+			"type": "Line",
+			"value": " d",
+			"start": 2628,
+			"end": 2632
+		},
+		{
+			"type": "Line",
+			"value": " Multi-line block ahead of the `//`, which then has a line of its own",
+			"start": 2642,
+			"end": 2713
+		},
+		{
+			"type": "Block",
+			"value": " b\nb ",
+			"start": 2731,
+			"end": 2741
+		},
+		{
+			"type": "Line",
+			"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+			"start": 2744,
+			"end": 2836
+		},
+		{
+			"type": "Line",
+			"value": " A directive, which keeps a line of its own",
+			"start": 2846,
+			"end": 2891
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 2911,
+			"end": 2929
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 2945,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 2936,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 191,
+					"end": 304,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 197,
+							"end": 303,
+							"id": {
+								"type": "Identifier",
+								"start": 197,
+								"end": 199,
+								"name": "v1"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 202,
+								"end": 303,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 202,
+									"end": 205,
+									"object": {
+										"type": "Identifier",
+										"start": 202,
+										"end": 203,
+										"name": "x"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 204,
+										"end": 205,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false,
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+											"start": 206,
+											"end": 298
+										}
+									]
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A `//` between a callee and its argument list takes no width: the `=` breaks only when the",
+							"start": 20,
+							"end": 113
+						},
+						{
+							"type": "Line",
+							"value": " callee is over width",
+							"start": 115,
+							"end": 138
+						},
+						{
+							"type": "Line",
+							"value": " Empty arguments, comment past the print width",
+							"start": 141,
+							"end": 189
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 342,
+					"end": 451,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 348,
+							"end": 450,
+							"id": {
+								"type": "Identifier",
+								"start": 348,
+								"end": 434,
+								"name": "v2aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 437,
+								"end": 450,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 437,
+									"end": 440,
+									"object": {
+										"type": "Identifier",
+										"start": 437,
+										"end": 438,
+										"name": "x"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 439,
+										"end": 440,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false,
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 441,
+											"end": 445
+										}
+									]
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Empty arguments, callee at 100",
+							"start": 307,
+							"end": 340
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 489,
+					"end": 602,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 495,
+							"end": 601,
+							"id": {
+								"type": "Identifier",
+								"start": 495,
+								"end": 582,
+								"name": "v3aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 587,
+								"end": 601,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 587,
+									"end": 590,
+									"object": {
+										"type": "Identifier",
+										"start": 587,
+										"end": 588,
+										"name": "x"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 589,
+										"end": 590,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false,
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 591,
+											"end": 595
+										}
+									]
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Empty arguments, callee at 101",
+							"start": 454,
+							"end": 487
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 656,
+					"end": 770,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 662,
+							"end": 769,
+							"id": {
+								"type": "Identifier",
+								"start": 662,
+								"end": 664,
+								"name": "v4"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 667,
+								"end": 769,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 667,
+									"end": 670,
+									"object": {
+										"type": "Identifier",
+										"start": 667,
+										"end": 668,
+										"name": "x"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 669,
+										"end": 670,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false,
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+											"start": 671,
+											"end": 763
+										}
+									]
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 767,
+										"end": 768,
+										"name": "y"
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " With an argument, comment past the print width",
+							"start": 605,
+							"end": 654
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 809,
+					"end": 919,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 815,
+							"end": 918,
+							"id": {
+								"type": "Identifier",
+								"start": 815,
+								"end": 901,
+								"name": "v5aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 904,
+								"end": 918,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 904,
+									"end": 907,
+									"object": {
+										"type": "Identifier",
+										"start": 904,
+										"end": 905,
+										"name": "x"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 906,
+										"end": 907,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false,
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 908,
+											"end": 912
+										}
+									]
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 916,
+										"end": 917,
+										"name": "y"
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " With an argument, callee at 100",
+							"start": 773,
+							"end": 807
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 958,
+					"end": 1072,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 964,
+							"end": 1071,
+							"id": {
+								"type": "Identifier",
+								"start": 964,
+								"end": 1051,
+								"name": "v6aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1056,
+								"end": 1071,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 1056,
+									"end": 1059,
+									"object": {
+										"type": "Identifier",
+										"start": 1056,
+										"end": 1057,
+										"name": "x"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1058,
+										"end": 1059,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false,
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 1060,
+											"end": 1064
+										}
+									]
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1069,
+										"end": 1070,
+										"name": "y"
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " With an argument, callee at 101",
+							"start": 922,
+							"end": 956
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1123,
+					"end": 1239,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1129,
+							"end": 1238,
+							"id": {
+								"type": "Identifier",
+								"start": 1129,
+								"end": 1131,
+								"name": "v7"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 1134,
+								"end": 1238,
+								"expression": {
+									"type": "CallExpression",
+									"start": 1134,
+									"end": 1238,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 1134,
+										"end": 1137,
+										"object": {
+											"type": "Identifier",
+											"start": 1134,
+											"end": 1135,
+											"name": "x"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 1136,
+											"end": 1137,
+											"name": "a"
+										},
+										"computed": false,
+										"optional": false,
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+												"start": 1138,
+												"end": 1230
+											}
+										]
+									},
+									"arguments": [
+										{
+											"type": "Identifier",
+											"start": 1236,
+											"end": 1237,
+											"name": "y"
+										}
+									],
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Optional call, comment past the print width",
+							"start": 1075,
+							"end": 1121
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1275,
+					"end": 1387,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1281,
+							"end": 1386,
+							"id": {
+								"type": "Identifier",
+								"start": 1281,
+								"end": 1367,
+								"name": "v8aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 1370,
+								"end": 1386,
+								"expression": {
+									"type": "CallExpression",
+									"start": 1370,
+									"end": 1386,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 1370,
+										"end": 1373,
+										"object": {
+											"type": "Identifier",
+											"start": 1370,
+											"end": 1371,
+											"name": "x"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 1372,
+											"end": 1373,
+											"name": "a"
+										},
+										"computed": false,
+										"optional": false,
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 1374,
+												"end": 1378
+											}
+										]
+									},
+									"arguments": [
+										{
+											"type": "Identifier",
+											"start": 1384,
+											"end": 1385,
+											"name": "y"
+										}
+									],
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Optional call, callee at 100",
+							"start": 1242,
+							"end": 1273
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1423,
+					"end": 1539,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1429,
+							"end": 1538,
+							"id": {
+								"type": "Identifier",
+								"start": 1429,
+								"end": 1516,
+								"name": "v9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 1521,
+								"end": 1538,
+								"expression": {
+									"type": "CallExpression",
+									"start": 1521,
+									"end": 1538,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 1521,
+										"end": 1524,
+										"object": {
+											"type": "Identifier",
+											"start": 1521,
+											"end": 1522,
+											"name": "x"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 1523,
+											"end": 1524,
+											"name": "a"
+										},
+										"computed": false,
+										"optional": false,
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 1525,
+												"end": 1529
+											}
+										]
+									},
+									"arguments": [
+										{
+											"type": "Identifier",
+											"start": 1536,
+											"end": 1537,
+											"name": "y"
+										}
+									],
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Optional call, callee at 101",
+							"start": 1390,
+							"end": 1421
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1559,
+					"end": 1672,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1565,
+							"end": 1671,
+							"id": {
+								"type": "Identifier",
+								"start": 1565,
+								"end": 1568,
+								"name": "v10"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1571,
+								"end": 1671,
+								"callee": {
+									"type": "Identifier",
+									"start": 1571,
+									"end": 1572,
+									"name": "x",
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+											"start": 1573,
+											"end": 1665
+										}
+									]
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1669,
+										"end": 1670,
+										"name": "y"
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Plain callee",
+							"start": 1542,
+							"end": 1557
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1707,
+					"end": 1821,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1713,
+							"end": 1820,
+							"id": {
+								"type": "Identifier",
+								"start": 1713,
+								"end": 1716,
+								"name": "v11"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 1719,
+								"end": 1820,
+								"expression": {
+									"type": "CallExpression",
+									"start": 1719,
+									"end": 1820,
+									"callee": {
+										"type": "Identifier",
+										"start": 1719,
+										"end": 1720,
+										"name": "x",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+												"start": 1721,
+												"end": 1813
+											}
+										]
+									},
+									"arguments": [],
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Plain callee, optional call",
+							"start": 1675,
+							"end": 1705
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1839,
+					"end": 1948,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 1839,
+						"end": 1947,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 1839,
+							"end": 1842,
+							"name": "v12"
+						},
+						"right": {
+							"type": "CallExpression",
+							"start": 1845,
+							"end": 1947,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 1845,
+								"end": 1848,
+								"object": {
+									"type": "Identifier",
+									"start": 1845,
+									"end": 1846,
+									"name": "x"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 1847,
+									"end": 1848,
+									"name": "a"
+								},
+								"computed": false,
+								"optional": false,
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+										"start": 1849,
+										"end": 1941
+									}
+								]
+							},
+							"arguments": [
+								{
+									"type": "Identifier",
+									"start": 1945,
+									"end": 1946,
+									"name": "y"
+								}
+							],
+							"optional": false
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Assignment",
+							"start": 1824,
+							"end": 1837
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1963,
+					"end": 2084,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1969,
+							"end": 2083,
+							"id": {
+								"type": "Identifier",
+								"start": 1969,
+								"end": 1972,
+								"name": "v13"
+							},
+							"init": {
+								"type": "AwaitExpression",
+								"start": 1975,
+								"end": 2083,
+								"argument": {
+									"type": "CallExpression",
+									"start": 1981,
+									"end": 2083,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 1981,
+										"end": 1984,
+										"object": {
+											"type": "Identifier",
+											"start": 1981,
+											"end": 1982,
+											"name": "x"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 1983,
+											"end": 1984,
+											"name": "a"
+										},
+										"computed": false,
+										"optional": false,
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+												"start": 1985,
+												"end": 2077
+											}
+										]
+									},
+									"arguments": [
+										{
+											"type": "Identifier",
+											"start": 2081,
+											"end": 2082,
+											"name": "y"
+										}
+									],
+									"optional": false
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Awaited",
+							"start": 1951,
+							"end": 1961
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2097,
+					"end": 2216,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2103,
+							"end": 2215,
+							"id": {
+								"type": "Identifier",
+								"start": 2103,
+								"end": 2106,
+								"name": "v14"
+							},
+							"init": {
+								"type": "NewExpression",
+								"start": 2109,
+								"end": 2215,
+								"callee": {
+									"type": "Identifier",
+									"start": 2113,
+									"end": 2116,
+									"name": "Foo",
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+											"start": 2117,
+											"end": 2209
+										}
+									]
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2213,
+										"end": 2214,
+										"name": "y"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " `new`",
+							"start": 2087,
+							"end": 2095
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2244,
+					"end": 2358,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2250,
+							"end": 2357,
+							"id": {
+								"type": "Identifier",
+								"start": 2250,
+								"end": 2333,
+								"name": "v15aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"init": {
+								"type": "NewExpression",
+								"start": 2338,
+								"end": 2357,
+								"callee": {
+									"type": "Identifier",
+									"start": 2342,
+									"end": 2345,
+									"name": "Foo",
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 2346,
+											"end": 2350
+										}
+									]
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2355,
+										"end": 2356,
+										"name": "y"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " `new`, callee at 101",
+							"start": 2219,
+							"end": 2242
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2376,
+					"end": 2496,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2382,
+							"end": 2495,
+							"id": {
+								"type": "Identifier",
+								"start": 2382,
+								"end": 2385,
+								"name": "v16"
+							},
+							"init": {
+								"type": "ImportExpression",
+								"start": 2388,
+								"end": 2495,
+								"source": {
+									"type": "Literal",
+									"start": 2491,
+									"end": 2494,
+									"value": "y",
+									"raw": "'y'",
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+											"start": 2395,
+											"end": 2487
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " `import()`",
+							"start": 2361,
+							"end": 2374
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2517,
+					"end": 2639,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2523,
+							"end": 2638,
+							"id": {
+								"type": "Identifier",
+								"start": 2523,
+								"end": 2526,
+								"name": "v17"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 2529,
+								"end": 2638,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 2529,
+									"end": 2532,
+									"object": {
+										"type": "Identifier",
+										"start": 2529,
+										"end": 2530,
+										"name": "x"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 2531,
+										"end": 2532,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false,
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+											"start": 2533,
+											"end": 2625
+										}
+									]
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2636,
+										"end": 2637,
+										"name": "y",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " d",
+												"start": 2628,
+												"end": 2632
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A second `//`",
+							"start": 2499,
+							"end": 2515
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2715,
+					"end": 2843,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2721,
+							"end": 2842,
+							"id": {
+								"type": "Identifier",
+								"start": 2721,
+								"end": 2724,
+								"name": "v18"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 2727,
+								"end": 2842,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 2727,
+									"end": 2730,
+									"object": {
+										"type": "Identifier",
+										"start": 2727,
+										"end": 2728,
+										"name": "x"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 2729,
+										"end": 2730,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false,
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " b\nb ",
+											"start": 2731,
+											"end": 2741
+										}
+									]
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2840,
+										"end": 2841,
+										"name": "y",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+												"start": 2744,
+												"end": 2836
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Multi-line block ahead of the `//`, which then has a line of its own",
+							"start": 2642,
+							"end": 2713
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2893,
+					"end": 2935,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2899,
+							"end": 2934,
+							"id": {
+								"type": "Identifier",
+								"start": 2899,
+								"end": 2902,
+								"name": "v19"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 2905,
+								"end": 2934,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 2905,
+									"end": 2908,
+									"object": {
+										"type": "Identifier",
+										"start": 2905,
+										"end": 2906,
+										"name": "x"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 2907,
+										"end": 2908,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A directive, which keeps a line of its own",
+							"start": 2846,
+							"end": 2891
+						}
+					],
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 2911,
+							"end": 2929
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

@@ -2396,6 +2396,17 @@ impl<'a> Printer<'a> {
     /// type-construct delimiter/keyword gaps (`: // leading\nT`,
     /// an indexed access's `[`→index, a template-literal type's `${`→type).
     pub(crate) fn build_trailing_comments_hang_next(&self, start: u32, end: u32) -> DocId {
+        self.build_trailing_comments_hang_next_from(start, start, end)
+    }
+
+    /// [`Self::build_trailing_comments_hang_next`] for the rest of a run its caller has begun:
+    /// the comments of `[start, end)`, in a run that opens at `run_start`.
+    pub(crate) fn build_trailing_comments_hang_next_from(
+        &self,
+        run_start: u32,
+        start: u32,
+        end: u32,
+    ) -> DocId {
         let d = self.d();
         let mut parts = DocBuf::new();
         // Asked ONCE, of the whole run, through the same function the widened hang GATES
@@ -2407,7 +2418,7 @@ impl<'a> Printer<'a> {
         // this the gate selected the hang and the emitter welded the run back onto one
         // line (docs/comments.md §Own-line-ness is a SOURCE question; the stripped-shell
         // emitter states the same rule for its own run).
-        let run_forces_break = self.broke_after_run_holds_multiline_block(start, end);
+        let run_forces_break = self.broke_after_run_holds_multiline_block(run_start, end);
         let mut comments = self.comments_to_emit_between(start, end).peekable();
         while let Some(comment) = comments.next() {
             parts.push(self.build_comment_doc(comment));

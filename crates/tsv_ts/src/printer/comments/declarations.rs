@@ -430,12 +430,12 @@ impl<'a> Printer<'a> {
     /// object-property and import-attribute key→`:` gaps, the pattern-family
     /// pre-separator gaps — a pattern property's key→`:` and every binding default's
     /// head→`=` ([`Self::route_pre_separator_gap`], `expressions/patterns.rs`) — the
-    /// index-signature `]`→value-`:` gap (`build_index_signature_member_doc`), the two
-    /// callee gaps that share [`Self::build_line_split_gap_doc`] — the callee→empty
-    /// argument list gap (`build_empty_args_parens_doc`) and an optional call's callee→`?.` half
-    /// (`calls::optional_callee_gap_doc`) — and the switch case label's head→`:` gap
+    /// index-signature `]`→value-`:` gap (`build_index_signature_member_doc`), and the
+    /// switch case label's head→`:` gap
     /// (`build_switch_case_doc_inner`, gated on line comments only), where the tail is
-    /// the bare `:`. Adding a site means calling this, never re-deriving
+    /// the bare `:`. The callee gaps take the same shape through
+    /// [`Self::callee_gap_prefix`], which gives the `//` on the callee's line no width.
+    /// Adding a site means calling this, never re-deriving
     /// `indent(" " + hang_next + tail)`. See conformance_prettier.md
     /// §Uniform Forced-Continuation Indent.
     ///
@@ -460,12 +460,8 @@ impl<'a> Printer<'a> {
     /// [`Self::build_continuation_indent`] minus its tail and its `indent` — the separator
     /// and the hanging run alone.
     ///
-    /// For a caller that cannot hand the tail over because it does not have one yet: the
-    /// member-chain argument printer assembles its list at ~two dozen sites that hold only
-    /// the arena, so the prefix is built once where the printer IS in scope and the wrap
-    /// closed at the single join those sites share (`with_chain_head`).
-    /// Same two pieces, one definition — a second spelling of the separator rule is how the
-    /// hang and the indent would come to disagree.
+    /// Its own function for [`Self::callee_gap_prefix`], which falls back to it for the runs
+    /// it doesn't lay out itself.
     pub(crate) fn continuation_indent_prefix(&self, start: u32, end: u32) -> DocId {
         let d = self.d();
         let lead = if self.leading_comment_is_honored_directive(start, end) {
@@ -476,12 +472,54 @@ impl<'a> Printer<'a> {
         d.concat(&[lead, self.build_trailing_comments_hang_next(start, end)])
     }
 
+    /// [`Self::continuation_indent_prefix`] for a gap between a callee and what opens its
+    /// argument list, holding a `//`: the one that ends the callee's line takes no width, as a
+    /// `//` trailing any other link of a chain takes none
+    /// ([`Self::build_deferred_line_comments_doc`]), so an enclosing `=` or chain measures the
+    /// callee alone (`calls/callee_line_comment_width_long`).
+    ///
+    /// A comment ahead of it on that line is a block, and keeps its width. Where the callee's
+    /// line can end sooner — at an honored directive, which takes a line of its own, or inside
+    /// a multi-line block — the run is the shared prefix's. The comments behind the `//` print
+    /// as the rest of the gap's one run, not as a run of their own, so a multi-line block among
+    /// them opens no other separator (`calls/callee_line_comment_empty_args`).
+    ///
+    /// A prefix without its tail, because the member-chain argument printer has none to hand
+    /// over: it assembles its list at sites that hold only the arena, so the prefix is built
+    /// where the printer IS in scope and the wrap closed at the single join those sites share
+    /// (`with_chain_head`). [`Self::build_line_split_gap_doc`] serves the callers that do.
+    pub(crate) fn callee_gap_prefix(&self, start: u32, end: u32) -> DocId {
+        let mut comments = self.comments_to_emit_between(start, end);
+        let mut blocks_end = start;
+        let line = loop {
+            match comments.next() {
+                None => return self.continuation_indent_prefix(start, end),
+                Some(c) if (c.is_block && c.multiline) || self.is_honored_directive(c) => {
+                    return self.continuation_indent_prefix(start, end);
+                }
+                Some(c) if !c.is_block => break c,
+                Some(c) => blocks_end = c.span.end,
+            }
+        };
+        let mut parts = DocBuf::new();
+        parts.push(self.build_inline_comments_between_doc(start, blocks_end));
+        parts.push(self.build_trailing_line_comment_doc(line));
+        let emit_next = comments.next().map_or(end, |c| c.span.start);
+        self.push_blank_preserving_hardline(
+            &mut parts,
+            line.span.end,
+            self.blank_scan_end_after(line, emit_next),
+        );
+        parts.push(self.build_trailing_comments_hang_next_from(start, line.span.end, end));
+        self.d().concat(&parts)
+    }
+
     /// A gap whose comment run precedes `tail`, routed on the **line**-comment question
     /// alone.
     ///
     /// A `//` runs to end of line, so `tail` cannot stay on that line: the run keeps the
     /// position the author gave it and `tail` drops to the uniform forced-continuation
-    /// indent ([`Self::build_continuation_indent`]). Anything else — a block comment in any
+    /// indent, behind [`Self::callee_gap_prefix`]. Anything else — a block comment in any
     /// authored position, glued or own-line, single-line or multiline — forces nothing,
     /// reflows inline, and glues in front of `tail` behind prettier's own space. An empty
     /// gap is `tail` alone.
@@ -501,7 +539,8 @@ impl<'a> Printer<'a> {
     /// siblings rather than duplicates.
     pub(crate) fn build_line_split_gap_doc(&self, start: u32, end: u32, tail: DocId) -> DocId {
         if self.has_line_comments_between(start, end) {
-            return self.build_continuation_indent(start, end, tail);
+            let d = self.d();
+            return d.indent(d.concat(&[self.callee_gap_prefix(start, end), tail]));
         }
         match self.build_comments_between_filtered_opt(
             start,

@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 773,
+	"end": 1425,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -66,92 +66,188 @@
 		},
 		{
 			"type": "Line",
-			"value": " optional call, plain callee — the comment stays before `?.`",
+			"value": " a multi-line block behind the `//`: a block after it stays ahead of the `()`",
 			"start": 275,
-			"end": 337
+			"end": 354
+		},
+		{
+			"type": "Line",
+			"value": " c21",
+			"start": 361,
+			"end": 367
+		},
+		{
+			"type": "Block",
+			"value": " c22\n   c22 ",
+			"start": 370,
+			"end": 388
+		},
+		{
+			"type": "Block",
+			"value": " c23 ",
+			"start": 391,
+			"end": 400
+		},
+		{
+			"type": "Line",
+			"value": " optional call, plain callee — the comment stays before `?.`",
+			"start": 407,
+			"end": 469
 		},
 		{
 			"type": "Line",
 			"value": " c6",
-			"start": 344,
-			"end": 349
+			"start": 476,
+			"end": 481
 		},
 		{
 			"type": "Line",
 			"value": " optional call, member callee — the comment stays before `?.`",
-			"start": 360,
-			"end": 423
+			"start": 492,
+			"end": 555
 		},
 		{
 			"type": "Line",
 			"value": " c7",
-			"start": 431,
-			"end": 436
+			"start": 563,
+			"end": 568
 		},
 		{
 			"type": "Line",
 			"value": " member callee — the chain stays flat",
-			"start": 447,
-			"end": 486
+			"start": 579,
+			"end": 618
 		},
 		{
 			"type": "Line",
 			"value": " c8",
-			"start": 492,
-			"end": 497
+			"start": 624,
+			"end": 629
 		},
 		{
 			"type": "Line",
 			"value": " longer chain, same gap",
-			"start": 506,
-			"end": 531
+			"start": 638,
+			"end": 663
 		},
 		{
 			"type": "Line",
 			"value": " c9",
-			"start": 553,
-			"end": 558
+			"start": 685,
+			"end": 690
 		},
 		{
 			"type": "Line",
 			"value": " a block comment does not end its line, so it stays inline",
-			"start": 567,
-			"end": 627
+			"start": 699,
+			"end": 759
 		},
 		{
 			"type": "Block",
 			"value": " c10 ",
-			"start": 634,
-			"end": 643
+			"start": 766,
+			"end": 775
 		},
 		{
 			"type": "Line",
 			"value": " a block comment in an optional call stays before `?.`, glued to it",
-			"start": 649,
-			"end": 718
+			"start": 781,
+			"end": 850
 		},
 		{
 			"type": "Block",
 			"value": " c11 ",
-			"start": 725,
-			"end": 734
+			"start": 857,
+			"end": 866
 		},
 		{
 			"type": "Block",
 			"value": " c12 ",
-			"start": 748,
-			"end": 757
+			"start": 880,
+			"end": 889
+		},
+		{
+			"type": "Line",
+			"value": " awaited as an assigned value, which hangs under the `=`",
+			"start": 897,
+			"end": 955
+		},
+		{
+			"type": "Line",
+			"value": " c13",
+			"start": 980,
+			"end": 986
+		},
+		{
+			"type": "Line",
+			"value": " the same with a call behind it",
+			"start": 996,
+			"end": 1029
+		},
+		{
+			"type": "Line",
+			"value": " c14",
+			"start": 1048,
+			"end": 1054
+		},
+		{
+			"type": "Line",
+			"value": " c15",
+			"start": 1080,
+			"end": 1086
+		},
+		{
+			"type": "Line",
+			"value": " c16",
+			"start": 1118,
+			"end": 1124
+		},
+		{
+			"type": "Line",
+			"value": " c18",
+			"start": 1155,
+			"end": 1161
+		},
+		{
+			"type": "Line",
+			"value": " c19",
+			"start": 1187,
+			"end": 1193
+		},
+		{
+			"type": "Line",
+			"value": " an optional chain in its own parentheses hangs too",
+			"start": 1203,
+			"end": 1256
+		},
+		{
+			"type": "Line",
+			"value": " c20",
+			"start": 1277,
+			"end": 1283
+		},
+		{
+			"type": "Line",
+			"value": " a curried callee with a call behind it stays on the `=` line, as a member callee does",
+			"start": 1293,
+			"end": 1381
+		},
+		{
+			"type": "Line",
+			"value": " c17",
+			"start": 1398,
+			"end": 1404
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 772,
+		"end": 1424,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 763,
+			"end": 1415,
 			"body": [
 				{
 					"type": "ExpressionStatement",
@@ -307,33 +403,28 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 339,
-					"end": 357,
+					"start": 356,
+					"end": 404,
 					"expression": {
-						"type": "ChainExpression",
-						"start": 339,
-						"end": 356,
-						"expression": {
-							"type": "CallExpression",
-							"start": 339,
-							"end": 356,
-							"callee": {
-								"type": "Identifier",
-								"start": 339,
-								"end": 343,
-								"name": "call",
-								"trailingComments": [
-									{
-										"type": "Line",
-										"value": " c6",
-										"start": 344,
-										"end": 349
-									}
-								]
-							},
-							"arguments": [],
-							"optional": true
-						}
+						"type": "CallExpression",
+						"start": 356,
+						"end": 403,
+						"callee": {
+							"type": "Identifier",
+							"start": 356,
+							"end": 360,
+							"name": "call",
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c21",
+									"start": 361,
+									"end": 367
+								}
+							]
+						},
+						"arguments": [],
+						"optional": false
 					},
 					"leadingComments": [
 						{
@@ -344,38 +435,89 @@
 						},
 						{
 							"type": "Line",
-							"value": " optional call, plain callee — the comment stays before `?.`",
+							"value": " a multi-line block behind the `//`: a block after it stays ahead of the `()`",
 							"start": 275,
-							"end": 337
+							"end": 354
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 425,
-					"end": 444,
+					"start": 471,
+					"end": 489,
 					"expression": {
 						"type": "ChainExpression",
-						"start": 425,
-						"end": 443,
+						"start": 471,
+						"end": 488,
 						"expression": {
 							"type": "CallExpression",
-							"start": 425,
-							"end": 443,
+							"start": 471,
+							"end": 488,
+							"callee": {
+								"type": "Identifier",
+								"start": 471,
+								"end": 475,
+								"name": "call",
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c6",
+										"start": 476,
+										"end": 481
+									}
+								]
+							},
+							"arguments": [],
+							"optional": true
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c22\n   c22 ",
+							"start": 370,
+							"end": 388
+						},
+						{
+							"type": "Block",
+							"value": " c23 ",
+							"start": 391,
+							"end": 400
+						},
+						{
+							"type": "Line",
+							"value": " optional call, plain callee — the comment stays before `?.`",
+							"start": 407,
+							"end": 469
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 557,
+					"end": 576,
+					"expression": {
+						"type": "ChainExpression",
+						"start": 557,
+						"end": 575,
+						"expression": {
+							"type": "CallExpression",
+							"start": 557,
+							"end": 575,
 							"callee": {
 								"type": "MemberExpression",
-								"start": 425,
-								"end": 430,
+								"start": 557,
+								"end": 562,
 								"object": {
 									"type": "Identifier",
-									"start": 425,
-									"end": 428,
+									"start": 557,
+									"end": 560,
 									"name": "obj"
 								},
 								"property": {
 									"type": "Identifier",
-									"start": 429,
-									"end": 430,
+									"start": 561,
+									"end": 562,
 									"name": "m"
 								},
 								"computed": false,
@@ -384,8 +526,8 @@
 									{
 										"type": "Line",
 										"value": " c7",
-										"start": 431,
-										"end": 436
+										"start": 563,
+										"end": 568
 									}
 								]
 							},
@@ -397,33 +539,33 @@
 						{
 							"type": "Line",
 							"value": " optional call, member callee — the comment stays before `?.`",
-							"start": 360,
-							"end": 423
+							"start": 492,
+							"end": 555
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 488,
-					"end": 503,
+					"start": 620,
+					"end": 635,
 					"expression": {
 						"type": "CallExpression",
-						"start": 488,
-						"end": 502,
+						"start": 620,
+						"end": 634,
 						"callee": {
 							"type": "MemberExpression",
-							"start": 488,
-							"end": 491,
+							"start": 620,
+							"end": 623,
 							"object": {
 								"type": "Identifier",
-								"start": 488,
-								"end": 489,
+								"start": 620,
+								"end": 621,
 								"name": "a"
 							},
 							"property": {
 								"type": "Identifier",
-								"start": 490,
-								"end": 491,
+								"start": 622,
+								"end": 623,
 								"name": "b"
 							},
 							"computed": false,
@@ -432,8 +574,8 @@
 								{
 									"type": "Line",
 									"value": " c8",
-									"start": 492,
-									"end": 497
+									"start": 624,
+									"end": 629
 								}
 							]
 						},
@@ -444,49 +586,49 @@
 						{
 							"type": "Line",
 							"value": " member callee — the chain stays flat",
-							"start": 447,
-							"end": 486
+							"start": 579,
+							"end": 618
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 533,
-					"end": 564,
+					"start": 665,
+					"end": 696,
 					"expression": {
 						"type": "CallExpression",
-						"start": 533,
-						"end": 563,
+						"start": 665,
+						"end": 695,
 						"callee": {
 							"type": "MemberExpression",
-							"start": 533,
-							"end": 552,
+							"start": 665,
+							"end": 684,
 							"object": {
 								"type": "CallExpression",
-								"start": 533,
-								"end": 548,
+								"start": 665,
+								"end": 680,
 								"callee": {
 									"type": "MemberExpression",
-									"start": 533,
-									"end": 546,
+									"start": 665,
+									"end": 678,
 									"object": {
 										"type": "CallExpression",
-										"start": 533,
-										"end": 542,
+										"start": 665,
+										"end": 674,
 										"callee": {
 											"type": "MemberExpression",
-											"start": 533,
-											"end": 540,
+											"start": 665,
+											"end": 672,
 											"object": {
 												"type": "Identifier",
-												"start": 533,
-												"end": 536,
+												"start": 665,
+												"end": 668,
 												"name": "foo"
 											},
 											"property": {
 												"type": "Identifier",
-												"start": 537,
-												"end": 540,
+												"start": 669,
+												"end": 672,
 												"name": "bar"
 											},
 											"computed": false,
@@ -497,8 +639,8 @@
 									},
 									"property": {
 										"type": "Identifier",
-										"start": 543,
-										"end": 546,
+										"start": 675,
+										"end": 678,
 										"name": "baz"
 									},
 									"computed": false,
@@ -509,8 +651,8 @@
 							},
 							"property": {
 								"type": "Identifier",
-								"start": 549,
-								"end": 552,
+								"start": 681,
+								"end": 684,
 								"name": "qux"
 							},
 							"computed": false,
@@ -519,8 +661,8 @@
 								{
 									"type": "Line",
 									"value": " c9",
-									"start": 553,
-									"end": 558
+									"start": 685,
+									"end": 690
 								}
 							]
 						},
@@ -531,30 +673,30 @@
 						{
 							"type": "Line",
 							"value": " longer chain, same gap",
-							"start": 506,
-							"end": 531
+							"start": 638,
+							"end": 663
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 629,
-					"end": 646,
+					"start": 761,
+					"end": 778,
 					"expression": {
 						"type": "CallExpression",
-						"start": 629,
-						"end": 645,
+						"start": 761,
+						"end": 777,
 						"callee": {
 							"type": "Identifier",
-							"start": 629,
-							"end": 633,
+							"start": 761,
+							"end": 765,
 							"name": "call",
 							"trailingComments": [
 								{
 									"type": "Block",
 									"value": " c10 ",
-									"start": 634,
-									"end": 643
+									"start": 766,
+									"end": 775
 								}
 							]
 						},
@@ -565,34 +707,34 @@
 						{
 							"type": "Line",
 							"value": " a block comment does not end its line, so it stays inline",
-							"start": 567,
-							"end": 627
+							"start": 699,
+							"end": 759
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 720,
-					"end": 739,
+					"start": 852,
+					"end": 871,
 					"expression": {
 						"type": "ChainExpression",
-						"start": 720,
-						"end": 738,
+						"start": 852,
+						"end": 870,
 						"expression": {
 							"type": "CallExpression",
-							"start": 720,
-							"end": 738,
+							"start": 852,
+							"end": 870,
 							"callee": {
 								"type": "Identifier",
-								"start": 720,
-								"end": 724,
+								"start": 852,
+								"end": 856,
 								"name": "call",
 								"trailingComments": [
 									{
 										"type": "Block",
 										"value": " c11 ",
-										"start": 725,
-										"end": 734
+										"start": 857,
+										"end": 866
 									}
 								]
 							},
@@ -604,37 +746,37 @@
 						{
 							"type": "Line",
 							"value": " a block comment in an optional call stays before `?.`, glued to it",
-							"start": 649,
-							"end": 718
+							"start": 781,
+							"end": 850
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 742,
-					"end": 762,
+					"start": 874,
+					"end": 894,
 					"expression": {
 						"type": "ChainExpression",
-						"start": 742,
-						"end": 761,
+						"start": 874,
+						"end": 893,
 						"expression": {
 							"type": "CallExpression",
-							"start": 742,
-							"end": 761,
+							"start": 874,
+							"end": 893,
 							"callee": {
 								"type": "MemberExpression",
-								"start": 742,
-								"end": 747,
+								"start": 874,
+								"end": 879,
 								"object": {
 									"type": "Identifier",
-									"start": 742,
-									"end": 745,
+									"start": 874,
+									"end": 877,
 									"name": "obj"
 								},
 								"property": {
 									"type": "Identifier",
-									"start": 746,
-									"end": 747,
+									"start": 878,
+									"end": 879,
 									"name": "m"
 								},
 								"computed": false,
@@ -643,8 +785,8 @@
 									{
 										"type": "Block",
 										"value": " c12 ",
-										"start": 748,
-										"end": 757
+										"start": 880,
+										"end": 889
 									}
 								]
 							},
@@ -652,6 +794,528 @@
 							"optional": true
 						}
 					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 957,
+					"end": 993,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 963,
+							"end": 992,
+							"id": {
+								"type": "Identifier",
+								"start": 963,
+								"end": 964,
+								"name": "v"
+							},
+							"init": {
+								"type": "AwaitExpression",
+								"start": 969,
+								"end": 992,
+								"argument": {
+									"type": "CallExpression",
+									"start": 975,
+									"end": 992,
+									"callee": {
+										"type": "Identifier",
+										"start": 975,
+										"end": 979,
+										"name": "call",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c13",
+												"start": 980,
+												"end": 986
+											}
+										]
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " awaited as an assigned value, which hangs under the `=`",
+							"start": 897,
+							"end": 955
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1031,
+					"end": 1065,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 1031,
+						"end": 1064,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 1031,
+							"end": 1032,
+							"name": "v"
+						},
+						"right": {
+							"type": "AwaitExpression",
+							"start": 1037,
+							"end": 1064,
+							"argument": {
+								"type": "CallExpression",
+								"start": 1043,
+								"end": 1064,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 1043,
+									"end": 1062,
+									"object": {
+										"type": "CallExpression",
+										"start": 1043,
+										"end": 1060,
+										"callee": {
+											"type": "Identifier",
+											"start": 1043,
+											"end": 1047,
+											"name": "call",
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c14",
+													"start": 1048,
+													"end": 1054
+												}
+											]
+										},
+										"arguments": [],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1061,
+										"end": 1062,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the same with a call behind it",
+							"start": 996,
+							"end": 1029
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1068,
+					"end": 1097,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 1068,
+						"end": 1096,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 1068,
+							"end": 1069,
+							"name": "v"
+						},
+						"right": {
+							"type": "UnaryExpression",
+							"start": 1074,
+							"end": 1096,
+							"operator": "!",
+							"prefix": true,
+							"argument": {
+								"type": "CallExpression",
+								"start": 1075,
+								"end": 1096,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 1075,
+									"end": 1094,
+									"object": {
+										"type": "CallExpression",
+										"start": 1075,
+										"end": 1092,
+										"callee": {
+											"type": "Identifier",
+											"start": 1075,
+											"end": 1079,
+											"name": "call",
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c15",
+													"start": 1080,
+													"end": 1086
+												}
+											]
+										},
+										"arguments": [],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1093,
+										"end": 1094,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1100,
+					"end": 1135,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 1100,
+						"end": 1134,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 1100,
+							"end": 1101,
+							"name": "v"
+						},
+						"right": {
+							"type": "AwaitExpression",
+							"start": 1106,
+							"end": 1134,
+							"argument": {
+								"type": "CallExpression",
+								"start": 1112,
+								"end": 1134,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 1112,
+									"end": 1132,
+									"object": {
+										"type": "CallExpression",
+										"start": 1112,
+										"end": 1130,
+										"callee": {
+											"type": "TSNonNullExpression",
+											"start": 1112,
+											"end": 1117,
+											"expression": {
+												"type": "Identifier",
+												"start": 1112,
+												"end": 1116,
+												"name": "call"
+											},
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c16",
+													"start": 1118,
+													"end": 1124
+												}
+											]
+										},
+										"arguments": [],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1131,
+										"end": 1132,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1138,
+					"end": 1168,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 1138,
+						"end": 1167,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 1138,
+							"end": 1139,
+							"name": "v"
+						},
+						"right": {
+							"type": "AwaitExpression",
+							"start": 1144,
+							"end": 1167,
+							"argument": {
+								"type": "CallExpression",
+								"start": 1150,
+								"end": 1167,
+								"callee": {
+									"type": "TSNonNullExpression",
+									"start": 1150,
+									"end": 1154,
+									"expression": {
+										"type": "MemberExpression",
+										"start": 1150,
+										"end": 1153,
+										"object": {
+											"type": "Identifier",
+											"start": 1150,
+											"end": 1151,
+											"name": "a"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 1152,
+											"end": 1153,
+											"name": "b"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c18",
+											"start": 1155,
+											"end": 1161
+										}
+									]
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1171,
+					"end": 1200,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 1171,
+						"end": 1199,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 1171,
+							"end": 1172,
+							"name": "v"
+						},
+						"right": {
+							"type": "AwaitExpression",
+							"start": 1177,
+							"end": 1199,
+							"argument": {
+								"type": "CallExpression",
+								"start": 1183,
+								"end": 1199,
+								"callee": {
+									"type": "CallExpression",
+									"start": 1183,
+									"end": 1186,
+									"callee": {
+										"type": "Identifier",
+										"start": 1183,
+										"end": 1184,
+										"name": "f"
+									},
+									"arguments": [],
+									"optional": false,
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c19",
+											"start": 1187,
+											"end": 1193
+										}
+									]
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1258,
+					"end": 1290,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 1258,
+						"end": 1289,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 1258,
+							"end": 1259,
+							"name": "v"
+						},
+						"right": {
+							"type": "AwaitExpression",
+							"start": 1264,
+							"end": 1289,
+							"argument": {
+								"type": "CallExpression",
+								"start": 1270,
+								"end": 1289,
+								"callee": {
+									"type": "ChainExpression",
+									"start": 1271,
+									"end": 1275,
+									"expression": {
+										"type": "MemberExpression",
+										"start": 1271,
+										"end": 1275,
+										"object": {
+											"type": "Identifier",
+											"start": 1271,
+											"end": 1272,
+											"name": "a"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 1274,
+											"end": 1275,
+											"name": "b"
+										},
+										"computed": false,
+										"optional": true
+									},
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c20",
+											"start": 1277,
+											"end": 1283
+										}
+									]
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " an optional chain in its own parentheses hangs too",
+							"start": 1203,
+							"end": 1256
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1383,
+					"end": 1414,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 1383,
+						"end": 1413,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 1383,
+							"end": 1384,
+							"name": "v"
+						},
+						"right": {
+							"type": "AwaitExpression",
+							"start": 1387,
+							"end": 1413,
+							"argument": {
+								"type": "CallExpression",
+								"start": 1393,
+								"end": 1413,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 1393,
+									"end": 1411,
+									"object": {
+										"type": "CallExpression",
+										"start": 1393,
+										"end": 1409,
+										"callee": {
+											"type": "CallExpression",
+											"start": 1393,
+											"end": 1397,
+											"callee": {
+												"type": "Identifier",
+												"start": 1393,
+												"end": 1394,
+												"name": "f"
+											},
+											"arguments": [
+												{
+													"type": "Identifier",
+													"start": 1395,
+													"end": 1396,
+													"name": "k",
+													"trailingComments": [
+														{
+															"type": "Line",
+															"value": " c17",
+															"start": 1398,
+															"end": 1404
+														}
+													]
+												}
+											],
+											"optional": false
+										},
+										"arguments": [],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1410,
+										"end": 1411,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a curried callee with a call behind it stays on the `=` line, as a member callee does",
+							"start": 1293,
+							"end": 1381
+						}
+					]
 				}
 			],
 			"sourceType": "module"

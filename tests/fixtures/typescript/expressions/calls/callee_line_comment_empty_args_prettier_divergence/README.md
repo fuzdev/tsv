@@ -46,6 +46,17 @@ callee either way, so which side it sits on carries no authorship signal and the
 normalization is lossless. The optional shapes then diverge only by the two
 differences above — the continuation indent (c6) and the chain layout (c7).
 
+As an assigned value under a wrapper (`await call // c13⏎()`, `!call`), the call hangs under the
+`=` in both formatters, with or without a call behind it (`await call // c14⏎().a()`). The comment
+sits between a name, a `!` or an optional chain in its own parentheses (`await (a?.b) // c20⏎()`)
+and the argument list, so it is no break of a member chain's. Behind a member, or in a curried call with another call behind it (`await f(k) // c17⏎().a()`), it
+is, and the head stays on the `=` line; there prettier moves the comment past the parentheses of the
+curried call.
+
+Behind the `//`, a block the author wrote after a multi-line one (`/* c23 */`) prints on the line of
+the `()`, as in the other gaps where a `//` drops the tail to a continuation line; prettier keeps the
+two on lines of their own.
+
 A **block** comment forces nothing (`call /* c10 */()` stays inline, matching
 prettier) — it is pinned here as the control for the line-comment rule. Its
 optional forms stay inline too, glued before `?.`: `call /* c11 */?.()` matches

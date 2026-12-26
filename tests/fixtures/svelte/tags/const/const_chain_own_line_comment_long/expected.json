@@ -1,0 +1,417 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 722,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 124,
+				"data": " An own-line `//` ahead of a call: the head stays on the `=` line while it fits, and the `=`\nbreaks when it does not "
+			},
+			{
+				"type": "Text",
+				"start": 124,
+				"end": 125,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "IfBlock",
+				"elseif": false,
+				"start": 125,
+				"end": 721,
+				"test": {
+					"type": "Identifier",
+					"start": 130,
+					"end": 131,
+					"name": "a"
+				},
+				"consequent": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 132,
+							"end": 134,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "Comment",
+							"start": 134,
+							"end": 159,
+							"data": " head line at 100 "
+						},
+						{
+							"type": "Text",
+							"start": 159,
+							"end": 161,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ConstTag",
+							"start": 161,
+							"end": 274,
+							"declaration": {
+								"type": "VariableDeclaration",
+								"kind": "const",
+								"declarations": [
+									{
+										"type": "VariableDeclarator",
+										"id": {
+											"type": "Identifier",
+											"name": "v1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+											"start": 169,
+											"end": 255
+										},
+										"init": {
+											"type": "CallExpression",
+											"start": 258,
+											"end": 273,
+											"callee": {
+												"type": "MemberExpression",
+												"start": 258,
+												"end": 271,
+												"object": {
+													"type": "Identifier",
+													"start": 258,
+													"end": 259,
+													"name": "x"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 270,
+													"end": 271,
+													"name": "a",
+													"leadingComments": [
+														{
+															"type": "Line",
+															"value": " c",
+															"start": 262,
+															"end": 266
+														}
+													]
+												},
+												"computed": false,
+												"optional": false
+											},
+											"arguments": [],
+											"optional": false
+										},
+										"start": 169,
+										"end": 273
+									}
+								],
+								"start": 163,
+								"end": 273
+							}
+						},
+						{
+							"type": "Text",
+							"start": 274,
+							"end": 276,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "Comment",
+							"start": 276,
+							"end": 301,
+							"data": " head line at 101 "
+						},
+						{
+							"type": "Text",
+							"start": 301,
+							"end": 303,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ConstTag",
+							"start": 303,
+							"end": 421,
+							"declaration": {
+								"type": "VariableDeclaration",
+								"kind": "const",
+								"declarations": [
+									{
+										"type": "VariableDeclarator",
+										"id": {
+											"type": "Identifier",
+											"name": "v2aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+											"start": 311,
+											"end": 398
+										},
+										"init": {
+											"type": "CallExpression",
+											"start": 403,
+											"end": 420,
+											"callee": {
+												"type": "MemberExpression",
+												"start": 403,
+												"end": 418,
+												"object": {
+													"type": "Identifier",
+													"start": 403,
+													"end": 404,
+													"name": "x"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 417,
+													"end": 418,
+													"name": "a",
+													"leadingComments": [
+														{
+															"type": "Line",
+															"value": " c",
+															"start": 408,
+															"end": 412
+														}
+													]
+												},
+												"computed": false,
+												"optional": false
+											},
+											"arguments": [],
+											"optional": false
+										},
+										"start": 311,
+										"end": 420
+									}
+								],
+								"start": 305,
+								"end": 420
+							}
+						},
+						{
+							"type": "Text",
+							"start": 421,
+							"end": 423,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "Comment",
+							"start": 423,
+							"end": 448,
+							"data": " head line at 100 "
+						},
+						{
+							"type": "Text",
+							"start": 448,
+							"end": 450,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ConstTag",
+							"start": 450,
+							"end": 563,
+							"declaration": {
+								"type": "VariableDeclaration",
+								"kind": "const",
+								"declarations": [
+									{
+										"type": "VariableDeclarator",
+										"id": {
+											"type": "Identifier",
+											"name": "v3aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+											"start": 458,
+											"end": 538
+										},
+										"init": {
+											"type": "AwaitExpression",
+											"start": 541,
+											"end": 562,
+											"argument": {
+												"type": "CallExpression",
+												"start": 547,
+												"end": 562,
+												"callee": {
+													"type": "MemberExpression",
+													"start": 547,
+													"end": 560,
+													"object": {
+														"type": "Identifier",
+														"start": 547,
+														"end": 548,
+														"name": "x"
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 559,
+														"end": 560,
+														"name": "a",
+														"leadingComments": [
+															{
+																"type": "Line",
+																"value": " c",
+																"start": 551,
+																"end": 555
+															}
+														]
+													},
+													"computed": false,
+													"optional": false
+												},
+												"arguments": [],
+												"optional": false
+											}
+										},
+										"start": 458,
+										"end": 562
+									}
+								],
+								"start": 452,
+								"end": 562
+							}
+						},
+						{
+							"type": "Text",
+							"start": 563,
+							"end": 565,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "Comment",
+							"start": 565,
+							"end": 590,
+							"data": " head line at 101 "
+						},
+						{
+							"type": "Text",
+							"start": 590,
+							"end": 592,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ConstTag",
+							"start": 592,
+							"end": 710,
+							"declaration": {
+								"type": "VariableDeclaration",
+								"kind": "const",
+								"declarations": [
+									{
+										"type": "VariableDeclarator",
+										"id": {
+											"type": "Identifier",
+											"name": "v4aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+											"start": 600,
+											"end": 681
+										},
+										"init": {
+											"type": "AwaitExpression",
+											"start": 686,
+											"end": 709,
+											"argument": {
+												"type": "CallExpression",
+												"start": 692,
+												"end": 709,
+												"callee": {
+													"type": "MemberExpression",
+													"start": 692,
+													"end": 707,
+													"object": {
+														"type": "Identifier",
+														"start": 692,
+														"end": 693,
+														"name": "x"
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 706,
+														"end": 707,
+														"name": "a",
+														"leadingComments": [
+															{
+																"type": "Line",
+																"value": " c",
+																"start": 697,
+																"end": 701
+															}
+														]
+													},
+													"computed": false,
+													"optional": false
+												},
+												"arguments": [],
+												"optional": false
+											}
+										},
+										"start": 600,
+										"end": 709
+									}
+								],
+								"start": 594,
+								"end": 709
+							}
+						},
+						{
+							"type": "Text",
+							"start": 710,
+							"end": 712,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 712,
+							"end": 715,
+							"expression": {
+								"type": "Identifier",
+								"start": 713,
+								"end": 714,
+								"name": "b"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 715,
+							"end": 716,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"alternate": null
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 262,
+			"end": 266
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 408,
+			"end": 412
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 551,
+			"end": 555
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 697,
+			"end": 701
+		}
+	]
+}

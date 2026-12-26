@@ -454,7 +454,7 @@ fn build_call_args_doc_for_chain_impl(
         doc: head,
         hang: gap
             .paren_split
-            .map(|(start, paren)| printer.continuation_indent_prefix(start, paren)),
+            .map(|(start, paren)| printer.callee_gap_prefix(start, paren)),
     };
 
     let ctx = ChainArgsContext {
@@ -513,7 +513,7 @@ pub(super) struct ChainHead {
     /// The callee→`(` gap's pre-paren run and its separator, when that gap splits at the `(`
     /// ([`super::CalleeGap::paren_split`]): the whole argument list hangs one level under it
     /// (`a.b // c⏎\t(e)`). Prebuilt by the caller through
-    /// [`Printer::continuation_indent_prefix`], because the sites that assemble the list hold
+    /// [`Printer::callee_gap_prefix`], because the sites that assemble the list hold
     /// only the arena and this needs the printer.
     hang: Option<DocId>,
 }

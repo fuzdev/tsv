@@ -13,4 +13,12 @@
 		x.a() // c6
 		)[x];
 	}
+
+	// A chain with no call
+	x = (// c7
+	x.a // c8
+	)[y];
+	const z = (// c9
+	x.a // c10
+	)[y];
 </script>

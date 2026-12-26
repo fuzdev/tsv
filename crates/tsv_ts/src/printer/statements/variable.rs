@@ -334,23 +334,23 @@ impl<'a> Printer<'a> {
         let is_arrow_with_breakable_left =
             matches!(init.kind, ExpressionKind::ArrowFunctionExpression(_)) && *can_break_left;
 
-        // Call chains AND member-only chains with line comments should NOT be
-        // treated as fluid / break-after-operator. The chain formatter breaks
-        // internally at the comment location, so keep the chain with `=`
-        // (otherwise it breaks after `=` too → double indent). E.g.
-        // `const a = items // comment\n  .foo()` and `const b = foo.bar // c\n  .baz`.
+        // A member-only chain breaks at its own line comment, so it stays on the `=` line: a
+        // break after the `=` too would indent the broken chain twice
+        // (`const b = foo.bar // c⏎  .baz`). A chain that holds a call is laid out by width
+        // instead, its comment answered by `should_break_after_operator` below: the head
+        // keeps the `=` line while it fits (`const a = items // c⏎  .foo()`), and the `=`
+        // breaks where it does not.
         //
         // Not where the initializer's printer hoists an own-line run out of its leftmost
-        // shell (`= (// c⏎x.a() // c⏎)[x]`): the doc then opens with that run, the shape
+        // shell (`= (// c⏎x.a // c⏎)[y]`): the doc then opens with that run, the shape
         // the `=`→init gap's own `//` produces, and takes the gap's hang below
         // (`left_spine_shell_has_own_line_comment`) — kept with `=` it printed FLUSH under
         // the operator and the reparse, reading the comment as the gap's, indented it.
-        let has_breaking_comments_in_chain = (self.has_breaking_comments_in_call_chain(init)
-            || self.has_breaking_comments_in_member_chain(init))
+        let member_chain_breaks_at_comment = self.has_breaking_comments_in_member_chain(init)
             && !self.left_spine_shell_has_own_line_comment(init);
 
-        // Common exclusion: layout strategies don't apply to a chain that breaks at its own
-        // comment, nor to a value whose shell a comment forces open.
+        // Common exclusion: layout strategies don't apply to a member-only chain that breaks at
+        // its own comment, nor to a value whose shell a comment forces open.
         //
         // A comment inside a call's parentheses excludes nothing: it breaks the argument
         // list around itself, and the `(` line is still the one the width measures
@@ -381,7 +381,7 @@ impl<'a> Printer<'a> {
         // identically. Note the gate's existing wording above already claimed this shape —
         // "a chain whose own pair RETAINS the run hugging the `=`" — for the narrower
         // chain spelling alone; the predicate is what makes it true of every value kind.
-        let is_layout_eligible = !has_breaking_comments_in_chain
+        let is_layout_eligible = !member_chain_breaks_at_comment
             && !self.value_shell_forced_open(init, declarator.span.end);
 
         // RHS expressions that should use break-after-operator layout.
@@ -396,12 +396,12 @@ impl<'a> Printer<'a> {
         // the sequence arm is the proof: `choose_layout` has had it from the start while
         // this list did not, so `const a = (a, b)` hung its operands off the `=` column.
         // A `chooseLayout` fact added to one belongs in both — and a fact added to THIS
-        // list alone drifts the same way: a call-free chain's member-gap comment is
-        // `is_poorly_breakable_chain`'s own question (its gate is scoped to a chain that
-        // holds a CALL, where prettier's `memberChain` label lives), so it takes no
-        // cancelling term here that `choose_layout` would lack. The string / poorly-
-        // breakable pair is the twin's own `should_break_after_operator`, which asks it
-        // of the value UNDER its wrappers (`!!chain`, `await chain`) as prettier does.
+        // list alone drifts the same way: a chain's comment is
+        // `should_break_after_operator`'s own question (scoped to a chain that holds a CALL,
+        // where prettier's `memberChain` label lives), so it takes no cancelling term here
+        // that `choose_layout` would lack. The string / poorly-breakable pair is the twin's
+        // own `should_break_after_operator`, which asks it of the value UNDER its wrappers
+        // (`!!chain`, `await chain`) as prettier does.
         let should_break_after_op_rhs = is_module_path_fluid_call(init, self)
             || should_break_after_operator(init, self)
             // A SEQUENCE init breaks after the `=` and lays its operands out under
@@ -443,8 +443,9 @@ impl<'a> Printer<'a> {
         // takes it through `DeclaratorEqGap`.
         let comment_hangs_value = self.value_hangs_under_operator(indentable_leads_value, init);
 
-        // Every value-keyed hang, gated ONCE on layout eligibility: a value whose own line
-        // comments expand it takes the never-break arm instead.
+        // Every value-keyed hang, gated ONCE on layout eligibility: a member-only chain that
+        // breaks at its own comment, or a value whose shell a comment forces open, takes the
+        // never-break arm instead.
         let is_break_after_op_rhs = is_layout_eligible
             && (should_break_after_op_rhs
                 || needs_break_after_op_layout
@@ -667,7 +668,7 @@ impl<'a> Printer<'a> {
             // Prettier's `never-break-after-operator`: a simple value (`is_simple_value`)
             // under a binding that cannot break — a breakable one took the fluid arm above
             // — plus a value pinned to the `=` by the multi-line comment it owns, and the
-            // comment-broken chains `is_layout_eligible` excludes. The value
+            // comment-broken member-only chains `is_layout_eligible` excludes. The value
             // rides the operator's line and breaks inside itself or not at all.
             parts.push(lhs_doc_with_comments(id_doc));
             parts.push(d.text(" = "));

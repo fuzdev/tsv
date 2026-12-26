@@ -15,16 +15,17 @@
 
 use crate::ast::AstView;
 use crate::ast::{self, AssignmentOperator, Expression, ExpressionKind};
-use crate::printer::calls::chain_has_calls;
+use crate::printer::calls::{chain_has_calls, is_memberish};
 use crate::printer::chain::{
-    chain_mid_chain_paren_gaps, chain_paren_leading_gap, computed_gap_has_own_line_block,
-    find_bracket_position,
+    chain_mid_chain_paren_gaps, chain_paren_leading_gap, child_stops_optional_chain,
+    computed_gap_has_own_line_block, find_bracket_position,
 };
 use crate::printer::class_expr_has_decorators;
 use crate::printer::comments::{ValueGap, left_spine_shell_is_comment_free};
 use crate::printer::conditional_should_break_after_op;
 use crate::printer::expressions::functions::HeadForcedChainLead;
 use crate::printer::expressions::literals::format_string_literal_from_ast;
+use crate::printer::needs_parens::strip_non_null_wrappers;
 use crate::printer::types::helpers::unwrap_parenthesized;
 use crate::printer::{AssumedBreak, Printer};
 use crate::printer::{is_multiline_string_literal, is_string_literal};
@@ -411,29 +412,67 @@ pub(in crate::printer) fn should_break_after_operator(
     printer: &Printer<'_>,
 ) -> bool {
     // Unwrap wrapper expressions to get to the core
-    let core_expr = unwrap_expression(printer.view, expr);
+    let (core_expr, prefixed) = unwrap_expression(printer.view, expr);
 
     // String literals should break after operator
     if is_string_literal(core_expr) {
         return true;
     }
 
-    // Check if it's a poorly breakable chain
-    is_poorly_breakable_chain(core_expr, printer)
+    // A poorly breakable chain — unless it holds a call and breaks at a comment of its own,
+    // which prettier labels `memberChain` and so refuses here. The head stays on the
+    // operator's line while it fits and the break comes at the comment; `Fluid`, the layout
+    // left for it, breaks after the operator only where the head itself passes the width
+    // (`assignment/chain_value_own_line_comment_long`). Asked second: few values get here.
+    if !is_poorly_breakable_chain(core_expr, printer) {
+        return false;
+    }
+    let breaks_at_comment = if prefixed {
+        printer.has_breaking_comments_in_prefixed_chain(core_expr)
+    } else {
+        printer.has_breaking_comments_in_call_chain(expr)
+    };
+    !breaks_at_comment
 }
 
-/// Unwrap wrapper expressions (TSNonNullExpression, await, unary, yield, parenthesized)
-fn unwrap_expression<'a>(view: AstView<'a>, mut expr: &'a Expression) -> &'a Expression {
+/// The core of a value under its wrappers — `await`, a unary operator, `yield`, a `!` — and
+/// whether one of them is a prefix operator.
+fn unwrap_expression<'a>(view: AstView<'a>, mut expr: &'a Expression) -> (&'a Expression, bool) {
+    let mut prefixed = false;
+    loop {
+        let (inner, is_prefix) = match &expr.kind {
+            ExpressionKind::TSNonNullExpression(non_null) => (non_null.expression, false),
+            ExpressionKind::AwaitExpression(await_expr) => (await_expr.argument, true),
+            ExpressionKind::UnaryExpression(unary) => (unary.argument, true),
+            ExpressionKind::YieldExpression(yield_expr) => match yield_expr.argument {
+                Some(arg) => (arg, true),
+                None => return (expr, prefixed),
+            },
+            _ => return (expr, prefixed),
+        };
+        expr = view.expr(inner);
+        prefixed |= is_prefix;
+    }
+}
+
+/// The outermost call of a chain that prints as a member chain — one whose callee is itself
+/// a member lookup or a `!` — past the lookups above it, which print outside that chain.
+fn outermost_member_chain_call<'a>(
+    view: AstView<'a>,
+    mut expr: &'a Expression,
+) -> Option<&'a Expression> {
     loop {
         expr = match &expr.kind {
+            ExpressionKind::MemberExpression(member) => view.expr(member.object),
             ExpressionKind::TSNonNullExpression(non_null) => view.expr(non_null.expression),
-            ExpressionKind::AwaitExpression(await_expr) => view.expr(await_expr.argument),
-            ExpressionKind::UnaryExpression(unary) => view.expr(unary.argument),
-            ExpressionKind::YieldExpression(yield_expr) => match yield_expr.argument {
-                Some(arg) => view.expr(arg),
-                None => return expr,
-            },
-            _ => return expr,
+            ExpressionKind::CallExpression(call) => {
+                let callee = view.expr(call.callee);
+                if is_memberish(callee) {
+                    return Some(expr);
+                }
+                callee
+            }
+            _ => return None,
         };
     }
 }
@@ -770,10 +809,11 @@ fn is_poorly_breakable_chain_walk(
             // the chain prints every comment on the object's line (`x⏎/* c */⏎.y.q()` prints
             // `x /* c */.y`) or on the line of a link it breaks before, so every one counts.
             // In a gap holding a `//`, or ahead of a computed member's `[`, an own-line
-            // comment is not counted: it makes the head multi-line from its first token, and
-            // there prettier's operator break stands (`member/prettier_ignore_base_comment`
-            // pins the `//` side). **On page**, because this is a layout gate. Otherwise
-            // continue down.
+            // comment is not counted here: the chain breaks at it, which is
+            // `has_breaking_comments_in_call_chain`'s to answer. A format-ignore directive is
+            // counted by neither, and the operator break stands over its verbatim slice
+            // (`member/prettier_ignore_base_comment`). **On page**, because this is a layout
+            // gate. Otherwise continue down.
             //
             // ⚠️ Scoped to a chain that HOLDS A CALL, because that is the only chain the
             // modelled prettier path can reach: the `memberChain` label lives on a CALL's
@@ -1231,11 +1271,12 @@ impl<'a> Printer<'a> {
         {
             layout = AssignmentLayout::BreakAfterOperator;
         }
-        // Member-only AND call chains with a line comment, or an own-line block before a
-        // lookup's `[`, break internally at the comment location (the chain formatter does
-        // this — see build_member_only_chain_with_comments_doc and the call-chain breaking
-        // path). Keep the chain with `=` (NeverBreakAfterOperator) so it doesn't also break
-        // after the operator, which would double-indent the broken chain.
+        // A member-only chain with a line comment, or an own-line block before a lookup's
+        // `[`, breaks at the comment (`build_member_only_chain_with_comments_doc`). Keep the
+        // chain on the operator's line (`NeverBreakAfterOperator`): a break after the
+        // operator too would indent the broken chain twice. A chain that holds a call takes
+        // no override — `should_break_after_operator` answers its comment, so `choose_layout`
+        // gives it `Fluid`.
         //
         // Asked BEFORE the hang rule below: an indentable comment leading the value
         // hangs it whatever its chain holds — prettier hangs it too, and the chain
@@ -1244,10 +1285,8 @@ impl<'a> Printer<'a> {
         //
         // Not where the value's printer hoists an own-line run out of its leftmost shell:
         // the left-spine override above hung the value for that run, and the run, not the
-        // chain's comment, is what the value's doc opens with (`= (// c⏎x.a() // c⏎)[x]`).
-        if (self.has_breaking_comments_in_member_chain(right_expr)
-            || (layout == AssignmentLayout::BreakAfterOperator
-                && self.has_breaking_comments_in_call_chain(right_expr)))
+        // chain's comment, is what the value's doc opens with (`= (// c⏎x.a // c⏎)[y]`).
+        if self.has_breaking_comments_in_member_chain(right_expr)
             && !self.left_spine_shell_has_own_line_comment(right_expr)
         {
             layout = AssignmentLayout::NeverBreakAfterOperator;
@@ -1445,7 +1484,7 @@ impl<'a> Printer<'a> {
         //   misclassified `a[i]` chain still trips.
         debug_assert!(
             {
-                let core_expr = unwrap_expression(self.view, right_expr);
+                let core_expr = unwrap_expression(self.view, right_expr).0;
                 let rhs_span = right_expr.span();
                 let shell_gap_forces_break = rhs_info.boundary.is_some_and(|boundary| {
                     self.value_shell_forced_open(right_expr, boundary)
@@ -1640,29 +1679,32 @@ impl<'a> Printer<'a> {
         if !is_member_only_chain(self.view, expr) {
             return false;
         }
-        self.has_breaking_comments_in_chain(expr)
+        self.has_breaking_comments_in_chain(expr, false)
     }
 
-    /// Check if an expression is a call-bearing chain that breaks at a comment.
+    /// Whether an assigned value is a chain that holds a call and breaks at a comment
+    /// ([`Self::has_breaking_comments_in_chain`]) — the comment half of the
+    /// poorly-breakable question ([`should_break_after_operator`]).
     ///
-    /// For call chains with line comments (e.g., `items // comment\n.foo()`),
-    /// we should NOT use BreakAfterOperator because the chain formatter
-    /// handles breaking at the comment location. The chain question is
-    /// [`chain_has_calls`] — a call anywhere in the chain, not just at the top:
-    /// a trailing plain member over a call base (`fn()⏎// c⏎.bar`) breaks at the
-    /// comment exactly like its called twin (`.bar()`), and gating on the top
-    /// node is what made only the twin hug the `=`.
+    /// The chain is read whole: a trailing plain member over a call base
+    /// (`fn()⏎// c⏎.bar`) breaks at the comment as its called twin (`.bar()`) does.
+    fn has_breaking_comments_in_call_chain(&self, expr: &Expression) -> bool {
+        chain_has_calls(self.view, expr) && self.has_breaking_comments_in_chain(expr, false)
+    }
+
+    /// [`Self::has_breaking_comments_in_call_chain`] of the chain under a prefix operator,
+    /// where only what prettier prints as a member chain counts: from its outermost
+    /// member-chain call down ([`outermost_member_chain_call`]).
     ///
-    /// The chain also breaks at an own-line block before a computed lookup — the grouping
-    /// opens the lookup's group there as it does behind a `//`
-    /// (`chain::computed_gap_has_own_line_block`) — so that value hugs the `=` as its `//`
-    /// twin does (`const v = abc⏎\t/* c */⏎\t[k]();`), where reading only the `//` hung it
-    /// below the operator with the chain a level further in.
-    pub(in crate::printer) fn has_breaking_comments_in_call_chain(
-        &self,
-        expr: &Expression,
-    ) -> bool {
-        chain_has_calls(self.view, expr) && self.has_breaking_comments_in_chain(expr)
+    /// So `await x⏎// c⏎.a()` answers as `x⏎// c⏎.a()` does
+    /// (`assignment/wrapped_chain_own_line_comment`), while a lookup no call takes in leaves
+    /// the value under the operator, in a chain with no call (`await x⏎// c⏎.a`) and past the
+    /// last call of one (`await f()⏎// c⏎.a`) alike
+    /// (`assignment/wrapped_member_only_chain_own_line_comment`): prettier breaks after the
+    /// operator for both.
+    fn has_breaking_comments_in_prefixed_chain(&self, chain: &Expression) -> bool {
+        outermost_member_chain_call(self.view, chain)
+            .is_some_and(|call| self.has_breaking_comments_in_chain(call, true))
     }
 
     /// Check for comments a chain (calls, members, non-null) breaks at — a line comment, or an
@@ -1672,7 +1714,14 @@ impl<'a> Printer<'a> {
     /// An own-line block before a computed lookup's `[` counts too: the chain breaks at it
     /// as at a `//` there — a call-bearing chain opens the lookup's group for it, a
     /// member-only one takes its comment-aware path ([`computed_gap_has_own_line_block`]).
-    fn has_breaking_comments_in_chain(&self, expr: &Expression) -> bool {
+    ///
+    /// `prefixed`: the chain stands under a prefix operator. There a `//` between a callee and
+    /// its `(` counts only where the callee ends in a link of the chain, a lookup or a call.
+    /// Behind a plain callee, a `!` or an optional chain sealed in its own parentheses the
+    /// value hangs under the operator, whether or not a chain follows (`await call // c⏎()`,
+    /// `await call // c⏎().a()`, `await x.a! // c⏎()`, `await (x?.a) // c⏎()`;
+    /// `calls/callee_line_comment_empty_args`).
+    fn has_breaking_comments_in_chain(&self, expr: &Expression, prefixed: bool) -> bool {
         let mut expr = expr;
         // A `//` in a stripped shell the chain prints MID-CHAIN breaks the chain at the member
         // gap after its head, as one written in that gap does ([`Self::mid_chain_shell_run`]).
@@ -1730,10 +1779,22 @@ impl<'a> Printer<'a> {
                         .is_some_and(|paren| {
                             self.has_line_comments_between(args_gap_start, paren as u32)
                         });
-                    if callee_gap_breaks {
+                    let callee = self.view.expr(call.callee);
+                    let ends_in_link = || {
+                        matches!(
+                            callee.kind,
+                            ExpressionKind::MemberExpression(_) | ExpressionKind::CallExpression(_)
+                        ) && !child_stops_optional_chain(
+                            self.view,
+                            expr.span.start,
+                            call.optional,
+                            callee,
+                        )
+                    };
+                    if callee_gap_breaks && (!prefixed || ends_in_link()) {
                         return true;
                     }
-                    self.view.expr(call.callee)
+                    callee
                 }
                 // ⚠️ A **frozen** member ends the walk: there is no chain below it to break.
                 // The `//` in its gap is the format-ignore directive itself, and the member is
@@ -1746,8 +1807,14 @@ impl<'a> Printer<'a> {
                 // (`const a = /* line1⏎line2 */ obj⏎// prettier-ignore⏎.prop`), a divergence
                 // only an owned multi-line comment ahead of the base makes visible — see
                 // `build_frozen_opaque_node_doc`.
+                //
+                // Under a prefix operator it answers as the unfrozen chain does at a `//` in that
+                // gap, which it breaks at. A `yield` opens its parentheses around the slice's
+                // lines, so there the answer shows, and it has to be the one a directive in a
+                // stripped shell got above: the chain prints that directive in this gap, where
+                // the next pass reads it. No other prefix lays the slice out by it.
                 ExpressionKind::MemberExpression(member) if self.member_lookup_frozen(member) => {
-                    return false;
+                    return prefixed;
                 }
                 ExpressionKind::MemberExpression(member) => {
                     // Check for line comments between object and property. For a computed
@@ -1799,7 +1866,7 @@ impl<'a> Printer<'a> {
 /// prints MID-CHAIN ([`Printer::mid_chain_shell_run`]).
 #[derive(Clone, Copy, Default)]
 struct MidChainShellRun {
-    /// A comment of the run prints on the head's line: the gap's TRAILING comment.
+    /// The run holds no `//` and prints on the head's line: the gap's TRAILING comment.
     trails_head: bool,
     /// The run holds a `//`, which ends its line wherever it prints.
     holds_line_comment: bool,
@@ -1811,15 +1878,14 @@ impl Printer<'_> {
     /// linearizer's own widening: `x = (// a⏎x.y).q()` prints `x = x // a⏎\t.y.q()`), as the
     /// layout readers of that gap read it on the reparse.
     ///
-    /// A run with no `//` prints on the head's line whole. In a run holding a `//`, a comment
-    /// the source puts on a new line prints on one of its own, and only the rest trail the
-    /// head — so everything after a `//` takes a line of its own, the `//` having ended its
-    /// line. A comment the head's leaf OWNS is no part of the run — the leaf prints it ahead
-    /// of the head.
+    /// A run with no `//` prints on the head's line whole. One holding a `//` breaks the chain
+    /// wherever its comments print, which answers for the run ahead of `trails_head`. A comment
+    /// the head's leaf OWNS is no part of the run — the leaf prints it ahead of the head.
     ///
     /// Asked at every operator→value seam, so the common answer is one byte: a run needs a
     /// shell at the value's start and a comment among the `(`s there.
     fn mid_chain_shell_run(&self, expr: &Expression) -> MidChainShellRun {
+        let expr = strip_non_null_wrappers(self.view, expr);
         let start = expr.span().start;
         if self.source.as_bytes().get(start as usize) != Some(&b'(')
             || left_spine_shell_is_comment_free(self.source, start)
@@ -1831,28 +1897,15 @@ impl Printer<'_> {
             self.comments_on_page_between(gap_start, object_start)
                 .any(|c| !c.owned_by_node && !c.is_block)
         });
-        let mut run = MidChainShellRun {
-            trails_head: false,
+        let trails_head = !holds_line_comment
+            && gaps.iter().any(|&(gap_start, object_start)| {
+                self.comments_on_page_between(gap_start, object_start)
+                    .any(|c| !c.owned_by_node)
+            });
+        MidChainShellRun {
+            trails_head,
             holds_line_comment,
-        };
-        // The source position the next comment's line is read from: the value's first `(`,
-        // then the end of each comment of the run in turn.
-        let mut prev_end = start;
-        for &(gap_start, object_start) in &gaps {
-            for c in self.comments_on_page_between(gap_start, object_start) {
-                if c.owned_by_node {
-                    continue;
-                }
-                run.trails_head |= !holds_line_comment
-                    || !tsv_lang::printing::has_newline_between(
-                        self.source,
-                        prev_end,
-                        c.span.start,
-                    );
-                prev_end = c.span.end;
-            }
         }
-        run
     }
 }
 

@@ -1,0 +1,1896 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1331,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " An own-line `//` ahead of a call in a wrapped chain value: the chain breaks at the comment",
+			"start": 20,
+			"end": 113
+		},
+		{
+			"type": "Line",
+			"value": " and the head stays on the `=` line, as an unwrapped chain does",
+			"start": 115,
+			"end": 180
+		},
+		{
+			"type": "Line",
+			"value": " Unwrapped",
+			"start": 183,
+			"end": 195
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 205,
+			"end": 209
+		},
+		{
+			"type": "Line",
+			"value": " `await`",
+			"start": 220,
+			"end": 230
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 246,
+			"end": 250
+		},
+		{
+			"type": "Line",
+			"value": " `!`",
+			"start": 261,
+			"end": 267
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 278,
+			"end": 282
+		},
+		{
+			"type": "Line",
+			"value": " `-`",
+			"start": 293,
+			"end": 299
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 310,
+			"end": 314
+		},
+		{
+			"type": "Line",
+			"value": " `typeof`",
+			"start": 325,
+			"end": 336
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 353,
+			"end": 357
+		},
+		{
+			"type": "Line",
+			"value": " `yield`, whose operand takes parens",
+			"start": 368,
+			"end": 406
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 448,
+			"end": 452
+		},
+		{
+			"type": "Line",
+			"value": " Nested wrappers",
+			"start": 472,
+			"end": 490
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 508,
+			"end": 512
+		},
+		{
+			"type": "Line",
+			"value": " Trailing `!`",
+			"start": 524,
+			"end": 539
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 555,
+			"end": 559
+		},
+		{
+			"type": "Line",
+			"value": " Member past a `!`",
+			"start": 571,
+			"end": 591
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 607,
+			"end": 611
+		},
+		{
+			"type": "Line",
+			"value": " `!` over the wrapper",
+			"start": 625,
+			"end": 648
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 665,
+			"end": 669
+		},
+		{
+			"type": "Line",
+			"value": " Call and member heads",
+			"start": 682,
+			"end": 706
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 724,
+			"end": 728
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 755,
+			"end": 759
+		},
+		{
+			"type": "Line",
+			"value": " Computed member",
+			"start": 770,
+			"end": 788
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 804,
+			"end": 808
+		},
+		{
+			"type": "Line",
+			"value": " Own-line block ahead of a computed member",
+			"start": 820,
+			"end": 864
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 880,
+			"end": 887
+		},
+		{
+			"type": "Line",
+			"value": " Compound and chained assignment",
+			"start": 899,
+			"end": 933
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 950,
+			"end": 954
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 983,
+			"end": 987
+		},
+		{
+			"type": "Line",
+			"value": " Declarator",
+			"start": 998,
+			"end": 1011
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1034,
+			"end": 1038
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1068,
+			"end": 1072
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1110,
+			"end": 1114
+		},
+		{
+			"type": "Line",
+			"value": " Property value",
+			"start": 1125,
+			"end": 1142
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1172,
+			"end": 1176
+		},
+		{
+			"type": "Line",
+			"value": " Class field",
+			"start": 1191,
+			"end": 1205
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1233,
+			"end": 1237
+		},
+		{
+			"type": "Line",
+			"value": " Curried call past the member chain",
+			"start": 1252,
+			"end": 1289
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1305,
+			"end": 1309
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1330,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1321,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 197,
+					"end": 217,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 197,
+						"end": 216,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 197,
+							"end": 198,
+							"name": "v"
+						},
+						"right": {
+							"type": "CallExpression",
+							"start": 201,
+							"end": 216,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 201,
+								"end": 214,
+								"object": {
+									"type": "Identifier",
+									"start": 201,
+									"end": 202,
+									"name": "x"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 213,
+									"end": 214,
+									"name": "a",
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 205,
+											"end": 209
+										}
+									]
+								},
+								"computed": false,
+								"optional": false
+							},
+							"arguments": [],
+							"optional": false
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An own-line `//` ahead of a call in a wrapped chain value: the chain breaks at the comment",
+							"start": 20,
+							"end": 113
+						},
+						{
+							"type": "Line",
+							"value": " and the head stays on the `=` line, as an unwrapped chain does",
+							"start": 115,
+							"end": 180
+						},
+						{
+							"type": "Line",
+							"value": " Unwrapped",
+							"start": 183,
+							"end": 195
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 232,
+					"end": 258,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 232,
+						"end": 257,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 232,
+							"end": 233,
+							"name": "v"
+						},
+						"right": {
+							"type": "AwaitExpression",
+							"start": 236,
+							"end": 257,
+							"argument": {
+								"type": "CallExpression",
+								"start": 242,
+								"end": 257,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 242,
+									"end": 255,
+									"object": {
+										"type": "Identifier",
+										"start": 242,
+										"end": 243,
+										"name": "x"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 254,
+										"end": 255,
+										"name": "a",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 246,
+												"end": 250
+											}
+										]
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " `await`",
+							"start": 220,
+							"end": 230
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 269,
+					"end": 290,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 269,
+						"end": 289,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 269,
+							"end": 270,
+							"name": "v"
+						},
+						"right": {
+							"type": "UnaryExpression",
+							"start": 273,
+							"end": 289,
+							"operator": "!",
+							"prefix": true,
+							"argument": {
+								"type": "CallExpression",
+								"start": 274,
+								"end": 289,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 274,
+									"end": 287,
+									"object": {
+										"type": "Identifier",
+										"start": 274,
+										"end": 275,
+										"name": "x"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 286,
+										"end": 287,
+										"name": "a",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 278,
+												"end": 282
+											}
+										]
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " `!`",
+							"start": 261,
+							"end": 267
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 301,
+					"end": 322,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 301,
+						"end": 321,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 301,
+							"end": 302,
+							"name": "v"
+						},
+						"right": {
+							"type": "UnaryExpression",
+							"start": 305,
+							"end": 321,
+							"operator": "-",
+							"prefix": true,
+							"argument": {
+								"type": "CallExpression",
+								"start": 306,
+								"end": 321,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 306,
+									"end": 319,
+									"object": {
+										"type": "Identifier",
+										"start": 306,
+										"end": 307,
+										"name": "x"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 318,
+										"end": 319,
+										"name": "a",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 310,
+												"end": 314
+											}
+										]
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " `-`",
+							"start": 293,
+							"end": 299
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 338,
+					"end": 365,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 338,
+						"end": 364,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 338,
+							"end": 339,
+							"name": "v"
+						},
+						"right": {
+							"type": "UnaryExpression",
+							"start": 342,
+							"end": 364,
+							"operator": "typeof",
+							"prefix": true,
+							"argument": {
+								"type": "CallExpression",
+								"start": 349,
+								"end": 364,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 349,
+									"end": 362,
+									"object": {
+										"type": "Identifier",
+										"start": 349,
+										"end": 350,
+										"name": "x"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 361,
+										"end": 362,
+										"name": "a",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 353,
+												"end": 357
+											}
+										]
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " `typeof`",
+							"start": 325,
+							"end": 336
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 408,
+					"end": 469,
+					"id": {
+						"type": "Identifier",
+						"start": 418,
+						"end": 420,
+						"name": "fn"
+					},
+					"expression": false,
+					"generator": true,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 423,
+						"end": 469,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 427,
+								"end": 466,
+								"expression": {
+									"type": "AssignmentExpression",
+									"start": 427,
+									"end": 465,
+									"operator": "=",
+									"left": {
+										"type": "Identifier",
+										"start": 427,
+										"end": 428,
+										"name": "v"
+									},
+									"right": {
+										"type": "YieldExpression",
+										"start": 431,
+										"end": 465,
+										"delegate": false,
+										"argument": {
+											"type": "CallExpression",
+											"start": 442,
+											"end": 461,
+											"callee": {
+												"type": "MemberExpression",
+												"start": 442,
+												"end": 459,
+												"object": {
+													"type": "Identifier",
+													"start": 442,
+													"end": 443,
+													"name": "x"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 458,
+													"end": 459,
+													"name": "a",
+													"leadingComments": [
+														{
+															"type": "Line",
+															"value": " c",
+															"start": 448,
+															"end": 452
+														}
+													]
+												},
+												"computed": false,
+												"optional": false
+											},
+											"arguments": [],
+											"optional": false
+										}
+									}
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " `yield`, whose operand takes parens",
+							"start": 368,
+							"end": 406
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 492,
+					"end": 521,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 492,
+						"end": 520,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 492,
+							"end": 493,
+							"name": "v"
+						},
+						"right": {
+							"type": "UnaryExpression",
+							"start": 496,
+							"end": 520,
+							"operator": "!",
+							"prefix": true,
+							"argument": {
+								"type": "AwaitExpression",
+								"start": 498,
+								"end": 519,
+								"argument": {
+									"type": "CallExpression",
+									"start": 504,
+									"end": 519,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 504,
+										"end": 517,
+										"object": {
+											"type": "Identifier",
+											"start": 504,
+											"end": 505,
+											"name": "x"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 516,
+											"end": 517,
+											"name": "a",
+											"leadingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 508,
+													"end": 512
+												}
+											]
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Nested wrappers",
+							"start": 472,
+							"end": 490
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 541,
+					"end": 568,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 541,
+						"end": 567,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 541,
+							"end": 542,
+							"name": "v"
+						},
+						"right": {
+							"type": "AwaitExpression",
+							"start": 545,
+							"end": 567,
+							"argument": {
+								"type": "TSNonNullExpression",
+								"start": 551,
+								"end": 567,
+								"expression": {
+									"type": "CallExpression",
+									"start": 551,
+									"end": 566,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 551,
+										"end": 564,
+										"object": {
+											"type": "Identifier",
+											"start": 551,
+											"end": 552,
+											"name": "x"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 563,
+											"end": 564,
+											"name": "a",
+											"leadingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 555,
+													"end": 559
+												}
+											]
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Trailing `!`",
+							"start": 524,
+							"end": 539
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 593,
+					"end": 622,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 593,
+						"end": 621,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 593,
+							"end": 594,
+							"name": "v"
+						},
+						"right": {
+							"type": "AwaitExpression",
+							"start": 597,
+							"end": 621,
+							"argument": {
+								"type": "MemberExpression",
+								"start": 603,
+								"end": 621,
+								"object": {
+									"type": "TSNonNullExpression",
+									"start": 603,
+									"end": 619,
+									"expression": {
+										"type": "CallExpression",
+										"start": 603,
+										"end": 618,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 603,
+											"end": 616,
+											"object": {
+												"type": "Identifier",
+												"start": 603,
+												"end": 604,
+												"name": "x"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 615,
+												"end": 616,
+												"name": "a",
+												"leadingComments": [
+													{
+														"type": "Line",
+														"value": " c",
+														"start": 607,
+														"end": 611
+													}
+												]
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [],
+										"optional": false
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 620,
+									"end": 621,
+									"name": "b"
+								},
+								"computed": false,
+								"optional": false
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Member past a `!`",
+							"start": 571,
+							"end": 591
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 650,
+					"end": 679,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 650,
+						"end": 678,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 650,
+							"end": 651,
+							"name": "v"
+						},
+						"right": {
+							"type": "TSNonNullExpression",
+							"start": 654,
+							"end": 678,
+							"expression": {
+								"type": "AwaitExpression",
+								"start": 655,
+								"end": 676,
+								"argument": {
+									"type": "CallExpression",
+									"start": 661,
+									"end": 676,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 661,
+										"end": 674,
+										"object": {
+											"type": "Identifier",
+											"start": 661,
+											"end": 662,
+											"name": "x"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 673,
+											"end": 674,
+											"name": "a",
+											"leadingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 665,
+													"end": 669
+												}
+											]
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " `!` over the wrapper",
+							"start": 625,
+							"end": 648
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 708,
+					"end": 736,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 708,
+						"end": 735,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 708,
+							"end": 709,
+							"name": "v"
+						},
+						"right": {
+							"type": "AwaitExpression",
+							"start": 712,
+							"end": 735,
+							"argument": {
+								"type": "CallExpression",
+								"start": 718,
+								"end": 735,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 718,
+									"end": 733,
+									"object": {
+										"type": "CallExpression",
+										"start": 718,
+										"end": 721,
+										"callee": {
+											"type": "Identifier",
+											"start": 718,
+											"end": 719,
+											"name": "f"
+										},
+										"arguments": [],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 732,
+										"end": 733,
+										"name": "a",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 724,
+												"end": 728
+											}
+										]
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Call and member heads",
+							"start": 682,
+							"end": 706
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 739,
+					"end": 767,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 739,
+						"end": 766,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 739,
+							"end": 740,
+							"name": "v"
+						},
+						"right": {
+							"type": "AwaitExpression",
+							"start": 743,
+							"end": 766,
+							"argument": {
+								"type": "CallExpression",
+								"start": 749,
+								"end": 766,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 749,
+									"end": 764,
+									"object": {
+										"type": "MemberExpression",
+										"start": 749,
+										"end": 752,
+										"object": {
+											"type": "Identifier",
+											"start": 749,
+											"end": 750,
+											"name": "x"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 751,
+											"end": 752,
+											"name": "b"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 763,
+										"end": 764,
+										"name": "a",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 755,
+												"end": 759
+											}
+										]
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 790,
+					"end": 817,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 790,
+						"end": 816,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 790,
+							"end": 791,
+							"name": "v"
+						},
+						"right": {
+							"type": "AwaitExpression",
+							"start": 794,
+							"end": 816,
+							"argument": {
+								"type": "CallExpression",
+								"start": 800,
+								"end": 816,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 800,
+									"end": 814,
+									"object": {
+										"type": "Identifier",
+										"start": 800,
+										"end": 801,
+										"name": "x"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 812,
+										"end": 813,
+										"name": "k",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 804,
+												"end": 808
+											}
+										]
+									},
+									"computed": true,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Computed member",
+							"start": 770,
+							"end": 788
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 866,
+					"end": 896,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 866,
+						"end": 895,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 866,
+							"end": 867,
+							"name": "v"
+						},
+						"right": {
+							"type": "AwaitExpression",
+							"start": 870,
+							"end": 895,
+							"argument": {
+								"type": "CallExpression",
+								"start": 876,
+								"end": 895,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 876,
+									"end": 893,
+									"object": {
+										"type": "Identifier",
+										"start": 876,
+										"end": 877,
+										"name": "x"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 891,
+										"end": 892,
+										"name": "k",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 880,
+												"end": 887
+											}
+										]
+									},
+									"computed": true,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Own-line block ahead of a computed member",
+							"start": 820,
+							"end": 864
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 935,
+					"end": 962,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 935,
+						"end": 961,
+						"operator": "+=",
+						"left": {
+							"type": "Identifier",
+							"start": 935,
+							"end": 936,
+							"name": "v"
+						},
+						"right": {
+							"type": "AwaitExpression",
+							"start": 940,
+							"end": 961,
+							"argument": {
+								"type": "CallExpression",
+								"start": 946,
+								"end": 961,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 946,
+									"end": 959,
+									"object": {
+										"type": "Identifier",
+										"start": 946,
+										"end": 947,
+										"name": "x"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 958,
+										"end": 959,
+										"name": "a",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 950,
+												"end": 954
+											}
+										]
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Compound and chained assignment",
+							"start": 899,
+							"end": 933
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 965,
+					"end": 995,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 965,
+						"end": 994,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 965,
+							"end": 966,
+							"name": "v"
+						},
+						"right": {
+							"type": "AssignmentExpression",
+							"start": 969,
+							"end": 994,
+							"operator": "=",
+							"left": {
+								"type": "Identifier",
+								"start": 969,
+								"end": 970,
+								"name": "w"
+							},
+							"right": {
+								"type": "AwaitExpression",
+								"start": 973,
+								"end": 994,
+								"argument": {
+									"type": "CallExpression",
+									"start": 979,
+									"end": 994,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 979,
+										"end": 992,
+										"object": {
+											"type": "Identifier",
+											"start": 979,
+											"end": 980,
+											"name": "x"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 991,
+											"end": 992,
+											"name": "a",
+											"leadingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 983,
+													"end": 987
+												}
+											]
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						}
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1013,
+					"end": 1046,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1019,
+							"end": 1045,
+							"id": {
+								"type": "Identifier",
+								"start": 1019,
+								"end": 1021,
+								"name": "v1"
+							},
+							"init": {
+								"type": "AwaitExpression",
+								"start": 1024,
+								"end": 1045,
+								"argument": {
+									"type": "CallExpression",
+									"start": 1030,
+									"end": 1045,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 1030,
+										"end": 1043,
+										"object": {
+											"type": "Identifier",
+											"start": 1030,
+											"end": 1031,
+											"name": "x"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 1042,
+											"end": 1043,
+											"name": "a",
+											"leadingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 1034,
+													"end": 1038
+												}
+											]
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Declarator",
+							"start": 998,
+							"end": 1011
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1049,
+					"end": 1080,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1055,
+							"end": 1079,
+							"id": {
+								"type": "Identifier",
+								"start": 1055,
+								"end": 1060,
+								"name": "v2",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 1057,
+									"end": 1060,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 1059,
+										"end": 1060,
+										"typeName": {
+											"type": "Identifier",
+											"start": 1059,
+											"end": 1060,
+											"name": "T"
+										}
+									}
+								}
+							},
+							"init": {
+								"type": "UnaryExpression",
+								"start": 1063,
+								"end": 1079,
+								"operator": "!",
+								"prefix": true,
+								"argument": {
+									"type": "CallExpression",
+									"start": 1064,
+									"end": 1079,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 1064,
+										"end": 1077,
+										"object": {
+											"type": "Identifier",
+											"start": 1064,
+											"end": 1065,
+											"name": "x"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 1076,
+											"end": 1077,
+											"name": "a",
+											"leadingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 1068,
+													"end": 1072
+												}
+											]
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1083,
+					"end": 1122,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1089,
+							"end": 1121,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 1089,
+								"end": 1097,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 1091,
+										"end": 1092,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1091,
+											"end": 1092,
+											"name": "a"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 1091,
+											"end": 1092,
+											"name": "a"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 1094,
+										"end": 1095,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1094,
+											"end": 1095,
+											"name": "b"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 1094,
+											"end": 1095,
+											"name": "b"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"init": {
+								"type": "AwaitExpression",
+								"start": 1100,
+								"end": 1121,
+								"argument": {
+									"type": "CallExpression",
+									"start": 1106,
+									"end": 1121,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 1106,
+										"end": 1119,
+										"object": {
+											"type": "Identifier",
+											"start": 1106,
+											"end": 1107,
+											"name": "x"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 1118,
+											"end": 1119,
+											"name": "a",
+											"leadingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 1110,
+													"end": 1114
+												}
+											]
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1144,
+					"end": 1188,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 1144,
+						"end": 1187,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 1144,
+							"end": 1145,
+							"name": "v"
+						},
+						"right": {
+							"type": "ObjectExpression",
+							"start": 1148,
+							"end": 1187,
+							"properties": [
+								{
+									"type": "Property",
+									"start": 1152,
+									"end": 1184,
+									"method": false,
+									"shorthand": false,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 1152,
+										"end": 1159,
+										"name": "keylong"
+									},
+									"value": {
+										"type": "AwaitExpression",
+										"start": 1161,
+										"end": 1184,
+										"argument": {
+											"type": "CallExpression",
+											"start": 1167,
+											"end": 1184,
+											"callee": {
+												"type": "MemberExpression",
+												"start": 1167,
+												"end": 1182,
+												"object": {
+													"type": "Identifier",
+													"start": 1167,
+													"end": 1168,
+													"name": "x"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 1181,
+													"end": 1182,
+													"name": "a",
+													"leadingComments": [
+														{
+															"type": "Line",
+															"value": " c",
+															"start": 1172,
+															"end": 1176
+														}
+													]
+												},
+												"computed": false,
+												"optional": false
+											},
+											"arguments": [],
+											"optional": false
+										}
+									},
+									"kind": "init"
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Property value",
+							"start": 1125,
+							"end": 1142
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 1207,
+					"end": 1249,
+					"id": {
+						"type": "Identifier",
+						"start": 1213,
+						"end": 1214,
+						"name": "A"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 1215,
+						"end": 1249,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 1219,
+								"end": 1246,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 1219,
+									"end": 1224,
+									"name": "field"
+								},
+								"value": {
+									"type": "UnaryExpression",
+									"start": 1227,
+									"end": 1245,
+									"operator": "!",
+									"prefix": true,
+									"argument": {
+										"type": "CallExpression",
+										"start": 1228,
+										"end": 1245,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 1228,
+											"end": 1243,
+											"object": {
+												"type": "Identifier",
+												"start": 1228,
+												"end": 1229,
+												"name": "x"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 1242,
+												"end": 1243,
+												"name": "a",
+												"leadingComments": [
+													{
+														"type": "Line",
+														"value": " c",
+														"start": 1233,
+														"end": 1237
+													}
+												]
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Class field",
+							"start": 1191,
+							"end": 1205
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1291,
+					"end": 1320,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 1291,
+						"end": 1319,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 1291,
+							"end": 1292,
+							"name": "v"
+						},
+						"right": {
+							"type": "AwaitExpression",
+							"start": 1295,
+							"end": 1319,
+							"argument": {
+								"type": "CallExpression",
+								"start": 1301,
+								"end": 1319,
+								"callee": {
+									"type": "CallExpression",
+									"start": 1301,
+									"end": 1316,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 1301,
+										"end": 1314,
+										"object": {
+											"type": "Identifier",
+											"start": 1301,
+											"end": 1302,
+											"name": "x"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 1313,
+											"end": 1314,
+											"name": "a",
+											"leadingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 1305,
+													"end": 1309
+												}
+											]
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [],
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1317,
+										"end": 1318,
+										"name": "k"
+									}
+								],
+								"optional": false
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Curried call past the member chain",
+							"start": 1252,
+							"end": 1289
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
