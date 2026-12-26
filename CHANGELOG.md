@@ -21,8 +21,9 @@ Each `## Unreleased` section must be non-empty and carry a
 - fix: the parser accepts more valid TypeScript comparisons and shifts it misread as type
   arguments
 - fix: in CSS, an unquoted `url()` reads as one token, so a `)` or `/*` beside one no longer
-  rewrites the url or drops what follows it, and a value holding a comment or a wide function
-  breaks at the print width
+  rewrites the url or drops what follows it; an `@import` or `@supports` prelude that leaves a
+  group open behind a url with parentheses of its own is rejected, as it was behind a plain url
+- fix: a CSS value holding a comment or a wide function breaks at the print width
 
 ## 0.13.0
 
