@@ -324,6 +324,8 @@ impl ArgOpener {
     /// flat either, both are admitted, and prettier keeps the literal flat and breaks the
     /// return type (`calls/function_arg_hugged_return_type_long`).
     ///
+    /// `params_break_in_hug` adds prettier's hug, whose parameter list may break inside it.
+    ///
     /// For a nested literal ([`UnforcedHugDocs`]) the inline state and the return-type hug
     /// print the callback with the literal's expansion unread, and the authored hug follows
     /// them through its own gate.
@@ -343,14 +345,18 @@ impl ArgOpener {
             .map_or(last_arg_doc, |nested| nested.doc);
         let expand_all = self.expand_all_state(d, all_args_broken);
         // A callback whose parameter list stays breakable in prettier's `lastArg` takes
-        // prettier's hug as its first state, measured to the list's `(` (see the caller).
-        let first = if params_break_in_hug {
-            self.hug(d, head_parts, hug_doc)
-        } else {
-            self.inline(d, head_parts, hug_doc)
-        };
-        let mut states: SmallVec<[DocId; 4]> =
-            smallvec![member_gated_contents(d, &assumed.members, first)];
+        // prettier's hug, measured to the list's `(` (see the caller). A callback that WILL
+        // break takes it first, as [`Self::inline_hug_or_expand_all`] does; one that may
+        // print on one line (an empty body) takes the inline state ahead of it, since the
+        // hug's forced break as the FIRST state would open every group around the call.
+        let mut states: SmallVec<[DocId; 4]> = SmallVec::new();
+        if !params_break_in_hug || !d.will_break(hug_doc) {
+            let inline = self.inline(d, head_parts, hug_doc);
+            states.push(member_gated_contents(d, &assumed.members, inline));
+        }
+        if params_break_in_hug {
+            states.push(self.hug(d, head_parts, hug_doc));
+        }
         let authored = self.inline(d, head_parts, last_arg_doc);
         if let Some(nested) = &assumed.nested {
             states.extend(nested.refused(d, &[authored], expand_all));
