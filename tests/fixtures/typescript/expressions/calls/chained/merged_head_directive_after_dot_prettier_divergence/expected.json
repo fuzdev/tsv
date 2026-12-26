@@ -1,0 +1,389 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 465,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A block that spells a directive, behind the `.` of a head the call joins: it freezes nothing",
+			"start": 20,
+			"end": 115
+		},
+		{
+			"type": "Line",
+			"value": " there, and the call stays on the head's line",
+			"start": 117,
+			"end": 164
+		},
+		{
+			"type": "Line",
+			"value": " `this`",
+			"start": 167,
+			"end": 176
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 183,
+			"end": 204
+		},
+		{
+			"type": "Line",
+			"value": " Short identifier in a statement",
+			"start": 212,
+			"end": 246
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 250,
+			"end": 271
+		},
+		{
+			"type": "Line",
+			"value": " Factory name",
+			"start": 279,
+			"end": 294
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 300,
+			"end": 321
+		},
+		{
+			"type": "Line",
+			"value": " Declarator",
+			"start": 329,
+			"end": 342
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 359,
+			"end": 380
+		},
+		{
+			"type": "Line",
+			"value": " Behind another comment",
+			"start": 388,
+			"end": 413
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 420,
+			"end": 427
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 428,
+			"end": 449
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 464,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 455,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 178,
+					"end": 209,
+					"expression": {
+						"type": "CallExpression",
+						"start": 178,
+						"end": 208,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 178,
+							"end": 206,
+							"object": {
+								"type": "ThisExpression",
+								"start": 178,
+								"end": 182,
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " prettier-ignore ",
+										"start": 183,
+										"end": 204
+									}
+								]
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 205,
+								"end": 206,
+								"name": "a"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A block that spells a directive, behind the `.` of a head the call joins: it freezes nothing",
+							"start": 20,
+							"end": 115
+						},
+						{
+							"type": "Line",
+							"value": " there, and the call stays on the head's line",
+							"start": 117,
+							"end": 164
+						},
+						{
+							"type": "Line",
+							"value": " `this`",
+							"start": 167,
+							"end": 176
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 248,
+					"end": 276,
+					"expression": {
+						"type": "CallExpression",
+						"start": 248,
+						"end": 275,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 248,
+							"end": 273,
+							"object": {
+								"type": "Identifier",
+								"start": 248,
+								"end": 249,
+								"name": "x",
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " prettier-ignore ",
+										"start": 250,
+										"end": 271
+									}
+								]
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 272,
+								"end": 273,
+								"name": "a"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Short identifier in a statement",
+							"start": 212,
+							"end": 246
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 296,
+					"end": 326,
+					"expression": {
+						"type": "CallExpression",
+						"start": 296,
+						"end": 325,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 296,
+							"end": 323,
+							"object": {
+								"type": "Identifier",
+								"start": 296,
+								"end": 299,
+								"name": "Foo",
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " prettier-ignore ",
+										"start": 300,
+										"end": 321
+									}
+								]
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 322,
+								"end": 323,
+								"name": "a"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Factory name",
+							"start": 279,
+							"end": 294
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 344,
+					"end": 385,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 350,
+							"end": 384,
+							"id": {
+								"type": "Identifier",
+								"start": 350,
+								"end": 351,
+								"name": "v"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 354,
+								"end": 384,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 354,
+									"end": 382,
+									"object": {
+										"type": "ThisExpression",
+										"start": 354,
+										"end": 358,
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " prettier-ignore ",
+												"start": 359,
+												"end": 380
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 381,
+										"end": 382,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Declarator",
+							"start": 329,
+							"end": 342
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 415,
+					"end": 454,
+					"expression": {
+						"type": "CallExpression",
+						"start": 415,
+						"end": 453,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 415,
+							"end": 451,
+							"object": {
+								"type": "ThisExpression",
+								"start": 415,
+								"end": 419,
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c ",
+										"start": 420,
+										"end": 427
+									}
+								]
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 450,
+								"end": 451,
+								"name": "a",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " prettier-ignore ",
+										"start": 428,
+										"end": 449
+									}
+								]
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Behind another comment",
+							"start": 388,
+							"end": 413
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

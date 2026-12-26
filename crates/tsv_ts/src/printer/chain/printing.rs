@@ -1297,10 +1297,54 @@ pub(in crate::printer) fn computed_gap_has_own_line_block(
         printer.has_comments_to_emit_between(start, end)
     }) && {
         let open = find_bracket_position(printer.get_source(), object_end, property_start);
-        !printer
-            .classify_chain_gap(object_end, open, skip)
-            .leading_block
-            .is_empty()
+        gap_has_own_line_block(printer, (object_end, open), skip)
+    }
+}
+
+/// Whether a chain gap holds a block comment its author gave its own line, as the gap's own
+/// emitters split it ([`Printer::classify_chain_gap`]).
+fn gap_has_own_line_block(printer: &Printer<'_>, gap: (u32, u32), skip: Option<Span>) -> bool {
+    !printer
+        .classify_chain_gap(gap.0, gap.1, skip)
+        .leading_block
+        .is_empty()
+}
+
+/// [`gap_has_own_line_block`] asked of a `.prop` lookup's object→property gap: `false` for
+/// every other node, a computed lookup having its own question
+/// ([`computed_node_gap_has_own_line_block`]).
+///
+/// Read up to the gap's after-dot run ([`after_dot_run_start`]): that run prints behind the
+/// `.`, so none of it stands on a line ahead of the lookup.
+///
+/// The gap is nearly always the `.` alone, which the existence test ahead of the
+/// classification answers inline.
+#[inline]
+pub(super) fn dot_member_gap_has_own_line_block(
+    node: &ChainNode<'_>,
+    printer: &Printer<'_>,
+) -> bool {
+    let (ChainNode::Member {
+        object_end,
+        property_start,
+        paren_gap_skip,
+        ..
+    }
+    | ChainNode::PrivateMember {
+        object_end,
+        property_start,
+        paren_gap_skip,
+        ..
+    }) = node
+    else {
+        return false;
+    };
+    let gap = (*object_end, *property_start);
+    chain_gap_any(gap, *paren_gap_skip, |start, end| {
+        printer.has_comments_to_emit_between(start, end)
+    }) && {
+        let end = after_dot_run_start(printer, gap.0, gap.1).unwrap_or(gap.1);
+        gap_has_own_line_block(printer, (gap.0, end), *paren_gap_skip)
     }
 }
 

@@ -6,7 +6,9 @@
 // - Merge decisions: Determine if first groups should be merged
 
 use super::builder::{build_chain_doc, mark_long_curried_calls};
-use super::printing::{chain_gap_share_any, computed_node_gap_has_own_line_block};
+use super::printing::{
+    chain_gap_share_any, computed_node_gap_has_own_line_block, dot_member_gap_has_own_line_block,
+};
 use super::types::{BaseParent, ChainGroup, ChainGroupVec, ChainNode, ChainNodeVec};
 use crate::ast::AstView;
 use crate::ast::{self, Expression, ExpressionKind, IdentName};
@@ -1609,11 +1611,21 @@ pub(super) fn should_merge_first_groups<'a>(
     // `print_member_access`, which defers a gap `//` to the line end (see
     // `group_chain_nodes`), so a line comment there needs the unmerged path's
     // chain-level emitter, as does a computed lookup's own-line block.
-    if gap_opens_group(&groups[1].nodes[0], printer) {
+    let first_link = &groups[1].nodes[0];
+    if gap_opens_group(first_link, printer) {
         return false;
     }
 
+    // An own-line block ahead of a `.prop` the head would absorb refuses the merge too, though
+    // it opens no group: `print_member_access` glues it onto the head's line, where the
+    // unmerged path keeps its line (`this⏎\t/* c */⏎\t.a();`,
+    // `calls/chained/merged_head_own_line_block_comment`). Asked here and not in
+    // `gap_opens_group`, so a member that shares a group with the members past it still glues
+    // its block (`pre_dot_own_line_block_comment`); and of an own-line block alone, so one the
+    // author wrote on the head's line stays inline and takes no part in the layout
+    // (`merged_head_inline_block_comment`). Last, so only a head that merges pays for it.
     should_not_wrap(groups, in_expression_statement, printer)
+        && !dot_member_gap_has_own_line_block(first_link, printer)
 }
 
 /// Whether a chain node's comment gap holds a comment that must open the node's group — the

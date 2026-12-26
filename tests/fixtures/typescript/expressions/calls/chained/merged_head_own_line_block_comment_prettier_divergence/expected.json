@@ -1,0 +1,958 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 981,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A block comment its author gave a line of its own ahead of a member the chain calls keeps that",
+			"start": 20,
+			"end": 117
+		},
+		{
+			"type": "Line",
+			"value": " line, whether or not the call would join its head",
+			"start": 119,
+			"end": 171
+		},
+		{
+			"type": "Line",
+			"value": " Private member",
+			"start": 211,
+			"end": 228
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 241,
+			"end": 248
+		},
+		{
+			"type": "Line",
+			"value": " Private member, chain broken",
+			"start": 264,
+			"end": 295
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 308,
+			"end": 315
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 357,
+			"end": 364
+		},
+		{
+			"type": "Line",
+			"value": " Private member, a head no call joins",
+			"start": 380,
+			"end": 419
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 434,
+			"end": 441
+		},
+		{
+			"type": "Line",
+			"value": " JSDoc cast",
+			"start": 457,
+			"end": 470
+		},
+		{
+			"type": "Block",
+			"value": "* @type {T} ",
+			"start": 483,
+			"end": 499
+		},
+		{
+			"type": "Block",
+			"value": "* @satisfies {T} ",
+			"start": 523,
+			"end": 544
+		},
+		{
+			"type": "Block",
+			"value": "* @type {T} ",
+			"start": 569,
+			"end": 585
+		},
+		{
+			"type": "Block",
+			"value": "* @type {T} ",
+			"start": 608,
+			"end": 624
+		},
+		{
+			"type": "Line",
+			"value": " JSDoc cast, a head no call joins",
+			"start": 639,
+			"end": 674
+		},
+		{
+			"type": "Block",
+			"value": "* @type {T} ",
+			"start": 689,
+			"end": 705
+		},
+		{
+			"type": "Line",
+			"value": " Non-null callee",
+			"start": 720,
+			"end": 738
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 751,
+			"end": 758
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 783,
+			"end": 790
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 825,
+			"end": 832
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 867,
+			"end": 874
+		},
+		{
+			"type": "Line",
+			"value": " Non-null callee, a head no call joins",
+			"start": 890,
+			"end": 930
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 945,
+			"end": 952
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 980,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 971,
+			"body": [
+				{
+					"type": "ClassDeclaration",
+					"start": 174,
+					"end": 970,
+					"id": {
+						"type": "Identifier",
+						"start": 180,
+						"end": 181,
+						"name": "C"
+					},
+					"superClass": {
+						"type": "Identifier",
+						"start": 190,
+						"end": 191,
+						"name": "B"
+					},
+					"body": {
+						"type": "ClassBody",
+						"start": 192,
+						"end": 970,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 196,
+								"end": 199,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "PrivateIdentifier",
+									"start": 196,
+									"end": 198,
+									"name": "p"
+								},
+								"value": null
+							},
+							{
+								"type": "MethodDefinition",
+								"start": 202,
+								"end": 967,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 202,
+									"end": 203,
+									"name": "m"
+								},
+								"kind": "method",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 203,
+									"end": 967,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BlockStatement",
+										"start": 206,
+										"end": 967,
+										"body": [
+											{
+												"type": "ExpressionStatement",
+												"start": 232,
+												"end": 259,
+												"expression": {
+													"type": "CallExpression",
+													"start": 232,
+													"end": 258,
+													"callee": {
+														"type": "MemberExpression",
+														"start": 232,
+														"end": 256,
+														"object": {
+															"type": "ThisExpression",
+															"start": 232,
+															"end": 236
+														},
+														"property": {
+															"type": "PrivateIdentifier",
+															"start": 254,
+															"end": 256,
+															"name": "p",
+															"leadingComments": [
+																{
+																	"type": "Block",
+																	"value": " c ",
+																	"start": 241,
+																	"end": 248
+																}
+															]
+														},
+														"computed": false,
+														"optional": false
+													},
+													"arguments": [],
+													"optional": false
+												},
+												"leadingComments": [
+													{
+														"type": "Line",
+														"value": " Private member",
+														"start": 211,
+														"end": 228
+													}
+												]
+											},
+											{
+												"type": "ExpressionStatement",
+												"start": 299,
+												"end": 344,
+												"expression": {
+													"type": "CallExpression",
+													"start": 299,
+													"end": 343,
+													"callee": {
+														"type": "MemberExpression",
+														"start": 299,
+														"end": 341,
+														"object": {
+															"type": "CallExpression",
+															"start": 299,
+															"end": 334,
+															"callee": {
+																"type": "MemberExpression",
+																"start": 299,
+																"end": 332,
+																"object": {
+																	"type": "CallExpression",
+																	"start": 299,
+																	"end": 325,
+																	"callee": {
+																		"type": "MemberExpression",
+																		"start": 299,
+																		"end": 323,
+																		"object": {
+																			"type": "ThisExpression",
+																			"start": 299,
+																			"end": 303
+																		},
+																		"property": {
+																			"type": "PrivateIdentifier",
+																			"start": 321,
+																			"end": 323,
+																			"name": "p",
+																			"leadingComments": [
+																				{
+																					"type": "Block",
+																					"value": " c ",
+																					"start": 308,
+																					"end": 315
+																				}
+																			]
+																		},
+																		"computed": false,
+																		"optional": false
+																	},
+																	"arguments": [],
+																	"optional": false
+																},
+																"property": {
+																	"type": "Identifier",
+																	"start": 331,
+																	"end": 332,
+																	"name": "b"
+																},
+																"computed": false,
+																"optional": false
+															},
+															"arguments": [],
+															"optional": false
+														},
+														"property": {
+															"type": "Identifier",
+															"start": 340,
+															"end": 341,
+															"name": "c"
+														},
+														"computed": false,
+														"optional": false
+													},
+													"arguments": [],
+													"optional": false
+												},
+												"leadingComments": [
+													{
+														"type": "Line",
+														"value": " Private member, chain broken",
+														"start": 264,
+														"end": 295
+													}
+												]
+											},
+											{
+												"type": "ExpressionStatement",
+												"start": 349,
+												"end": 375,
+												"expression": {
+													"type": "CallExpression",
+													"start": 349,
+													"end": 374,
+													"callee": {
+														"type": "MemberExpression",
+														"start": 349,
+														"end": 372,
+														"object": {
+															"type": "Identifier",
+															"start": 349,
+															"end": 352,
+															"name": "Foo"
+														},
+														"property": {
+															"type": "PrivateIdentifier",
+															"start": 370,
+															"end": 372,
+															"name": "p",
+															"leadingComments": [
+																{
+																	"type": "Block",
+																	"value": " c ",
+																	"start": 357,
+																	"end": 364
+																}
+															]
+														},
+														"computed": false,
+														"optional": false
+													},
+													"arguments": [],
+													"optional": false
+												}
+											},
+											{
+												"type": "ExpressionStatement",
+												"start": 423,
+												"end": 452,
+												"expression": {
+													"type": "CallExpression",
+													"start": 423,
+													"end": 451,
+													"callee": {
+														"type": "MemberExpression",
+														"start": 423,
+														"end": 449,
+														"object": {
+															"type": "Identifier",
+															"start": 423,
+															"end": 429,
+															"name": "longid"
+														},
+														"property": {
+															"type": "PrivateIdentifier",
+															"start": 447,
+															"end": 449,
+															"name": "p",
+															"leadingComments": [
+																{
+																	"type": "Block",
+																	"value": " c ",
+																	"start": 434,
+																	"end": 441
+																}
+															]
+														},
+														"computed": false,
+														"optional": false
+													},
+													"arguments": [],
+													"optional": false
+												},
+												"leadingComments": [
+													{
+														"type": "Line",
+														"value": " Private member, a head no call joins",
+														"start": 380,
+														"end": 419
+													}
+												]
+											},
+											{
+												"type": "ExpressionStatement",
+												"start": 474,
+												"end": 509,
+												"expression": {
+													"type": "CallExpression",
+													"start": 474,
+													"end": 508,
+													"callee": {
+														"type": "MemberExpression",
+														"start": 474,
+														"end": 506,
+														"object": {
+															"type": "ThisExpression",
+															"start": 474,
+															"end": 478
+														},
+														"property": {
+															"type": "Identifier",
+															"start": 505,
+															"end": 506,
+															"name": "a",
+															"leadingComments": [
+																{
+																	"type": "Block",
+																	"value": "* @type {T} ",
+																	"start": 483,
+																	"end": 499
+																}
+															]
+														},
+														"computed": false,
+														"optional": false
+													},
+													"arguments": [],
+													"optional": false
+												},
+												"leadingComments": [
+													{
+														"type": "Line",
+														"value": " JSDoc cast",
+														"start": 457,
+														"end": 470
+													}
+												]
+											},
+											{
+												"type": "ExpressionStatement",
+												"start": 514,
+												"end": 554,
+												"expression": {
+													"type": "CallExpression",
+													"start": 514,
+													"end": 553,
+													"callee": {
+														"type": "MemberExpression",
+														"start": 514,
+														"end": 551,
+														"object": {
+															"type": "ThisExpression",
+															"start": 514,
+															"end": 518
+														},
+														"property": {
+															"type": "Identifier",
+															"start": 550,
+															"end": 551,
+															"name": "a",
+															"leadingComments": [
+																{
+																	"type": "Block",
+																	"value": "* @satisfies {T} ",
+																	"start": 523,
+																	"end": 544
+																}
+															]
+														},
+														"computed": false,
+														"optional": false
+													},
+													"arguments": [],
+													"optional": false
+												}
+											},
+											{
+												"type": "ExpressionStatement",
+												"start": 559,
+												"end": 595,
+												"expression": {
+													"type": "CallExpression",
+													"start": 559,
+													"end": 594,
+													"callee": {
+														"type": "MemberExpression",
+														"start": 559,
+														"end": 592,
+														"object": {
+															"type": "Super",
+															"start": 559,
+															"end": 564
+														},
+														"property": {
+															"type": "Identifier",
+															"start": 591,
+															"end": 592,
+															"name": "a",
+															"leadingComments": [
+																{
+																	"type": "Block",
+																	"value": "* @type {T} ",
+																	"start": 569,
+																	"end": 585
+																}
+															]
+														},
+														"computed": false,
+														"optional": false
+													},
+													"arguments": [],
+													"optional": false
+												}
+											},
+											{
+												"type": "ExpressionStatement",
+												"start": 600,
+												"end": 634,
+												"expression": {
+													"type": "CallExpression",
+													"start": 600,
+													"end": 633,
+													"callee": {
+														"type": "MemberExpression",
+														"start": 600,
+														"end": 631,
+														"object": {
+															"type": "Identifier",
+															"start": 600,
+															"end": 603,
+															"name": "Foo"
+														},
+														"property": {
+															"type": "Identifier",
+															"start": 630,
+															"end": 631,
+															"name": "a",
+															"leadingComments": [
+																{
+																	"type": "Block",
+																	"value": "* @type {T} ",
+																	"start": 608,
+																	"end": 624
+																}
+															]
+														},
+														"computed": false,
+														"optional": false
+													},
+													"arguments": [],
+													"optional": false
+												}
+											},
+											{
+												"type": "ExpressionStatement",
+												"start": 678,
+												"end": 715,
+												"expression": {
+													"type": "CallExpression",
+													"start": 678,
+													"end": 714,
+													"callee": {
+														"type": "MemberExpression",
+														"start": 678,
+														"end": 712,
+														"object": {
+															"type": "Identifier",
+															"start": 678,
+															"end": 684,
+															"name": "longid"
+														},
+														"property": {
+															"type": "Identifier",
+															"start": 711,
+															"end": 712,
+															"name": "a",
+															"leadingComments": [
+																{
+																	"type": "Block",
+																	"value": "* @type {T} ",
+																	"start": 689,
+																	"end": 705
+																}
+															]
+														},
+														"computed": false,
+														"optional": false
+													},
+													"arguments": [],
+													"optional": false
+												},
+												"leadingComments": [
+													{
+														"type": "Line",
+														"value": " JSDoc cast, a head no call joins",
+														"start": 639,
+														"end": 674
+													}
+												]
+											},
+											{
+												"type": "ExpressionStatement",
+												"start": 742,
+												"end": 769,
+												"expression": {
+													"type": "CallExpression",
+													"start": 742,
+													"end": 768,
+													"callee": {
+														"type": "TSNonNullExpression",
+														"start": 742,
+														"end": 766,
+														"expression": {
+															"type": "MemberExpression",
+															"start": 742,
+															"end": 765,
+															"object": {
+																"type": "ThisExpression",
+																"start": 742,
+																"end": 746
+															},
+															"property": {
+																"type": "Identifier",
+																"start": 764,
+																"end": 765,
+																"name": "a",
+																"leadingComments": [
+																	{
+																		"type": "Block",
+																		"value": " c ",
+																		"start": 751,
+																		"end": 758
+																	}
+																]
+															},
+															"computed": false,
+															"optional": false
+														}
+													},
+													"arguments": [],
+													"optional": false
+												},
+												"leadingComments": [
+													{
+														"type": "Line",
+														"value": " Non-null callee",
+														"start": 720,
+														"end": 738
+													}
+												]
+											},
+											{
+												"type": "ExpressionStatement",
+												"start": 774,
+												"end": 810,
+												"expression": {
+													"type": "CallExpression",
+													"start": 774,
+													"end": 809,
+													"callee": {
+														"type": "MemberExpression",
+														"start": 774,
+														"end": 807,
+														"object": {
+															"type": "CallExpression",
+															"start": 774,
+															"end": 800,
+															"callee": {
+																"type": "TSNonNullExpression",
+																"start": 774,
+																"end": 798,
+																"expression": {
+																	"type": "MemberExpression",
+																	"start": 774,
+																	"end": 797,
+																	"object": {
+																		"type": "ThisExpression",
+																		"start": 774,
+																		"end": 778
+																	},
+																	"property": {
+																		"type": "Identifier",
+																		"start": 796,
+																		"end": 797,
+																		"name": "a",
+																		"leadingComments": [
+																			{
+																				"type": "Block",
+																				"value": " c ",
+																				"start": 783,
+																				"end": 790
+																			}
+																		]
+																	},
+																	"computed": false,
+																	"optional": false
+																}
+															},
+															"arguments": [],
+															"optional": false
+														},
+														"property": {
+															"type": "Identifier",
+															"start": 806,
+															"end": 807,
+															"name": "b"
+														},
+														"computed": false,
+														"optional": false
+													},
+													"arguments": [],
+													"optional": false
+												}
+											},
+											{
+												"type": "ExpressionStatement",
+												"start": 815,
+												"end": 843,
+												"expression": {
+													"type": "CallExpression",
+													"start": 815,
+													"end": 842,
+													"callee": {
+														"type": "TSNonNullExpression",
+														"start": 815,
+														"end": 840,
+														"expression": {
+															"type": "MemberExpression",
+															"start": 815,
+															"end": 839,
+															"object": {
+																"type": "Super",
+																"start": 815,
+																"end": 820
+															},
+															"property": {
+																"type": "Identifier",
+																"start": 838,
+																"end": 839,
+																"name": "a",
+																"leadingComments": [
+																	{
+																		"type": "Block",
+																		"value": " c ",
+																		"start": 825,
+																		"end": 832
+																	}
+																]
+															},
+															"computed": false,
+															"optional": false
+														}
+													},
+													"arguments": [],
+													"optional": false
+												}
+											},
+											{
+												"type": "VariableDeclaration",
+												"start": 848,
+												"end": 885,
+												"declarations": [
+													{
+														"type": "VariableDeclarator",
+														"start": 854,
+														"end": 884,
+														"id": {
+															"type": "Identifier",
+															"start": 854,
+															"end": 855,
+															"name": "v"
+														},
+														"init": {
+															"type": "CallExpression",
+															"start": 858,
+															"end": 884,
+															"callee": {
+																"type": "TSNonNullExpression",
+																"start": 858,
+																"end": 882,
+																"expression": {
+																	"type": "MemberExpression",
+																	"start": 858,
+																	"end": 881,
+																	"object": {
+																		"type": "ThisExpression",
+																		"start": 858,
+																		"end": 862
+																	},
+																	"property": {
+																		"type": "Identifier",
+																		"start": 880,
+																		"end": 881,
+																		"name": "a",
+																		"leadingComments": [
+																			{
+																				"type": "Block",
+																				"value": " c ",
+																				"start": 867,
+																				"end": 874
+																			}
+																		]
+																	},
+																	"computed": false,
+																	"optional": false
+																}
+															},
+															"arguments": [],
+															"optional": false
+														}
+													}
+												],
+												"kind": "const"
+											},
+											{
+												"type": "ExpressionStatement",
+												"start": 934,
+												"end": 963,
+												"expression": {
+													"type": "CallExpression",
+													"start": 934,
+													"end": 962,
+													"callee": {
+														"type": "TSNonNullExpression",
+														"start": 934,
+														"end": 960,
+														"expression": {
+															"type": "MemberExpression",
+															"start": 934,
+															"end": 959,
+															"object": {
+																"type": "Identifier",
+																"start": 934,
+																"end": 940,
+																"name": "longid"
+															},
+															"property": {
+																"type": "Identifier",
+																"start": 958,
+																"end": 959,
+																"name": "a",
+																"leadingComments": [
+																	{
+																		"type": "Block",
+																		"value": " c ",
+																		"start": 945,
+																		"end": 952
+																	}
+																]
+															},
+															"computed": false,
+															"optional": false
+														}
+													},
+													"arguments": [],
+													"optional": false
+												},
+												"leadingComments": [
+													{
+														"type": "Line",
+														"value": " Non-null callee, a head no call joins",
+														"start": 890,
+														"end": 930
+													}
+												]
+											}
+										]
+									}
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A block comment its author gave a line of its own ahead of a member the chain calls keeps that",
+							"start": 20,
+							"end": 117
+						},
+						{
+							"type": "Line",
+							"value": " line, whether or not the call would join its head",
+							"start": 119,
+							"end": 171
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
