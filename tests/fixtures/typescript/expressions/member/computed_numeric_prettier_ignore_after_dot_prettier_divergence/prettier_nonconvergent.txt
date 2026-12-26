@@ -1,0 +1,5 @@
+Prettier never reaches a fixed point on this input: it alternates between the directive on a line of
+its own ahead of the lookup (`// prettier-ignore⏎?.[0]`) and inside the brackets
+(`?.[// prettier-ignore⏎0]`), so no prettier-anchored claim file (output_prettier.*,
+audit_signature.txt, variants) is expressible. The validator live-verifies this claim (rule F5). See
+README.md and docs/conformance_prettier_ignore.md §`format-ignore` directive.

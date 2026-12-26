@@ -21,6 +21,9 @@
 	// Argument
 	f(this /* c */.a());
 
+	// A block that spells a directive
+	this /* prettier-ignore */.a();
+
 	// Multi-line comment
 	this /* c
 	d */.a();

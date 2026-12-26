@@ -1,0 +1,1503 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1496,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A directive behind a computed lookup's `?.` freezes nothing: the token ahead of it on its",
+			"start": 20,
+			"end": 112
+		},
+		{
+			"type": "Line",
+			"value": " line leaves it inert, and it prints where it stays that way.",
+			"start": 114,
+			"end": 177
+		},
+		{
+			"type": "Line",
+			"value": " it trails the object while the object's line is open",
+			"start": 180,
+			"end": 235
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 251,
+			"end": 269
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 294,
+			"end": 315
+		},
+		{
+			"type": "Line",
+			"value": " a `//` ended that line, so it stays behind the `?.`",
+			"start": 324,
+			"end": 378
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 394,
+			"end": 398
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 403,
+			"end": 421
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 451,
+			"end": 455
+		},
+		{
+			"type": "Line",
+			"value": " format-ignore",
+			"start": 460,
+			"end": 476
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 504,
+			"end": 508
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 514,
+			"end": 532
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 561,
+			"end": 565
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 570,
+			"end": 591
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 612,
+			"end": 616
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 621,
+			"end": 642
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 667,
+			"end": 671
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 676,
+			"end": 697
+		},
+		{
+			"type": "Line",
+			"value": " as a comment on a line of its own did",
+			"start": 707,
+			"end": 747
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 765,
+			"end": 772
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 777,
+			"end": 795
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 820,
+			"end": 827
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 832,
+			"end": 853
+		},
+		{
+			"type": "Line",
+			"value": " ahead of a `!`, and behind an object whose stripped parens held the `//`",
+			"start": 863,
+			"end": 938
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 961,
+			"end": 965
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 970,
+			"end": 988
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1012,
+			"end": 1016
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1021,
+			"end": 1039
+		},
+		{
+			"type": "Line",
+			"value": " a comment written beside it stays beside it",
+			"start": 1049,
+			"end": 1095
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1111,
+			"end": 1115
+		},
+		{
+			"type": "Block",
+			"value": " d ",
+			"start": 1120,
+			"end": 1127
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1128,
+			"end": 1146
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1169,
+			"end": 1173
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1178,
+			"end": 1196
+		},
+		{
+			"type": "Block",
+			"value": " d ",
+			"start": 1199,
+			"end": 1206
+		},
+		{
+			"type": "Line",
+			"value": " a block directive on the lookup's own line leads it, behind a `//` too",
+			"start": 1214,
+			"end": 1287
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 1305,
+			"end": 1326
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1349,
+			"end": 1353
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 1356,
+			"end": 1377
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 1402,
+			"end": 1423
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 1450,
+			"end": 1471
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1495,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1486,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 237,
+					"end": 278,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 243,
+							"end": 277,
+							"id": {
+								"type": "Identifier",
+								"start": 243,
+								"end": 244,
+								"name": "a"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 247,
+								"end": 277,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 247,
+									"end": 277,
+									"object": {
+										"type": "Identifier",
+										"start": 247,
+										"end": 250,
+										"name": "arr",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 251,
+												"end": 269
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 275,
+										"end": 276,
+										"name": "k"
+									},
+									"computed": true,
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A directive behind a computed lookup's `?.` freezes nothing: the token ahead of it on its",
+							"start": 20,
+							"end": 112
+						},
+						{
+							"type": "Line",
+							"value": " line leaves it inert, and it prints where it stays that way.",
+							"start": 114,
+							"end": 177
+						},
+						{
+							"type": "Line",
+							"value": " it trails the object while the object's line is open",
+							"start": 180,
+							"end": 235
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 280,
+					"end": 321,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 286,
+							"end": 320,
+							"id": {
+								"type": "Identifier",
+								"start": 286,
+								"end": 287,
+								"name": "b"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 290,
+								"end": 320,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 290,
+									"end": 320,
+									"object": {
+										"type": "Identifier",
+										"start": 290,
+										"end": 293,
+										"name": "arr",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " prettier-ignore ",
+												"start": 294,
+												"end": 315
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 318,
+										"end": 319,
+										"name": "k"
+									},
+									"computed": true,
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 380,
+					"end": 428,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 386,
+							"end": 427,
+							"id": {
+								"type": "Identifier",
+								"start": 386,
+								"end": 387,
+								"name": "c"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 390,
+								"end": 427,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 390,
+									"end": 427,
+									"object": {
+										"type": "Identifier",
+										"start": 390,
+										"end": 393,
+										"name": "arr",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 394,
+												"end": 398
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 425,
+										"end": 426,
+										"name": "k",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 403,
+												"end": 421
+											}
+										]
+									},
+									"computed": true,
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a `//` ended that line, so it stays behind the `?.`",
+							"start": 324,
+							"end": 378
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 430,
+					"end": 485,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 436,
+							"end": 484,
+							"id": {
+								"type": "Identifier",
+								"start": 436,
+								"end": 437,
+								"name": "d"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 440,
+								"end": 484,
+								"expression": {
+									"type": "CallExpression",
+									"start": 440,
+									"end": 484,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 440,
+										"end": 482,
+										"object": {
+											"type": "CallExpression",
+											"start": 440,
+											"end": 450,
+											"callee": {
+												"type": "MemberExpression",
+												"start": 440,
+												"end": 448,
+												"object": {
+													"type": "Identifier",
+													"start": 440,
+													"end": 443,
+													"name": "arr"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 447,
+													"end": 448,
+													"name": "b"
+												},
+												"computed": false,
+												"optional": false
+											},
+											"arguments": [],
+											"optional": false,
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 451,
+													"end": 455
+												}
+											]
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 480,
+											"end": 481,
+											"name": "k",
+											"leadingComments": [
+												{
+													"type": "Line",
+													"value": " format-ignore",
+													"start": 460,
+													"end": 476
+												}
+											]
+										},
+										"computed": true,
+										"optional": true
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 487,
+					"end": 545,
+					"expression": {
+						"type": "CallExpression",
+						"start": 487,
+						"end": 544,
+						"callee": {
+							"type": "Identifier",
+							"start": 487,
+							"end": 488,
+							"name": "g"
+						},
+						"arguments": [
+							{
+								"type": "ChainExpression",
+								"start": 492,
+								"end": 541,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 492,
+									"end": 541,
+									"object": {
+										"type": "MemberExpression",
+										"start": 492,
+										"end": 539,
+										"object": {
+											"type": "CallExpression",
+											"start": 492,
+											"end": 503,
+											"callee": {
+												"type": "MemberExpression",
+												"start": 492,
+												"end": 501,
+												"object": {
+													"type": "Identifier",
+													"start": 492,
+													"end": 495,
+													"name": "arr"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 500,
+													"end": 501,
+													"name": "b"
+												},
+												"computed": false,
+												"optional": false
+											},
+											"arguments": [],
+											"optional": false,
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 504,
+													"end": 508
+												}
+											]
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 537,
+											"end": 538,
+											"name": "k",
+											"leadingComments": [
+												{
+													"type": "Line",
+													"value": " prettier-ignore",
+													"start": 514,
+													"end": 532
+												}
+											]
+										},
+										"computed": true,
+										"optional": true
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 540,
+										"end": 541,
+										"name": "q"
+									},
+									"computed": false,
+									"optional": false
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 547,
+					"end": 596,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 553,
+							"end": 595,
+							"id": {
+								"type": "Identifier",
+								"start": 553,
+								"end": 554,
+								"name": "e"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 557,
+								"end": 595,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 557,
+									"end": 595,
+									"object": {
+										"type": "Identifier",
+										"start": 557,
+										"end": 560,
+										"name": "arr",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 561,
+												"end": 565
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 593,
+										"end": 594,
+										"name": "k",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " prettier-ignore ",
+												"start": 570,
+												"end": 591
+											}
+										]
+									},
+									"computed": true,
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 598,
+					"end": 651,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 604,
+							"end": 650,
+							"id": {
+								"type": "Identifier",
+								"start": 604,
+								"end": 605,
+								"name": "f"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 608,
+								"end": 650,
+								"expression": {
+									"type": "CallExpression",
+									"start": 608,
+									"end": 650,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 608,
+										"end": 648,
+										"object": {
+											"type": "Identifier",
+											"start": 608,
+											"end": 611,
+											"name": "arr",
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 612,
+													"end": 616
+												}
+											]
+										},
+										"property": {
+											"type": "Literal",
+											"start": 644,
+											"end": 647,
+											"value": "k",
+											"raw": "'k'",
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " prettier-ignore ",
+													"start": 621,
+													"end": 642
+												}
+											]
+										},
+										"computed": true,
+										"optional": true
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 653,
+					"end": 704,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 659,
+							"end": 703,
+							"id": {
+								"type": "Identifier",
+								"start": 659,
+								"end": 660,
+								"name": "s"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 663,
+								"end": 703,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 663,
+									"end": 703,
+									"object": {
+										"type": "Identifier",
+										"start": 663,
+										"end": 666,
+										"name": "arr",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 667,
+												"end": 671
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 701,
+										"end": 702,
+										"name": "k",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " prettier-ignore ",
+												"start": 676,
+												"end": 697
+											}
+										]
+									},
+									"computed": true,
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 749,
+					"end": 802,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 755,
+							"end": 801,
+							"id": {
+								"type": "Identifier",
+								"start": 755,
+								"end": 756,
+								"name": "h"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 759,
+								"end": 801,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 759,
+									"end": 801,
+									"object": {
+										"type": "Identifier",
+										"start": 759,
+										"end": 762,
+										"name": "arr"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 799,
+										"end": 800,
+										"name": "k",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 765,
+												"end": 772
+											},
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 777,
+												"end": 795
+											}
+										]
+									},
+									"computed": true,
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " as a comment on a line of its own did",
+							"start": 707,
+							"end": 747
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 804,
+					"end": 860,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 810,
+							"end": 859,
+							"id": {
+								"type": "Identifier",
+								"start": 810,
+								"end": 811,
+								"name": "i"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 814,
+								"end": 859,
+								"expression": {
+									"type": "CallExpression",
+									"start": 814,
+									"end": 859,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 814,
+										"end": 857,
+										"object": {
+											"type": "Identifier",
+											"start": 814,
+											"end": 817,
+											"name": "arr"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 855,
+											"end": 856,
+											"name": "k",
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " c ",
+													"start": 820,
+													"end": 827
+												},
+												{
+													"type": "Block",
+													"value": " prettier-ignore ",
+													"start": 832,
+													"end": 853
+												}
+											]
+										},
+										"computed": true,
+										"optional": true
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 940,
+					"end": 996,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 946,
+							"end": 995,
+							"id": {
+								"type": "Identifier",
+								"start": 946,
+								"end": 947,
+								"name": "q"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 950,
+								"end": 995,
+								"expression": {
+									"type": "TSNonNullExpression",
+									"start": 950,
+									"end": 995,
+									"expression": {
+										"type": "MemberExpression",
+										"start": 950,
+										"end": 994,
+										"object": {
+											"type": "CallExpression",
+											"start": 950,
+											"end": 960,
+											"callee": {
+												"type": "MemberExpression",
+												"start": 950,
+												"end": 958,
+												"object": {
+													"type": "Identifier",
+													"start": 950,
+													"end": 953,
+													"name": "arr"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 957,
+													"end": 958,
+													"name": "b"
+												},
+												"computed": false,
+												"optional": false
+											},
+											"arguments": [],
+											"optional": false,
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 961,
+													"end": 965
+												}
+											]
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 992,
+											"end": 993,
+											"name": "k",
+											"leadingComments": [
+												{
+													"type": "Line",
+													"value": " prettier-ignore",
+													"start": 970,
+													"end": 988
+												}
+											]
+										},
+										"computed": true,
+										"optional": true
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " ahead of a `!`, and behind an object whose stripped parens held the `//`",
+							"start": 863,
+							"end": 938
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 998,
+					"end": 1046,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1004,
+							"end": 1045,
+							"id": {
+								"type": "Identifier",
+								"start": 1004,
+								"end": 1005,
+								"name": "r"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 1008,
+								"end": 1045,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 1008,
+									"end": 1045,
+									"object": {
+										"type": "Identifier",
+										"start": 1008,
+										"end": 1011,
+										"name": "arr",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 1012,
+												"end": 1016
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1043,
+										"end": 1044,
+										"name": "k",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 1021,
+												"end": 1039
+											}
+										]
+									},
+									"computed": true,
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1097,
+					"end": 1153,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1103,
+							"end": 1152,
+							"id": {
+								"type": "Identifier",
+								"start": 1103,
+								"end": 1104,
+								"name": "j"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 1107,
+								"end": 1152,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 1107,
+									"end": 1152,
+									"object": {
+										"type": "Identifier",
+										"start": 1107,
+										"end": 1110,
+										"name": "arr",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 1111,
+												"end": 1115
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1150,
+										"end": 1151,
+										"name": "k",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " d ",
+												"start": 1120,
+												"end": 1127
+											},
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 1128,
+												"end": 1146
+											}
+										]
+									},
+									"computed": true,
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a comment written beside it stays beside it",
+							"start": 1049,
+							"end": 1095
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1155,
+					"end": 1211,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1161,
+							"end": 1210,
+							"id": {
+								"type": "Identifier",
+								"start": 1161,
+								"end": 1162,
+								"name": "l"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 1165,
+								"end": 1210,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 1165,
+									"end": 1210,
+									"object": {
+										"type": "Identifier",
+										"start": 1165,
+										"end": 1168,
+										"name": "arr",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 1169,
+												"end": 1173
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1208,
+										"end": 1209,
+										"name": "k",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 1178,
+												"end": 1196
+											},
+											{
+												"type": "Block",
+												"value": " d ",
+												"start": 1199,
+												"end": 1206
+											}
+										]
+									},
+									"computed": true,
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1289,
+					"end": 1333,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1295,
+							"end": 1332,
+							"id": {
+								"type": "Identifier",
+								"start": 1295,
+								"end": 1296,
+								"name": "m"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 1299,
+								"end": 1332,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 1299,
+									"end": 1332,
+									"object": {
+										"type": "Identifier",
+										"start": 1299,
+										"end": 1302,
+										"name": "arr"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1330,
+										"end": 1331,
+										"name": "k",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " prettier-ignore ",
+												"start": 1305,
+												"end": 1326
+											}
+										]
+									},
+									"computed": true,
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a block directive on the lookup's own line leads it, behind a `//` too",
+							"start": 1214,
+							"end": 1287
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1335,
+					"end": 1384,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1341,
+							"end": 1383,
+							"id": {
+								"type": "Identifier",
+								"start": 1341,
+								"end": 1342,
+								"name": "n"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 1345,
+								"end": 1383,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 1345,
+									"end": 1383,
+									"object": {
+										"type": "Identifier",
+										"start": 1345,
+										"end": 1348,
+										"name": "arr",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 1349,
+												"end": 1353
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1381,
+										"end": 1382,
+										"name": "k",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " prettier-ignore ",
+												"start": 1356,
+												"end": 1377
+											}
+										]
+									},
+									"computed": true,
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1386,
+					"end": 1432,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1392,
+							"end": 1431,
+							"id": {
+								"type": "Identifier",
+								"start": 1392,
+								"end": 1393,
+								"name": "o"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 1396,
+								"end": 1431,
+								"expression": {
+									"type": "CallExpression",
+									"start": 1396,
+									"end": 1431,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 1396,
+										"end": 1429,
+										"object": {
+											"type": "Identifier",
+											"start": 1396,
+											"end": 1399,
+											"name": "arr"
+										},
+										"property": {
+											"type": "Literal",
+											"start": 1427,
+											"end": 1428,
+											"value": 0,
+											"raw": "0",
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " prettier-ignore ",
+													"start": 1402,
+													"end": 1423
+												}
+											]
+										},
+										"computed": true,
+										"optional": true
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1434,
+					"end": 1485,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1440,
+							"end": 1484,
+							"id": {
+								"type": "Identifier",
+								"start": 1440,
+								"end": 1441,
+								"name": "p"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 1444,
+								"end": 1484,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 1444,
+									"end": 1484,
+									"object": {
+										"type": "MemberExpression",
+										"start": 1444,
+										"end": 1479,
+										"object": {
+											"type": "Identifier",
+											"start": 1444,
+											"end": 1447,
+											"name": "arr"
+										},
+										"property": {
+											"type": "Literal",
+											"start": 1475,
+											"end": 1478,
+											"value": "k",
+											"raw": "'k'",
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " prettier-ignore ",
+													"start": 1450,
+													"end": 1471
+												}
+											]
+										},
+										"computed": true,
+										"optional": true
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1483,
+										"end": 1484,
+										"name": "q"
+									},
+									"computed": false,
+									"optional": false
+								}
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

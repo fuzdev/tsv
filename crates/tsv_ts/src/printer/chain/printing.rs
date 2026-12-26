@@ -493,6 +493,11 @@ pub(super) fn print_node_inner<'a>(
             // skipping over comments to find the actual `[` (or `?.[` for optional)
             let bracket = find_computed_bracket(printer.get_source(), *object_end, prop_span.start);
 
+            // An inert directive between the `?.` and the `[` prints there
+            // ([`after_dot_run_start`]), so the `?.` parts from its bracket around the run.
+            let after_dot = after_dot_run_start(printer, *object_end, bracket.open);
+            let open = if after_dot.is_some() { "[" } else { open };
+
             // A line comment inside the brackets (before the index, or after it before
             // `]`) forces the whole bracket to break so the `//` can't swallow the index
             // or `]` — the block-only paths below would drop it (content loss). Prettier
@@ -543,17 +548,28 @@ pub(super) fn print_node_inner<'a>(
                 )
             };
 
+            let bracket_doc = match after_dot {
+                Some(run_start) => d.concat(&[
+                    d.text("?."),
+                    build_after_dot_run_doc(printer, run_start, bracket.open),
+                    bracket_doc,
+                ]),
+                None => bracket_doc,
+            };
+
             // The chain builder owns the gap between the object and the `[`
-            // (`node_comment_gap`) and has already emitted its comments ahead of this
-            // node's line break, so emitting them again here would duplicate them.
+            // (`node_comment_gap`), up to an after-dot run, and has already emitted its
+            // comments ahead of this node's line break, so emitting them again here would
+            // duplicate them.
             if skip_comments {
                 return bracket_doc;
             }
 
             // Comments between object and `[` stay OUTSIDE brackets
             // (comments between `[` and the index went INSIDE, above)
-            let pre_bracket =
-                printer.classify_chain_gap(*object_end, bracket.open, *paren_gap_skip);
+            // An after-dot run is `bracket_doc`'s, so the gap classified here ends where it starts.
+            let gap_end = after_dot.unwrap_or(bracket.open);
+            let pre_bracket = printer.classify_chain_gap(*object_end, gap_end, *paren_gap_skip);
 
             // A LINE comment in this gap must end its line. Reaching here means no chain
             // builder owned the gap (`skip_comments` would be set): the chain's TRAILING
@@ -1078,20 +1094,26 @@ pub(super) fn push_gap_comments_and_break(
     );
 }
 
-/// Where a member gap's AFTER-DOT run starts: the gap's own-line comments written after the
-/// link's `.`, when one of them is an INERT format-ignore directive
-/// (`.b() // c⏎.// prettier-ignore⏎k`) — one the gap's trailing run cannot take, since a
-/// comment printed on a line of its own ends the object's line ([`tsv_lang::GapTrailScan`]
-/// reads it own-line) and the break emitter owns the gap. `None` for every other gap, and
-/// without a scan in a document that holds no directive.
+/// Where a lookup's AFTER-DOT run starts: the comments the author wrote behind the link's `.`
+/// or `?.` and on its line, when they run on to an INERT format-ignore directive that the
+/// gap's trailing run cannot take (`.b() // c⏎.// prettier-ignore⏎k`) — a comment printed on
+/// a line of its own ends the object's line ([`tsv_lang::GapTrailScan`] reads the run
+/// own-line), and the break emitter owns the gap. `None` for every other gap, and without a
+/// scan in a document that holds no directive.
 ///
 /// Printed own-line ahead of the `.` like the rest of the leading run, such a directive would
 /// stand alone on its line, where the placement floor honors it on the next pass: the first
 /// pass would freeze what the source did not. So the run — every own-line comment after the
 /// `.`, the directive among them — prints where the author put it, behind the `.`
-/// ([`build_after_dot_run_doc`]), still inert. Its two readers agree by construction: the
-/// break emitter ([`push_gap_comments_and_break`]) stops at its start, and the member access
-/// it breaks before (`print_member_access` under `skip_comments`) prints it.
+/// ([`build_after_dot_run_doc`]), still inert. A run that starts on a line of its own is the
+/// ordinary leading run instead: its directive shares that line in the source, with the
+/// lookup or another comment, and shares it in the output too, so it leads the link as a
+/// plain block does (`a()?.⏎/* prettier-ignore */ [b]()`).
+///
+/// The break emitter ([`push_gap_comments_and_break`]) stops at the run's start, and the
+/// lookup it breaks before prints the run: a member under `skip_comments`
+/// (`print_member_access`), a computed lookup there and where it calls that emitter itself
+/// ([`print_node_inner`]).
 #[inline]
 fn after_dot_run_start(printer: &Printer<'_>, object_end: u32, property_start: u32) -> Option<u32> {
     if !printer.has_format_ignore || !printer.chain_has_comments() {
@@ -1116,12 +1138,20 @@ fn after_dot_run_start_scan(
         b'.',
     )? as u32;
     let mut scan = printer.chain_gap_trail_scan(object_end);
-    let mut run_start = None;
+    let mut run_start = None::<u32>;
     for c in printer.comments_in_source_between(object_end, property_start) {
         if printer.chain_gap_trail(&mut scan, c).trails() || c.span.start < dot {
             continue;
         }
-        let start = *run_start.get_or_insert(c.span.start);
+        let start = match run_start {
+            Some(start) => start,
+            // On a line of its own the run leads the link, `.` and all, as it does ahead of it.
+            None if tsv_lang::printing::has_newline_between(source, dot, c.span.start) => {
+                return None;
+            }
+            None => c.span.start,
+        };
+        run_start = Some(start);
         if tsv_lang::is_format_ignore_directive(c.content(source))
             && !printer.directive_alone_on_line(c)
         {

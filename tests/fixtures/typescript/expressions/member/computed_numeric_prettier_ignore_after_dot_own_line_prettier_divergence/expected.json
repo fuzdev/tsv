@@ -1,0 +1,433 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 529,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A block directive behind the `?.` of a numeric lookup, where no `//` ended the object's",
+			"start": 20,
+			"end": 110
+		},
+		{
+			"type": "Line",
+			"value": " line",
+			"start": 112,
+			"end": 119
+		},
+		{
+			"type": "Line",
+			"value": " a comment on a line of its own ended it, so the directive stays behind the `?.`",
+			"start": 122,
+			"end": 204
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 229,
+			"end": 236
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 241,
+			"end": 262
+		},
+		{
+			"type": "Line",
+			"value": " glued to the lookup on a line of its own, it leads the lookup as a plain block does",
+			"start": 270,
+			"end": 356
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 381,
+			"end": 402
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 434,
+			"end": 455
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 488,
+			"end": 509
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 528,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 519,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 206,
+					"end": 267,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 212,
+							"end": 266,
+							"id": {
+								"type": "Identifier",
+								"start": 212,
+								"end": 213,
+								"name": "a"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 216,
+								"end": 266,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 216,
+									"end": 266,
+									"object": {
+										"type": "CallExpression",
+										"start": 216,
+										"end": 226,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 216,
+											"end": 224,
+											"object": {
+												"type": "Identifier",
+												"start": 216,
+												"end": 219,
+												"name": "arr"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 223,
+												"end": 224,
+												"name": "b"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [],
+										"optional": false
+									},
+									"property": {
+										"type": "Literal",
+										"start": 264,
+										"end": 265,
+										"value": 0,
+										"raw": "0",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 229,
+												"end": 236
+											},
+											{
+												"type": "Block",
+												"value": " prettier-ignore ",
+												"start": 241,
+												"end": 262
+											}
+										]
+									},
+									"computed": true,
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A block directive behind the `?.` of a numeric lookup, where no `//` ended the object's",
+							"start": 20,
+							"end": 110
+						},
+						{
+							"type": "Line",
+							"value": " line",
+							"start": 112,
+							"end": 119
+						},
+						{
+							"type": "Line",
+							"value": " a comment on a line of its own ended it, so the directive stays behind the `?.`",
+							"start": 122,
+							"end": 204
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 358,
+					"end": 409,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 364,
+							"end": 408,
+							"id": {
+								"type": "Identifier",
+								"start": 364,
+								"end": 365,
+								"name": "d"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 368,
+								"end": 408,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 368,
+									"end": 408,
+									"object": {
+										"type": "CallExpression",
+										"start": 368,
+										"end": 378,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 368,
+											"end": 376,
+											"object": {
+												"type": "Identifier",
+												"start": 368,
+												"end": 371,
+												"name": "arr"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 375,
+												"end": 376,
+												"name": "b"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [],
+										"optional": false
+									},
+									"property": {
+										"type": "Literal",
+										"start": 406,
+										"end": 407,
+										"value": 0,
+										"raw": "0",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " prettier-ignore ",
+												"start": 381,
+												"end": 402
+											}
+										]
+									},
+									"computed": true,
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " glued to the lookup on a line of its own, it leads the lookup as a plain block does",
+							"start": 270,
+							"end": 356
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 411,
+					"end": 463,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 417,
+							"end": 462,
+							"id": {
+								"type": "Identifier",
+								"start": 417,
+								"end": 418,
+								"name": "e"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 421,
+								"end": 462,
+								"expression": {
+									"type": "TSNonNullExpression",
+									"start": 421,
+									"end": 462,
+									"expression": {
+										"type": "MemberExpression",
+										"start": 421,
+										"end": 461,
+										"object": {
+											"type": "CallExpression",
+											"start": 421,
+											"end": 431,
+											"callee": {
+												"type": "MemberExpression",
+												"start": 421,
+												"end": 429,
+												"object": {
+													"type": "Identifier",
+													"start": 421,
+													"end": 424,
+													"name": "arr"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 428,
+													"end": 429,
+													"name": "b"
+												},
+												"computed": false,
+												"optional": false
+											},
+											"arguments": [],
+											"optional": false
+										},
+										"property": {
+											"type": "Literal",
+											"start": 459,
+											"end": 460,
+											"value": 0,
+											"raw": "0",
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " prettier-ignore ",
+													"start": 434,
+													"end": 455
+												}
+											]
+										},
+										"computed": true,
+										"optional": true
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 465,
+					"end": 518,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 471,
+							"end": 517,
+							"id": {
+								"type": "Identifier",
+								"start": 471,
+								"end": 472,
+								"name": "f"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 475,
+								"end": 517,
+								"expression": {
+									"type": "CallExpression",
+									"start": 475,
+									"end": 517,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 475,
+										"end": 515,
+										"object": {
+											"type": "CallExpression",
+											"start": 475,
+											"end": 485,
+											"callee": {
+												"type": "MemberExpression",
+												"start": 475,
+												"end": 483,
+												"object": {
+													"type": "Identifier",
+													"start": 475,
+													"end": 478,
+													"name": "arr"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 482,
+													"end": 483,
+													"name": "b"
+												},
+												"computed": false,
+												"optional": false
+											},
+											"arguments": [],
+											"optional": false
+										},
+										"property": {
+											"type": "Literal",
+											"start": 513,
+											"end": 514,
+											"value": 0,
+											"raw": "0",
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " prettier-ignore ",
+													"start": 488,
+													"end": 509
+												}
+											]
+										},
+										"computed": true,
+										"optional": true
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

@@ -1,6 +1,6 @@
 <script lang="ts">
-	// A block that spells a directive, behind the `.` of a head the call joins: it freezes nothing
-	// there, and the call stays on the head's line
+	// A block that spells a directive, on the member's line ahead of the call a short head joins:
+	// it freezes nothing there, and keeps its line as a plain block does
 
 	// `this`
 	this

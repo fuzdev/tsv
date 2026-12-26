@@ -1300,6 +1300,16 @@ The rest part:
   comment written between the `.` and it (`.b() // c⏎\t.// prettier-ignore⏎\tk.q`). Prettier
   prints it on a line of its own ahead of the lookup, where it reads as honored —
   [after dot](../tests/fixtures/typescript/expressions/member/prettier_ignore_after_dot_prettier_divergence/);
+  a computed lookup's `?.` answers the same (`arr // c⏎\t?.// prettier-ignore⏎\t[k]`) —
+  [computed](../tests/fixtures/typescript/expressions/member/computed_prettier_ignore_after_dot_prettier_divergence/),
+  and so does a numeric one, which prettier moves into the brackets
+  ([numeric, own line](../tests/fixtures/typescript/expressions/member/computed_numeric_prettier_ignore_after_dot_own_line_prettier_divergence/))
+  or, behind a `//`, never settles
+  ([numeric](../tests/fixtures/typescript/expressions/member/computed_numeric_prettier_ignore_after_dot_prettier_divergence/)).
+  A block directive glued ahead of the lookup shares the lookup's line, inert on either side of the
+  `.`, so from a line of its own behind the `.` it leads the link as a plain block does
+  (`a()⏎\t/* prettier-ignore */ ?.[b]()`), which prettier matches where a call follows an identifier
+  key ([own line](../tests/fixtures/typescript/expressions/member/prettier_ignore_after_dot_own_line/));
   before a private name it keeps the `#` with the name, where prettier never converges —
   [private](../tests/fixtures/typescript/expressions/member/prettier_ignore_after_dot_private_prettier_divergence/)
 

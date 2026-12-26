@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 465,
+	"end": 501,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -12,123 +12,123 @@
 	"comments": [
 		{
 			"type": "Line",
-			"value": " A block that spells a directive, behind the `.` of a head the call joins: it freezes nothing",
+			"value": " A block that spells a directive, on the member's line ahead of the call a short head joins:",
 			"start": 20,
-			"end": 115
+			"end": 114
 		},
 		{
 			"type": "Line",
-			"value": " there, and the call stays on the head's line",
-			"start": 117,
-			"end": 164
+			"value": " it freezes nothing there, and keeps its line as a plain block does",
+			"start": 116,
+			"end": 185
 		},
 		{
 			"type": "Line",
 			"value": " `this`",
-			"start": 167,
-			"end": 176
+			"start": 188,
+			"end": 197
 		},
 		{
 			"type": "Block",
 			"value": " prettier-ignore ",
-			"start": 183,
-			"end": 204
+			"start": 206,
+			"end": 227
 		},
 		{
 			"type": "Line",
 			"value": " Short identifier in a statement",
-			"start": 212,
-			"end": 246
+			"start": 236,
+			"end": 270
 		},
 		{
 			"type": "Block",
 			"value": " prettier-ignore ",
-			"start": 250,
-			"end": 271
+			"start": 276,
+			"end": 297
 		},
 		{
 			"type": "Line",
 			"value": " Factory name",
-			"start": 279,
-			"end": 294
+			"start": 306,
+			"end": 321
 		},
 		{
 			"type": "Block",
 			"value": " prettier-ignore ",
-			"start": 300,
-			"end": 321
+			"start": 329,
+			"end": 350
 		},
 		{
 			"type": "Line",
 			"value": " Declarator",
-			"start": 329,
-			"end": 342
+			"start": 359,
+			"end": 372
 		},
 		{
 			"type": "Block",
 			"value": " prettier-ignore ",
-			"start": 359,
-			"end": 380
+			"start": 391,
+			"end": 412
 		},
 		{
 			"type": "Line",
 			"value": " Behind another comment",
-			"start": 388,
-			"end": 413
+			"start": 421,
+			"end": 446
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 420,
-			"end": 427
+			"start": 455,
+			"end": 462
 		},
 		{
 			"type": "Block",
 			"value": " prettier-ignore ",
-			"start": 428,
-			"end": 449
+			"start": 463,
+			"end": 484
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 464,
+		"end": 500,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 455,
+			"end": 491,
 			"body": [
 				{
 					"type": "ExpressionStatement",
-					"start": 178,
-					"end": 209,
+					"start": 199,
+					"end": 233,
 					"expression": {
 						"type": "CallExpression",
-						"start": 178,
-						"end": 208,
+						"start": 199,
+						"end": 232,
 						"callee": {
 							"type": "MemberExpression",
-							"start": 178,
-							"end": 206,
+							"start": 199,
+							"end": 230,
 							"object": {
 								"type": "ThisExpression",
-								"start": 178,
-								"end": 182,
-								"trailingComments": [
-									{
-										"type": "Block",
-										"value": " prettier-ignore ",
-										"start": 183,
-										"end": 204
-									}
-								]
+								"start": 199,
+								"end": 203
 							},
 							"property": {
 								"type": "Identifier",
-								"start": 205,
-								"end": 206,
-								"name": "a"
+								"start": 229,
+								"end": 230,
+								"name": "a",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " prettier-ignore ",
+										"start": 206,
+										"end": 227
+									}
+								]
 							},
 							"computed": false,
 							"optional": false
@@ -139,55 +139,55 @@
 					"leadingComments": [
 						{
 							"type": "Line",
-							"value": " A block that spells a directive, behind the `.` of a head the call joins: it freezes nothing",
+							"value": " A block that spells a directive, on the member's line ahead of the call a short head joins:",
 							"start": 20,
-							"end": 115
+							"end": 114
 						},
 						{
 							"type": "Line",
-							"value": " there, and the call stays on the head's line",
-							"start": 117,
-							"end": 164
+							"value": " it freezes nothing there, and keeps its line as a plain block does",
+							"start": 116,
+							"end": 185
 						},
 						{
 							"type": "Line",
 							"value": " `this`",
-							"start": 167,
-							"end": 176
+							"start": 188,
+							"end": 197
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 248,
-					"end": 276,
+					"start": 272,
+					"end": 303,
 					"expression": {
 						"type": "CallExpression",
-						"start": 248,
-						"end": 275,
+						"start": 272,
+						"end": 302,
 						"callee": {
 							"type": "MemberExpression",
-							"start": 248,
-							"end": 273,
+							"start": 272,
+							"end": 300,
 							"object": {
-								"type": "Identifier",
-								"start": 248,
-								"end": 249,
-								"name": "x",
-								"trailingComments": [
-									{
-										"type": "Block",
-										"value": " prettier-ignore ",
-										"start": 250,
-										"end": 271
-									}
-								]
-							},
-							"property": {
 								"type": "Identifier",
 								"start": 272,
 								"end": 273,
-								"name": "a"
+								"name": "x"
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 299,
+								"end": 300,
+								"name": "a",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " prettier-ignore ",
+										"start": 276,
+										"end": 297
+									}
+								]
 							},
 							"computed": false,
 							"optional": false
@@ -199,42 +199,42 @@
 						{
 							"type": "Line",
 							"value": " Short identifier in a statement",
-							"start": 212,
-							"end": 246
+							"start": 236,
+							"end": 270
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 296,
-					"end": 326,
+					"start": 323,
+					"end": 356,
 					"expression": {
 						"type": "CallExpression",
-						"start": 296,
-						"end": 325,
+						"start": 323,
+						"end": 355,
 						"callee": {
 							"type": "MemberExpression",
-							"start": 296,
-							"end": 323,
+							"start": 323,
+							"end": 353,
 							"object": {
 								"type": "Identifier",
-								"start": 296,
-								"end": 299,
-								"name": "Foo",
-								"trailingComments": [
-									{
-										"type": "Block",
-										"value": " prettier-ignore ",
-										"start": 300,
-										"end": 321
-									}
-								]
+								"start": 323,
+								"end": 326,
+								"name": "Foo"
 							},
 							"property": {
 								"type": "Identifier",
-								"start": 322,
-								"end": 323,
-								"name": "a"
+								"start": 352,
+								"end": 353,
+								"name": "a",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " prettier-ignore ",
+										"start": 329,
+										"end": 350
+									}
+								]
 							},
 							"computed": false,
 							"optional": false
@@ -246,52 +246,52 @@
 						{
 							"type": "Line",
 							"value": " Factory name",
-							"start": 279,
-							"end": 294
+							"start": 306,
+							"end": 321
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 344,
-					"end": 385,
+					"start": 374,
+					"end": 418,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 350,
-							"end": 384,
+							"start": 380,
+							"end": 417,
 							"id": {
 								"type": "Identifier",
-								"start": 350,
-								"end": 351,
+								"start": 380,
+								"end": 381,
 								"name": "v"
 							},
 							"init": {
 								"type": "CallExpression",
-								"start": 354,
-								"end": 384,
+								"start": 384,
+								"end": 417,
 								"callee": {
 									"type": "MemberExpression",
-									"start": 354,
-									"end": 382,
+									"start": 384,
+									"end": 415,
 									"object": {
 										"type": "ThisExpression",
-										"start": 354,
-										"end": 358,
-										"trailingComments": [
-											{
-												"type": "Block",
-												"value": " prettier-ignore ",
-												"start": 359,
-												"end": 380
-											}
-										]
+										"start": 384,
+										"end": 388
 									},
 									"property": {
 										"type": "Identifier",
-										"start": 381,
-										"end": 382,
-										"name": "a"
+										"start": 414,
+										"end": 415,
+										"name": "a",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " prettier-ignore ",
+												"start": 391,
+												"end": 412
+											}
+										]
 									},
 									"computed": false,
 									"optional": false
@@ -306,47 +306,45 @@
 						{
 							"type": "Line",
 							"value": " Declarator",
-							"start": 329,
-							"end": 342
+							"start": 359,
+							"end": 372
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 415,
-					"end": 454,
+					"start": 448,
+					"end": 490,
 					"expression": {
 						"type": "CallExpression",
-						"start": 415,
-						"end": 453,
+						"start": 448,
+						"end": 489,
 						"callee": {
 							"type": "MemberExpression",
-							"start": 415,
-							"end": 451,
+							"start": 448,
+							"end": 487,
 							"object": {
 								"type": "ThisExpression",
-								"start": 415,
-								"end": 419,
-								"trailingComments": [
-									{
-										"type": "Block",
-										"value": " c ",
-										"start": 420,
-										"end": 427
-									}
-								]
+								"start": 448,
+								"end": 452
 							},
 							"property": {
 								"type": "Identifier",
-								"start": 450,
-								"end": 451,
+								"start": 486,
+								"end": 487,
 								"name": "a",
 								"leadingComments": [
 									{
 										"type": "Block",
+										"value": " c ",
+										"start": 455,
+										"end": 462
+									},
+									{
+										"type": "Block",
 										"value": " prettier-ignore ",
-										"start": 428,
-										"end": 449
+										"start": 463,
+										"end": 484
 									}
 								]
 							},
@@ -360,8 +358,8 @@
 						{
 							"type": "Line",
 							"value": " Behind another comment",
-							"start": 388,
-							"end": 413
+							"start": 421,
+							"end": 446
 						}
 					]
 				}
