@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 269,
+	"end": 343,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -39,17 +39,29 @@
 			"value": " c3",
 			"start": 253,
 			"end": 258
+		},
+		{
+			"type": "Line",
+			"value": " c4",
+			"start": 281,
+			"end": 286
+		},
+		{
+			"type": "Line",
+			"value": " c5",
+			"start": 319,
+			"end": 324
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 268,
+		"end": 342,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 259,
+			"end": 333,
 			"body": [
 				{
 					"type": "VariableDeclaration",
@@ -501,6 +513,180 @@
 							"end": 258
 						}
 					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 260,
+					"end": 280,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 266,
+							"end": 279,
+							"id": {
+								"type": "Identifier",
+								"start": 266,
+								"end": 267,
+								"name": "g"
+							},
+							"init": {
+								"type": "TSInstantiationExpression",
+								"start": 270,
+								"end": 279,
+								"expression": {
+									"type": "MemberExpression",
+									"start": 270,
+									"end": 276,
+									"object": {
+										"type": "CallExpression",
+										"start": 270,
+										"end": 274,
+										"callee": {
+											"type": "Identifier",
+											"start": 270,
+											"end": 272,
+											"name": "fn"
+										},
+										"arguments": [],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 275,
+										"end": 276,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 276,
+									"end": 279,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 277,
+											"end": 278,
+											"typeName": {
+												"type": "Identifier",
+												"start": 277,
+												"end": 278,
+												"name": "T"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c4",
+							"start": 281,
+							"end": 286
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 288,
+					"end": 332,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 294,
+							"end": 331,
+							"id": {
+								"type": "Identifier",
+								"start": 294,
+								"end": 295,
+								"name": "h"
+							},
+							"init": {
+								"type": "TaggedTemplateExpression",
+								"start": 298,
+								"end": 331,
+								"tag": {
+									"type": "ArrowFunctionExpression",
+									"start": 299,
+									"end": 327,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BlockStatement",
+										"start": 305,
+										"end": 327,
+										"body": [
+											{
+												"type": "ExpressionStatement",
+												"start": 309,
+												"end": 318,
+												"expression": {
+													"type": "MemberExpression",
+													"start": 309,
+													"end": 317,
+													"object": {
+														"type": "CallExpression",
+														"start": 309,
+														"end": 313,
+														"callee": {
+															"type": "Identifier",
+															"start": 309,
+															"end": 311,
+															"name": "fn"
+														},
+														"arguments": [],
+														"optional": false
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 314,
+														"end": 317,
+														"name": "bar"
+													},
+													"computed": false,
+													"optional": false
+												},
+												"trailingComments": [
+													{
+														"type": "Line",
+														"value": " c5",
+														"start": 319,
+														"end": 324
+													}
+												]
+											}
+										]
+									}
+								},
+								"quasi": {
+									"type": "TemplateLiteral",
+									"start": 328,
+									"end": 331,
+									"expressions": [],
+									"quasis": [
+										{
+											"type": "TemplateElement",
+											"start": 329,
+											"end": 330,
+											"value": {
+												"raw": "x",
+												"cooked": "x"
+											},
+											"tail": true
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
 				}
 			],
 			"sourceType": "module"

@@ -168,8 +168,8 @@ fn gap_forces_expansion(node: &ChainNode<'_>, printer: &Printer<'_>) -> bool {
 ///   its authored line and weld behind a same-line one.
 ///
 /// The collapse's licence is that the deferral is **lossless**, and it stops exactly
-/// where that stops — so a SAME-LINE `//` forces too, in the three places something else
-/// can reach the line it is about to take:
+/// where that stops — so a SAME-LINE `//` forces too, wherever something else can reach the
+/// line it is about to take:
 ///
 /// 1. **another comment in the same gap**, behind it. The flat path emits the follower
 ///    *inline* while the `//` is deferred, so the run comes out REORDERED and the
@@ -197,6 +197,9 @@ fn gap_forces_expansion(node: &ChainNode<'_>, printer: &Printer<'_>) -> bool {
 ///    this one is not about another comment at all, so no source read can see it; the
 ///    printer that owns its lines declares that, and everyone else gets the safe answer by
 ///    default (svelte/expressions/chain_trailing_member_gap_line_comment).
+/// 4. **the template the chain is the tag of** ([`Printer::template_tag_end`]). The `//` would
+///    leave the call it follows for a place between the tag and the template, and push the
+///    template to a line of its own (tag_member_after_call_line_comment).
 fn trailing_member_gap_forces_expansion<'a>(
     node: &ChainNode<'a>,
     chain_end: u32,
@@ -235,14 +238,16 @@ fn trailing_member_gap_forces_expansion<'a>(
         }
         deferred_line_seen = true;
     }
-    // Neither read below is about a comment in this gap — one is who owns the output line,
-    // the other the CHAIN's end — so both are loop-invariant, and only a same-line `//` that
-    // survived the scan has anything to ask them. Kept out of the loop, they run at most
-    // once per chain build, and never at all for the authorings the arms above already
-    // answer. The ownership read is first: it is a field load where the trailer read is a
-    // comment search.
+    // No read below is about a comment in this gap — one is who owns the output line, the
+    // others what stands at the CHAIN's end — so each is loop-invariant, and only a same-line
+    // `//` that survived the scan has anything to ask them. Kept out of the loop, they run at
+    // most once per chain build, and never at all for the authorings the arms above already
+    // answer. The trailer read is last: it is a comment search where the others are field
+    // loads.
     deferred_line_seen
-        && (!printer.embed.printer_owns_line || printer.comment_reaches_line_end_after(chain_end))
+        && (!printer.embed.printer_owns_line
+            || printer.template_tag_end.get() == Some(chain_end)
+            || printer.comment_reaches_line_end_after(chain_end))
 }
 
 /// Check if a call node has complex (non-simple) arguments

@@ -693,6 +693,13 @@ pub(crate) struct Printer<'a> {
     /// statement ends its own line, so nothing past it but its own trailer can reach a line
     /// end that a construct inside it defers to.
     pub(crate) enclosing_statement: Cell<Option<Span>>,
+    /// End of the innermost template tag being built, set by
+    /// [`Printer::build_tagged_template_doc`] around the tag and restored after it.
+    ///
+    /// A member chain that ends there has the template behind it on its last line, inside a
+    /// pair the tag prints or outside one, which the source at the chain's end cannot say: a
+    /// `)` there closes the tag's pair or an argument list alike.
+    pub(crate) template_tag_end: Cell<Option<u32>>,
     /// The span of a redundant paren shell whose LEADING run an enclosing keyword→value
     /// gap already claims, so the shell's own emitter
     /// ([`Printer::build_parenthesized_type_unwrap_doc`]) must not print it a second time.
@@ -1096,6 +1103,7 @@ impl<'a> Printer<'a> {
             inline_member_call_tail: Cell::new(None),
             claimed_owned_comment_start: Cell::new(None),
             enclosing_statement: Cell::new(None),
+            template_tag_end: Cell::new(None),
             claimed_shell_leading_run: Cell::new(None),
             head_memo: types::HeadMemo::default(),
             claimed_left_spine_run: Cell::new(None),

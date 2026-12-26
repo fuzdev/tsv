@@ -20,4 +20,11 @@
 	const f = (() =>
 		fn() // c3
 		.bar)[i];
+	const g =
+		fn() // c4
+		.a<T>;
+	const h = (() => {
+		fn() // c5
+		.bar;
+	})`x`;
 </script>

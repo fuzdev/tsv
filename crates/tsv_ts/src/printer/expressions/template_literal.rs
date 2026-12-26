@@ -543,6 +543,7 @@ impl<'a> Printer<'a> {
                 tag_gap_start
             };
 
+        let outer_tag_end = self.template_tag_end.replace(Some(tag.span().end));
         let tag_doc = if let Some(pair_open) = pair_open {
             // The tag has one rendering, so every arm takes the same body.
             let inner = self.with_claimed_right_spine_run(
@@ -596,6 +597,7 @@ impl<'a> Printer<'a> {
                 })
             })
         };
+        self.template_tag_end.set(outer_tag_end);
 
         let mut parts: DocBuf = smallvec![tag_doc];
         if let Some(type_args) = &tagged.type_arguments {

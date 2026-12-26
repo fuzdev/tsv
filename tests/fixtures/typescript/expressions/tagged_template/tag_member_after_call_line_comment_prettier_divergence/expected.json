@@ -1,0 +1,1836 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1122,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a comment behind a call stays ahead of the member that is a template's tag",
+			"start": 20,
+			"end": 97
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 114,
+			"end": 119
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 137,
+			"end": 142
+		},
+		{
+			"type": "Line",
+			"value": " c3",
+			"start": 170,
+			"end": 175
+		},
+		{
+			"type": "Line",
+			"value": " c4",
+			"start": 209,
+			"end": 214
+		},
+		{
+			"type": "Line",
+			"value": " under a prefix operator",
+			"start": 232,
+			"end": 258
+		},
+		{
+			"type": "Line",
+			"value": " c5",
+			"start": 276,
+			"end": 281
+		},
+		{
+			"type": "Line",
+			"value": " c6",
+			"start": 316,
+			"end": 321
+		},
+		{
+			"type": "Line",
+			"value": " with more behind the template",
+			"start": 335,
+			"end": 367
+		},
+		{
+			"type": "Line",
+			"value": " c7",
+			"start": 384,
+			"end": 389
+		},
+		{
+			"type": "Line",
+			"value": " c8",
+			"start": 419,
+			"end": 424
+		},
+		{
+			"type": "Line",
+			"value": " in a list, and in an arrow body",
+			"start": 440,
+			"end": 474
+		},
+		{
+			"type": "Line",
+			"value": " c9",
+			"start": 488,
+			"end": 493
+		},
+		{
+			"type": "Line",
+			"value": " c10",
+			"start": 538,
+			"end": 544
+		},
+		{
+			"type": "Line",
+			"value": " c11",
+			"start": 588,
+			"end": 594
+		},
+		{
+			"type": "Line",
+			"value": " a template that spans lines",
+			"start": 613,
+			"end": 643
+		},
+		{
+			"type": "Line",
+			"value": " c12",
+			"start": 660,
+			"end": 666
+		},
+		{
+			"type": "Line",
+			"value": " the author's parens around the call, or around the tag",
+			"start": 682,
+			"end": 739
+		},
+		{
+			"type": "Line",
+			"value": " c13",
+			"start": 756,
+			"end": 762
+		},
+		{
+			"type": "Line",
+			"value": " c14",
+			"start": 790,
+			"end": 796
+		},
+		{
+			"type": "Line",
+			"value": " a call behind the template",
+			"start": 810,
+			"end": 839
+		},
+		{
+			"type": "Line",
+			"value": " c15",
+			"start": 856,
+			"end": 862
+		},
+		{
+			"type": "Line",
+			"value": " CONTROL: a comment behind the tag itself",
+			"start": 880,
+			"end": 923
+		},
+		{
+			"type": "Line",
+			"value": " c16",
+			"start": 944,
+			"end": 950
+		},
+		{
+			"type": "Line",
+			"value": " CONTROL: behind a member of its own",
+			"start": 959,
+			"end": 997
+		},
+		{
+			"type": "Line",
+			"value": " c17",
+			"start": 1019,
+			"end": 1025
+		},
+		{
+			"type": "Line",
+			"value": " a template in the tag's own head",
+			"start": 1039,
+			"end": 1074
+		},
+		{
+			"type": "Line",
+			"value": " c18",
+			"start": 1096,
+			"end": 1102
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1121,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1112,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 99,
+					"end": 130,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 105,
+							"end": 129,
+							"id": {
+								"type": "Identifier",
+								"start": 105,
+								"end": 106,
+								"name": "a"
+							},
+							"init": {
+								"type": "TaggedTemplateExpression",
+								"start": 109,
+								"end": 129,
+								"tag": {
+									"type": "MemberExpression",
+									"start": 109,
+									"end": 126,
+									"object": {
+										"type": "CallExpression",
+										"start": 109,
+										"end": 113,
+										"callee": {
+											"type": "Identifier",
+											"start": 109,
+											"end": 111,
+											"name": "fn"
+										},
+										"arguments": [],
+										"optional": false,
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c1",
+												"start": 114,
+												"end": 119
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 123,
+										"end": 126,
+										"name": "tag"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"quasi": {
+									"type": "TemplateLiteral",
+									"start": 126,
+									"end": 129,
+									"expressions": [],
+									"quasis": [
+										{
+											"type": "TemplateElement",
+											"start": 127,
+											"end": 128,
+											"value": {
+												"raw": "x",
+												"cooked": "x"
+											},
+											"tail": true
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a comment behind a call stays ahead of the member that is a template's tag",
+							"start": 20,
+							"end": 97
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 132,
+					"end": 153,
+					"expression": {
+						"type": "TaggedTemplateExpression",
+						"start": 132,
+						"end": 152,
+						"tag": {
+							"type": "MemberExpression",
+							"start": 132,
+							"end": 149,
+							"object": {
+								"type": "CallExpression",
+								"start": 132,
+								"end": 136,
+								"callee": {
+									"type": "Identifier",
+									"start": 132,
+									"end": 134,
+									"name": "fn"
+								},
+								"arguments": [],
+								"optional": false,
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c2",
+										"start": 137,
+										"end": 142
+									}
+								]
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 146,
+								"end": 149,
+								"name": "tag"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"quasi": {
+							"type": "TemplateLiteral",
+							"start": 149,
+							"end": 152,
+							"expressions": [],
+							"quasis": [
+								{
+									"type": "TemplateElement",
+									"start": 150,
+									"end": 151,
+									"value": {
+										"raw": "x",
+										"cooked": "x"
+									},
+									"tail": true
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 155,
+					"end": 189,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 161,
+							"end": 188,
+							"id": {
+								"type": "Identifier",
+								"start": 161,
+								"end": 162,
+								"name": "b"
+							},
+							"init": {
+								"type": "TaggedTemplateExpression",
+								"start": 165,
+								"end": 188,
+								"tag": {
+									"type": "MemberExpression",
+									"start": 165,
+									"end": 182,
+									"object": {
+										"type": "CallExpression",
+										"start": 165,
+										"end": 169,
+										"callee": {
+											"type": "Identifier",
+											"start": 165,
+											"end": 167,
+											"name": "fn"
+										},
+										"arguments": [],
+										"optional": false,
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c3",
+												"start": 170,
+												"end": 175
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 179,
+										"end": 182,
+										"name": "tag"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"quasi": {
+									"type": "TemplateLiteral",
+									"start": 185,
+									"end": 188,
+									"expressions": [],
+									"quasis": [
+										{
+											"type": "TemplateElement",
+											"start": 186,
+											"end": 187,
+											"value": {
+												"raw": "x",
+												"cooked": "x"
+											},
+											"tail": true
+										}
+									]
+								},
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 182,
+									"end": 185,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 183,
+											"end": 184,
+											"typeName": {
+												"type": "Identifier",
+												"start": 183,
+												"end": 184,
+												"name": "T"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 191,
+					"end": 229,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 197,
+							"end": 228,
+							"id": {
+								"type": "Identifier",
+								"start": 197,
+								"end": 198,
+								"name": "c"
+							},
+							"init": {
+								"type": "TaggedTemplateExpression",
+								"start": 201,
+								"end": 228,
+								"tag": {
+									"type": "MemberExpression",
+									"start": 201,
+									"end": 221,
+									"object": {
+										"type": "CallExpression",
+										"start": 201,
+										"end": 208,
+										"callee": {
+											"type": "CallExpression",
+											"start": 201,
+											"end": 206,
+											"callee": {
+												"type": "Identifier",
+												"start": 201,
+												"end": 203,
+												"name": "fn"
+											},
+											"arguments": [
+												{
+													"type": "Identifier",
+													"start": 204,
+													"end": 205,
+													"name": "d"
+												}
+											],
+											"optional": false
+										},
+										"arguments": [],
+										"optional": false,
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c4",
+												"start": 209,
+												"end": 214
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 218,
+										"end": 221,
+										"name": "tag"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"quasi": {
+									"type": "TemplateLiteral",
+									"start": 221,
+									"end": 228,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 225,
+											"end": 226,
+											"name": "e"
+										}
+									],
+									"quasis": [
+										{
+											"type": "TemplateElement",
+											"start": 222,
+											"end": 223,
+											"value": {
+												"raw": "x",
+												"cooked": "x"
+											},
+											"tail": false
+										},
+										{
+											"type": "TemplateElement",
+											"start": 227,
+											"end": 227,
+											"value": {
+												"raw": "",
+												"cooked": ""
+											},
+											"tail": true
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 260,
+					"end": 292,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 266,
+							"end": 291,
+							"id": {
+								"type": "Identifier",
+								"start": 266,
+								"end": 267,
+								"name": "f"
+							},
+							"init": {
+								"type": "UnaryExpression",
+								"start": 270,
+								"end": 291,
+								"operator": "!",
+								"prefix": true,
+								"argument": {
+									"type": "TaggedTemplateExpression",
+									"start": 271,
+									"end": 291,
+									"tag": {
+										"type": "MemberExpression",
+										"start": 271,
+										"end": 288,
+										"object": {
+											"type": "CallExpression",
+											"start": 271,
+											"end": 275,
+											"callee": {
+												"type": "Identifier",
+												"start": 271,
+												"end": 273,
+												"name": "fn"
+											},
+											"arguments": [],
+											"optional": false,
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c5",
+													"start": 276,
+													"end": 281
+												}
+											]
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 285,
+											"end": 288,
+											"name": "tag"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"quasi": {
+										"type": "TemplateLiteral",
+										"start": 288,
+										"end": 291,
+										"expressions": [],
+										"quasis": [
+											{
+												"type": "TemplateElement",
+												"start": 289,
+												"end": 290,
+												"value": {
+													"raw": "x",
+													"cooked": "x"
+												},
+												"tail": true
+											}
+										]
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " under a prefix operator",
+							"start": 232,
+							"end": 258
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 294,
+					"end": 332,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 300,
+							"end": 331,
+							"id": {
+								"type": "Identifier",
+								"start": 300,
+								"end": 301,
+								"name": "g"
+							},
+							"init": {
+								"type": "UnaryExpression",
+								"start": 304,
+								"end": 331,
+								"operator": "typeof",
+								"prefix": true,
+								"argument": {
+									"type": "TaggedTemplateExpression",
+									"start": 311,
+									"end": 331,
+									"tag": {
+										"type": "MemberExpression",
+										"start": 311,
+										"end": 328,
+										"object": {
+											"type": "CallExpression",
+											"start": 311,
+											"end": 315,
+											"callee": {
+												"type": "Identifier",
+												"start": 311,
+												"end": 313,
+												"name": "fn"
+											},
+											"arguments": [],
+											"optional": false,
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c6",
+													"start": 316,
+													"end": 321
+												}
+											]
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 325,
+											"end": 328,
+											"name": "tag"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"quasi": {
+										"type": "TemplateLiteral",
+										"start": 328,
+										"end": 331,
+										"expressions": [],
+										"quasis": [
+											{
+												"type": "TemplateElement",
+												"start": 329,
+												"end": 330,
+												"value": {
+													"raw": "x",
+													"cooked": "x"
+												},
+												"tail": true
+											}
+										]
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 369,
+					"end": 402,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 375,
+							"end": 401,
+							"id": {
+								"type": "Identifier",
+								"start": 375,
+								"end": 376,
+								"name": "h"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 379,
+								"end": 401,
+								"callee": {
+									"type": "TaggedTemplateExpression",
+									"start": 379,
+									"end": 399,
+									"tag": {
+										"type": "MemberExpression",
+										"start": 379,
+										"end": 396,
+										"object": {
+											"type": "CallExpression",
+											"start": 379,
+											"end": 383,
+											"callee": {
+												"type": "Identifier",
+												"start": 379,
+												"end": 381,
+												"name": "fn"
+											},
+											"arguments": [],
+											"optional": false,
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c7",
+													"start": 384,
+													"end": 389
+												}
+											]
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 393,
+											"end": 396,
+											"name": "tag"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"quasi": {
+										"type": "TemplateLiteral",
+										"start": 396,
+										"end": 399,
+										"expressions": [],
+										"quasis": [
+											{
+												"type": "TemplateElement",
+												"start": 397,
+												"end": 398,
+												"value": {
+													"raw": "x",
+													"cooked": "x"
+												},
+												"tail": true
+											}
+										]
+									}
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " with more behind the template",
+							"start": 335,
+							"end": 367
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 404,
+					"end": 437,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 410,
+							"end": 436,
+							"id": {
+								"type": "Identifier",
+								"start": 410,
+								"end": 411,
+								"name": "i"
+							},
+							"init": {
+								"type": "MemberExpression",
+								"start": 414,
+								"end": 436,
+								"object": {
+									"type": "TaggedTemplateExpression",
+									"start": 414,
+									"end": 434,
+									"tag": {
+										"type": "MemberExpression",
+										"start": 414,
+										"end": 431,
+										"object": {
+											"type": "CallExpression",
+											"start": 414,
+											"end": 418,
+											"callee": {
+												"type": "Identifier",
+												"start": 414,
+												"end": 416,
+												"name": "fn"
+											},
+											"arguments": [],
+											"optional": false,
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c8",
+													"start": 419,
+													"end": 424
+												}
+											]
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 428,
+											"end": 431,
+											"name": "tag"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"quasi": {
+										"type": "TemplateLiteral",
+										"start": 431,
+										"end": 434,
+										"expressions": [],
+										"quasis": [
+											{
+												"type": "TemplateElement",
+												"start": 432,
+												"end": 433,
+												"value": {
+													"raw": "x",
+													"cooked": "x"
+												},
+												"tail": true
+											}
+										]
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 435,
+									"end": 436,
+									"name": "b"
+								},
+								"computed": false,
+								"optional": false
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 476,
+					"end": 513,
+					"expression": {
+						"type": "CallExpression",
+						"start": 476,
+						"end": 512,
+						"callee": {
+							"type": "Identifier",
+							"start": 476,
+							"end": 479,
+							"name": "fn2"
+						},
+						"arguments": [
+							{
+								"type": "TaggedTemplateExpression",
+								"start": 483,
+								"end": 504,
+								"tag": {
+									"type": "MemberExpression",
+									"start": 483,
+									"end": 501,
+									"object": {
+										"type": "CallExpression",
+										"start": 483,
+										"end": 487,
+										"callee": {
+											"type": "Identifier",
+											"start": 483,
+											"end": 485,
+											"name": "fn"
+										},
+										"arguments": [],
+										"optional": false,
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c9",
+												"start": 488,
+												"end": 493
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 498,
+										"end": 501,
+										"name": "tag"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"quasi": {
+									"type": "TemplateLiteral",
+									"start": 501,
+									"end": 504,
+									"expressions": [],
+									"quasis": [
+										{
+											"type": "TemplateElement",
+											"start": 502,
+											"end": 503,
+											"value": {
+												"raw": "x",
+												"cooked": "x"
+											},
+											"tail": true
+										}
+									]
+								}
+							},
+							{
+								"type": "Identifier",
+								"start": 508,
+								"end": 509,
+								"name": "b"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " in a list, and in an arrow body",
+							"start": 440,
+							"end": 474
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 515,
+					"end": 556,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 521,
+							"end": 555,
+							"id": {
+								"type": "Identifier",
+								"start": 521,
+								"end": 522,
+								"name": "j"
+							},
+							"init": {
+								"type": "ArrowFunctionExpression",
+								"start": 525,
+								"end": 555,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "TaggedTemplateExpression",
+									"start": 533,
+									"end": 555,
+									"tag": {
+										"type": "MemberExpression",
+										"start": 533,
+										"end": 552,
+										"object": {
+											"type": "CallExpression",
+											"start": 533,
+											"end": 537,
+											"callee": {
+												"type": "Identifier",
+												"start": 533,
+												"end": 535,
+												"name": "fn"
+											},
+											"arguments": [],
+											"optional": false,
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c10",
+													"start": 538,
+													"end": 544
+												}
+											]
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 549,
+											"end": 552,
+											"name": "tag"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"quasi": {
+										"type": "TemplateLiteral",
+										"start": 552,
+										"end": 555,
+										"expressions": [],
+										"quasis": [
+											{
+												"type": "TemplateElement",
+												"start": 553,
+												"end": 554,
+												"value": {
+													"raw": "x",
+													"cooked": "x"
+												},
+												"tail": true
+											}
+										]
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 559,
+					"end": 610,
+					"id": {
+						"type": "Identifier",
+						"start": 565,
+						"end": 566,
+						"name": "C"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 567,
+						"end": 610,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 571,
+								"end": 576,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "PrivateIdentifier",
+									"start": 571,
+									"end": 575,
+									"name": "tag"
+								},
+								"value": null
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 579,
+								"end": 607,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 579,
+									"end": 580,
+									"name": "k"
+								},
+								"value": {
+									"type": "TaggedTemplateExpression",
+									"start": 583,
+									"end": 606,
+									"tag": {
+										"type": "MemberExpression",
+										"start": 583,
+										"end": 603,
+										"object": {
+											"type": "CallExpression",
+											"start": 583,
+											"end": 587,
+											"callee": {
+												"type": "Identifier",
+												"start": 583,
+												"end": 585,
+												"name": "fn"
+											},
+											"arguments": [],
+											"optional": false,
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c11",
+													"start": 588,
+													"end": 594
+												}
+											]
+										},
+										"property": {
+											"type": "PrivateIdentifier",
+											"start": 599,
+											"end": 603,
+											"name": "tag"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"quasi": {
+										"type": "TemplateLiteral",
+										"start": 603,
+										"end": 606,
+										"expressions": [],
+										"quasis": [
+											{
+												"type": "TemplateElement",
+												"start": 604,
+												"end": 605,
+												"value": {
+													"raw": "x",
+													"cooked": "x"
+												},
+												"tail": true
+											}
+										]
+									}
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 645,
+					"end": 679,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 651,
+							"end": 678,
+							"id": {
+								"type": "Identifier",
+								"start": 651,
+								"end": 652,
+								"name": "m"
+							},
+							"init": {
+								"type": "TaggedTemplateExpression",
+								"start": 655,
+								"end": 678,
+								"tag": {
+									"type": "MemberExpression",
+									"start": 655,
+									"end": 673,
+									"object": {
+										"type": "CallExpression",
+										"start": 655,
+										"end": 659,
+										"callee": {
+											"type": "Identifier",
+											"start": 655,
+											"end": 657,
+											"name": "fn"
+										},
+										"arguments": [],
+										"optional": false,
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c12",
+												"start": 660,
+												"end": 666
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 670,
+										"end": 673,
+										"name": "tag"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"quasi": {
+									"type": "TemplateLiteral",
+									"start": 673,
+									"end": 678,
+									"expressions": [],
+									"quasis": [
+										{
+											"type": "TemplateElement",
+											"start": 674,
+											"end": 677,
+											"value": {
+												"raw": "x\ny",
+												"cooked": "x\ny"
+											},
+											"tail": true
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a template that spans lines",
+							"start": 613,
+							"end": 643
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 741,
+					"end": 773,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 747,
+							"end": 772,
+							"id": {
+								"type": "Identifier",
+								"start": 747,
+								"end": 748,
+								"name": "n"
+							},
+							"init": {
+								"type": "TaggedTemplateExpression",
+								"start": 751,
+								"end": 772,
+								"tag": {
+									"type": "MemberExpression",
+									"start": 751,
+									"end": 769,
+									"object": {
+										"type": "CallExpression",
+										"start": 751,
+										"end": 755,
+										"callee": {
+											"type": "Identifier",
+											"start": 751,
+											"end": 753,
+											"name": "fn"
+										},
+										"arguments": [],
+										"optional": false,
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c13",
+												"start": 756,
+												"end": 762
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 766,
+										"end": 769,
+										"name": "tag"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"quasi": {
+									"type": "TemplateLiteral",
+									"start": 769,
+									"end": 772,
+									"expressions": [],
+									"quasis": [
+										{
+											"type": "TemplateElement",
+											"start": 770,
+											"end": 771,
+											"value": {
+												"raw": "x",
+												"cooked": "x"
+											},
+											"tail": true
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the author's parens around the call, or around the tag",
+							"start": 682,
+							"end": 739
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 775,
+					"end": 807,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 781,
+							"end": 806,
+							"id": {
+								"type": "Identifier",
+								"start": 781,
+								"end": 782,
+								"name": "o"
+							},
+							"init": {
+								"type": "TaggedTemplateExpression",
+								"start": 785,
+								"end": 806,
+								"tag": {
+									"type": "MemberExpression",
+									"start": 785,
+									"end": 803,
+									"object": {
+										"type": "CallExpression",
+										"start": 785,
+										"end": 789,
+										"callee": {
+											"type": "Identifier",
+											"start": 785,
+											"end": 787,
+											"name": "fn"
+										},
+										"arguments": [],
+										"optional": false,
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c14",
+												"start": 790,
+												"end": 796
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 800,
+										"end": 803,
+										"name": "tag"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"quasi": {
+									"type": "TemplateLiteral",
+									"start": 803,
+									"end": 806,
+									"expressions": [],
+									"quasis": [
+										{
+											"type": "TemplateElement",
+											"start": 804,
+											"end": 805,
+											"value": {
+												"raw": "x",
+												"cooked": "x"
+											},
+											"tail": true
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 841,
+					"end": 877,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 847,
+							"end": 876,
+							"id": {
+								"type": "Identifier",
+								"start": 847,
+								"end": 848,
+								"name": "p"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 851,
+								"end": 876,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 851,
+									"end": 874,
+									"object": {
+										"type": "TaggedTemplateExpression",
+										"start": 851,
+										"end": 872,
+										"tag": {
+											"type": "MemberExpression",
+											"start": 851,
+											"end": 869,
+											"object": {
+												"type": "CallExpression",
+												"start": 851,
+												"end": 855,
+												"callee": {
+													"type": "Identifier",
+													"start": 851,
+													"end": 853,
+													"name": "fn"
+												},
+												"arguments": [],
+												"optional": false,
+												"trailingComments": [
+													{
+														"type": "Line",
+														"value": " c15",
+														"start": 856,
+														"end": 862
+													}
+												]
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 866,
+												"end": 869,
+												"name": "tag"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"quasi": {
+											"type": "TemplateLiteral",
+											"start": 869,
+											"end": 872,
+											"expressions": [],
+											"quasis": [
+												{
+													"type": "TemplateElement",
+													"start": 870,
+													"end": 871,
+													"value": {
+														"raw": "x",
+														"cooked": "x"
+													},
+													"tail": true
+												}
+											]
+										}
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 873,
+										"end": 874,
+										"name": "b"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a call behind the template",
+							"start": 810,
+							"end": 839
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 925,
+					"end": 956,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 931,
+							"end": 955,
+							"id": {
+								"type": "Identifier",
+								"start": 931,
+								"end": 932,
+								"name": "l"
+							},
+							"init": {
+								"type": "TaggedTemplateExpression",
+								"start": 935,
+								"end": 955,
+								"tag": {
+									"type": "MemberExpression",
+									"start": 935,
+									"end": 943,
+									"object": {
+										"type": "CallExpression",
+										"start": 935,
+										"end": 939,
+										"callee": {
+											"type": "Identifier",
+											"start": 935,
+											"end": 937,
+											"name": "fn"
+										},
+										"arguments": [],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 940,
+										"end": 943,
+										"name": "tag"
+									},
+									"computed": false,
+									"optional": false,
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c16",
+											"start": 944,
+											"end": 950
+										}
+									]
+								},
+								"quasi": {
+									"type": "TemplateLiteral",
+									"start": 952,
+									"end": 955,
+									"expressions": [],
+									"quasis": [
+										{
+											"type": "TemplateElement",
+											"start": 953,
+											"end": 954,
+											"value": {
+												"raw": "x",
+												"cooked": "x"
+											},
+											"tail": true
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " CONTROL: a comment behind the tag itself",
+							"start": 880,
+							"end": 923
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 999,
+					"end": 1036,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1005,
+							"end": 1035,
+							"id": {
+								"type": "Identifier",
+								"start": 1005,
+								"end": 1006,
+								"name": "q"
+							},
+							"init": {
+								"type": "TaggedTemplateExpression",
+								"start": 1009,
+								"end": 1035,
+								"tag": {
+									"type": "MemberExpression",
+									"start": 1009,
+									"end": 1032,
+									"object": {
+										"type": "MemberExpression",
+										"start": 1009,
+										"end": 1018,
+										"object": {
+											"type": "CallExpression",
+											"start": 1009,
+											"end": 1013,
+											"callee": {
+												"type": "Identifier",
+												"start": 1009,
+												"end": 1011,
+												"name": "fn"
+											},
+											"arguments": [],
+											"optional": false
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 1017,
+											"end": 1018,
+											"name": "a"
+										},
+										"computed": false,
+										"optional": false,
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c17",
+												"start": 1019,
+												"end": 1025
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1029,
+										"end": 1032,
+										"name": "tag"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"quasi": {
+									"type": "TemplateLiteral",
+									"start": 1032,
+									"end": 1035,
+									"expressions": [],
+									"quasis": [
+										{
+											"type": "TemplateElement",
+											"start": 1033,
+											"end": 1034,
+											"value": {
+												"raw": "x",
+												"cooked": "x"
+											},
+											"tail": true
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " CONTROL: behind a member of its own",
+							"start": 959,
+							"end": 997
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1076,
+					"end": 1111,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1082,
+							"end": 1110,
+							"id": {
+								"type": "Identifier",
+								"start": 1082,
+								"end": 1083,
+								"name": "r"
+							},
+							"init": {
+								"type": "TaggedTemplateExpression",
+								"start": 1086,
+								"end": 1110,
+								"tag": {
+									"type": "MemberExpression",
+									"start": 1086,
+									"end": 1107,
+									"object": {
+										"type": "CallExpression",
+										"start": 1086,
+										"end": 1095,
+										"callee": {
+											"type": "TaggedTemplateExpression",
+											"start": 1086,
+											"end": 1093,
+											"tag": {
+												"type": "CallExpression",
+												"start": 1086,
+												"end": 1090,
+												"callee": {
+													"type": "Identifier",
+													"start": 1086,
+													"end": 1088,
+													"name": "fn"
+												},
+												"arguments": [],
+												"optional": false
+											},
+											"quasi": {
+												"type": "TemplateLiteral",
+												"start": 1090,
+												"end": 1093,
+												"expressions": [],
+												"quasis": [
+													{
+														"type": "TemplateElement",
+														"start": 1091,
+														"end": 1092,
+														"value": {
+															"raw": "t",
+															"cooked": "t"
+														},
+														"tail": true
+													}
+												]
+											}
+										},
+										"arguments": [],
+										"optional": false,
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c18",
+												"start": 1096,
+												"end": 1102
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1106,
+										"end": 1107,
+										"name": "a"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"quasi": {
+									"type": "TemplateLiteral",
+									"start": 1107,
+									"end": 1110,
+									"expressions": [],
+									"quasis": [
+										{
+											"type": "TemplateElement",
+											"start": 1108,
+											"end": 1109,
+											"value": {
+												"raw": "x",
+												"cooked": "x"
+											},
+											"tail": true
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a template in the tag's own head",
+							"start": 1039,
+							"end": 1074
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
