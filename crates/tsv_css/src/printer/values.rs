@@ -98,6 +98,9 @@ pub(super) struct ValueScope {
     /// throws — so its own braces keep their authored gaps where a brace *inside* a
     /// value is glued to its interior. `css/values/variables/block_value_*`.
     pub(super) whole_value_block: Option<Span>,
+    /// The declaration's value holds a comment, so its members may be comments, and a string
+    /// glued to another word has its quotes normalized as the value's other strings do.
+    pub(super) holds_comment: bool,
 }
 
 /// What a value's surroundings contribute to its separator rule: its [`ValueScope`] plus
@@ -288,6 +291,18 @@ fn classify_function_name(source: &str, name_span: Span) -> FunctionName {
             classify_escaped_function_name(name)
         }
         _ => FunctionName::Other,
+    }
+}
+
+/// Does a function of this name keep its arguments on one line whatever their width? A `url()`
+/// does, and a `var()` whose arguments end in a comma — the two
+/// [`Printer::build_value_function_doc`] answers flat.
+#[inline(never)]
+pub(super) fn function_stays_flat(name: &str, closing_comma: bool) -> bool {
+    match classify_function_name(name, Span::new(0, name.len() as u32)) {
+        FunctionName::Url => true,
+        FunctionName::Var | FunctionName::EscapedVar => closing_comma,
+        _ => false,
     }
 }
 
@@ -870,6 +885,10 @@ impl<'a> Printer<'a> {
                 if value_normalization::normalize_is_noop_in(self.source, span) {
                     return self.plain_span_doc(span);
                 }
+                if self.requotes_glued_string(raw) {
+                    return self
+                        .requoted_leaf_doc(value_normalization::normalize_css_whitespace(raw));
+                }
                 // Normalize whitespace for parenthesized expressions
                 // (e.g., "(  100%  -  40px  )" → "(100% - 40px)").
                 let normalized = value_normalization::normalize_css_whitespace(raw);
@@ -887,6 +906,28 @@ impl<'a> Printer<'a> {
         // out-of-range span (never in practice — spans index the printer's source):
         // nothing to emit.
         d.text("")
+    }
+
+    /// Does this leaf, a run the splitter kept whole, hold a string to requote? One glued to
+    /// another word, in a value that holds a comment.
+    #[inline]
+    fn requotes_glued_string(&self, raw: &str) -> bool {
+        self.value_scope.holds_comment && raw.contains('"')
+    }
+
+    /// A leaf whose text is otherwise final, the quotes of its strings normalized.
+    #[cold]
+    #[inline(never)]
+    fn requoted_leaf_doc(&self, text: Cow<'_, str>) -> DocId {
+        self.d()
+            .text_pooled(&value_normalization::requote_strings(&text))
+    }
+
+    /// [`Self::requoted_leaf_doc`] for a dimension, its number and unit already normalized.
+    #[cold]
+    #[inline(never)]
+    fn requoted_dimension_doc(&self, normalized: &str) -> DocId {
+        self.requoted_leaf_doc(crate::escapes::respace_hex_terminators(normalized))
     }
 
     /// Build a doc for a string value
@@ -939,15 +980,26 @@ impl<'a> Printer<'a> {
         let raw = span.text(self.source);
         match value_normalization::normalize_dimension_from_source(raw) {
             Cow::Borrowed(_) => {
-                if raw.bytes().any(tsv_lang::printing::is_width_relevant) {
+                // A string glued to the number shares the scan, so a plain dimension asks once.
+                if raw
+                    .bytes()
+                    .any(|b| tsv_lang::printing::is_width_relevant(b) || b == b'"')
+                {
+                    if self.requotes_glued_string(raw) {
+                        return self.requoted_dimension_doc(raw);
+                    }
                     self.respaced_leaf_doc(span)
                 } else {
                     self.plain_span_doc(span)
                 }
             }
-            Cow::Owned(s) => self
-                .d()
-                .text_pooled(&crate::escapes::respace_hex_terminators(&s)),
+            Cow::Owned(s) => {
+                if self.requotes_glued_string(raw) {
+                    return self.requoted_dimension_doc(&s);
+                }
+                self.d()
+                    .text_pooled(&crate::escapes::respace_hex_terminators(&s))
+            }
         }
     }
 
@@ -1287,12 +1339,28 @@ impl<'a> Printer<'a> {
         // Where the item being built opens in `parts`, and whether a glued gap joined it.
         let mut item_start = 0;
         let mut item_glued = false;
-        // Whether every member so far is a comment ([`Self::behind_leading_comment`]).
-        let mut in_leading_run = wraps;
+        let commented = wraps && ctx.scope.holds_comment;
+        // Whether every member so far is a comment ([`Self::behind_leading_comment`]). A grid's
+        // comments are rows of their own, so there none opens an item.
+        let mut in_leading_run = commented && ctx.members != MemberList::GridRows;
         for (i, value) in values.iter().enumerate() {
-            parts.push(self.build_css_value_doc_in(value, ctx));
+            if commented {
+                in_leading_run = in_leading_run && self.is_comment_member(value);
+                let behind = if in_leading_run {
+                    self.behind_leading_comment(separator)
+                } else {
+                    separator
+                };
+                if self
+                    .push_commented_member(&mut parts, item_start, item_glued, value, ctx, behind)
+                {
+                    item_start = parts.len() - 1;
+                    item_glued = false;
+                }
+            } else {
+                parts.push(self.build_css_value_doc_in(value, ctx));
+            }
             let last = i + 1 == values.len();
-            in_leading_run = in_leading_run && self.is_comment_member(value);
             let glued = !last && self.value_gap_is_glued(values, i, ctx);
             if glued {
                 item_glued = true;
@@ -1307,17 +1375,7 @@ impl<'a> Printer<'a> {
                 parts.push(self.d().text(" "));
                 continue;
             }
-            if parts.len() - item_start > 1 {
-                // A run a glued gap joined is a group ([`Self::glued_run_doc`]); one only
-                // operator joins made is a plain concat, prettier's own `[item, " ", op]`.
-                let item = if item_glued {
-                    self.glued_run_doc(&parts[item_start..])
-                } else {
-                    self.d().concat(&parts[item_start..])
-                };
-                parts.truncate(item_start);
-                parts.push(item);
-            }
+            self.close_fill_item(&mut parts, item_start, item_glued);
             item_glued = false;
             if !last {
                 parts.push(if in_leading_run {
@@ -1331,6 +1389,62 @@ impl<'a> Printer<'a> {
             item_start = parts.len();
         }
         parts
+    }
+
+    /// Fold the members pushed since `item_start` into the one item they make.
+    #[expect(
+        clippy::inline_always,
+        reason = "measured: with a second caller it stayed an out-of-line call in the member loop"
+    )]
+    #[inline(always)]
+    fn close_fill_item(&self, parts: &mut DocBuf, item_start: usize, glued: bool) {
+        if parts.len() - item_start > 1 {
+            // A run a glued gap joined is a group ([`Self::glued_run_doc`]); one only
+            // operator joins made is a plain concat, prettier's own `[item, " ", op]`.
+            let item = if glued {
+                self.glued_run_doc(&parts[item_start..])
+            } else {
+                self.d().concat(&parts[item_start..])
+            };
+            parts.truncate(item_start);
+            parts.push(item);
+        }
+    }
+
+    /// Push one member of a value that holds a comment. Answers whether it opened an item of
+    /// its own: the comments glued in one member are an item each, `behind` between them, the
+    /// first in the item open since `item_start`.
+    #[cold]
+    #[inline(never)]
+    fn push_commented_member(
+        &self,
+        parts: &mut DocBuf,
+        mut item_start: usize,
+        mut glued: bool,
+        value: &CssValue,
+        ctx: ValueCtx,
+        behind: DocId,
+    ) -> bool {
+        if !self.is_comment_member(value) {
+            parts.push(self.build_css_value_doc_in(value, ctx));
+            return false;
+        }
+        let mut run = value.span();
+        let mut split = false;
+        while let Some(len) = crate::comments::leading_comment_end(run.text(self.source))
+            && len < run.range().len()
+        {
+            let comment = Span::new(run.start, run.start + len as u32);
+            parts.push(self.build_identifier_doc(comment));
+            self.close_fill_item(parts, item_start, glued);
+            parts.push(behind);
+            item_start = parts.len();
+            glued = false;
+            split = true;
+            run.start = comment.end;
+        }
+        parts.push(self.build_identifier_doc(run));
+        split
     }
 
     /// The separator behind a comment of the run that opens a comma list's item or a

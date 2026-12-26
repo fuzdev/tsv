@@ -1,0 +1,228 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 1315,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 12,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 12,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "div",
+											"start": 9,
+											"end": 12
+										}
+									],
+									"start": 9,
+									"end": 12
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 13,
+					"end": 1306,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 101,
+							"end": 213,
+							"property": "background",
+							"value": "2px\n\t\t\tfn( aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)"
+						},
+						{
+							"type": "Declaration",
+							"start": 247,
+							"end": 373,
+							"property": "background",
+							"value": "2px\n\t\t\tfn(\n\t\t\t\t aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 416,
+							"end": 528,
+							"property": "background",
+							"value": "2px\n\t\t\tfn( aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbb) !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 552,
+							"end": 678,
+							"property": "background",
+							"value": "2px\n\t\t\tfn(\n\t\t\t\t aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t) !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 737,
+							"end": 852,
+							"property": "will-change",
+							"value": "a,\n\t\t\tfn( aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)"
+						},
+						{
+							"type": "Declaration",
+							"start": 876,
+							"end": 1005,
+							"property": "will-change",
+							"value": "a,\n\t\t\tfn(\n\t\t\t\t aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1048,
+							"end": 1156,
+							"property": "--prop",
+							"value": "1px\n\t\t\tfn( aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1180,
+							"end": 1302,
+							"property": "--prop",
+							"value": "1px\n\t\t\tfn(\n\t\t\t\t aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)"
+						}
+					]
+				},
+				"start": 9,
+				"end": 1306
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " the last function of the value, alone on its line: 100 columns with the `;` ",
+				"start": 17,
+				"end": 98
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 123,
+				"end": 130,
+				"position": 10
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 columns: it opens ",
+				"start": 217,
+				"end": 244
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 274,
+				"end": 281,
+				"position": 15
+			},
+			{
+				"type": "CSSComment",
+				"value": " with `!important`: 100 columns ",
+				"start": 377,
+				"end": 413
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 438,
+				"end": 445,
+				"position": 10
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 columns ",
+				"start": 532,
+				"end": 549
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 579,
+				"end": 586,
+				"position": 15
+			},
+			{
+				"type": "CSSComment",
+				"value": " the last function of a comma list: 100 columns ",
+				"start": 682,
+				"end": 734
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 762,
+				"end": 769,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 columns ",
+				"start": 856,
+				"end": 873
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 906,
+				"end": 913,
+				"position": 14
+			},
+			{
+				"type": "CSSComment",
+				"value": " a custom property: 100 columns ",
+				"start": 1009,
+				"end": 1045
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1066,
+				"end": 1073,
+				"position": 10
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 columns ",
+				"start": 1160,
+				"end": 1177
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1203,
+				"end": 1210,
+				"position": 15
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 1307,
+			"styles": "\n\tdiv {\n\t\t/* the last function of the value, alone on its line: 100 columns with the `;` */\n\t\tbackground: 2px\n\t\t\tfn(/* c */ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);\n\t\t/* 101 columns: it opens */\n\t\tbackground: 2px\n\t\t\tfn(\n\t\t\t\t/* c */ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t);\n\t\t/* with `!important`: 100 columns */\n\t\tbackground: 2px\n\t\t\tfn(/* c */ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbb) !important;\n\t\t/* 101 columns */\n\t\tbackground: 2px\n\t\t\tfn(\n\t\t\t\t/* c */ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t) !important;\n\t\t/* the last function of a comma list: 100 columns */\n\t\twill-change:\n\t\t\ta,\n\t\t\tfn(/* c */ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);\n\t\t/* 101 columns */\n\t\twill-change:\n\t\t\ta,\n\t\t\tfn(\n\t\t\t\t/* c */ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t);\n\t\t/* a custom property: 100 columns */\n\t\t--prop: 1px\n\t\t\tfn(/* c */ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);\n\t\t/* 101 columns */\n\t\t--prop: 1px\n\t\t\tfn(\n\t\t\t\t/* c */ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t);\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 1316,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

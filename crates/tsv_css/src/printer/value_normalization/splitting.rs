@@ -4,6 +4,7 @@
 use std::borrow::Cow;
 use tsv_lang::Span;
 
+use crate::parser::{matching_close_paren, quoted_run_end};
 use crate::url::{opens_url, trim_url_raw, url_close};
 use crate::whitespace::is_css_whitespace;
 
@@ -502,6 +503,63 @@ pub(in crate::printer) fn has_closing_comma(content: &str, parts: &[&str]) -> bo
     !parts.is_empty() && content.len() == consumed + parts.len()
 }
 
+/// One paren pair of a word ([`paren_groups`]).
+pub(in crate::printer) struct ParenGroup {
+    /// Where its `(` stands.
+    pub(in crate::printer) open: usize,
+    /// One past the `)` that closes it.
+    pub(in crate::printer) end: usize,
+    /// Is it an unquoted url's, whose interior is one token's text?
+    pub(in crate::printer) url: bool,
+}
+
+/// The paren pairs `word` holds at its top level, in order. None where a `)` closes nothing, a
+/// word whose parens don't pair.
+///
+/// It steps over whatever [`split_top_level`] does: a paren in a string, a comment or an escape is
+/// that token's text. An escaped `(` ends the search, since a word holding one
+/// is no function to the value parser (`a\(b(c)`), and so does a group left open.
+pub(in crate::printer) fn paren_groups(word: &str) -> Vec<ParenGroup> {
+    let bytes = word.as_bytes();
+    let mut groups = Vec::new();
+    let mut i = 0;
+    while i < bytes.len() {
+        i = match bytes[i] {
+            b'(' if opens_url(word, i) => match url_close(word, i) {
+                Some(end) => {
+                    groups.push(ParenGroup {
+                        open: i,
+                        end,
+                        url: true,
+                    });
+                    end
+                }
+                None => break,
+            },
+            b'(' => match matching_close_paren(word, i) {
+                Some(close) => {
+                    groups.push(ParenGroup {
+                        open: i,
+                        end: close + 1,
+                        url: false,
+                    });
+                    close + 1
+                }
+                None => break,
+            },
+            b')' => return Vec::new(),
+            b'"' | b'\'' => quoted_run_end(word, i),
+            b'\\' if bytes.get(i + 1) == Some(&b'(') => break,
+            b'\\' => i + crate::escapes::escape_len(word, i).unwrap_or(1),
+            b'/' if crate::comments::is_comment_start(bytes, i) => {
+                crate::comments::comment_end(bytes, i)
+            }
+            _ => i + 1,
+        };
+    }
+    groups
+}
+
 /// Split `content` at top-level bytes matching `is_sep`, preserving content inside
 /// parentheses, quotes (`'`/`"`), block comments (`/* */`), and **escapes**.
 ///
@@ -720,6 +778,48 @@ mod tests {
         assert_eq!(normalize_css_whitespace("url( 'x' ,y )"), "url('x', y)");
         // `url` as the tail of a longer ident names a different function.
         assert_eq!(normalize_css_whitespace("fooURL(x,y)"), "fooURL(x, y)");
+    }
+
+    #[test]
+    fn a_group_is_found_behind_opaque_text() {
+        let groups = |word: &str| {
+            paren_groups(word)
+                .iter()
+                .filter(|group| !group.url)
+                .map(|group| &word[group.open..group.end])
+                .collect::<Vec<_>>()
+                .join(" ")
+        };
+        assert_eq!(groups("fn(a, (b))-c(d)"), "(a, (b)) (d)");
+        for word in [
+            "'(b'fn(a)",
+            "/*(b*/fn(a)",
+            r"\)b-fn(a)",
+            r"\28 b(a)",
+            "url((b))/fn(a)",
+            r"u\72l(b)/fn(a)",
+            r"fn(a)-\(b(c)",
+            "fn(a)-b(c",
+            "fn(a)-url(c",
+        ] {
+            assert_eq!(groups(word), "(a)", "{word}");
+        }
+        for word in [
+            "a",
+            "'(a)'",
+            "/*(a)*/",
+            r"\(a\)",
+            r"\(b-fn(a)",
+            "url(a)",
+            "fn(a",
+            "url(a",
+            "fn(a))",
+            "fn(a))-fn(b)",
+        ] {
+            assert_eq!(groups(word), "", "{word}");
+        }
+        let url = &paren_groups("fn(a)/url(b(c))")[1];
+        assert_eq!((url.open, url.end, url.url), (9, 15, true));
     }
 
     /// A `)` with no `(` open is a bare `<)-token>` between two values (§5.4.7): the

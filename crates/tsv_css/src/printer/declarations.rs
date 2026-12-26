@@ -6,7 +6,7 @@
 //! - Width-based wrapping for long lists
 //! - Doc building for width calculations
 
-use super::values::{MemberList, ValueCtx};
+use super::values::{MemberList, ValueCtx, function_stays_flat};
 use super::{Printer, first_line, value_normalization};
 use crate::ast::{self, CssValue};
 use crate::url::opens_url;
@@ -63,8 +63,8 @@ fn is_empty_element(value: &CssValue) -> bool {
 /// (`raws.between`, the same reading `print_decl_multiline` hoists by).
 ///
 /// Peels only when content remains: an all-comment slice stays whole, since hoisting it
-/// would leave nothing beneath the colon (a comma list would strand its bare `,`; a grid
-/// value's comments are its rows). Returns the peeled run, empty when nothing was.
+/// would strand a comma list's bare `,` beneath the colon. Returns the peeled run, empty when
+/// nothing was.
 fn peel_leading_comment_run<'s>(words: &mut Vec<&'s str>) -> Vec<&'s str> {
     let run_len = words
         .iter()
@@ -176,6 +176,13 @@ fn last_item_end(closing_comma: bool, tail: &str) -> Cow<'_, str> {
     } else {
         Cow::Borrowed(tail)
     }
+}
+
+/// Does this word of a value's text end in the `)` of a function or a group?
+fn ends_in_group(word: &str) -> bool {
+    value_normalization::paren_groups(word)
+        .last()
+        .is_some_and(|group| group.end == word.len())
 }
 
 impl<'a> Printer<'a> {
@@ -587,6 +594,7 @@ impl<'a> Printer<'a> {
         let value_span = decl.value.span();
         self.value_scope.whole_value_block =
             crate::parser::is_whole_value_block(value_span.text(self.source)).then_some(value_span);
+        self.value_scope.holds_comment = self.has_value_comments_in_decl(decl);
         self.print_css_declaration_in(decl);
         self.value_scope = was_scope;
     }
@@ -876,10 +884,12 @@ impl<'a> Printer<'a> {
 
     /// Print a non-function declaration value that holds comments.
     ///
-    /// CSS value comments aren't in the AST, so the value is re-emitted from its normalized
-    /// source text (`extract_value_with_comments`) — but as a **fill over its space-separated
-    /// parts**, not one write, so it wraps at the print width the way its comment-free twin
-    /// does (`build_space_value_decl_doc`: `: ` + `indent(fill)`, the tail in its last item).
+    /// CSS value comments aren't in the AST as comments, so the value is re-emitted from its
+    /// normalized source text (`extract_value_with_comments`) — all but a grid property's that
+    /// wraps, whose lines are rows (`build_grid_wrap_doc`) — and as a **fill over its
+    /// space-separated parts**, not one write, so it wraps at the print width the way its
+    /// comment-free twin does (`build_space_value_decl_doc`: `: ` + `indent(fill)`, the tail in
+    /// its last item).
     /// Every part is a fill item, a comment included: a trailing comment wraps onto the
     /// continuation by itself, and a **leading** run (`prop: /* c */ word`) parts from the
     /// first word when the head does not fit — where prettier, which holds that run in postcss
@@ -905,21 +915,57 @@ impl<'a> Printer<'a> {
         let doc = if is_comma_list {
             self.build_comma_fill_doc_from_text(&normalized, &tail)
         } else {
-            let mut parts = value_normalization::split_by_space_preserving_parens(&normalized);
-            let tail_doc = self.d().text_pooled(&tail);
-            if Self::is_grid_row_property(decl.property_text(self.view, self.source)) {
-                // The leading run is the colon's, as on the comma shape; an all-comment
-                // value is not peeled, so its comments stay the rows they are.
-                let leading_run = peel_leading_comment_run(&mut parts);
-                let fill = self.build_fill_doc_from_strings(&parts, Some(tail_doc), false);
-                self.build_broken_head_value_decl_doc(fill, &leading_run)
-            } else {
-                let fill = self.build_fill_doc_from_strings(&parts, Some(tail_doc), false);
-                self.build_space_value_decl_doc(fill)
+            let parts = value_normalization::split_by_space_preserving_parens(&normalized);
+            match &decl.value {
+                CssValue::List { values, .. }
+                    if Self::is_grid_row_property(decl.property_text(self.view, self.source)) =>
+                {
+                    let flat = self.build_fill_doc_from_strings(&parts, None, MemberList::Plain);
+                    if self.try_write_value_list_flat(flat, &tail) {
+                        self.write_declaration_end(decl);
+                        return;
+                    }
+                    self.build_grid_wrap_doc(decl, self.view.values(*values), &tail)
+                }
+                _ => {
+                    let tail_doc = self.d().text_pooled(&tail);
+                    self.build_space_value_decl_doc(self.build_fill_doc_from_strings(
+                        &parts,
+                        Some(tail_doc),
+                        MemberList::Plain,
+                    ))
+                }
             }
         };
         self.write_arena_doc_holding(doc, &tail);
         self.write_declaration_end(decl);
+    }
+
+    /// The doc of a grid property's space-separated value that holds a comment and does not fit
+    /// on one line.
+    ///
+    /// Built from the value's members and not from its text: each line it wraps onto is a row
+    /// to the next pass, which `print_decl_grid_multirow` prints from the members, so a member
+    /// the two spell apart (an operator the text keeps glued) would take a second pass to
+    /// settle. The leading comment run is the colon's, as on the comma shape, and an
+    /// all-comment value keeps its comments as rows (`hoistable_leading_run_of`).
+    fn build_grid_wrap_doc(
+        &self,
+        decl: &ast::CssDeclaration,
+        members: &[CssValue],
+        tail: &str,
+    ) -> DocId {
+        let hoist = self.hoistable_leading_run_of(decl, members);
+        let ctx = ValueCtx {
+            members: MemberList::GridRows,
+            ..self.value_ctx()
+        };
+        let mut parts = self.build_space_fill_parts(hoist.map_or(members, |(_, rest)| rest), ctx);
+        self.append_to_last_item(&mut parts, self.d().text_pooled(tail));
+        let run = hoist
+            .map(|(run, _)| value_normalization::normalize_css_whitespace(run.text(self.source)));
+        let run: Vec<&str> = run.iter().map(AsRef::as_ref).collect();
+        self.build_broken_head_value_decl_doc(self.d().fill(&parts), &run)
     }
 
     /// The comment-bearing comma list's doc — `build_comma_fill_parts`'s shape built from the
@@ -961,7 +1007,7 @@ impl<'a> Printer<'a> {
             };
             parts.push(match words.as_slice() {
                 [] => end,
-                [word] => d.concat(&[d.text_pooled(word), end]),
+                [word] => d.concat(&[self.build_word_doc(word), end]),
                 words => self.build_item_doc_from_strings(words, Some(end)),
             });
             if !is_last {
@@ -1386,8 +1432,8 @@ impl<'a> Printer<'a> {
     ///
     /// One shape for three values: the comma list (`build_comma_fill_parts`, and its text twin
     /// `build_comma_fill_doc_from_text` for the comment-bearing list), and a **grid**
-    /// property's space-separated value on both the AST and the text path — the row-shaped
-    /// twin of `build_space_value_decl_doc`. The group breaks exactly when the fill would,
+    /// property's space-separated value, with a comment (`build_grid_wrap_doc`) or without — the
+    /// row-shaped twin of `build_space_value_decl_doc`. The group breaks exactly when the fill would,
     /// and then the fill packs greedily beneath the colon.
     ///
     /// A grid value takes it because prettier's grid rule reads the OUTPUT's line breaks as
@@ -1437,29 +1483,27 @@ impl<'a> Printer<'a> {
         // argument legitimately ending in an escaped space (`calc(1px\ )`) keeps it.
         let args_content = crate::escapes::trim_end_preserving_escape(args_content);
         let arg_strs = value_normalization::split_args_by_comma(args_content);
+        // A comma in final position produced no part: it ends the last argument's line.
+        let closing_comma = value_normalization::has_closing_comma(args_content, &arg_strs);
         for (i, arg_str) in arg_strs.iter().enumerate() {
             self.write_indent();
             let normalized = value_normalization::normalize_value_with_comments(arg_str);
 
-            // Check if this arg has space-separated values that would exceed width
-            // Split by top-level spaces (not inside parens) to get individual values
-            let space_parts = value_normalization::split_by_space_preserving_parens(&normalized);
-            if space_parts.len() > 1 && self.arg_string_exceeds_width(&normalized) {
-                let doc = self.build_item_doc_from_strings(&space_parts, None);
+            // An argument too wide for its line, its comma counted, wraps between its words, and a
+            // function in it opens its own parens.
+            let is_last = i == arg_strs.len() - 1;
+            let end = if is_last && !closing_comma { "" } else { "," };
+            if self.arg_string_exceeds_width(&normalized, end) {
+                let d = self.d();
+                let doc = d.concat(&[self.build_argument_doc(&normalized), d.text(end)]);
                 self.write_arena_doc(doc);
             } else {
                 self.write(&normalized);
+                self.write(end);
             }
-
-            if i < arg_strs.len() - 1 {
-                self.write(",\n");
+            if !is_last {
+                self.write("\n");
             }
-        }
-        // A comma in final position produced no part, so it can only be written back here
-        // — the same closing comma the doc paths spell via `list_has_closing_comma`. It
-        // joins the last argument's line rather than taking one of its own.
-        if value_normalization::has_closing_comma(args_content, &arg_strs) {
-            self.write(",");
         }
     }
 
@@ -1489,37 +1533,49 @@ impl<'a> Printer<'a> {
         raw.get(open + 1..raw.len().checked_sub(1)?)
     }
 
-    /// Check if an arg string would exceed width when printed at current position
+    /// Does an argument written at the current position, `end` behind it, exceed the print width?
     ///
     /// Width is the arg's **visual** width (`visual_width`), not its byte length —
     /// a multibyte arg (e.g. an accented comment) is narrower than `str::len()`
     /// reports, and byte math would wrongly route it to the wrapping path.
-    fn arg_string_exceeds_width(&self, arg: &str) -> bool {
-        self.indent_width() + visual_width(arg, TAB_WIDTH) > PRINT_WIDTH
+    fn arg_string_exceeds_width(&self, arg: &str, end: &str) -> bool {
+        self.indent_width() + visual_width(arg, TAB_WIDTH) + end.len() > PRINT_WIDTH
     }
 
     /// A fill over string parts — `[part1, line, part2, …]` — the text-path twin of
     /// `build_space_fill_parts`, for the comment-bearing values whose parts are slices of the
     /// normalized source rather than AST nodes. The last item holds `end`, what follows the
-    /// fill on its last line (`append_to_last_item`). `in_item` is whether the parts are one
-    /// item's (`build_item_doc_from_strings`), whose leading comments what follows lines up with
-    /// (`behind_leading_comment`).
+    /// fill on its last line (`append_to_last_item`).
+    ///
+    /// `members` says whose parts they are. One item's (`build_item_doc_from_strings`) line up
+    /// what follows its leading comments with them (`behind_leading_comment`). An operator behind
+    /// a function or a group stays on its `)` (`value_gap_joins_operator`); a grid property's
+    /// rows, where it doesn't, are never built here (`build_grid_wrap_doc`).
     fn build_fill_doc_from_strings(
         &self,
         parts: &[&str],
         end: Option<DocId>,
-        in_item: bool,
+        members: MemberList,
     ) -> DocId {
         let d = self.d();
         let mut doc_parts = DocBuf::with_capacity(parts.len() * 2);
-        let mut in_leading_run = in_item;
-        for (i, part) in parts.iter().enumerate() {
+        let mut in_leading_run = members == MemberList::CommaItem;
+        let mut i = 0;
+        while let Some(part) = parts.get(i) {
             in_leading_run = in_leading_run && part.starts_with("/*");
             // A part keeps the terminator a separator follows (`split_by_space_preserving_parens`);
             // it belongs to the separator, which trims it where it breaks.
             let body = crate::escapes::strip_hex_terminator(part);
-            doc_parts.push(d.text_pooled(body.unwrap_or(part)));
-            if i < parts.len() - 1 {
+            let mut item = self.build_word_doc(body.unwrap_or(part));
+            i += 1;
+            if let Some(operator @ &("*" | "/" | "+" | "-")) = parts.get(i)
+                && ends_in_group(part)
+            {
+                item = d.concat(&[item, d.text(" "), d.text_pooled(operator)]);
+                i += 1;
+            }
+            doc_parts.push(item);
+            if i < parts.len() {
                 let line = d.line();
                 doc_parts.push(match body {
                     Some(_) => self.behind_hex_terminator(line),
@@ -1539,7 +1595,76 @@ impl<'a> Printer<'a> {
     /// level in.
     fn build_item_doc_from_strings(&self, parts: &[&str], end: Option<DocId>) -> DocId {
         let d = self.d();
-        d.group(d.indent(self.build_fill_doc_from_strings(parts, end, true)))
+        d.group(d.indent(self.build_fill_doc_from_strings(parts, end, MemberList::CommaItem)))
+    }
+
+    /// One word of a value read from its text: the text-path twin of `build_value_function_doc`,
+    /// and of `glued_run_doc`, which a word holding text beside its group takes (`-fn(a)`,
+    /// `fn(a)*2`, `fn(a)-fn(b)`).
+    ///
+    /// Its flat form is the word itself. A comment that spans lines keeps the whole word as
+    /// written: a newline in a group would open it however little it holds.
+    fn build_word_doc(&self, word: &str) -> DocId {
+        let d = self.d();
+        if word.contains('\n') {
+            return d.text_pooled(word);
+        }
+        let mut pieces = DocBuf::new();
+        let mut from = 0;
+        let groups = value_normalization::paren_groups(word);
+        for group in groups.iter().filter(|group| !group.url) {
+            let interior = &word[group.open + 1..group.end - 1];
+            pieces.push(self.build_group_doc(&word[from..group.open], interior));
+            from = group.end;
+        }
+        if pieces.is_empty() {
+            return d.text_pooled(word);
+        }
+        if from < word.len() {
+            pieces.push(d.text_pooled(&word[from..]));
+        }
+        match pieces.as_slice() {
+            [group] => *group,
+            pieces => self.glued_run_doc(pieces),
+        }
+    }
+
+    /// `name(interior)`, one argument per line once it opens. `name` is empty for a bare group.
+    fn build_group_doc(&self, name: &str, interior: &str) -> DocId {
+        let d = self.d();
+        let args = value_normalization::split_args_by_comma(interior);
+        let closing_comma = value_normalization::has_closing_comma(interior, &args);
+        let head = d.concat(&[d.text_pooled(name), d.text("(")]);
+        if interior.is_empty() || function_stays_flat(name, closing_comma) {
+            return d.concat(&[head, d.text_pooled(interior), d.text(")")]);
+        }
+        let mut parts = DocBuf::with_capacity(args.len() * 3);
+        parts.push(d.softline());
+        for (i, arg) in args.iter().enumerate() {
+            // A comma's own space is the break behind it.
+            let arg = if i == 0 {
+                arg
+            } else if let Some(spaced) = arg.strip_prefix(' ') {
+                parts.push(d.line());
+                spaced
+            } else {
+                parts.push(d.softline());
+                arg
+            };
+            parts.push(self.build_argument_doc(arg));
+            if closing_comma || i + 1 < args.len() {
+                parts.push(d.text(","));
+            }
+        }
+        d.group(d.concat(&[head, d.indent(d.concat(&parts)), d.softline(), d.text(")")]))
+    }
+
+    /// One argument of a function read from its text.
+    fn build_argument_doc(&self, arg: &str) -> DocId {
+        match value_normalization::split_by_space_preserving_parens(arg).as_slice() {
+            words @ [_, _, ..] => self.build_item_doc_from_strings(words, None),
+            _ => self.build_word_doc(arg),
+        }
     }
 
     /// Print function arguments semantically — the defensive arm for when

@@ -1,0 +1,560 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 5334,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 12,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 12,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "div",
+											"start": 9,
+											"end": 12
+										}
+									],
+									"start": 9,
+									"end": 12
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 13,
+					"end": 5325,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 94,
+							"end": 214,
+							"property": "background",
+							"value": "2px\n\t\t\tfn( aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)\n\t\t\t3px"
+						},
+						{
+							"type": "Declaration",
+							"start": 271,
+							"end": 405,
+							"property": "background",
+							"value": "2px\n\t\t\tfn(\n\t\t\t\t aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t3px"
+						},
+						{
+							"type": "Declaration",
+							"start": 448,
+							"end": 614,
+							"property": "background",
+							"value": "2px\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 646,
+							"end": 823,
+							"property": "background",
+							"value": "2px\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t) !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 889,
+							"end": 1010,
+							"property": "will-change",
+							"value": "a,\n\t\t\tfn( aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb),\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 1034,
+							"end": 1170,
+							"property": "will-change",
+							"value": "a,\n\t\t\tfn(\n\t\t\t\t aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 1253,
+							"end": 1422,
+							"property": "--prop",
+							"value": "1px\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t2px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1426,
+							"end": 1593,
+							"property": "--prop",
+							"value": "1px\n\t\t\t(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t2px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1597,
+							"end": 1767,
+							"property": "--prop",
+							"value": "a,\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 1771,
+							"end": 1960,
+							"property": "--prop",
+							"value": "a,\n\t\t\t1px\n\t\t\t\tfn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t)\n\t\t\t\t2px,\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 2006,
+							"end": 2179,
+							"property": "background",
+							"value": "2px\n\t\t\tfn(\n\t\t\t\t aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t3px"
+						},
+						{
+							"type": "Declaration",
+							"start": 2245,
+							"end": 2426,
+							"property": "background",
+							"value": "2px\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t\tdddddddddddddddddddddddddddddddddddddddd,\n\t\t\t\te\n\t\t\t)\n\t\t\t3px"
+						},
+						{
+							"type": "Declaration",
+							"start": 2475,
+							"end": 2648,
+							"property": "background",
+							"value": "2px\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t3px"
+						},
+						{
+							"type": "Declaration",
+							"start": 2684,
+							"end": 2857,
+							"property": "background",
+							"value": "2px\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb \n\t\t\t)\n\t\t\t3px"
+						},
+						{
+							"type": "Declaration",
+							"start": 2889,
+							"end": 3062,
+							"property": "background",
+							"value": "2px \n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t3px"
+						},
+						{
+							"type": "Declaration",
+							"start": 3093,
+							"end": 3266,
+							"property": "background",
+							"value": "2px\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t 3px"
+						},
+						{
+							"type": "Declaration",
+							"start": 3307,
+							"end": 3485,
+							"property": "background",
+							"value": "2px\n\t\t\tmax(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t) *\n\t\t\t2 3px"
+						},
+						{
+							"type": "Declaration",
+							"start": 3489,
+							"end": 3657,
+							"property": "font",
+							"value": "a\n\t\t\tmax(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t) /\n\t\t\t2 b"
+						},
+						{
+							"type": "Declaration",
+							"start": 3725,
+							"end": 3886,
+							"property": "background",
+							"value": "2px\n\t\t\taaa(\n\t\t\t\tbbb(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,  bbbbbbbbbbbbbbbbbbbb),\n\t\t\t\tdddddddddddddddddddddddddddddddddddddddd\n\t\t\t)\n\t\t\t3px"
+						},
+						{
+							"type": "Declaration",
+							"start": 3890,
+							"end": 4107,
+							"property": "background",
+							"value": "2px\n\t\t\taaa(\n\t\t\t\tbbb(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t),\n\t\t\t\tdddddddddddddddddddddddddddddddddddddddd\n\t\t\t)\n\t\t\t3px"
+						},
+						{
+							"type": "Declaration",
+							"start": 4163,
+							"end": 4343,
+							"property": "background",
+							"value": "aaa(\n\t\t\t 1px,\n\t\t\tbbb(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 4417,
+							"end": 4598,
+							"property": "background",
+							"value": "2px\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t3px"
+						},
+						{
+							"type": "Declaration",
+							"start": 4602,
+							"end": 4779,
+							"property": "background",
+							"value": "2px\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t3px"
+						},
+						{
+							"type": "Declaration",
+							"start": 4783,
+							"end": 4964,
+							"property": "background",
+							"value": "2px\n\t\t\tfn(\n\t\t\t\t'c, d)'  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t3px"
+						},
+						{
+							"type": "Declaration",
+							"start": 5036,
+							"end": 5074,
+							"property": "transition",
+							"value": "2px fn(aa,  bb)"
+						},
+						{
+							"type": "Declaration",
+							"start": 5078,
+							"end": 5118,
+							"property": "transition",
+							"value": "2px fn( aa, bb)"
+						},
+						{
+							"type": "Declaration",
+							"start": 5165,
+							"end": 5321,
+							"property": "background",
+							"value": "fn(\n\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t)"
+						}
+					]
+				},
+				"start": 9,
+				"end": 5325
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " on a line of its own at exactly 100 columns: the function stays flat ",
+				"start": 17,
+				"end": 91
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 116,
+				"end": 123,
+				"position": 10
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 columns: it opens, one argument per line ",
+				"start": 218,
+				"end": 268
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 298,
+				"end": 305,
+				"position": 15
+			},
+			{
+				"type": "CSSComment",
+				"value": " the last function of the value ",
+				"start": 409,
+				"end": 445
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 541,
+				"end": 548,
+				"position": 81
+			},
+			{
+				"type": "CSSComment",
+				"value": " before `!important` ",
+				"start": 618,
+				"end": 643
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 739,
+				"end": 746,
+				"position": 81
+			},
+			{
+				"type": "CSSComment",
+				"value": " a comma list of functions: 100 columns with the comma ",
+				"start": 827,
+				"end": 886
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 914,
+				"end": 921,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " 102 columns ",
+				"start": 1014,
+				"end": 1031
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1064,
+				"end": 1071,
+				"position": 14
+			},
+			{
+				"type": "CSSComment",
+				"value": " a custom property: a space-separated value, a bare group, a comma list ",
+				"start": 1174,
+				"end": 1250
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1342,
+				"end": 1349,
+				"position": 81
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1513,
+				"end": 1520,
+				"position": 79
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1688,
+				"end": 1695,
+				"position": 80
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1872,
+				"end": 1879,
+				"position": 90
+			},
+			{
+				"type": "CSSComment",
+				"value": " the comment first in the argument ",
+				"start": 1964,
+				"end": 2003
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 2033,
+				"end": 2040,
+				"position": 15
+			},
+			{
+				"type": "CSSComment",
+				"value": " between the argument's words, which wrap one level in ",
+				"start": 2183,
+				"end": 2242
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 2313,
+				"end": 2320,
+				"position": 56
+			},
+			{
+				"type": "CSSComment",
+				"value": " after the argument, before the comma ",
+				"start": 2430,
+				"end": 2472
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 2563,
+				"end": 2570,
+				"position": 76
+			},
+			{
+				"type": "CSSComment",
+				"value": " after the last argument ",
+				"start": 2652,
+				"end": 2681
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 2838,
+				"end": 2845,
+				"position": 142
+			},
+			{
+				"type": "CSSComment",
+				"value": " before the function ",
+				"start": 2861,
+				"end": 2886
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 2905,
+				"end": 2912,
+				"position": 4
+			},
+			{
+				"type": "CSSComment",
+				"value": " after the function ",
+				"start": 3066,
+				"end": 3090
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 3255,
+				"end": 3262,
+				"position": 150
+			},
+			{
+				"type": "CSSComment",
+				"value": " an operator stays on the `)` ",
+				"start": 3270,
+				"end": 3304
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 3401,
+				"end": 3408,
+				"position": 82
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 3575,
+				"end": 3582,
+				"position": 80
+			},
+			{
+				"type": "CSSComment",
+				"value": " a function in the function: only what doesn't fit opens ",
+				"start": 3661,
+				"end": 3722
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 3799,
+				"end": 3806,
+				"position": 62
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 3985,
+				"end": 3992,
+				"position": 83
+			},
+			{
+				"type": "CSSComment",
+				"value": " the comment outside the function that opens ",
+				"start": 4111,
+				"end": 4160
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 4183,
+				"end": 4190,
+				"position": 8
+			},
+			{
+				"type": "CSSComment",
+				"value": " a comma or a paren in a comment or a string separates nothing ",
+				"start": 4347,
+				"end": 4414
+			},
+			{
+				"type": "CSSComment",
+				"value": " c, (d, e) ",
+				"start": 4510,
+				"end": 4525,
+				"position": 81
+			},
+			{
+				"type": "CSSComment",
+				"value": " c, d) ",
+				"start": 4695,
+				"end": 4706,
+				"position": 81
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 4818,
+				"end": 4825,
+				"position": 23
+			},
+			{
+				"type": "CSSComment",
+				"value": " a function that fits stays flat, whatever its comment holds ",
+				"start": 4968,
+				"end": 5033
+			},
+			{
+				"type": "CSSComment",
+				"value": " c, d) ",
+				"start": 5059,
+				"end": 5070,
+				"position": 11
+			},
+			{
+				"type": "CSSComment",
+				"value": " c\n\t\t\t\td ",
+				"start": 5097,
+				"end": 5110,
+				"position": 7
+			},
+			{
+				"type": "CSSComment",
+				"value": " a function that is the whole value ",
+				"start": 5122,
+				"end": 5162
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 5249,
+				"end": 5256,
+				"position": 72
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 5326,
+			"styles": "\n\tdiv {\n\t\t/* on a line of its own at exactly 100 columns: the function stays flat */\n\t\tbackground: 2px\n\t\t\tfn(/* c */ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)\n\t\t\t3px;\n\t\t/* 101 columns: it opens, one argument per line */\n\t\tbackground: 2px\n\t\t\tfn(\n\t\t\t\t/* c */ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t3px;\n\t\t/* the last function of the value */\n\t\tbackground: 2px\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t);\n\t\t/* before `!important` */\n\t\tbackground: 2px\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t) !important;\n\t\t/* a comma list of functions: 100 columns with the comma */\n\t\twill-change:\n\t\t\ta,\n\t\t\tfn(/* c */ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb),\n\t\t\tb;\n\t\t/* 102 columns */\n\t\twill-change:\n\t\t\ta,\n\t\t\tfn(\n\t\t\t\t/* c */ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb;\n\t\t/* a custom property: a space-separated value, a bare group, a comma list */\n\t\t--prop: 1px\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t2px;\n\t\t--prop: 1px\n\t\t\t(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t2px;\n\t\t--prop:\n\t\t\ta,\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb;\n\t\t--prop:\n\t\t\ta,\n\t\t\t1px\n\t\t\t\tfn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t)\n\t\t\t\t2px,\n\t\t\tb;\n\t\t/* the comment first in the argument */\n\t\tbackground: 2px\n\t\t\tfn(\n\t\t\t\t/* c */ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t3px;\n\t\t/* between the argument's words, which wrap one level in */\n\t\tbackground: 2px\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa /* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t\tdddddddddddddddddddddddddddddddddddddddd,\n\t\t\t\te\n\t\t\t)\n\t\t\t3px;\n\t\t/* after the argument, before the comma */\n\t\tbackground: 2px\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa /* c */,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t3px;\n\t\t/* after the last argument */\n\t\tbackground: 2px\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb /* c */\n\t\t\t)\n\t\t\t3px;\n\t\t/* before the function */\n\t\tbackground: 2px /* c */\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t3px;\n\t\t/* after the function */\n\t\tbackground: 2px\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t/* c */ 3px;\n\t\t/* an operator stays on the `)` */\n\t\tbackground: 2px\n\t\t\tmax(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t) *\n\t\t\t2 3px;\n\t\tfont: a\n\t\t\tmax(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t) /\n\t\t\t2 b;\n\t\t/* a function in the function: only what doesn't fit opens */\n\t\tbackground: 2px\n\t\t\taaa(\n\t\t\t\tbbb(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, /* c */ bbbbbbbbbbbbbbbbbbbb),\n\t\t\t\tdddddddddddddddddddddddddddddddddddddddd\n\t\t\t)\n\t\t\t3px;\n\t\tbackground: 2px\n\t\t\taaa(\n\t\t\t\tbbb(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t),\n\t\t\t\tdddddddddddddddddddddddddddddddddddddddd\n\t\t\t)\n\t\t\t3px;\n\t\t/* the comment outside the function that opens */\n\t\tbackground: aaa(\n\t\t\t/* c */ 1px,\n\t\t\tbbb(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t);\n\t\t/* a comma or a paren in a comment or a string separates nothing */\n\t\tbackground: 2px\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t/* c, (d, e) */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t3px;\n\t\tbackground: 2px\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t/* c, d) */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t3px;\n\t\tbackground: 2px\n\t\t\tfn(\n\t\t\t\t'c, d)' /* c */ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t3px;\n\t\t/* a function that fits stays flat, whatever its comment holds */\n\t\ttransition: 2px fn(aa, /* c, d) */ bb);\n\t\ttransition: 2px fn(/* c\n\t\t\t\td */ aa, bb);\n\t\t/* a function that is the whole value */\n\t\tbackground: fn(\n\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t);\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 5335,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

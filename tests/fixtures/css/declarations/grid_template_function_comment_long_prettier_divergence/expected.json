@@ -1,0 +1,248 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 1747,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 12,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 12,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "div",
+											"start": 9,
+											"end": 12
+										}
+									],
+									"start": 9,
+									"end": 12
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 13,
+					"end": 1738,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 111,
+							"end": 241,
+							"property": "grid-template-columns",
+							"value": "[a] 1fr\n\t\t\tminmax(1rem,  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)"
+						},
+						{
+							"type": "Declaration",
+							"start": 300,
+							"end": 444,
+							"property": "grid-template-columns",
+							"value": "[a] 1fr\n\t\t\tminmax(\n\t\t\t\t1rem,\n\t\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 497,
+							"end": 627,
+							"property": "grid-template-columns",
+							"value": "[a] 1fr\n\t\t\tminmax(1rem,  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb) !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 651,
+							"end": 795,
+							"property": "grid-template-columns",
+							"value": "[a] 1fr\n\t\t\tminmax(\n\t\t\t\t1rem,\n\t\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t) !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 850,
+							"end": 984,
+							"property": "grid-template-columns",
+							"value": "1fr \n\t\t\tminmax(1rem, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1008,
+							"end": 1156,
+							"property": "grid-template-columns",
+							"value": "1fr \n\t\t\tminmax(\n\t\t\t\t1rem,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1211,
+							"end": 1345,
+							"property": "grid-template-columns",
+							"value": "1fr\n\t\t\tminmax(1rem,  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)\n\t\t\t2fr"
+						},
+						{
+							"type": "Declaration",
+							"start": 1369,
+							"end": 1517,
+							"property": "grid-template-columns",
+							"value": "1fr\n\t\t\tminmax(\n\t\t\t\t1rem,\n\t\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t2fr"
+						},
+						{
+							"type": "Declaration",
+							"start": 1548,
+							"end": 1734,
+							"property": "grid",
+							"value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa /\n\t\t\tminmax(\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,\n\t\t\t\t cccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t)"
+						}
+					]
+				},
+				"start": 9,
+				"end": 1738
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a comment in the last function, which ends a value that breaks into rows: 100 columns ",
+				"start": 17,
+				"end": 108
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 161,
+				"end": 168,
+				"position": 24
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 columns: the function opens on its own row ",
+				"start": 245,
+				"end": 297
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 359,
+				"end": 366,
+				"position": 33
+			},
+			{
+				"type": "CSSComment",
+				"value": " `!important` counts with it: 100 columns ",
+				"start": 448,
+				"end": 494
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 547,
+				"end": 554,
+				"position": 24
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 columns ",
+				"start": 631,
+				"end": 648
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 710,
+				"end": 717,
+				"position": 33
+			},
+			{
+				"type": "CSSComment",
+				"value": " a comment before the function: 100 columns ",
+				"start": 799,
+				"end": 847
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 880,
+				"end": 887,
+				"position": 4
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 columns ",
+				"start": 988,
+				"end": 1005
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1038,
+				"end": 1045,
+				"position": 4
+			},
+			{
+				"type": "CSSComment",
+				"value": " a function between two tracks: 100 columns ",
+				"start": 1160,
+				"end": 1208
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1257,
+				"end": 1264,
+				"position": 20
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 columns ",
+				"start": 1349,
+				"end": 1366
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1424,
+				"end": 1431,
+				"position": 29
+			},
+			{
+				"type": "CSSComment",
+				"value": " the grid shorthand ",
+				"start": 1521,
+				"end": 1545
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1671,
+				"end": 1678,
+				"position": 114
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 1739,
+			"styles": "\n\tdiv {\n\t\t/* a comment in the last function, which ends a value that breaks into rows: 100 columns */\n\t\tgrid-template-columns:\n\t\t\t[a] 1fr\n\t\t\tminmax(1rem, /* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);\n\t\t/* 101 columns: the function opens on its own row */\n\t\tgrid-template-columns:\n\t\t\t[a] 1fr\n\t\t\tminmax(\n\t\t\t\t1rem,\n\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t);\n\t\t/* `!important` counts with it: 100 columns */\n\t\tgrid-template-columns:\n\t\t\t[a] 1fr\n\t\t\tminmax(1rem, /* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb) !important;\n\t\t/* 101 columns */\n\t\tgrid-template-columns:\n\t\t\t[a] 1fr\n\t\t\tminmax(\n\t\t\t\t1rem,\n\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t) !important;\n\t\t/* a comment before the function: 100 columns */\n\t\tgrid-template-columns:\n\t\t\t1fr /* c */\n\t\t\tminmax(1rem, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb);\n\t\t/* 101 columns */\n\t\tgrid-template-columns:\n\t\t\t1fr /* c */\n\t\t\tminmax(\n\t\t\t\t1rem,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t);\n\t\t/* a function between two tracks: 100 columns */\n\t\tgrid-template-columns:\n\t\t\t1fr\n\t\t\tminmax(1rem, /* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)\n\t\t\t2fr;\n\t\t/* 101 columns */\n\t\tgrid-template-columns:\n\t\t\t1fr\n\t\t\tminmax(\n\t\t\t\t1rem,\n\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t2fr;\n\t\t/* the grid shorthand */\n\t\tgrid:\n\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa /\n\t\t\tminmax(\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,\n\t\t\t\t/* c */ cccccccccccccccccccccccccccccccccccccccccccccccccc\n\t\t\t);\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 1748,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

@@ -9,6 +9,7 @@ mod pseudo;
 mod selectors;
 mod value;
 pub(crate) use value::operators::is_whole_value_block;
+pub(crate) use value::scan::{matching_close_paren, quoted_run_end};
 
 use crate::ast::{Comment, CssNode, CssStores, CssStyleSheet, CssText};
 use crate::lexer::{Lexer, Token, TokenKind};

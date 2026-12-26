@@ -1354,6 +1354,15 @@ fn construct_shapes() -> Vec<Shape> {
             ")",
             "; }\n",
         ),
+        // a value holding a comment is printed from its text, by a walk of its own
+        css_value(
+            "css_value_beside_comment",
+            "a { width: 1px /*c*/ ",
+            "fn(a)-fn(a ",
+            "1px",
+            ")",
+            "; }\n",
+        ),
         // the value parser reads an unquoted `url(`'s interior as nested groups, though the
         // lexer's url-token ends at its first `)`: every spelling of it, and the positions a
         // value takes

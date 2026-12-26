@@ -12,7 +12,7 @@ pub(super) use colors::format_color_from_source;
 pub(super) use numbers::normalize_dimension_from_source;
 pub(super) use splitting::{
     collapse_whitespace_runs, has_closing_comma, normalize_css_whitespace, normalize_is_noop_in,
-    split_args_by_comma, split_by_space_preserving_parens,
+    paren_groups, split_args_by_comma, split_by_space_preserving_parens,
 };
 
 use std::borrow::Cow;
@@ -1386,7 +1386,12 @@ pub(super) fn normalize_value_with_comments(value: &str) -> String {
 /// after a comma and around a comment), then [`ValueReader::AnyValue`]'s token pass, which
 /// requotes strings and leaves every number, unit and hash as written.
 pub(super) fn normalize_any_value_with_comments(value: &str) -> String {
-    normalize_value_text(&normalize_css_whitespace(value), ValueReader::AnyValue)
+    requote_strings(&normalize_css_whitespace(value))
+}
+
+/// Normalize the quotes of the strings in `text` and nothing else.
+pub(super) fn requote_strings(text: &str) -> String {
+    normalize_value_text(text, ValueReader::AnyValue)
 }
 
 #[cfg(test)]
