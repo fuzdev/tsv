@@ -1,9 +1,10 @@
 # glued_string_run_prettier_divergence
 
-A single CSS declaration value that is a **run of glued value tokens** whose first
-and last token are quoted **strings** with no ASCII whitespace between them, e.g.
+A single CSS declaration value that is a **run of glued value tokens** opening on a
+quoted **string**, with no ASCII whitespace between them, e.g.
 `content: 'a''b'` (two adjacent strings), `content: 'a'x'b'` (string, identifier,
-string), or `content: "a"x"b"` (double-quoted). This is the pure-ASCII sibling of
+string), `content: "a"x"b"` (double-quoted), or `content: "a"--b` (`--` opens a word;
+a lone operator ends the string's token instead). This is the pure-ASCII sibling of
 the non-ASCII-space glued cases
 ([comma_string_nonascii_space](../lists/comma_string_nonascii_space_prettier_divergence/),
 [boundary_nonascii_space](../boundary_nonascii_space_prettier_divergence/)) — here the

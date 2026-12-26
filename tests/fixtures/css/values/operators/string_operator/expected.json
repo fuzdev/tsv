@@ -1,0 +1,182 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 617,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 608,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 109,
+							"end": 155,
+							"property": "grid-template",
+							"value": "'head head' 'nav main'/ 1fr 1fr"
+						},
+						{
+							"type": "Declaration",
+							"start": 159,
+							"end": 193,
+							"property": "grid-template",
+							"value": "'head head'/1fr 1fr"
+						},
+						{
+							"type": "Declaration",
+							"start": 197,
+							"end": 240,
+							"property": "grid-template",
+							"value": "'a a' 100px 'b b' / auto 1fr"
+						},
+						{
+							"type": "Declaration",
+							"start": 244,
+							"end": 269,
+							"property": "content",
+							"value": "url(a.png) / 'b'"
+						},
+						{
+							"type": "Declaration",
+							"start": 273,
+							"end": 289,
+							"property": "content",
+							"value": "'a'/'b'"
+						},
+						{
+							"type": "Declaration",
+							"start": 293,
+							"end": 309,
+							"property": "content",
+							"value": "'a'-'b'"
+						},
+						{
+							"type": "Declaration",
+							"start": 313,
+							"end": 327,
+							"property": "content",
+							"value": "'a'-b"
+						},
+						{
+							"type": "Declaration",
+							"start": 385,
+							"end": 412,
+							"property": "grid-template",
+							"value": "'a a' / auto"
+						},
+						{
+							"type": "Declaration",
+							"start": 416,
+							"end": 440,
+							"property": "content",
+							"value": "'a' / attr(alt)"
+						},
+						{
+							"type": "Declaration",
+							"start": 478,
+							"end": 505,
+							"property": "content",
+							"value": "fn('a'/1, 'b'/'c')"
+						},
+						{
+							"type": "Declaration",
+							"start": 543,
+							"end": 561,
+							"property": "content",
+							"value": "\"it's\"/ 1"
+						},
+						{
+							"type": "Declaration",
+							"start": 594,
+							"end": 604,
+							"property": "--b",
+							"value": "'a'/1"
+						}
+					]
+				},
+				"start": 9,
+				"end": 608
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " an operator glued to a string ends it, and is still glued before a number or a string ",
+				"start": 15,
+				"end": 106
+			},
+			{
+				"type": "CSSComment",
+				"value": " a slash is spaced before a word or a function ",
+				"start": 331,
+				"end": 382
+			},
+			{
+				"type": "CSSComment",
+				"value": " in a function's arguments ",
+				"start": 444,
+				"end": 475
+			},
+			{
+				"type": "CSSComment",
+				"value": " a quote inside the string ",
+				"start": 509,
+				"end": 540
+			},
+			{
+				"type": "CSSComment",
+				"value": " in a custom property ",
+				"start": 565,
+				"end": 591
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 609,
+			"styles": "\n\ta {\n\t\t/* an operator glued to a string ends it, and is still glued before a number or a string */\n\t\tgrid-template: 'head head' 'nav main'/ 1fr 1fr;\n\t\tgrid-template: 'head head'/1fr 1fr;\n\t\tgrid-template: 'a a' 100px 'b b' / auto 1fr;\n\t\tcontent: url(a.png) / 'b';\n\t\tcontent: 'a'/'b';\n\t\tcontent: 'a'-'b';\n\t\tcontent: 'a'-b;\n\t\t/* a slash is spaced before a word or a function */\n\t\tgrid-template: 'a a' / auto;\n\t\tcontent: 'a' / attr(alt);\n\t\t/* in a function's arguments */\n\t\tcontent: fn('a'/1, 'b'/'c');\n\t\t/* a quote inside the string */\n\t\tcontent: \"it's\"/ 1;\n\t\t/* in a custom property */\n\t\t--b: 'a'/1;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 618,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

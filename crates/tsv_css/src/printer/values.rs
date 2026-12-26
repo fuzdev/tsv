@@ -824,7 +824,7 @@ impl<'a> Printer<'a> {
             }
             CssValue::CommaSeparated { values, span } => {
                 let values = self.view.values(*values);
-                let joined = self.build_separated_values_doc(values, ", ");
+                let joined = self.build_separated_values_doc(values);
                 // Joining N elements writes N-1 commas, so an authored closing comma —
                 // one that terminated no element — is spelled back here.
                 if super::declarations::list_has_closing_comma(
@@ -1051,22 +1051,23 @@ impl<'a> Printer<'a> {
         // normalization — which would space an interior `/*` in the now-lexed `URL(x/*y)`
         // url-token.
         if class == FunctionName::Url {
-            // Quoted url() — a single string arg. Print it through the normal string
-            // path so the quote is normalized (`"x"` → `'x'`), matching prettier.
-            if let [arg @ CssValue::String { .. }] = args {
-                return self.flat_function_doc(name_span, self.build_css_value_doc(arg));
-            }
-            // The same string plus a trailing comment region (`url('a.css' /* c */)`) —
-            // still the string path, so the quote still normalizes; the region joins
-            // single-spaced, the crate's uniform comment-spacing rule (prettier freezes the
-            // authored spacing — conformance_prettier_css.md §CSS: Comments). Kept separate
-            // from the arm above rather than folded into it: `join` mints a separator
-            // `text` node the single-arg case would never spend, and that case is every
-            // `url()` in a stylesheet. A *leading* comment cannot reach here at all — it
-            // makes `url(` an opaque `<url-token>`, which lands on the verbatim arm below.
-            if let [CssValue::String { .. }, ..] = args {
-                return self
-                    .flat_function_doc(name_span, self.build_separated_values_doc(args, " "));
+            // Quoted url(): its string goes through the normal string path, so the quote is
+            // normalized (`"x"` → `'x'`), matching prettier. A *leading* comment cannot reach
+            // here at all — it makes `url(` an opaque `<url-token>`, which lands on the
+            // verbatim arm below.
+            if let [arg @ CssValue::String { .. }, rest @ ..] = args {
+                let closing_comma = super::declarations::list_has_closing_comma(
+                    self.source,
+                    args,
+                    span.end_usize() - 1,
+                );
+                // The string alone, which is every `url()` in a stylesheet, spends no list.
+                let interior = if rest.is_empty() && !closing_comma {
+                    self.build_css_value_doc(arg)
+                } else {
+                    self.build_url_arguments_doc(args, closing_comma)
+                };
+                return self.flat_function_doc(name_span, interior);
             }
             // Unquoted url() — the content is opaque. Emit the raw source verbatim,
             // stripping only the whitespace right after `url(` and right before `)`
@@ -1691,11 +1692,33 @@ impl<'a> Printer<'a> {
         false
     }
 
-    /// Build a doc for a value list joined by `sep` — `", "` for a comma-separated list
-    /// (`CssValue::CommaSeparated`), `" "` for the `url()` string-plus-comment region.
-    fn build_separated_values_doc(&self, values: &[CssValue], sep: &'static str) -> DocId {
+    /// Build a doc for a comma-separated value list (`CssValue::CommaSeparated`).
+    fn build_separated_values_doc(&self, values: &[CssValue]) -> DocId {
         self.d()
-            .join(values.iter().map(|v| self.build_css_value_doc(v)), sep)
+            .join(values.iter().map(|v| self.build_css_value_doc(v)), ", ")
+    }
+
+    /// What a quoted `url()` holds when that is more than its string: the arguments behind it,
+    /// a comma where the author wrote one, or a comment (`url('a.css' /* c */)`), which joins
+    /// single-spaced as comments do everywhere (prettier freezes the authored spacing —
+    /// conformance_prettier_css.md §CSS: Comments). Never broken over lines, as no `url()` is.
+    #[cold]
+    #[inline(never)]
+    fn build_url_arguments_doc(&self, args: &[CssValue], closing_comma: bool) -> DocId {
+        let d = self.d();
+        let mut parts = DocBuf::with_capacity(args.len() * 2);
+        for (i, arg) in args.iter().enumerate() {
+            if let Some(before) = i.checked_sub(1) {
+                let gap = &self.source[args[before].span().end_usize()..arg.span().start_usize()];
+                let comma = crate::escapes::trim_start_css(gap).starts_with(',');
+                parts.push(d.text(if comma { ", " } else { " " }));
+            }
+            parts.push(self.build_css_value_doc(arg));
+        }
+        if closing_comma {
+            parts.push(d.text(","));
+        }
+        d.concat(&parts)
     }
 }
 

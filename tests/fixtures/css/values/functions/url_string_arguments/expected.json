@@ -1,0 +1,154 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 514,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 505,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 93,
+							"end": 122,
+							"property": "background",
+							"value": "url('a.png', 'b')"
+						},
+						{
+							"type": "Declaration",
+							"start": 126,
+							"end": 153,
+							"property": "background",
+							"value": "url('a.png', b)"
+						},
+						{
+							"type": "Declaration",
+							"start": 157,
+							"end": 189,
+							"property": "background",
+							"value": "url('a.png', 'b', c)"
+						},
+						{
+							"type": "Declaration",
+							"start": 220,
+							"end": 263,
+							"property": "background",
+							"value": "red url('a.png', 'b') no-repeat"
+						},
+						{
+							"type": "Declaration",
+							"start": 267,
+							"end": 301,
+							"property": "background",
+							"value": "red, url('a.png', 'b')"
+						},
+						{
+							"type": "Declaration",
+							"start": 336,
+							"end": 365,
+							"property": "background",
+							"value": "URL('a.png', 'b')"
+						},
+						{
+							"type": "Declaration",
+							"start": 411,
+							"end": 449,
+							"property": "background",
+							"value": "url('a.png', fn(1.5, 'b'))"
+						},
+						{
+							"type": "Declaration",
+							"start": 479,
+							"end": 501,
+							"property": "--b",
+							"value": "url('a.png', 'b')"
+						}
+					]
+				},
+				"start": 9,
+				"end": 505
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a comma behind the string separates its arguments, as in any function ",
+				"start": 15,
+				"end": 90
+			},
+			{
+				"type": "CSSComment",
+				"value": " among other values ",
+				"start": 193,
+				"end": 217
+			},
+			{
+				"type": "CSSComment",
+				"value": " any casing of the name ",
+				"start": 305,
+				"end": 333
+			},
+			{
+				"type": "CSSComment",
+				"value": " another function behind the comma ",
+				"start": 369,
+				"end": 408
+			},
+			{
+				"type": "CSSComment",
+				"value": " a custom property ",
+				"start": 453,
+				"end": 476
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 506,
+			"styles": "\n\ta {\n\t\t/* a comma behind the string separates its arguments, as in any function */\n\t\tbackground: url('a.png', 'b');\n\t\tbackground: url('a.png', b);\n\t\tbackground: url('a.png', 'b', c);\n\t\t/* among other values */\n\t\tbackground: red url('a.png', 'b') no-repeat;\n\t\tbackground: red, url('a.png', 'b');\n\t\t/* any casing of the name */\n\t\tbackground: URL('a.png', 'b');\n\t\t/* another function behind the comma */\n\t\tbackground: url('a.png', fn(1.5, 'b'));\n\t\t/* a custom property */\n\t\t--b: url('a.png', 'b');\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 515,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

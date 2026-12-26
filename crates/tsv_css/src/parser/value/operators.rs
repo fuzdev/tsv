@@ -82,9 +82,9 @@ enum TokenKind {
     /// An ident-ish run — `red`, `a/1.5`, `#FFF-5`. It **absorbs** `/` and `-`.
     Word,
     /// A run that ends the member outright: a function or parenthesized group closed by
-    /// its `)`, or a `<unicode-range-token>`. Like `Number` it releases `/` and `-`, and
-    /// unlike either what follows it starts a new member whatever that is
-    /// (`(1.5)(2.5)`, `f(1.5)g(2.5)`, `(1.5)aa`, `U+26xx` → `U+26 xx`).
+    /// its `)`, a string ahead of an operator, or a `<unicode-range-token>`. Like `Number` it
+    /// releases `/` and `-`, and unlike either what follows it starts a new member whatever
+    /// that is (`(1.5)(2.5)`, `f(1.5)g(2.5)`, `(1.5)aa`, `U+26xx` → `U+26 xx`).
     Closed,
 }
 
@@ -635,6 +635,19 @@ fn scan_token(run: &str, i: &mut usize, colon_is_operator: bool) -> TokenKind {
     // starts a new member.
     if matches!(bytes[*i], b'{' | b'}') {
         *i += 1;
+        return TokenKind::Closed;
+    }
+
+    // A string ahead of an operator is a member of its own (`'a'/1fr`), as a group is. Glued to
+    // anything else it is content of the run they make (`'a''b'`), which stays whole.
+    if matches!(bytes[*i], b'"' | b'\'')
+        && let Ok(end) = string_end(bytes, *i)
+        && bytes
+            .get(end)
+            .is_some_and(|&b| releases_operator(b, colon_is_operator))
+        && !is_content_pair(bytes, end)
+    {
+        *i = end;
         return TokenKind::Closed;
     }
 

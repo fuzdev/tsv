@@ -2,7 +2,7 @@
 	"css": {
 		"type": "StyleSheet",
 		"start": 0,
-		"end": 290,
+		"end": 384,
 		"attributes": [],
 		"children": [
 			{
@@ -38,7 +38,7 @@
 				"block": {
 					"type": "Block",
 					"start": 12,
-					"end": 281,
+					"end": 375,
 					"children": [
 						{
 							"type": "Declaration",
@@ -60,11 +60,18 @@
 							"end": 277,
 							"property": "content",
 							"value": "\"a\"x\"b\""
+						},
+						{
+							"type": "Declaration",
+							"start": 356,
+							"end": 371,
+							"property": "content",
+							"value": "\"a\"--b"
 						}
 					]
 				},
 				"start": 9,
-				"end": 281
+				"end": 375
 			}
 		],
 		"comments": [
@@ -85,18 +92,24 @@
 				"value": " Double-quoted run — not re-quoted to a single string. ",
 				"start": 199,
 				"end": 258
+			},
+			{
+				"type": "CSSComment",
+				"value": " `--` opens a word, so no operator ends the string — kept verbatim. ",
+				"start": 281,
+				"end": 353
 			}
 		],
 		"content": {
 			"start": 7,
-			"end": 282,
-			"styles": "\n\t.a {\n\t\t/* Two directly-adjacent quoted strings — one opaque run, kept verbatim. */\n\t\tcontent: 'a''b';\n\t\t/* String, ident, string glued into one run — kept verbatim. */\n\t\tcontent: 'a'x'b';\n\t\t/* Double-quoted run — not re-quoted to a single string. */\n\t\tcontent: \"a\"x\"b\";\n\t}\n",
+			"end": 376,
+			"styles": "\n\t.a {\n\t\t/* Two directly-adjacent quoted strings — one opaque run, kept verbatim. */\n\t\tcontent: 'a''b';\n\t\t/* String, ident, string glued into one run — kept verbatim. */\n\t\tcontent: 'a'x'b';\n\t\t/* Double-quoted run — not re-quoted to a single string. */\n\t\tcontent: \"a\"x\"b\";\n\t\t/* `--` opens a word, so no operator ends the string — kept verbatim. */\n\t\tcontent: \"a\"--b;\n\t}\n",
 			"comment": null
 		}
 	},
 	"js": [],
 	"start": 0,
-	"end": 291,
+	"end": 385,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
