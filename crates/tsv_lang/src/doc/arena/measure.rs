@@ -316,13 +316,12 @@ const fn newline_text_width(first_line_width: usize) -> u16 {
 /// SEARCH, not a sum.** One [`crate::printing::next_width_relevant`] pass asks
 /// for the first byte that could make the answer anything else — a `\t`, a `\n`,
 /// or a non-ASCII byte — and finding none *is* the measurement: `s.len()`, with
-/// nothing accumulated along the way. That is what retired the three shapes this
-/// function used to hold at once (a per-byte width sum under a length gate, then
-/// `contains('\n')` + `is_ascii` + a tab count, three passes over the same
-/// bytes): the sum cost **13 instructions a byte** and every caller of it threw
-/// the sum away, and the searcher trio cost about ten more per byte on top of
-/// an out-of-line call. The scan is **~1.9 instructions a byte** and 98.97% of
-/// slices never leave it.
+/// nothing accumulated along the way. The alternatives (a per-byte width sum
+/// under a length gate, or `contains('\n')` + `is_ascii` + a tab count, three
+/// passes over the same bytes) cost more: the sum **13 instructions a byte**,
+/// and every caller of it throws the sum away, and the searcher trio about ten
+/// more per byte on top of an out-of-line call. The scan is **~1.9 instructions
+/// a byte** and 98.97% of slices never leave it.
 ///
 /// ⚠️ The `\t` / `\n` / non-ASCII class is not decoration and is not free to
 /// narrow: drop `\t` and every tabbed text measures one column short per tab,

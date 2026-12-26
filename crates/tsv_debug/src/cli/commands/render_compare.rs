@@ -4,9 +4,8 @@
 //! over `tests/fixtures` and `render_audit` over a corpus, both comparing a source
 //! against `tsv format(source)`. What neither answers is the **triage** question
 //! that comes up whenever a whitespace rule is being designed or a divergence
-//! investigated: *are these two specific authorings the same document?* Until now
-//! that meant running `canonical_compile` on each form and eyeballing the baked
-//! output; this command is that comparison, graded.
+//! investigated: *are these two specific authorings the same document?* This command
+//! is the comparison of `canonical_compile`'s baked output for each form, graded.
 //!
 //! ## Tiers
 //!

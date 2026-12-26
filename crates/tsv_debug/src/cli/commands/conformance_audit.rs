@@ -222,7 +222,7 @@ impl ConformanceAuditCommand {
 /// Which member(s) of a conformance family catalog each fixture, in family order.
 ///
 /// The two checks that consume this ask different questions of it, and joining the
-/// family into one document (as this once did) can only answer the first: the orphan
+/// family into one document can only answer the first: the orphan
 /// check wants the **union** — a fixture cataloged anywhere in the family is covered —
 /// while the back-link check wants the **attribution**, since a README must aim at a doc
 /// that actually lists that fixture. A member missing from `docs/` is a mis-wired audit —

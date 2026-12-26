@@ -270,7 +270,7 @@ pub(super) fn union_hug_shape(view: AstView<'_>, union: &TSUnionType) -> bool {
 ///
 /// ⚠️ **Reads through [`unwrap_parenthesized`], for the reason [`is_huggable_type`]
 /// states**: prettier's TS AST carries no paren node, so matching its `isObjectLikeType`
-/// means matching the node the paren wraps. A raw read is why `G<({ … }) | null>` used to
+/// means matching the node the paren wraps. A raw read would make `G<({ … }) | null>`
 /// decline the hug its paren-free spelling takes.
 ///
 /// The unwrap widens what reaches the hug, and the comment gate is what makes that safe:

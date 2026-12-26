@@ -232,8 +232,8 @@ impl DocArena {
     /// retained — the span lives in the lifetime-less arena and is re-resolved
     /// at render against the document source threaded through the render entry
     /// points (`resolve_text`). Identifier names come through here too — see the
-    /// eager width-cache policy on [`pooled_text_width`] for why the deferral
-    /// they once had is gone.
+    /// eager width-cache policy on [`pooled_text_width`] for why they are not
+    /// deferred.
     ///
     /// ⚠️ **`#[inline(never)]` here is a PIN, and on the current shape it is inert** —
     /// removing it produces a byte-identical `.text` and an identical instruction

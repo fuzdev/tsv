@@ -159,7 +159,8 @@ Two printer moves reach it, and both are line breaks:
   inside a paren or a call argument list acorn-typescript reads the bare line as an
   instantiation assigned to by `/=` (`f<T> /= (c / g)`), a reading its skipped target check
   lets through ([conformance_svelte_ts.md §TypeScript Corrections](./conformance_svelte_ts.md#typescript-corrections)).
-  The flat `g(f < T > /= c/g)` is that ambiguous spelling, and the pair both formatters print settles it —
+  The flat `g(f < T > /= c/g)` is that ambiguous spelling, and the pair both formatters
+  print settles it —
   [relational_chain_type_arg_parens_regex_follow](../tests/fixtures/typescript/expressions/binary/relational_chain_type_arg_parens_regex_follow/).
 - **No break at all, and a follower acorn-typescript asks about differently.** tsc refuses a
   list ahead of a `<`, a `>`, a `+` or a `-` before it asks about a line break, so a chain
@@ -168,8 +169,9 @@ Two printer moves reach it, and both are line breaks:
   line break first for `+` / `-`, and never refuses a `<`: it reads `f<T>⏎+c` as an
   instantiation added to `c`, and the bare `f<T><U>(z)` — on one line or two — as a call
   with a second list, `(f<T>)<U>(z)` ([conformance_svelte_ts.md §TypeScript Corrections](./conformance_svelte_ts.md#typescript-corrections),
-  "A `<`, `+` or `-` after a would-be type-argument close"). The bare chain `f < T > <U>z` keeps the ambiguity — acorn-typescript reads `f<T>` compared
-  against `U` and `z` — and the pair settles it, the authored second-list spelling normalizing to it too —
+  "A `<`, `+` or `-` after a would-be type-argument close"). The bare chain `f < T > <U>z`
+  keeps the ambiguity — acorn-typescript reads `f<T>` compared against `U` and `z` — and the
+  pair settles it, the authored second-list spelling normalizing to it too —
   [relational_chain_type_arg_parens_unary_follow](../tests/fixtures/typescript/expressions/binary/relational_chain_type_arg_parens_unary_follow/),
   [relational_chain_type_arg_parens_assertion_follow](../tests/fixtures/typescript/expressions/binary/relational_chain_type_arg_parens_assertion_follow/),
   and on a `new` callee, in member and call chains and in a template —
@@ -328,17 +330,18 @@ every parser, the pair being the printer's insurance
 ([relational_chain_type_arg_parens_kept_shell](../tests/fixtures/typescript/expressions/binary/relational_chain_type_arg_parens_kept_shell/);
 the width half, [relational_chain_type_arg_parens_kept_shell_long](../tests/fixtures/typescript/expressions/binary/relational_chain_type_arg_parens_kept_shell_long/)).
 The insurance is cashed where the printed shell is not the authored one: an arrow with a
-bare-name parameter prints with the parameter parenthesized, so without the pair the comparison chain `x < (a => b) > (t, u)` would print as `x < ((a) => b) > (t, u)`
+bare-name parameter prints with the parameter parenthesized, so without the pair the
+comparison chain `x < (a => b) > (t, u)` would print as `x < ((a) => b) > (t, u)`
 — a generic call over a parenthesized function type, to every parser
 ([relational_paren_head_value_body_pair](../tests/fixtures/typescript/expressions/binary/relational_paren_head_value_body_pair/),
 which also carries the value bodies whose bare form commits on a `(` or a template follower).
 
 The readers the pair answers are not the same at every shell. Where the content reads as a
 function type's parameter list — an assignment `(a = b)` spells a default, a conditional
-`(a ? b : q)` an optional parameter, a sequence `(a, b)` two parameters — **tsc** commits the region too and reports
-`'=>' expected.` on the bare form, at a committing follower and at a `>` that ends a line
-alike (and down the computed-member spine, `x < (a = b)[0] > (t, u)`); there the bare spelling is one the language's
-own parser rejects (acorn-typescript, which
+`(a ? b : q)` an optional parameter, a sequence `(a, b)` two parameters — **tsc** commits the
+region too and reports `'=>' expected.` on the bare form, at a committing follower and at a
+`>` that ends a line alike (and down the computed-member spine, `x < (a = b)[0] > (t, u)`);
+there the bare spelling is one the language's own parser rejects (acorn-typescript, which
 backs off a failed type list, reads even these as the chain). At every other shell —
 compound assignment, `||` / `&&` / `??`, equality, `^`, `in` / `instanceof`, `await`,
 `as` / `satisfies` — tsc and acorn-typescript both read the bare form as the comparison

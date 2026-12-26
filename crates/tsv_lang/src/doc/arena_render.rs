@@ -220,10 +220,7 @@ fn advance_text_pos(text: &DocText, pos: &mut usize, s: &str) {
 ///
 /// Reached only from the `MultilineText` render arm, which writes a pool-stored
 /// body one line at a time and advances the column per line — the one place a
-/// rendered slice has no width slot of its own. (`render_text` used to reach it
-/// too, through a deferred-width arm; identifier names arrived there once per
-/// emitted name, and moving that scan to build time is what retired the deferral
-/// — this scan was over half of what it cost.) The expected input is a single
+/// rendered slice has no width slot of its own. The expected input is a single
 /// line of mostly-ASCII text with no newline.
 ///
 /// ⭐ **The column after a line of plain one-column ASCII is `pos + len`, so this
@@ -304,12 +301,11 @@ fn remaining_width(pos: usize, render: &RenderConfig) -> isize {
 /// scan) before each non-literal newline, to strip trailing indentation/spaces
 /// from code lines.
 ///
-/// ⚠️ **Those two are one question, and the final-line trim's "find the last line
-/// first" step was inert.** It used to `rposition` back to the last `\n` and trim
-/// only the slice after it. But this walk steps over `' '` and `'\t'` and nothing
+/// ⚠️ **Those two are one question, and the final-line trim needs no "find the last
+/// line first" step.** This walk steps over `' '` and `'\t'` and nothing
 /// else, and `'\n'` is neither — so it halts at the last line's start on its own,
-/// whatever precedes it, and the search could only ever re-derive where it was
-/// going to stop anyway. Brute-forced over every string of ≤ 4 symbols drawn from
+/// whatever precedes it, and a search for that line could only re-derive where it
+/// stops anyway. Brute-forced over every string of ≤ 4 symbols drawn from
 /// an alphabet spanning both trimmed bytes, `\n`, `\r`, `U+2028` and multi-byte
 /// UTF-8: the two spellings agree everywhere. (Interior lines are trimmed at
 /// their own break, so reaching one again would be a no-op regardless; the point

@@ -174,14 +174,12 @@ impl GapCommentRun {
 /// [`Printer::build_condition_group_with_comments`]. Both values are pinned, so neither
 /// can absorb the other.
 ///
-/// ⚠️ A **line** comment is no longer on this axis: a `//` the author glued to the `(`
+/// ⚠️ A **line** comment is not on this axis: a `//` the author glued to the `(`
 /// keeps that line at every one of these constructs, the opening-delimiter rule every
-/// other delimiter in the printer already follows
+/// other delimiter in the printer follows
 /// ([`Printer::split_open_delimiter_glued_run`], pinned by
 /// [`condition_paren_glued_line_comment`](../../../../../../tests/fixtures/typescript/syntax/comments/condition_paren_glued_line_comment_prettier_divergence/)).
-/// The axis was two rules read off one flag while `if`-like heads followed prettier here
-/// and do-while did not; what remains is only the block half, which is genuinely
-/// do-while's alone.
+/// The axis is only the block half, which is genuinely do-while's alone.
 #[derive(Clone, Copy)]
 enum OpenParenLineBlockComment {
     /// The block joins the shared leading run below the opening separator, which places it
@@ -349,7 +347,7 @@ impl<'a> Printer<'a> {
     /// then throw away to read one `is_empty`.
     ///
     /// This one really is the partition's bucket: a fixed `prev_end` anchor, matching
-    /// the emitter it gates. [`Self::has_isolated_comment_between`] no longer is, and
+    /// the emitter it gates. [`Self::has_isolated_comment_between`] is not, and
     /// its own doc says why — do not read the two as a pair.
     fn has_anchor_trailing_comment_between(&self, prev_end: u32, next_start: u32) -> bool {
         self.comments_to_emit_between(prev_end, next_start)
@@ -1474,14 +1472,14 @@ impl<'a> Printer<'a> {
         // own-line block or any line comment.
         //
         // ⚠️ **The opening separator is a `softline` whatever the run holds, and the
-        // shell's break is the run's REPORT, not a re-derivation.** This gap used to
-        // push a `hardline` per comment off `is_same_line(open_paren, c.start)` and
-        // open the parens off a range-shaped "any comment off the `(` line" — the same
+        // shell's break is the run's REPORT, not a re-derivation.** The re-derivation
+        // pushes a `hardline` per comment off `is_same_line(open_paren, c.start)` and
+        // opens the parens off a range-shaped "any comment off the `(` line" — the same
         // reading `push_for_clause_leading_section`'s ⚠️ names, one construct over: in
         // `(⏎/* c1 */ /* c2 */⏎x)` only `c1` has a newline before it and only `c2`
-        // has one after, so neither owns a line, yet both got a break and the parens
-        // were forced open on a condition prettier keeps flat. Everything that must
-        // break still does — through the run's own `hardline` and
+        // has one after, so neither owns a line, yet both would get a break and the parens
+        // would be forced open on a condition prettier keeps flat. Everything that must
+        // break does — through the run's own `hardline` and
         // `DocArena::will_break`, which breaks this `softline` with it. The bucket's
         // `hardline` is the one exception, and it is the bucket's per-comment fact,
         // not a range reading.

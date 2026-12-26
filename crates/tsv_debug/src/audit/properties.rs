@@ -1911,8 +1911,8 @@ mod ledger {
             comment_spans: Vec<tsv_lang::Span>,
             /// The pristine format's own output. `blank_audit` grades its fast path against it
             /// (the pristine output) and `ignore_audit` gates on `output == src` (the strict
-            /// fixed-point check) — both formerly re-formatted the seed to recompute exactly
-            /// this string, one whole format per file.
+            /// fixed-point check) — either would otherwise re-format the seed to recompute
+            /// exactly this string, one whole format per file.
             output: String,
         },
     }

@@ -400,8 +400,8 @@ fn collect_context_roots(
 /// through — a narrow residual left by DESIGN: `rest_prop_names` is a plain-name
 /// set, and the member-site check that reads it decodes only the PROPERTY name (the
 /// `$$…` half). The declare-site `$$`-key check
-/// (`script_props::rewrite_props_pattern`) now DECODES, so it is no longer paired
-/// with this one.
+/// (`script_props::rewrite_props_pattern`) DECODES, so it is not paired with
+/// this one.
 fn collect_rest_prop_names(
     view: AstView<'_>,
     instance_body: Run<StmtId>,

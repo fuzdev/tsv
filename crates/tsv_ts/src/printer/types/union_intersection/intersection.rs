@@ -450,15 +450,14 @@ impl<'a> Printer<'a> {
             // hidden regions holds it ([`Self::intersection_boundary_opens_for_shell_run`]).
             //
             // A HELD run always satisfies the previous member's indent qualifier — the loop
-            // queues it at this very boundary — and every member's run is now held
+            // queues it at this very boundary — and every member's run is held
             // ([`Self::build_intersection_member_body_doc`]), so what remains for
             // `prev_indent_member` is the run this loop never took: a member whose pair
             // EXPANDS keeps it between its own `(`…`)`, at the level the PREVIOUS boundary
-            // set. That is the whole of that flag's job now; it used to carry a later
-            // member's own lifted run too, and turning that half away is what left
+            // set. That is the whole of that flag's job. It must not judge a later member's
+            // own lifted run: turning that one away would leave
             // `Z & ({ x: X } // c1⏎// c2⏎) & C` carrying its run out past the `;` and
-            // `{ x: X } & (a // c1⏎// c2⏎) & b` non-idempotent. Holding the run answers
-            // both, which is why the decline's shapes are gone rather than sanctioned.
+            // `{ x: X } & (a // c1⏎// c2⏎) & b` non-idempotent. Holding the run answers both.
             if !breaks
                 && self.intersection_boundary_opens_for_shell_run(
                     prev_type,
@@ -853,9 +852,8 @@ impl<'a> Printer<'a> {
             // The FIRST member's held run, now that the boundary has answered. It heads
             // `unit` when this boundary indents, so its deferred break renders at the
             // continuation level the flush lands on; otherwise it goes straight back
-            // beside the member, ahead of the before-`&` blocks — its own source position,
-            // and the concat the member's doc used to hold. `take` is a no-op past `i ==
-            // 1`, so the run is placed exactly once.
+            // beside the member, ahead of the before-`&` blocks — its own source position.
+            // `take` is a no-op past `i == 1`, so the run is placed exactly once.
             let mut indented_first_run = None;
             if let Some(run) = held_trailing_run.take() {
                 if indent_member {
@@ -1253,16 +1251,16 @@ impl<'a> Printer<'a> {
     /// its edge shell silenced. Shared by both such routes so they cannot answer the shape
     /// question differently.
     ///
-    /// ⚠️ **The hoist shape is a CLAIM, not a third layout.** It once had a body builder of
-    /// its own, whose separator was the literal `" & "` — so no boundary in it could ever
-    /// open, and the first member's lifted trailing run had nowhere to flush but past the
+    /// ⚠️ **The hoist shape is a CLAIM, not a third layout.** A body builder of
+    /// its own, with the literal `" & "` as its separator, would let no boundary
+    /// open, and the first member's lifted trailing run would have nowhere to flush but past the
     /// `;` (`(// L⏎↹(p: 1) => void // c1⏎↹// c2⏎) & C`, and the same for every other inner
     /// the member position parenthesizes). Saying instead that the shell's leading run is
     /// already claimed hands the whole shape to [`Self::build_intersection_compact_doc`],
     /// which strips the shell for its trailing run
     /// ([`Self::member_hoisted_trailing_shell`]), holds that run for the boundary that
-    /// follows, and answers the per-boundary object-adjacency rule — three answers that
-    /// were being spelled a second time, or not at all. `intersection_shell_leading_run_boundary`.
+    /// follows, and answers the per-boundary object-adjacency rule — three answers a second
+    /// builder would have to spell again. `intersection_shell_leading_run_boundary`.
     fn build_intersection_claimed_body_doc(
         &self,
         intersection: &TSIntersectionType,

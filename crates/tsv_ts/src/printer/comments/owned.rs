@@ -242,13 +242,13 @@ impl<'a> Printer<'a> {
 /// begins — plus the one LAYOUT question ownership still answers,
 /// [`Printer::is_own_line_jsdoc_cast`].
 ///
-/// ⚠️ **The general operator→value hang rule is NOT here, and must not come back.** It is
+/// ⚠️ **The general operator→value hang rule is NOT here, and must not be added.** It is
 /// the gap's ([`Printer::indentable_block_leads_value`], prettier's `chooseLayout` fourth
 /// disjunct), and it subsumes every owned comment by construction: an owned comment is
 /// whitespace-adjacent to the value's first token, so it lies inside that range and the
 /// on-page axis counts it. A node-keyed retelling of the rule goes blind to every comment
 /// something stands in front of — a discarded grouping paren, a second comment, a cast's
-/// retained `(` — which is exactly the bug that retired the one that used to live here.
+/// retained `(`.
 impl<'a> Printer<'a> {
     /// Build `build()`'s doc with the owned comment at `start` marked as **already claimed
     /// by an enclosing node**, so nothing beginning there claims it again
@@ -881,7 +881,7 @@ impl<'a> Printer<'a> {
     /// ⚠️ **Asked by every value gap, and that uniformity is the point.** The gaps that
     /// build their own layout (a binding default, an enum member) ask it because nothing
     /// else will; the `printAssignment` family asks it *beside* the general rule, which
-    /// covers everything else its own reading used to. The families still differ, and the
+    /// covers everything else. The families still differ, and the
     /// difference is the general rule's alone: prettier hangs an indentable block at a
     /// declarator and keeps it inline at a binding default and an enum member — where tsv
     /// matches it (`member_init_multiline_block_comment`), because those gaps ask only this.

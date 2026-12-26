@@ -37,9 +37,9 @@ use tsv_lang::doc::{DocBuf, arena::DocId};
 /// content whatever the edges say (conformance_prettier_svelte.md §Svelte: Elements).
 ///
 /// ⚠️ **Two fields, not one.** The two ends are independent here, and coupling them is the
-/// bug this type exists to make unspellable: the printer used to key both on the *opening*
-/// edge, so `<textarea …> text</textarea>` and `<textarea …>text </textarea>` — mirror
-/// images — each got the other's answer. That is the exact inverse of
+/// bug this type exists to make unspellable: a printer keying both on the *opening*
+/// edge gives `<textarea …> text</textarea>` and `<textarea …>text </textarea>` — mirror
+/// images — each the other's answer. That is the exact inverse of
 /// [`BoundaryMode`](super::element_doc::BoundaryMode), which carries **one** value for both
 /// tags precisely because a render-free boundary is trimmed on both sides at once and the
 /// delimiters must move together. Here the boundary run is *literal*: nothing trims it, so

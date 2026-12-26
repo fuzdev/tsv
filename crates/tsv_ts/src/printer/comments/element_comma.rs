@@ -213,9 +213,8 @@ impl<'a> Printer<'a> {
     /// **after** a hole is structure, so nothing measures one — only the blank ahead of it,
     /// which the author wrote against this element, survives.
     ///
-    /// Stated once because both array containers ask it and only one of them used to: the
-    /// pattern skipped the gap entirely when a hole followed and DROPPED the author's blank
-    /// (`[a,⏎⏎,⏎b // c] = x`).
+    /// Stated once because both array containers ask it: one that skips the gap entirely
+    /// when a hole follows DROPS the author's blank (`[a,⏎⏎,⏎b // c] = x`).
     pub(in crate::printer) fn hole_slot_comma(&self, elem_end: u32, next_real: u32) -> u32 {
         self.find_comma_in_range(elem_end, next_real)
             .and_then(|comma| self.find_comma_in_range(comma + 1, next_real))

@@ -862,8 +862,10 @@ impl<'a> Printer<'a> {
             key_region_end = key.span().end;
             // A non-computed method / accessor key is unquoted when it is a valid
             // identifier, the same rule as an object property key (`'foo'() {}` →
-            // `foo() {}`). This matches prettier for methods/accessors; a string-keyed
-            // `'constructor'` unquotes to the real `constructor` with identical meaning.
+            // `foo() {}`). This matches prettier for methods/accessors. A string-keyed
+            // `'constructor'` whose `(` follows it unquotes to the real `constructor` with
+            // identical meaning; with a `?` between them the unquoted word is not a method
+            // name to tsc, which refuses it.
             parts.push(self.build_property_key_doc(key));
         }
 

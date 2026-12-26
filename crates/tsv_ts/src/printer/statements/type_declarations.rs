@@ -719,13 +719,10 @@ impl<'a> Printer<'a> {
                 let type_doc = build_value();
                 parts.push(self.break_or_hang_after_operator_run_doc(&run, type_start, type_doc));
             } else if indentable_leads_value {
-                // The hang, for EVERY value kind — a union included, since the run is now
+                // The hang, for EVERY value kind — a union included, since the run is
                 // hoisted out of the value's doc ([`Printer::hoist_owned_value_gap_run`])
-                // and so no longer force-breaks the union's own group. While it did, a
-                // union had to keep an arm of its own so the run was handed INTO it
-                // (`run_handed`) rather than stranded ahead of the fabricated leading `|`
-                // that broken layout synthesized; with the propagation gone the two arms
-                // are one.
+                // and so does not force-break the union's own group, whose broken layout
+                // would strand the run ahead of a synthesized leading `|`.
                 parts.push(hang(make_rhs(build_value_keeping_intersection_indent())));
             } else if let TSType::Union(u) = value_type {
                 // A glued block run between `=` and a union with no authored leading

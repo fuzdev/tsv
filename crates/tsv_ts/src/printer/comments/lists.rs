@@ -1954,8 +1954,8 @@ impl<'a> Printer<'a> {
     /// taken from the caller, because "where is my `;`" has one answer and every
     /// terminator here is **optional under ASI**. Where the author wrote one the span
     /// runs through it, so the `;` is the byte before `span_end`; where ASI ended the
-    /// statement the span stops at its content, and the subtraction every caller used to
-    /// spell inline lands *inside* that content instead — the assumed-delimiter-position
+    /// statement the span stops at its content, and a subtraction spelled inline at each
+    /// caller lands *inside* that content instead — the assumed-delimiter-position
     /// hazard, harmless only because the resulting range happens to be empty. Stating it
     /// once keeps it that way by construction.
     pub(crate) fn push_semicolon_with_gap_comments(

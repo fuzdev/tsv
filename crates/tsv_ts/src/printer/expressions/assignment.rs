@@ -1582,7 +1582,7 @@ impl<'a> Printer<'a> {
 
             AssignmentLayout::Fluid => {
                 // Fluid layout - break after operator only if needed
-                // Matches Prettier's assignment.js lines 59-67 exactly:
+                // The `fluid` case of Prettier's `printAssignment` (`print/assignment.js`):
                 // group([
                 //   group(leftDoc),
                 //   operator,

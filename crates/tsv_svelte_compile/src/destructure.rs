@@ -3,10 +3,9 @@
 //!
 //! Oracle phase 3, **server**: both branches of
 //! `packages/svelte/src/compiler/phases/3-transform/server/visitors/VariableDeclaration.js`
-//! — the `$derived`/`$derived.by` branch (lines 87–134) and
-//! `create_state_declarators` (lines 229–247) — backed by the ONE shared
-//! `utils/ast.js` `extract_paths` / `_extract_paths` (line 269) and `build_fallback`
-//! (line 585). A single source declarator lowers to N synthetic declarators, one
+//! — the `$derived`/`$derived.by` branch and `create_state_declarators` — backed by
+//! the ONE shared `utils/ast.js` `extract_paths` / `_extract_paths` and
+//! `build_fallback`. A single source declarator lowers to N synthetic declarators, one
 //! per destructuring leaf. The two lowerings share the extractor and differ only in
 //! how each leaf/array-intermediate is wrapped ([`Lowering`]):
 //!

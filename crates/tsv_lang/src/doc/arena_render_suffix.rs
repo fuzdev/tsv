@@ -32,10 +32,10 @@ use super::types::{LineKind, Mode, resolve_text};
 /// [`push_run_separator`] breaks at the **suffix's own queued indent** — the indent the
 /// comment was captured at, which is where a reformat then reads it.
 ///
-/// ⚠️ **The alternative — the indent of the break the flush is happening at — is what this
-/// used to do, and the difference is IDEMPOTENCY.** That break belongs to whatever construct
+/// ⚠️ **The alternative is the indent of the break the flush is happening at, and the
+/// difference is IDEMPOTENCY.** That break belongs to whatever construct
 /// is closing (a `)`, a `}`, a `>`), which can sit a level out from where the comment lives,
-/// so the second comment of a run landed at an indent the next pass moved. Re-measured over
+/// so the second comment of a run would land at an indent the next pass moves. Measured over
 /// 2,520 targeted two-suffix runs (a gap comment inside a construct plus a statement
 /// trailer, across twelve statement hosts — block, method, object property, arrow body,
 /// `if` / `for` / `try` bodies, both switch-case positions — and eight type hosts): the

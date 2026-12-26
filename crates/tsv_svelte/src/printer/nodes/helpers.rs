@@ -1111,7 +1111,7 @@ impl<'a> Printer<'a> {
         // arms — an inline head is still a braced head with no hang to offer.
         let embed = if in_multiline_context {
             // `RootChain::BlockHead` is the block head's own, not the shared recipe's: it is
-            // the one braced head prettier never width-wraps, so a root
+            // the one braced head where prettier never width-wraps a sequence, so a root
             // sequence's wrapped operands take the continuation indent a root binary
             // already takes here. A prefixed tag builds under the same recipe WITHOUT it
             // — prettier wraps `{@html (a,⏎b)}` flush and is the oracle there.

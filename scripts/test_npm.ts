@@ -1848,11 +1848,11 @@ describe(`cli (cli.js): ${pkg_dir}`, { skip: variant !== 'all' }, () => {
 		});
 	});
 
-	// `--list` is the one stdout path that used to write once per line. It now builds
-	// the listing and writes it once, as the native CLI does — which is also what
-	// decides the cost of a closed reader here: `write_fd` absorbs `EPIPE` by CATCHING
-	// it, so a per-path loop paid a throw and a catch for every remaining path. This
-	// row grades the write shape's observable half: the listing still arrives, and a
+	// `--list` builds the listing and writes it once, not a line at a time, as the
+	// native CLI does — which is also what decides the cost of a closed reader here:
+	// `write_fd` absorbs `EPIPE` by CATCHING it, so a per-path loop would pay a throw
+	// and a catch for every remaining path. This row grades the write shape's
+	// observable half: the listing still arrives, and a
 	// reader that leaves mid-stream is not a crash. Note what it does NOT reach:
 	// `--list` returns before any worker is spawned, so fd 1 stays blocking and the
 	// `EAGAIN` retry never fires here — this row exercises the plain-`EPIPE` branch
@@ -3030,7 +3030,7 @@ try {
 
 	// A file deep enough to overflow the main thread's stack but not a pool worker's gets
 	// one verdict on both routes: the sequential route retries it in a worker
-	// (`retry_overflowed_files`), so whether it formats no longer turns on how many OTHER
+	// (`retry_overflowed_files`), so whether it formats does not turn on how many OTHER
 	// files its tree holds — which route the default takes.
 	it('format gives a deep file the same verdict on the sequential and worker routes', () => {
 		assert_deep_file_overflows_small_stack();
@@ -3505,14 +3505,13 @@ try {
 		}
 	});
 
-	// The two behaviors that used to sit here — one ignore scope moved across file
+	// Two ignore behaviors have no test here — one ignore scope moved across file
 	// arguments, and a named path reading no ignore file inside an excluded directory —
-	// are in the SHARED table now (tests/discovery/scenarios.json, the
+	// since the SHARED table holds them (tests/discovery/scenarios.json, the
 	// file_arguments_share_one_scope_moved_per_directory and
-	// explicit_path_reads_no_ignore_file_inside_an_excluded_directory scenarios), which
-	// gained a multi-argument case shape for exactly this. They were a hand-mirrored pair
-	// — one test here, one in tests/cli_tests/ — which is the drift that table exists
-	// to remove: it now holds them for all three walkers from one place.
+	// explicit_path_reads_no_ignore_file_inside_an_excluded_directory scenarios), for all
+	// three walkers from one place. A hand-mirrored pair, one test here and one in
+	// tests/cli_tests/, is the drift that table exists to remove.
 
 	it('parse --content prints compact JSON with trailing newline', () => {
 		const result = run_cli(['parse', '--content', 'const x = 1;', '--parser', 'typescript']);

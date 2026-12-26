@@ -65,8 +65,8 @@ pub(crate) enum StringScanEnd {
 /// the empty runs — so retiring those on two ALU compares is what makes the word loop
 /// win on a stylesheet holding no long string at all.
 ///
-/// ⚠️ **The first-byte test is deliberately NOT a 256-entry skip table**, which is what
-/// this scan's whole run used to be. A table is the right rung for a *run* — six
+/// ⚠️ **The first-byte test is deliberately NOT a 256-entry skip table.** A table is
+/// the right rung for a *run* — six
 /// instructions a byte against a compare chain's thirteen — but for a single byte it
 /// puts a dependent L1 load at the head of every call, and the same spelling with the
 /// table measured a point of cycles slower on both CSS populations while removing

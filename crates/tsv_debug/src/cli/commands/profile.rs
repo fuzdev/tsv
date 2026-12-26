@@ -649,10 +649,9 @@ pub(crate) fn format_size(bytes: usize) -> String {
 /// - and the language field of a **committed ratchet key** (`width_audit_known.txt`, read back
 ///   by that audit's own `lang_from_bucket`).
 ///
-/// So changing one of these strings silently rewrites what a committed snapshot's lines mean.
-/// It had drifted into five identical copies — `parser_ext`, `lang_bucket`, `parser_label`, an
-/// inline match, and this — each free to be "improved" alone; same reason [`is_ts_family`] is
-/// shared. Distinct from `ParserType::name`, which is the long `--parser` CLI value
+/// So changing one of these strings silently rewrites what a committed snapshot's lines mean,
+/// and a copy per consumer would be free to be "improved" alone; same reason [`is_ts_family`]
+/// is shared. Distinct from `ParserType::name`, which is the long `--parser` CLI value
 /// (`typescript`), deliberately not this.
 pub(crate) fn lang_token(parser_type: ParserType) -> &'static str {
     match parser_type {
@@ -990,9 +989,9 @@ pub(crate) fn is_input_invalid_fixture(path: &Path) -> bool {
 /// [`resolve_seed_files_named`] — `binding_audit`, `neutrality_audit`,
 /// `canonicalize_audit`.
 ///
-/// One definition rather than one per audit: the three had drifted into three
-/// spellings of the same set, and a `name.ends_with(".ts")` spelling disagrees with
-/// this one on a bare `.ts` dotfile (a stem, not an extension). Same reason
+/// One definition rather than one per audit, since three spellings of the same set
+/// drift: a `name.ends_with(".ts")` spelling disagrees with this one on a bare
+/// `.ts` dotfile (a stem, not an extension). Same reason
 /// [`is_input_invalid_fixture`] is shared.
 pub(crate) fn is_ts_family(path: &Path) -> bool {
     matches!(

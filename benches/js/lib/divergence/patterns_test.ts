@@ -1920,7 +1920,7 @@ test('forced_continuation_indent: positive - multi-line continuation shifts as a
 	// An intersection hangs its members a further level in, so the continuation is
 	// multi-line with internal structure. tsv re-roots the whole block one level
 	// below the head; a rule demanding every line sit AT head+1 would reject the
-	// case the pattern was originally written for (and did, on real corpus files).
+	// case the pattern exists for (real corpus files hold it).
 	const prettier = 'elements: // c\n[string] &\n\t[string, B] &\n\t[string, B, C];';
 	const ours = 'elements: // c\n\t[string] &\n\t\t[string, B] &\n\t\t[string, B, C];';
 	const ctx = make_context(ours, prettier, 'typescript');

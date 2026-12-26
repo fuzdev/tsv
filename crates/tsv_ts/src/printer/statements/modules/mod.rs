@@ -1275,8 +1275,7 @@ impl<'a> Printer<'a> {
     /// **Both** in-paren gaps are emitted — `require(`→literal and literal→`)`. Nothing
     /// else scans either: a module reference is not an expression, so no node owns a
     /// comment written here and a gap this printer skips is a gap whose comment is
-    /// dropped outright (silent content loss, which is what the literal→`)` gap used to
-    /// do).
+    /// dropped outright (silent content loss).
     ///
     /// The close gap takes the shape a call's **last argument** already has
     /// ([`PartitionedComments::emit_last_arg_comments`]): a same-line comment trails the

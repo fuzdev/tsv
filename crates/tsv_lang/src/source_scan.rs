@@ -1995,7 +1995,7 @@ mod tests {
     }
 
     /// The lazy anchor must agree with the eager rule at every `/` in a source —
-    /// the property the per-byte maintenance used to make true by construction.
+    /// the property a per-byte maintenance would make true by construction.
     #[test]
     fn operand_anchor_matches_the_eager_rule_at_every_slash() {
         let sources = [

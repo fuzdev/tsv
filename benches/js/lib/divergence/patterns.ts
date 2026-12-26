@@ -597,7 +597,7 @@ function indents_one_level_below(hunk: HunkLines, head: string): boolean {
 	// depth. A continuation can be multi-line with internal structure — an
 	// intersection hangs its members a further level in — and tsv shifts the whole
 	// block, so requiring every line at `base` would reject the very case the
-	// pattern was originally written for.
+	// pattern exists for.
 	const removed_base = leading_ws(removed[0]);
 	for (let i = 1; i < added.length; i++) {
 		const removed_ws = leading_ws(removed[i]);
@@ -2805,9 +2805,8 @@ function forced_continuation_site(
 	//  - the bare `{expr}` tag as the whole line (`{ // c`), which is markup only in a
 	//    SVELTE file: a line-leading `{` in TypeScript is a block statement, and one
 	//    carrying a trailing `//` prints the same way, so this clause is language-gated
-	//    rather than resting on the brace alone. (It used to rest on the weld — tsv never
-	//    glued a `//` to an opening brace — but tsv now separates the two at an unprefixed
-	//    braced head, so the weld is no longer the discriminator.)
+	//    rather than resting on the brace alone. (A `//` welded to the brace is no
+	//    discriminator: tsv separates the two at an unprefixed braced head.)
 	if (
 		/\{(?:@(?:html|render|debug|attach)\b|\.\.\.|#\w+\b|:else if\b)[ \t]*\/\//.test(prev_ours) ||
 		/=\{[ \t]*\/\//.test(prev_ours) ||
@@ -2881,7 +2880,7 @@ const forced_continuation_indent: DivergencePattern = {
 			// Both arms end in the same pair — a head line and the continuation under it —
 			// but only the first needs a line above the hunk at all, so the
 			// nothing-above-us guard belongs on that arm rather than ahead of the choice
-			// (an unprefixed tag at line 0 is exactly the case it used to reject).
+			// (an unprefixed tag at line 0 is exactly the case it would reject there).
 			const split = is_pure_reindent(folded) ? null : split_leading_head(folded);
 			const lines = split?.rest ?? folded;
 			let head: string;

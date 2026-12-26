@@ -31,13 +31,13 @@ use tsv_lang::doc::arena::{DocArena, DocId};
 /// the cast's type.
 ///
 /// The hug itself is prettier's three-state ladder ([`ArgOpener::lone_hug_ladder`]), which is
-/// the whole of this function. ⚠️ An `is_truly_empty` special case used to stand here, routing
-/// `callee({})` / `callee([])` to a soft-wrapped group so the call had *some* break point (an
-/// unconditional hug has none, so an enclosing fluid assignment measured the whole flat width
-/// and broke at `=` instead). The ladder answers that structurally and for every argument, not
-/// just an empty one: an argument with nothing to break renders its hug state identically to
-/// its flat state, so both fail the same fits check and the last state takes it. That also
-/// reaches the case the predicate could not see — a NON-empty container whose hug's own first
+/// the whole of this function. ⚠️ It needs no special case for an empty `callee({})` /
+/// `callee([])`, though the call must have *some* break point (an unconditional hug has none,
+/// so an enclosing fluid assignment would measure the whole flat width and break at `=`
+/// instead). The ladder answers that structurally and for every argument: an argument with
+/// nothing to break renders its hug state identically to its flat state, so both fail the
+/// same fits check and the last state takes it. That also reaches the case an emptiness test
+/// could not see — a NON-empty container whose hug's own first
 /// line is already past the width (`calls/chain_single_arg_hug_long`,
 /// `new/single_arg_container_long`, and flowbite-svelte's TimelineStepper.svelte in the
 /// corpus).

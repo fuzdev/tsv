@@ -170,7 +170,7 @@ impl<'a> Printer<'a> {
         // was skipped by the parser and this head is rebuilt from parts, so nothing else can
         // carry it. A rule child gets the same claim from its selector's first compound
         // (`preserved_boundary_ws`) — this is the at-rule spelling of it, and the reason
-        // `<NBSP>div {}` and `<NBSP>@media {}` no longer disagree. Unfloored on purpose: a
+        // `<NBSP>div {}` and `<NBSP>@media {}` agree. Unfloored on purpose: a
         // backward scan stops at the first non-whitespace byte, so the enclosing `{` / `}` /
         // `;` / `>` bounds it without the caller passing one.
         self.write_head_boundary_ws(atrule.span.start);

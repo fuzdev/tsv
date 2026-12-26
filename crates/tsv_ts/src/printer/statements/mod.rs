@@ -78,10 +78,10 @@ pub(in crate::printer) struct StatementContext {
 /// Who prints the comments in a `;`-terminated statement's content→`;` gap — the axis
 /// `gap` alone was standing in for, and could not express.
 ///
-/// Three answers, not two. `gap == None` used to mean "a statement in a list", which
+/// Three answers, not two. `gap == None` cannot mean "a statement in a list": that
 /// is true of every statement `build_statement_doc` reaches from a list walk and false of the
 /// embedded declaration entry points, whose `;` has no list around it at all. Reading the
-/// absent dedent as list membership DROPPED the comment in `{let a /* c */;}` — the gap was
+/// absent dedent as list membership DROPS the comment in `{let a /* c */;}` — the gap is
 /// handed to a seam that does not exist there.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(in crate::printer) enum TerminatorGap {

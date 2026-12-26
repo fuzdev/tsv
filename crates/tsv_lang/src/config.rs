@@ -52,9 +52,10 @@ pub enum RootChain {
     /// (`group(join([",", line]))`), both prettier's.
     #[default]
     Value,
-    /// A **block head** (`{#if …}`, `{#each …}`), which prettier never width-wraps, so tsv's
-    /// own wrap owes its own geometry: a sequence's operands line up under the head exactly
-    /// as a binary chain's do. See `docs/conformance_prettier_svelte.md` §Svelte: Blocks.
+    /// A **block head** (`{#if …}`, `{#each …}`), where prettier width-wraps only a member
+    /// chain, so tsv's own wrap owes its own geometry: a sequence's operands line up under
+    /// the head exactly as a binary chain's do. See `docs/conformance_prettier_svelte.md`
+    /// §Svelte: Blocks.
     BlockHead,
     /// The inside of parens the host opens onto lines of their own (an `{#each}` key). The
     /// host's indent is the operands' indent, so either chain breaks flush, as the test of an

@@ -457,13 +457,11 @@ impl<'a> Printer<'a> {
     ///   [`Printer::push_paren_shell_leading_run`] — the same one the stripped shell would
     ///   have used itself, so separators and author blanks read identically whichever side
     ///   of the hoist prints it. It stands down where an ENCLOSING gap already claimed the
-    ///   run ([`Printer::shell_leading_run_claimed`]). ⚠️ **That stand-down is now the
+    ///   run ([`Printer::shell_leading_run_claimed`]). ⚠️ **That stand-down is the
     ///   common case, not the exception**: the member gap claims every run that keeps a
     ///   line of its own ([`Self::intersection_member_shell_run`]), so what reaches this
     ///   emission is exactly the runs the [`ShellPair::Stripped`] collapse is right for —
-    ///   a block the author glued. The doc here used to read "a `//`-leading shell is
-    ///   claimed upstream and a block run never is", which was true only while no member
-    ///   seam claimed a block;
+    ///   a block the author glued;
     /// - the **member**, `member_doc`, built by the caller because the compact and
     ///   forced-multiline layouts build it differently;
     /// - the trailing run's **inline prefix**, which stays on the member's own side of the

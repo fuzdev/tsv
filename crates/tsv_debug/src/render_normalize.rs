@@ -48,7 +48,7 @@ pub fn render_normalize(mut value: Value) -> Value {
 /// whitespace normalization (when `render`) followed by location stripping.
 ///
 /// `ast_diff`'s exact-equality compare builds on this pair, and so does the AST diff the
-/// round-trip audits PRINT for a divergence. The skeleton VERDICT no longer does:
+/// round-trip audits PRINT for a divergence. The skeleton VERDICT does not:
 /// [`skeletons_equal`] folds both rewrites into its walk, so the pair is built only where its
 /// two trees are the thing wanted.
 #[must_use]

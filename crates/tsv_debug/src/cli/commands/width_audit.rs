@@ -16,8 +16,8 @@ use super::profile::{lang_token, resolve_seed_files};
 ///
 /// [conformance_prettier.md §Print Width Philosophy](../../../../../docs/conformance_prettier.md#print-width-philosophy)
 /// says tsv treats `printWidth` as a **hard limit** where prettier treats it as a soft target —
-/// *a line tsv can break is a line tsv does break*. Nothing measured that claim until this
-/// audit: it formats each seed and counts the columns of every output line.
+/// *a line tsv can break is a line tsv does break*. This audit is what measures that claim:
+/// it formats each seed and counts the columns of every output line.
 ///
 /// **No other gate covers this, and two bugs proved the cost.** Both emitted an over-width
 /// line, one was also non-idempotent, and `npm run check` stayed green throughout — every

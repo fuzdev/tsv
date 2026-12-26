@@ -252,8 +252,8 @@ impl<'a> Printer<'a> {
         // same shape of chain: prettier's svelte expression-root wrapper reaches the
         // continuation indent through the binaryish parent rule, which a sequence's
         // `group(join([",", line]))` never consults — so prettier breaks `{(a,⏎b)}` flush
-        // and tsv matches it at every head prettier width-wraps. The one head it never
-        // width-wraps — a block head — asks for the indent explicitly
+        // and tsv matches it at every head where prettier width-wraps one. The one head
+        // where it never does — a block head — asks for the indent explicitly
         // (`RootChain::BlockHead`), since there tsv's wrap is its own and
         // owes its own geometry rather than a shape inherited from a position prettier
         // answered.
@@ -318,7 +318,7 @@ impl<'a> Printer<'a> {
     /// as `group(parts)` and its continuation lines sit at the first operand's own column.
     ///
     /// With [`Printer::mark_flat_chain`], the only way to reach the flat layout, which is
-    /// no longer any position's default (`Printer::build_binary_chain_doc` states the rule
+    /// no position's default (`Printer::build_binary_chain_doc` states the rule
     /// and both exempt buckets).
     ///
     /// **THE `shouldNotIndent` POSITION LIST LIVES HERE**, whole and count-free — every

@@ -2,9 +2,8 @@
 //
 // Prettier prints both through ONE `printCallArguments` (its header comment lists
 // `NewExpression` beside `CallExpression`), so the two must answer this question with one
-// body. They did not: `new`'s spelling was a ~140-line near-copy that had drifted — it never
-// gained the `useMemo` exclusion or the object/array arrow-body hug state, and the copy's
-// existence is why the missing `couldExpandArg` classification survived as long as it did.
+// body: a near-copy for `new` drifts silently, missing the `useMemo` exclusion, the
+// object/array arrow-body hug state or a `couldExpandArg` classification the other has.
 
 use super::arg_comments::{any_comment_forces_expansion_slice, last_arg_has_comments};
 use super::arg_predicates::{

@@ -77,9 +77,8 @@ pub struct ExpectedVariantPin {
 /// The three marker kinds are distinguished purely by `ours(V)`, and two outcomes name no
 /// marker at all. Three callers ask this one question — `fixtures_audit` (to suggest a file),
 /// `fixtures_update_formatted` (to decide whether a chain pin is the only expressible pin),
-/// and N10's report (to name the file to add) — so it has one definition. They had drifted
-/// into partial spellings: the updater asked only "does tsv reject it?", which is the last
-/// arm alone.
+/// and N10's report (to name the file to add) — so it has one definition. A caller spelling
+/// it alone is easily partial: "does tsv reject it?" is the last arm alone.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StableFormMarker {
     /// `ours(V) == input` — a `prettier_variant_*`.

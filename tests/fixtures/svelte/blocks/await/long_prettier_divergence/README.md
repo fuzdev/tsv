@@ -3,8 +3,9 @@
 A standalone `{#await …}` head that exceeds printWidth. tsv wraps the head, dangles its
 closing `}` (with the ` then v` / ` catch e` shorthand clause) on its own line at the
 tag's base indent, and expands the body + `{/await}` onto their own lines. The full
-`{:then}`/`{:catch}` form expands every section the same way. Prettier never width-wraps
-a block head — it keeps the whole head inline past printWidth.
+`{:then}`/`{:catch}` form expands every section the same way. Prettier width-wraps only
+a member chain in a block head, one call per line with the `}` glued to the last, and
+keeps every other head inline past printWidth.
 
 Boundary shapes covered: a head that fits (≤100) stays fully inline; a single call whose
 args wrap hugs `)` then the ` then v` / ` catch e` clause + `}`; a binary / multi-group

@@ -1383,9 +1383,8 @@ impl<'a> Printer<'a> {
         //
         // MARKED rather than built directly: the shell below owns the gap between the value
         // and the `:` / terminator, and a builder named here would have to reach past it and
-        // take that gap's comments with it (`docs/comments.md` hazard 4) — which is what the
-        // indent arm used to do, for no reason of its own once the chain style stopped
-        // needing a builder.
+        // take that gap's comments with it (`docs/comments.md` hazard 4). The indent arm
+        // needs no builder either, the dispatch's default being its answer.
         if !indent_binary {
             self.mark_flat_chain(expr);
         }

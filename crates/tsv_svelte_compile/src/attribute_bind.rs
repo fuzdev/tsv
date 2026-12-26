@@ -178,7 +178,7 @@ fn is_get_set_pair(env: &EmitEnv<'_>, expr: ExprId) -> bool {
 /// (the `AwaitBlock` visitor in `scope.js`), an `{#each}` index (its `EachBlock` visitor),
 /// each equally `declaration_kind: 'const'` (kind `'template'`/`'static'`, not `'each'`).
 ///
-/// That blindness is no longer a gap, because this is not the only enforcement
+/// That blindness is not a gap, because this is not the only enforcement
 /// point: `needs_context`'s whole-component walk reaches every `bind:` too
 /// (`BindDirective.js` is the oracle's own third caller of the same validator)
 /// and applies the rule from its scoped `template_consts` set. So a bind to a

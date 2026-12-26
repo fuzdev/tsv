@@ -130,7 +130,7 @@ pub(crate) const fn ascii_has_byte_below(v: u64, n: u8) -> bool {
 /// ⚠️ **The non-ASCII lanes are FALSE POSITIVES to the caller's own needle**, so
 /// only a caller that can tell them apart afterwards may use this.
 /// `crate::printing`'s line terminator scan is the shape: it takes two of these
-/// where three [`zero_lanes`] used to stand — seven operations against fourteen,
+/// where the exact form needs three [`zero_lanes`] — seven operations against fourteen,
 /// with `<LS>` / `<PS>`'s own `0xE2` lead inside the loose class for free — and
 /// hands the word that fired to the exact kernel when it holds a non-ASCII byte
 /// at all. **That fallback is not optional**: handing a loose hit straight to the

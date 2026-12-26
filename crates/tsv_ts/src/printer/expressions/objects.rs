@@ -353,8 +353,8 @@ impl<'a> Printer<'a> {
             // Trailing comments before the closing brace, through the shared end-of-body
             // run (`Printer::push_trailing_body_comments`) rather than a copy of it:
             // the same walk, the same "already trailed by the last property" question, and
-            // the same stripped-shell blank anchor every other container gets. The copy
-            // this replaces had drifted from it on all three. An object that may still
+            // the same stripped-shell blank anchor every other container gets, any of
+            // which a copy could answer differently. An object that may still
             // COLLAPSE takes a soft `line` separator its group decides; a broken one takes
             // the hardline, like every other body.
             let closing_brace_pos = obj_span.end - 1;
@@ -1375,8 +1375,8 @@ impl<'a> Printer<'a> {
         // hand-rolled kind-keyed split the template interpolation carried. The width stance
         // is untouched: a computed key still never breaks on WIDTH, and a glued block still
         // hugs inline. This is also what makes a BLOCK-spelled honored directive reachable
-        // here — the floor reads only a directive alone on its line, so the collapse used to
-        // make the block spelling inert while the `//` spelling froze.
+        // here — the floor reads only a directive alone on its line, so a collapse would
+        // make the block spelling inert while the `//` spelling freezes.
         let bracket_own_line = self
             .comments_to_emit_between(bracket_start + 1, key_start)
             .any(|c| {

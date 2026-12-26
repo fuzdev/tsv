@@ -315,7 +315,7 @@ fn extract_selector_until_comma_or_end<'a>(
 /// A thin alias for `parse_complex_selector_list` — kept as the name `:has()` (and
 /// nested-rule discovery) reads at its callsite. tsv accepts a leading combinator in
 /// **every** selector-list context (see `parse_complex_selector`), so the relative and
-/// complex lists no longer differ; the `<<relative-selector-list>>` vs
+/// complex lists do not differ; the `<<relative-selector-list>>` vs
 /// `<<complex-selector-list>>` distinction (a leading combinator is *grammatically*
 /// valid only in a relative context) is a static-semantic rule deferred to diagnostics.
 ///

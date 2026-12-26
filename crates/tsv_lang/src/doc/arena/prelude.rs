@@ -25,7 +25,7 @@ use crate::doc::types::{DocText, LineKind};
 /// grades them against [`pooled_text_width`](super::measure::pooled_text_width) — and `"\t"` is [`TAB_WIDTH`](crate::config::TAB_WIDTH).
 ///
 /// Seeding costs a node per entry per document (a few hundred instructions),
-/// and buys back the once-per-document miss each member used to pay.
+/// and buys back the once-per-document miss each member would otherwise pay.
 ///
 /// The stateless singletons sit AHEAD of the statics, at [`PRELUDE_EMPTY`] through
 /// [`PRELUDE_FLOW_PROBE_END`]: a node with no per-use state — [`DocArena::empty`](super::DocArena::empty),

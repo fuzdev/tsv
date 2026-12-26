@@ -41,14 +41,12 @@ impl<'a> Printer<'a> {
     /// The default is prettier's: **continuation indent**. Prettier's rule
     /// (`shouldNotIndent`, `print/binaryish.js`) is a *fall-through* — a parent indents unless it is named
     /// in `shouldNotIndent` or `shouldIndentIfInlining` — so a position nobody thought
-    /// about must land on indent, or it is wrong by omission. It landed on flat here
-    /// until the default was inverted, and eleven positions were silently wrong for
-    /// exactly that reason (`yield`/`yield*` argument, `case` test, `for…of`/`for…in`
-    /// right, `class extends`, a bare expression statement, a labeled body, `export
-    /// default`, `export =`, a default parameter value — each first fixed as a point hunk
-    /// that named the style, and each now taking it from this default instead).
+    /// about must land on indent, or it is wrong by omission. A flat default would be
+    /// silently wrong at every position nobody named: `yield`/`yield*` argument, `case`
+    /// test, `for…of`/`for…in` right, `class extends`, a bare expression statement, a
+    /// labeled body, `export default`, `export =`, a default parameter value.
     ///
-    /// The two exempt buckets are the ones that now opt OUT, each at its call site:
+    /// The two exempt buckets are the ones that opt OUT, each at its call site:
     ///
     /// - `shouldNotIndent` → [`Self::build_binary_chain_doc_flat`] (or, where the parent
     ///   owns the group, [`Self::build_binary_chain_doc_ungrouped`] /

@@ -16,8 +16,9 @@ and the tail hugs the intact closing tag.
   Prettier-stable; tsv normalizes it to `input.svelte`.
 - `unformatted_ours_hug.svelte` — the dangled authoring: the same inline block with the
   element's delimiters dangled (`<b⏎\t\t>…</b⏎\t>`); tsv normalizes it to `input.svelte`.
-- `output_prettier.svelte` — prettier's form of `input.svelte`: prettier never width-wraps a
-  block head, so it rejoins each wrapped head onto one line, past print width.
+- `output_prettier.svelte` — prettier's form of `input.svelte`: prettier width-wraps nothing in
+  a block head but a member chain, so it rejoins each wrapped head onto one line, past print
+  width.
 
 ## Reason
 

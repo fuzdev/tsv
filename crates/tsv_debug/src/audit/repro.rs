@@ -15,8 +15,8 @@
 //! plus a `note.txt` naming the source, the bucket, and those two answers as booleans.
 //!
 //! One writer rather than one per audit so the shape is the same **by construction**: each
-//! audit's docs tell the reader "the same four files the other one writes", and that had been
-//! true only by having been copied. `fuzz --dump-dir` is deliberately not a consumer — a fuzz
+//! audit's docs tell the reader "the same four files the other one writes", which a copy per
+//! audit could not promise. `fuzz --dump-dir` is deliberately not a consumer — a fuzz
 //! finding IS an input, so it dumps one file per finding with no base to return to.
 
 use std::path::Path;

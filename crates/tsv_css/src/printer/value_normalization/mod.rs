@@ -1023,9 +1023,9 @@ fn feature_name_end(group: &str) -> usize {
 /// Does the feature name spelled by `name` keep its case?
 ///
 /// Prettier asks this of the **whole** media-feature node (`maybeToLowerCase` in
-/// `src/language-css/utilities/index.js`), and asking it of anything smaller is what let a
-/// case-sensitive name half-fold: tsv used to test each identifier run for the `--` prefix,
-/// so `(--A B: 1px)` preserved `--A` and lowercased `B`.
+/// `src/language-css/utilities/index.js`), and asking it of anything smaller half-folds a
+/// case-sensitive name: testing each identifier run for the `--` prefix would preserve
+/// `--A` in `(--A B: 1px)` and lowercase `B`.
 ///
 /// - `--` opens an `<extension-name>` (css-extensions-1), an author-defined name with no
 ///   canonical casing to fold to — unlike a plain feature name, which is a pre-defined

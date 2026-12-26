@@ -1,8 +1,8 @@
 //! The **report-side excerpting** an audit's human output does: how a finding points back at
 //! the source it was found in.
 //!
-//! Two questions live here, both because several audits ask them and each had drifted into a
-//! per-audit spelling of the same walk:
+//! Two questions live here, both because several audits ask them and a per-audit spelling of
+//! the same walk drifts:
 //!
 //! - [`line_context`] — "which source line is this byte offset on?", for a finding keyed by an
 //!   offset (`authoring_audit`, `paren_audit`).

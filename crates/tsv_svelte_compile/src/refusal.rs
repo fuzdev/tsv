@@ -557,8 +557,7 @@ pub enum Refusal {
     ConstTagOutsideBlock,
     /// A nested `{#each}` — the emission path is not yet validated.
     ///
-    /// This refusal originally read "the oracle's unique-name allocation order is
-    /// not reproducible". That claim is **false**: the two orders
+    /// The oracle's unique-name allocation order is not the blocker: the two orders
     /// are both modelled (`each_array` pre-order at emission, `$$index`
     /// post-order upfront — see `blocks::assign_each_index_names`), and a nested
     /// `{#each}` probes at parity. What remains unvalidated is the rest of the

@@ -194,9 +194,9 @@ impl<'a> Printer<'a> {
             self.push_indented_header_to_body_gap(parts, paren_end, body_start, body_doc);
         } else {
             // Nothing forces a break, so by `header_to_body_gap_breaks` every comment in
-            // the gap is a block already trailing `)` — the partition this arm used to
-            // build had `own_line` provably empty and `inline_prev` provably the whole
-            // range, so it is the range. Spelled exactly like the `if`/`while` twin
+            // the gap is a block already trailing `)` — a partition here would have
+            // `own_line` provably empty and `inline_prev` provably the whole range, so
+            // the arm takes the range itself. Spelled exactly like the `if`/`while` twin
             // (`Printer::build_adjust_clause_with_comments`), which is the same doc:
             // `indent(line, c1, " ", …, cn, " ", body)`. adjustClause keeps
             // `) /* a */ body` flat, dropping the comment(s) + body to their own indented

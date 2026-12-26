@@ -1876,9 +1876,8 @@ impl<'a> Printer<'a> {
     /// line for a comment to claim, so the whole gap stays the leading run's.
     ///
     /// The guard is all this adds: the rule itself is the one function above, so the two
-    /// shells cannot answer differently about the same authoring — and no longer differ
-    /// from every other delimiter either, which they did on all three of the space, the
-    /// blank and the line-break table.
+    /// shells cannot answer differently about the same authoring, nor from every other
+    /// delimiter on the space, the blank or the line-break table.
     ///
     /// ⚠️ `gap_start` is the gap's own start, NOT `open_paren + 1`, and it is both the scan
     /// start and the glue anchor. The two coincide, but for different reasons per caller and
@@ -2032,16 +2031,15 @@ impl<'a> Printer<'a> {
     /// later-member paren-union arms of `build_union_type_doc_with_line_comments`), so
     /// emitting here would double-print them; the block arm always emits.
     ///
-    /// ⚠️ Still not [`Self::push_leading_comment_run`], the canonical leading emitter —
-    /// a shell's separator is the delimiter's question, not the item's — but no longer
-    /// keyed on the comment's own KIND alone, which was the whole of the difference. Both
-    /// of that emitter's what-follows rules now hold here too: the **glue** test (asked
+    /// ⚠️ Not [`Self::push_leading_comment_run`], the canonical leading emitter —
+    /// a shell's separator is the delimiter's question, not the item's — but not
+    /// keyed on the comment's own KIND alone either. Both
+    /// of that emitter's what-follows rules hold here too: the **glue** test (asked
     /// one step earlier, by [`Self::split_open_delimiter_glued_run`], since a glued
     /// comment belongs to the `(` line the caller owns) and **blank-line preservation**
-    /// below. The shells were the last leading-run sites deciding a separator without
-    /// asking what follows, and each half was a real difference from every other opening
-    /// delimiter: `fn(`, `[`, `{` and `<` keep both the glue and the blank, and prettier
-    /// keeps the blank at all of them too.
+    /// below. A separator decided without asking what follows would differ from every other
+    /// opening delimiter on both: `fn(`, `[`, `{` and `<` keep both the glue and the blank,
+    /// and prettier keeps the blank at all of them too.
     pub(crate) fn push_paren_shell_leading_run(
         &self,
         parts: &mut DocBuf,

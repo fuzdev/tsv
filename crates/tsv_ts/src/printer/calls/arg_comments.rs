@@ -1319,12 +1319,12 @@ impl<'a> PartitionedComments<'a> {
     /// collapsible list cannot stay flat around. Every builder of the call family's
     /// `(`→first-argument gap takes this for a gap it does not pull.
     ///
-    /// ⚠️ **A hand-rolled separator here is the bug class, and each builder once had one.** A
-    /// space after a comment the author broke after welded it to the argument
+    /// ⚠️ **A hand-rolled separator here is the bug class.** A
+    /// space after a comment the author broke after welds it to the argument
     /// (`/* c2 */ /* c3 */⏎a, b` → `/* c2 */ /* c3 */ a,`) — including a run ending in a
     /// MULTI-line owned comment (`fn(/* c1 */⏎/* c2⏎*/ a)` → `/* c1 */ /* c2⏎*/ a`, a blank
     /// above `c2` dropped) and one glued to a stripped paren that holds a break
-    /// (`/* c2 */ (⏎{…})` → `/* c1 */ /* c2 */ {`) — and a raw newline count read a blank INSIDE
+    /// (`/* c2 */ (⏎{…})` → `/* c1 */ /* c2 */ {`) — and a raw newline count reads a blank INSIDE
     /// the argument's parens (`fn(/* c */ (⏎⏎a), b)`), or a multi-line comment's own newline, as
     /// the author's.
     pub(super) fn emit_unpulled_gap(&self, parts: &mut DocBuf, printer: &Printer<'_>) -> bool {

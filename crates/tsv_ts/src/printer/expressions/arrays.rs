@@ -292,8 +292,8 @@ impl<'a> Printer<'a> {
     /// Only the expanding printer can reach the order exception, and the whole-array gate
     /// is what guarantees it: a `//` anywhere between `[` and `]` sets
     /// `has_expanding_comments`, so a gap holding one is never classified by the
-    /// non-expanding callers, where the second arm is provably inert. That is now a
-    /// statement about *reachability* only — the complement no longer rests on it, since
+    /// non-expanding callers, where the second arm is provably inert. That is a
+    /// statement about *reachability* only — the complement does not rest on it, since
     /// [`Self::add_inline_leading_block_comments`] emits a range the split already ends.
     ///
     /// The `is_last` arm's double-print hazard is the end-of-array scans, which must not
@@ -475,12 +475,12 @@ impl<'a> Printer<'a> {
     /// which is the complement of that element's trailing claim, so the gap is partitioned
     /// exactly once however many elisions lie in it.
     ///
-    /// ⚠️ **Intervening holes do not move the anchor forward.** They used to: the scan
-    /// started past the hole's comma, located by *counting* commas from the last real
-    /// element, on the reading that the region before that comma was "the hole seams'
-    /// business". No hole seam prints, so it was nobody's — every comment in it was
-    /// DROPPED (`[x⏎/* c */, , y]`, `[/* c */, y]`, `[x, /* c */ , y]`, and a run of two
-    /// came back with only its tail). A hole is a **slot**, not an element: it prints
+    /// ⚠️ **Intervening holes do not move the anchor forward.** A scan started past the
+    /// hole's comma, located by *counting* commas from the last real element, reads the
+    /// region before that comma as "the hole seams' business". No hole seam prints, so it
+    /// is nobody's — every comment in it is DROPPED (`[x⏎/* c */, , y]`, `[/* c */, y]`,
+    /// `[x, /* c */ , y]`, and a run of two comes back with only its tail). A hole is a
+    /// **slot**, not an element: it prints
     /// nothing and its comma is re-emitted structure outside every element span, so a
     /// comment slides *forward* past it to the element it leads. Sliding backward across
     /// the previous element's own comma is the move tsv refuses — see
@@ -1059,7 +1059,8 @@ impl<'a> Printer<'a> {
         // This sets shouldBreak on the GROUP ITSELF rather than using break_parent().
         // The difference: shouldBreak is local to this group, while break_parent()
         // propagates up and forces enclosing groups to break.
-        // Prettier uses shouldBreak for this heuristic (array.js lines 89-106, 143).
+        // Prettier passes this heuristic as the group's `shouldBreak` (`printArray`,
+        // `print/array.js`).
         if should_break {
             d.group_break(group_contents)
         } else {

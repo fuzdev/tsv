@@ -327,11 +327,11 @@ impl<'a> Printer<'a> {
     /// This declaration's broken-comma-list layout, or `None` when the list does not break
     /// and takes one of the inline paths instead.
     ///
-    /// The break is purely structural — prettier's `shouldBreakList`. tsv formerly also
-    /// broke a list whose *source* put a newline after the colon, which made the output
+    /// The break is purely structural — prettier's `shouldBreakList`. A newline the
+    /// *source* puts after the colon breaks nothing, since that would make the output
     /// authoring-dependent on a shape nothing else in CSS honors (`margin:⏎1px 2px`,
-    /// `color:⏎red` and `translate(⏎1px,⏎2px)` all collapse), and which no fixture relied
-    /// on. Pinned by `comma_separated`'s `unformatted_authored_break` variant.
+    /// `color:⏎red` and `translate(⏎1px,⏎2px)` all collapse). Pinned by
+    /// `comma_separated`'s `unformatted_authored_break` variant.
     fn multiline_plan<'v>(&self, decl: &'v ast::CssDeclaration) -> Option<MultilinePlan<'v>>
     where
         'a: 'v,
@@ -1349,7 +1349,7 @@ impl<'a> Printer<'a> {
     /// the comma has to ride the content for either measurement to see it: an element that
     /// fits only without its comma breaks (a function opens its parens), and a word whose
     /// comma would reach column 101 wraps (`comma_item_comma_long`). Carried by the
-    /// separator instead, the comma was charged to neither, and both landed it at 101.
+    /// separator instead, the comma is charged to neither, and both land it at 101.
     ///
     /// An authored **closing** comma (`list_has_closing_comma`) rides the last element the
     /// same way. The declaration's tail joins it there once the list is known to break: the

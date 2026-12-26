@@ -326,8 +326,8 @@ pub enum DocText {
     /// field is the precomputed visual width — always computed at build like
     /// `Pooled` (a real width, or the first line's under [`TEXT_WIDTH_NEWLINE_FLAG`]), identifier and
     /// element/attribute names included: the eager policy has no exceptions
-    /// (rationale, and the measured cost of the deferral names used to take, on
-    /// the arena's `pooled_text_width`). Lets a printer emit
+    /// (rationale, and the measured cost of deferring names, on the arena's
+    /// `pooled_text_width`). Lets a printer emit
     /// verbatim source text (identifier/tag/attribute names, comments, template
     /// chunks, already-canonical literals) with **no allocation and no copy** —
     /// the lifetime-free alternative to a borrowed `&'src str` (which would force

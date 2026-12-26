@@ -9,7 +9,7 @@ that ends the head on an `as` assertion keeps the pair around the assertion at e
   on the indented line and the `}` at the tag's base. An arrow body's conditional broken
   across lines prints with no pair of the arrow's around it, and the arrow in its alternate
   keeps the pair around the assertion.
-- **prettier**: strips the pair and never width-wraps a block head
+- **prettier**: strips the pair and width-wraps nothing in a block head but a member chain
   (`output_prettier.svelte`), so the type becomes the context binding. A head broken the way
   tsv breaks it would lose the binding-less reading too: a bare assertion followed by a line
   break and the `}` is the same binding.

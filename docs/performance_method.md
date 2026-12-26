@@ -333,7 +333,7 @@ themselves; asking that question of the *document's word* (`swar::next_byte_belo
 the host-range form: the region's bytes and a lane past its end ignored) ahead of the
 call read a further **−0.45%**. And the CSS wire writer's three JS-`\s` trims a
 declaration — the space after the colon the one byte trimmed among them — took the byte
-bodies the comment seams had already landed: **−0.59% of the wire pass**, `+0`
+bodies the comment seams already use: **−0.59% of the wire pass**, `+0`
 on the format path. The rung that did NOT pay was the one that measured a pooled text's
 width on the host's word: `text_pooled_in(span, source)` at the three sites that own a
 source slice read **+0.13%** against the tree beneath it — the width was never the price
@@ -1140,19 +1140,18 @@ intent was a −0.4% win. `#[inline(always)]` on identical source: **−0.377%**
   measurement.
 - ⚠️ Then re-check the size axis anyway: the shipped shape is +1,968 B of
   `.text` and +2,081 B of WASM, nine copies of a bigger probe.
-- ⚠️ **It is not only about growing, and that is the part the heading used to get
-  wrong: the cost model turns on the body's SHAPE, not on its size alone.**
-  Re-cutting the wire writer's integer emitter from a compare ladder plus a pair
-  loop into three magnitude arms with a variable shift made `StageRun::u32`
-  *smaller* — and LLVM declined it where it had honoured the bigger body, because
-  one linear fall-through chain estimates cheaper than branchy blocks. Left alone
-  it read `instructions:u` **−0.796% with cycles +5.802%**: fewer instructions, far
-  more time, which is the signature of a staged emitter losing the register
-  residency it exists for. `#[inline(always)]` on the same source: **−3.964%**. Two
-  of those blocks were `panic_bounds_check` edges from a table index the compiler
-  could not prove in range — so **a bounds check on a hot leaf is an inlining
-  hazard, not just an instruction**, and masking the index to a power-of-two table
-  was worth 3.0% of the path on its own.
+- ⚠️ **It is not only about growing: the cost model turns on the body's SHAPE, not
+  on its size alone.** Re-cutting the wire writer's integer emitter from a compare
+  ladder plus a pair loop into three magnitude arms with a variable shift made
+  `StageRun::u32` *smaller* — and LLVM declined it where it had honoured the bigger
+  body, because one linear fall-through chain estimates cheaper than branchy blocks.
+  Left alone it read `instructions:u` **−0.796% with cycles +5.802%**: fewer
+  instructions, far more time, which is the signature of a staged emitter losing the
+  register residency it exists for. `#[inline(always)]` on the same source:
+  **−3.964%**. Two of those blocks were `panic_bounds_check` edges from a table index
+  the compiler could not prove in range — so **a bounds check on a hot leaf is an
+  inlining hazard, not just an instruction**, and masking the index to a power-of-two
+  table was worth 3.0% of the path on its own.
 - ⚠️⚠️ **The tell runs BOTH ways, so screen `.text` in both directions: a rise on
   an edit that DELETES code is a function collapsing into its callers.** Removing
   one conjunct from `tsv_css`'s `Printer::has_blank_line_between` took `.text`

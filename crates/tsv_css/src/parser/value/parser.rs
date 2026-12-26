@@ -1082,7 +1082,7 @@ mod tests {
         }
 
         // A comment-bearing value is parsed by `classify_separators` and `ValueCursor`
-        // together, so they must agree — this is the pairing that had drifted. Each is
+        // together, so they must agree. Each is
         // graded in the mode its production caller uses: the comma split takes
         // `stop_at_comment: false` (a comment belongs to the element around it), the
         // whitespace split takes `true` (there a comment is its own element).

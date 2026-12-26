@@ -305,9 +305,10 @@ impl<'a> Printer<'a> {
     /// ⚠️ `EmbedContext::root_chain` is deliberately **not** part of the recipe: the heads have
     /// different oracles for a root chain's wrap. Prettier
     /// width-wraps `{@html (a,⏎b)}` flush, so a prefixed tag must keep that shape; it never
-    /// width-wraps a block head, so the block head owns its geometry and sets the field itself
-    /// ([`Self::build_expression_doc_for_block`]), and an `{#each}` key's opened parens do too
-    /// (`build_opening_each_key_doc`). Everything the heads do share stays here.
+    /// width-wraps a binary chain or a sequence in a block head, so the block head owns its
+    /// geometry and sets the field itself ([`Self::build_expression_doc_for_block`]), and an
+    /// `{#each}` key's opened parens do too (`build_opening_each_key_doc`). Everything the
+    /// heads do share stays here.
     pub(in crate::printer) fn head_embed(&self) -> EmbedContext {
         EmbedContext {
             mode: LayoutMode::Embedded,

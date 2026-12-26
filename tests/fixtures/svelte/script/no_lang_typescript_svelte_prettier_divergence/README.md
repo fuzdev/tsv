@@ -34,8 +34,9 @@ every TS-bearing island**, not a snippet bug — the parser-level twin of the ov
 pins the over-acceptance so it is visible and reviewable, and it fails the day the parser
 starts honoring the flag (Svelte's rejection then matches tsv's, and the fixture converts
 to an `input_invalid_*` case). Until then, a plain-`<script>` component's TypeScript is
-accepted-and-formatted rather than refused. The output is a faithful reprint of this fixture's TypeScript, but not of every plain-JavaScript document: see the catalog entry for the
-shapes whose reprint is a different program.
+accepted-and-formatted rather than refused. The output is a faithful reprint of this
+fixture's TypeScript, but not of every plain-JavaScript document: see the catalog entry for
+the shapes whose reprint is a different program.
 
 See [conformance_svelte_ts.md §TypeScript-mode gating](../../../../../docs/conformance_svelte_ts.md#typescript-mode-gating-tracked-over-acceptance)
 and [conformance_prettier_svelte.md §Svelte: prettier inherits Svelte's parse verdict](../../../../../docs/conformance_prettier_svelte.md#svelte-prettier-inherits-sveltes-parse-verdict).

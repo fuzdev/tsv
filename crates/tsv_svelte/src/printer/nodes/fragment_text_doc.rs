@@ -469,8 +469,8 @@ impl<'a> Printer<'a> {
         // content, so removing its break cannot touch the element's own BOUNDARY newlines,
         // which are what the multiline decision reads. (The period-2 cycle that argument rules
         // out is real where it does reach the boundary — the next pass would take the inline
-        // arm, and any separator the two arms answered differently, as the tag case once was
-        // with a bare `line` there, would split the run apart again; today both arms defer
+        // arm, and any separator the two arms answered differently, a bare `line` at a tag
+        // follower for one, would split the run apart again; both arms defer
         // every follower alike, so that route is closed twice over.) Both spellings converge,
         // for element and tag siblings alike, and `authoring:audit` is the standing guard.
         // `elements/inline_content_spaced_tags_tail_long` reaches the SAME interior through the
@@ -546,9 +546,9 @@ impl<'a> Printer<'a> {
             // control-flow block — is that follower's own per-width wrap too, exactly as it is
             // after TEXT (the fill's `line`): the follower's arm reads the flag and wraps
             // ([`LeadBoundary::Spaced`]), and a block that renders multiline breaks that group
-            // and drops to a fresh line whole. The bare `line` this arm used to emit here broke
+            // and drops to a fresh line whole. A bare `line` here would break
             // the space with the container — `<span>a</span> <!-- c -->` splitting where
-            // `text1 <!-- c -->` hugged — the FOLLOWER-side twin of the tag gate above, and half
+            // `text1 <!-- c -->` hugs — the FOLLOWER-side twin of the tag gate above, and half
             // of a two-arm disagreement with the inline arm's `Spaced` lead
             // (`inline_sibling_space_before_bounding`; prettier keeps that split). A comment's
             // line is authorship, and it is the NEWLINE spelling that holds it (the hardline arm
@@ -990,17 +990,17 @@ impl<'a> Printer<'a> {
             if next_is_block_el {
                 // BLOCK element follower: a block sibling takes its own line, so the space is
                 // spent on the break its `handle_block_child` emits (`break_before` reads the
-                // deferred trim), at every position of this text alike. A FIRST child used to
-                // fall through to the `trailing_line` arm below instead, keeping the block hugged
-                // on the text line (`text1 text2 <div>block1</div>`) where the same text one
-                // sibling later broke before it — prettier-plugin-svelte's `handleTextChild`
-                // returns early for its first child before its block-follower trim, and tsv had
-                // mirrored the artifact. Of that boundary's three spellings only the first-child
-                // space hugged (the glued and newline spellings already break), so a spelling
-                // and a position were selecting the layout; and a block that renders multiline
-                // dangled its head on the text line, the one unit kind without the whole-unit
-                // drop. Cataloged: conformance_prettier_svelte.md §Svelte: Inline content
-                // block-style, `elements/block_after_spaced_text_prettier_divergence`.
+                // deferred trim), at every position of this text alike. A FIRST child is no
+                // exception: sent to the `trailing_line` arm below, it would keep the block
+                // hugged on the text line (`text1 text2 <div>block1</div>`) where the same text
+                // one sibling later breaks before it. That is prettier-plugin-svelte's artifact:
+                // its `handleTextChild` returns early for its first child before its
+                // block-follower trim. Of that boundary's three spellings only the first-child
+                // space would hug (the glued and newline spellings break), so a spelling
+                // and a position would select the layout; and a block that renders multiline
+                // would dangle its head on the text line, the one unit kind without the
+                // whole-unit drop. Cataloged: conformance_prettier_svelte.md §Svelte: Inline
+                // content block-style, `elements/block_after_spaced_text_prettier_divergence`.
                 trim_right = true;
                 *handle_whitespace_of_prev_text = true;
             } else if is_first || next_is_flow_or_tag {

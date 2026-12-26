@@ -100,14 +100,15 @@ real move in a number is a deliberate, visible edit.
   `crates/tsv_debug/src/audit/vacuity.rs` — formatted files, closing their
   vacuous-pass. One const because they walk one corpus under one skip policy;
   separate consts would drift apart in slack, which is the collapse the pin exists
-  to catch — `comment_audit`'s own `REGISTERED_MIN` had drifted 27% below its live
-  count before it was made to pass the shared pin too. (`razor_audit` reuses the
-  const as its floor over a seed list it resolves itself, `.svelte` files only, so
-  it carries structural slack — the `.svelte` subset sits above the corpus-wide
-  pin, and a Svelte-only discovery collapse smaller than that slack would pass; a
-  razor-scoped pin is the tightening if that ever bites.) That is the **default-corpus**
-  layer; under it sits `check_graded_nonzero` (same module), which every corpus-walking
-  audit calls unconditionally on its own graded count, so it needs no pin.
+  to catch — `comment_audit` passes the shared pin as well as its own
+  `REGISTERED_MIN`, a floor that can fall far below its live count unseen.
+  (`razor_audit` reuses the const as its floor over a seed list it resolves itself,
+  `.svelte` files only, so it carries structural slack — the `.svelte` subset sits
+  above the corpus-wide pin, and a Svelte-only discovery collapse smaller than that
+  slack would pass; a razor-scoped pin is the tightening if that ever bites.) That is
+  the **default-corpus** layer; under it sits `check_graded_nonzero` (same module),
+  which every corpus-walking audit calls unconditionally on its own graded count, so it
+  needs no pin.
 - **`tsc_conformance`** (the largest set) splits its pins by what they mean, and
   gates the ON-DEMAND experimental-typechecker tasks, not a release leg. The
   drifting tsv-side counts (denominators, parse-divergence census, family

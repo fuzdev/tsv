@@ -3,8 +3,8 @@
 A block head that wraps and whose expression **ends on its own closing delimiter**, dedented
 to the tag's base indent. That last line already starts with a closer, so the tag's `}` (and
 any `as item` clause) continues on it — `}}`, `] as x}`, `)}` — instead of opening a second
-closer line under the first. Prettier never width-wraps a block head, so it keeps the whole
-head inline past printWidth and never faces the question.
+closer line under the first. Prettier width-wraps nothing in a block head but a member
+chain, so it keeps the whole head inline past printWidth and never faces the question.
 
 This is the *hug* half of the head-closer rule, and the question it asks is "does the broken
 form end on a dedented delimiter of its own?". Every bracket-delimited literal does: an

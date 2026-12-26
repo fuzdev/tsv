@@ -180,7 +180,7 @@ enum SubscriptMode {
 // tool (or by tsv's own layout) as modifying the *next* thing, so anything printed between
 // the two changes what it modifies. **Every glued block comment is owned** (`owned_by_node`,
 // set by `bind_leading_comment`): ownership is keyed on *position* (glued-ness), not content.
-// The one content classifier below, `is_jsdoc_type_cast_comment`, is no longer an ownership
+// The one content classifier below, `is_jsdoc_type_cast_comment`, is not an ownership
 // membership test — it decides a **cast's paren-retention** (whether `(expr)` becomes a
 // `CommentBoundPair` node). It retains a residual ownership role only because a cast's comment may
 // sit a newline *above* its `(` (`CommentGlue::AnyLine`), which the general `SameLine`-glued

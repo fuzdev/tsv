@@ -19,7 +19,7 @@ use tsv_lang::doc::arena::{DocArena, DocId};
 
 /// Build the fluid assignment layout: break after `=` only when the full line
 /// exceeds print_width. Uses indentIfBreak so the RHS is evaluated independently.
-/// Matches Prettier's assignment.js lines 59-67.
+/// The `fluid` case of Prettier's `printAssignment` (`print/assignment.js`).
 ///
 /// Wrapped in its own group so the marker's fits() evaluation doesn't see
 /// trailing elements like ";" that would cause incorrect breaking.
@@ -494,10 +494,9 @@ impl<'a> Printer<'a> {
 
         // Answered per declarator, exactly as prettier's `printAssignment` is: a
         // multi-declarator list does NOT withhold the width-decided break at `=` from its
-        // declarators. It used to, because the list carried its continuation indent as
-        // literal text and a hang inside a declarator therefore landed at the statement's
-        // column — the list is a doc-tree `indent` now
-        // (`build_variable_declaration_doc`), so the hang sits one level past the
+        // declarators. The list's continuation indent is a doc-tree `indent`
+        // (`build_variable_declaration_doc`) that a hang inside a declarator inherits, as
+        // it could not inherit literal text, so the hang sits one level past the
         // declarator, where prettier puts it (`multiple/init_long`). The leading-comment
         // hang has its own arm above this one (`comment_hangs_value`).
         let needs_break_after_operator = is_break_after_op_rhs && !d.will_break(id_doc);

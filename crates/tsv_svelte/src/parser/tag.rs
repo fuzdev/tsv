@@ -311,7 +311,7 @@ impl<'a> SvelteParser<'a> {
     ///
     /// Gating the scan on the node is what makes it sound: a `SequenceExpression`'s own
     /// separators are top-level commas by construction, so the untracked `<`/`>` interior
-    /// can no longer produce a false positive.
+    /// cannot produce a false positive.
     fn reject_multi_declarator(
         &self,
         init: &Expression,

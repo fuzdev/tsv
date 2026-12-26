@@ -655,9 +655,9 @@ pub(crate) fn line_bounds_at(source: &str, position: usize) -> (usize, usize, us
 /// Whether `text` holds any ECMAScript line terminator ([`line_terminator_len`]).
 ///
 /// The 0xE2 lead rides the same pass as `\n` / `\r`, since a separate scan would
-/// cost a second walk. ⚠️ It is a **scalar** pass — measured, against a comment
-/// here that used to assert otherwise: inlined into [`is_same_line`] the loop is
-/// ten instructions and four branches a byte and retires no vector instruction,
+/// cost a second walk. ⚠️ It is a **scalar** pass, and measured to be one:
+/// inlined into [`is_same_line`] the loop is ten instructions and four branches
+/// a byte and retires no vector instruction,
 /// because the early exit makes the stride data-dependent. Both callers ask about
 /// an inter-token gap, so the walk is a handful of bytes and the site is below the
 /// sampling floor on the format *and* the wire board; the word-at-a-time form
@@ -1956,7 +1956,7 @@ const _: () = {
 /// between the two is the point.** The word loop reads eight bytes *of the host*, so a
 /// region shorter than eight bytes still gets one word test instead of falling to the
 /// scalar walk — and the scalar walk is where this scan is expensive (**9 instructions a
-/// byte** against the word rung's ~1.9, so a seven-byte region used to cost more than a
+/// byte** against the word rung's ~1.9, so a seven-byte region left to it costs more than a
 /// sixteen-byte one). Most regions asked about here are short: 61% of the document spans
 /// a TypeScript format run measures are eight bytes or fewer, and only **72** of 640,428
 /// sit within eight bytes of the document's end, where no word is readable.

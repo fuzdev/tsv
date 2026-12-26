@@ -1,9 +1,10 @@
 # long_prettier_divergence
 
 A standalone `{#if …}` head that exceeds printWidth. tsv wraps the head, dangles its
-closing `}` (with any `{:else if}` head, which wraps independently) on its own line at the tag's base indent, and expands the body +
-`{/if}` onto their own lines. Prettier never width-wraps a block head — it keeps the
-whole head inline past printWidth.
+closing `}` (with any `{:else if}` head, which wraps independently) on its own line at
+the tag's base indent, and expands the body + `{/if}` onto their own lines. Prettier
+width-wraps only a member chain in a block head, one call per line with the `}` glued
+to the last, and keeps every other head inline past printWidth.
 
 Boundary shapes covered: a head that fits (≤100) stays fully inline; a single call
 whose args wrap hugs `)}`; a binary / multi-group member chain drops its `}` to base;

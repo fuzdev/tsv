@@ -15,9 +15,10 @@ wide for one line, so the parent lays out block-style and the body drops.
   Prettier-stable; tsv normalizes it to `input.svelte`.
 - `unformatted_ours_hug.svelte` — the dangled authoring: the same inline block with the parent's
   delimiters dangled (`<Comp⏎\t>…</Comp⏎>`); tsv normalizes it to `input.svelte`.
-- `output_prettier.svelte` — prettier's form of `input.svelte`: prettier never width-wraps a
-  block head, so it rejoins each wrapped head onto one line — past print width, except
-  after the component, where it breaks the component's `/>` onto the head's line instead.
+- `output_prettier.svelte` — prettier's form of `input.svelte`: prettier width-wraps nothing in a
+  block head but a member chain, so it rejoins each wrapped head onto one line — past print
+  width, except after the component, where it breaks the component's `/>` onto the head's line
+  instead.
 
 ## Reason
 

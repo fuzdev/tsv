@@ -177,10 +177,9 @@ pub(in crate::printer::calls) fn arrow_body_tail_has_comments(
 ///   a comment there reaches no emitter and is DROPPED.
 ///
 /// Different reasons, one consequence: the arm declines and the general path prints the
-/// argument whole. They had drifted into six hand-spelled conjunctions across the three
-/// argument printers, half of them wrapped in a call-level `has_comments &&` fast gate and
-/// half bare — a shape where a new arm forgets one half and nothing says so. One arm still
-/// asks only the tail question; see the TODO at the chain's forced-expansion ARRAY body.
+/// argument whole. Asked as one conjunction, since hand-spelled ones across the three
+/// argument printers are a shape where a new arm forgets one half and nothing says so. One
+/// arm asks only the tail question; see the TODO at the chain's forced-expansion ARRAY body.
 ///
 /// ⚠️ **Only a REASSEMBLING arm may ask this pair.** An arm that renders the argument's own
 /// `expandLastArg` printing asks the signature half alone — the tail half's whole argument is

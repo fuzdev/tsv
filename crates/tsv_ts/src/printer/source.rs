@@ -370,8 +370,8 @@ impl<'a> Printer<'a> {
 
     /// Emit an identifier-name doc node — the doc-side name-emission seam.
     /// Span-identity names render as verbatim source (`DocText::SourceSpan`, width
-    /// resolved at build like every other doc text — the deferral names once had cost
-    /// more than it saved, see `DocArena::source_span`); the rare escaped name copies
+    /// resolved at build like every other doc text — deferring it costs more than it
+    /// saves, see `DocArena::source_span`); the rare escaped name copies
     /// its decoded `&str` into the doc text pool (`DocText::Pooled`).
     ///
     /// ⭐ **A plain-ASCII name is not measured at all.** Its width IS its byte length,

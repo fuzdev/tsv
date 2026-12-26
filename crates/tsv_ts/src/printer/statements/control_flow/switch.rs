@@ -701,9 +701,9 @@ impl<'a> Printer<'a> {
             // `doc/arena_render_suffix.rs` names.
             let has_next_stmt = gap.next_start.is_some();
             // A `//` closing the terminator gap still closes the statement's LAST LINE
-            // whoever emits it, so the landing below is unchanged by the hand-off — only the
-            // emitter moved (the gap's run is this list's now, and it trails on the content's
-            // line exactly as the statement's own doc used to put it).
+            // whoever emits it, so the landing below does not depend on the hand-off — only
+            // the emitter does (a handed-off gap's run is this list's, and it trails on the
+            // content's line exactly as the statement's own doc puts it).
             let hands_off = !holds_gap && self.statement_hands_off_terminator_gap(stmt);
             let terminator_defers = body_has_comments
                 && freeze != Some(StatementFreeze::Trailing)

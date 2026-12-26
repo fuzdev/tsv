@@ -1287,7 +1287,7 @@ describe('libc detection (platform.cjs)', () => {
 		assert.deepEqual(asked, ['musl_loader', 'mapped_libc']);
 	});
 
-	// The case the loader used to get wrong whenever the report was silent: a
+	// The case a loader gets wrong on a silent report if it stops at the file probe: a
 	// glibc host that merely has musl INSTALLED carries the loader, so only the
 	// mapped libc separates it from Alpine.
 	it('a musl loader with glibc mapped: gnu (musl installed on a glibc host)', () => {
@@ -2209,9 +2209,9 @@ describe('message parity: the native CLI and cli.js refuse in the same order', (
 // `readFileSync(path, 'utf-8')` substitutes U+FFFD and returns a string that
 // looks fine. On the format path that is not a wrong message but DATA LOSS:
 // a lone stray byte inside a string literal still parses after the
-// substitution, so the mirror used to write the repaired text back over the
-// author's file and report `1 formatted`, exit 0, where the native CLI
-// refuses and leaves the bytes alone. `cli.js` now decodes strictly
+// substitution, so a mirror reading that way would write the repaired text back
+// over the author's file and report `1 formatted`, exit 0, where the native CLI
+// refuses and leaves the bytes alone. `cli.js` decodes strictly
 // (`decode_source`), throwing Rust's own wording so the refusals read alike.
 //
 // The file-untouched assertion is the one that matters: an exit code can be

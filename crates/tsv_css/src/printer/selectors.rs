@@ -1171,7 +1171,7 @@ impl<'a> Printer<'a> {
     /// is one ident, `b<NBSP> i` a value and a flag — while to `parseCss` both are the value
     /// `b` with the flag `i`. Keeping the author's bytes is the one spelling both readers take
     /// as they took the input, so the run is emitted where it stood (never hoisted ahead of
-    /// the flag, as it once was), a flag glued to a run stays glued, and ASCII whitespace
+    /// the flag), a flag glued to a run stays glued, and ASCII whitespace
     /// beside a run keeps its PRESENCE as a single space. A trailing ASCII run before the
     /// `]` and the count of an interior one are the only spellings normalized away, since
     /// no tokenizer reads either.

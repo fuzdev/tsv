@@ -13,15 +13,15 @@ use tsv_lang::doc::arena::DocId;
 /// is claimed here (see [`Printer::append_pre_arrow_comments`]).
 ///
 /// One builder for both shapes. An untyped arrow keeps its "no break points" property from
-/// `remove_lines` rather than from a second builder: the hand-rolled twin that used to
-/// serve it joined its parameters with a bare `", "` and asked no gap anything, so **every**
-/// comment in the list was dropped (`fn((a /* c */, b) => …)`, and the leading / later /
-/// last positions alike) while the plain arrow and the member chain printed them — the
-/// `docs/comments.md` hazard-4 shape, down to its empty arm being comment-aware and its
-/// non-empty arm not. Flattening loses nothing the twin kept: a `//` here is a parse error
-/// (`[no LineTerminator here]` precedes `=>`), and a multiline block renders inline either
-/// way — it merely stays flatter than prettier, which expands the whole call around it,
-/// a layout divergence this shape already had while the comment was being dropped.
+/// `remove_lines` rather than from a second builder: a hand-rolled twin that joins its
+/// parameters with a bare `", "` asks no gap anything, so it drops **every**
+/// comment in the list (`fn((a /* c */, b) => …)`, and the leading / later /
+/// last positions alike) while the plain arrow and the member chain print them — the
+/// `docs/comments.md` hazard-4 shape. Flattening loses no comment: a `//` among the
+/// parameters refuses the hug before this is asked (`arrow_signature_has_breaking_comments`),
+/// one in an empty list takes the grouped arm below, and one ahead of the `=>` is a parse
+/// error (`[no LineTerminator here]`). A multiline block renders inline either way — it merely
+/// stays flatter than prettier, which expands the whole call around it.
 pub(in crate::printer::calls) fn build_arrow_sig_doc(
     printer: &Printer<'_>,
     arrow: &ast::ArrowFunctionExpression,

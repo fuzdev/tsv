@@ -268,9 +268,8 @@ pub(in crate::printer::calls) fn build_expanded_last_argument_doc(
 /// arguments stay inline and the terminal expands internally
 /// (`fn(arg, (x) => ({⏎\ta: x⏎}))`), through any number of curried heads.
 ///
-/// One body for the plain-call / `new` printer and the member-chain one, which had drifted
-/// into two copies of the same four steps. Everything here is load-bearing and was stated
-/// twice before:
+/// One body for the plain-call / `new` printer and the member-chain one, since two copies of
+/// the same four steps drift. Everything here is load-bearing:
 ///
 /// - the **willBreak bail** must precede the second printing below, since only the two states
 ///   past it read one (prettier's `if (headArgs.some(willBreak)) return allArgsBrokenOut()`).
@@ -284,8 +283,8 @@ pub(in crate::printer::calls) fn build_expanded_last_argument_doc(
 ///   costs signatures rather than the whole subtree (`fanout:audit`).
 ///
 /// `build` is the caller's argument builder — `build_expression_doc` vs
-/// `build_arg_expression_doc`, the one thing the two sites still disagree on. (The
-/// expand-FIRST family no longer does: it builds every argument in argument context.)
+/// `build_arg_expression_doc`, the one thing the two sites disagree on. (The
+/// expand-FIRST family does not: it builds every argument in argument context.)
 pub(in crate::printer::calls) fn build_expand_last_obj_array_doc(
     printer: &Printer<'_>,
     opener: ArgOpener,

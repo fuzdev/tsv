@@ -118,7 +118,7 @@ fn spell_tab_run(run: &str) -> String {
 /// ⚠️ **The gap steps the boundary class**, not ASCII whitespace alone: a non-ASCII space
 /// here (`@supports <NBSP> (a: b)`, `(a: b) and <NBSP> (c: d)`) is one the lexer reads as
 /// the head of an identifier, and an identifier the reader cannot start a part with — so
-/// an ASCII skip sent the whole prelude to the verbatim path, its condition no longer read
+/// an ASCII skip would send the whole prelude to the verbatim path, its condition not read
 /// at all. The run is the author's, and the printer claims it back from the gap
 /// (`Printer::build_condition_query_doc`), the same partition every boundary claim keeps.
 ///

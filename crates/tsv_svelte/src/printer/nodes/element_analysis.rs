@@ -334,7 +334,7 @@ impl<'a> Printer<'a> {
         // `<a>\n  text<span>text</span></a>` collapses (no trailing break).
         // `<span>  \n  {expr}</span>` collapses — but because it has no TRAILING break, not
         // because of the leading spaces: both boundaries route through the same run predicate.
-        // A fill ([`Self::content_is_reflowable_fill`]) no longer changes that answer: the
+        // A fill ([`Self::content_is_reflowable_fill`]) does not change that answer: the
         // boundary is the author's air whatever the content is made of, so `{a} {b}` and
         // `<Comp /> text1 <Comp />` preserve it exactly as glued content does. The fill answer
         // still governs the two INTERIOR arms below — a newline the fill itself wrapped in must

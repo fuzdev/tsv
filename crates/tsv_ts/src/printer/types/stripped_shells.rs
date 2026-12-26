@@ -229,7 +229,7 @@ impl<'a> Printer<'a> {
     /// leading-comment emitter (the gap window widens to the unwrapped inner's start,
     /// which spans the stripped parens), the trailing comment via
     /// [`Self::with_stripped_paren_trailing`]. So the seam only needs to know the run ends
-    /// a line; a glued leading block and a trailing comment no longer decline it.
+    /// a line; a glued leading block and a trailing comment do not decline it.
     ///
     /// Kept separate from the narrow predicate so the union-member / conditional-`extends`
     /// callers of the `stripped_*_leading_line_comments` pair — which retain the paren and

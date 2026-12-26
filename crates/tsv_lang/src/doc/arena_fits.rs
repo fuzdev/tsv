@@ -233,9 +233,9 @@ pub(super) fn arena_fits_with_lookahead(
                     // keyed on the already-recorded Break, measures its hardline as the end
                     // of the line, and "fits" — the head never wraps (`{#if a && … && r⏎}`).
                     // Prettier reads the owner's mode there too, but prettier-plugin-svelte
-                    // never wraps a head, so it never meets the case. A real fix reads the
-                    // map only for an owner whose contents have finished rendering, or
-                    // exempts the head/key dangles.
+                    // removes a head's soft breaks, so it never meets the case. A real fix
+                    // reads the map only for an owner whose contents have finished
+                    // rendering, or exempts the head/key dangles.
                     let chosen = if group_id.is_none() && current_mode == Mode::Break {
                         *break_doc
                     } else {
@@ -360,9 +360,8 @@ pub(crate) fn arena_fits(arena: &DocArena, doc: DocId, width: usize, mode: Mode)
 /// Thin wrapper over [`arena_fits_with_lookahead`]: the first doc is the main
 /// doc, the rest ride as look-ahead rest commands (consumed back-to-front by
 /// the walk, hence the reversed collect; their `indent` is unread there).
-/// Replaces what was a full copy of the fits walk that had drifted — it
-/// lacked the `flat_width` fast path and its `Group` arm ignored
-/// `should_break`/`expanded_states`.
+/// One walk rather than a copy of it, so the `flat_width` fast path and the
+/// `Group` arm's `should_break`/`expanded_states` hold here too.
 pub(super) fn arena_fits_multi(
     arena: &DocArena,
     doc_ids: &[DocId],

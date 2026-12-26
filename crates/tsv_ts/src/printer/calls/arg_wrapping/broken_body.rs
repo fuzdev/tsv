@@ -146,8 +146,8 @@ const fn arrow_before_broken_body(conditional_body: bool) -> &'static str {
 /// after the `=>` — a call (through a trailing `!`) or a ternary: inline → break body →
 /// expand all (`fn({ a: 1 }, (x) =>⏎\tcall(x, …)⏎)`).
 ///
-/// One body for the plain-call / `new` printer and the member-chain one, which had drifted
-/// into two copies of the same ladder. The pieces a caller genuinely owns are its `opener`,
+/// One body for the plain-call / `new` printer and the member-chain one, since two copies of
+/// one ladder drift. The pieces a caller genuinely owns are its `opener`,
 /// its already-built signature and body docs, and the two argument docs the states read; the
 /// rest is stated once.
 ///

@@ -10,10 +10,9 @@
 // (so an unterminated comment reaches end-of-input rather than erroring here).
 //
 // Every scanner that walks a value, prelude, or declaration for *structure* steps over a
-// comment through this module rather than re-spelling the rule. It had been re-spelled
-// eight times across the crate — as `find("*/")`, as a `skip_block_comment` byte loop, and
-// as three separate `in_comment` state machines — which is how the value scanners came to
-// disagree with the printer about where a comment ended.
+// comment through this module rather than re-spelling the rule, whether as `find("*/")`, a
+// byte loop or an `in_comment` state machine: a scanner with a spelling of its own can
+// disagree with the printer about where a comment ends.
 
 /// Whether a block comment opens at `i`.
 ///

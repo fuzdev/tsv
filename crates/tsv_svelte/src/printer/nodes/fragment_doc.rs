@@ -152,10 +152,10 @@ impl<'a> Printer<'a> {
     ///
     /// ⚠️ **This is the ONE definition of the slice the printer works on**, and it is shared
     /// rather than re-scanned because a gate that models an emitter has to be asked about the
-    /// *same fragment* the emitter was. A gate re-deriving its own bounds is how
-    /// [`Self::content_holds_interior_blank`] came to index a different node than
-    /// [`Printer::handle_content_text_child`] had been handed, and to measure `content_bounds`
-    /// against a slice neither of them saw. Reach for [`Self::boundary_trimmed`] when the slice
+    /// *same fragment* the emitter was. Re-deriving its own bounds,
+    /// [`Self::content_holds_interior_blank`] could index a different node than
+    /// [`Printer::handle_content_text_child`] is handed, and measure `content_bounds`
+    /// against a slice neither of them sees. Reach for [`Self::boundary_trimmed`] when the slice
     /// is all you want.
     fn boundary_trimmed_bounds(nodes: &[FragmentNode]) -> Option<(usize, usize)> {
         let start = nodes.iter().position(|n| !n.is_whitespace_only_text())?;
@@ -1427,8 +1427,7 @@ impl<'a> Printer<'a> {
     /// ⚠️ The trim reaches a fragment EDGE only: with content on BOTH sides a hoisted node's two
     /// runs merge into the one rendered space rather than vanishing, so the blank there is
     /// interior and survives — the answer the element twin (`<div>a⏎⏎{@debug cond}⏎⏎b</div>`)
-    /// already gave under both formatters, and which a hugged block body used to lose along with
-    /// every other body blank.
+    /// gives under both formatters, and a hugged block body gives it too.
     fn content_holds_interior_blank(&self, nodes: &[FragmentNode]) -> bool {
         // The emitters answer against the boundary-TRIMMED slice (`build_nodes_doc_trimmed`'s
         // own first act), so this gate reads that same slice — an index into `nodes` names a

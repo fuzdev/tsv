@@ -1013,8 +1013,7 @@ impl<'a> Parser<'a> {
     /// list this ASI-splits `a: B` ⏎ `<T>(): C` into two members. This mirrors the
     /// `!had_line_terminator` guard the postfix-`[]`, tuple-optional-`?` and `extends`
     /// sites also apply. The three type-position callers are the plain type
-    /// reference, the `typeof` query, and the `import(...)` type — the last of which
-    /// read its arguments directly until the shared rule was extended to it.
+    /// reference, the `typeof` query, and the `import(...)` type.
     pub(in crate::parser) fn parse_optional_type_arguments_same_line(
         &mut self,
     ) -> Result<Option<TSTypeParameterInstantiation>, Error> {

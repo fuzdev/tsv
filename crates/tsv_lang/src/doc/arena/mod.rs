@@ -1071,21 +1071,21 @@ impl DocArena {
     /// Allocate a child range from a slice of DocIds.
     ///
     /// ⚠️ **The append is deliberately NOT `specialize_short_len!`-specialized
-    /// here, and the reason is a caller, not a length distribution.** This site
-    /// carried a `[2]` arm and then a `[2, 3]` one, both justified by a census
-    /// saying a child range holds exactly two ids in 65% of calls. That census
-    /// is still true and no longer bears on this `match`: [`Self::concat`]
-    /// routes every two-child range to [`Self::concat_pair`], which calls this
-    /// function with the **literal** `&[a, b]`, so at the site that owns the 65%
-    /// the length is a compile-time constant and the arm folds away whether or
-    /// not it is written. What is left matching at run time is
+    /// here, and the reason is a caller, not a length distribution.** A census
+    /// says a child range holds exactly two ids in 65% of calls, which reads as
+    /// a case for a `[2]` arm or a `[2, 3]` one. It does not bear on this
+    /// `match`: [`Self::concat`] routes every two-child range to
+    /// [`Self::concat_pair`], which calls this function with the **literal**
+    /// `&[a, b]`, so at the site that owns the 65% the length is a compile-time
+    /// constant and the arm folds away whether or not it is written. What is left
+    /// matching at run time is
     /// [`Self::concat_other`] — reached only with **zero or three-plus**
     /// children, so a `2` arm there can never fire — plus [`Self::fill`],
     /// `conditional_group`'s expanded states and the line-removal rebuild.
-    /// Splitting `concat` moved the population out from under the ladder, and
-    /// the arms kept being added to it afterwards.
+    /// With `concat` split, the population a ladder would serve never reaches it.
     ///
-    /// Measured by removing them, four builds a side sampling **code layout**
+    /// Measured with a `[2, 3]` ladder here against none, four builds a side
+    /// sampling **code layout**
     /// (see `specialize_short_len!`'s ladder note for why that and not a hash
     /// constant): dropping `3` is `instructions:u` **−0.25…−0.31%** on four real
     /// corpora, dropping both is **−0.43…−0.52%**, each against a parse+bind

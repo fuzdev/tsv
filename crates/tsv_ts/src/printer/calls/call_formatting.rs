@@ -960,14 +960,14 @@ fn try_single_arg_hug(
         // No arm for a lone LITERAL argument: prettier has none either
         // (`printCallArguments` ends at its soft-break group for every non-hug argument), so
         // a literal falls through to `wrap_call_with_soft_breaks` like any other. ⚠️ A hug
-        // keyed on a short literal used to live here, and it was prettier's 25-char
+        // keyed on a short literal here would be prettier's 25-char
         // `LONE_SHORT_ARGUMENT_THRESHOLD_RATE` read at the wrong layer: that threshold is the
         // ASSIGNMENT layout's (`isPoorlyBreakableMemberOrCallChain`, tsv's
         // `is_poorly_breakable_chain`, pinned by `calls/string_arg_long`), which chooses
         // between breaking at the operator and breaking the call — it never says the call has
-        // NO break point. Spelling it here emitted a group-free, line-free doc, so
-        // `fn('short')` could not break at all once nothing above it could: a statement-position
-        // call ran past the print width (`calls/literal_arg_statement_long`), and so did a
+        // NO break point. Spelled here it emits a group-free, line-free doc, so
+        // `fn('short')` cannot break at all once nothing above it can: a statement-position
+        // call runs past the print width (`calls/literal_arg_statement_long`), and so does a
         // template interpolation whose source spans lines, where `${` hugs a non-qualifying
         // expression and the call is the only thing left that can break
         // (`literals/template/interpolation_call_newline_long`).

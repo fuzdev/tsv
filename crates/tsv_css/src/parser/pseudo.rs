@@ -106,7 +106,7 @@ pub(crate) fn parse_pseudo_selector(
 ///
 /// `Relative` and `Complex` dispatch to *identical* parsing today: tsv accepts a leading
 /// combinator in every selector-list context (see `selectors::parse_complex_selector`), so
-/// the `<<relative-selector-list>>` vs `<<complex-selector-list>>` split no longer changes
+/// the `<<relative-selector-list>>` vs `<<complex-selector-list>>` split does not change
 /// what parses. The variants are kept distinct because they name a real grammar-context
 /// boundary — a leading combinator is *legal* only in a relative context (`:has()`) and
 /// contextually-invalid in a complex one (`:not()`) — the exact distinction the deferred

@@ -2,17 +2,17 @@
 
 A block head whose expression is a comma **sequence** and which exceeds printWidth. tsv
 wraps it at the commas, dangles the closing `}` (and the `{#each}` `as` clause) onto its
-own line at the tag's base indent, and expands the body. Prettier never width-wraps a
-block head, so it keeps the whole head inline past printWidth.
+own line at the tag's base indent, and expands the body. Prettier width-wraps nothing in a
+block head but a member chain, so it keeps the whole head inline past printWidth.
 
 The operands take the **continuation indent**, the same shape the binary chain beside it in
 [if/long](../if/long_prettier_divergence/) takes — `group([first, ",", indent([line,
-rest…])])`, so an operand that breaks internally keeps its own lines at the base column.
-A sequence's own prettier geometry is the flush `group(join([",", line]))`, and tsv keeps
+rest…])])`, so an operand that breaks internally keeps its own lines at the base column. A
+sequence's own prettier geometry is the flush `group(join([",", line]))`, and tsv keeps
 that at every braced head prettier width-wraps (`{(a, b)}`, `{@html (a, b)}`,
-`attr={(a, b)}` — all matching). A block head is the one head prettier never width-wraps,
-so the wrap is tsv's own and carries tsv's own geometry rather than a shape inherited from
-a position prettier answered.
+`attr={(a, b)}` — all matching). A block head is the one head where prettier never
+width-wraps a sequence, so the wrap is tsv's own and carries tsv's own geometry rather than
+a shape inherited from a position prettier answered.
 
 Boundary shapes covered: head + body fitting (fully inline, both formatters agree); the
 head alone at exactly 100 (stays flat, only the body expands — the middle zone); the head

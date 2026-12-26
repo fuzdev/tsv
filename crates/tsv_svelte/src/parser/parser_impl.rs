@@ -733,13 +733,12 @@ impl<'a> SvelteParser<'a> {
     /// bytes, exact by construction (a debug assert holds it to the Unicode reading), and hands
     /// the rest of the name to that reading at its first non-ASCII byte.
     ///
-    /// The single reader for all six positions canonical reads this way, each of which had
-    /// an inline copy and had drifted: the snippet's ran `is_id_continue` from the FIRST
-    /// character (a leading digit joined the name), the pattern and shorthand copies never
-    /// asked the reserved question, and the shorthand's spelled the class as
-    /// `is_alphanumeric() || '_' || '$'` — diverging in both of the directions above
-    /// (`{℘}` rejected though canonical accepts it, `{a²}` accepted though canonical stops
-    /// the identifier at the `²` and then fails to eat `}`).
+    /// The single reader for all six positions canonical reads this way, since an inline copy
+    /// drifts: one that runs `is_id_continue` from the FIRST character joins a leading digit
+    /// to the name, one that leaves out the reserved question accepts a reserved word, and
+    /// one that spells the class as `is_alphanumeric() || '_' || '$'` diverges in both of
+    /// the directions above (`{℘}` rejected though canonical accepts it, `{a²}` accepted
+    /// though canonical stops the identifier at the `²` and then fails to eat `}`).
     pub(super) fn read_identifier(
         &self,
         s: &'a str,

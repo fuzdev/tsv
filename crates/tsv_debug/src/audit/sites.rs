@@ -362,8 +362,8 @@ fn merge_regions(mut regions: Vec<(usize, usize)>) -> Vec<(usize, usize)> {
 /// a gap: injecting there mutilates the comment — `/* c1 ⟨⟩*/` with a `line` payload
 /// terminates it early, `// after empty i⟨⟩nit` turns `nit` into code — which then reads as a
 /// false drop. `--all-bytes` relaxing the word filter is orthogonal: it probes word interiors
-/// in *code*, and a comment interior is not code. The word filter used to *mostly* hide this
-/// by accident (comment prose is mostly words) but missed the punctuator/whitespace
+/// in *code*, and a comment interior is not code. The word filter alone would *mostly* hide
+/// this by accident (comment prose is mostly words) but miss the punctuator/whitespace
 /// boundaries within a comment; this closes it outright. The comment's own start and end
 /// offsets stay — those are the legit gaps immediately before and after it.
 pub(crate) fn injection_sites(

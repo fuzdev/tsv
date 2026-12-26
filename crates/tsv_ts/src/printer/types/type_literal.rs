@@ -248,8 +248,8 @@ impl<'a> Printer<'a> {
     /// The cursor past everything a member's own emitters printed: its span end, or the
     /// end of the last comment its trailing run CLAIMED when that reaches further.
     ///
-    /// The two differ by exactly the region a re-spelled `is_same_line` filter used to
-    /// miss — a run that followed a multi-line block to its closing `*/` line ends past
+    /// The two differ by exactly the region a re-spelled `is_same_line` filter
+    /// misses — a run that followed a multi-line block to its closing `*/` line ends past
     /// the member's `;`. Leaving the cursor at the span end there hands the same comments
     /// to the end-of-body emitter, whose own anchor
     /// ([`Printer::comment_already_trailed`], asked of the *item's* line) cannot see that
