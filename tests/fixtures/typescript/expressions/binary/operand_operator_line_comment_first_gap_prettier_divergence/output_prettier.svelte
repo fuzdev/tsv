@@ -31,6 +31,9 @@
 	// a later gap commented too: both forced-down operators share the indent
 	const u = v ?? [1] ?? [2]; // c1 // c2
 
+	// a later gap alone commented: the forced line asks for the same indent
+	x = y ?? [1] ?? [2]; // c
+
 	// a continuation-indent chain that is not all-hug: the operator lands with the
 	// later operators rather than one level out
 	fn(

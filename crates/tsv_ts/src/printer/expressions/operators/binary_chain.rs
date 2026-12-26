@@ -19,9 +19,18 @@ struct ChainParts {
     head: DocBuf,
     /// Everything after the head.
     continuation: DocBuf,
-    /// Whether a line comment forced the first operator below operand 0
-    /// ([`OperatorGap::ForcedDown`]).
-    first_operator_forced_down: bool,
+    /// Whether a comment between two operands breaks a line of the output: a line comment
+    /// that forced an operator down ([`OperatorGap::ForcedDown`]), or a comment after an
+    /// operator that puts the operand on a line of its own
+    /// ([`Printer::comment_hangs_binary_operand`]). Prettier indents a hugged link whose
+    /// right operand carries such a comment (`indent([line, right])` in
+    /// `printBinaryishExpressionPart`) even when `isInlineLogicalExpression` drops the
+    /// chain's indent.
+    ///
+    /// A block comment ahead of an operator never does, whatever line the source gives it:
+    /// it joins the operand's line, so an indent taken for the source's break would have no
+    /// line to answer for and would go on the next pass.
+    comment_breaks_line: bool,
 }
 
 impl<'a> Printer<'a> {
@@ -524,8 +533,7 @@ impl<'a> Printer<'a> {
         // comment the author left on operand 0's line still trails it there (a
         // `line_suffix` or an inline block, which the indent does not move); every break in
         // the run, an own-line comment and the operator land one level in.
-        let first_operator_forced_down = gap == OperatorGap::ForcedDown;
-        if first_operator_forced_down && forced_down_opens_continuation {
+        if gap == OperatorGap::ForcedDown && forced_down_opens_continuation {
             continuation_parts.extend(head_parts.drain(first_gap_start..));
         }
 
@@ -533,9 +541,14 @@ impl<'a> Printer<'a> {
         // iterations: iteration i's leading gap is either the first gap (i == 1) or the
         // trailing gap the previous iteration already scanned, so it is never re-scanned.
         let mut op_pos = first_op_pos;
+        let mut comment_breaks_line = false;
 
         for i in 1..operands.len() {
             let operand = &operands[i];
+
+            comment_breaks_line |= gap == OperatorGap::ForcedDown
+                || (chain_has_comments
+                    && self.comment_hangs_binary_operand(op_pos.end, operand.span.start));
 
             // When the operator already leads this operand's line — forced down by a line
             // comment, or leading by rule — the operand hugs it with a space (not a line).
@@ -577,7 +590,7 @@ impl<'a> Printer<'a> {
         ChainParts {
             head: head_parts,
             continuation: continuation_parts,
-            first_operator_forced_down,
+            comment_breaks_line,
         }
     }
 
@@ -674,7 +687,7 @@ impl<'a> Printer<'a> {
         let ChainParts {
             head: first_parts,
             continuation: continuation_parts,
-            first_operator_forced_down,
+            comment_breaks_line,
         } = self.build_binary_chain_parts(operands, operators, should_inline_last, true);
 
         // When should_group is true, wrap the continuation in its own group so it
@@ -693,14 +706,10 @@ impl<'a> Printer<'a> {
         // Read off the flattened operators rather than `left` for the reason
         // `build_binary_chain_doc_core` gives. A comment that breaks a line between two
         // operands keeps the indent even then, so the broken line never lands at the
-        // chain's own column ([`Self::chain_gap_comment_breaks_line`];
-        // `logical/inline_all_comment`). A first operator a line comment forced down sits
-        // in the continuation itself, so it asks for the indent on its own account rather
-        // than through whatever the gap scan answers
-        // (`binary/operand_operator_line_comment_first_gap_prettier_divergence`).
-        let indent_continuation = first_operator_forced_down
-            || !ChainOperator::every_hugs(operators, should_inline_last)
-            || self.chain_gap_comment_breaks_line(operands);
+        // chain's own column ([`ChainParts::comment_breaks_line`];
+        // `logical/inline_all_comment`).
+        let indent_continuation =
+            comment_breaks_line || !ChainOperator::every_hugs(operators, should_inline_last);
         let continuation_doc = if indent_continuation {
             d.indent(d.concat(&continuation_parts))
         } else {
@@ -784,23 +793,6 @@ impl<'a> Printer<'a> {
         parts.push(d.hardline());
         parts.push(d.text(op_str));
         OperatorGap::ForcedDown
-    }
-
-    /// Whether a comment between two operands of the chain breaks a line — a `//`, or a
-    /// block the author gave a line of its own, on either side of the operator. Prettier
-    /// indents a hugged link whose right operand carries such a comment
-    /// (`indent([line, right])` in `printBinaryishExpressionPart`) even when
-    /// `isInlineLogicalExpression` drops the chain's indent, so a chain whose every
-    /// operator hugs keeps its continuation indent for it: the broken line lands one level
-    /// in, never at the chain's own column.
-    fn chain_gap_comment_breaks_line(&self, operands: &[ChainOperand]) -> bool {
-        let (Some(first), Some(last)) = (operands.first(), operands.last()) else {
-            return false;
-        };
-        self.has_comments_on_page_between(first.span.start, last.span.end)
-            && operands
-                .windows(2)
-                .any(|pair| self.comment_hangs_binary_operand(pair[0].span.end, pair[1].span.start))
     }
 
     /// Append post-operator parts (comments and line breaks) to a parts vector

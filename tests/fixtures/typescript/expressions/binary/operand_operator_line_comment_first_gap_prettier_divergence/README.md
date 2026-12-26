@@ -43,7 +43,8 @@ as a new statement (`const a = b // c\n?? [1];`) and put the first gap's
 operator one level left of the second gap's. An all-hug chain is otherwise
 flat, so the forced line asks for the indent on its own; prettier indents a
 hugged link that a comment breaks the same way
-([inline_all_comment](../../logical/inline_all_comment/)).
+([inline_all_comment](../../logical/inline_all_comment/)). A comment in a later gap
+alone asks for it too.
 
 The controls at the end are flat-style positions (a declarator or `=` value
 that breaks after the operator, an arrow body, a condition, a `return`), where

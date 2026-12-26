@@ -39,6 +39,10 @@
 		?? [1] // c2
 		?? [2];
 
+	// a later gap alone commented: the forced line asks for the same indent
+	x = y ?? [1] // c
+		?? [2];
+
 	// a continuation-indent chain that is not all-hug: the operator lands with the
 	// later operators rather than one level out
 	fn(
