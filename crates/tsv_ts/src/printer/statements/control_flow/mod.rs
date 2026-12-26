@@ -892,7 +892,7 @@ impl<'a> Printer<'a> {
     /// paid exactly that bug, in a form every standing gate is blind to: the fabricated
     /// line is its own fixed point.
     ///
-    /// ⚠️ The strict arm is still not the `blank_scan_start`/`blank_scan_end` pair
+    /// ⚠️ The forward arm is still not the `blank_scan_start`/`blank_scan_end` pair
     /// CLAUDE.md §Comment Handling prescribes for in-source scans — a multiline comment
     /// *this caller does not emit* would carry its own blank line into it. Sound **in this
     /// loop** for a reason narrower than "these gaps hold no owned comment", which is

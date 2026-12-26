@@ -72,4 +72,8 @@
 
 	export default a && (b || c);
 	// c
+
+	// The inner of two pairs closes on a line of its own, which is no blank line.
+	while (t) q = a + b;
+	// c
 </script>

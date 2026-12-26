@@ -1404,21 +1404,6 @@ impl<'a> Printer<'a> {
         self.layout_line_breaks = LineTable::EMPTY;
     }
 
-    /// Check if there's a blank line (2+ newlines) between two positions.
-    ///
-    /// A *layout* read: erased in the canonical reprint (see [`Self::set_canonical`]) —
-    /// the scan form honors the emptied table (an empty table is authoritative), so
-    /// routing through it keeps the erasure. See [`Self::is_same_line`] for the shape.
-    #[inline]
-    pub(crate) fn has_blank_line_between(&self, prev_end: u32, curr_start: u32) -> bool {
-        printing::has_blank_line_between_scan(
-            self.source.as_bytes(),
-            self.layout_line_breaks,
-            prev_end,
-            curr_start,
-        )
-    }
-
     /// Check if there's any newline between two positions.
     ///
     /// A *layout* read: erased in the canonical reprint (see [`Self::set_canonical`];

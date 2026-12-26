@@ -1,0 +1,1154 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1243,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A comment ahead of a dropped `;`, with a blank on each side of the `;`: the two gaps",
+			"start": 20,
+			"end": 107
+		},
+		{
+			"type": "Line",
+			"value": " are one gap in the output, so one blank line stands there.",
+			"start": 109,
+			"end": 170
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 180,
+			"end": 185
+		},
+		{
+			"type": "Line",
+			"value": " a block comment, and a run of two",
+			"start": 197,
+			"end": 233
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 243,
+			"end": 251
+		},
+		{
+			"type": "Line",
+			"value": " c3",
+			"start": 270,
+			"end": 275
+		},
+		{
+			"type": "Line",
+			"value": " c4",
+			"start": 277,
+			"end": 282
+		},
+		{
+			"type": "Line",
+			"value": " ahead of another comment",
+			"start": 294,
+			"end": 321
+		},
+		{
+			"type": "Line",
+			"value": " c5",
+			"start": 331,
+			"end": 336
+		},
+		{
+			"type": "Line",
+			"value": " c6",
+			"start": 339,
+			"end": 344
+		},
+		{
+			"type": "Line",
+			"value": " two dropped `;`s, a blank after each",
+			"start": 355,
+			"end": 394
+		},
+		{
+			"type": "Line",
+			"value": " c7",
+			"start": 404,
+			"end": 409
+		},
+		{
+			"type": "Line",
+			"value": " two dropped `;`s, a comment ahead of each",
+			"start": 422,
+			"end": 466
+		},
+		{
+			"type": "Line",
+			"value": " c30",
+			"start": 477,
+			"end": 483
+		},
+		{
+			"type": "Line",
+			"value": " c31",
+			"start": 486,
+			"end": 492
+		},
+		{
+			"type": "Line",
+			"value": " CONTROL: a blank on one side alone",
+			"start": 504,
+			"end": 541
+		},
+		{
+			"type": "Line",
+			"value": " c8",
+			"start": 552,
+			"end": 557
+		},
+		{
+			"type": "Line",
+			"value": " the first statement of a block",
+			"start": 570,
+			"end": 603
+		},
+		{
+			"type": "Line",
+			"value": " c9",
+			"start": 623,
+			"end": 628
+		},
+		{
+			"type": "Line",
+			"value": " the end of a block: the comment closes it, with nothing below to stand apart from",
+			"start": 645,
+			"end": 729
+		},
+		{
+			"type": "Line",
+			"value": " c10",
+			"start": 759,
+			"end": 765
+		},
+		{
+			"type": "Block",
+			"value": " c11 ",
+			"start": 798,
+			"end": 807
+		},
+		{
+			"type": "Line",
+			"value": " ahead of a comment that ends the block",
+			"start": 813,
+			"end": 854
+		},
+		{
+			"type": "Line",
+			"value": " c12",
+			"start": 884,
+			"end": 890
+		},
+		{
+			"type": "Line",
+			"value": " c13",
+			"start": 894,
+			"end": 900
+		},
+		{
+			"type": "Line",
+			"value": " a switch consequent, a static block, and a namespace",
+			"start": 906,
+			"end": 961
+		},
+		{
+			"type": "Line",
+			"value": " c14",
+			"start": 1003,
+			"end": 1009
+		},
+		{
+			"type": "Line",
+			"value": " c32",
+			"start": 1046,
+			"end": 1052
+		},
+		{
+			"type": "Line",
+			"value": " c33",
+			"start": 1057,
+			"end": 1063
+		},
+		{
+			"type": "Line",
+			"value": " c15",
+			"start": 1114,
+			"end": 1120
+		},
+		{
+			"type": "Line",
+			"value": " c16",
+			"start": 1167,
+			"end": 1173
+		},
+		{
+			"type": "Line",
+			"value": " the end of the program",
+			"start": 1190,
+			"end": 1215
+		},
+		{
+			"type": "Line",
+			"value": " c17",
+			"start": 1226,
+			"end": 1232
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1242,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1233,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 172,
+					"end": 178,
+					"expression": {
+						"type": "CallExpression",
+						"start": 172,
+						"end": 177,
+						"callee": {
+							"type": "Identifier",
+							"start": 172,
+							"end": 175,
+							"name": "fn1"
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A comment ahead of a dropped `;`, with a blank on each side of the `;`: the two gaps",
+							"start": 20,
+							"end": 107
+						},
+						{
+							"type": "Line",
+							"value": " are one gap in the output, so one blank line stands there.",
+							"start": 109,
+							"end": 170
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 188,
+					"end": 194,
+					"expression": {
+						"type": "CallExpression",
+						"start": 188,
+						"end": 193,
+						"callee": {
+							"type": "Identifier",
+							"start": 188,
+							"end": 191,
+							"name": "fn2"
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c1",
+							"start": 180,
+							"end": 185
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 235,
+					"end": 241,
+					"expression": {
+						"type": "CallExpression",
+						"start": 235,
+						"end": 240,
+						"callee": {
+							"type": "Identifier",
+							"start": 235,
+							"end": 238,
+							"name": "fn3"
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a block comment, and a run of two",
+							"start": 197,
+							"end": 233
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 254,
+					"end": 260,
+					"expression": {
+						"type": "CallExpression",
+						"start": 254,
+						"end": 259,
+						"callee": {
+							"type": "Identifier",
+							"start": 254,
+							"end": 257,
+							"name": "fn4"
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c2 ",
+							"start": 243,
+							"end": 251
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 262,
+					"end": 268,
+					"expression": {
+						"type": "CallExpression",
+						"start": 262,
+						"end": 267,
+						"callee": {
+							"type": "Identifier",
+							"start": 262,
+							"end": 265,
+							"name": "fn5"
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 285,
+					"end": 291,
+					"expression": {
+						"type": "CallExpression",
+						"start": 285,
+						"end": 290,
+						"callee": {
+							"type": "Identifier",
+							"start": 285,
+							"end": 288,
+							"name": "fn6"
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c3",
+							"start": 270,
+							"end": 275
+						},
+						{
+							"type": "Line",
+							"value": " c4",
+							"start": 277,
+							"end": 282
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 323,
+					"end": 329,
+					"expression": {
+						"type": "CallExpression",
+						"start": 323,
+						"end": 328,
+						"callee": {
+							"type": "Identifier",
+							"start": 323,
+							"end": 326,
+							"name": "fn7"
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " ahead of another comment",
+							"start": 294,
+							"end": 321
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 346,
+					"end": 352,
+					"expression": {
+						"type": "CallExpression",
+						"start": 346,
+						"end": 351,
+						"callee": {
+							"type": "Identifier",
+							"start": 346,
+							"end": 349,
+							"name": "fn8"
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c5",
+							"start": 331,
+							"end": 336
+						},
+						{
+							"type": "Line",
+							"value": " c6",
+							"start": 339,
+							"end": 344
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 396,
+					"end": 402,
+					"expression": {
+						"type": "CallExpression",
+						"start": 396,
+						"end": 401,
+						"callee": {
+							"type": "Identifier",
+							"start": 396,
+							"end": 399,
+							"name": "fn9"
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " two dropped `;`s, a blank after each",
+							"start": 355,
+							"end": 394
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 412,
+					"end": 419,
+					"expression": {
+						"type": "CallExpression",
+						"start": 412,
+						"end": 418,
+						"callee": {
+							"type": "Identifier",
+							"start": 412,
+							"end": 416,
+							"name": "fn10"
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c7",
+							"start": 404,
+							"end": 409
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 468,
+					"end": 475,
+					"expression": {
+						"type": "CallExpression",
+						"start": 468,
+						"end": 474,
+						"callee": {
+							"type": "Identifier",
+							"start": 468,
+							"end": 472,
+							"name": "fn30"
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " two dropped `;`s, a comment ahead of each",
+							"start": 422,
+							"end": 466
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 494,
+					"end": 501,
+					"expression": {
+						"type": "CallExpression",
+						"start": 494,
+						"end": 500,
+						"callee": {
+							"type": "Identifier",
+							"start": 494,
+							"end": 498,
+							"name": "fn31"
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c30",
+							"start": 477,
+							"end": 483
+						},
+						{
+							"type": "Line",
+							"value": " c31",
+							"start": 486,
+							"end": 492
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 543,
+					"end": 550,
+					"expression": {
+						"type": "CallExpression",
+						"start": 543,
+						"end": 549,
+						"callee": {
+							"type": "Identifier",
+							"start": 543,
+							"end": 547,
+							"name": "fn11"
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " CONTROL: a blank on one side alone",
+							"start": 504,
+							"end": 541
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 560,
+					"end": 567,
+					"expression": {
+						"type": "CallExpression",
+						"start": 560,
+						"end": 566,
+						"callee": {
+							"type": "Identifier",
+							"start": 560,
+							"end": 564,
+							"name": "fn12"
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c8",
+							"start": 552,
+							"end": 557
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 605,
+					"end": 642,
+					"id": {
+						"type": "Identifier",
+						"start": 614,
+						"end": 616,
+						"name": "f1"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 619,
+						"end": 642,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 632,
+								"end": 639,
+								"expression": {
+									"type": "CallExpression",
+									"start": 632,
+									"end": 638,
+									"callee": {
+										"type": "Identifier",
+										"start": 632,
+										"end": 636,
+										"name": "fn13"
+									},
+									"arguments": [],
+									"optional": false
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c9",
+										"start": 623,
+										"end": 628
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the first statement of a block",
+							"start": 570,
+							"end": 603
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 731,
+					"end": 768,
+					"id": {
+						"type": "Identifier",
+						"start": 740,
+						"end": 742,
+						"name": "f2"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 745,
+						"end": 768,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 749,
+								"end": 756,
+								"expression": {
+									"type": "CallExpression",
+									"start": 749,
+									"end": 755,
+									"callee": {
+										"type": "Identifier",
+										"start": 749,
+										"end": 753,
+										"name": "fn14"
+									},
+									"arguments": [],
+									"optional": false
+								},
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c10",
+										"start": 759,
+										"end": 765
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the end of a block: the comment closes it, with nothing below to stand apart from",
+							"start": 645,
+							"end": 729
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 770,
+					"end": 810,
+					"id": {
+						"type": "Identifier",
+						"start": 779,
+						"end": 781,
+						"name": "f3"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 784,
+						"end": 810,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 788,
+								"end": 795,
+								"expression": {
+									"type": "CallExpression",
+									"start": 788,
+									"end": 794,
+									"callee": {
+										"type": "Identifier",
+										"start": 788,
+										"end": 792,
+										"name": "fn15"
+									},
+									"arguments": [],
+									"optional": false
+								},
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c11 ",
+										"start": 798,
+										"end": 807
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 856,
+					"end": 903,
+					"id": {
+						"type": "Identifier",
+						"start": 865,
+						"end": 867,
+						"name": "f4"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 870,
+						"end": 903,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 874,
+								"end": 881,
+								"expression": {
+									"type": "CallExpression",
+									"start": 874,
+									"end": 880,
+									"callee": {
+										"type": "Identifier",
+										"start": 874,
+										"end": 878,
+										"name": "fn16"
+									},
+									"arguments": [],
+									"optional": false
+								},
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c12",
+										"start": 884,
+										"end": 890
+									},
+									{
+										"type": "Line",
+										"value": " c13",
+										"start": 894,
+										"end": 900
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " ahead of a comment that ends the block",
+							"start": 813,
+							"end": 854
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 963,
+					"end": 1077,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 971,
+						"end": 975,
+						"name": "cond"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 981,
+							"end": 1021,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 992,
+									"end": 999,
+									"expression": {
+										"type": "CallExpression",
+										"start": 992,
+										"end": 998,
+										"callee": {
+											"type": "Identifier",
+											"start": 992,
+											"end": 996,
+											"name": "fn17"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								},
+								{
+									"type": "ExpressionStatement",
+									"start": 1014,
+									"end": 1021,
+									"expression": {
+										"type": "CallExpression",
+										"start": 1014,
+										"end": 1020,
+										"callee": {
+											"type": "Identifier",
+											"start": 1014,
+											"end": 1018,
+											"name": "fn18"
+										},
+										"arguments": [],
+										"optional": false
+									},
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c14",
+											"start": 1003,
+											"end": 1009
+										}
+									]
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 986,
+								"end": 987,
+								"value": 1,
+								"raw": "1"
+							}
+						},
+						{
+							"type": "SwitchCase",
+							"start": 1024,
+							"end": 1074,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 1035,
+									"end": 1042,
+									"expression": {
+										"type": "CallExpression",
+										"start": 1035,
+										"end": 1041,
+										"callee": {
+											"type": "Identifier",
+											"start": 1035,
+											"end": 1039,
+											"name": "fn32"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								},
+								{
+									"type": "ExpressionStatement",
+									"start": 1067,
+									"end": 1074,
+									"expression": {
+										"type": "CallExpression",
+										"start": 1067,
+										"end": 1073,
+										"callee": {
+											"type": "Identifier",
+											"start": 1067,
+											"end": 1071,
+											"name": "fn33"
+										},
+										"arguments": [],
+										"optional": false
+									},
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c32",
+											"start": 1046,
+											"end": 1052
+										},
+										{
+											"type": "Line",
+											"value": " c33",
+											"start": 1057,
+											"end": 1063
+										}
+									]
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 1029,
+								"end": 1030,
+								"value": 2,
+								"raw": "2"
+							}
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a switch consequent, a static block, and a namespace",
+							"start": 906,
+							"end": 961
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 1079,
+					"end": 1139,
+					"id": {
+						"type": "Identifier",
+						"start": 1085,
+						"end": 1086,
+						"name": "C"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 1087,
+						"end": 1139,
+						"body": [
+							{
+								"type": "StaticBlock",
+								"start": 1091,
+								"end": 1136,
+								"body": [
+									{
+										"type": "ExpressionStatement",
+										"start": 1103,
+										"end": 1110,
+										"expression": {
+											"type": "CallExpression",
+											"start": 1103,
+											"end": 1109,
+											"callee": {
+												"type": "Identifier",
+												"start": 1103,
+												"end": 1107,
+												"name": "fn19"
+											},
+											"arguments": [],
+											"optional": false
+										}
+									},
+									{
+										"type": "ExpressionStatement",
+										"start": 1125,
+										"end": 1132,
+										"expression": {
+											"type": "CallExpression",
+											"start": 1125,
+											"end": 1131,
+											"callee": {
+												"type": "Identifier",
+												"start": 1125,
+												"end": 1129,
+												"name": "fn20"
+											},
+											"arguments": [],
+											"optional": false
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " c15",
+												"start": 1114,
+												"end": 1120
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"type": "TSModuleDeclaration",
+					"start": 1141,
+					"end": 1187,
+					"id": {
+						"type": "Identifier",
+						"start": 1151,
+						"end": 1152,
+						"name": "N"
+					},
+					"body": {
+						"type": "TSModuleBlock",
+						"start": 1153,
+						"end": 1187,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 1157,
+								"end": 1164,
+								"expression": {
+									"type": "CallExpression",
+									"start": 1157,
+									"end": 1163,
+									"callee": {
+										"type": "Identifier",
+										"start": 1157,
+										"end": 1161,
+										"name": "fn21"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							},
+							{
+								"type": "ExpressionStatement",
+								"start": 1177,
+								"end": 1184,
+								"expression": {
+									"type": "CallExpression",
+									"start": 1177,
+									"end": 1183,
+									"callee": {
+										"type": "Identifier",
+										"start": 1177,
+										"end": 1181,
+										"name": "fn22"
+									},
+									"arguments": [],
+									"optional": false
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c16",
+										"start": 1167,
+										"end": 1173
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1217,
+					"end": 1224,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1217,
+						"end": 1223,
+						"callee": {
+							"type": "Identifier",
+							"start": 1217,
+							"end": 1221,
+							"name": "fn23"
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the end of the program",
+							"start": 1190,
+							"end": 1215
+						}
+					],
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c17",
+							"start": 1226,
+							"end": 1232
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

@@ -183,6 +183,8 @@ impl<'a> Printer<'a> {
         // Set when the member just emitted deferred a line comment past its own `;`, so
         // its doc ends on a later line than the `;` and cannot carry that line's comments.
         let mut prev_deferred_line_comment = false;
+        // Set when the member just emitted left a blank line ahead of its own `;`.
+        let mut prev_tail_blank = false;
 
         for (i, member) in members.iter().enumerate() {
             let member_span = get_span(member);
@@ -222,14 +224,18 @@ impl<'a> Printer<'a> {
             };
 
             // Blank-line preservation, measured up to the first comment this gap emits
-            // (or the member itself) — never across it.
+            // (or the member itself) — never across it. Only a truly empty line counts: a stray
+            // `;` between two members prints nothing, and its line is no blank one. A blank
+            // the author left ahead of the previous member's own `;` is behind the cursor and
+            // counts too, as it does below a statement
+            // ([`Printer::statement_content_tail_blank`]).
             if !is_first {
                 let check_pos = leading.first().map_or(member_start, |c| c.span.start);
                 let blank_start = match body.blank_scan {
                     MemberBlankScan::FromCursor => prev_end,
                     MemberBlankScan::PastComments => self.blank_scan_start(prev_end, check_pos),
                 };
-                if self.has_blank_line_between(blank_start, check_pos) {
+                if prev_tail_blank || self.has_blank_line_between(blank_start, check_pos) {
                     parts.push(d.literalline());
                 }
             }
@@ -259,6 +265,7 @@ impl<'a> Printer<'a> {
             } else {
                 build_member(member, &mut deferred)
             });
+            prev_tail_blank = terminated && self.member_tail_blank(member_span, frozen);
 
             // The trailing seam, and with it the deferred flag the next member's leading
             // run and the end-of-body emitter read as their `claims_trailing`. A frozen
@@ -304,8 +311,19 @@ impl<'a> Printer<'a> {
                 prev_end,
                 body.span.end.saturating_sub(1),
                 prev_deferred_line_comment,
+                false,
             );
         }
+    }
+
+    /// The class property's reading of [`Printer::statement_content_tail_blank`]: a blank line
+    /// between the member's content, a comment there included, and the `;` that ends its span
+    /// (`a = 1⏎⏎;`). A frozen slice held open to the authored `;` has printed it already.
+    fn member_tail_blank(&self, member: Span, frozen: bool) -> bool {
+        let content_end = self.content_end_before_semicolon(member);
+        content_end < member.end
+            && self.has_blank_line_between(content_end, member.end)
+            && !(frozen && self.frozen_terminated_slice(member, true).0.end == member.end)
     }
 
     /// The trailing seam for a member whose doc prints its own terminator

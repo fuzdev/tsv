@@ -2130,8 +2130,7 @@ impl<'a> Printer<'a> {
                         comment,
                         comments.get(i + 1).map_or(value_start, |c| c.span.start),
                     );
-                    if !next_same_line && self.has_blank_line_between_strict(comment.span.end, next)
-                    {
+                    if !next_same_line && self.has_blank_line_between(comment.span.end, next) {
                         debug_assert_eq!(value_block.len(), 1, "value_block is still its seed");
                         value_block.insert(0, d.literalline());
                     }
@@ -2151,7 +2150,7 @@ impl<'a> Printer<'a> {
                     // comment on a later line, off the head line — so `value_block` still
                     // holds nothing but its seed hardline, and the blank belongs before that.
                     debug_assert_eq!(value_block.len(), 1, "value_block is still its seed");
-                    if self.has_blank_line_between_strict(comment.span.end, next) {
+                    if self.has_blank_line_between(comment.span.end, next) {
                         value_block.insert(0, d.literalline());
                     }
                 }

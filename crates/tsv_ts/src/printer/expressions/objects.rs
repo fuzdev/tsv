@@ -364,6 +364,7 @@ impl<'a> Printer<'a> {
                 prev_end,
                 closing_brace_pos,
                 false,
+                false,
                 separator,
             );
 

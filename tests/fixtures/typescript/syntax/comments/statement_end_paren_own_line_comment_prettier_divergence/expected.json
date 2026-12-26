@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 918,
+	"end": 1027,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -171,17 +171,29 @@
 			"value": " c",
 			"start": 903,
 			"end": 907
+		},
+		{
+			"type": "Line",
+			"value": " The inner of two pairs closes on a line of its own, which is no blank line.",
+			"start": 910,
+			"end": 988
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1012,
+			"end": 1016
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 917,
+		"end": 1026,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 908,
+			"end": 1017,
 			"body": [
 				{
 					"type": "ExpressionStatement",
@@ -1279,13 +1291,73 @@
 							"start": 861,
 							"end": 866
 						}
-					],
-					"trailingComments": [
+					]
+				},
+				{
+					"type": "WhileStatement",
+					"start": 990,
+					"end": 1010,
+					"test": {
+						"type": "Identifier",
+						"start": 997,
+						"end": 998,
+						"name": "t"
+					},
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 1000,
+						"end": 1010,
+						"expression": {
+							"type": "AssignmentExpression",
+							"start": 1000,
+							"end": 1009,
+							"operator": "=",
+							"left": {
+								"type": "Identifier",
+								"start": 1000,
+								"end": 1001,
+								"name": "q"
+							},
+							"right": {
+								"type": "BinaryExpression",
+								"start": 1004,
+								"end": 1009,
+								"left": {
+									"type": "Identifier",
+									"start": 1004,
+									"end": 1005,
+									"name": "a"
+								},
+								"operator": "+",
+								"right": {
+									"type": "Identifier",
+									"start": 1008,
+									"end": 1009,
+									"name": "b"
+								}
+							}
+						}
+					},
+					"leadingComments": [
 						{
 							"type": "Line",
 							"value": " c",
 							"start": 903,
 							"end": 907
+						},
+						{
+							"type": "Line",
+							"value": " The inner of two pairs closes on a line of its own, which is no blank line.",
+							"start": 910,
+							"end": 988
+						}
+					],
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c",
+							"start": 1012,
+							"end": 1016
 						}
 					]
 				}

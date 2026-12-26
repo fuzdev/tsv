@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 778,
+	"end": 991,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -153,17 +153,47 @@
 			"value": " c11",
 			"start": 748,
 			"end": 754
+		},
+		{
+			"type": "Line",
+			"value": " the same below a header the directive leaves formatted",
+			"start": 770,
+			"end": 827
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 838,
+			"end": 856
+		},
+		{
+			"type": "Line",
+			"value": " c12",
+			"start": 869,
+			"end": 875
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 925,
+			"end": 943
+		},
+		{
+			"type": "Line",
+			"value": " c13",
+			"start": 958,
+			"end": 964
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 777,
+		"end": 990,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 768,
+			"end": 981,
 			"body": [
 				{
 					"type": "ExpressionStatement",
@@ -735,6 +765,183 @@
 								"type": "Literal",
 								"start": 694,
 								"end": 695,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 829,
+					"end": 878,
+					"test": {
+						"type": "Identifier",
+						"start": 833,
+						"end": 834,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 859,
+						"end": 878,
+						"expression": {
+							"type": "CallExpression",
+							"start": 859,
+							"end": 868,
+							"callee": {
+								"type": "Identifier",
+								"start": 859,
+								"end": 861,
+								"name": "fn"
+							},
+							"arguments": [
+								{
+									"type": "Identifier",
+									"start": 864,
+									"end": 865,
+									"name": "j",
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c12",
+											"start": 869,
+											"end": 875
+										}
+									]
+								}
+							],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Line",
+								"value": " prettier-ignore",
+								"start": 838,
+								"end": 856
+							}
+						]
+					},
+					"alternate": null,
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the same below a header the directive leaves formatted",
+							"start": 770,
+							"end": 827
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 880,
+					"end": 886,
+					"expression": {
+						"type": "CallExpression",
+						"start": 880,
+						"end": 885,
+						"callee": {
+							"type": "Identifier",
+							"start": 880,
+							"end": 883,
+							"name": "fn7"
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 888,
+					"end": 980,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 896,
+						"end": 897,
+						"name": "a"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 903,
+							"end": 977,
+							"consequent": [
+								{
+									"type": "IfStatement",
+									"start": 914,
+									"end": 967,
+									"test": {
+										"type": "Identifier",
+										"start": 918,
+										"end": 919,
+										"name": "b"
+									},
+									"consequent": {
+										"type": "ExpressionStatement",
+										"start": 948,
+										"end": 967,
+										"expression": {
+											"type": "CallExpression",
+											"start": 948,
+											"end": 957,
+											"callee": {
+												"type": "Identifier",
+												"start": 948,
+												"end": 950,
+												"name": "fn"
+											},
+											"arguments": [
+												{
+													"type": "Identifier",
+													"start": 953,
+													"end": 954,
+													"name": "k",
+													"trailingComments": [
+														{
+															"type": "Line",
+															"value": " c13",
+															"start": 958,
+															"end": 964
+														}
+													]
+												}
+											],
+											"optional": false
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 925,
+												"end": 943
+											}
+										]
+									},
+									"alternate": null
+								},
+								{
+									"type": "ExpressionStatement",
+									"start": 971,
+									"end": 977,
+									"expression": {
+										"type": "CallExpression",
+										"start": 971,
+										"end": 976,
+										"callee": {
+											"type": "Identifier",
+											"start": 971,
+											"end": 974,
+											"name": "fn8"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 908,
+								"end": 909,
 								"value": 1,
 								"raw": "1"
 							}

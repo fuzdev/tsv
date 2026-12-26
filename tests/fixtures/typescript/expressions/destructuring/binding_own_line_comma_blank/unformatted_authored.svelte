@@ -27,4 +27,30 @@
 
 		b3
 	] = o;
+
+	// the comma's own line is no blank line either: ahead of the pattern's last comment, or
+	// between two bindings that fit on one line
+	const {
+		a4,
+		b4
+		,
+		// c4
+	} = o;
+	const [
+		a5,
+		b5
+		,
+		// c5
+	] = o;
+	const {
+		a6
+		,
+		b6
+	} = o;
+	const {
+		a7
+		,
+
+		b7
+	} = o;
 </script>

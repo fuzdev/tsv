@@ -56,4 +56,22 @@
 			x
 		)
 	);
+
+	// the comment below the `)`, ahead of a class property's `;`
+	class L {
+		p = (
+			x
+		)
+		// c1
+		;
+	}
+
+	// a label's body: the comment inside the outer of two pairs
+	l: (
+		(
+			fn()
+		)
+		/* c1 */
+	);
+	fn();
 </script>

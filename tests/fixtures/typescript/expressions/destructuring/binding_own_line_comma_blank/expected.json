@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 515,
+	"end": 770,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -57,17 +57,41 @@
 			"value": " c3",
 			"start": 479,
 			"end": 484
+		},
+		{
+			"type": "Line",
+			"value": " the comma's own line is no blank line either: ahead of the pattern's last comment, or",
+			"start": 507,
+			"end": 595
+		},
+		{
+			"type": "Line",
+			"value": " between two bindings that fit on one line",
+			"start": 597,
+			"end": 641
+		},
+		{
+			"type": "Line",
+			"value": " c4",
+			"start": 664,
+			"end": 669
+		},
+		{
+			"type": "Line",
+			"value": " c5",
+			"start": 700,
+			"end": 705
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 514,
+		"end": 769,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 8,
-			"end": 505,
+			"end": 760,
 			"body": [
 				{
 					"type": "VariableDeclaration",
@@ -302,6 +326,278 @@
 							"end": 467
 						}
 					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 643,
+					"end": 677,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 649,
+							"end": 676,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 649,
+								"end": 672,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 653,
+										"end": 655,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 653,
+											"end": 655,
+											"name": "a4"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 653,
+											"end": 655,
+											"name": "a4"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 659,
+										"end": 661,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 659,
+											"end": 661,
+											"name": "b4"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 659,
+											"end": 661,
+											"name": "b4"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 675,
+								"end": 676,
+								"name": "o",
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c4",
+										"start": 664,
+										"end": 669
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the comma's own line is no blank line either: ahead of the pattern's last comment, or",
+							"start": 507,
+							"end": 595
+						},
+						{
+							"type": "Line",
+							"value": " between two bindings that fit on one line",
+							"start": 597,
+							"end": 641
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 679,
+					"end": 713,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 685,
+							"end": 712,
+							"id": {
+								"type": "ArrayPattern",
+								"start": 685,
+								"end": 708,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 689,
+										"end": 691,
+										"name": "a5"
+									},
+									{
+										"type": "Identifier",
+										"start": 695,
+										"end": 697,
+										"name": "b5"
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 711,
+								"end": 712,
+								"name": "o",
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c5",
+										"start": 700,
+										"end": 705
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 715,
+					"end": 736,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 721,
+							"end": 735,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 721,
+								"end": 731,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 723,
+										"end": 725,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 723,
+											"end": 725,
+											"name": "a6"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 723,
+											"end": 725,
+											"name": "a6"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 727,
+										"end": 729,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 727,
+											"end": 729,
+											"name": "b6"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 727,
+											"end": 729,
+											"name": "b6"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 734,
+								"end": 735,
+								"name": "o"
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 738,
+					"end": 759,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 744,
+							"end": 758,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 744,
+								"end": 754,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 746,
+										"end": 748,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 746,
+											"end": 748,
+											"name": "a7"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 746,
+											"end": 748,
+											"name": "a7"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 750,
+										"end": 752,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 750,
+											"end": 752,
+											"name": "b7"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 750,
+											"end": 752,
+											"name": "b7"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 757,
+								"end": 758,
+								"name": "o"
+							}
+						}
+					],
+					"kind": "const"
 				}
 			],
 			"sourceType": "module"

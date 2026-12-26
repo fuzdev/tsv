@@ -20,4 +20,10 @@
 		// comment 1
 		// comment 2
 		.length;
+
+	// Case 4: A block comment on its own line before .length
+	const d = items
+		.filter((x) => x)
+		/* comment */
+		.length;
 </script>

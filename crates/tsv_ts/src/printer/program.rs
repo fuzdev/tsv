@@ -82,6 +82,7 @@ impl<'a> Printer<'a> {
             &mut parts,
             tail.prev_end,
             tail.claims_trailing,
+            tail.run_tail_blank,
             has_output,
         ) {
             has_output = true;
@@ -118,9 +119,16 @@ impl<'a> Printer<'a> {
         parts: &mut DocBuf,
         prev_end: u32,
         claims_trailing: bool,
+        run_tail_blank: bool,
         has_output: bool,
     ) -> bool {
         let cursor = if has_output { prev_end } else { 0 };
-        self.push_trailing_body_comments(parts, cursor, self.source.len() as u32, claims_trailing)
+        self.push_trailing_body_comments(
+            parts,
+            cursor,
+            self.source.len() as u32,
+            claims_trailing,
+            run_tail_blank,
+        )
     }
 }

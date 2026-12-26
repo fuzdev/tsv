@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 438,
+	"end": 623,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -99,17 +99,41 @@
 			"value": " c1",
 			"start": 417,
 			"end": 422
+		},
+		{
+			"type": "Line",
+			"value": " the comment below the `)`, ahead of a class property's `;`",
+			"start": 430,
+			"end": 491
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 514,
+			"end": 519
+		},
+		{
+			"type": "Line",
+			"value": " a label's body: the comment inside the outer of two pairs",
+			"start": 525,
+			"end": 585
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 597,
+			"end": 605
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 437,
+		"end": 622,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 428,
+			"end": 613,
 			"body": [
 				{
 					"type": "VariableDeclaration",
@@ -433,6 +457,121 @@
 							"value": " nested parens",
 							"start": 387,
 							"end": 403
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 493,
+					"end": 522,
+					"id": {
+						"type": "Identifier",
+						"start": 499,
+						"end": 500,
+						"name": "L"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 501,
+						"end": 522,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 505,
+								"end": 511,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 505,
+									"end": 506,
+									"name": "p"
+								},
+								"value": {
+									"type": "Identifier",
+									"start": 509,
+									"end": 510,
+									"name": "x"
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the comment below the `)`, ahead of a class property's `;`",
+							"start": 430,
+							"end": 491
+						}
+					]
+				},
+				{
+					"type": "LabeledStatement",
+					"start": 587,
+					"end": 595,
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 590,
+						"end": 595,
+						"expression": {
+							"type": "CallExpression",
+							"start": 590,
+							"end": 594,
+							"callee": {
+								"type": "Identifier",
+								"start": 590,
+								"end": 592,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						}
+					},
+					"label": {
+						"type": "Identifier",
+						"start": 587,
+						"end": 588,
+						"name": "l"
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c1",
+							"start": 514,
+							"end": 519
+						},
+						{
+							"type": "Line",
+							"value": " a label's body: the comment inside the outer of two pairs",
+							"start": 525,
+							"end": 585
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 607,
+					"end": 612,
+					"expression": {
+						"type": "CallExpression",
+						"start": 607,
+						"end": 611,
+						"callee": {
+							"type": "Identifier",
+							"start": 607,
+							"end": 609,
+							"name": "fn"
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c1 ",
+							"start": 597,
+							"end": 605
 						}
 					]
 				}

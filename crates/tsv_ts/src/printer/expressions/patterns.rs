@@ -988,7 +988,14 @@ impl<'a> Printer<'a> {
             // (`docs/comments.md` §The element-comma seam). Measuring the distance from
             // inside the shell reads its own line breaks as an author blank and expands a
             // pattern prettier keeps inline (`{a = (1⏎⏎), b}`).
-            if i > 0 && self.has_blank_line_between(prev_span_end, check_pos) {
+            //
+            // ⚠️ And only a blank the expanded form PRINTS counts, so its own question is asked
+            // too (`Printer::push_item_blank_separator`): one below a comma on a line of its own
+            // (`{a⏎,⏎⏎b}`) prints nothing, and would expand the pattern for one pass alone.
+            if i > 0
+                && self.has_blank_line_between(prev_span_end, check_pos)
+                && self.item_gap_has_blank_line(prev_end, elem_start)
+            {
                 has_blank_lines = true;
             }
 

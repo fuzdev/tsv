@@ -59,4 +59,21 @@
 			;
 			fn6();
 	}
+
+	// the same below a header the directive leaves formatted
+	if (a)
+		// prettier-ignore
+		fn(  j  ) // c12
+
+;
+	fn7();
+	switch (a) {
+		case 1:
+			if (b)
+				// prettier-ignore
+				fn(  k  ) // c13
+
+;
+			fn8();
+	}
 </script>

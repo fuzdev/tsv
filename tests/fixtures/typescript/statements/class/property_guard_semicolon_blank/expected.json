@@ -1,0 +1,844 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 765,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a blank line ahead of the `;` that ends a class property separates it from the next",
+			"start": 20,
+			"end": 106
+		},
+		{
+			"type": "Line",
+			"value": " member, as one after the `;` does",
+			"start": 108,
+			"end": 144
+		},
+		{
+			"type": "Line",
+			"value": " a property with no value",
+			"start": 239,
+			"end": 266
+		},
+		{
+			"type": "Line",
+			"value": " a `;` on a line of its own",
+			"start": 311,
+			"end": 340
+		},
+		{
+			"type": "Line",
+			"value": " one blank line where the author wrote one on each side",
+			"start": 376,
+			"end": 433
+		},
+		{
+			"type": "Line",
+			"value": " below a comment",
+			"start": 469,
+			"end": 487
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 510,
+			"end": 514
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 550,
+			"end": 554
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 594,
+			"end": 598
+		},
+		{
+			"type": "Line",
+			"value": " ahead of a comment",
+			"start": 616,
+			"end": 637
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 661,
+			"end": 665
+		},
+		{
+			"type": "Line",
+			"value": " control: none written, none printed",
+			"start": 682,
+			"end": 720
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 764,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 755,
+			"body": [
+				{
+					"type": "ClassDeclaration",
+					"start": 147,
+					"end": 180,
+					"id": {
+						"type": "Identifier",
+						"start": 153,
+						"end": 154,
+						"name": "A"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 155,
+						"end": 180,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 159,
+								"end": 165,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 159,
+									"end": 160,
+									"name": "a"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 163,
+									"end": 164,
+									"value": 1,
+									"raw": "1"
+								}
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 169,
+								"end": 177,
+								"static": false,
+								"computed": true,
+								"key": {
+									"type": "Identifier",
+									"start": 170,
+									"end": 171,
+									"name": "b"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 175,
+									"end": 176,
+									"value": 2,
+									"raw": "2"
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a blank line ahead of the `;` that ends a class property separates it from the next",
+							"start": 20,
+							"end": 106
+						},
+						{
+							"type": "Line",
+							"value": " member, as one after the `;` does",
+							"start": 108,
+							"end": 144
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 183,
+					"end": 236,
+					"id": {
+						"type": "Identifier",
+						"start": 189,
+						"end": 190,
+						"name": "B"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 191,
+						"end": 236,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 195,
+								"end": 208,
+								"static": true,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 202,
+									"end": 203,
+									"name": "a"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 206,
+									"end": 207,
+									"value": 1,
+									"raw": "1"
+								}
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 212,
+								"end": 222,
+								"static": false,
+								"computed": true,
+								"key": {
+									"type": "Literal",
+									"start": 213,
+									"end": 216,
+									"value": "b",
+									"raw": "'b'"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 220,
+									"end": 221,
+									"value": 2,
+									"raw": "2"
+								}
+							},
+							{
+								"type": "MethodDefinition",
+								"start": 226,
+								"end": 233,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 227,
+									"end": 228,
+									"name": "c"
+								},
+								"kind": "method",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 228,
+									"end": 233,
+									"id": null,
+									"expression": false,
+									"generator": true,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BlockStatement",
+										"start": 231,
+										"end": 233,
+										"body": []
+									}
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 268,
+					"end": 308,
+					"id": {
+						"type": "Identifier",
+						"start": 274,
+						"end": 275,
+						"name": "J"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 276,
+						"end": 308,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 280,
+								"end": 293,
+								"declare": true,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 288,
+									"end": 289,
+									"name": "a"
+								},
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 289,
+									"end": 292,
+									"typeAnnotation": {
+										"type": "TSLiteralType",
+										"start": 291,
+										"end": 292,
+										"literal": {
+											"type": "Literal",
+											"start": 291,
+											"end": 292,
+											"value": 1,
+											"raw": "1"
+										}
+									}
+								},
+								"value": null
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 297,
+								"end": 305,
+								"static": false,
+								"computed": true,
+								"key": {
+									"type": "Identifier",
+									"start": 298,
+									"end": 299,
+									"name": "b"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 303,
+									"end": 304,
+									"value": 2,
+									"raw": "2"
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a property with no value",
+							"start": 239,
+							"end": 266
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 342,
+					"end": 373,
+					"id": {
+						"type": "Identifier",
+						"start": 348,
+						"end": 349,
+						"name": "C"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 350,
+						"end": 373,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 354,
+								"end": 360,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 354,
+									"end": 355,
+									"name": "a"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 358,
+									"end": 359,
+									"value": 1,
+									"raw": "1"
+								}
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 364,
+								"end": 370,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 364,
+									"end": 365,
+									"name": "b"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 368,
+									"end": 369,
+									"value": 2,
+									"raw": "2"
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a `;` on a line of its own",
+							"start": 311,
+							"end": 340
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 435,
+					"end": 466,
+					"id": {
+						"type": "Identifier",
+						"start": 441,
+						"end": 442,
+						"name": "D"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 443,
+						"end": 466,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 447,
+								"end": 453,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 447,
+									"end": 448,
+									"name": "a"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 451,
+									"end": 452,
+									"value": 1,
+									"raw": "1"
+								}
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 457,
+								"end": 463,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 457,
+									"end": 458,
+									"name": "b"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 461,
+									"end": 462,
+									"value": 2,
+									"raw": "2"
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " one blank line where the author wrote one on each side",
+							"start": 376,
+							"end": 433
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 489,
+					"end": 529,
+					"id": {
+						"type": "Identifier",
+						"start": 495,
+						"end": 496,
+						"name": "E"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 497,
+						"end": 529,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 501,
+								"end": 507,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 501,
+									"end": 502,
+									"name": "a"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 505,
+									"end": 506,
+									"value": 1,
+									"raw": "1"
+								}
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 518,
+								"end": 526,
+								"static": false,
+								"computed": true,
+								"key": {
+									"type": "Identifier",
+									"start": 519,
+									"end": 520,
+									"name": "b"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 524,
+									"end": 525,
+									"value": 2,
+									"raw": "2"
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c",
+										"start": 510,
+										"end": 514
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " below a comment",
+							"start": 469,
+							"end": 487
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 531,
+					"end": 569,
+					"id": {
+						"type": "Identifier",
+						"start": 537,
+						"end": 538,
+						"name": "F"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 539,
+						"end": 569,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 543,
+								"end": 549,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 543,
+									"end": 544,
+									"name": "a"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 547,
+									"end": 548,
+									"value": 1,
+									"raw": "1"
+								},
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c",
+										"start": 550,
+										"end": 554
+									}
+								]
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 558,
+								"end": 566,
+								"static": false,
+								"computed": true,
+								"key": {
+									"type": "Identifier",
+									"start": 559,
+									"end": 560,
+									"name": "b"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 564,
+									"end": 565,
+									"value": 2,
+									"raw": "2"
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 572,
+					"end": 613,
+					"id": {
+						"type": "Identifier",
+						"start": 578,
+						"end": 579,
+						"name": "I"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 580,
+						"end": 613,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 584,
+								"end": 590,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 584,
+									"end": 585,
+									"name": "a"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 588,
+									"end": 589,
+									"value": 1,
+									"raw": "1"
+								}
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 602,
+								"end": 610,
+								"static": false,
+								"computed": true,
+								"key": {
+									"type": "Identifier",
+									"start": 603,
+									"end": 604,
+									"name": "b"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 608,
+									"end": 609,
+									"value": 2,
+									"raw": "2"
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c",
+										"start": 594,
+										"end": 598
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 639,
+					"end": 679,
+					"id": {
+						"type": "Identifier",
+						"start": 645,
+						"end": 646,
+						"name": "G"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 647,
+						"end": 679,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 651,
+								"end": 657,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 651,
+									"end": 652,
+									"name": "a"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 655,
+									"end": 656,
+									"value": 1,
+									"raw": "1"
+								}
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 668,
+								"end": 676,
+								"static": false,
+								"computed": true,
+								"key": {
+									"type": "Identifier",
+									"start": 669,
+									"end": 670,
+									"name": "b"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 674,
+									"end": 675,
+									"value": 2,
+									"raw": "2"
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c",
+										"start": 661,
+										"end": 665
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " ahead of a comment",
+							"start": 616,
+							"end": 637
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 722,
+					"end": 754,
+					"id": {
+						"type": "Identifier",
+						"start": 728,
+						"end": 729,
+						"name": "H"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 730,
+						"end": 754,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 734,
+								"end": 740,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 734,
+									"end": 735,
+									"name": "a"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 738,
+									"end": 739,
+									"value": 1,
+									"raw": "1"
+								}
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 743,
+								"end": 751,
+								"static": false,
+								"computed": true,
+								"key": {
+									"type": "Identifier",
+									"start": 744,
+									"end": 745,
+									"name": "b"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 749,
+									"end": 750,
+									"value": 2,
+									"raw": "2"
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " control: none written, none printed",
+							"start": 682,
+							"end": 720
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

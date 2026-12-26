@@ -92,13 +92,6 @@ impl<'a> Printer<'a> {
     ///
     /// If no comma is found at all the gap has no separator, and the check falls back to the
     /// element's end. Callers must pass `prev_end <= upper <= comma_bound`.
-    ///
-    /// The scan stays the **table-only** count rather than the strict intervening-line one,
-    /// and that is sound *here* rather than generally: once the separator is found the range
-    /// opens at `comma + 1`, where the only re-emitted delimiter that can follow is the next
-    /// element's own stripped `(` — which [`skip_stripped_open_paren`](super::calls::skip_stripped_open_paren)
-    /// already caps the range at. A `)` cannot appear after a separator comma, so the reading
-    /// that fabricates elsewhere has nothing to fabricate from.
     pub(crate) fn has_blank_line_after_comma(
         &self,
         prev_end: u32,
@@ -115,9 +108,9 @@ impl<'a> Printer<'a> {
             Some(comma) => (comma + 1, upper),
             None => (prev_end, upper),
         };
-        // The scan counts raw newlines, so it must not span a comment's bytes — including
-        // one this caller does not emit (an owned annotation leading the next element).
-        // See `blank_scan_start`.
+        // The scan reads raw bytes, so it must not span a comment's, including one this
+        // caller does not emit (an owned annotation leading the next element). See
+        // `blank_scan_start`.
         let check_start = self.blank_scan_start(after_comma, blank_upper);
         let check_end =
             super::calls::skip_stripped_open_paren(self.source, check_start, blank_upper);
@@ -236,8 +229,8 @@ impl<'a> Printer<'a> {
     /// **in source**: where a blank-line scan running *up to* `node_start` must **stop** —
     /// at the first comment physically in `[prev_end, node_start)`, else at `node_start`.
     ///
-    /// `has_blank_line_between*` is a raw newline count over a byte range: it cannot tell
-    /// a comment's own newlines from an author's blank line. So the scan must never span a
+    /// `has_blank_line_between` reads the raw bytes of a range: it cannot tell a comment's
+    /// own newlines from an author's blank line. So the scan must never span a
     /// comment's bytes — and "a comment" here means **every** comment in the gap, not just
     /// the ones this caller emits. An owned comment is printed by the node its token
     /// begins, but its bytes are still in the file; a scan that skipped it would read a

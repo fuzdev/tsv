@@ -133,7 +133,7 @@ impl<'a> Printer<'a> {
                 // whitespace and the terminator.
                 let glued_tail_blank = self
                     .glued_run_blank_anchor(&comments)
-                    .is_some_and(|end| self.has_blank_line_between_strict(end, case.span.start));
+                    .is_some_and(|end| self.has_blank_line_between(end, case.span.start));
                 if glued_tail_blank {
                     case_parts.push(d.literalline());
                     case_parts.push(d.hardline());
@@ -241,7 +241,13 @@ impl<'a> Printer<'a> {
                     self.comments_to_emit_between(prev_end, switch_body_end),
                 );
             } else {
-                self.push_trailing_body_comments(&mut case_parts, prev_end, switch_body_end, false);
+                self.push_trailing_body_comments(
+                    &mut case_parts,
+                    prev_end,
+                    switch_body_end,
+                    false,
+                    false,
+                );
             }
         }
 
@@ -558,9 +564,6 @@ impl<'a> Printer<'a> {
         // Set when the statement just emitted deferred a line comment past its own `;`, so
         // its doc ends on a later line than the `;` and cannot carry that line's comments.
         let mut prev_deferred_line_comment = false;
-        // …and set when that comment is inside a frozen slice, which holds the `;` behind it: the
-        // blank line below is then an ordinary one between two statements.
-        let mut prev_frozen_whole = false;
 
         let may_freeze = self.statement_list_may_freeze(body_has_comments);
         let label_parts_len = parts.len();
@@ -602,6 +605,7 @@ impl<'a> Printer<'a> {
                         prev_stmt_end,
                         prev_claim_anchor,
                         prev_deferred_line_comment,
+                        prev_run_tail_blank: blanks.run_tail_blank(),
                         has_comments: body_has_comments,
                     },
                     !trailing_semi_run,
@@ -612,11 +616,8 @@ impl<'a> Printer<'a> {
                     if slot.blank_above {
                         stmt_parts.push(d.hardline());
                     }
-                    directive_above |= self.push_orphaned_comment_run(
-                        &mut stmt_parts,
-                        &slot.comments,
-                        slot.search_end,
-                    );
+                    directive_above |=
+                        self.push_orphaned_comment_run(&mut stmt_parts, &slot.comments);
                     parts.push(d.indent(d.concat(&stmt_parts)));
                     prev_stmt_end = Some(stmt_end);
                 }
@@ -841,17 +842,7 @@ impl<'a> Printer<'a> {
                 let mut stmt_parts: DocBuf = smallvec![d.hardline()];
 
                 // Preserve blank lines between statements within case consequent.
-                //
-                // Suppressed when the previous statement DEFERRED. The deferred `//` is
-                // emitted from inside that statement's own doc, so the blank this scan
-                // finds sits between it and this run — and on the next pass, with the `;`
-                // glued, the pair are two ordinary LEADING comments, a position where the
-                // consequent drops the blank between them. Emitting it here would make
-                // pass 1 disagree with pass 2 (an F1 non-idempotency); the block and class
-                // lists preserve it in both passes and so keep it. A frozen statement's slice
-                // reprints the same way on every pass, so its blank stays.
                 if prev_stmt_end.is_some()
-                    && (!prev_deferred_line_comment || prev_frozen_whole)
                     && blanks.blank_before_leading_run(
                         self,
                         prev_end,
@@ -932,7 +923,6 @@ impl<'a> Printer<'a> {
             prev_stmt_end = Some(stmt_end);
             prev_claim_anchor = Some(prev_end);
             prev_deferred_line_comment = this_defers_line_comment;
-            prev_frozen_whole = holds_gap;
         }
 
         // The cursor travels out with the doc: it is already past every comment this

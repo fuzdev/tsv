@@ -16,4 +16,9 @@
 		// comment 1
 		// comment 2
 		items.filter((x) => x).length;
+
+	// Case 4: A block comment on its own line before .length
+	const d =
+		/* comment */
+		items.filter((x) => x).length;
 </script>

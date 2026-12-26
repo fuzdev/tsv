@@ -603,7 +603,7 @@ impl<'a> Printer<'a> {
         let next = self.blank_scan_end(resume, body_start);
         Some(ArrowGapGluedHead {
             resume,
-            blank_below: self.has_blank_line_between_strict(resume, next),
+            blank_below: self.has_blank_line_between(resume, next),
         })
     }
 

@@ -9,7 +9,8 @@ Prettier's relocation shape depends on the trailing member: a plain `.length`
 gets the comment on its own line under `=`; an **optional** `?.length` instead
 trails the comment on the `=` line itself (`const b = // comment`) and de-indents
 the value (changed in prettier-plugin-svelte 4.x — 3.5.2 used the own-line form
-for both). tsv preserves the user's placement in either case.
+for both). tsv preserves the user's placement in either case. A block comment on its own line opens the chain
+the same way.
 
 That optional-chain shape is also **non-idempotent** under prettier: the first pass
 puts the value at one indent, a second pass re-indents it to two — so prettier never

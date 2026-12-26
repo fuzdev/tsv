@@ -45,6 +45,11 @@ pub(in crate::printer) struct StatementBlankScan {
     /// statement's own tail rather than about the gap that follows it — no upper bound the
     /// asking gap picks can reach inside a span the walk has already left behind.
     content_tail_blank: bool,
+    /// The same fact about a dropped `;`'s orphan comment run: a blank line stands between its
+    /// last comment and the `;` (`// c⏎⏎;`). `false` once a statement prints. Apart from
+    /// `content_tail_blank` because the two seams that read only this one — the next orphan
+    /// run and the end-of-body run — do their own scan below a statement.
+    run_tail_blank: bool,
 }
 
 impl StatementBlankScan {
@@ -53,7 +58,15 @@ impl StatementBlankScan {
             anchor: start,
             bound: u32::MAX,
             content_tail_blank: false,
+            run_tail_blank: false,
         }
+    }
+
+    /// Whether the last thing printed is an orphan comment run that a blank line parts from
+    /// its `;`. The run itself prints no blank below its last comment
+    /// ([`Printer::push_orphaned_comment_run`]), so whatever stands below asks here.
+    pub(in crate::printer) fn run_tail_blank(&self) -> bool {
+        self.run_tail_blank
     }
 
     /// Where the blank question measures FROM.
@@ -78,19 +91,15 @@ impl StatementBlankScan {
     /// the reason this type exists.
     pub(in crate::printer) fn blank_before(&self, printer: &Printer<'_>, check_end: u32) -> bool {
         self.content_tail_blank
+            || self.run_tail_blank
             || printer.has_blank_line_between(self.anchor, self.bound(check_end))
     }
 
-    /// Content reached the output (a statement, or a dropped `;`'s orphan comment run), so
-    /// the two cursors rejoin and nothing is in the way any more.
-    ///
-    /// `content_tail_blank` is the new anchor's own [`Self::blank_before`] arm — `false` for
-    /// an orphan comment run, which is not a statement and so has no terminator to be
-    /// separated from.
-    pub(in crate::printer) fn printed(&mut self, end: u32, content_tail_blank: bool) {
-        self.anchor = end;
-        self.bound = u32::MAX;
-        self.content_tail_blank = content_tail_blank;
+    /// A dropped `;`'s orphan comment run reached the output: it is content, so the two cursors
+    /// rejoin and nothing is in the way any more. `tail_blank` is [`Self::run_tail_blank`].
+    fn printed_run(&mut self, end: u32, tail_blank: bool) {
+        *self = Self::new(end);
+        self.run_tail_blank = tail_blank;
     }
 
     /// Advance over a statement the walk PRINTED — the loop-tail both statement walks run.
@@ -118,10 +127,8 @@ impl StatementBlankScan {
         stmt: &ast::Statement,
         frozen: bool,
     ) {
-        self.printed(
-            prev_end.max(stmt.span().end),
-            printer.statement_content_tail_blank(stmt, frozen),
-        );
+        *self = Self::new(prev_end.max(stmt.span().end));
+        self.content_tail_blank = printer.statement_content_tail_blank(stmt, frozen);
     }
 
     /// Whether the separator before a statement's LEADING RUN must hoist an author blank
@@ -234,6 +241,8 @@ pub(in crate::printer) struct OrphanSemiCursor {
     /// The previous statement deferred a line comment past its own `;`, so it trailed
     /// NOTHING on that line ([`Printer::terminator_defers_line_comment`]).
     pub prev_deferred_line_comment: bool,
+    /// [`StatementBlankScan::run_tail_blank`], for the run of an earlier dropped `;`.
+    pub prev_run_tail_blank: bool,
     /// The list's zero-comment fast gate — see `body_has_comments` in
     /// [`Printer::build_statement_list_docs_into`].
     pub has_comments: bool,
@@ -254,8 +263,8 @@ pub(in crate::printer) struct OrphanSemiCursor {
 /// `switch/consequent_empty_statement_run_multiline_trailer`), the blank question's axis
 /// (in-source vs to-emit), and the claim-anchor update. Each is stated once here.
 pub(in crate::printer) struct OrphanSemiSlot<'c> {
-    /// Upper bound of this `;`'s slot: the run emitter's own bound, the blank scan's far
-    /// end, and the position the comment cursor advances to.
+    /// Upper bound of this `;`'s slot: the far end of its blank scans, and the position the
+    /// comment cursor advances to.
     pub search_end: u32,
     /// The comments this slot must print; empty when it claims none. Mutable because the
     /// block walk's first slot must still drop what the opening `{`'s line already carries.
@@ -301,10 +310,14 @@ impl OrphanSemiSlot<'_> {
         if self.claims {
             *prev_end = self.search_end;
         }
-        if self.comments.is_empty() {
-            blanks.skipped_semi(printer, semi_start);
+        if let Some(last) = self.comments.last() {
+            // Asked of a truly empty line: the slot's own `;` can stand between the comment and
+            // `search_end`, and so can the `;` of the statement that handed its gap over
+            // (`a()⏎// c⏎;⏎;`).
+            let tail_blank = printer.has_blank_line_between(last.span.end, self.search_end);
+            blanks.printed_run(self.search_end, tail_blank);
         } else {
-            blanks.printed(self.search_end, false);
+            blanks.skipped_semi(printer, semi_start);
         }
     }
 }
@@ -325,6 +338,9 @@ pub(in crate::printer) struct StatementListTail {
     /// are still UNCLAIMED — the caller's end-of-body emitter must print them, and must
     /// not advance its anchor past them first.
     pub claims_trailing: bool,
+    /// [`StatementBlankScan::run_tail_blank`] at the end of the list: the blank line the
+    /// caller's end-of-body run owes ahead of its first comment.
+    pub run_tail_blank: bool,
 }
 
 impl<'a> Printer<'a> {
@@ -421,6 +437,15 @@ impl<'a> Printer<'a> {
         if content_end == full_end {
             return false;
         }
+        // A frozen statement down the tail prints its own slice, whatever froze it: the question
+        // is that statement's. One with no tail of its own (`export⏎// prettier-ignore⏎type A = B⏎⏎;`)
+        // leaves it to this one.
+        if !frozen
+            && let Some(inner) = self.frozen_tail_statement(stmt)
+            && self.statement_content_end(inner) != inner.span().end
+        {
+            return self.statement_content_tail_blank_walk(inner, true);
+        }
         // A `//` in the tail holds a frozen slice open to the authored `;`
         // ([`Self::frozen_statement_slice`]), so the slice has printed the whole tail, a blank
         // below the comment included.
@@ -465,9 +490,8 @@ impl<'a> Printer<'a> {
     /// Measured from the COMMENT cursor (nothing has printed since) up to the first comment
     /// PHYSICALLY in the slot, so the count never crosses comment bytes (`docs/comments.md`
     /// hazard 5) and an owned comment sitting ahead of the run's own first member still stops
-    /// it. Both statement walks ask it here; the consequent's copy had measured to the first
-    /// comment it EMITS instead — the same in-source-vs-to-emit drift the leading run's own
-    /// question carried ([`StatementBlankScan::blank_before_leading_run`]).
+    /// it. Only a truly empty line counts: the `;` of the statement above can stand alone on one
+    /// there (`a()⏎;⏎// c⏎;`). Both statement walks ask it here.
     fn blank_before_orphan_run(&self, prev_end: u32, search_end: u32) -> bool {
         self.has_blank_line_between(prev_end, self.blank_scan_end(prev_end, search_end))
     }
@@ -584,7 +608,8 @@ impl<'a> Printer<'a> {
             // never reaches it either.
             blank_above: !comments.is_empty()
                 && cursor.prev_stmt_end.is_some()
-                && self.blank_before_orphan_run(cursor.prev_end, search_end),
+                && (cursor.prev_run_tail_blank
+                    || self.blank_before_orphan_run(cursor.prev_end, search_end)),
             search_end,
             comments,
             claims,
@@ -761,6 +786,7 @@ impl<'a> Printer<'a> {
                 tail.prev_end,
                 block_end,
                 tail.claims_trailing,
+                tail.run_tail_blank,
             );
         }
 
@@ -923,6 +949,7 @@ impl<'a> Printer<'a> {
                         prev_stmt_end,
                         prev_claim_anchor,
                         prev_deferred_line_comment,
+                        prev_run_tail_blank: blanks.run_tail_blank(),
                         has_comments: body_has_comments,
                     },
                     true,
@@ -944,8 +971,7 @@ impl<'a> Printer<'a> {
                     } else if has_leading {
                         body_parts.push(d.hardline());
                     }
-                    directive_above |=
-                        self.push_orphaned_comment_run(body_parts, &slot.comments, slot.search_end);
+                    directive_above |= self.push_orphaned_comment_run(body_parts, &slot.comments);
                     prev_stmt_end = Some(stmt_end);
                 }
 
@@ -1102,6 +1128,7 @@ impl<'a> Printer<'a> {
             prev_end,
             last_stmt_end: prev_stmt_end,
             claims_trailing: prev_deferred_line_comment,
+            run_tail_blank: blanks.run_tail_blank(),
         }
     }
 

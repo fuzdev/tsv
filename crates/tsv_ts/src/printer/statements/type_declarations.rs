@@ -1443,7 +1443,13 @@ impl<'a> Printer<'a> {
 
             // Handle trailing comments after the last member
             if body_has_comments {
-                self.push_trailing_body_comments(&mut member_parts, prev_end, body_end, false);
+                self.push_trailing_body_comments(
+                    &mut member_parts,
+                    prev_end,
+                    body_end,
+                    false,
+                    false,
+                );
             }
 
             parts.push(d.indent_hardline(d.concat(&member_parts)));
@@ -1785,6 +1791,7 @@ impl<'a> Printer<'a> {
                         tail.prev_end,
                         body_end,
                         tail.claims_trailing,
+                        tail.run_tail_blank,
                     );
 
                     parts.push(d.indent_hardline(d.concat(&stmt_parts)));

@@ -558,9 +558,9 @@ impl<'a> Printer<'a> {
     /// hangs the value — or where they left a blank line above the value, which then survives
     /// below the run.
     ///
-    /// The blank scan is the STRICT one ([`Self::has_blank_line_between_strict`]), the same
+    /// The blank scan is [`Self::has_blank_line_between`], the same
     /// question [`Self::push_blank_preserving_hardline`] answers for the run's own separators
-    /// and so the same spelling, never the table-only newline count: `value_start` is a span
+    /// and so the same spelling, never a count of newlines: `value_start` is a span
     /// start, and at the EXPRESSION gaps the parser discards a grouping paren, so for a
     /// parenthesized branch it lies INSIDE the stripped shell and a counting scan reads the
     /// `(`'s two line breaks as an author blank (`a ? /* c */⏎(⏎b⏎) : c` grew one, and since
@@ -581,10 +581,7 @@ impl<'a> Printer<'a> {
         value_start: u32,
     ) -> ConditionalBranchPlacement {
         let blank_before = run.last().is_some_and(|c| {
-            self.has_blank_line_between_strict(
-                c.span.end,
-                self.blank_scan_end_after(c, value_start),
-            )
+            self.has_blank_line_between(c.span.end, self.blank_scan_end_after(c, value_start))
         });
         ConditionalBranchPlacement {
             on_own_line: run.last().is_some_and(|c| !self.comment_hugs_next(c)) || blank_before,
@@ -900,10 +897,10 @@ impl<'a> Printer<'a> {
     /// leading `literalline`; without one the caller's `sep` stands.
     ///
     /// The single statement of "does an author blank survive here?" — always asked with
-    /// [`Self::has_blank_line_between_strict`], never the table-only
-    /// [`Self::has_blank_line_between`], whose newline count can be met by a delimiter
-    /// the printer emits between two spans (see that method's rustdoc: reading one as a
-    /// blank is a one-shot non-idempotency). A site that re-derives this pays that bug.
+    /// [`Self::has_blank_line_between`], never a count of newlines, which a delimiter
+    /// the printer emits between two spans can meet (see that method's rustdoc: reading
+    /// one as a blank is a one-shot non-idempotency). A site that re-derives this pays that
+    /// bug.
     pub(crate) fn push_blank_preserving_separator(
         &self,
         parts: &mut DocBuf,
@@ -912,7 +909,7 @@ impl<'a> Printer<'a> {
         sep: DocId,
     ) {
         let d = self.d();
-        if self.has_blank_line_between_strict(comment_end, next) {
+        if self.has_blank_line_between(comment_end, next) {
             parts.push(d.literalline());
             parts.push(d.hardline());
         } else {
@@ -1043,21 +1040,20 @@ impl<'a> Printer<'a> {
         (from, bound)
     }
 
-    /// Whether `[from, next)` holds a **truly blank line** — two newlines with nothing
-    /// but horizontal whitespace between them.
+    /// Whether `[from, next)` holds a **blank line** — two newlines with nothing but spaces and
+    /// tabs between them. A line holding any other whitespace (a form feed, an NBSP) is not
+    /// blank, as in prettier's `isNextLineEmpty`.
     ///
-    /// [`Self::has_blank_line_between`] reads the line-break table and counts newlines
-    /// without looking at what sits between them, and either endpoint of this gap can be
-    /// a node span that excludes a delimiter the printer still emits — a grouping paren
-    /// the value's span starts inside (`const y =⏎// c⏎(⏎  a = b // c2⏎);`). The newline
-    /// before that `(` and the one after it then read as an author blank line, one is
-    /// emitted, and the next pass reads it back as real: a one-shot non-idempotency.
+    /// ⚠️ **Never a count of newlines.** Either endpoint can be a node span that excludes a
+    /// glyph standing on a line of its own: a grouping paren the value's span starts inside
+    /// (`const y =⏎// c⏎(⏎  a = b // c2⏎);`), a separator, a dropped `;`. The newlines on either
+    /// side of it then read as an author blank line, one is emitted, and the next pass reads it
+    /// back as real.
     ///
-    /// The table lookup is kept as the fast reject — fewer than two newlines is
-    /// conclusive — so only the rare positive pays the byte scan
-    /// ([`printing::has_blank_line_between_strict`], the shared statement of the
-    /// intervening-line rule), over a gap that is whitespace and at most a delimiter or
-    /// two.
+    /// The line-break table is the fast reject — fewer than two newlines is conclusive — so
+    /// only the rare positive pays the byte scan ([`printing::has_blank_line_between_strict`]),
+    /// over a gap that is whitespace and at most a delimiter or two. It is a *layout* read, so
+    /// the answer is erased with the table in the canonical reprint ([`Self::set_canonical`]).
     ///
     /// ⚠️ **A stripped paren's HEAD in front of content is not part of the gap.** When `next`
     /// is where content starts rather than a comment, the `(` run directly ahead of it is a
@@ -1070,18 +1066,36 @@ impl<'a> Printer<'a> {
     /// seam draws with [`Self::element_shell_end`]. Reading the paren's blank moved layout at
     /// every leading run a stripped paren can follow — a call opened around a lone argument
     /// (`fn(/* c */⏎(⏎⏎b))`), a ternary broke — each form its own fixed point.
-    pub(in crate::printer) fn has_blank_line_between_strict(&self, from: u32, next: u32) -> bool {
-        self.has_blank_line_between(from, next)
-            && printing::has_blank_line_between_strict(
-                self.source,
-                from,
-                self.shell_head_start(from, next),
-            )
+    #[inline]
+    pub(crate) fn has_blank_line_between(&self, from: u32, next: u32) -> bool {
+        self.spans_two_newlines(from, next)
+            // An empty line right behind `from`, the common gap, needs neither walk.
+            && (self.source.as_bytes()[from as usize..].starts_with(b"\n\n")
+                || printing::has_blank_line_between_strict(
+                    self.source,
+                    from,
+                    self.shell_head_start(from, next),
+                ))
+    }
+
+    /// Whether two newlines or more stand in `[from, next)`, whatever stands between them. No
+    /// blank-line question, for which there is [`Self::has_blank_line_between`]: a comment, a `)`
+    /// or a `;` on a line of its own meets this as an empty line does. It answers for a gap that a
+    /// comment on its own line opens too (a member chain's), and is that method's fast reject.
+    /// A *layout* read, as that one is.
+    #[inline]
+    pub(crate) fn spans_two_newlines(&self, from: u32, next: u32) -> bool {
+        printing::has_blank_line_between_scan(
+            self.source.as_bytes(),
+            self.layout_line_breaks,
+            from,
+            next,
+        )
     }
 
     /// Where the stripped paren shell in front of `next` begins: the first `(` of the run of
     /// `(` and whitespace that ends at `next`, or `next` itself when that run holds no `(`,
-    /// when `next` starts a comment (see [`Self::has_blank_line_between_strict`]), or where
+    /// when `next` starts a comment (see [`Self::has_blank_line_between`]), or where
     /// the run is cut short at `from`.
     ///
     /// The whitespace class is ASCII only, deliberately: any other byte ends the run, which
@@ -2326,8 +2340,7 @@ impl<'a> Printer<'a> {
             // blank above a body block's `{`"). Only meaningful where the separator is a `hardline`:
             // an inline run has no lines to separate.
             let blank_before = prev_was_line
-                && prev_end
-                    .is_some_and(|p| self.has_blank_line_between_strict(p, comment.span.start));
+                && prev_end.is_some_and(|p| self.has_blank_line_between(p, comment.span.start));
 
             match spacing {
                 CommentSpacing::Leading => {
@@ -2965,7 +2978,7 @@ impl<'a> Printer<'a> {
             && (first_shares_anchor_line
                 || !(first_opens_own_line || self.is_own_line_comment(comment)))
             && !(glue.blank_forces_own_line()
-                && self.has_blank_line_between_strict(comment.span.end, next))
+                && self.has_blank_line_between(comment.span.end, next))
         {
             // A block with a newline *after* its `*/` but none before its `/*`:
             // prettier's `printLeadingComment` emits a soft `line` here, so what
@@ -3547,7 +3560,7 @@ impl<'a> Printer<'a> {
                     // The blank line goes AHEAD of the hang's own hardline: inside the indent
                     // it would carry the indent as trailing whitespace and drop the next line
                     // to column 0.
-                    if self.has_blank_line_between_strict(comment.span.end, next) {
+                    if self.has_blank_line_between(comment.span.end, next) {
                         debug_assert!(
                             leading.is_empty(),
                             "no own-line comment precedes a same-line one"

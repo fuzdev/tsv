@@ -46,6 +46,9 @@ shape.
 A blank *above* the comment is a different question and stays erased in both — it sits
 against the delimiter, where every bracket drops it. That control is in `input.svelte` too.
 
+A stray `;` alone on the line below the pulled comment prints nothing, and its line is no blank
+one (`unformatted_ours_stray_semi.svelte`).
+
 Dropping the blank here, on the reading that a blank directly under a container's
 opening line is that container's **leading-gap** blank, is the wrong reading; the derivation —
 and why the answer is one value for the whole delimiter family —

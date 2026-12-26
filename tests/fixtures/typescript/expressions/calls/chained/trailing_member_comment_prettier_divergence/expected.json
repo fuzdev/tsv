@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 504,
+	"end": 628,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -63,17 +63,29 @@
 			"value": " comment 2",
 			"start": 470,
 			"end": 482
+		},
+		{
+			"type": "Line",
+			"value": " Case 4: A block comment on its own line before .length",
+			"start": 496,
+			"end": 553
+		},
+		{
+			"type": "Block",
+			"value": " comment ",
+			"start": 593,
+			"end": 606
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 503,
+		"end": 627,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 494,
+			"end": 618,
 			"body": [
 				{
 					"type": "VariableDeclaration",
@@ -389,6 +401,104 @@
 							"value": " Case 3: Multiple comments before .length",
 							"start": 372,
 							"end": 415
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 555,
+					"end": 617,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 561,
+							"end": 616,
+							"id": {
+								"type": "Identifier",
+								"start": 561,
+								"end": 562,
+								"name": "d"
+							},
+							"init": {
+								"type": "MemberExpression",
+								"start": 565,
+								"end": 616,
+								"object": {
+									"type": "CallExpression",
+									"start": 565,
+									"end": 590,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 565,
+										"end": 580,
+										"object": {
+											"type": "Identifier",
+											"start": 565,
+											"end": 570,
+											"name": "items"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 574,
+											"end": 580,
+											"name": "filter"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [
+										{
+											"type": "ArrowFunctionExpression",
+											"start": 581,
+											"end": 589,
+											"id": null,
+											"expression": true,
+											"generator": false,
+											"async": false,
+											"params": [
+												{
+													"type": "Identifier",
+													"start": 582,
+													"end": 583,
+													"name": "x"
+												}
+											],
+											"body": {
+												"type": "Identifier",
+												"start": 588,
+												"end": 589,
+												"name": "x"
+											}
+										}
+									],
+									"optional": false
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 610,
+									"end": 616,
+									"name": "length",
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " comment ",
+											"start": 593,
+											"end": 606
+										}
+									]
+								},
+								"computed": false,
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Case 4: A block comment on its own line before .length",
+							"start": 496,
+							"end": 553
 						}
 					]
 				}

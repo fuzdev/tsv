@@ -413,6 +413,39 @@ impl<'a> Printer<'a> {
         self.trivia_run_start(span.start, span.start + content.len() as u32)
     }
 
+    /// Whether a directive freezes `inner`, the statement `stmt` ends with
+    /// ([`Self::statement_tail`]). Asked of the gap right above `inner`: what stands ahead of it
+    /// in `stmt` (a header's parens, an `if`'s consequent) can hold a directive of its own.
+    fn tail_statement_frozen(&self, stmt: &ast::Statement, inner: &ast::Statement) -> bool {
+        let inner_start = inner.span().start;
+        self.has_format_ignore
+            && self.member_gap_frozen(
+                self.trivia_run_start(stmt.span().start, inner_start),
+                inner_start,
+            )
+    }
+
+    /// The statement down `stmt`'s tail that a directive inside `stmt` freezes, the outermost
+    /// where there are two.
+    pub(in crate::printer) fn frozen_tail_statement<'s>(
+        &self,
+        mut stmt: &'s ast::Statement,
+    ) -> Option<&'s ast::Statement>
+    where
+        'a: 's,
+    {
+        if !self.has_format_ignore {
+            return None;
+        }
+        while let Some(inner) = self.statement_tail(stmt) {
+            if self.tail_statement_frozen(stmt, inner) {
+                return Some(inner);
+            }
+            stmt = inner;
+        }
+        None
+    }
+
     /// Where the run of TRIVIA ending at `end` begins — walking back over ECMAScript
     /// whitespace and whole comments alternately, never below `floor`.
     ///

@@ -1067,13 +1067,11 @@ impl<'a> Printer<'a> {
 
     /// Build the run for comments **orphaned by a dropped statement** — a bare `;`
     /// (`EmptyStatement`) never prints in a body list, so the comments in its gap have
-    /// no node to lead. `gap_end` is a source position, not something that will be
-    /// emitted.
-    ///
-    /// So the last comment must not glue to `gap_end`, and takes no separator at all —
-    /// the caller's own next emission supplies it. Only an author blank line is recorded
-    /// (a bare `literalline`, which the caller's hardline completes), because the
-    /// caller's gap check starts later in the source and cannot rediscover it.
+    /// no node to lead, and nothing for the last one to glue to: it takes no separator at all —
+    /// the caller's own next emission supplies it, and an author blank line below the run
+    /// with it (`StatementBlankScan::run_tail_blank`). Printed here, that blank would stand
+    /// at the end of a list with nothing below it, and twice above a statement whose own scan
+    /// finds the one on the other side of the `;`.
     ///
     /// Every *other* comment in the run leads the next comment, which is an ordinary
     /// leading run's step ([`Self::push_led_comment`]).
@@ -1093,7 +1091,6 @@ impl<'a> Printer<'a> {
         &self,
         parts: &mut DocBuf,
         comments: &[&ast::Comment],
-        gap_end: u32,
     ) -> bool {
         let mut opens_line = true;
         let mut lone_directive = false;
@@ -1104,9 +1101,6 @@ impl<'a> Printer<'a> {
                     != LeadingSeparator::Space
             } else {
                 parts.push(self.build_comment_doc(comment));
-                if self.has_blank_line_between(comment.span.end, gap_end) {
-                    parts.push(self.d().literalline());
-                }
                 true
             };
             lone_directive |= opens_line
@@ -1151,18 +1145,25 @@ impl<'a> Printer<'a> {
     /// ([`Self::terminator_defers_line_comment`]) trailed nothing, so it passes `true` and
     /// this run claims them. Skipping them in BOTH places is a dropped comment — and with
     /// no further item in the list, this emitter is the last chance to print them.
+    ///
+    /// `blank_above` says a blank line stands above the first comment whatever the gap from
+    /// `prev_end` holds: the list ended in a dropped `;` that carries one past it
+    /// (`StatementListTail::run_tail_blank`). In the gap itself only a truly empty line
+    /// counts. A `;` that prints nothing can stand in it alone on its line (`a()⏎;⏎// c⏎}`).
     pub(crate) fn push_trailing_body_comments(
         &self,
         parts: &mut DocBuf,
         prev_end: u32,
         body_end: u32,
         claims_trailing: bool,
+        blank_above: bool,
     ) -> bool {
         self.push_trailing_closer_comments(
             parts,
             prev_end,
             body_end,
             claims_trailing,
+            blank_above,
             self.d().hardline(),
         )
     }
@@ -1185,6 +1186,7 @@ impl<'a> Printer<'a> {
         prev_end: u32,
         body_end: u32,
         claims_trailing: bool,
+        mut blank_above: bool,
         separator: DocId,
     ) -> bool {
         // No comment in the gap: nothing is emitted, and the shell-end scan below only
@@ -1231,13 +1233,14 @@ impl<'a> Printer<'a> {
                 // A pair the author GLUED onto one line keeps that line
                 // ([`Self::trailing_run_hugs_previous`], the run's shared question).
                 // The non-glue arm is this walk's own — the separator is the CALLER's, and
-                // its blank scan reads the loose newline count from the already-peeled
-                // `last_pos` — so it asks the predicate rather than routing through
-                // [`Self::push_trailing_run_separator`].
+                // its blank scan starts at the already-peeled `last_pos` — so it asks the
+                // predicate rather than routing through [`Self::push_trailing_run_separator`].
                 if self.trailing_run_hugs_previous(prev_emitted, comment.span.start) {
                     parts.push(d.text(" "));
                 } else {
-                    if self.has_blank_line_between(last_pos, comment.span.start) {
+                    if std::mem::take(&mut blank_above)
+                        || self.has_blank_line_between(last_pos, comment.span.start)
+                    {
                         parts.push(d.literalline());
                     }
                     parts.push(separator);
@@ -2631,7 +2634,7 @@ impl<'a> Printer<'a> {
             // leads the element, where prettier drops it. Defensible — the author did
             // write the blank, and the result is stable — but it is a divergence, not
             // an equivalence.
-            BlankRule::AfterComma => self.has_blank_line_between_strict(from, next_lead),
+            BlankRule::AfterComma => self.has_blank_line_between(from, next_lead),
             // Bailed out above; spelled here so the match stays total.
             BlankRule::None => false,
         }

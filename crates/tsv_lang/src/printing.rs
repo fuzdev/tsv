@@ -730,12 +730,15 @@ pub fn has_blank_line_between(source: &str, prev_end: u32, curr_start: u32) -> b
 /// Check if there's a truly blank line between two positions in source.
 ///
 /// Unlike [`has_blank_line_between`] which just counts newlines, this function
-/// verifies that an intermediate line contains only whitespace. This correctly
+/// verifies that an intermediate line contains only spaces and tabs. This correctly
 /// handles cases where the parser strips grouping parentheses, leaving closing
 /// `)` characters between newlines that look like blank lines to newline-counting
 /// checks.
 ///
-/// Returns `true` if there's a line containing only whitespace between two
+/// A line holding any other whitespace (a form feed, an NBSP, a BOM) is not blank, which is
+/// prettier's reading: its `isNextLineEmpty` skips spaces and tabs alone.
+///
+/// Returns `true` if there's a line containing only spaces and tabs between two
 /// newlines in the range `[prev_end, curr_start)`.
 ///
 /// # Examples
