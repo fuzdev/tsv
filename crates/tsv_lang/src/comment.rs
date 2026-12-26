@@ -38,7 +38,7 @@ pub struct Comment {
     /// offset) beside `line`/`column`.
     //
     // TODO: a per-comment provenance flag stands in for structure in the detached-comment
-    // model. Once an LSP/linter consumer arrives, promote to a structural attachment (a
+    // model. Once a linter consumer arrives, promote to a structural attachment (a
     // parallel comment collection on the language root, or per-element attachment if a
     // richer model is needed).
     pub from_template_reader: bool,

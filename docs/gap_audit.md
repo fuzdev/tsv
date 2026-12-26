@@ -383,8 +383,8 @@ quiet about it until now.
 
 ## Scope — what a green run does not prove
 
-Two limits compose, and neither is visible in a `✓`. Both are detailed in the module docs;
-the short version:
+Three limits compose, and none is visible in a `✓`. The module docs detail them; the short
+version:
 
 - **The ledger's scope.** Both comment carriers count: the **detached** comments a format
   entry registers, and the **AST-node** ones — a Svelte `<!-- … -->` and a CSS in-block
@@ -393,6 +393,10 @@ the short version:
   so there is nothing to register (that surface belongs to the
   [comment census](audits.md#comment-census-audit-censusaudit)). CSS also has no line
   comments, so the `line` payload is inert in a `.css` file.
+- **No second pass.** Each injected file is formatted once and graded on its comments, on `//`
+  swallows and on whether the output reparses. An injected comment that makes the output change
+  on the next format is not reported. No payload opens with a line break either, so a comment on
+  a line of its own is tried only where the seed already breaks the line.
 - **`code_regions`' reach.** A gap the region walk doesn't name is a gap never probed. Today
   a `.svelte` file's `<style>` content is unprobed — so a Svelte fixture containing only a
   `<style>` block yields **zero sites**. `Root::css`'s `content_span` names it in a line, and

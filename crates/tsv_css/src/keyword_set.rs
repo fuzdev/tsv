@@ -33,9 +33,9 @@
 //! formatted output** (a `Color::Named` prints its value's own source bytes, exactly as the
 //! `Identifier` it would otherwise have been does), nor on the wire (the writer slices a
 //! declaration's value from the source and never walks the `CssValue`), so no corpus diff can
-//! grade it; a lookup that wrongly rejected `red` would pass every gate this repo has. The
-//! linter and LSP are to read the classification directly, where a wrong answer is a wrong
-//! diagnostic. Until they do, the generated test is the only thing standing under it. The unit
+//! grade it; a lookup that wrongly rejected `red` would pass every gate this repo has. A
+//! linter would read the classification directly, where a wrong answer is a wrong
+//! diagnostic. With none built, the generated test is the only thing standing under it. The unit
 //! set does show in the output, in a unit's case and a `@media` number, but only for the units
 //! a test document holds. So the test ships with every set.
 

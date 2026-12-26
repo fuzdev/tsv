@@ -75,7 +75,7 @@
 //!
 //! ## Scope — what a green run does NOT prove
 //!
-//! Two limits compose, and neither is visible in a `✓`.
+//! Three limits compose, and none is visible in a `✓`.
 //!
 //! The audit inherits **the ledger's scope** exactly. That scope now covers both the
 //! **detached** comments a format entry registers AND the **AST-node** comments — a Svelte
@@ -93,6 +93,9 @@
 //! **zero sites** — a queued follow-up rather than a scope limit (the ledger guards CSS
 //! in-block comments, and a discovery run over the region found real drops), see that
 //! function's TODO.
+//!
+//! And it formats each injected file **once**: an injected comment that makes the output
+//! change on the next format is not reported.
 //!
 //! ## Structure
 //!

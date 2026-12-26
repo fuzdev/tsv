@@ -126,8 +126,7 @@ fixtures linked in this entry's opening paragraphs and its region-keyed reading
 divergence is the region whose `<` is NOT the `>`'s direct left operand — a `>` the region
 reaches before its own close, an authored pair around an earlier sibling, a prefix shell, a
 shift. The clarity pair also settles the index one parse oracle alone reads a type through
-(below): where tsv once left the chain bare there, the pair now states the comparison tsv
-reads, for every parser.
+(below): it states the comparison tsv reads, for every parser.
 
 Two printer moves reach it, and both are line breaks:
 
@@ -153,14 +152,14 @@ Two printer moves reach it, and both are line breaks:
   and **width alone** reaches the same place on plain identifiers, with no comment, blank
   or object anywhere in the line
   ([relational_chain_type_arg_parens_long](../tests/fixtures/typescript/expressions/binary/relational_chain_type_arg_parens_long/)).
-  Both formatters now print the pair there, at every width.
+  Both formatters print the pair there, at every width.
 - **No break at all, and a parser that reads the flat line differently.** A chain whose
   right operand is a regular expression opening with `=` (`f < T > /= c/g`) is the chain to
   tsc and tsv — a same-line `/=` can start an expression, so no list closes before it — but
   inside a paren or a call argument list acorn-typescript reads the bare line as an
   instantiation assigned to by `/=` (`f<T> /= (c / g)`), a reading its skipped target check
   lets through ([conformance_svelte_ts.md §TypeScript Corrections](./conformance_svelte_ts.md#typescript-corrections)).
-  Prettier's flat `g(f < T > /= c/g)` is that ambiguous spelling; tsv's pair settles it —
+  The flat `g(f < T > /= c/g)` is that ambiguous spelling, and the pair both formatters print settles it —
   [relational_chain_type_arg_parens_regex_follow](../tests/fixtures/typescript/expressions/binary/relational_chain_type_arg_parens_regex_follow/).
 - **No break at all, and a follower acorn-typescript asks about differently.** tsc refuses a
   list ahead of a `<`, a `>`, a `+` or a `-` before it asks about a line break, so a chain
@@ -169,9 +168,8 @@ Two printer moves reach it, and both are line breaks:
   line break first for `+` / `-`, and never refuses a `<`: it reads `f<T>⏎+c` as an
   instantiation added to `c`, and the bare `f<T><U>(z)` — on one line or two — as a call
   with a second list, `(f<T>)<U>(z)` ([conformance_svelte_ts.md §TypeScript Corrections](./conformance_svelte_ts.md#typescript-corrections),
-  "A `<`, `+` or `-` after a would-be type-argument close"). Prettier's bare chain
-  `f < T > <U>z` keeps the ambiguity — acorn-typescript reads `f<T>` compared against `U` and
-  `z` — and tsv's pair settles it, the authored second-list spelling normalizing to it too —
+  "A `<`, `+` or `-` after a would-be type-argument close"). The bare chain `f < T > <U>z` keeps the ambiguity — acorn-typescript reads `f<T>` compared
+  against `U` and `z` — and the pair settles it, the authored second-list spelling normalizing to it too —
   [relational_chain_type_arg_parens_unary_follow](../tests/fixtures/typescript/expressions/binary/relational_chain_type_arg_parens_unary_follow/),
   [relational_chain_type_arg_parens_assertion_follow](../tests/fixtures/typescript/expressions/binary/relational_chain_type_arg_parens_assertion_follow/),
   and on a `new` callee, in member and call chains and in a template —
@@ -192,13 +190,16 @@ The repair is the pair around the `>`'s LEFT operand — `(fn < A[T]) > (t, u)`,
 `(x < y) > { a: 1 }` — the same tree in the spelling every parser reads alike, and tsv
 both synthesizes and retains it. The rule is **layout-blind**: whether the `>` ends a line
 is not knowable where parens are decided, so the pair stands at every width, the ones that
-never break included. And it is **region-keyed** rather than shape-keyed: it fires only
-where the region between the `<` and the `>` would parse as a type-argument list, so an
-operand that is no type keeps the chain bare — `x < 1 + 2 > (t, u)`, `x < this.a > (t, u)`
-and `p < string$ ? q : r > (t, u)`, the sets
+never break included. And the rule is **region-keyed** rather than shape-keyed: the pair is
+owed where the region between the `<` and the `>` would parse as a type-argument list. An
+operand that is no type owes none and takes the clarity pair all the same
+(`(x < 1 + 2) > (t, u)`, `(x < this.a) > (t, u)`), so what the grade says never shows where
+the `<` is the `>`'s left operand. A line whose `<` is not that operand has nothing to pair
+and stays bare (`p < string$ ? q : r > (t, u)`, where the `>` compares the conditional's last
+branch). The sets
 [less_than_keyword_follow](../tests/fixtures/typescript/syntax/disambiguation/less_than_keyword_follow/)
 and [less_than_keyword_boundary](../tests/fixtures/typescript/syntax/disambiguation/less_than_keyword_boundary/)
-pin from the bare side.
+pin both.
 
 Region-keyed means the head is graded, and at a `{` or `[` head its punctuation is the whole
 of it. Either opens the region whatever its body holds, so `a < [1, 2] > c`,
@@ -213,9 +214,10 @@ stated on `TypeArgScan` — so the pair stands at every bracketed head.
 
 **An index is read as the region is, and no further than its first operand.** `b[c]` in the
 region is a member access in the chain and an indexed-access type in a list, so the body
-decides: `a < b[() => c] > d`, `a < b[typeof c] > d` and `a < b[c<D>] > e` take the pair,
-`a < b[c + 1] > d`, `a < b[c()] > d` and `a < b[() => c + 1] > d` stay bare, and a `{` or
-`[` body is ungraded there exactly as at the head, so `a < b[{ ...s }] > c` takes it too.
+decides: `a < b[() => c] > d`, `a < b[typeof c] > d` and `a < b[c<D>] > e` owe the pair,
+`a < b[c + 1] > d`, `a < b[c()] > d` and `a < b[() => c + 1] > d` owe none and take the
+clarity pair all the same, and a `{` or `[` body is ungraded there exactly as at the head, so
+`a < b[{ ...s }] > c` owes it too.
 A paren shell inside an index is never the operand's own — the index takes a whole
 expression, so the printer strips the pair around one body and adds one around another —
 and is read by its content, which is what makes `a < b[(c)] > d` and `a < b[c] > d`, and
@@ -326,10 +328,8 @@ every parser, the pair being the printer's insurance
 ([relational_chain_type_arg_parens_kept_shell](../tests/fixtures/typescript/expressions/binary/relational_chain_type_arg_parens_kept_shell/);
 the width half, [relational_chain_type_arg_parens_kept_shell_long](../tests/fixtures/typescript/expressions/binary/relational_chain_type_arg_parens_kept_shell_long/)).
 The insurance is cashed where the printed shell is not the authored one: an arrow with a
-bare-name parameter prints with the parameter parenthesized, so prettier's output for the
-comparison chain `x < (a => b) > (t, u)` is `x < ((a) => b) > (t, u)` — a generic call over
-a parenthesized function type, to every parser, which its own second pass then prints as
-`x<(a) => b>(t, u)`
+bare-name parameter prints with the parameter parenthesized, so without the pair the comparison chain `x < (a => b) > (t, u)` would print as `x < ((a) => b) > (t, u)`
+— a generic call over a parenthesized function type, to every parser
 ([relational_paren_head_value_body_pair](../tests/fixtures/typescript/expressions/binary/relational_paren_head_value_body_pair/),
 which also carries the value bodies whose bare form commits on a `(` or a template follower).
 
@@ -337,8 +337,8 @@ The readers the pair answers are not the same at every shell. Where the content 
 function type's parameter list — an assignment `(a = b)` spells a default, a conditional
 `(a ? b : q)` an optional parameter, a sequence `(a, b)` two parameters — **tsc** commits the region too and reports
 `'=>' expected.` on the bare form, at a committing follower and at a `>` that ends a line
-alike (and down the computed-member spine, `x < (a = b)[0] > (t, u)`); there the bare
-spelling prettier prints is one the language's own parser rejects (acorn-typescript, which
+alike (and down the computed-member spine, `x < (a = b)[0] > (t, u)`); there the bare spelling is one the language's
+own parser rejects (acorn-typescript, which
 backs off a failed type list, reads even these as the chain). At every other shell —
 compound assignment, `||` / `&&` / `??`, equality, `^`, `in` / `instanceof`, `await`,
 `as` / `satisfies` — tsc and acorn-typescript both read the bare form as the comparison
@@ -373,14 +373,14 @@ does, or a union or intersection of such, and where the shell is a JSDoc cast's 
 since a content the reading claims by itself (a sequence, an arrow function) takes the
 pair through the region-keyed flag, and one the
 parse's grade of the shell refuses — a logical or arithmetic operator, `as`, a union over
-a call — is a comparison operand whatever follows it, so the chain stays bare
-(`x < (a ?? b)<T>(d) > c`, `x < (a | b())<T>(d) > c`). **Known gap**: the parse's claim
-behind a shell that heads the region asks nothing of what the shell holds, so it also
+a call — is a comparison operand whatever follows it, so the chain owes no pair and takes the
+clarity pair alone (`(x < (a ?? b)<T>(d)) > c`, `(x < (a | b())<T>(d)) > c`). **Known gap**:
+the parse's claim behind a shell that heads the region asks nothing of what the shell holds, so it also
 covers kept shells this filter omits — a conditional, an assignment, a relational or
 shift chain, an angle-bracket assertion, a bare-name arrow function, a `typeof` over a
 call (`(a ? b : c)<T>`, `(a = b)<T>`, `(a < b)<T>`, `(<B>a)<T>`, `(typeof a())<T>`). Those
-chains print bare, and a width that ends a line on their `>` prints a region the parser
-then claims and rejects.
+chains still print paired, by the clarity pair, so the gap is in the filter and not in the
+output.
 Every other spine hop directly above the shell puts a token there that neither reading
 continues past: a `.` (a qualified name needs an identifier head, never a `)`), a plain
 call's `(`, a plain template's backtick, an operator, and an optional member's or an

@@ -144,7 +144,7 @@ closed-scope/open-convention stance below.
 
 **Clean API Boundaries** — Each language exports `parse_to_json()` / `parse_to_json_with(JsonOptions)`, `format()` and a `Formatter` (`format()` over a doc arena and stores kept warm across calls), over the hidden AST-taking `__private::parse()` and `__private::convert_ast_json_bytes()` / `convert_ast_json_string()` (the span-only wire, which `tsv parse` and `tsv_ffi` emit as JSON and every binding ships as the tape through `__private::write_tape()`; `convert_ast_json_bytes_with_locations` adds `loc`; no shipped crate reads the wire back — `tsv_debug::json` is the one reader). tsv_ts and tsv_css also carry hidden embedding APIs in `__private` (`parse_embedded`, expression formatting, `build_*_doc`) used by tsv_svelte for nested language support.
 
-**Scalability** — New capabilities land as crate additions (`tsv_ffi`, `tsv_wasm`, `tsv_napi`, `tsv_binding`, `tsv_ignore` + `tsv_discover`, the experimental, may-never-ship `tsv_check` / `tsv_svelte_compile`; `tsv_linter`/`tsv_lsp`/`tsv_md` planned).
+**Scalability** — New capabilities land as crate additions (`tsv_ffi`, `tsv_wasm`, `tsv_napi`, `tsv_binding`, `tsv_ignore` + `tsv_discover`, the experimental, may-never-ship `tsv_check` / `tsv_svelte_compile`); a linter and a Markdown formatter are possible later crates.
 
 ### Closed Scope, Open Convention
 
@@ -450,12 +450,13 @@ All three parsers are **recursive descent** with **fail-fast error handling** (r
 
 ### TypeScript (`tsv_ts/src/parser/`)
 
-The TS parser is the most complex, using **Pratt parsing** for expressions with multi-phase infix handling:
+The TS parser is the most complex, using **Pratt parsing** for expressions with multi-phase infix handling. The main modules (`mod.rs` declares the full set):
 
 ```
 expression.rs            — Pratt parser core (binding powers, prefix/infix/postfix dispatch, primary + paren)
 expression_arrow.rs      — Arrow function predicates and builders
 expression_assignable.rs — Cover-grammar conversion of an expression to an assignable pattern
+expression_braced_operand.rs — The raw scans' operand questions (whether a `}`, `>` or `)` ahead of a `/` ends an operand)
 expression_literals.rs   — Object and array literal parsing
 expression_lookahead.rs  — Arrow/generic/type-assertion disambiguation (byte-scan)
 expression_template.rs   — Template literal parsing
@@ -489,13 +490,14 @@ Parser state flags manage context sensitivity: `allow_in` (disables `in` operato
 
 ### CSS (`tsv_css/src/parser/`)
 
-Simpler recursive descent — no operator precedence needed:
+Simpler recursive descent — no operator precedence needed. The main modules:
 
 ```
 mod.rs           — CssParser struct, top-level stylesheet loop
 atrules/         — @media, @keyframes, @supports, etc.
 selectors.rs     — Selector parsing
 declarations.rs  — Rule bodies and property declarations
+decl_scan.rs     — Byte scans over a declaration (declaration vs nested rule, the value's extent)
 attributes.rs    — Attribute selectors
 pseudo.rs        — Pseudo-class/pseudo-element selectors
 value/           — Property value parsing (colors, dimensions, functions)
@@ -505,7 +507,7 @@ Disambiguates declarations vs nested rules with a byte scan (`decl_scan::identif
 
 ### Svelte (`tsv_svelte/src/parser/`)
 
-Template parser that **delegates** to tsv_ts and tsv_css for embedded content:
+Template parser that **delegates** to tsv_ts and tsv_css for embedded content. The main modules:
 
 ```
 mod.rs             — Public entry points
@@ -542,7 +544,7 @@ The context holds two things. The error's **point** (`Error::to_report`'s `start
 
 ## Printer Architecture
 
-Each language has a `printer/` module. Structure varies by language complexity:
+Each language has a `printer/` module. Structure varies by language complexity; the lists below name the main modules, and each `mod.rs` declares the full set:
 
 **TypeScript** (`tsv_ts/src/printer/`):
 

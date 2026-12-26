@@ -19,7 +19,7 @@ import { type PassSummary, type PassTimings, sample_sd, t_critical_95 } from './
 /**
  * One pass's sweeps with the outlier cleaner run over that pass alone — the
  * library's own cleaner (`BenchmarkStats` runs the same one over the same valid
- * timings), so a pass is cleaned exactly as a one-process row always was. Why per
+ * timings), so a pass is cleaned as `BenchmarkStats` cleans a run in one process. Why per
  * pass: `lib/bench_plan.ts` `summarize_passes`.
  */
 export function clean_pass(timings_ns: number[]): PassTimings & { outliers_ns: number[] } {

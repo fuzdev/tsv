@@ -4,7 +4,7 @@
 // ([`TagFacts`](crate::ast::TagFacts), stored on `Element::facts`); this module holds
 // the printer-specific overlay on top of them — a Component is inline, and a `<script>`/`<style>`
 // with content is block. The pure per-name classification lives in the crate's `html` module and
-// can be reused by other tools (linter, type-checker, language server).
+// can be reused by other tools (linter, type-checker).
 
 use crate::ast;
 use crate::ast::ElementKind;

@@ -102,8 +102,7 @@ impl<'a> ValueCursor<'a> {
         let bytes = self.source.as_bytes();
         // CSS whitespace is ASCII-only (`is_css_whitespace` is `is_ascii_whitespace`;
         // NBSP and other Unicode whitespace are value content), so a non-ASCII byte
-        // always stops the skip and no UTF-8 decode is needed — byte-identical to
-        // the previous `peek`-per-char loop.
+        // always stops the skip and no UTF-8 decode is needed.
         while let Some(&b) = bytes.get(self.pos) {
             if b < 0x80 && is_css_whitespace(b as char) {
                 self.pos += 1;

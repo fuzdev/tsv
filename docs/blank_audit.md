@@ -192,7 +192,9 @@ its own `○ N STRUCTURAL-DIVERGENCE shape(s) … reported, NOT gated` section (
 
 It deliberately does **not** pin **counts**: they churn with every ordinary fixture PR, and a gate
 failing per added fixture would get turned off. There is no payload dimension (there is one
-payload). The named tradeoff: a new break at an **existing** shape is invisible.
+payload). The named tradeoff: a new break at an **existing** shape is invisible, and several
+pinned shapes are common ones (whitespace beside an identifier, a `:` or a `}`), so a green run
+says little about a new non-idempotency at an ordinary gap.
 
 ## Reading a finding
 

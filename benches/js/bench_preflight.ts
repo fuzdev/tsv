@@ -1051,9 +1051,8 @@ function check_variant_parity(): void {
 			// NOTHING passes every run, so the failure mode of this pass is silence,
 			// not a wrong answer. A pair the predicate declares byte-graded, with files
 			// both rows accepted, must have digests on both sides — anything else means
-			// the pre-flight's row set and the grading predicate have come apart, which
-			// is precisely the bug the first cut of this shipped with. It exits on the
-			// spot rather than joining `fatal` below: a mismatch is a finding worth
+			// the pre-flight's row set and the grading predicate have come apart. It exits
+			// on the spot rather than joining `fatal` below: a mismatch is a finding worth
 			// listing every pair of, but a harness that grades nothing makes every
 			// other line of this pass meaningless, so there is nothing to collect.
 			if (sibling_outputs_must_match(name) && shared > 0 && !(impl_digests && sibling_digests)) {
@@ -1289,9 +1288,7 @@ async function run_preflight(
 	// Derived from the pairing rather than spelled a second time, because the two
 	// sides cannot be allowed to drift: digesting only the base row leaves the
 	// sibling with no digests, and the byte comparison then silently comes up empty
-	// and grades nothing. (That is not hypothetical — it is what the first cut of
-	// this did, and it passed a clean run while checking nothing. The paired guard
-	// is `check_variant_parity`'s vacuity arm.)
+	// and grades nothing. (`check_variant_parity`'s vacuity arm is the paired guard.)
 	const byte_graded_names = new Set<string>();
 	for (const task of tasks) {
 		if (!sibling_outputs_must_match(task.name)) continue;

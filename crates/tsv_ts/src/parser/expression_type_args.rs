@@ -192,9 +192,12 @@ pub(super) enum TypeArgScan {
     /// nothing more, so the parser tries the tail and reads the `<` as the operator where
     /// it is none (`Parser::parse_type_arguments_or_rewind`).
     Parse,
-    /// What the PRINTED form would re-lex as, which is the printer's question. Never decides
-    /// a parse; it only records whether a paren pair has to stand between two tokens (see
-    /// `Printer::needs_parens_binary_operand`).
+    /// What the PRINTED form would re-lex as, which is the printer's question: whether a
+    /// paren pair has to stand between two tokens (see
+    /// `Printer::needs_parens_binary_operand`). It never grades a region the parser decides,
+    /// but the [`Parse`](TypeArgScan::Parse) walk asks one question of it that does decide a
+    /// parse: whether a comment carries the break between a name `async` or `await` and the
+    /// `<` behind it into the output ([`list_opens_past_a_break`]).
     Relex,
     /// [`Relex`](TypeArgScan::Relex) with an index body graded as finely as the parse
     /// grades it, where that reading takes the body's first operand and no more
@@ -241,9 +244,9 @@ impl<'a> Parser<'a> {
     /// ([`type_arg_head_commits`]), which is what decides call vs comparison.
     ///
     /// `scan` names which of the two readings the caller wants — see [`TypeArgScan`]. The
-    /// parser always asks [`TypeArgScan::Parse`]; the one [`TypeArgScan::Relex`] asker is a
-    /// `>` reducing over a `<` left operand, recording on that `<` node whether its PRINTED
-    /// form would re-lex as a type-argument list.
+    /// parser decides a list by [`TypeArgScan::Parse`]; the one caller that asks for
+    /// [`TypeArgScan::Relex`] here is a `>` reducing over a `<` left operand, recording on
+    /// that `<` node whether its PRINTED form would re-lex as a type-argument list.
     ///
     /// A `true` under [`TypeArgScan::Parse`] is the whole answer for a list of one
     /// argument, and for the first argument of any list. Past a `,` at the list's own level
@@ -274,8 +277,8 @@ impl<'a> Parser<'a> {
     }
 
     /// Whether the chain whose `<` stands at `lt_start` owes a paren pair around that
-    /// `<`'s node — the one asker of [`TypeArgScan::Relex`]. `source_pair` says the source
-    /// already holds one there.
+    /// `<`'s node — the one question a whole region is graded at [`TypeArgScan::Relex`]
+    /// for. `source_pair` says the source already holds one there.
     ///
     /// The printed form re-lexing as a type-argument list is what owes it, with one
     /// exception. That reading grades an index body coarsely, so it commits on bodies a
@@ -291,8 +294,9 @@ impl<'a> Parser<'a> {
     ///
     /// Where the chain's `<` is the `>`'s left operand the printer adds the clarity pair
     /// every such comparison takes whatever this answers (`should_flatten`, prettier's
-    /// `(a < b) > c`), so "bare" in this rule's notes means no pair the REGION owes; it
-    /// stays a printed fact only where the region's `<` sits deeper than that operand.
+    /// `(a < b) > c`), so "bare" in this rule's notes means no pair the REGION owes. The one
+    /// caller asks only about that operand, so the answer never changes whether a pair is
+    /// printed.
     pub(super) fn chain_owes_type_argument_pair(&self, lt_start: usize, source_pair: bool) -> bool {
         if !self.is_type_arguments_start_at(lt_start, TypeArgScan::Relex) {
             return false;
@@ -3169,8 +3173,9 @@ enum WordHead {
 /// of its own ([`OperandEnd::Name`]) — unless the word is a bare keyword type
 /// ([`OperandEnd::Keyword`]).
 // TODO: inside an index the non-string import specifier is read by neither scan, like the
-// `!` there ([`skip_relex_operand_suffixes`]): `a < b[import(c)] > d` prints bare, and tsc
-// claims that region past a line break.
+// `!` there ([`skip_relex_operand_suffixes`]): `a < b[import(c)] > d` owes no pair to the
+// region, though tsc claims that region past a line break. The clarity pair every `<` left of
+// a `>` takes covers the output.
 fn check_identifier_type_arg_pattern(
     bytes: &[u8],
     pos: usize,
@@ -3522,9 +3527,9 @@ struct OperandSuffix {
 /// real — the one [`Frame::Shell`] closes on, inside an index — and the same `!` is a
 /// non-null assertion on a VALUE.
 // TODO: the JSDoc `!` is read at the list's level and not inside an index, so
-// `a < b[c!] > d` prints bare where `a < b! > d` takes a pair. Both spellings are a region
-// tsc claims past a line break; the index half is an output whose tsc reading width alone
-// can move.
+// `a < b[c!] > d` owes no pair to the region where `a < b! > d` does. Both spellings are a
+// region tsc claims past a line break. The clarity pair every `<` left of a `>` takes covers
+// the output.
 #[inline]
 fn skip_relex_operand_suffixes(
     bytes: &[u8],

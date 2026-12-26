@@ -461,8 +461,8 @@ impl<'a> ValueParser<'a> {
     /// `classify_separators` and the comma arm of `split_top_level` at once:
     ///
     /// - a top-level comma commits the value to a comma list, whose elements are
-    ///   split and parsed inline here — skipping the second `ValueCursor` walk the
-    ///   old comma path took;
+    ///   split and parsed inline here, so a comma list needs no second `ValueCursor`
+    ///   walk;
     /// - otherwise a top-level whitespace run makes it a whitespace list and a bare
     ///   run makes it a single leaf, both handled by the existing builders, so the
     ///   fast pass only reports which;

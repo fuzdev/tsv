@@ -180,9 +180,9 @@ fn fold_lib_symbol(globals: &mut FxHashMap<String, LibEntry>, sym: &MergeSymbol,
     }
 }
 
-/// The merge-relevant product of binding one file — program-independent (a C15
-/// requirement), fully resolved to owned strings so cross-file names reconcile by
-/// value with no shared interner.
+/// The merge-relevant product of binding one file — program-independent, so one file's
+/// product can be reused across programs, and fully resolved to owned strings so
+/// cross-file names reconcile by value with no shared interner.
 #[derive(Clone)]
 pub struct FileMerge {
     /// The file these declarations belong to.

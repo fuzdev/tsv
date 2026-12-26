@@ -568,7 +568,8 @@ fn build_attribute_value_expr(
 /// `$.attributes({…})` object from a plain attribute (the oracle's
 /// `build_spread_object`). Returns `None` for a **dropped** attribute — a
 /// single-expression event handler (still guarded), and `defaultValue`/
-/// `defaultChecked` (which don't exist as attributes). The key is lowercased
+/// `defaultChecked` (which don't exist as attributes; the oracle keeps both on an
+/// `<input>`, which this builder does not). The key is lowercased
 /// (matching `get_attribute_name`) and emitted as a bare identifier when it is
 /// identifier-safe, else a quoted string literal; `shorthand` is set when the key
 /// is an identifier and the value is the same-named identifier (`{ hidden }`, the
@@ -582,7 +583,9 @@ pub(crate) fn build_spread_object_property(
     let values = env.sv.opt_attribute_values(attr.value);
     let raw_name = attr.name(env.source).to_string();
     // `defaultValue`/`defaultChecked` are properties, not attributes — the oracle
-    // omits them from the object (case-sensitive raw-name test).
+    // omits them from the object (case-sensitive raw-name test) on every element but an
+    // `<input>`, where it keeps both for the runtime to settle against `value`/`checked`.
+    // TODO: keep them on an `<input>`; dropping them there is a mismatch.
     if raw_name == "defaultValue" || raw_name == "defaultChecked" {
         return Ok(None);
     }

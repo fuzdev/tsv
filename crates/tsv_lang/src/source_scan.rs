@@ -369,7 +369,8 @@ pub fn find_char(
 /// for the next iteration), or `None` if not at a comment. Unlike `skip_trivia`,
 /// a line comment stops AT the terminating newline (not past it) — this exact
 /// convention is relied on by the AST comment-attachment position math, so it is
-/// kept distinct.
+/// kept distinct. Only `\n` ends a line comment here, not `\r`, U+2028 or U+2029,
+/// and an unterminated block comment returns a position past `end`.
 pub fn skip_comment(bytes: &[u8], i: usize, end: usize) -> Option<usize> {
     if i + 1 >= end || bytes[i] != b'/' {
         return None;

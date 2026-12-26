@@ -1480,8 +1480,9 @@ fn relational_region_opens_on_a_kept_shell(
 /// what the shell holds, so it also covers kept shells this filter omits — a conditional,
 /// an assignment, a relational or shift chain, an angle-bracket assertion, a bare-name
 /// arrow function, a unary operand that ends on a call (`(a ? b : c)<C>`, `(a = b)<C>`,
-/// `(a < b)<C>`, `(<B>a)<C>`, `(typeof a())<C>`). Those chains print bare, and a width
-/// that ends a line on their `>` prints a region the parser then claims and rejects.
+/// `(a < b)<C>`, `(<B>a)<C>`, `(typeof a())<C>`). Those chains still print paired, by the
+/// clarity pair every `<` left of a `>` takes (`should_flatten`), so the gap is in this
+/// filter and not in the output.
 fn shell_content_may_read_as_a_type(view: AstView<'_>, expr: &Expression) -> bool {
     match &expr.kind {
         ExpressionKind::UnaryExpression(unary) => match unary.operator {
@@ -1931,7 +1932,7 @@ fn binary_operand_pair(
     // away, an instantiation plus a free-standing statement where it added one of its own
     // (past a line break tsv's own parse commits the list ahead of any expression, so
     // width alone reaches it; which followers commit, for each parser, is stated in the
-    // catalog entry). Prettier strips the pair at both, a cataloged ◆prettier_bug.
+    // catalog entry). Prettier prints the pair at both.
     //
     // The axis is the JOIN of two tokens, not the operand's node — the same doctrine — so
     // the question was answered where the tokens still exist: the parser recorded it on
@@ -1939,7 +1940,8 @@ fn binary_operand_pair(
     // the region. It is deliberately LAYOUT-BLIND: whether the `>` ends a line is
     // unknowable here, so the pair stands at every width, the ones that never break
     // included. And it is REGION-keyed rather than shape-keyed: an operand that is no type
-    // keeps the chain bare, whatever it is parenthesized with.
+    // owes nothing here, whatever it is parenthesized with, and takes the clarity pair
+    // below instead.
     //
     // The recorded flag answers for every region the parser and the printer read as one
     // text. The second disjunct is the rest of them — the region whose head the PRINTER

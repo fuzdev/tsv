@@ -313,7 +313,7 @@ fn gen_ts_nested_arrow_multiarg_new(depth: usize) -> String {
 
 /// MULTI-arg last-arg arrow whose body is an OBJECT literal containing the next call
 /// (`f(lead, x => ({{ k: f(lead, y => ({{ … }}) ) }}))`) — the arrow-object-body
-/// variant (`call_formatting.rs:960` / `chain_args.rs:1131`, `d.parens(build_expression_doc(body))`).
+/// variant, whose body prints inside the parens the printer adds around an object.
 fn gen_ts_nested_arrow_obj_multiarg(depth: usize) -> String {
     let mut expr = String::from("done");
     for i in 0..depth {
@@ -324,7 +324,7 @@ fn gen_ts_nested_arrow_obj_multiarg(depth: usize) -> String {
 
 /// SINGLE-arg last-arg arrow whose body is an OBJECT literal containing the next call
 /// (`f(x => ({{ k: f(y => ({{ … }}) ) }}))`) — the single-arg arrow-object-body path
-/// (`call_formatting.rs:629` object/array hug in `try_single_arg_hug`).
+/// (`try_single_arg_hug` in `call_formatting.rs`).
 fn gen_ts_nested_arrow_obj_single(depth: usize) -> String {
     let mut expr = String::from("done");
     for i in 0..depth {

@@ -1236,14 +1236,13 @@ impl<'a> Parser<'a> {
         }
 
         // A non-static, non-computed `get`/`set` accessor keyed `constructor`
-        // (bare identifier or the `'constructor'` string) is rejected — acorn
-        // ("Constructor can't have get/set modifier") and tsc (TS1341) both reject
-        // it at parse. `name_is_constructor` is already false for computed/private/
-        // numeric keys, and `!is_static` excludes the static forms, so this matches
-        // acorn's boundary exactly (static and computed accessors named `constructor`
-        // stay valid). Unlike the ambient-context early-errors tsv defers to the
-        // diagnostics layer, acorn emits no AST here — so drop-in parity with the
-        // canonical parser means rejecting too.
+        // (bare identifier or the `'constructor'` string) is rejected — acorn rejects
+        // it at parse ("Constructor can't have get/set modifier"). `name_is_constructor`
+        // is already false for computed/private/numeric keys, and `!is_static` excludes
+        // the static forms, so this matches acorn's boundary exactly (static and computed
+        // accessors named `constructor` stay valid). tsc's parser accepts it and its
+        // checker reports TS1341, so rejecting here is a known gap against the
+        // reject-vs-defer line (`docs/conformance_tsc.md` §The reject-vs-defer line).
         if accessor_kind.is_some() && name_is_constructor && !is_static {
             return Err(self.error_msg("Constructor can't have get/set modifier"));
         }

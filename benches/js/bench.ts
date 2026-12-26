@@ -1478,11 +1478,9 @@ function generate_markdown_report(data: Baseline, groups: GroupResults[]): strin
 	// state is read straight from module scope (where the snapshot was unpacked)
 	// rather than threaded back into a function that already sits in this module.
 	//
-	// This took thirteen positional parameters before, six of them those same
-	// globals passed through and seven of them fields of the `data` the caller
-	// already had — thirteen chances, at each of two call sites, to pair one run's
-	// corpus with another's versions. Same hazard `CollectedBinarySizes` names for
-	// its own two halves, an order of magnitude wider.
+	// Passing them as parameters would let a call site pair one run's corpus with
+	// another's versions, the hazard `CollectedBinarySizes` names for its own two
+	// halves.
 	const { binary_sizes, corpus, versions, timestamp, git_commit, machine } = data;
 	const corpus_bytes = snapshot.bytes_by_language;
 	const task_tracking = task_tracking_by_group;

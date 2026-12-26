@@ -10,13 +10,14 @@ pub struct FlowStats {
     /// Branch labels created (`createBranchLabel`).
     pub branch_labels: u32,
     /// Branch labels that collapsed at `finishFlowLabel` (0 or 1 antecedent),
-    /// leaving a dead row — the fraction to watch (INTERNALS §Flow graph).
+    /// leaving a dead row — the fraction to watch.
     pub dead_labels: u32,
 }
 
 /// The owned, file-local flow product (it borrows no parse), carried in a `BoundUnit`.
 /// `check/unreachable.rs` reads its flag bits at bind time and `--dump-flow` renders it;
-/// the graph itself waits for the narrowing engine. C15-relocatable by construction.
+/// the graph itself waits for the narrowing engine. Relocatable by construction:
+/// file-local ids and owned data.
 pub struct FlowProduct {
     /// The flow graph.
     pub graph: FlowGraph,

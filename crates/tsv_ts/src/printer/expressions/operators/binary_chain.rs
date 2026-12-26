@@ -953,7 +953,8 @@ impl<'a> Printer<'a> {
             }
             i += 1;
         }
-        // Fallback (shouldn't happen in valid code)
+        // Fallback, reached where a `//` ahead of the operator ends at U+2028 or U+2029,
+        // which `skip_comment` reads as comment text
         OperatorPosition {
             start: prev_span_end,
             end: prev_span_end + op_str.len() as u32,

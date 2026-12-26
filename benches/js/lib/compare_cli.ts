@@ -6,8 +6,7 @@
  *
  * Keeping this in one place means hardening (freshness-guard behavior, sidecar init errors)
  * applies to every comparison tool instead of drifting per-script — and a GATE that lives here
- * cannot be answered two ways by two tools, which is how the panic hole opened in the first
- * place.
+ * cannot be answered two ways by two tools.
  *
  * The tools are library functions over deps returning an exit code; their roots under
  * `benches/js/roots/` bind gro's host modules and load the engines

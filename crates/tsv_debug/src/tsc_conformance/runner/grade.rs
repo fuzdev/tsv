@@ -51,7 +51,7 @@ const LATE_BOUND_BASELINES: [&str; 4] = [
 ///
 /// `assertionTypePredicates1.ts` never reaches the cfa bucket — its entry is a
 /// defensive no-op kept for completeness. tsv currently **parse-rejects** it (an
-/// over-rejection of the setter assertion-predicate form `set p(x: this is T)`,
+/// over-rejection of the setter assertion-predicate form `set p(x: asserts this is T)`,
 /// counted in the parse-divergence census), so it is graded not at all; and were
 /// the parser fixed, its baseline's non-bind TS1xxx (TS1228) would carve it out by
 /// predicate v1 rule (a) instead — either way its 5 flow instances never land in

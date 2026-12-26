@@ -15,7 +15,8 @@
 //! classification are **all syntactic** (bind-time, variant-independent). So the
 //! candidate table is built **once per unit** in `bind_program` while the AST +
 //! flow product are alive ([`build_candidates`]) and stored owned in the
-//! `BoundUnit` — keeping the `BoundProgram` C15-relocatable. Then per-variant
+//! `BoundUnit` — keeping the `BoundProgram` relocatable (file-local ids, owned data).
+//! Then per-variant
 //! [`UnreachableCandidates::emit`] applies the option filter (which members count
 //! as executable) and routes each surviving run — **error** into `diagnostics`
 //! (only when the option is explicit-`False`), **suggestion** into a separate
@@ -106,7 +107,7 @@ struct CandidateRun {
 
 /// The owned, AST-free per-unit unreachable/unused-label candidate table, built
 /// at bind time and consumed by [`UnreachableCandidates::emit`] per variant.
-/// C15-relocatable by construction (spans are `Copy`; nothing borrows the AST).
+/// Relocatable by construction (spans are `Copy`; nothing borrows the AST).
 #[derive(Clone, Debug, Default)]
 pub(crate) struct UnreachableCandidates {
     /// Maximal unreachable-statement runs (TS7027 candidates).

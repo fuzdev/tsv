@@ -124,8 +124,8 @@ pub(super) struct EmbeddedParseMark {
 /// Canonical calls `read_identifier` from **six** positions and every one takes this rule:
 /// a `{#snippet}` name and an `{#each}` index (`1-parse/state/tag.js`), the
 /// plain-identifier binding of `{#each … as p}` / `{:then p}` / `{:catch p}` — `read_pattern`
-/// opens with `parser.read_identifier()` (`1-parse/read/context.js:16`) — and a shorthand
-/// attribute `{name}` (`1-parse/state/element.js:575`).
+/// opens with `parser.read_identifier()` (`1-parse/read/context.js`) — and a shorthand
+/// attribute `{name}` (`1-parse/state/element.js`).
 ///
 /// ⚠️ Only `read_pattern`'s **destructuring** branch (`{`/`[`) falls through to acorn, and
 /// that is the sole position where the deferral is right. Reading the split the other way
@@ -712,7 +712,7 @@ impl<'a> SvelteParser<'a> {
     }
 
     /// Read a JS identifier off the front of `s`, exactly as Svelte's `read_identifier`
-    /// does (`1-parse/index.js:243`): an `ID_Start` char, then an `ID_Continue` run, then
+    /// does (`1-parse/index.js`): an `ID_Start` char, then an `ID_Continue` run, then
     /// a rejection if the result is a reserved word. `offset` is the absolute source
     /// offset of `s[0]`.
     ///

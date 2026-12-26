@@ -620,20 +620,16 @@ fn parameter_list_starts_at(bytes: &[u8], first: usize) -> bool {
 ///
 /// `ident_end` is the END of the name, not its start: the caller is positioned on a
 /// token the lexer has already scanned and delimited, so the name's extent is a fact
-/// the parser holds rather than one this scan re-derives. Re-deriving it walked the
-/// whole name a second time — a mean of 6.7 bytes over 518,615 calls per pass across
-/// the corpus, the single hottest source line in this lookahead on all three boards —
-/// and re-derived it through a class that is deliberately **wider** than the lexer's
-/// (`skip_identifier` steps over any multi-byte sequence rather than validating
-/// `ID_Continue`, see its module). The two therefore agree on every name the lexer
-/// accepted — measured over all 518,615 calls, with no disagreement — and can differ
-/// only where the next byte is a non-ASCII non-identifier one, i.e. only where the
-/// source is already a lex error. Taking the token's own end is the narrower answer as
-/// well as the free one.
+/// the parser holds rather than one this scan re-derives. Re-deriving it would walk the
+/// whole name a second time, on the hottest path of this lookahead, and through a class
+/// that is deliberately **wider** than the lexer's (`skip_identifier` steps over any
+/// multi-byte sequence rather than validating `ID_Continue`, see its module). The two
+/// agree on every name the lexer accepts and can differ only where the next byte is a
+/// non-ASCII non-identifier one, i.e. only where the source is already a lex error.
+/// Taking the token's own end is the narrower answer as well as the free one.
 pub(super) fn scan_arrow_after_identifier(bytes: &[u8], ident_end: usize) -> bool {
-    // **89% of calls have nothing to skip** (measured: 462,995 of 518,615 per pass over
-    // the corpus, and 90.4% on TypeScript alone), so the byte right after the name
-    // usually settles the question on its own — the byte-scan ladder's bottom rung,
+    // **Almost every call on real code has nothing to skip**, so the byte right after the
+    // name usually settles the question on its own — the byte-scan ladder's bottom rung,
     // where a pair of compares beats entering a walk whose first act is an L1 table
     // load on the branch's critical path.
     match bytes.get(ident_end) {
@@ -1291,6 +1287,9 @@ fn angle_close_walk(
         // all three); a `<`/`>`/`;` inside one isn't significant. No regex skip is
         // needed (unlike `matching_paren_close`): this verifies a type-argument
         // sequence `<…>`, where a `/…/` regex literal can't appear.
+        // TODO: the caller that grades the tail after a `<<`
+        // (`generic_function_type_arrow_end`) is the exception, since that text may be a
+        // shift's right operand: `c << />(x)=>/.source` is over-rejected. Skip a regex there.
         if let Some(past) = skip_trivia_in_grammar(bytes, pos, end) {
             pos = past;
             continue;

@@ -8,7 +8,7 @@
 // - the block set: the UA stylesheet's `display: block` element list — ../html/source,
 //   Rendering §"Flow content" (the section's title; HTML's flow-content *category* is wider,
 //   holding every inline element too) — as prettier-plugin-svelte lists it
-// - Svelte void elements: node_modules/svelte/src/utils.js:16-41
+// - Svelte void elements: `VOID_ELEMENT_NAMES` in Svelte's `src/utils.js`
 // - prettier-plugin-svelte: isInlineElement = !isBlockElement (negation, no positive list)
 //
 // Performance: each set is a `match` over its names behind a shape pre-filter — see

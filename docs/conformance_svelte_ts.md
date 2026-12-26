@@ -833,7 +833,10 @@ the printer strips, so the relaxed reading cannot look through one as it does th
 `(`; neither opens a region the printer's kept-shell rule puts a paren pair around; and
 the printer parenthesizes freely inside both bodies — a spread argument, an `as` left
 operand, a for-init `in` — which moves a refused token one level deeper than the grade
-looks. A refusal would therefore print a bare chain that tsv's own parse claims back.
+looks. A chain is safe, since the pair around a `>`'s left `<` operand prints whatever the
+operand is. A comma list is not: its `<` element prints bare, as it does behind the graded `(`
+head (`fn(x < (b || c), d > (e, f))`), so a refusal there could print a line that tsv's own
+parse claims back.
 `conformance:ts-repo` would carry a knowingly-kept over-rejection like this in its
 sanctioned ledger the moment a corpus file hit one; none does, so the ledger is silent
 and the fixture is the whole record.
@@ -1254,9 +1257,9 @@ candidate**: acorn-typescript decorator subscript start position.
 
 The one tracked over-acceptance among the `_svelte_divergence` entries — like the
 tracked over-rejections, **not** a correction. Svelte decides TypeScript **once per
-document** — `lang="ts"` on any `<script>` sets `parser.ts` — and
-every reader keys on that flag: a plain `<script>` goes to vanilla acorn, the snippet
-reader matches `<` only under `parser.ts`, the block readers hand a typed binding to
+document** — the first `<script>` that names a `lang` sets `parser.ts`, and only where that
+value is `ts` — and every reader keys on that flag: a plain `<script>` goes to vanilla acorn,
+the snippet reader matches `<` only under `parser.ts`, the block readers hand a typed binding to
 plain acorn, and the expression readers refuse `as` / `satisfies` / `!` / `<T>x`. tsv's
 Svelte parser does not carry the document flag (nor does its wire writer, which emits one
 module shape either way), so it accepts TypeScript in **every** island of a no-`ts`
@@ -1275,14 +1278,16 @@ visible until the parser threads the document flag, at which point it fails and 
 to an `input_invalid_*` case. It is the parser-level twin of the over-acceptance
 `tsv_svelte_compile` refuses at the compile level ("TypeScript in a document with no `ts`
 flag"), and one class across every TS-bearing position rather than a snippet bug. On the
-robustness bar it is degraded-but-safe: the accepted document formats to a faithful
-reprint of what the author wrote. One corner is not: a no-`ts` document Svelte ACCEPTS whose
-JavaScript reading differs from the TypeScript one — a type-argument-shaped `<…>` followed by a
-`/`, where Svelte reads a comparison chain with a regex (`{f<T> /x/g}`) and tsv an
-instantiation divided — takes tsv's TypeScript reading, so its wire differs, and a reprint that
-moves the regex's own spacing (`{f<T>/2 // c` closed on the next line, printed `f<T> / 2 // c`)
-is a different JavaScript program. It needs TypeScript syntax in a JS document and retires
-with the gating. Svelte's own suite has no no-`ts` TypeScript input, so
+robustness bar it is not safe: a no-`ts` document Svelte ACCEPTS whose JavaScript reading
+differs from the TypeScript one takes tsv's TypeScript reading, so its wire differs, and a
+reprint can be a different JavaScript program. Two shapes are known. A comparison chain ahead
+of a `(`, or two comparisons in one list, is read as a generic call, and a pair that a union or
+an intersection does not need is dropped: `f < (x | y) > (d)` prints as `f<x | y>(d)`, and
+`f(a < (x | y), c > (d))` as `f(a<x | y, c>(d))`. And a type-argument-shaped
+`<…>` followed by a `/`, where Svelte reads a comparison chain with a regex (`{f<T> /x/g}`), is
+read as an instantiation divided, so a reprint moves the regex's own spacing (`{f<T>/2 // c`
+closed on the next line, printed `f<T> / 2 // c`). Both retire with the gating. Svelte's own
+suite has no no-`ts` TypeScript input, so
 `conformance:svelte-fixtures`' pinned over-acceptance count cannot see it — this fixture
 is its only gate.
 

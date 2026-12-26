@@ -61,6 +61,7 @@ Until the typechecker ships, no ordinary dev or release flow pays for it.
 
 ```bash
 git clone https://github.com/microsoft/typescript-go ../typescript-go   # the committed .errors.txt baselines
+git -C ../typescript-go checkout 168e7015edf98244febc8f4ae450b673b5d195d7   # the oracle pin the harness grades against
 git -C ../typescript-go submodule update --init   # _submodules/TypeScript (corpus inputs, for `run`)
 ```
 

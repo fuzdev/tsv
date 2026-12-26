@@ -74,11 +74,18 @@ impl<'a> Printer<'a> {
     /// Bare variant: the comma-joined operands **without** the sequence's own
     /// wrapping parens (and without the paren-gap edge-comment floats). Used where an
     /// enclosing construct already supplies the required grouping parens and owns the
-    /// edge gaps — a restricted-production (`return` / `throw` / `yield` / `yield*`)
-    /// argument forced into the hanging `kw (⏎ // c⏎ body⏎)` form by a leading own-line
-    /// comment ([`Self::build_restricted_production_paren_doc`]). Self-parenthesizing
-    /// there would double the parens (`return (⏎ (a, b)⏎)`); prettier keeps the sequence
-    /// bare inside the one pair the comment break already needs.
+    /// edge gaps, the leading one included: this builder prints nothing ahead of the first
+    /// operand's own start, so the caller must print the comments between the sequence's
+    /// start and that operand (a shell on its left spine holds them) as well as its own gap.
+    ///
+    /// Four kinds of caller supply the pair: a restricted-production (`return` / `throw` /
+    /// `yield` / `yield*`) argument forced into the hanging `kw (⏎ // c⏎ body⏎)` form by a
+    /// leading own-line comment ([`Self::build_restricted_production_paren_doc`]), a
+    /// comment-bound pair (a JSDoc cast's, a glued block's), a value shell kept open for its
+    /// trailing comment, and an ASI-sensitive operand's shell
+    /// ([`Self::build_asi_operand_shell_doc`]). Self-parenthesizing there would double the
+    /// parens (`return (⏎ (a, b)⏎)`); prettier keeps the sequence bare inside the one pair
+    /// the comment break already needs.
     ///
     /// [`SeqLayout::Aligned`] is not a choice here: the enclosing construct has already
     /// emitted the hanging geometry (its `(`, indent and softlines), so the operands only
@@ -92,6 +99,9 @@ impl<'a> Printer<'a> {
     /// at, so a `//` it will print itself does not also split the run
     /// ([`Printer::build_kept_paren_shell_doc`] — the operands settle flat on the second
     /// pass either way, so counting it here costs the first pass its fixed point).
+    // TODO: the kept value shell and the ASI operand shell print their own gap alone, so a
+    // comment in a shell on the first operand's left spine is dropped there:
+    // `x = (/* c */ (/* d */ (foo)), z) as T` loses `/* d */`.
     pub(in crate::printer) fn build_sequence_doc_bare(
         &self,
         seq: ast::SequenceExpression,
@@ -309,8 +319,9 @@ impl<'a> Printer<'a> {
     ) -> DocId {
         // The envelope is a pair the first operand prints inside, so a comment in a shell
         // on that operand's left spine leads the whole sequence, floated out ahead of the
-        // `(` with the edge (`Printer::left_spine_run_claim`). `Bare` prints no envelope:
-        // the enclosing construct owns the edge.
+        // `(` with the edge (`Printer::left_spine_run_claim`). `Bare` prints no envelope and
+        // makes no claim, so its caller must print the run in a shell on the first operand's
+        // left spine as well as its own gap.
         let claim = match (parens, self.view.expr_list(seq.expressions).first()) {
             (SeqParens::Bare, _) | (_, None) => None,
             (_, Some(first)) => {

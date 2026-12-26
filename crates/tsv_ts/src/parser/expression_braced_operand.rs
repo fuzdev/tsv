@@ -82,9 +82,10 @@ use tsv_lang::source_scan::{
 /// Asked only for a `/` after a `}`, which real code almost never writes, so the walk's cost
 /// is paid there alone.
 // TODO: a template literal's interpolation is a region of its own to the scan, and is
-// tokenized again in line by each region around it, so nesting costs its depth. A parse
-// entry that reads an expression from the island's start and stops where it ends would
-// retire this walk.
+// tokenized again in line by each region around it, so nesting costs its depth.
+// `parse_expression_to_brace` reads most islands without this walk, which answers for the
+// islands it refuses, for the block heads that still scan, and for the lookaheads. Letting
+// the parse settle those islands and heads too would retire the walk from the island scan.
 // TODO: tracked differences from Svelte.
 // - Rejected where Svelte accepts, when the misread regex closes on its line: a braced
 //   operand at statement level inside a nested body (`{() => { x = {} / 2 }}`,
