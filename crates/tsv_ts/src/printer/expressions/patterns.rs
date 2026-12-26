@@ -223,6 +223,29 @@ impl<'a> Printer<'a> {
             .then(|| self.find_operator_in_source(rhs_comment_start, rhs_comment_end, operator))
             .flatten();
 
+        // A value that is not itself an assignment, for the layouts below that place it
+        // themselves: [`Self::build_assignment_layout`]'s own seam gives an `in` the pair a
+        // `for` header's init needs around it, and here this does.
+        let build_value = |frozen: Option<Span>| {
+            let right = self.view.expr(assign.right);
+            let end = assign_span.end;
+            let has_pair = self.shell_supplies_for_init_pair(right, Some(end));
+            match frozen {
+                Some(slice) => {
+                    let value = self.build_frozen_value_doc_keeping_pair(right, slice, end);
+                    self.wrap_frozen_for_init_in(right, slice, has_pair, value)
+                }
+                None => {
+                    let value = self.build_value_doc_keeping_pair(right, end);
+                    if has_pair {
+                        value
+                    } else {
+                        self.wrap_for_init_in(right, value)
+                    }
+                }
+            }
+        };
+
         // A comment in the target→operator gap that no inline position can hold — a
         // `//` would swallow the operator, and a multiline block the author broke
         // after would lose that break — keeps its place, and the operator and value
@@ -244,19 +267,9 @@ impl<'a> Printer<'a> {
                     // its value SIT, not what the value is. Skipping the verdict let
                     // an honored directive through with its effect silently dropped.
                     let gap_start = op_pos + operator.len() as u32;
-                    let value_doc = match self
-                        .value_head_frozen_span(gap_start, self.view.expr(assign.right).span())
-                    {
-                        Some(frozen) => self.build_frozen_value_doc_keeping_pair(
-                            self.view.expr(assign.right),
-                            frozen,
-                            assign_span.end,
-                        ),
-                        None => self.build_value_doc_keeping_pair(
-                            self.view.expr(assign.right),
-                            assign_span.end,
-                        ),
-                    };
+                    let value_doc = build_value(
+                        self.value_head_frozen_span(gap_start, self.view.expr(assign.right).span()),
+                    );
                     self.prepend_rhs_comments(value_doc, gap_start, rhs_comment_end)
                 },
             )
@@ -374,16 +387,9 @@ impl<'a> Printer<'a> {
             // The value under either `=`-comment arm, both of which have already broken
             // after the operator and indented ([`Printer::build_hung_value_doc`]).
             let build_hung_value = || {
-                self.build_hung_value_doc(self.view.expr(assign.right), effective_rhs_start, || {
-                    self.build_value_with_outermost_owned_comment(
-                        self.view.expr(assign.right),
-                        || {
-                            self.build_value_doc_keeping_pair(
-                                self.view.expr(assign.right),
-                                assign_span.end,
-                            )
-                        },
-                    )
+                let right = self.view.expr(assign.right);
+                self.build_hung_value_doc(right, effective_rhs_start, || {
+                    self.build_value_with_outermost_owned_comment(right, || build_value(None))
                 })
             };
             if rhs_frozen.is_none()
@@ -436,11 +442,7 @@ impl<'a> Printer<'a> {
             // The same shell the unfrozen arm two lines down builds, over the slice — the
             // RHS's grouping `)` sits past the slice's end, so its interior comment has no
             // other emitter (`Printer::build_frozen_value_shell_doc`).
-            self.build_frozen_value_doc_keeping_pair(
-                self.view.expr(assign.right),
-                frozen,
-                assign_span.end,
-            )
+            build_value(Some(frozen))
         } else if let ExpressionKind::AssignmentExpression(_) = &self.view.expr(assign.right).kind
             && self.value_pair_is_kept(self.view.expr(assign.right))
         {
@@ -468,7 +470,7 @@ impl<'a> Printer<'a> {
                 )
             })
         } else {
-            self.build_value_doc_keeping_pair(self.view.expr(assign.right), assign_span.end)
+            build_value(None)
         };
 
         // Prepend inline comments to right doc if present

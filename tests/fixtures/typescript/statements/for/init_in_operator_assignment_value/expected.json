@@ -1,0 +1,509 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 496,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " an `in` that is the value of an assignment in a header keeps its pair, below a comment",
+			"start": 10,
+			"end": 99
+		},
+		{
+			"type": "Line",
+			"value": " after the `=` in one part of a sequence",
+			"start": 101,
+			"end": 143
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 154,
+			"end": 161
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 197,
+			"end": 204
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 247,
+			"end": 254
+		},
+		{
+			"type": "Line",
+			"value": " as the last value of a chain",
+			"start": 273,
+			"end": 304
+		},
+		{
+			"type": "Line",
+			"value": " and below a directive in one",
+			"start": 372,
+			"end": 403
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 435,
+			"end": 453
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 495,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 486,
+			"body": [
+				{
+					"type": "ForStatement",
+					"start": 145,
+					"end": 180,
+					"init": {
+						"type": "SequenceExpression",
+						"start": 150,
+						"end": 173,
+						"expressions": [
+							{
+								"type": "AssignmentExpression",
+								"start": 150,
+								"end": 170,
+								"operator": "=",
+								"left": {
+									"type": "Identifier",
+									"start": 150,
+									"end": 151,
+									"name": "a"
+								},
+								"right": {
+									"type": "BinaryExpression",
+									"start": 163,
+									"end": 169,
+									"left": {
+										"type": "Identifier",
+										"start": 163,
+										"end": 164,
+										"name": "b"
+									},
+									"operator": "in",
+									"right": {
+										"type": "Identifier",
+										"start": 168,
+										"end": 169,
+										"name": "c"
+									},
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 154,
+											"end": 161
+										}
+									]
+								}
+							},
+							{
+								"type": "Identifier",
+								"start": 172,
+								"end": 173,
+								"name": "d"
+							}
+						]
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 178,
+						"end": 180,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " an `in` that is the value of an assignment in a header keeps its pair, below a comment",
+							"start": 10,
+							"end": 99
+						},
+						{
+							"type": "Line",
+							"value": " after the `=` in one part of a sequence",
+							"start": 101,
+							"end": 143
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 182,
+					"end": 233,
+					"init": {
+						"type": "SequenceExpression",
+						"start": 190,
+						"end": 222,
+						"expressions": [
+							{
+								"type": "AssignmentExpression",
+								"start": 190,
+								"end": 216,
+								"operator": "=",
+								"left": {
+									"type": "Identifier",
+									"start": 190,
+									"end": 191,
+									"name": "a"
+								},
+								"right": {
+									"type": "BinaryExpression",
+									"start": 209,
+									"end": 215,
+									"left": {
+										"type": "Identifier",
+										"start": 209,
+										"end": 210,
+										"name": "b"
+									},
+									"operator": "in",
+									"right": {
+										"type": "Identifier",
+										"start": 214,
+										"end": 215,
+										"name": "c"
+									},
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 197,
+											"end": 204
+										}
+									]
+								}
+							},
+							{
+								"type": "Identifier",
+								"start": 221,
+								"end": 222,
+								"name": "d"
+							}
+						]
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 231,
+						"end": 233,
+						"body": []
+					}
+				},
+				{
+					"type": "ForStatement",
+					"start": 235,
+					"end": 270,
+					"init": {
+						"type": "SequenceExpression",
+						"start": 240,
+						"end": 263,
+						"expressions": [
+							{
+								"type": "Identifier",
+								"start": 240,
+								"end": 241,
+								"name": "d"
+							},
+							{
+								"type": "AssignmentExpression",
+								"start": 243,
+								"end": 263,
+								"operator": "=",
+								"left": {
+									"type": "Identifier",
+									"start": 243,
+									"end": 244,
+									"name": "a"
+								},
+								"right": {
+									"type": "BinaryExpression",
+									"start": 256,
+									"end": 262,
+									"left": {
+										"type": "Identifier",
+										"start": 256,
+										"end": 257,
+										"name": "b"
+									},
+									"operator": "in",
+									"right": {
+										"type": "Identifier",
+										"start": 261,
+										"end": 262,
+										"name": "c"
+									},
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 247,
+											"end": 254
+										}
+									]
+								}
+							}
+						]
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 268,
+						"end": 270,
+						"body": []
+					}
+				},
+				{
+					"type": "ForStatement",
+					"start": 306,
+					"end": 338,
+					"init": {
+						"type": "AssignmentExpression",
+						"start": 311,
+						"end": 331,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 311,
+							"end": 312,
+							"name": "a"
+						},
+						"right": {
+							"type": "AssignmentExpression",
+							"start": 315,
+							"end": 331,
+							"operator": "=",
+							"left": {
+								"type": "Identifier",
+								"start": 315,
+								"end": 316,
+								"name": "b"
+							},
+							"right": {
+								"type": "AssignmentExpression",
+								"start": 319,
+								"end": 331,
+								"operator": "=",
+								"left": {
+									"type": "Identifier",
+									"start": 319,
+									"end": 320,
+									"name": "c"
+								},
+								"right": {
+									"type": "BinaryExpression",
+									"start": 324,
+									"end": 330,
+									"left": {
+										"type": "Identifier",
+										"start": 324,
+										"end": 325,
+										"name": "d"
+									},
+									"operator": "in",
+									"right": {
+										"type": "Identifier",
+										"start": 329,
+										"end": 330,
+										"name": "e"
+									}
+								}
+							}
+						}
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 336,
+						"end": 338,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " as the last value of a chain",
+							"start": 273,
+							"end": 304
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 340,
+					"end": 369,
+					"init": {
+						"type": "AssignmentExpression",
+						"start": 345,
+						"end": 362,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 345,
+							"end": 346,
+							"name": "a"
+						},
+						"right": {
+							"type": "AssignmentExpression",
+							"start": 349,
+							"end": 362,
+							"operator": "+=",
+							"left": {
+								"type": "Identifier",
+								"start": 349,
+								"end": 350,
+								"name": "b"
+							},
+							"right": {
+								"type": "BinaryExpression",
+								"start": 355,
+								"end": 361,
+								"left": {
+									"type": "Identifier",
+									"start": 355,
+									"end": 356,
+									"name": "c"
+								},
+								"operator": "in",
+								"right": {
+									"type": "Identifier",
+									"start": 360,
+									"end": 361,
+									"name": "d"
+								}
+							}
+						}
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 367,
+						"end": 369,
+						"body": []
+					}
+				},
+				{
+					"type": "ForStatement",
+					"start": 405,
+					"end": 485,
+					"init": {
+						"type": "SequenceExpression",
+						"start": 413,
+						"end": 474,
+						"expressions": [
+							{
+								"type": "AssignmentExpression",
+								"start": 413,
+								"end": 468,
+								"operator": "=",
+								"left": {
+									"type": "Identifier",
+									"start": 413,
+									"end": 414,
+									"name": "a"
+								},
+								"right": {
+									"type": "AssignmentExpression",
+									"start": 420,
+									"end": 468,
+									"operator": "=",
+									"left": {
+										"type": "Identifier",
+										"start": 420,
+										"end": 421,
+										"name": "b"
+									},
+									"right": {
+										"type": "AssignmentExpression",
+										"start": 427,
+										"end": 468,
+										"operator": "=",
+										"left": {
+											"type": "Identifier",
+											"start": 427,
+											"end": 428,
+											"name": "c"
+										},
+										"right": {
+											"type": "BinaryExpression",
+											"start": 459,
+											"end": 467,
+											"left": {
+												"type": "Identifier",
+												"start": 459,
+												"end": 460,
+												"name": "d"
+											},
+											"operator": "in",
+											"right": {
+												"type": "Identifier",
+												"start": 466,
+												"end": 467,
+												"name": "e"
+											},
+											"leadingComments": [
+												{
+													"type": "Line",
+													"value": " prettier-ignore",
+													"start": 435,
+													"end": 453
+												}
+											]
+										}
+									}
+								}
+							},
+							{
+								"type": "Identifier",
+								"start": 473,
+								"end": 474,
+								"name": "f"
+							}
+						]
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 483,
+						"end": 485,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " and below a directive in one",
+							"start": 372,
+							"end": 403
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}
