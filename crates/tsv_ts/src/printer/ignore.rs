@@ -70,6 +70,7 @@
 use super::ParenContext;
 use super::Printer;
 use super::comments::next_significant_byte;
+use super::is_string_literal;
 use super::needs_parens::joins_a_trailing_angle_bracket;
 use super::statement_tail::StatementTerminator;
 use super::types::TrailingBlock;
@@ -195,11 +196,14 @@ pub(in crate::printer) enum StatementFreeze {
     /// the directive's line: a `//` of the terminator gap that a formatted statement prints
     /// past its `;` stays in the slice ahead of it, so the statement defers nothing.
     Trailing,
-    /// By a directive trailing its content, ahead of the `;` the author wrote on a later line
-    /// (`a  = x // prettier-ignore⏎;`). The slice stops where the content does and the printer
-    /// emits the `;`; the directive and everything else in the terminator gap stay the list's
-    /// to print, as they are for a formatted statement.
-    TrailingInGap,
+    /// With a directive in its terminator gap, ahead of the `;` the author wrote on a later
+    /// line. The directive either trails the content (`a  = x // prettier-ignore⏎;`) and is what
+    /// freezes this statement, or has its own line and freezes the next one, below a directive
+    /// that freezes this one (`// prettier-ignore⏎;[a,   b].c( )⏎// prettier-ignore⏎;[d]`). The
+    /// slice stops where the content does and the printer emits the `;`; the directive and
+    /// everything else in the terminator gap stay the list's to print, as they are for a
+    /// formatted statement.
+    ContentOnly,
 }
 
 impl StatementFreeze {
@@ -1312,23 +1316,39 @@ impl<'a> Printer<'a> {
     /// Whether and how a directive freezes the statement `stmt` of a statement list, whose
     /// leading gap opens at `prev_end`.
     ///
-    /// A directive alone on its line in that gap freezes it, and so does one **trailing** it:
-    /// any directive in the same-line run the list prints behind the statement. The run is the
-    /// list's own claim, so this is the outermost statement of the list that ends on the
-    /// directive's line, and a comment that leads the next statement from that line
-    /// (`a(); /* prettier-ignore */ b();`) is not in it. Nor is one behind a `//`, which ends
-    /// the run: such a directive prints on a line of its own.
+    /// A directive alone on its line in that gap freezes it. So does one a dropped `;` left
+    /// alone on a line ahead of it (`directive_above`,
+    /// [`Self::push_orphaned_comment_run`]): the `;` moves `prev_end` past the
+    /// directive and is not in the output, so without this the next pass would freeze a
+    /// statement this one reformatted.
+    ///
+    /// A directive **trailing** it freezes it as well: any directive in the same-line run the
+    /// list prints behind the statement. The run is the list's own claim, so this is the
+    /// outermost statement of the list that ends on the directive's line, and a comment that
+    /// leads the next statement from that line (`a(); /* prettier-ignore */ b();`) is not in
+    /// it. Nor is one behind a `//`, which ends the run: such a directive prints on a line of
+    /// its own.
     ///
     /// `run` is that run's `(upper_bound, printed_tail)`, taken lazily. Only a list that can
     /// hold a frozen slice asks ([`Self::statement_list_may_freeze`]).
     pub(in crate::printer) fn statement_freeze(
         &self,
         prev_end: u32,
+        directive_above: bool,
         stmt: &ast::Statement,
         run: impl FnOnce() -> (u32, u32),
     ) -> Option<StatementFreeze> {
-        if self.member_gap_frozen(prev_end, stmt.span().start) {
-            return Some(StatementFreeze::Above);
+        if directive_above || self.member_gap_frozen(prev_end, stmt.span().start) {
+            // A directive alone on its line in the terminator gap is the next statement's, and a
+            // slice that held it would leave that statement unfrozen.
+            let span = stmt.span();
+            let gap_directive =
+                self.member_gap_frozen(self.statement_comment_claim_end(stmt), span.end);
+            return Some(if gap_directive {
+                StatementFreeze::ContentOnly
+            } else {
+                StatementFreeze::Above
+            });
         }
         let (upper_bound, printed_tail) = run();
         let directive = self.trailing_directive(
@@ -1337,10 +1357,40 @@ impl<'a> Printer<'a> {
             printed_tail,
         )?;
         Some(if directive.span.start < stmt.span().end {
-            StatementFreeze::TrailingInGap
+            StatementFreeze::ContentOnly
         } else {
             StatementFreeze::Trailing
         })
+    }
+
+    /// Whether `stmt`, frozen, would become a directive: a bare string ahead of which its list
+    /// prints directives alone, `earlier` being the statements before it. The list is a
+    /// `Program`'s or a function body's
+    /// ([`Prologue`](super::statements::StatementListHost::Prologue)).
+    ///
+    /// Only a dropped `;` (`;'use strict'`) lets the parser read such a string as an ordinary
+    /// expression, and the slice holds the string without it, so freezing it changes what the
+    /// program means. The statement is formatted instead, which gives the string its
+    /// parentheses. [`Self::needs_avoid_directive_parens`] adds them in more places than this:
+    /// past an ordinary statement or in a plain block no prologue is open, and the slice is safe.
+    pub(in crate::printer) fn frozen_string_joins_prologue(
+        &self,
+        stmt: &ast::Statement,
+        earlier: &[ast::StmtId],
+    ) -> bool {
+        let ast::StatementKind::ExpressionStatement(string) = &stmt.kind else {
+            return false;
+        };
+        let expression = self.view.expr(string.expression);
+        !string.is_directive
+            && is_string_literal(expression)
+            // A pair the author wrote is in the slice
+            && expression.span().start == stmt.span().start
+            && earlier.iter().all(|&id| match &self.view.stmt(id).kind {
+                ast::StatementKind::EmptyStatement(_) => true,
+                ast::StatementKind::ExpressionStatement(earlier) => earlier.is_directive,
+                _ => false,
+            })
     }
 
     /// The first directive in the same-line run the list prints behind a construct ending at
@@ -1393,7 +1443,7 @@ impl<'a> Printer<'a> {
     /// following statement needs — `const a = x // c⏎;` + `(y) => 1;` welds to
     /// `const a  =  x // c;`, which no longer parses at all. There the whole node freezes as
     /// authored, terminator included, which is both lossless and the only reparsable answer.
-    fn frozen_statement_slice(&self, stmt: &ast::Statement) -> (Span, bool) {
+    pub(in crate::printer) fn frozen_statement_slice(&self, stmt: &ast::Statement) -> (Span, bool) {
         let span = stmt.span();
         let terminator = self.statement_terminator(stmt);
         if terminator == StatementTerminator::Never {

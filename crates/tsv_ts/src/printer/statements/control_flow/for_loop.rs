@@ -245,7 +245,7 @@ impl<'a> Printer<'a> {
                 self.build_statement_head_doc(
                     self.get_for_header_end(stmt, span, parens),
                     body,
-                    || self.build_block_statement_doc(block),
+                    || self.build_plain_block_statement_doc(block),
                 ),
             ])
         } else {

@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 363,
+	"end": 506,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -47,21 +47,51 @@
 			"end": 324
 		},
 		{
+			"type": "Line",
+			"value": " The same with another comment below the `;`.",
+			"start": 330,
+			"end": 377
+		},
+		{
+			"type": "Line",
+			"value": " h",
+			"start": 388,
+			"end": 392
+		},
+		{
+			"type": "Line",
+			"value": " i",
+			"start": 394,
+			"end": 398
+		},
+		{
+			"type": "Line",
+			"value": " h",
+			"start": 445,
+			"end": 449
+		},
+		{
+			"type": "Line",
+			"value": " i",
+			"start": 453,
+			"end": 457
+		},
+		{
 			"type": "Block",
 			"value": " e ",
-			"start": 345,
-			"end": 352
+			"start": 488,
+			"end": 495
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 362,
+		"end": 505,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 353,
+			"end": 496,
 			"body": [
 				{
 					"type": "TSImportEqualsDeclaration",
@@ -180,44 +210,205 @@
 					]
 				},
 				{
-					"type": "VariableDeclaration",
-					"start": 330,
-					"end": 342,
-					"declarations": [
-						{
-							"type": "VariableDeclarator",
-							"start": 336,
-							"end": 341,
-							"id": {
+					"type": "ExpressionStatement",
+					"start": 379,
+					"end": 385,
+					"expression": {
+						"type": "CallExpression",
+						"start": 379,
+						"end": 384,
+						"callee": {
+							"type": "Identifier",
+							"start": 379,
+							"end": 381,
+							"name": "fn"
+						},
+						"arguments": [
+							{
 								"type": "Identifier",
-								"start": 336,
-								"end": 337,
-								"name": "e"
-							},
-							"init": {
-								"type": "Literal",
-								"start": 340,
-								"end": 341,
-								"value": 1,
-								"raw": "1"
+								"start": 382,
+								"end": 383,
+								"name": "a"
 							}
-						}
-					],
-					"kind": "const",
+						],
+						"optional": false
+					},
 					"leadingComments": [
 						{
 							"type": "Block",
 							"value": " g ",
 							"start": 317,
 							"end": 324
+						},
+						{
+							"type": "Line",
+							"value": " The same with another comment below the `;`.",
+							"start": 330,
+							"end": 377
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 400,
+					"end": 406,
+					"expression": {
+						"type": "CallExpression",
+						"start": 400,
+						"end": 405,
+						"callee": {
+							"type": "Identifier",
+							"start": 400,
+							"end": 402,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 403,
+								"end": 404,
+								"name": "b"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " h",
+							"start": 388,
+							"end": 392
+						},
+						{
+							"type": "Line",
+							"value": " i",
+							"start": 394,
+							"end": 398
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 408,
+					"end": 470,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 416,
+						"end": 417,
+						"name": "a"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 423,
+							"end": 467,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 434,
+									"end": 440,
+									"expression": {
+										"type": "CallExpression",
+										"start": 434,
+										"end": 439,
+										"callee": {
+											"type": "Identifier",
+											"start": 434,
+											"end": 436,
+											"name": "fn"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 437,
+												"end": 438,
+												"name": "a"
+											}
+										],
+										"optional": false
+									}
+								},
+								{
+									"type": "ExpressionStatement",
+									"start": 461,
+									"end": 467,
+									"expression": {
+										"type": "CallExpression",
+										"start": 461,
+										"end": 466,
+										"callee": {
+											"type": "Identifier",
+											"start": 461,
+											"end": 463,
+											"name": "fn"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 464,
+												"end": 465,
+												"name": "b"
+											}
+										],
+										"optional": false
+									},
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " h",
+											"start": 445,
+											"end": 449
+										},
+										{
+											"type": "Line",
+											"value": " i",
+											"start": 453,
+											"end": 457
+										}
+									]
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 428,
+								"end": 429,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 473,
+					"end": 485,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 479,
+							"end": 484,
+							"id": {
+								"type": "Identifier",
+								"start": 479,
+								"end": 480,
+								"name": "e"
+							},
+							"init": {
+								"type": "Literal",
+								"start": 483,
+								"end": 484,
+								"value": 1,
+								"raw": "1"
+							}
 						}
 					],
+					"kind": "const",
 					"trailingComments": [
 						{
 							"type": "Block",
 							"value": " e ",
-							"start": 345,
-							"end": 352
+							"start": 488,
+							"end": 495
 						}
 					]
 				}

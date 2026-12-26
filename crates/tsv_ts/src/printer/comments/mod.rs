@@ -2752,9 +2752,10 @@ impl<'a> Printer<'a> {
     /// ([`Printer::push_indented_header_to_body_gap`]), the body/member runs via
     /// [`push_leading_comments_before`](Self::push_leading_comments_before) (class,
     /// interface and enum members, statement lists, type literals, expanded object
-    /// patterns), the broken for-in/for-of header's `(`→binding gap, and — for all but
-    /// its last comment —
-    /// [`push_orphaned_comment_run`](Self::push_orphaned_comment_run).
+    /// patterns), and the broken for-in/for-of header's `(`→binding gap. A dropped
+    /// statement's run ([`push_orphaned_comment_run`](Self::push_orphaned_comment_run))
+    /// has no item to lead, and takes the same step for every comment but its last
+    /// ([`Self::push_led_comment`]).
     ///
     /// ⚠️ **This list is a WORK-LIST, not a summary** — an unlisted loop is a bug report,
     /// and both halves of that have already been paid here (the for-clause leading gap
@@ -2805,29 +2806,44 @@ impl<'a> Printer<'a> {
         terminal_pos: u32,
         glue: LeadingGlue,
     ) -> bool {
-        let d = self.d();
         let mut forces_break = false;
         let mut is_first = true;
         while let Some(comment) = comments.next() {
-            parts.push(self.build_comment_doc(comment));
-            let (separator, next) = self.leading_comment_separator(
-                comment,
-                comments.peek().copied(),
-                terminal_pos,
-                glue,
-                is_first,
-            );
+            let peek = comments.peek().copied();
+            let separator =
+                self.push_led_comment(parts, comment, peek, terminal_pos, glue, is_first);
             is_first = false;
-            match separator {
-                LeadingSeparator::Space => parts.push(d.text(" ")),
-                LeadingSeparator::Line => parts.push(d.line()),
-                LeadingSeparator::Hard => {
-                    self.push_blank_preserving_hardline(parts, comment.span.end, next);
-                    forces_break = true;
-                }
-            }
+            forces_break |= separator == LeadingSeparator::Hard;
         }
         forces_break
+    }
+
+    /// One comment of a leading run and the separator behind it, which it returns — the step
+    /// [`push_leading_comment_run`](Self::push_leading_comment_run) and
+    /// [`push_orphaned_comment_run`](Self::push_orphaned_comment_run) share. The parameters are
+    /// [`Self::leading_comment_separator`]'s.
+    #[inline]
+    fn push_led_comment(
+        &self,
+        parts: &mut DocBuf,
+        comment: &Comment,
+        peek: Option<&Comment>,
+        terminal_pos: u32,
+        glue: LeadingGlue,
+        is_first: bool,
+    ) -> LeadingSeparator {
+        let d = self.d();
+        parts.push(self.build_comment_doc(comment));
+        let (separator, next) =
+            self.leading_comment_separator(comment, peek, terminal_pos, glue, is_first);
+        match separator {
+            LeadingSeparator::Space => parts.push(d.text(" ")),
+            LeadingSeparator::Line => parts.push(d.line()),
+            LeadingSeparator::Hard => {
+                self.push_blank_preserving_hardline(parts, comment.span.end, next);
+            }
+        }
+        separator
     }
 
     /// What [`push_leading_comment_run`](Self::push_leading_comment_run) would print after

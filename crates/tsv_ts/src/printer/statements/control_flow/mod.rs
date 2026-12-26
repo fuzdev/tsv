@@ -237,7 +237,7 @@ impl<'a> Printer<'a> {
     /// close-paren handling / an always-block body), so they don't route through here.
     fn build_collapsing_body_doc(&self, body: &Statement, body_ctx: StatementContext) -> DocId {
         if let StatementKind::BlockStatement(block) = &body.kind {
-            self.build_block_statement_doc(block)
+            self.build_plain_block_statement_doc(block)
         } else {
             // Non-block body: its container is the control-flow statement itself,
             // never Program/BlockStatement — `body_ctx` is the caller's

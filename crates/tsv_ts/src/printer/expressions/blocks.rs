@@ -13,7 +13,7 @@
 use crate::ast;
 use crate::printer::comments::ends_no_trivia;
 use crate::printer::ignore::StatementFreeze;
-use crate::printer::statements::StatementContext;
+use crate::printer::statements::StatementListHost;
 use crate::printer::{CommentVec, Printer, is_effectively_empty_body};
 use tsv_lang::Span;
 use tsv_lang::doc::DocBuf;
@@ -135,10 +135,10 @@ impl StatementBlankScan {
     /// terminator, because an ejected gap (prettier's `__contentEnd`,
     /// [`Printer::statement_comment_claim_end`]) puts a leading run INSIDE the span above it:
     ///
-    /// - The run **spans** the terminator (`x // a⏎;⏎⏎// b`) — the blank sits *between* the
-    ///   run's own members, where its own separator already places it
-    ///   ([`Printer::push_leading_comments_before`]). Hoisting it as well prints the author's
-    ///   single blank TWICE, so this arm answers `false`.
+    /// - The run **spans** the terminator (`x⏎// a⏎;⏎⏎// b`) — a blank *between* the run's own
+    ///   members is its own separator's to place ([`Printer::push_leading_comments_before`]),
+    ///   and hoisting it as well prints the author's single blank TWICE. So this arm reads
+    ///   only the stretch ABOVE the run (`x⏎⏎// a⏎;⏎// b`), which nothing else can place.
     /// - The run is **wholly inside** the gap — the run is hoisted past the `;`, so this arm
     ///   is a DISJUNCTION over the two cursors, because neither can see both sides. Above the
     ///   run (`a() // c1⏎⏎// c2⏎;⏎b()`) only the COMMENT cursor reaches, the blank cursor
@@ -195,8 +195,10 @@ impl StatementBlankScan {
                 // an INJECTED blank against the pristine output, and both sides fabricate.
                 || (printer.glued_run_blank_anchor(leading_comments).is_some()
                     && below_terminator())
+        } else if spans_terminator {
+            printer.has_blank_line_between(prev_end, printer.blank_scan_end(prev_end, run_start))
         } else {
-            !spans_terminator && below_terminator()
+            below_terminator()
         }
     }
 
@@ -419,6 +421,12 @@ impl<'a> Printer<'a> {
         if content_end == full_end {
             return false;
         }
+        // A `//` in the tail holds a frozen slice open to the authored `;`
+        // ([`Self::frozen_statement_slice`]), so the slice has printed the whole tail, a blank
+        // below the comment included.
+        if frozen && self.frozen_statement_slice(stmt).0.end == full_end {
+            return false;
+        }
         // The tail's LOWER end — below the last thing in it, comments counted as content, so
         // `a()⏎⏎;` and `a() // c⏎⏎;` both read here. This is prettier's scan walking off the
         // content's line over a trailing comment (`skipTrailingComment`) before it looks.
@@ -583,25 +591,33 @@ impl<'a> Printer<'a> {
         }
     }
 
-    /// Build a Doc for a block statement. Its body is a genuine `BlockStatement`
-    /// (a function/method/catch body, or a plain block reached through the
-    /// non-static-block callers below), so bare string statements inside it are
-    /// directive-prologue eligible — see [`Printer::needs_avoid_directive_parens`].
-    pub(in crate::printer) fn build_block_statement_doc(
+    /// Build a Doc for a function's block body (a function, a method, an arrow), whose
+    /// statements open with a directive prologue ([`StatementListHost::Prologue`]). Any other
+    /// block takes [`Self::build_plain_block_statement_doc`].
+    pub(in crate::printer) fn build_function_block_doc(
         &self,
         block: &ast::BlockStatement,
     ) -> DocId {
-        self.build_block_statement_doc_core(block, false, true)
+        self.build_block_statement_doc_core(block, false, StatementListHost::Prologue)
     }
 
-    /// Build a Doc for a block statement, expanding empty blocks to `{\n}`
+    /// Build a Doc for a block that is no function's body, keeping an empty one as `{}`
+    /// (a `catch`, a loop).
+    pub(in crate::printer) fn build_plain_block_statement_doc(
+        &self,
+        block: &ast::BlockStatement,
+    ) -> DocId {
+        self.build_block_statement_doc_core(block, false, StatementListHost::Block)
+    }
+
+    /// Build a Doc for a block that is no function's body, expanding an empty one to `{\n}`
     ///
     /// Used in if/else contexts where empty blocks should not stay on one line.
     pub(in crate::printer) fn build_block_statement_expand_empty_doc(
         &self,
         block: &ast::BlockStatement,
     ) -> DocId {
-        self.build_block_statement_doc_core(block, true, true)
+        self.build_block_statement_doc_core(block, true, StatementListHost::Block)
     }
 
     /// Build a Doc for a `StaticBlock`'s body, reusing this module's block
@@ -615,19 +631,18 @@ impl<'a> Printer<'a> {
         &self,
         block: &ast::BlockStatement,
     ) -> DocId {
-        self.build_block_statement_doc_core(block, false, false)
+        self.build_block_statement_doc_core(block, false, StatementListHost::Other)
     }
 
     /// Core implementation for block statement doc building
     ///
     /// When `expand_empty` is true, empty blocks without comments become `{\n}`.
-    /// When false, they become `{}`. `in_program_or_block` is threaded to the
-    /// contained expression statements — see [`Printer::build_statement_doc`].
+    /// When false, they become `{}`. `host` is threaded to the statement list.
     fn build_block_statement_doc_core(
         &self,
         block: &ast::BlockStatement,
         expand_empty: bool,
-        in_program_or_block: bool,
+        host: StatementListHost,
     ) -> DocId {
         // Reset is_expression_statement when entering a block body.
         // This ensures chains inside function bodies don't incorrectly inherit
@@ -635,7 +650,7 @@ impl<'a> Printer<'a> {
         let prev_is_expr_stmt = self.is_expression_statement.get();
         self.is_expression_statement.set(false);
 
-        let result = self.build_block_statement_doc_inner(block, expand_empty, in_program_or_block);
+        let result = self.build_block_statement_doc_inner(block, expand_empty, host);
 
         self.is_expression_statement.set(prev_is_expr_stmt);
         result
@@ -645,9 +660,9 @@ impl<'a> Printer<'a> {
         &self,
         block: &ast::BlockStatement,
         expand_empty: bool,
-        in_program_or_block: bool,
+        host: StatementListHost,
     ) -> DocId {
-        self.build_block_body_doc(block, expand_empty, in_program_or_block)
+        self.build_block_body_doc(block, expand_empty, host)
     }
 
     /// Build inner comments doc for empty block — the dangling run, hardline-joined
@@ -672,7 +687,7 @@ impl<'a> Printer<'a> {
         &self,
         block: &ast::BlockStatement,
         expand_empty: bool,
-        in_program_or_block: bool,
+        host: StatementListHost,
     ) -> DocId {
         let d = self.d();
         let block_start = block.span.start + 1; // After '{'
@@ -724,7 +739,7 @@ impl<'a> Printer<'a> {
             Span::new(block_start, block_end),
             false,
             delimiter_pull_pos,
-            in_program_or_block,
+            host,
         );
 
         // Handle trailing comments after the last statement (on their own line)
@@ -792,8 +807,7 @@ impl<'a> Printer<'a> {
     /// the caller emits those as a prefix on the `{` line instead (the open-brace
     /// trailing-comment divergence). Pass `None` to keep the default behavior.
     ///
-    /// `in_program_or_block` is forwarded to each statement — see
-    /// [`Printer::build_statement_doc`].
+    /// `host` is what holds the list, which decides how a bare string statement in it prints.
     ///
     /// Callers handle the empty-body case, own-line trailing comments after the
     /// last statement, and the enclosing braces — those differ between contexts.
@@ -804,7 +818,7 @@ impl<'a> Printer<'a> {
         body_span: Span,
         has_leading: bool,
         delimiter_pull_pos: Option<u32>,
-        in_program_or_block: bool,
+        host: StatementListHost,
     ) -> StatementListTail {
         // Zero-comment fast gate: one binary search over the whole statement-list
         // window short-circuits every per-statement comment sub-query (leading
@@ -823,7 +837,7 @@ impl<'a> Printer<'a> {
                 body_span,
                 has_leading,
                 delimiter_pull_pos,
-                in_program_or_block,
+                host,
                 body_has_comments,
             )
         } else {
@@ -833,7 +847,7 @@ impl<'a> Printer<'a> {
                 body_span,
                 has_leading,
                 delimiter_pull_pos,
-                in_program_or_block,
+                host,
                 body_has_comments,
             )
         }
@@ -855,7 +869,7 @@ impl<'a> Printer<'a> {
         body_span: Span,
         has_leading: bool,
         delimiter_pull_pos: Option<u32>,
-        in_program_or_block: bool,
+        host: StatementListHost,
         body_has_comments: bool,
     ) -> StatementListTail {
         let Span {
@@ -880,6 +894,10 @@ impl<'a> Printer<'a> {
         // Where in `body_parts` the previous statement's doc sits, when it ends in a frozen
         // slice without a `;` ([`Printer::ends_in_open_frozen_slice`]).
         let mut open_frozen: Option<usize> = None;
+        // Whether a dropped `;` since the last printed statement left a directive alone on a
+        // line of the output, where it freezes the next statement to print. Neither cursor can
+        // say so: both have moved past it.
+        let mut directive_above = false;
 
         for (i, stmt) in body.iter().enumerate() {
             let stmt = self.view.stmt(*stmt);
@@ -926,7 +944,8 @@ impl<'a> Printer<'a> {
                     } else if has_leading {
                         body_parts.push(d.hardline());
                     }
-                    self.push_orphaned_comment_run(body_parts, &slot.comments, slot.search_end);
+                    directive_above |=
+                        self.push_orphaned_comment_run(body_parts, &slot.comments, slot.search_end);
                     prev_stmt_end = Some(stmt_end);
                 }
 
@@ -1006,8 +1025,12 @@ impl<'a> Printer<'a> {
             // node heads it, so it rides inside the doc the slice replaces and the leading
             // run above skips it (docs/comments.md hazard 1).
             let freeze = if MAY_FREEZE {
-                self.statement_freeze(prev_end, stmt, || {
+                self.statement_freeze(prev_end, std::mem::take(&mut directive_above), stmt, || {
                     self.statement_trailing_run_bounds(stmt, body, i, body_end)
+                })
+                .filter(|_| {
+                    host != StatementListHost::Prologue
+                        || !self.frozen_string_joins_prologue(stmt, &body[..i])
                 })
             } else {
                 None
@@ -1015,14 +1038,7 @@ impl<'a> Printer<'a> {
             let stmt_frozen = freeze.is_some_and(StatementFreeze::holds_terminator_gap);
             let stmt_doc = match freeze {
                 Some(freeze) => self.build_frozen_list_statement_doc(stmt, freeze),
-                None => self.build_statement_doc(
-                    stmt,
-                    if in_program_or_block {
-                        StatementContext::PROGRAM_OR_BLOCK
-                    } else {
-                        StatementContext::OTHER_LIST
-                    },
-                ),
+                None => self.build_statement_doc(stmt, host.statement_context()),
             };
             if MAY_FREEZE {
                 // A frozen statement above that ASI ended takes its `;` if this one opens on a

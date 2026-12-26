@@ -190,7 +190,7 @@ impl<'a> Printer<'a> {
             // `function` spelling of the arrow-body injection, `Printer::arrow_body_inject`).
             parts.push(doc);
         } else {
-            parts.push(self.build_block_statement_doc(body));
+            parts.push(self.build_function_block_doc(body));
         }
     }
 }

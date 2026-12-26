@@ -682,7 +682,7 @@ impl<'a> Printer<'a> {
         {
             return doc;
         }
-        self.build_with_stacked_chain(false, || self.build_block_statement_doc(block))
+        self.build_with_stacked_chain(false, || self.build_function_block_doc(block))
     }
 
     pub(super) fn build_arrow_block_body(

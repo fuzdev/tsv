@@ -1,0 +1,1228 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1294,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a directive sharing its line with a `;` that prints nothing takes a line of its own and",
+			"start": 20,
+			"end": 110
+		},
+		{
+			"type": "Line",
+			"value": " freezes the statement after it - the block spelling, ahead of the `;`",
+			"start": 112,
+			"end": 184
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 186,
+			"end": 207
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 241,
+			"end": 262
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 297,
+			"end": 318
+		},
+		{
+			"type": "Line",
+			"value": " behind the `;`, below a comment on a line of its own",
+			"start": 348,
+			"end": 403
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 413,
+			"end": 418
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 420,
+			"end": 438
+		},
+		{
+			"type": "Line",
+			"value": " behind a `//` that ends the line of the statement above",
+			"start": 464,
+			"end": 522
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 531,
+			"end": 536
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 538,
+			"end": 556
+		},
+		{
+			"type": "Line",
+			"value": " below a run of comments, whose own line it does not share",
+			"start": 582,
+			"end": 642
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 652,
+			"end": 660
+		},
+		{
+			"type": "Block",
+			"value": " c4 ",
+			"start": 661,
+			"end": 669
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 671,
+			"end": 692
+		},
+		{
+			"type": "Line",
+			"value": " first after a `case` label, behind the `;`",
+			"start": 718,
+			"end": 763
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 791,
+			"end": 809
+		},
+		{
+			"type": "Line",
+			"value": " a comment ahead of a `;` of its own keeps its line, and the directive below keeps its own",
+			"start": 840,
+			"end": 932
+		},
+		{
+			"type": "Block",
+			"value": " c5 ",
+			"start": 942,
+			"end": 950
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 952,
+			"end": 970
+		},
+		{
+			"type": "Block",
+			"value": " c5 ",
+			"start": 1031,
+			"end": 1039
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1043,
+			"end": 1061
+		},
+		{
+			"type": "Line",
+			"value": " control: a comment that keeps the directive's line leaves it inert",
+			"start": 1092,
+			"end": 1161
+		},
+		{
+			"type": "Block",
+			"value": " c6 ",
+			"start": 1171,
+			"end": 1179
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 1180,
+			"end": 1201
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 1232,
+			"end": 1253
+		},
+		{
+			"type": "Block",
+			"value": " c7 ",
+			"start": 1254,
+			"end": 1262
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1293,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1284,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 209,
+					"end": 230,
+					"expression": {
+						"type": "CallExpression",
+						"start": 209,
+						"end": 229,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 209,
+							"end": 225,
+							"object": {
+								"type": "ArrayExpression",
+								"start": 209,
+								"end": 217,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 210,
+										"end": 211,
+										"name": "a"
+									},
+									{
+										"type": "Identifier",
+										"start": 215,
+										"end": 216,
+										"name": "b"
+									}
+								]
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 218,
+								"end": 225,
+								"name": "forEach"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 226,
+								"end": 228,
+								"name": "fn"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a directive sharing its line with a `;` that prints nothing takes a line of its own and",
+							"start": 20,
+							"end": 110
+						},
+						{
+							"type": "Line",
+							"value": " freezes the statement after it - the block spelling, ahead of the `;`",
+							"start": 112,
+							"end": 184
+						},
+						{
+							"type": "Block",
+							"value": " prettier-ignore ",
+							"start": 186,
+							"end": 207
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 233,
+					"end": 239,
+					"expression": {
+						"type": "CallExpression",
+						"start": 233,
+						"end": 238,
+						"callee": {
+							"type": "Identifier",
+							"start": 233,
+							"end": 235,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 236,
+								"end": 237,
+								"name": "a"
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 264,
+					"end": 277,
+					"expression": {
+						"type": "CallExpression",
+						"start": 264,
+						"end": 276,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 264,
+							"end": 274,
+							"object": {
+								"type": "NewExpression",
+								"start": 265,
+								"end": 271,
+								"callee": {
+									"type": "Identifier",
+									"start": 270,
+									"end": 271,
+									"name": "A"
+								},
+								"arguments": []
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 273,
+								"end": 274,
+								"name": "b"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " prettier-ignore ",
+							"start": 241,
+							"end": 262
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 280,
+					"end": 345,
+					"id": {
+						"type": "Identifier",
+						"start": 289,
+						"end": 290,
+						"name": "f"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 293,
+						"end": 345,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 321,
+								"end": 342,
+								"expression": {
+									"type": "CallExpression",
+									"start": 321,
+									"end": 341,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 321,
+										"end": 337,
+										"object": {
+											"type": "ArrayExpression",
+											"start": 321,
+											"end": 329,
+											"elements": [
+												{
+													"type": "Identifier",
+													"start": 322,
+													"end": 323,
+													"name": "a"
+												},
+												{
+													"type": "Identifier",
+													"start": 327,
+													"end": 328,
+													"name": "b"
+												}
+											]
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 330,
+											"end": 337,
+											"name": "forEach"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [
+										{
+											"type": "Identifier",
+											"start": 338,
+											"end": 340,
+											"name": "fn"
+										}
+									],
+									"optional": false
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " prettier-ignore ",
+										"start": 297,
+										"end": 318
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 405,
+					"end": 411,
+					"expression": {
+						"type": "CallExpression",
+						"start": 405,
+						"end": 410,
+						"callee": {
+							"type": "Identifier",
+							"start": 405,
+							"end": 407,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 408,
+								"end": 409,
+								"name": "a"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " behind the `;`, below a comment on a line of its own",
+							"start": 348,
+							"end": 403
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 440,
+					"end": 461,
+					"expression": {
+						"type": "CallExpression",
+						"start": 440,
+						"end": 460,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 440,
+							"end": 456,
+							"object": {
+								"type": "ArrayExpression",
+								"start": 440,
+								"end": 448,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 441,
+										"end": 442,
+										"name": "a"
+									},
+									{
+										"type": "Identifier",
+										"start": 446,
+										"end": 447,
+										"name": "b"
+									}
+								]
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 449,
+								"end": 456,
+								"name": "forEach"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 457,
+								"end": 459,
+								"name": "fn"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c1",
+							"start": 413,
+							"end": 418
+						},
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 420,
+							"end": 438
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 524,
+					"end": 530,
+					"expression": {
+						"type": "CallExpression",
+						"start": 524,
+						"end": 529,
+						"callee": {
+							"type": "Identifier",
+							"start": 524,
+							"end": 526,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 527,
+								"end": 528,
+								"name": "a"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " behind a `//` that ends the line of the statement above",
+							"start": 464,
+							"end": 522
+						}
+					],
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c2",
+							"start": 531,
+							"end": 536
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 558,
+					"end": 579,
+					"expression": {
+						"type": "CallExpression",
+						"start": 558,
+						"end": 578,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 558,
+							"end": 574,
+							"object": {
+								"type": "ArrayExpression",
+								"start": 558,
+								"end": 566,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 559,
+										"end": 560,
+										"name": "a"
+									},
+									{
+										"type": "Identifier",
+										"start": 564,
+										"end": 565,
+										"name": "b"
+									}
+								]
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 567,
+								"end": 574,
+								"name": "forEach"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 575,
+								"end": 577,
+								"name": "fn"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 538,
+							"end": 556
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 644,
+					"end": 650,
+					"expression": {
+						"type": "CallExpression",
+						"start": 644,
+						"end": 649,
+						"callee": {
+							"type": "Identifier",
+							"start": 644,
+							"end": 646,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 647,
+								"end": 648,
+								"name": "a"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " below a run of comments, whose own line it does not share",
+							"start": 582,
+							"end": 642
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 694,
+					"end": 715,
+					"expression": {
+						"type": "CallExpression",
+						"start": 694,
+						"end": 714,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 694,
+							"end": 710,
+							"object": {
+								"type": "ArrayExpression",
+								"start": 694,
+								"end": 702,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 695,
+										"end": 696,
+										"name": "a"
+									},
+									{
+										"type": "Identifier",
+										"start": 700,
+										"end": 701,
+										"name": "b"
+									}
+								]
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 703,
+								"end": 710,
+								"name": "forEach"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 711,
+								"end": 713,
+								"name": "fn"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c3 ",
+							"start": 652,
+							"end": 660
+						},
+						{
+							"type": "Block",
+							"value": " c4 ",
+							"start": 661,
+							"end": 669
+						},
+						{
+							"type": "Block",
+							"value": " prettier-ignore ",
+							"start": 671,
+							"end": 692
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 765,
+					"end": 837,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 773,
+						"end": 774,
+						"name": "a"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 780,
+							"end": 834,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 813,
+									"end": 834,
+									"expression": {
+										"type": "CallExpression",
+										"start": 813,
+										"end": 833,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 813,
+											"end": 829,
+											"object": {
+												"type": "ArrayExpression",
+												"start": 813,
+												"end": 821,
+												"elements": [
+													{
+														"type": "Identifier",
+														"start": 814,
+														"end": 815,
+														"name": "a"
+													},
+													{
+														"type": "Identifier",
+														"start": 819,
+														"end": 820,
+														"name": "b"
+													}
+												]
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 822,
+												"end": 829,
+												"name": "forEach"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 830,
+												"end": 832,
+												"name": "fn"
+											}
+										],
+										"optional": false
+									},
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " prettier-ignore",
+											"start": 791,
+											"end": 809
+										}
+									]
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 785,
+								"end": 786,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " first after a `case` label, behind the `;`",
+							"start": 718,
+							"end": 763
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 934,
+					"end": 940,
+					"expression": {
+						"type": "CallExpression",
+						"start": 934,
+						"end": 939,
+						"callee": {
+							"type": "Identifier",
+							"start": 934,
+							"end": 936,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 937,
+								"end": 938,
+								"name": "a"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a comment ahead of a `;` of its own keeps its line, and the directive below keeps its own",
+							"start": 840,
+							"end": 932
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 972,
+					"end": 993,
+					"expression": {
+						"type": "CallExpression",
+						"start": 972,
+						"end": 992,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 972,
+							"end": 988,
+							"object": {
+								"type": "ArrayExpression",
+								"start": 972,
+								"end": 980,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 973,
+										"end": 974,
+										"name": "a"
+									},
+									{
+										"type": "Identifier",
+										"start": 978,
+										"end": 979,
+										"name": "b"
+									}
+								]
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 981,
+								"end": 988,
+								"name": "forEach"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 989,
+								"end": 991,
+								"name": "fn"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c5 ",
+							"start": 942,
+							"end": 950
+						},
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 952,
+							"end": 970
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 995,
+					"end": 1089,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 1003,
+						"end": 1004,
+						"name": "a"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 1010,
+							"end": 1086,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 1021,
+									"end": 1027,
+									"expression": {
+										"type": "CallExpression",
+										"start": 1021,
+										"end": 1026,
+										"callee": {
+											"type": "Identifier",
+											"start": 1021,
+											"end": 1023,
+											"name": "fn"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 1024,
+												"end": 1025,
+												"name": "a"
+											}
+										],
+										"optional": false
+									}
+								},
+								{
+									"type": "ExpressionStatement",
+									"start": 1065,
+									"end": 1086,
+									"expression": {
+										"type": "CallExpression",
+										"start": 1065,
+										"end": 1085,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 1065,
+											"end": 1081,
+											"object": {
+												"type": "ArrayExpression",
+												"start": 1065,
+												"end": 1073,
+												"elements": [
+													{
+														"type": "Identifier",
+														"start": 1066,
+														"end": 1067,
+														"name": "a"
+													},
+													{
+														"type": "Identifier",
+														"start": 1071,
+														"end": 1072,
+														"name": "b"
+													}
+												]
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 1074,
+												"end": 1081,
+												"name": "forEach"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 1082,
+												"end": 1084,
+												"name": "fn"
+											}
+										],
+										"optional": false
+									},
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c5 ",
+											"start": 1031,
+											"end": 1039
+										},
+										{
+											"type": "Line",
+											"value": " prettier-ignore",
+											"start": 1043,
+											"end": 1061
+										}
+									]
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 1015,
+								"end": 1016,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1163,
+					"end": 1169,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1163,
+						"end": 1168,
+						"callee": {
+							"type": "Identifier",
+							"start": 1163,
+							"end": 1165,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 1166,
+								"end": 1167,
+								"name": "a"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " control: a comment that keeps the directive's line leaves it inert",
+							"start": 1092,
+							"end": 1161
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1203,
+					"end": 1222,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1203,
+						"end": 1221,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 1203,
+							"end": 1217,
+							"object": {
+								"type": "ArrayExpression",
+								"start": 1203,
+								"end": 1209,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 1204,
+										"end": 1205,
+										"name": "a"
+									},
+									{
+										"type": "Identifier",
+										"start": 1207,
+										"end": 1208,
+										"name": "b"
+									}
+								]
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 1210,
+								"end": 1217,
+								"name": "forEach"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 1218,
+								"end": 1220,
+								"name": "fn"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c6 ",
+							"start": 1171,
+							"end": 1179
+						},
+						{
+							"type": "Block",
+							"value": " prettier-ignore ",
+							"start": 1180,
+							"end": 1201
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1224,
+					"end": 1230,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1224,
+						"end": 1229,
+						"callee": {
+							"type": "Identifier",
+							"start": 1224,
+							"end": 1226,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 1227,
+								"end": 1228,
+								"name": "a"
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1264,
+					"end": 1283,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1264,
+						"end": 1282,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 1264,
+							"end": 1278,
+							"object": {
+								"type": "ArrayExpression",
+								"start": 1264,
+								"end": 1270,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 1265,
+										"end": 1266,
+										"name": "a"
+									},
+									{
+										"type": "Identifier",
+										"start": 1268,
+										"end": 1269,
+										"name": "b"
+									}
+								]
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 1271,
+								"end": 1278,
+								"name": "forEach"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 1279,
+								"end": 1281,
+								"name": "fn"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " prettier-ignore ",
+							"start": 1232,
+							"end": 1253
+						},
+						{
+							"type": "Block",
+							"value": " c7 ",
+							"start": 1254,
+							"end": 1262
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

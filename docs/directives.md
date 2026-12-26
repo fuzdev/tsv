@@ -75,6 +75,21 @@ where a comment is trivia attached to a line — the rule is line-based:
   code formats normally, and the formatter keeps the comment on that line rather than
   moving it onto one of its own, where it would freeze on the next pass.
 
+In a statement list, a `;` that ends no statement prints nothing, so it is not something else on the
+line, and one between a directive and the statement below it changes nothing
+([typescript/syntax/asi/prettier_ignore_guard_semicolon](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon/)).
+A directive that shares its line with only such a `;` is printed on a line of its own and freezes the
+statement that follows, unless it trails the statement above, which is what `fn(a);⏎; // format-ignore`
+does. A `//` that already ends that statement's line (`fn(a); // c⏎; // format-ignore`) leaves it
+nothing to trail. The limits:
+
+- In a semicolon-free style the guard of `;[a, b]` often **ends** the statement above
+  (`fn(a)⏎/* format-ignore */ ;[a, b]`). There it is that statement's own `;`, and a directive on its
+  line stays inert. Give the directive a line of its own.
+- A class body is not a statement list: a directive on a stray `;`'s line there freezes nothing.
+- A string that only the `;` keeps out of a directive prologue is not frozen, since without the `;` it
+  would become a directive.
+
 **CSS carve-out: a directive on a block's opening `{` line.** To prettier a CSS comment inside a
 block is a node of that block, so it honors a `prettier-ignore` written right after the `{`
 (`a { /* prettier-ignore */⏎b:   c;`) on its first pass. The formatter does the same, in either

@@ -16,6 +16,21 @@
 		/* g */
 	}
 
+	// The same with another comment below the `;`.
+	fn(a);
+
+	// h
+	// i
+	fn(b);
+	switch (a) {
+		case 1:
+			fn(a);
+
+			// h
+			// i
+			fn(b);
+	}
+
 	const e = 1;
 
 	/* e */

@@ -110,7 +110,7 @@ impl<'a> Printer<'a> {
             self.append_close_paren_with_comments(&mut parts, paren_end, block.span.start);
             parts.push(self.build_statement_head_doc(paren_end, body, || {
                 if kind.collapses_empty_block {
-                    self.build_block_statement_doc(block)
+                    self.build_plain_block_statement_doc(block)
                 } else {
                     self.build_block_statement_expand_empty_doc(block)
                 }

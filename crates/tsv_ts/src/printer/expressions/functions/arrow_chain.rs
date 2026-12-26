@@ -408,7 +408,7 @@ impl<'a> Printer<'a> {
     /// - the **terminal `=>`→body gap**, whose run rides the terminal body glued — but only
     ///   when every comment in it CAN glue ([`Self::terminal_arrow_gap_emitted`]);
     /// - the **terminal body**'s own span, printed by `build_arrow_body_doc` /
-    ///   `build_block_statement_doc`.
+    ///   `build_function_block_doc`.
     ///
     /// The other two are unemitted, so a comment in one is DROPPED — hazard 4 in
     /// `docs/comments.md`, measured rather than assumed: each head's signature→`=>` gap

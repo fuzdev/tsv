@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 374,
+	"end": 778,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -87,17 +87,83 @@
 			"value": " c6 ",
 			"start": 346,
 			"end": 354
+		},
+		{
+			"type": "Line",
+			"value": " a blank below the slice is kept, in a `case` too",
+			"start": 366,
+			"end": 417
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 419,
+			"end": 437
+		},
+		{
+			"type": "Line",
+			"value": " c7",
+			"start": 449,
+			"end": 454
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 494,
+			"end": 512
+		},
+		{
+			"type": "Line",
+			"value": " c8",
+			"start": 526,
+			"end": 531
+		},
+		{
+			"type": "Line",
+			"value": " a blank between a `//` and the `;` below it is inside the slice too",
+			"start": 553,
+			"end": 623
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 625,
+			"end": 643
+		},
+		{
+			"type": "Line",
+			"value": " c9",
+			"start": 655,
+			"end": 660
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 700,
+			"end": 718
+		},
+		{
+			"type": "Line",
+			"value": " c10",
+			"start": 732,
+			"end": 738
+		},
+		{
+			"type": "Line",
+			"value": " c11",
+			"start": 748,
+			"end": 754
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 373,
+		"end": 777,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 364,
+			"end": 768,
 			"body": [
 				{
 					"type": "ExpressionStatement",
@@ -362,6 +428,316 @@
 							"value": " c6 ",
 							"start": 346,
 							"end": 354
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 439,
+					"end": 457,
+					"expression": {
+						"type": "CallExpression",
+						"start": 439,
+						"end": 448,
+						"callee": {
+							"type": "Identifier",
+							"start": 439,
+							"end": 441,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 444,
+								"end": 445,
+								"name": "f",
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c7",
+										"start": 449,
+										"end": 454
+									}
+								]
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a blank below the slice is kept, in a `case` too",
+							"start": 366,
+							"end": 417
+						},
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 419,
+							"end": 437
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 460,
+					"end": 466,
+					"expression": {
+						"type": "CallExpression",
+						"start": 460,
+						"end": 465,
+						"callee": {
+							"type": "Identifier",
+							"start": 460,
+							"end": 463,
+							"name": "fn3"
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 468,
+					"end": 550,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 476,
+						"end": 477,
+						"name": "a"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 483,
+							"end": 547,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 516,
+									"end": 536,
+									"expression": {
+										"type": "CallExpression",
+										"start": 516,
+										"end": 525,
+										"callee": {
+											"type": "Identifier",
+											"start": 516,
+											"end": 518,
+											"name": "fn"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 521,
+												"end": 522,
+												"name": "g",
+												"trailingComments": [
+													{
+														"type": "Line",
+														"value": " c8",
+														"start": 526,
+														"end": 531
+													}
+												]
+											}
+										],
+										"optional": false
+									},
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " prettier-ignore",
+											"start": 494,
+											"end": 512
+										}
+									]
+								},
+								{
+									"type": "ExpressionStatement",
+									"start": 541,
+									"end": 547,
+									"expression": {
+										"type": "CallExpression",
+										"start": 541,
+										"end": 546,
+										"callee": {
+											"type": "Identifier",
+											"start": 541,
+											"end": 544,
+											"name": "fn4"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 488,
+								"end": 489,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 645,
+					"end": 664,
+					"expression": {
+						"type": "CallExpression",
+						"start": 645,
+						"end": 654,
+						"callee": {
+							"type": "Identifier",
+							"start": 645,
+							"end": 647,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 650,
+								"end": 651,
+								"name": "h",
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c9",
+										"start": 655,
+										"end": 660
+									}
+								]
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a blank between a `//` and the `;` below it is inside the slice too",
+							"start": 553,
+							"end": 623
+						},
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 625,
+							"end": 643
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 666,
+					"end": 672,
+					"expression": {
+						"type": "CallExpression",
+						"start": 666,
+						"end": 671,
+						"callee": {
+							"type": "Identifier",
+							"start": 666,
+							"end": 669,
+							"name": "fn5"
+						},
+						"arguments": [],
+						"optional": false
+					}
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 674,
+					"end": 767,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 682,
+						"end": 683,
+						"name": "a"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 689,
+							"end": 764,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 722,
+									"end": 744,
+									"expression": {
+										"type": "CallExpression",
+										"start": 722,
+										"end": 731,
+										"callee": {
+											"type": "Identifier",
+											"start": 722,
+											"end": 724,
+											"name": "fn"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 727,
+												"end": 728,
+												"name": "i",
+												"trailingComments": [
+													{
+														"type": "Line",
+														"value": " c10",
+														"start": 732,
+														"end": 738
+													}
+												]
+											}
+										],
+										"optional": false
+									},
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " prettier-ignore",
+											"start": 700,
+											"end": 718
+										}
+									]
+								},
+								{
+									"type": "ExpressionStatement",
+									"start": 758,
+									"end": 764,
+									"expression": {
+										"type": "CallExpression",
+										"start": 758,
+										"end": 763,
+										"callee": {
+											"type": "Identifier",
+											"start": 758,
+											"end": 761,
+											"name": "fn6"
+										},
+										"arguments": [],
+										"optional": false
+									},
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c11",
+											"start": 748,
+											"end": 754
+										}
+									]
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 694,
+								"end": 695,
+								"value": 1,
+								"raw": "1"
+							}
 						}
 					]
 				}

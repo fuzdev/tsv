@@ -110,6 +110,30 @@ impl TerminatorGap {
     }
 }
 
+/// What holds a statement list — the fact a bare string statement in it reads, asked two ways.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(in crate::printer) enum StatementListHost {
+    /// A `Program`, or a function's `BlockStatement` body: the list opens with a directive
+    /// prologue (ecma262 sec-directive-prologues-and-the-use-strict-directive), so a frozen
+    /// string can become a directive ([`Printer::frozen_string_joins_prologue`]).
+    Prologue,
+    /// Any other `BlockStatement`. It has no prologue, and a string statement in it takes the
+    /// avoid-directive parentheses all the same ([`Printer::needs_avoid_directive_parens`]).
+    Block,
+    /// A `StaticBlock` or a `TSModuleBlock`: neither.
+    Other,
+}
+
+impl StatementListHost {
+    /// The context of a statement joined into the list.
+    pub(in crate::printer) const fn statement_context(self) -> StatementContext {
+        match self {
+            Self::Prologue | Self::Block => StatementContext::PROGRAM_OR_BLOCK,
+            Self::Other => StatementContext::OTHER_LIST,
+        }
+    }
+}
+
 impl StatementContext {
     /// A statement joined into a `Program` or `BlockStatement` list.
     pub(in crate::printer) const PROGRAM_OR_BLOCK: Self = Self {

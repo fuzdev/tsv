@@ -4,6 +4,7 @@
 use super::{Printer, build_entity_name_doc, is_effectively_empty_body};
 use crate::ast::AstView;
 use crate::ast::{self, TSType};
+use crate::printer::statements::StatementListHost;
 use crate::printer::statements::function::FunctionHeadModifier;
 use crate::printer::types::helpers::{
     is_negative_literal, type_needs_parens_for_array_element,
@@ -1775,7 +1776,7 @@ impl<'a> Printer<'a> {
                         Span::new(body_start, body_end),
                         false,
                         delimiter_pull_pos,
-                        false,
+                        StatementListHost::Other,
                     );
 
                     // Handle own-line trailing comments after the last statement

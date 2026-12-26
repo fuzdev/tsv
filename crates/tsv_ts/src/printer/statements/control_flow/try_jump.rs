@@ -123,7 +123,7 @@ impl<'a> Printer<'a> {
         if stmt.finalizer.is_some() {
             parts.push(self.build_block_statement_expand_empty_doc(&handler.body));
         } else {
-            parts.push(self.build_block_statement_doc(&handler.body));
+            parts.push(self.build_plain_block_statement_doc(&handler.body));
         }
     }
 

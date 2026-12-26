@@ -1386,6 +1386,10 @@ body), and one belonging to a kind prettier's table does not list (`type A  =  B
   pulling the `;` up would not move it but SWALLOW it, welding `const a = x // c⏎;` +
   `(y) => 1;` into output that no longer parses at all —
   [detached terminator comment](../tests/fixtures/typescript/syntax/asi/prettier_ignore_semicolon_detached_comment_prettier_divergence/).
+  The exception, for a statement of a statement list, is a directive on a line of its own there,
+  which is the next statement's (`// prettier-ignore⏎;[a,   b].c( )⏎// prettier-ignore⏎;[d]`): the
+  slice stops ahead of the gap and the `;` is printed back glued, on both formatters
+  ([guard semicolon](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon/)).
   A line comment's span runs to the end of its line, so whitespace the author left after its text
   is part of the comment and the slice ends after it; the terminator still stays below
   ([detached terminator, line comment ending in whitespace](../tests/fixtures/typescript/syntax/asi/prettier_ignore_semicolon_detached_line_comment_trailing_whitespace_prettier_divergence/)).
@@ -1410,6 +1414,33 @@ A comment before a class property's terminator stays before it: below a `//`
 comment (`a  = 1 /* c */;`) the comment stays ahead of the `;` — prettier prints `a  = 1; // c`
 and `a  = 1; /* c */` —
 [class property, comment before the terminator](../tests/fixtures/typescript/declarations/interface/members_prettier_ignore_comment_before_separator_prettier_divergence/).
+
+**A `;` that prints nothing, between the directive and its statement.** The directive freezes the
+statement after the `;`, on both formatters ([guard semicolon](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon/)). It
+follows from one rule: a directive such a `;` leaves alone on a line of the output freezes the
+statement below it on the same pass. tsv diverges in four places:
+
+- **A string in an open directive prologue** — ◆prettier_bug — the `;` in
+  `// prettier-ignore⏎;'use   strict'` is what keeps the string an expression. Prettier freezes the
+  bare string and drops the `;`, which makes it a directive; tsv prints `('use   strict');` and
+  freezes nothing. The same holds with the `;` above the directive, and for a directive that trails
+  the string —
+  [prologue](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon_prologue_prettier_divergence/)
+- **A directive ahead of the `;` on its line** — ◆design_choice — `/* prettier-ignore */ ;[a,   b]`
+  puts the directive on a line of its own, where prettier glues it to the statement, a placement
+  that is inert in tsv —
+  [same line](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon_same_line_prettier_divergence/)
+- **A directive behind the `;`, where it trails nothing** — ◆design_choice — first in a statement
+  list, `; // prettier-ignore` stands on its own line and freezes the statement below, on both
+  formatters. tsv does the same first after a `case` label, where prettier moves the directive onto
+  the label's line and freezes nothing; below a comment on a line of its own, where prettier
+  moves it past the comment and freezes the statement above; and behind a statement whose line a
+  `//` already ends, where prettier prints the same line and formats the statement below it —
+  [same line](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon_same_line_prettier_divergence/)
+- **A comment ahead of a `;` of its own, above the directive** — ◆comment_preservation —
+  `/* c */ ;⏎// prettier-ignore⏎;[a,   b]` keeps each on the line the author gave it, where prettier
+  glues the two (`/* c */ // prettier-ignore`), a placement that is inert in tsv —
+  [same line](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon_same_line_prettier_divergence/)
 
 **On trailing a statement.** A directive at the end of a statement's line, in either comment
 spelling, freezes the **outermost statement of its statement list that ends there**: the run the

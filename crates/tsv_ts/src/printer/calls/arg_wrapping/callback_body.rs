@@ -311,7 +311,7 @@ pub(super) fn shared_callback_body_doc(
         if is_arrow {
             printer.arrow_block_body_doc(body)
         } else {
-            printer.build_block_statement_doc(body)
+            printer.build_function_block_doc(body)
         }
     })
 }

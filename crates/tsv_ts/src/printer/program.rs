@@ -9,6 +9,7 @@ use tsv_lang::doc::DocBuf;
 use tsv_lang::doc::arena::DocId;
 
 use super::Printer;
+use super::statements::StatementListHost;
 
 impl<'a> Printer<'a> {
     /// Print a TypeScript program
@@ -72,7 +73,7 @@ impl<'a> Printer<'a> {
             Span::new(0, program.span.end),
             false,
             None,
-            true,
+            StatementListHost::Prologue,
         );
 
         // Trailing program comments

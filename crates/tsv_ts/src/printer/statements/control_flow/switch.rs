@@ -558,6 +558,9 @@ impl<'a> Printer<'a> {
         // Set when the statement just emitted deferred a line comment past its own `;`, so
         // its doc ends on a later line than the `;` and cannot carry that line's comments.
         let mut prev_deferred_line_comment = false;
+        // …and set when that comment is inside a frozen slice, which holds the `;` behind it: the
+        // blank line below is then an ordinary one between two statements.
+        let mut prev_frozen_whole = false;
 
         let may_freeze = self.statement_list_may_freeze(body_has_comments);
         let label_parts_len = parts.len();
@@ -565,6 +568,9 @@ impl<'a> Printer<'a> {
         // ([`Printer::ends_in_open_frozen_slice`]): where it sits in `parts`, the docs it was
         // built from, and the statement's place among them.
         let mut open_frozen: Option<(usize, DocBuf, usize)> = None;
+        // A directive a dropped `;` left alone on a line above the next statement — see the
+        // block walk.
+        let mut directive_above = false;
 
         for (i, stmt) in consequent.iter().enumerate() {
             let stmt = self.view.stmt(*stmt);
@@ -606,7 +612,7 @@ impl<'a> Printer<'a> {
                     if slot.blank_above {
                         stmt_parts.push(d.hardline());
                     }
-                    self.push_orphaned_comment_run(
+                    directive_above |= self.push_orphaned_comment_run(
                         &mut stmt_parts,
                         &slot.comments,
                         slot.search_end,
@@ -669,7 +675,7 @@ impl<'a> Printer<'a> {
             // slice already holds its terminator-gap comment, so handing it over prints it
             // TWICE ([`Printer::statement_emitted_end`]).
             let freeze = if may_freeze {
-                self.statement_freeze(prev_end, stmt, || {
+                self.statement_freeze(prev_end, std::mem::take(&mut directive_above), stmt, || {
                     let emitted_end = self.statement_emitted_end(stmt, false);
                     let claim_end =
                         self.statement_claim_end_with(stmt, gap, next_case_start, || emitted_end);
@@ -842,9 +848,10 @@ impl<'a> Printer<'a> {
                 // glued, the pair are two ordinary LEADING comments, a position where the
                 // consequent drops the blank between them. Emitting it here would make
                 // pass 1 disagree with pass 2 (an F1 non-idempotency); the block and class
-                // lists preserve it in both passes and so keep it.
+                // lists preserve it in both passes and so keep it. A frozen statement's slice
+                // reprints the same way on every pass, so its blank stays.
                 if prev_stmt_end.is_some()
-                    && !prev_deferred_line_comment
+                    && (!prev_deferred_line_comment || prev_frozen_whole)
                     && blanks.blank_before_leading_run(
                         self,
                         prev_end,
@@ -925,6 +932,7 @@ impl<'a> Printer<'a> {
             prev_stmt_end = Some(stmt_end);
             prev_claim_anchor = Some(prev_end);
             prev_deferred_line_comment = this_defers_line_comment;
+            prev_frozen_whole = holds_gap;
         }
 
         // The cursor travels out with the doc: it is already past every comment this

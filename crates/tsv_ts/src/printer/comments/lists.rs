@@ -6,7 +6,7 @@
 // comment splitting, inline-block comment runs, and comma emission in forced-
 // multiline lists.
 
-use super::{CommentVec, LeadingGlue, LeadsMemo, Printer, TrailingLineRef};
+use super::{CommentVec, LeadingGlue, LeadingSeparator, LeadsMemo, Printer, TrailingLineRef};
 use crate::ast;
 use crate::printer::StatementGap;
 use crate::printer::statements::TerminatorGap;
@@ -1076,30 +1076,45 @@ impl<'a> Printer<'a> {
     /// caller's gap check starts later in the source and cannot rediscover it.
     ///
     /// Every *other* comment in the run leads the next comment, which is an ordinary
-    /// leading run — so it routes through the shared emitter unchanged, and only the
-    /// last comment is special-cased here.
+    /// leading run's step ([`Self::push_led_comment`]).
     ///
     /// A sibling of [`Self::push_leading_comments_before`] rather than a flag on it:
     /// what differs is not a separator policy but whether the run has a target at all.
+    ///
+    /// Returns whether the run printed a format-ignore directive alone on its line, where a
+    /// reparse honors it — so the statement the run leads freezes on the pass that puts it
+    /// there ([`Self::statement_freeze`]). The question is about the line the run PRINTS, not
+    /// the one the author wrote: the `;` is on the directive's line in the source
+    /// (`/* prettier-ignore */ ;[a]`) and not in the output. A comment that keeps the
+    /// directive's line does share it, and the directive is as inert there as anywhere
+    /// ([`Self::is_honored_directive`]). The list's own breaks open the run's first line and
+    /// end its last.
     pub(crate) fn push_orphaned_comment_run(
         &self,
         parts: &mut DocBuf,
         comments: &[&ast::Comment],
         gap_end: u32,
-    ) {
-        let Some((last, leading)) = comments.split_last() else {
-            return;
-        };
-        self.push_leading_comment_run(
-            parts,
-            leading.iter().copied(),
-            last.span.start,
-            LeadingGlue::Adjacent,
-        );
-        parts.push(self.build_comment_doc(last));
-        if self.has_blank_line_between(last.span.end, gap_end) {
-            parts.push(self.d().literalline());
+    ) -> bool {
+        let mut opens_line = true;
+        let mut lone_directive = false;
+        for (i, comment) in comments.iter().enumerate() {
+            let closes_line = if let Some(&next) = comments.get(i + 1) {
+                let glue = LeadingGlue::Adjacent;
+                self.push_led_comment(parts, comment, Some(next), next.span.start, glue, i == 0)
+                    != LeadingSeparator::Space
+            } else {
+                parts.push(self.build_comment_doc(comment));
+                if self.has_blank_line_between(comment.span.end, gap_end) {
+                    parts.push(self.d().literalline());
+                }
+                true
+            };
+            lone_directive |= opens_line
+                && closes_line
+                && tsv_lang::is_format_ignore_directive(comment.content(self.source));
+            opens_line = closes_line;
         }
+        lone_directive
     }
 
     /// Build docs for trailing comments at the end of a body (before closing `}`).

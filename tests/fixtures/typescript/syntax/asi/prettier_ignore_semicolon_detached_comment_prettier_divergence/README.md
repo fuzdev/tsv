@@ -29,7 +29,11 @@ re-emitted glued to the content it terminates, but everything above that content
 verbatim, blank lines included. Reading such a blank a second time at the statement seam
 fabricates one below the `;` that the author never wrote — and a fabricated blank is its own
 fixed point, so nothing but this fixture and a prettier `compare` reaches it. Both spellings
-carry it (`// c5`, `/* c6 */`).
+carry it (`// c5`, `/* c6 */`), and so does a blank between a `//` and the `;` below it (`// c9`,
+`// c10`).
+
+A blank the author wrote **below** the `;` is the list's, and stays: in a block (`// c7`) and in a
+`case` (`// c8`) alike.
 
 `unformatted_ours_detached.svelte` pads each block-comment case's terminator onto its own line;
 tsv normalizes them back to input, and the `// c4` / `/* c6 */` cases are already input's own
