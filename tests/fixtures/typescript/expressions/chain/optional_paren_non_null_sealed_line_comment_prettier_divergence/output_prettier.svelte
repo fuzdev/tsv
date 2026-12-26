@@ -5,6 +5,9 @@
 	();
 	const t = (a?.b)! // c
 	`tpl`;
+	// The callee of a call, over a chain that ends in a call.
+	(a?.b())! // c
+	();
 	// The member-access position reaches the same gap through the chain printer;
 	// the assignment hugs the shell (`= (`), which breaks at the comment.
 	const m =

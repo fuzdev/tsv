@@ -10,6 +10,11 @@
 		a?.b
 	)!`tpl`;
 
+	// The callee of a call, over a chain that ends in a call.
+	( // c11
+		a?.b()
+	)!();
+
 	// An own-line comment keeps its own line inside the shell.
 	new (
 		// c3

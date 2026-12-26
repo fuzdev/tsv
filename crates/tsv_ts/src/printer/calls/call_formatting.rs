@@ -222,7 +222,16 @@ fn build_call_head(
                             .flatten()
                             .unwrap_or_else(|| {
                                 callee_parens.as_ref().map_or_else(
-                                    || printer.build_expression_doc(callee_expr),
+                                    // A `!` over a parenthesized optional chain keeps the pair
+                                    // that seals it (`(a?.b())!()`): stripped, the call would
+                                    // continue the chain and short-circuit with it.
+                                    || {
+                                        printer
+                                            .build_sealed_non_null_paren_doc(callee_expr)
+                                            .unwrap_or_else(|| {
+                                                printer.build_expression_doc(callee_expr)
+                                            })
+                                    },
                                     |parens| {
                                         parens.build_body_doc(
                                             printer,

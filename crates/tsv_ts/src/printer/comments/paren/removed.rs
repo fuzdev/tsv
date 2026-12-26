@@ -338,10 +338,10 @@ impl<'a> Printer<'a> {
     /// must answer it identically: the standalone non-null whose operand needs its
     /// parens (`build_ts_non_null_doc`'s needs-parens arm), the chain's parenthesized
     /// base (`ChainNode::Base`'s `paren_comment_end`), the required-paren positions
-    /// that never enter a chain — a `new` callee and a template tag
-    /// (`build_sealed_non_null_paren_doc`) — and the angle-bracket type assertion,
-    /// whose own span is what ends at the `)` (`build_ts_type_assertion_doc`, which
-    /// calls from each of its two return paths).
+    /// that never enter a chain — a `new` callee, a template tag and the callee of a call
+    /// that heads no member chain (`build_sealed_non_null_paren_doc`) — and the
+    /// angle-bracket type assertion, whose own span is what ends at the `)`
+    /// (`build_ts_type_assertion_doc`, which calls from each of its two return paths).
     ///
     /// Returns `None` when the gap holds nothing to emit, leaving the caller to
     /// render its own bare parens — which is what makes the retention the comment's

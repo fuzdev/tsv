@@ -3,8 +3,8 @@
 The leading-gap sibling of
 [optional_paren_non_null_sealed_line_comment](../optional_paren_non_null_sealed_line_comment_prettier_divergence/):
 a `//` between the sealed shell's `(` and the chain (`new ( // c⏎a?.b)!()`), at
-every position the parens are required — a `new` callee, a template tag, and the
-base of a member chain.
+every position the parens are required — a `new` callee, a template tag, the callee
+of a call that heads no member chain, and the base of a member chain.
 
 - **tsv**: keeps the comment inside the parens and takes the expanded shell —
   the comment on the `(` line (glued) or its own line (own-line authoring), the

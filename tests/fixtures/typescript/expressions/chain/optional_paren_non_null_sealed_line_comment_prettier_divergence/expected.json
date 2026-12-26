@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 687,
+	"end": 771,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -36,62 +36,74 @@
 		},
 		{
 			"type": "Line",
-			"value": " The member-access position reaches the same gap through the chain printer;",
+			"value": " The callee of a call, over a chain that ends in a call.",
 			"start": 234,
-			"end": 311
+			"end": 292
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 305,
+			"end": 309
+		},
+		{
+			"type": "Line",
+			"value": " The member-access position reaches the same gap through the chain printer;",
+			"start": 318,
+			"end": 395
 		},
 		{
 			"type": "Line",
 			"value": " the assignment hugs the shell (`= (`), which breaks at the comment.",
-			"start": 313,
-			"end": 383
+			"start": 397,
+			"end": 467
 		},
 		{
 			"type": "Line",
 			"value": " c",
-			"start": 404,
-			"end": 408
+			"start": 488,
+			"end": 492
 		},
 		{
 			"type": "Line",
 			"value": " A multi-line block the base OWNS, in the same pair, with the `//` still in the",
-			"start": 419,
-			"end": 500
+			"start": 503,
+			"end": 584
 		},
 		{
 			"type": "Line",
 			"value": " trailing gap: the pair prints its BROKEN body here, a second rendering of the same",
-			"start": 502,
-			"end": 587
+			"start": 586,
+			"end": 671
 		},
 		{
 			"type": "Line",
 			"value": " operand, and the comment survives in it.",
-			"start": 589,
-			"end": 632
+			"start": 673,
+			"end": 716
 		},
 		{
 			"type": "Block",
 			"value": " a\nb ",
-			"start": 648,
-			"end": 657
+			"start": 732,
+			"end": 741
 		},
 		{
 			"type": "Line",
 			"value": " c",
-			"start": 663,
-			"end": 667
+			"start": 747,
+			"end": 751
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 686,
+		"end": 770,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 677,
+			"end": 761,
 			"body": [
 				{
 					"type": "ExpressionStatement",
@@ -235,46 +247,110 @@
 					"kind": "const"
 				},
 				{
+					"type": "ExpressionStatement",
+					"start": 294,
+					"end": 316,
+					"expression": {
+						"type": "CallExpression",
+						"start": 294,
+						"end": 315,
+						"callee": {
+							"type": "TSNonNullExpression",
+							"start": 294,
+							"end": 313,
+							"expression": {
+								"type": "ChainExpression",
+								"start": 298,
+								"end": 304,
+								"expression": {
+									"type": "CallExpression",
+									"start": 298,
+									"end": 304,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 298,
+										"end": 302,
+										"object": {
+											"type": "Identifier",
+											"start": 298,
+											"end": 299,
+											"name": "a"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 301,
+											"end": 302,
+											"name": "b"
+										},
+										"computed": false,
+										"optional": true
+									},
+									"arguments": [],
+									"optional": false
+								},
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c",
+										"start": 305,
+										"end": 309
+									}
+								]
+							}
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The callee of a call, over a chain that ends in a call.",
+							"start": 234,
+							"end": 292
+						}
+					]
+				},
+				{
 					"type": "VariableDeclaration",
-					"start": 385,
-					"end": 417,
+					"start": 469,
+					"end": 501,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 391,
-							"end": 416,
+							"start": 475,
+							"end": 500,
 							"id": {
 								"type": "Identifier",
-								"start": 391,
-								"end": 392,
+								"start": 475,
+								"end": 476,
 								"name": "m"
 							},
 							"init": {
 								"type": "MemberExpression",
-								"start": 395,
-								"end": 416,
+								"start": 479,
+								"end": 500,
 								"object": {
 									"type": "TSNonNullExpression",
-									"start": 395,
-									"end": 412,
+									"start": 479,
+									"end": 496,
 									"expression": {
 										"type": "ChainExpression",
-										"start": 399,
-										"end": 403,
+										"start": 483,
+										"end": 487,
 										"expression": {
 											"type": "MemberExpression",
-											"start": 399,
-											"end": 403,
+											"start": 483,
+											"end": 487,
 											"object": {
 												"type": "Identifier",
-												"start": 399,
-												"end": 400,
+												"start": 483,
+												"end": 484,
 												"name": "a"
 											},
 											"property": {
 												"type": "Identifier",
-												"start": 402,
-												"end": 403,
+												"start": 486,
+												"end": 487,
 												"name": "b"
 											},
 											"computed": false,
@@ -284,16 +360,16 @@
 											{
 												"type": "Line",
 												"value": " c",
-												"start": 404,
-												"end": 408
+												"start": 488,
+												"end": 492
 											}
 										]
 									}
 								},
 								"property": {
 									"type": "Identifier",
-									"start": 413,
-									"end": 416,
+									"start": 497,
+									"end": 500,
 									"name": "ccc"
 								},
 								"computed": false,
@@ -306,58 +382,58 @@
 						{
 							"type": "Line",
 							"value": " The member-access position reaches the same gap through the chain printer;",
-							"start": 234,
-							"end": 311
+							"start": 318,
+							"end": 395
 						},
 						{
 							"type": "Line",
 							"value": " the assignment hugs the shell (`= (`), which breaks at the comment.",
-							"start": 313,
-							"end": 383
+							"start": 397,
+							"end": 467
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 634,
-					"end": 676,
+					"start": 718,
+					"end": 760,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 640,
-							"end": 675,
+							"start": 724,
+							"end": 759,
 							"id": {
 								"type": "Identifier",
-								"start": 640,
-								"end": 641,
+								"start": 724,
+								"end": 725,
 								"name": "n"
 							},
 							"init": {
 								"type": "MemberExpression",
-								"start": 644,
-								"end": 675,
+								"start": 728,
+								"end": 759,
 								"object": {
 									"type": "TSNonNullExpression",
-									"start": 644,
-									"end": 671,
+									"start": 728,
+									"end": 755,
 									"expression": {
 										"type": "ChainExpression",
-										"start": 658,
-										"end": 662,
+										"start": 742,
+										"end": 746,
 										"expression": {
 											"type": "MemberExpression",
-											"start": 658,
-											"end": 662,
+											"start": 742,
+											"end": 746,
 											"object": {
 												"type": "Identifier",
-												"start": 658,
-												"end": 659,
+												"start": 742,
+												"end": 743,
 												"name": "a"
 											},
 											"property": {
 												"type": "Identifier",
-												"start": 661,
-												"end": 662,
+												"start": 745,
+												"end": 746,
 												"name": "b"
 											},
 											"computed": false,
@@ -367,24 +443,24 @@
 											{
 												"type": "Block",
 												"value": " a\nb ",
-												"start": 648,
-												"end": 657
+												"start": 732,
+												"end": 741
 											}
 										],
 										"trailingComments": [
 											{
 												"type": "Line",
 												"value": " c",
-												"start": 663,
-												"end": 667
+												"start": 747,
+												"end": 751
 											}
 										]
 									}
 								},
 								"property": {
 									"type": "Identifier",
-									"start": 672,
-									"end": 675,
+									"start": 756,
+									"end": 759,
 									"name": "ccc"
 								},
 								"computed": false,
@@ -397,20 +473,20 @@
 						{
 							"type": "Line",
 							"value": " A multi-line block the base OWNS, in the same pair, with the `//` still in the",
-							"start": 419,
-							"end": 500
+							"start": 503,
+							"end": 584
 						},
 						{
 							"type": "Line",
 							"value": " trailing gap: the pair prints its BROKEN body here, a second rendering of the same",
-							"start": 502,
-							"end": 587
+							"start": 586,
+							"end": 671
 						},
 						{
 							"type": "Line",
 							"value": " operand, and the comment survives in it.",
-							"start": 589,
-							"end": 632
+							"start": 673,
+							"end": 716
 						}
 					]
 				}

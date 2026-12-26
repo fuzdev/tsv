@@ -2,11 +2,13 @@
 
 The required-paren sibling of
 [grouped_operand_member_line_comment](../../non_null/grouped_operand_member_line_comment_prettier_divergence/),
-at the two positions a sealed optional chain never reaches through the member
-chain: a `new` callee and a template tag (the parens there are required — the
-bare `new a?.b!()` / `` a?.b!`tpl` `` are syntax errors, see
-[optional_paren_non_null_new_callee](../optional_paren_non_null_new_callee/) and
-[optional_paren_non_null_tag_boundary](../optional_paren_non_null_tag_boundary/)).
+at the three positions a sealed optional chain never reaches through the member
+chain: a `new` callee, a template tag, and the callee of a call that heads no member
+chain. The parens are required at each — the bare `new a?.b!()` / `` a?.b!`tpl` ``
+are syntax errors, and `a?.b()!()` continues the chain the parens end — see
+[optional_paren_non_null_new_callee](../optional_paren_non_null_new_callee/),
+[optional_paren_non_null_tag_boundary](../optional_paren_non_null_tag_boundary/) and
+[optional_paren_non_null_call](../optional_paren_non_null_call/).
 The member-access position reaches the same gap through the chain printer (the
 sealed parenthesized base); the assignment hugs the shell (`const m = (`), whose
 break is the comment's, not the operator's.

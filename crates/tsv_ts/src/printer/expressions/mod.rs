@@ -2207,12 +2207,14 @@ impl<'a> Printer<'a> {
     /// span gap), render it as `(chain)!` with the parens kept. Returns `None` for
     /// any other expression.
     ///
-    /// Used in always-required-parens positions (`new` callee, tagged-template tag)
-    /// where an optional chain may not appear unsealed (`` a?.b!`x` `` /
-    /// `new a?.b!()` are syntax errors). The standalone non-null path strips the
-    /// now-redundant parens (`(a?.b)!` → `a?.b!`), so they are restored per-context
-    /// here. Normalizes to the `!`-outside form, matching the Sprint-2 sealed-base
-    /// rendering (`push_sealed_chain_base` / the chain linearizer's non-null arm).
+    /// Used where the parens are required: a `new` callee and a tagged-template tag, where
+    /// an optional chain may not appear unsealed (`` a?.b!`x` `` / `new a?.b!()` are
+    /// syntax errors), a call's callee, whose call would otherwise continue the chain and
+    /// short-circuit with it (`(a?.b())!()` is not `a?.b()!()`), and an instantiation's
+    /// operand. The standalone non-null path strips the now-redundant parens
+    /// (`(a?.b)!` → `a?.b!`), so they are restored per-context here. Normalizes to the
+    /// `!`-outside form, matching the sealed-base rendering (`push_sealed_chain_base` / the
+    /// chain linearizer's non-null arm).
     pub(in crate::printer) fn build_sealed_non_null_paren_doc(
         &self,
         expr: &Expression,
