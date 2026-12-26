@@ -1,0 +1,335 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 450,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a directive ahead of a sequence freezes it whole, the comment in its first operand's",
+			"start": 20,
+			"end": 107
+		},
+		{
+			"type": "Line",
+			"value": " parens with it",
+			"start": 109,
+			"end": 126
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 158,
+			"end": 176
+		},
+		{
+			"type": "Line",
+			"value": " comment1",
+			"start": 186,
+			"end": 197
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 262,
+			"end": 280
+		},
+		{
+			"type": "Block",
+			"value": " comment2 ",
+			"start": 290,
+			"end": 304
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 369,
+			"end": 387
+		},
+		{
+			"type": "Line",
+			"value": " comment3",
+			"start": 397,
+			"end": 408
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 449,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 440,
+			"body": [
+				{
+					"type": "FunctionDeclaration",
+					"start": 128,
+					"end": 228,
+					"id": {
+						"type": "Identifier",
+						"start": 137,
+						"end": 140,
+						"name": "fn1"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 143,
+						"end": 228,
+						"body": [
+							{
+								"type": "ThrowStatement",
+								"start": 147,
+								"end": 225,
+								"argument": {
+									"type": "SequenceExpression",
+									"start": 180,
+									"end": 220,
+									"expressions": [
+										{
+											"type": "LogicalExpression",
+											"start": 202,
+											"end": 214,
+											"left": {
+												"type": "Identifier",
+												"start": 202,
+												"end": 205,
+												"name": "aaa"
+											},
+											"operator": "||",
+											"right": {
+												"type": "Identifier",
+												"start": 211,
+												"end": 214,
+												"name": "bbb"
+											},
+											"leadingComments": [
+												{
+													"type": "Line",
+													"value": " comment1",
+													"start": 186,
+													"end": 197
+												}
+											]
+										},
+										{
+											"type": "Identifier",
+											"start": 217,
+											"end": 220,
+											"name": "ccc"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " prettier-ignore",
+											"start": 158,
+											"end": 176
+										}
+									]
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a directive ahead of a sequence freezes it whole, the comment in its first operand's",
+							"start": 20,
+							"end": 107
+						},
+						{
+							"type": "Line",
+							"value": " parens with it",
+							"start": 109,
+							"end": 126
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 231,
+					"end": 335,
+					"id": {
+						"type": "Identifier",
+						"start": 240,
+						"end": 243,
+						"name": "fn2"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 246,
+						"end": 335,
+						"body": [
+							{
+								"type": "ReturnStatement",
+								"start": 250,
+								"end": 332,
+								"argument": {
+									"type": "SequenceExpression",
+									"start": 284,
+									"end": 327,
+									"expressions": [
+										{
+											"type": "LogicalExpression",
+											"start": 309,
+											"end": 321,
+											"left": {
+												"type": "Identifier",
+												"start": 309,
+												"end": 312,
+												"name": "aaa"
+											},
+											"operator": "||",
+											"right": {
+												"type": "Identifier",
+												"start": 318,
+												"end": 321,
+												"name": "bbb"
+											},
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " comment2 ",
+													"start": 290,
+													"end": 304
+												}
+											]
+										},
+										{
+											"type": "Identifier",
+											"start": 324,
+											"end": 327,
+											"name": "ccc"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " prettier-ignore",
+											"start": 262,
+											"end": 280
+										}
+									]
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 338,
+					"end": 439,
+					"id": {
+						"type": "Identifier",
+						"start": 348,
+						"end": 351,
+						"name": "fn3"
+					},
+					"expression": false,
+					"generator": true,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 354,
+						"end": 439,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 358,
+								"end": 436,
+								"expression": {
+									"type": "YieldExpression",
+									"start": 358,
+									"end": 435,
+									"delegate": false,
+									"argument": {
+										"type": "SequenceExpression",
+										"start": 391,
+										"end": 431,
+										"expressions": [
+											{
+												"type": "LogicalExpression",
+												"start": 413,
+												"end": 425,
+												"left": {
+													"type": "Identifier",
+													"start": 413,
+													"end": 416,
+													"name": "aaa"
+												},
+												"operator": "||",
+												"right": {
+													"type": "Identifier",
+													"start": 422,
+													"end": 425,
+													"name": "bbb"
+												},
+												"leadingComments": [
+													{
+														"type": "Line",
+														"value": " comment3",
+														"start": 397,
+														"end": 408
+													}
+												]
+											},
+											{
+												"type": "Identifier",
+												"start": 428,
+												"end": 431,
+												"name": "ccc"
+											}
+										],
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 369,
+												"end": 387
+											}
+										]
+									}
+								}
+							}
+						]
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

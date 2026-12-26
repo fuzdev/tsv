@@ -823,6 +823,20 @@ impl<'a> Printer<'a> {
         span_end: u32,
     ) -> (DocId, u32) {
         let d = self.d();
+        // Rule: an own-line directive in the grouping `(`→operand gap freezes the operand
+        // WHOLE. The slice is the operand's node span, so the grouping `)` this layout
+        // supplies stays parent-owned — and it is emitted BARE for the same reason the
+        // ordinary path renders a sequence bare here: the hanging parens ARE the grouping,
+        // so re-synthesizing the sequence's own pair would double it.
+        let grouping_paren = find_char_skipping_comments(
+            self.source.as_bytes(),
+            keyword_end as usize,
+            arg.span().start as usize,
+            b'(',
+        );
+        let paren_gap = grouping_paren.map_or(keyword_end, |p| p as u32 + 1);
+        let frozen = self.value_head_frozen_span(paren_gap, arg.span());
+
         // Where the argument's own docs begin — the far end of the leading gap this layout
         // emits. A sequence renders BARE below (the hanging parens ARE its grouping pair),
         // and the bare builder emits nothing ahead of its first operand, so the sequence's
@@ -837,19 +851,25 @@ impl<'a> Printer<'a> {
         // region ([`Printer::left_spine_run_claim`]) and prints it here, outside the group,
         // where the run keeps the line the hang gave it.
         let (arg_start, claim) = match &arg.kind {
+            // The slice holds the frozen sequence's comments.
+            ExpressionKind::SequenceExpression(_) if frozen.is_some() => (arg.span().start, None),
             ExpressionKind::SequenceExpression(seq) => {
                 let head = self.view.expr(self.view.expr_list(seq.expressions)[0]);
-                // Keyed on the empty span at the keyword's end, which is no node's.
-                let claim = self.left_spine_run_claim(
-                    Span::new(keyword_end, keyword_end),
-                    head.span().start,
-                    head,
-                    || true,
-                );
-                (
-                    claim.map_or_else(|| head.span().start, |claim| claim.region.end),
-                    claim,
-                )
+                let head_start = head.span().start;
+                // A directive in the sequence's leading edge freezes its head, whose slice holds the
+                // rest of the run. The claim is keyed on the empty span at the keyword's end, no
+                // node's.
+                let claim = (!self.member_gap_frozen(arg.span().start, head_start))
+                    .then(|| {
+                        self.left_spine_run_claim(
+                            Span::new(keyword_end, keyword_end),
+                            head_start,
+                            head,
+                            || true,
+                        )
+                    })
+                    .flatten();
+                (claim.map_or(head_start, |claim| claim.region.end), claim)
             }
             _ => (arg.span().start, None),
         };
@@ -869,13 +889,6 @@ impl<'a> Printer<'a> {
             self.split_located_paren_glued_run(keyword_end, open_paren, arg_start);
         let inline_comments = self.build_rhs_comments_opt(leading_start, arg_start);
 
-        // Rule: an own-line directive in the grouping `(`→operand gap freezes the operand
-        // WHOLE. The slice is the operand's node span, so the grouping `)` this layout
-        // supplies stays parent-owned — and it is emitted BARE for the same reason the
-        // ordinary path renders a sequence bare here: the hanging parens ARE the grouping,
-        // so re-synthesizing the sequence's own pair would double it.
-        let paren_gap = open_paren.map_or(keyword_end, |p| p + 1);
-        let frozen = self.value_head_frozen_span(paren_gap, arg.span());
         let expr_doc = self.with_left_spine_claim(claim, || match frozen {
             Some(frozen) => self.build_frozen_node_doc(frozen),
             None => match &arg.kind {
