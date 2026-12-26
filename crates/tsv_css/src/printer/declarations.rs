@@ -911,10 +911,10 @@ impl<'a> Printer<'a> {
                 // The leading run is the colon's, as on the comma shape; an all-comment
                 // value is not peeled, so its comments stay the rows they are.
                 let leading_run = peel_leading_comment_run(&mut parts);
-                let fill = self.build_fill_doc_from_strings(&parts, Some(tail_doc));
+                let fill = self.build_fill_doc_from_strings(&parts, Some(tail_doc), false);
                 self.build_broken_head_value_decl_doc(fill, &leading_run)
             } else {
-                let fill = self.build_fill_doc_from_strings(&parts, Some(tail_doc));
+                let fill = self.build_fill_doc_from_strings(&parts, Some(tail_doc), false);
                 self.build_space_value_decl_doc(fill)
             }
         };
@@ -962,7 +962,7 @@ impl<'a> Printer<'a> {
             parts.push(match words.as_slice() {
                 [] => end,
                 [word] => d.concat(&[d.text_pooled(word), end]),
-                words => d.group(d.indent(self.build_fill_doc_from_strings(words, Some(end)))),
+                words => self.build_item_doc_from_strings(words, Some(end)),
             });
             if !is_last {
                 parts.push(d.line());
@@ -1445,8 +1445,8 @@ impl<'a> Printer<'a> {
             // Split by top-level spaces (not inside parens) to get individual values
             let space_parts = value_normalization::split_by_space_preserving_parens(&normalized);
             if space_parts.len() > 1 && self.arg_string_exceeds_width(&normalized) {
-                // Use fill wrapping with continuation indent
-                self.print_space_separated_with_fill(&space_parts);
+                let doc = self.build_item_doc_from_strings(&space_parts, None);
+                self.write_arena_doc(doc);
             } else {
                 self.write(&normalized);
             }
@@ -1498,65 +1498,23 @@ impl<'a> Printer<'a> {
         self.indent_width() + visual_width(arg, TAB_WIDTH) > PRINT_WIDTH
     }
 
-    /// Print space-separated values with fill wrapping
-    ///
-    /// Uses continuation indent for wrapped lines. When the first part is a comment
-    /// that fills the line, the comment is printed separately at base indent, then
-    /// the value parts use continuation indent.
-    fn print_space_separated_with_fill(&mut self, parts: &[&str]) {
-        if parts.len() < 2 {
-            if let Some(part) = parts.first() {
-                self.write(part);
-            }
-            return;
-        }
-
-        // Check if first part is a comment that fills the line. Widths are visual
-        // (`visual_width`), not byte length: a multibyte first part (e.g. an accented
-        // comment) is narrower than `str::len()`, and byte math would wrongly split it
-        // onto its own line where it actually fits inline alongside the next value.
-        let first_is_comment = parts[0].trim().starts_with("/*");
-        let first_len = visual_width(parts[0], TAB_WIDTH);
-        let second_len = visual_width(parts[1], TAB_WIDTH);
-        let first_fills_line = self.indent_width() + first_len + 1 + second_len > PRINT_WIDTH;
-
-        // When comment fills line: print it separately, then handle values with continuation
-        let (value_parts, use_continuation) =
-            if first_is_comment && first_fills_line && parts.len() > 2 {
-                self.write(parts[0]);
-                self.write("\n");
-                self.write_indent();
-
-                // Check if value parts need continuation indent (visual width)
-                let val1_len = visual_width(parts[1], TAB_WIDTH);
-                let val2_len = visual_width(parts[2], TAB_WIDTH);
-                let needs_wrap = self.indent_width() + val1_len + 1 + val2_len > PRINT_WIDTH;
-                (&parts[1..], needs_wrap)
-            } else {
-                // Normal case: check if first two items fit together
-                let both_fit = self.indent_width() + first_len + 1 + second_len <= PRINT_WIDTH;
-                (parts, both_fit)
-            };
-
-        // Build and write fill doc
-        let fill_doc = self.build_fill_doc_from_strings(value_parts, None);
-        if use_continuation {
-            self.indent_level += 1;
-        }
-        self.write_arena_doc(fill_doc);
-        if use_continuation {
-            self.indent_level -= 1;
-        }
-    }
-
     /// A fill over string parts — `[part1, line, part2, …]` — the text-path twin of
     /// `build_space_fill_parts`, for the comment-bearing values whose parts are slices of the
     /// normalized source rather than AST nodes. The last item holds `end`, what follows the
-    /// fill on its last line (`append_to_last_item`).
-    fn build_fill_doc_from_strings(&self, parts: &[&str], end: Option<DocId>) -> DocId {
+    /// fill on its last line (`append_to_last_item`). `in_item` is whether the parts are one
+    /// item's (`build_item_doc_from_strings`), whose leading comments what follows lines up with
+    /// (`behind_leading_comment`).
+    fn build_fill_doc_from_strings(
+        &self,
+        parts: &[&str],
+        end: Option<DocId>,
+        in_item: bool,
+    ) -> DocId {
         let d = self.d();
         let mut doc_parts = DocBuf::with_capacity(parts.len() * 2);
+        let mut in_leading_run = in_item;
         for (i, part) in parts.iter().enumerate() {
+            in_leading_run = in_leading_run && part.starts_with("/*");
             // A part keeps the terminator a separator follows (`split_by_space_preserving_parens`);
             // it belongs to the separator, which trims it where it breaks.
             let body = crate::escapes::strip_hex_terminator(part);
@@ -1565,6 +1523,7 @@ impl<'a> Printer<'a> {
                 let line = d.line();
                 doc_parts.push(match body {
                     Some(_) => self.behind_hex_terminator(line),
+                    None if in_leading_run => self.behind_leading_comment(line),
                     None => line,
                 });
             }
@@ -1573,6 +1532,14 @@ impl<'a> Printer<'a> {
             self.append_to_last_item(&mut doc_parts, end);
         }
         d.fill(&doc_parts)
+    }
+
+    /// One item of a comma list, or one argument of a function, over its string parts — the
+    /// text-path twin of `build_space_fill_value_doc`: a fill whose wrapped lines stand one
+    /// level in.
+    fn build_item_doc_from_strings(&self, parts: &[&str], end: Option<DocId>) -> DocId {
+        let d = self.d();
+        d.group(d.indent(self.build_fill_doc_from_strings(parts, end, true)))
     }
 
     /// Print function arguments semantically — the defensive arm for when

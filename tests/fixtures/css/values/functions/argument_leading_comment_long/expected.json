@@ -1,0 +1,176 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 1388,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 12,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 12,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "div",
+											"start": 9,
+											"end": 12
+										}
+									],
+									"start": 9,
+									"end": 12
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 13,
+					"end": 1379,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 104,
+							"end": 256,
+							"property": "background",
+							"value": "a 1s,\n\t\t\tfn(\n\t\t\t\tb,\n\t\t\t\t aaaaaaaaaaaaaaa\n\t\t\t\t\t2px,\n\t\t\t\td\n\t\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 342,
+							"end": 494,
+							"property": "background",
+							"value": "a 1s,\n\t\t\tfn(\n\t\t\t\tb,\n\t\t\t\t\n\t\t\t\taaaaaaaaaaaaaaaa 2px,\n\t\t\t\td\n\t\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 564,
+							"end": 813,
+							"property": "background",
+							"value": "a 1s,\n\t\t\tfn(\n\t\t\t\tb,\n\t\t\t\t\n\t\t\t\taaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t\tdddddddddddddddddddddddddddddd 2px,\n\t\t\t\td\n\t\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 860,
+							"end": 997,
+							"property": "background",
+							"value": "fn(\n\t\t\tb,\n\t\t\t aaaaaaaaaaaaaaaaa\n\t\t\t\t2px,\n\t\t\td\n\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1001,
+							"end": 1138,
+							"property": "background",
+							"value": "fn(\n\t\t\tb,\n\t\t\t\n\t\t\taaaaaaaaaaaaaaaaaa 2px,\n\t\t\td\n\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1142,
+							"end": 1375,
+							"property": "background",
+							"value": "fn(\n\t\t\tb,\n\t\t\t\n\t\t\taaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\tdddddddddddddddddddddddddddddd 2px,\n\t\t\td\n\t\t)"
+						}
+					]
+				},
+				"start": 9,
+				"end": 1379
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " the comment and the argument's first word fill the line to exactly 100 columns ",
+				"start": 17,
+				"end": 101
+			},
+			{
+				"type": "CSSComment",
+				"value": " cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ",
+				"start": 143,
+				"end": 219,
+				"position": 24
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 columns: the word drops below the comment, at the comment's own level ",
+				"start": 260,
+				"end": 339
+			},
+			{
+				"type": "CSSComment",
+				"value": " cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ",
+				"start": 381,
+				"end": 457,
+				"position": 24
+			},
+			{
+				"type": "CSSComment",
+				"value": " the rest of the dropped argument wraps one level below it ",
+				"start": 498,
+				"end": 561
+			},
+			{
+				"type": "CSSComment",
+				"value": " cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ",
+				"start": 603,
+				"end": 679,
+				"position": 24
+			},
+			{
+				"type": "CSSComment",
+				"value": " a function that is the whole value ",
+				"start": 817,
+				"end": 857
+			},
+			{
+				"type": "CSSComment",
+				"value": " cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ",
+				"start": 885,
+				"end": 961,
+				"position": 13
+			},
+			{
+				"type": "CSSComment",
+				"value": " cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ",
+				"start": 1026,
+				"end": 1102,
+				"position": 13
+			},
+			{
+				"type": "CSSComment",
+				"value": " cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ",
+				"start": 1167,
+				"end": 1243,
+				"position": 13
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 1380,
+			"styles": "\n\tdiv {\n\t\t/* the comment and the argument's first word fill the line to exactly 100 columns */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\tfn(\n\t\t\t\tb,\n\t\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */ aaaaaaaaaaaaaaa\n\t\t\t\t\t2px,\n\t\t\t\td\n\t\t\t);\n\t\t/* 101 columns: the word drops below the comment, at the comment's own level */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\tfn(\n\t\t\t\tb,\n\t\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */\n\t\t\t\taaaaaaaaaaaaaaaa 2px,\n\t\t\t\td\n\t\t\t);\n\t\t/* the rest of the dropped argument wraps one level below it */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\tfn(\n\t\t\t\tb,\n\t\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */\n\t\t\t\taaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t\tdddddddddddddddddddddddddddddd 2px,\n\t\t\t\td\n\t\t\t);\n\t\t/* a function that is the whole value */\n\t\tbackground: fn(\n\t\t\tb,\n\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */ aaaaaaaaaaaaaaaaa\n\t\t\t\t2px,\n\t\t\td\n\t\t);\n\t\tbackground: fn(\n\t\t\tb,\n\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */\n\t\t\taaaaaaaaaaaaaaaaaa 2px,\n\t\t\td\n\t\t);\n\t\tbackground: fn(\n\t\t\tb,\n\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */\n\t\t\taaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\tdddddddddddddddddddddddddddddd 2px,\n\t\t\td\n\t\t);\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 1389,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

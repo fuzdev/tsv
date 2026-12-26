@@ -219,13 +219,14 @@ pub(super) fn render_fill_iterative(
                 // (`</code>.w<b>…`) is exactly that fill. The run renders in place instead, paying
                 // the overflow the way an unguarded head always has.
                 if !is_glued_head(context, offset) {
-                    let line_start_pos = line_start_column(indent, render);
+                    let line_indent = fresh_line_indent(arena, parts, offset, indent);
+                    let line_start_pos = line_start_column(line_indent, render);
                     if *pos != line_start_pos
                         && !on_shallower_indentation(output, *pos, line_start_pos, render)
                     {
                         trim_line_end(output, render);
                         output.push('\n');
-                        write_indentation(output, indent, render);
+                        write_indentation(output, line_indent, render);
                         *pos = line_start_pos;
                     }
                 }
@@ -351,7 +352,8 @@ pub(super) fn render_fill_iterative(
                 should_remeasure,
             );
         } else {
-            let line_start_pos = line_start_column(indent, render);
+            let line_indent = fresh_line_indent(arena, parts, offset, indent);
+            let line_start_pos = line_start_column(line_indent, render);
             let at_line_start = *pos == line_start_pos;
 
             if !at_line_start {
@@ -429,7 +431,7 @@ pub(super) fn render_fill_iterative(
                 if !on_shallower_indentation(output, *pos, line_start_pos, render) {
                     trim_line_end(output, render);
                     output.push('\n');
-                    write_indentation(output, indent, render);
+                    write_indentation(output, line_indent, render);
                     *pos = line_start_pos;
                 }
 
@@ -671,6 +673,27 @@ fn boundary_lookahead(
         flow_lookahead(arena, rest_commands)
     } else {
         SmallVec::from_slice(rest_commands)
+    }
+}
+
+/// The indentation of the fresh line an unfit item drops to: the one the separator ahead of it
+/// opens where it breaks. That is the fill's own unless the separator is dedented, as the one
+/// behind a CSS list item's leading comment is.
+///
+/// Asked by the two fresh-line drops alone. A drop behind a separator that did not break is rare:
+/// the item ahead is a multi-line leaf, which the pair check measured to its first newline.
+#[inline]
+fn fresh_line_indent(
+    arena: &DocArena,
+    parts: &[DocId],
+    offset: usize,
+    indent: RenderIndent,
+) -> RenderIndent {
+    let ahead = offset.checked_sub(1).and_then(|i| parts.get(i));
+    if ahead.is_some_and(|&separator| arena.is_dedent(separator)) {
+        indent.dedented()
+    } else {
+        indent
     }
 }
 

@@ -394,6 +394,13 @@ impl DocArena {
         )
     }
 
+    /// Whether `id` is a `Dedent` — asked of a fill's separator, whose break then opens a line
+    /// one level out from the fill's own.
+    #[inline]
+    pub(crate) fn is_dedent(&self, id: DocId) -> bool {
+        matches!(self.nodes.borrow()[id.index()], DocNode::Dedent(_))
+    }
+
     /// Whether `id` is a **multi-line leaf** — a `Text` holding a newline or a
     /// `MultilineText`: content whose measured width is its FIRST line's and whose
     /// last line is where the column actually is once it has rendered. The fill

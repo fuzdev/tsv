@@ -1177,6 +1177,26 @@ mod arena_tests {
         assert_eq!(render_pw_tab(&a, mid, 8), "pp\n\twwwwwwwwwwwwww\n\tx");
     }
 
+    /// The fresh line an unfit item drops to is the one its separator would have opened: one
+    /// level out from the fill's own where that separator is dedented. Both drop arms: with
+    /// items behind it, and last.
+    #[test]
+    fn test_fill_mid_fill_drop_takes_the_separators_indent() {
+        let a = DocArena::new();
+        let render = |separator: DocId, tail: &[DocId]| {
+            let mut parts = vec![a.text("c\nccccccc"), separator, a.text("wwwwww")];
+            parts.extend(tail);
+            render_pw_tab(&a, a.indent(a.fill(&parts)), 12)
+        };
+        let dedented = || a.dedent(a.line());
+        let tail = [a.line(), a.text("xxxxxx")];
+        assert_eq!(render(dedented(), &[]), "c\nccccccc\nwwwwww");
+        assert_eq!(render(dedented(), &tail), "c\nccccccc\nwwwwww\n\txxxxxx");
+        // Control: behind a plain separator the item drops to the fill's own line start.
+        assert_eq!(render(a.line(), &[]), "c\nccccccc\n\twwwwww");
+        assert_eq!(render(a.line(), &tail), "c\nccccccc\n\twwwwww\n\txxxxxx");
+    }
+
     #[test]
     fn test_arena_indent_softline_break() {
         let a = DocArena::new();

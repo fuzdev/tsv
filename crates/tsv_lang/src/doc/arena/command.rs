@@ -133,7 +133,8 @@ impl RenderIndent {
     /// always 0 here and the debug assert is a tripwire, not a live branch. This
     /// is **structural, not incidental**: [`Align`](DocNode::Align) offsets are
     /// emitted only by the TS union/intersection member printers, [`Dedent`]
-    /// nodes only by the Svelte element printers, and embedded TS renders under a
+    /// nodes only by the Svelte element printers, the CSS value fills and a TS
+    /// clause's tail comment (never in a type), and embedded TS renders under a
     /// fresh command context — so the two node kinds never share a render stack.
     /// (A Prettier-faithful dedent would be `queue.slice(0, -1)`; while the
     /// invariant holds, popping a whole tab is exactly that.)

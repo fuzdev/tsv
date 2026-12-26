@@ -1286,9 +1286,12 @@ impl<'a> Printer<'a> {
         // Where the item being built opens in `parts`, and whether a glued gap joined it.
         let mut item_start = 0;
         let mut item_glued = false;
+        // Whether every member so far is a comment ([`Self::behind_leading_comment`]).
+        let mut in_leading_run = wraps;
         for (i, value) in values.iter().enumerate() {
             parts.push(self.build_css_value_doc_in(value, ctx));
             let last = i + 1 == values.len();
+            in_leading_run = in_leading_run && self.is_comment_member(value);
             let glued = !last && self.value_gap_is_glued(values, i, ctx);
             if glued {
                 item_glued = true;
@@ -1316,17 +1319,36 @@ impl<'a> Printer<'a> {
             }
             item_glued = false;
             if !last {
-                parts.push(
-                    if self.value_gap_holds_hex_terminator(value, &values[i + 1], ctx) {
-                        self.behind_hex_terminator(separator)
-                    } else {
-                        separator
-                    },
-                );
+                parts.push(if in_leading_run {
+                    self.behind_leading_comment(separator)
+                } else if self.value_gap_holds_hex_terminator(value, &values[i + 1], ctx) {
+                    self.behind_hex_terminator(separator)
+                } else {
+                    separator
+                });
             }
             item_start = parts.len();
         }
         parts
+    }
+
+    /// The separator behind a comment of the run that opens a comma list's item or a
+    /// function's argument: where it breaks, what follows lines up with the comment.
+    ///
+    /// The run annotates the item, so the item stands beneath it rather than on a
+    /// continuation of it; past the run the rest wraps one level in, as in any item. A
+    /// declaration's own value is no such item, its opening run belonging to the colon's line
+    /// (`print_decl_with_comments`). The indent this takes back is the item's own
+    /// ([`Self::space_fill_value_doc`]). Prettier's rule, which it skips under an at-rule
+    /// (`css/values/lists/comma_leading_comment_in_atrule_long_prettier_divergence`).
+    pub(super) fn behind_leading_comment(&self, separator: DocId) -> DocId {
+        self.d().dedent(separator)
+    }
+
+    /// Is this member a comment, or a run of them?
+    fn is_comment_member(&self, value: &CssValue) -> bool {
+        matches!(value, CssValue::Identifier { span }
+            if crate::comments::is_comment_start(self.source.as_bytes(), span.start_usize()))
     }
 
     /// Does the gap between two members open on a hex escape's terminator, so that its

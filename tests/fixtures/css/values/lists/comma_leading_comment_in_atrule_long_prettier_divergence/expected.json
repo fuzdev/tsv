@@ -1,0 +1,290 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 1598,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Atrule",
+				"start": 9,
+				"end": 1093,
+				"name": "media",
+				"prelude": "print",
+				"block": {
+					"type": "Block",
+					"start": 22,
+					"end": 1093,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 26,
+								"end": 29,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 26,
+										"end": 29,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "div",
+														"start": 26,
+														"end": 29
+													}
+												],
+												"start": 26,
+												"end": 29
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 30,
+								"end": 1090,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 131,
+										"end": 265,
+										"property": "background",
+										"value": "a 1s,\n\t\t\t\t aaaaaaaaaaaaaaa\n\t\t\t\t\t2px,\n\t\t\t\tb"
+									},
+									{
+										"type": "Declaration",
+										"start": 353,
+										"end": 487,
+										"property": "background",
+										"value": "a 1s,\n\t\t\t\t\n\t\t\t\taaaaaaaaaaaaaaaa 2px,\n\t\t\t\tb"
+									},
+									{
+										"type": "Declaration",
+										"start": 542,
+										"end": 732,
+										"property": "background",
+										"value": "a 1s,\n\t\t\t\t\n\t\t\t\tlinear-gradient(\n\t\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 10%,\n\t\t\t\t\t\tdddddddddddddddddddddddddddddddddddddddddddddddddd 20%\n\t\t\t\t\t)\n\t\t\t\t\t2px,\n\t\t\t\tb"
+									},
+									{
+										"type": "Declaration",
+										"start": 768,
+										"end": 912,
+										"property": "background",
+										"value": "fn(\n\t\t\t\tb,\n\t\t\t\t\n\t\t\t\tbbbbbbbbbbbbbbbbbbbb 2px,\n\t\t\t\td\n\t\t\t)"
+									},
+									{
+										"type": "Declaration",
+										"start": 951,
+										"end": 1085,
+										"property": "--prop",
+										"value": "a 1s,\n\t\t\t\t\n\t\t\t\tbbbbbbbbbbbbbbbbbbbb 2px,\n\t\t\t\tb"
+									}
+								]
+							},
+							"start": 26,
+							"end": 1090
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 1158,
+				"end": 1371,
+				"name": "font-face",
+				"prelude": "",
+				"block": {
+					"type": "Block",
+					"start": 1169,
+					"end": 1371,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 1173,
+							"end": 1367,
+							"property": "src",
+							"value": "local('a'),\n\t\t\t\n\t\t\turl('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb') format('woff2'),\n\t\t\turl('b') format('woff')"
+						}
+					]
+				}
+			},
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 1374,
+					"end": 1377,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 1374,
+							"end": 1377,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "div",
+											"start": 1374,
+											"end": 1377
+										}
+									],
+									"start": 1374,
+									"end": 1377
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 1378,
+					"end": 1589,
+					"children": [
+						{
+							"type": "Atrule",
+							"start": 1421,
+							"end": 1586,
+							"name": "supports",
+							"prelude": "(a: b)",
+							"block": {
+								"type": "Block",
+								"start": 1438,
+								"end": 1586,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 1443,
+										"end": 1581,
+										"property": "background",
+										"value": "a 1s,\n\t\t\t\t\n\t\t\t\tbbbbbbbbbbbbbbbbbbbb 2px,\n\t\t\t\tb"
+									}
+								]
+							}
+						}
+					]
+				},
+				"start": 1374,
+				"end": 1589
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " the comment and the member's first word at 100 columns: the word stays, the rest wraps ",
+				"start": 35,
+				"end": 127
+			},
+			{
+				"type": "CSSComment",
+				"value": " cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ",
+				"start": 157,
+				"end": 233,
+				"position": 10
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 columns: the word drops below the comment, at the comment's own level ",
+				"start": 270,
+				"end": 349
+			},
+			{
+				"type": "CSSComment",
+				"value": " cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ",
+				"start": 379,
+				"end": 455,
+				"position": 10
+			},
+			{
+				"type": "CSSComment",
+				"value": " a function that breaks below the comment ",
+				"start": 492,
+				"end": 538
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 568,
+				"end": 575,
+				"position": 10
+			},
+			{
+				"type": "CSSComment",
+				"value": " a function's argument ",
+				"start": 737,
+				"end": 764
+			},
+			{
+				"type": "CSSComment",
+				"value": " cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ",
+				"start": 795,
+				"end": 871,
+				"position": 15
+			},
+			{
+				"type": "CSSComment",
+				"value": " a custom property's list ",
+				"start": 917,
+				"end": 947
+			},
+			{
+				"type": "CSSComment",
+				"value": " cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ",
+				"start": 973,
+				"end": 1049,
+				"position": 10
+			},
+			{
+				"type": "CSSComment",
+				"value": " a descriptor's list, whose at-rule is the block itself ",
+				"start": 1096,
+				"end": 1156
+			},
+			{
+				"type": "CSSComment",
+				"value": " cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ",
+				"start": 1196,
+				"end": 1272,
+				"position": 15
+			},
+			{
+				"type": "CSSComment",
+				"value": " the at-rule nested in the rule ",
+				"start": 1382,
+				"end": 1418
+			},
+			{
+				"type": "CSSComment",
+				"value": " cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc ",
+				"start": 1469,
+				"end": 1545,
+				"position": 10
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 1590,
+			"styles": "\n\t@media print {\n\t\tdiv {\n\t\t\t/* the comment and the member's first word at 100 columns: the word stays, the rest wraps */\n\t\t\tbackground:\n\t\t\t\ta 1s,\n\t\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */ aaaaaaaaaaaaaaa\n\t\t\t\t\t2px,\n\t\t\t\tb;\n\t\t\t/* 101 columns: the word drops below the comment, at the comment's own level */\n\t\t\tbackground:\n\t\t\t\ta 1s,\n\t\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */\n\t\t\t\taaaaaaaaaaaaaaaa 2px,\n\t\t\t\tb;\n\t\t\t/* a function that breaks below the comment */\n\t\t\tbackground:\n\t\t\t\ta 1s,\n\t\t\t\t/* c */\n\t\t\t\tlinear-gradient(\n\t\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 10%,\n\t\t\t\t\t\tdddddddddddddddddddddddddddddddddddddddddddddddddd 20%\n\t\t\t\t\t)\n\t\t\t\t\t2px,\n\t\t\t\tb;\n\t\t\t/* a function's argument */\n\t\t\tbackground: fn(\n\t\t\t\tb,\n\t\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */\n\t\t\t\tbbbbbbbbbbbbbbbbbbbb 2px,\n\t\t\t\td\n\t\t\t);\n\t\t\t/* a custom property's list */\n\t\t\t--prop:\n\t\t\t\ta 1s,\n\t\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */\n\t\t\t\tbbbbbbbbbbbbbbbbbbbb 2px,\n\t\t\t\tb;\n\t\t}\n\t}\n\n\t/* a descriptor's list, whose at-rule is the block itself */\n\t@font-face {\n\t\tsrc:\n\t\t\tlocal('a'),\n\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */\n\t\t\turl('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb') format('woff2'),\n\t\t\turl('b') format('woff');\n\t}\n\n\tdiv {\n\t\t/* the at-rule nested in the rule */\n\t\t@supports (a: b) {\n\t\t\tbackground:\n\t\t\t\ta 1s,\n\t\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */\n\t\t\t\tbbbbbbbbbbbbbbbbbbbb 2px,\n\t\t\t\tb;\n\t\t}\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 1599,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}
