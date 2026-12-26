@@ -13,6 +13,17 @@ Each `## Unreleased` section must be non-empty and carry a
 ## Unreleased
 <!-- bump: patch -->
 
+- fix: formatting keeps parentheses that carry meaning in more places, such as around a
+  function that starts a statement (`(function () {}).call(this)`), a `>` operand behind an
+  open `<`, and an optional chain under a called `!`
+- fix: formatter output matches Prettier in more call, assignment and member chain layouts,
+  and comments and `format-ignore` directives keep their place in more positions
+- fix: the parser accepts more valid TypeScript comparisons and shifts it misread as type
+  arguments
+- fix: in CSS, an unquoted `url()` reads as one token, so a `)` or `/*` beside one no longer
+  rewrites the url or drops what follows it, and a value holding a comment or a wide function
+  breaks at the print width
+
 ## 0.13.0
 
 - **breaking** feat: `tsv_ts`'s `*_with_goal` functions and `Formatter::format_with_goal` are
