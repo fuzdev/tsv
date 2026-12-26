@@ -1,0 +1,202 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 286,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "IfBlock",
+				"elseif": false,
+				"start": 0,
+				"end": 285,
+				"test": {
+					"type": "Identifier",
+					"start": 5,
+					"end": 9,
+					"name": "cond"
+				},
+				"consequent": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 10,
+							"end": 12,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "Comment",
+							"start": 12,
+							"end": 99,
+							"data": " a sequence an own-line directive freezes keeps the pair it needs after the `=` "
+						},
+						{
+							"type": "Text",
+							"start": 99,
+							"end": 101,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ConstTag",
+							"start": 101,
+							"end": 159,
+							"declaration": {
+								"type": "VariableDeclaration",
+								"kind": "const",
+								"declarations": [
+									{
+										"type": "VariableDeclarator",
+										"id": {
+											"type": "Identifier",
+											"name": "aaa",
+											"start": 109,
+											"end": 112
+										},
+										"init": {
+											"type": "SequenceExpression",
+											"start": 139,
+											"end": 157,
+											"expressions": [
+												{
+													"type": "BinaryExpression",
+													"start": 139,
+													"end": 150,
+													"left": {
+														"type": "Identifier",
+														"start": 139,
+														"end": 142,
+														"name": "bbb"
+													},
+													"operator": "+",
+													"right": {
+														"type": "Identifier",
+														"start": 147,
+														"end": 150,
+														"name": "ccc"
+													}
+												},
+												{
+													"type": "Identifier",
+													"start": 154,
+													"end": 157,
+													"name": "ddd"
+												}
+											]
+										},
+										"start": 109,
+										"end": 158
+									}
+								],
+								"start": 103,
+								"end": 158
+							}
+						},
+						{
+							"type": "Text",
+							"start": 159,
+							"end": 162,
+							"raw": "\n\n\t",
+							"data": "\n\n\t"
+						},
+						{
+							"type": "Comment",
+							"start": 162,
+							"end": 216,
+							"data": " an own-line block comment behaves identically "
+						},
+						{
+							"type": "Text",
+							"start": 216,
+							"end": 218,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ConstTag",
+							"start": 218,
+							"end": 279,
+							"declaration": {
+								"type": "VariableDeclaration",
+								"kind": "const",
+								"declarations": [
+									{
+										"type": "VariableDeclarator",
+										"id": {
+											"type": "Identifier",
+											"name": "eee",
+											"start": 226,
+											"end": 229
+										},
+										"init": {
+											"type": "SequenceExpression",
+											"start": 259,
+											"end": 277,
+											"expressions": [
+												{
+													"type": "BinaryExpression",
+													"start": 259,
+													"end": 270,
+													"left": {
+														"type": "Identifier",
+														"start": 259,
+														"end": 262,
+														"name": "fff"
+													},
+													"operator": "+",
+													"right": {
+														"type": "Identifier",
+														"start": 267,
+														"end": 270,
+														"name": "ggg"
+													}
+												},
+												{
+													"type": "Identifier",
+													"start": 274,
+													"end": 277,
+													"name": "hhh"
+												}
+											]
+										},
+										"start": 226,
+										"end": 278
+									}
+								],
+								"start": 220,
+								"end": 278
+							}
+						},
+						{
+							"type": "Text",
+							"start": 279,
+							"end": 280,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				},
+				"alternate": null
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 117,
+			"end": 135
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 234,
+			"end": 255
+		}
+	]
+}

@@ -261,8 +261,9 @@ impl<'a> Printer<'a> {
     /// `tsv_ts::__private::build_variable_declaration_doc`, which marks the position itself — the
     /// two tags print one shape and must agree on it.
     ///
-    /// The frozen arm is deliberately shared with the plain head: an honored directive emits
-    /// the author's bytes, where no layout rule applies.
+    /// An honored directive emits the author's bytes, where no layout rule applies. A frozen
+    /// sequence keeps the pair it prints for itself, which its span leaves out: bare after the
+    /// `=`, it does not parse.
     pub(in crate::printer) fn build_assignment_value_doc(
         &self,
         expr: &Expression,
@@ -271,7 +272,12 @@ impl<'a> Printer<'a> {
         value_gap_start: Option<u32>,
     ) -> DocId {
         if frozen {
-            self.build_frozen_node_doc(expr.span())
+            let value = self.build_frozen_node_doc(expr.span());
+            if matches!(expr.kind, ExpressionKind::SequenceExpression(_)) {
+                self.d().parens(value)
+            } else {
+                value
+            }
         } else {
             tsv_ts::__private::build_assignment_value_expression_doc(
                 self.d(),

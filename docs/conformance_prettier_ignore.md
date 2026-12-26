@@ -1574,6 +1574,12 @@ only the directive's own line is new there. Inside a whitespace-significant elem
 - **Block heads** — ◆comment_preservation — the `}` dangle is the block layout tsv already
   takes for a broken head ([§Svelte: Blocks](./conformance_prettier_svelte.md#svelte-blocks)) —
   [block heads](../tests/fixtures/svelte/blocks/head_prettier_ignore_prettier_divergence/)
+- **A frozen sequence ahead of an `{#each}`'s `as`** — ◆comment_preservation ◆prettier_bug —
+  the slice is the sequence's own span, so the pair a sequence prints for itself stays outside
+  it, kept as around an unfrozen sequence. Bare, a `lang="ts"` component reads an `as` on the
+  sequence's last line (inside a `<pre>`) into the last operand, and tsv does not read a bare
+  sequence holding a type assertion there. Prettier keeps the pair and drops the directive —
+  [each head sequence](../tests/fixtures/svelte/blocks/each/head_prettier_ignore_sequence_prettier_divergence/)
 - **A frozen head whose value takes clarity parens** — ◆comment_preservation ◆prettier_bug —
   an assignment value is parenthesized by the printer (`{@html (a = b)}`), and those parens
   stay **outside** the verbatim slice, like the prefix and the `}`. The rule keys on the

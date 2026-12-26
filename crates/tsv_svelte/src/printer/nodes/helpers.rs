@@ -48,6 +48,10 @@ enum PatternDelims {
 pub(super) enum HeadTail {
     /// The head's own syntax continues with a word that can start an expression.
     Keyword,
+    /// The [`Self::Keyword`] of an `{#each}`: an `as`, which Svelte in a `lang="ts"` component
+    /// reads into the last operand of a bare sequence ending on its line
+    /// (`{#each a, b as item}`).
+    As,
     /// The head's own `}` follows, or a word that starts no expression (`catch`); either
     /// joins nothing to the close.
     Delimiter,
@@ -63,7 +67,7 @@ impl HeadTail {
     /// An `{#each}` head is followed by its `as` exactly when it binds a context.
     pub(super) fn of_each(block: &EachBlock) -> Self {
         if block.context.is_some() {
-            Self::Keyword
+            Self::As
         } else {
             Self::CommentlessDelimiter
         }
@@ -1162,9 +1166,13 @@ impl<'a> Printer<'a> {
         // differently from anywhere else, the head needs none.
         let expr_doc = if tail == HeadTail::CommentlessDelimiter {
             inner_doc
-        } else if tail == HeadTail::Keyword
-            && tsv_ts::__private::prints_ending_on_instantiation_close(self.view, expr)
+        } else if (frozen
+            && tail == HeadTail::As
+            && matches!(expr.kind, ExpressionKind::SequenceExpression(_)))
+            || (matches!(tail, HeadTail::Keyword | HeadTail::As)
+                && tsv_ts::__private::prints_ending_on_instantiation_close(self.view, expr))
         {
+            // The slice of a frozen sequence ends inside the pair the sequence prints itself.
             d.parens(inner_doc)
         } else {
             self.wrap_value_clarity_parens(expr, inner_doc)
