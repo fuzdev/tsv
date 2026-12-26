@@ -941,7 +941,7 @@ fn try_single_arg_hug(
             let arg_doc = printer.build_expression_doc(arg);
             let opener = ArgOpener::callee(d, callee);
             if callback_signature_refuses_hug(printer, arg, 1) {
-                return Some(opener.break_out(d, arg_doc));
+                return Some(opener.wrap_soft(d, arg_doc));
             }
             return Some(opener.lone_hug_ladder(
                 d,
@@ -1083,15 +1083,12 @@ fn build_block_arrow_hug_states(
 
     // A signature that will break — a comment forcing it, or a break its own docs carry —
     // refuses the hug: every hug state renders the signature's head on the callee's line.
+    // The list takes a group of its own: bare, its soft lines would take the mode the
+    // enclosing doc renders in, and stay flat around the broken argument where a ladder
+    // state prints flat (`run(() =>⏎fn((a, // c⏎b) => {…}))`).
     if arrow_signature_refuses_hug(printer, arrow, span) {
         let printed = build_printed_argument_doc(printer, arg, build);
-        return d.concat(&[
-            callee,
-            d.text("("),
-            d.indent(d.concat(&[d.softline(), printed])),
-            d.softline(),
-            d.text(")"),
-        ]);
+        return wrap_call_with_soft_breaks(d, callee, printed);
     }
 
     // ⚠️ An own-line comment between `=>` and the body is NOT asked here — `try_single_arg_hug`

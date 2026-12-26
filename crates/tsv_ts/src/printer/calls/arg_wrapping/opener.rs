@@ -143,7 +143,11 @@ impl ArgOpener {
         self.inline(d, head_parts, d.group_break(last_arg_doc))
     }
 
-    /// The LONE argument on its own line, as a state ([`Self::break_out`]).
+    /// The LONE argument on its own line, as a ladder's last state, with SOFT lines rather than
+    /// [`Self::expand_all_state`]'s forced ones: a one-argument list has no middle state to fall
+    /// through to, so this state must still be able to collapse, and it re-measures instead of
+    /// rendering broken. It has no group of its own, so it stands only where the ladder sets
+    /// its mode; a layout that is the argument list alone is [`Self::wrap_soft`].
     #[inline]
     pub(super) fn break_out_state(self, d: &DocArena, printed: DocId) -> DocId {
         d.concat(&[
@@ -152,17 +156,6 @@ impl ArgOpener {
             d.softline(),
             d.text(")"),
         ])
-    }
-
-    /// The LONE argument on its own line, with SOFT lines rather than [`Self::expand_all`]'s
-    /// forced ones: a one-argument list has no middle state to fall through to, so this state
-    /// must still be able to collapse and re-measures instead of rendering broken.
-    ///
-    /// Also the whole layout wherever the hug is refused outright (a comment forcing the
-    /// callback's parameter list multiline).
-    #[inline]
-    pub(in crate::printer::calls) fn break_out(self, d: &DocArena, printed: DocId) -> DocId {
-        self.after_callee(d, self.break_out_state(d, printed))
     }
 
     /// The ladder for a LONE huggable argument, in prettier's own shape: flat, hugged with the
