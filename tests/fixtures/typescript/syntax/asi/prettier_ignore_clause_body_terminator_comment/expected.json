@@ -1,0 +1,640 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 574,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a directive in the consequent, a comment ahead of the `;` of the `else` body",
+			"start": 20,
+			"end": 99
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 112,
+			"end": 130
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 154,
+			"end": 159
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 171,
+			"end": 189
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 211,
+			"end": 219
+		},
+		{
+			"type": "Line",
+			"value": " above the `else`",
+			"start": 222,
+			"end": 241
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 256,
+			"end": 274
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 286,
+			"end": 294
+		},
+		{
+			"type": "Line",
+			"value": " in the header's parens",
+			"start": 297,
+			"end": 322
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 334,
+			"end": 352
+		},
+		{
+			"type": "Block",
+			"value": " c4 ",
+			"start": 367,
+			"end": 375
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 398,
+			"end": 416
+		},
+		{
+			"type": "Line",
+			"value": " c5",
+			"start": 432,
+			"end": 437
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 465,
+			"end": 483
+		},
+		{
+			"type": "Block",
+			"value": " c6 ",
+			"start": 498,
+			"end": 506
+		},
+		{
+			"type": "Line",
+			"value": " CONTROL: no directive",
+			"start": 509,
+			"end": 533
+		},
+		{
+			"type": "Line",
+			"value": " c7",
+			"start": 558,
+			"end": 563
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 573,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 564,
+			"body": [
+				{
+					"type": "IfStatement",
+					"start": 101,
+					"end": 153,
+					"test": {
+						"type": "Identifier",
+						"start": 105,
+						"end": 106,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "BlockStatement",
+						"start": 108,
+						"end": 143,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 133,
+								"end": 140,
+								"expression": {
+									"type": "CallExpression",
+									"start": 133,
+									"end": 139,
+									"callee": {
+										"type": "Identifier",
+										"start": 133,
+										"end": 134,
+										"name": "b"
+									},
+									"arguments": [
+										{
+											"type": "Literal",
+											"start": 136,
+											"end": 137,
+											"value": 1,
+											"raw": "1"
+										}
+									],
+									"optional": false
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " prettier-ignore",
+										"start": 112,
+										"end": 130
+									}
+								]
+							}
+						]
+					},
+					"alternate": {
+						"type": "ExpressionStatement",
+						"start": 149,
+						"end": 153,
+						"expression": {
+							"type": "CallExpression",
+							"start": 149,
+							"end": 152,
+							"callee": {
+								"type": "Identifier",
+								"start": 149,
+								"end": 150,
+								"name": "c"
+							},
+							"arguments": [],
+							"optional": false
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a directive in the consequent, a comment ahead of the `;` of the `else` body",
+							"start": 20,
+							"end": 99
+						}
+					],
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c1",
+							"start": 154,
+							"end": 159
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 162,
+					"end": 210,
+					"test": {
+						"type": "Identifier",
+						"start": 166,
+						"end": 167,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 192,
+						"end": 199,
+						"expression": {
+							"type": "CallExpression",
+							"start": 192,
+							"end": 198,
+							"callee": {
+								"type": "Identifier",
+								"start": 192,
+								"end": 193,
+								"name": "b"
+							},
+							"arguments": [
+								{
+									"type": "Literal",
+									"start": 195,
+									"end": 196,
+									"value": 1,
+									"raw": "1"
+								}
+							],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Line",
+								"value": " prettier-ignore",
+								"start": 171,
+								"end": 189
+							}
+						]
+					},
+					"alternate": {
+						"type": "ExpressionStatement",
+						"start": 206,
+						"end": 210,
+						"expression": {
+							"type": "CallExpression",
+							"start": 206,
+							"end": 209,
+							"callee": {
+								"type": "Identifier",
+								"start": 206,
+								"end": 207,
+								"name": "c"
+							},
+							"arguments": [],
+							"optional": false
+						}
+					},
+					"trailingComments": [
+						{
+							"type": "Block",
+							"value": " c2 ",
+							"start": 211,
+							"end": 219
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 243,
+					"end": 285,
+					"test": {
+						"type": "Identifier",
+						"start": 247,
+						"end": 248,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 250,
+						"end": 254,
+						"expression": {
+							"type": "CallExpression",
+							"start": 250,
+							"end": 253,
+							"callee": {
+								"type": "Identifier",
+								"start": 250,
+								"end": 251,
+								"name": "b"
+							},
+							"arguments": [],
+							"optional": false
+						}
+					},
+					"alternate": {
+						"type": "ExpressionStatement",
+						"start": 281,
+						"end": 285,
+						"expression": {
+							"type": "CallExpression",
+							"start": 281,
+							"end": 284,
+							"callee": {
+								"type": "Identifier",
+								"start": 281,
+								"end": 282,
+								"name": "c"
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Line",
+								"value": " prettier-ignore",
+								"start": 256,
+								"end": 274
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " above the `else`",
+							"start": 222,
+							"end": 241
+						}
+					],
+					"trailingComments": [
+						{
+							"type": "Block",
+							"value": " c3 ",
+							"start": 286,
+							"end": 294
+						}
+					]
+				},
+				{
+					"type": "WhileStatement",
+					"start": 324,
+					"end": 366,
+					"test": {
+						"type": "Identifier",
+						"start": 355,
+						"end": 356,
+						"name": "a",
+						"leadingComments": [
+							{
+								"type": "Line",
+								"value": " prettier-ignore",
+								"start": 334,
+								"end": 352
+							}
+						]
+					},
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 362,
+						"end": 366,
+						"expression": {
+							"type": "CallExpression",
+							"start": 362,
+							"end": 365,
+							"callee": {
+								"type": "Identifier",
+								"start": 362,
+								"end": 363,
+								"name": "b"
+							},
+							"arguments": [],
+							"optional": false
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " in the header's parens",
+							"start": 297,
+							"end": 322
+						}
+					],
+					"trailingComments": [
+						{
+							"type": "Block",
+							"value": " c4 ",
+							"start": 367,
+							"end": 375
+						}
+					]
+				},
+				{
+					"type": "ForOfStatement",
+					"start": 378,
+					"end": 431,
+					"await": false,
+					"left": {
+						"type": "VariableDeclaration",
+						"start": 383,
+						"end": 390,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 389,
+								"end": 390,
+								"id": {
+									"type": "Identifier",
+									"start": 389,
+									"end": 390,
+									"name": "x"
+								},
+								"init": null
+							}
+						],
+						"kind": "const"
+					},
+					"right": {
+						"type": "ArrayExpression",
+						"start": 394,
+						"end": 423,
+						"elements": [
+							{
+								"type": "Literal",
+								"start": 419,
+								"end": 420,
+								"value": 1,
+								"raw": "1",
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " prettier-ignore",
+										"start": 398,
+										"end": 416
+									}
+								]
+							}
+						]
+					},
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 427,
+						"end": 431,
+						"expression": {
+							"type": "CallExpression",
+							"start": 427,
+							"end": 430,
+							"callee": {
+								"type": "Identifier",
+								"start": 427,
+								"end": 428,
+								"name": "b"
+							},
+							"arguments": [],
+							"optional": false
+						}
+					},
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c5",
+							"start": 432,
+							"end": 437
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 440,
+					"end": 497,
+					"test": {
+						"type": "Identifier",
+						"start": 444,
+						"end": 445,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 447,
+						"end": 451,
+						"expression": {
+							"type": "CallExpression",
+							"start": 447,
+							"end": 450,
+							"callee": {
+								"type": "Identifier",
+								"start": 447,
+								"end": 448,
+								"name": "c"
+							},
+							"arguments": [],
+							"optional": false
+						}
+					},
+					"alternate": {
+						"type": "IfStatement",
+						"start": 458,
+						"end": 497,
+						"test": {
+							"type": "Identifier",
+							"start": 486,
+							"end": 487,
+							"name": "a",
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 465,
+									"end": 483
+								}
+							]
+						},
+						"consequent": {
+							"type": "ExpressionStatement",
+							"start": 493,
+							"end": 497,
+							"expression": {
+								"type": "CallExpression",
+								"start": 493,
+								"end": 496,
+								"callee": {
+									"type": "Identifier",
+									"start": 493,
+									"end": 494,
+									"name": "c"
+								},
+								"arguments": [],
+								"optional": false
+							}
+						},
+						"alternate": null
+					},
+					"trailingComments": [
+						{
+							"type": "Block",
+							"value": " c6 ",
+							"start": 498,
+							"end": 506
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 535,
+					"end": 557,
+					"test": {
+						"type": "Identifier",
+						"start": 539,
+						"end": 540,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 542,
+						"end": 546,
+						"expression": {
+							"type": "CallExpression",
+							"start": 542,
+							"end": 545,
+							"callee": {
+								"type": "Identifier",
+								"start": 542,
+								"end": 543,
+								"name": "b"
+							},
+							"arguments": [],
+							"optional": false
+						}
+					},
+					"alternate": {
+						"type": "ExpressionStatement",
+						"start": 553,
+						"end": 557,
+						"expression": {
+							"type": "CallExpression",
+							"start": 553,
+							"end": 556,
+							"callee": {
+								"type": "Identifier",
+								"start": 553,
+								"end": 554,
+								"name": "c"
+							},
+							"arguments": [],
+							"optional": false
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " CONTROL: no directive",
+							"start": 509,
+							"end": 533
+						}
+					],
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c7",
+							"start": 558,
+							"end": 563
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

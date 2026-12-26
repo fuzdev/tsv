@@ -362,9 +362,10 @@ impl<'a> Printer<'a> {
             // terminator-gap comment — the same reason the statement list's own freeze
             // verdict suppresses the hand-off ([`Printer::statement_emitted_end`]). The list
             // cannot see this one: it asks of the gap ABOVE the outermost statement, which
-            // is directive-free here.
-            if self.member_gap_frozen(stmt.span().start, inner.span().start) {
-                return false;
+            // is directive-free here. A directive in that terminator gap parts it from the
+            // slice again ([`Printer::build_frozen_inner_statement_doc`]).
+            if self.tail_statement_frozen(stmt, inner) {
+                return self.terminator_gap_holds_directive(inner);
             }
             stmt = inner;
             inner = match self.terminator_gap_step(stmt) {
@@ -411,6 +412,12 @@ impl<'a> Printer<'a> {
             return span.end;
         };
         self.trivia_run_start(span.start, span.start + content.len() as u32)
+    }
+
+    /// Whether `stmt`'s terminator gap holds a directive alone on its line. It freezes the
+    /// statement below, so a frozen `stmt` leaves the gap to the list whose statement that is.
+    pub(in crate::printer) fn terminator_gap_holds_directive(&self, stmt: &ast::Statement) -> bool {
+        self.member_gap_frozen(self.statement_comment_claim_end(stmt), stmt.span().end)
     }
 
     /// Whether a directive freezes `inner`, the statement `stmt` ends with

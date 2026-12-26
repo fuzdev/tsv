@@ -73,6 +73,7 @@ use super::comments::next_significant_byte;
 use super::is_string_literal;
 use super::needs_parens::joins_a_trailing_angle_bracket;
 use super::statement_tail::StatementTerminator;
+use super::statements::StatementContext;
 use super::types::TrailingBlock;
 use super::types::helpers::{TypeParenRule, outermost_paren, paren_shell_gaps};
 use super::unwrap_parenthesized;
@@ -1049,7 +1050,7 @@ impl<'a> Printer<'a> {
     /// The frozen slice is the body statement's own span, so the introducing delimiter stays
     /// parent-owned. Unlike the value heads there is no paren shell to re-synthesize — a
     /// statement is never parenthesized by the printer — and the emission is
-    /// [`Self::build_frozen_statement_doc`], so a frozen body whose kind owes a `;` (a bare
+    /// [`Self::build_frozen_inner_statement_doc`], so a frozen body whose kind owes a `;` (a bare
     /// `break` / `continue` / `debugger` relying on ASI) gets it restored, exactly as at the
     /// statement-list seams. The `export default` declaration VALUES take the span-shaped
     /// sibling ([`Self::build_declaration_value_head_doc`]) instead — those kinds never owe
@@ -1059,15 +1060,18 @@ impl<'a> Printer<'a> {
     /// ask this BEFORE choosing that layout and keep the directive's own line when it fires:
     /// a head-trailing placement is inert under the floor, so the relocated form would lose
     /// the freeze on the second pass.
+    ///
+    /// `ctx` is the body's own, and matters to a body that ends in a `;`; a block's is inert.
     #[inline]
     pub(in crate::printer) fn build_statement_head_doc(
         &self,
         gap_start: u32,
         stmt: &ast::Statement,
+        ctx: StatementContext,
         ordinary: impl FnOnce() -> DocId,
     ) -> DocId {
         match self.gap_frozen_span(gap_start, stmt.span()) {
-            Some(_) => self.build_frozen_statement_doc(stmt),
+            Some(_) => self.build_frozen_inner_statement_doc(stmt, ctx),
             None => ordinary(),
         }
     }
@@ -1339,16 +1343,7 @@ impl<'a> Printer<'a> {
         run: impl FnOnce() -> (u32, u32),
     ) -> Option<StatementFreeze> {
         if directive_above || self.member_gap_frozen(prev_end, stmt.span().start) {
-            // A directive alone on its line in the terminator gap is the next statement's, and a
-            // slice that held it would leave that statement unfrozen.
-            let span = stmt.span();
-            let gap_directive =
-                self.member_gap_frozen(self.statement_comment_claim_end(stmt), span.end);
-            return Some(if gap_directive {
-                StatementFreeze::ContentOnly
-            } else {
-                StatementFreeze::Above
-            });
+            return Some(self.freeze_from_above(stmt));
         }
         let (upper_bound, printed_tail) = run();
         let directive = self.trailing_directive(
@@ -1361,6 +1356,38 @@ impl<'a> Printer<'a> {
         } else {
             StatementFreeze::Trailing
         })
+    }
+
+    /// How a directive above `stmt` freezes it: with the terminator gap, unless that gap holds
+    /// the next statement's directive ([`Self::terminator_gap_holds_directive`]).
+    fn freeze_from_above(&self, stmt: &ast::Statement) -> StatementFreeze {
+        if self.terminator_gap_holds_directive(stmt) {
+            StatementFreeze::ContentOnly
+        } else {
+            StatementFreeze::Above
+        }
+    }
+
+    /// The doc of a frozen statement that another one ends with: a header's body
+    /// ([`Self::build_statement_head_doc`]), a labeled statement's body, or an `export`ed
+    /// declaration, `ctx` being its own context.
+    ///
+    /// A list places the comments of the outer statement's terminator gap where that gap is
+    /// this one's too, so a directive there leaves the slice as it leaves a list statement's
+    /// ([`Self::freeze_from_above`]). Where the outer construct goes on past the body (an
+    /// `else`, a do-while's `while`), no statement is there to take the directive, and the slice
+    /// keeps the gap whole.
+    pub(in crate::printer) fn build_frozen_inner_statement_doc(
+        &self,
+        stmt: &ast::Statement,
+        ctx: StatementContext,
+    ) -> DocId {
+        let freeze = if ctx.tail_reaches_list() {
+            self.freeze_from_above(stmt)
+        } else {
+            StatementFreeze::Above
+        };
+        self.build_frozen_list_statement_doc(stmt, freeze)
     }
 
     /// Whether `stmt`, frozen, would become a directive: a bare string ahead of which its list
@@ -1405,7 +1432,8 @@ impl<'a> Printer<'a> {
             .find(|c| is_format_ignore_directive(c.content(self.source)))
     }
 
-    /// The doc of a statement list's frozen statement.
+    /// The doc of a statement frozen as `freeze` says: a list's own, or one its tail ends with
+    /// ([`Self::build_frozen_inner_statement_doc`]).
     pub(in crate::printer) fn build_frozen_list_statement_doc(
         &self,
         stmt: &ast::Statement,

@@ -250,9 +250,16 @@ impl<'a> Printer<'a> {
             let frozen = body.has_comments
                 && !matches!(body.freeze, MemberFreeze::Never)
                 && self.member_gap_frozen(prev_end, member_start);
+            // The gap ahead of a property's own `;` is this walk's once it holds the next
+            // member's directive, so everything below reads the property as ending above it.
+            let printed_span = if terminated && body.has_comments {
+                Span::new(member_start, self.property_claim_end(member_span))
+            } else {
+                member_span
+            };
             parts.push(if frozen {
                 if terminated {
-                    let (slice, semicolon) = self.frozen_terminated_slice(member_span, true);
+                    let (slice, semicolon) = self.frozen_terminated_slice(printed_span, true);
                     let doc = self.raw_source_doc(slice);
                     if semicolon {
                         d.concat(&[doc, d.text(";")])
@@ -265,7 +272,7 @@ impl<'a> Printer<'a> {
             } else {
                 build_member(member, &mut deferred)
             });
-            prev_tail_blank = terminated && self.member_tail_blank(member_span, frozen);
+            prev_tail_blank = terminated && self.member_tail_blank(printed_span, frozen);
 
             // The trailing seam, and with it the deferred flag the next member's leading
             // run and the end-of-body emitter read as their `claims_trailing`. A frozen
@@ -287,7 +294,7 @@ impl<'a> Printer<'a> {
                     self.push_whole_member_trailing_seam(
                         parts,
                         body,
-                        member_span,
+                        printed_span,
                         floor,
                         next_start,
                     )
@@ -313,6 +320,22 @@ impl<'a> Printer<'a> {
                 prev_deferred_line_comment,
                 false,
             );
+        }
+    }
+
+    /// Where a class property's own claim on the comments of its `;` gap ends: the member's end,
+    /// or ahead of the gap's comments when a directive stands alone on its line among them. That
+    /// one freezes the next member, so the gap is the walk's to place, as a statement list places
+    /// its statements' ([`Printer::terminator_gap_holds_directive`]).
+    pub(in crate::printer) fn property_claim_end(&self, member: Span) -> u32 {
+        if !self.has_format_ignore || !member.text(self.source).ends_with(';') {
+            return member.end;
+        }
+        let content_end = self.trivia_run_start(member.start, member.end - 1);
+        if self.member_gap_frozen(content_end, member.end) {
+            content_end
+        } else {
+            member.end
         }
     }
 

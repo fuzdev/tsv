@@ -1,0 +1,677 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 838,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a frozen construct whose `;` stays below a comment, where the comment is not a directive for",
+			"start": 20,
+			"end": 115
+		},
+		{
+			"type": "Line",
+			"value": " what follows",
+			"start": 117,
+			"end": 132
+		},
+		{
+			"type": "Line",
+			"value": " the `while` of a `do` follows the body",
+			"start": 135,
+			"end": 176
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 183,
+			"end": 201
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 212,
+			"end": 230
+		},
+		{
+			"type": "Line",
+			"value": " an `else` follows a body that is a label's or a loop's",
+			"start": 248,
+			"end": 305
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 321,
+			"end": 339
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 350,
+			"end": 368
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 407,
+			"end": 425
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 437,
+			"end": 455
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 503,
+			"end": 521
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 533,
+			"end": 551
+		},
+		{
+			"type": "Line",
+			"value": " a plain comment ahead of a class property's `;`",
+			"start": 569,
+			"end": 619
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 633,
+			"end": 651
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 664,
+			"end": 669
+		},
+		{
+			"type": "Line",
+			"value": " control: a directive behind a property on its line leaves the next member free",
+			"start": 690,
+			"end": 771
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 792,
+			"end": 813
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 837,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 828,
+			"body": [
+				{
+					"type": "DoWhileStatement",
+					"start": 178,
+					"end": 245,
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 204,
+						"end": 233,
+						"expression": {
+							"type": "CallExpression",
+							"start": 204,
+							"end": 210,
+							"callee": {
+								"type": "Identifier",
+								"start": 204,
+								"end": 205,
+								"name": "b"
+							},
+							"arguments": [
+								{
+									"type": "Literal",
+									"start": 207,
+									"end": 208,
+									"value": 1,
+									"raw": "1"
+								}
+							],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Line",
+								"value": " prettier-ignore",
+								"start": 183,
+								"end": 201
+							}
+						]
+					},
+					"test": {
+						"type": "Identifier",
+						"start": 242,
+						"end": 243,
+						"name": "c",
+						"leadingComments": [
+							{
+								"type": "Line",
+								"value": " prettier-ignore",
+								"start": 212,
+								"end": 230
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a frozen construct whose `;` stays below a comment, where the comment is not a directive for",
+							"start": 20,
+							"end": 115
+						},
+						{
+							"type": "Line",
+							"value": " what follows",
+							"start": 117,
+							"end": 132
+						},
+						{
+							"type": "Line",
+							"value": " the `while` of a `do` follows the body",
+							"start": 135,
+							"end": 176
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 307,
+					"end": 383,
+					"test": {
+						"type": "Identifier",
+						"start": 311,
+						"end": 312,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "LabeledStatement",
+						"start": 316,
+						"end": 371,
+						"body": {
+							"type": "ExpressionStatement",
+							"start": 342,
+							"end": 371,
+							"expression": {
+								"type": "CallExpression",
+								"start": 342,
+								"end": 348,
+								"callee": {
+									"type": "Identifier",
+									"start": 342,
+									"end": 343,
+									"name": "b"
+								},
+								"arguments": [
+									{
+										"type": "Literal",
+										"start": 345,
+										"end": 346,
+										"value": 1,
+										"raw": "1"
+									}
+								],
+								"optional": false
+							},
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 321,
+									"end": 339
+								}
+							]
+						},
+						"label": {
+							"type": "Identifier",
+							"start": 316,
+							"end": 317,
+							"name": "l"
+						}
+					},
+					"alternate": {
+						"type": "ExpressionStatement",
+						"start": 378,
+						"end": 383,
+						"expression": {
+							"type": "CallExpression",
+							"start": 378,
+							"end": 382,
+							"callee": {
+								"type": "Identifier",
+								"start": 378,
+								"end": 379,
+								"name": "c"
+							},
+							"arguments": [
+								{
+									"type": "Literal",
+									"start": 380,
+									"end": 381,
+									"value": 2,
+									"raw": "2"
+								}
+							],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Line",
+								"value": " prettier-ignore",
+								"start": 350,
+								"end": 368
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " an `else` follows a body that is a label's or a loop's",
+							"start": 248,
+							"end": 305
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 385,
+					"end": 470,
+					"test": {
+						"type": "Identifier",
+						"start": 389,
+						"end": 390,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "WhileStatement",
+						"start": 394,
+						"end": 458,
+						"test": {
+							"type": "Identifier",
+							"start": 401,
+							"end": 402,
+							"name": "b"
+						},
+						"body": {
+							"type": "ExpressionStatement",
+							"start": 429,
+							"end": 458,
+							"expression": {
+								"type": "CallExpression",
+								"start": 429,
+								"end": 435,
+								"callee": {
+									"type": "Identifier",
+									"start": 429,
+									"end": 430,
+									"name": "b"
+								},
+								"arguments": [
+									{
+										"type": "Literal",
+										"start": 432,
+										"end": 433,
+										"value": 1,
+										"raw": "1"
+									}
+								],
+								"optional": false
+							},
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 407,
+									"end": 425
+								}
+							]
+						}
+					},
+					"alternate": {
+						"type": "ExpressionStatement",
+						"start": 465,
+						"end": 470,
+						"expression": {
+							"type": "CallExpression",
+							"start": 465,
+							"end": 469,
+							"callee": {
+								"type": "Identifier",
+								"start": 465,
+								"end": 466,
+								"name": "c"
+							},
+							"arguments": [
+								{
+									"type": "Literal",
+									"start": 467,
+									"end": 468,
+									"value": 2,
+									"raw": "2"
+								}
+							],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Line",
+								"value": " prettier-ignore",
+								"start": 437,
+								"end": 455
+							}
+						]
+					}
+				},
+				{
+					"type": "IfStatement",
+					"start": 472,
+					"end": 566,
+					"test": {
+						"type": "Identifier",
+						"start": 476,
+						"end": 477,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ForOfStatement",
+						"start": 481,
+						"end": 554,
+						"await": false,
+						"left": {
+							"type": "VariableDeclaration",
+							"start": 486,
+							"end": 493,
+							"declarations": [
+								{
+									"type": "VariableDeclarator",
+									"start": 492,
+									"end": 493,
+									"id": {
+										"type": "Identifier",
+										"start": 492,
+										"end": 493,
+										"name": "x"
+									},
+									"init": null
+								}
+							],
+							"kind": "const"
+						},
+						"right": {
+							"type": "Identifier",
+							"start": 497,
+							"end": 498,
+							"name": "y"
+						},
+						"body": {
+							"type": "ExpressionStatement",
+							"start": 525,
+							"end": 554,
+							"expression": {
+								"type": "CallExpression",
+								"start": 525,
+								"end": 531,
+								"callee": {
+									"type": "Identifier",
+									"start": 525,
+									"end": 526,
+									"name": "b"
+								},
+								"arguments": [
+									{
+										"type": "Literal",
+										"start": 528,
+										"end": 529,
+										"value": 1,
+										"raw": "1"
+									}
+								],
+								"optional": false
+							},
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " prettier-ignore",
+									"start": 503,
+									"end": 521
+								}
+							]
+						}
+					},
+					"alternate": {
+						"type": "ExpressionStatement",
+						"start": 561,
+						"end": 566,
+						"expression": {
+							"type": "CallExpression",
+							"start": 561,
+							"end": 565,
+							"callee": {
+								"type": "Identifier",
+								"start": 561,
+								"end": 562,
+								"name": "c"
+							},
+							"arguments": [
+								{
+									"type": "Literal",
+									"start": 563,
+									"end": 564,
+									"value": 2,
+									"raw": "2"
+								}
+							],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Line",
+								"value": " prettier-ignore",
+								"start": 533,
+								"end": 551
+							}
+						]
+					}
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 621,
+					"end": 687,
+					"id": {
+						"type": "Identifier",
+						"start": 627,
+						"end": 628,
+						"name": "A"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 629,
+						"end": 687,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 654,
+								"end": 673,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 654,
+									"end": 655,
+									"name": "a"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 660,
+									"end": 661,
+									"value": 1,
+									"raw": "1"
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " prettier-ignore",
+										"start": 633,
+										"end": 651
+									}
+								]
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 676,
+								"end": 684,
+								"static": false,
+								"computed": true,
+								"key": {
+									"type": "Identifier",
+									"start": 677,
+									"end": 678,
+									"name": "b"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 682,
+									"end": 683,
+									"value": 2,
+									"raw": "2"
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c1",
+										"start": 664,
+										"end": 669
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a plain comment ahead of a class property's `;`",
+							"start": 569,
+							"end": 619
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 773,
+					"end": 827,
+					"id": {
+						"type": "Identifier",
+						"start": 779,
+						"end": 780,
+						"name": "B"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 781,
+						"end": 827,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 785,
+								"end": 791,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 785,
+									"end": 786,
+									"name": "a"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 789,
+									"end": 790,
+									"value": 1,
+									"raw": "1"
+								},
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " prettier-ignore ",
+										"start": 792,
+										"end": 813
+									}
+								]
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 816,
+								"end": 824,
+								"static": false,
+								"computed": true,
+								"key": {
+									"type": "Identifier",
+									"start": 817,
+									"end": 818,
+									"name": "b"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 822,
+									"end": 823,
+									"value": 2,
+									"raw": "2"
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " control: a directive behind a property on its line leaves the next member free",
+							"start": 690,
+							"end": 771
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

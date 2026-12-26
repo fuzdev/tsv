@@ -168,8 +168,9 @@ impl<'a> Printer<'a> {
     ) {
         let d = self.d();
         let body_start = body.span().start;
-        let body_doc = self
-            .build_statement_head_doc(paren_end, body, || self.build_statement_doc(body, body_ctx));
+        let body_doc = self.build_statement_head_doc(paren_end, body, body_ctx, || {
+            self.build_statement_doc(body, body_ctx)
+        });
 
         if !self.has_comments_to_emit_between(paren_end, body_start) {
             parts.push(d.text(")"));
@@ -229,13 +230,13 @@ impl<'a> Printer<'a> {
         let d = self.d();
         let body = self.view.stmt(stmt.body);
         let header_doc = self.build_for_header_doc(stmt, span, parens, None);
+        // `adjustClause` wraps a non-block body in one indent; nothing continues on the tail's
+        // line.
+        let body_ctx = ctx.clause_body(false, true);
         if matches!(&body.kind, StatementKind::EmptyStatement(_)) {
             // No space before empty statement: `for (...);` (the ctx is inert — an
             // EmptyStatement is bare `";"` with no terminator gap)
-            d.concat(&[
-                header_doc,
-                self.build_statement_doc(body, ctx.clause_body(false, true)),
-            ])
+            d.concat(&[header_doc, self.build_statement_doc(body, body_ctx)])
         } else if let StatementKind::BlockStatement(block) = &body.kind {
             // Block body: `for (...) { ... }`
             // Note: Unlike for-in/for-of, standard for loops keep empty blocks inline `{}`
@@ -245,6 +246,7 @@ impl<'a> Printer<'a> {
                 self.build_statement_head_doc(
                     self.get_for_header_end(stmt, span, parens),
                     body,
+                    body_ctx,
                     || self.build_plain_block_statement_doc(block),
                 ),
             ])
@@ -259,9 +261,8 @@ impl<'a> Printer<'a> {
             let body_doc = self.build_statement_head_doc(
                 self.get_for_header_end(stmt, span, parens),
                 body,
-                // `adjustClause` wraps the body in one indent; nothing continues on
-                // the tail's line.
-                || self.build_statement_doc(body, ctx.clause_body(false, true)),
+                body_ctx,
+                || self.build_statement_doc(body, body_ctx),
             );
             d.group(d.concat(&[header_doc, d.indent_line(body_doc)]))
         }
@@ -1800,9 +1801,11 @@ impl<'a> Printer<'a> {
         let paren_end = close_paren.map_or(right_end + 1, |p| p + 1);
         if let StatementKind::BlockStatement(block) = &body.kind {
             self.append_close_paren_with_comments(parts, paren_end, block.span.start);
-            parts.push(self.build_statement_head_doc(paren_end, body, || {
-                self.build_block_statement_expand_empty_doc(block)
-            }));
+            parts.push(
+                self.build_statement_head_doc(paren_end, body, body_ctx, || {
+                    self.build_block_statement_expand_empty_doc(block)
+                }),
+            );
         } else if matches!(&body.kind, StatementKind::EmptyStatement(_)) {
             // An empty body is NOT an `adjustClause` body — prettier returns `";"`
             // directly, so the gap's run stays trailing `)` and the `;` sits flush
@@ -1912,10 +1915,11 @@ impl<'a> Printer<'a> {
             let is_block_body = matches!(&body.kind, StatementKind::BlockStatement(_));
             // A C-style `for` collapses its empty block body (`for (…) {}`) — unless an
             // own-line directive in the `)`→body gap freezes it.
-            let body_doc = self.build_statement_head_doc(header_end, body, || {
-                // Every arm below that prints a non-block body wraps it in one indent
-                // (`adjustClause`); nothing continues on the tail's line.
-                self.build_collapsing_body_doc(body, ctx.clause_body(false, true))
+            // Every arm below that prints a non-block body wraps it in one indent
+            // (`adjustClause`); nothing continues on the tail's line.
+            let body_ctx = ctx.clause_body(false, true);
+            let body_doc = self.build_statement_head_doc(header_end, body, body_ctx, || {
+                self.build_collapsing_body_doc(body, body_ctx)
             });
 
             let gap_breaks = self.header_to_body_gap_breaks(header_end, body_start);

@@ -81,11 +81,22 @@ line, and one between a directive and the statement below it changes nothing
 A directive that shares its line with only such a `;` is printed on a line of its own and freezes the
 statement that follows, unless it trails the statement above, which is what `fn(a);⏎; // format-ignore`
 does. A `//` that already ends that statement's line (`fn(a); // c⏎; // format-ignore`) leaves it
-nothing to trail. The limits:
+nothing to trail.
+
+A `;` that does end the construct above it, on a line below the directive, changes nothing either: the
+directive freezes the statement after that `;`, below most statements, a header's or label's body or an
+exported declaration
+([typescript/syntax/asi/prettier_ignore_guard_semicolon_body](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon_body/)),
+and in a class body the member after a property's
+([typescript/syntax/asi/prettier_ignore_guard_semicolon_class_property](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon_class_property/)).
+The limits:
 
 - In a semicolon-free style the guard of `;[a, b]` often **ends** the statement above
   (`fn(a)⏎/* format-ignore */ ;[a, b]`). There it is that statement's own `;`, and a directive on its
   line stays inert. Give the directive a line of its own.
+- The `;` that ends a type alias, a function or a method with no body, `import a = b`, `export =`,
+  `export as namespace A`, `declare module 'a'` or an index signature takes the directive above it:
+  the construct after it is formatted.
 - A class body is not a statement list: a directive on a stray `;`'s line there freezes nothing.
 - A string that only the `;` keeps out of a directive prologue is not frozen, since without the `;` it
   would become a directive.

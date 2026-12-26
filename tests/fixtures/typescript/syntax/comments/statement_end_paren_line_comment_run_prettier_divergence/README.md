@@ -3,7 +3,7 @@
 A `//` written inside a stripped shell at the end of a statement's value, own-line before its
 `)`, and a second `//` after the `)` (`const v = b && ([1]⏎// c⏎) // e`, the
 `unformatted_ours_shell` authoring) — after its `;` too (`q = a + (b⏎// c⏎); // e`), and at a class
-field, whose member list places the second.
+field, whose member list places the second, whether the shell ends the value or is the whole of it.
 
 **tsv**: keeps each comment on a line of its own, in source order:
 

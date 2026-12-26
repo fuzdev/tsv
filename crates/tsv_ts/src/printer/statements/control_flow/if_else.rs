@@ -63,7 +63,7 @@ impl<'a> Printer<'a> {
         body: &Statement,
         body_ctx: StatementContext,
     ) -> DocId {
-        self.build_statement_head_doc(gap_start, body, || {
+        self.build_statement_head_doc(gap_start, body, body_ctx, || {
             self.build_branch_statement_doc(body, body_ctx)
         })
     }

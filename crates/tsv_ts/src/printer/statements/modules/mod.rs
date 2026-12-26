@@ -174,12 +174,13 @@ impl<'a> Printer<'a> {
             }
             // `declaration` is always a declaration form (never an
             // ExpressionStatement), so `in_program_or_block` is never consulted here.
+            let ctx = StatementContext::PROGRAM_OR_BLOCK;
             let continuation = match frozen {
                 // The frozen span is the declaration's own; the statement-aware emitter
                 // restores the `;` an ASI-reliant `export const` owes, exactly as at the
-                // statement-list seams ([`Printer::build_frozen_statement_doc`]).
-                Some(_) => self.build_frozen_statement_doc(declaration),
-                None => self.build_statement_doc(declaration, StatementContext::PROGRAM_OR_BLOCK),
+                // statement-list seams ([`Printer::build_frozen_inner_statement_doc`]).
+                Some(_) => self.build_frozen_inner_statement_doc(declaration, ctx),
+                None => self.build_statement_doc(declaration, ctx),
             };
             let tail = self.build_keyword_to_name_continuation(
                 export_keyword_end,

@@ -587,16 +587,17 @@ impl<'a> Printer<'a> {
         // same-line block trails *after* it (`x = 1 /* c */;` → `x = 1; /* c */`,
         // prettier 3.9), a same-line line trails after it via `line_suffix`, an own-line
         // comment drops to its own line after it (emitting a line comment before the `;`
-        // would swallow it). See `push_semicolon_with_gap_comments`.
-        let value_end = prop.value.as_ref().map(|v| self.view.expr(*v).span().end);
-        if let (Some(handed), Some(value_end)) = (handed, value_end) {
-            self.note_handed_tail(handed, value_end, prop.span.end);
-        }
+        // would swallow it). See `push_semicolon_with_gap_comments`. A gap that holds the next
+        // member's directive is the member walk's instead ([`Printer::property_claim_end`]).
+        let claim_end = self.property_claim_end(prop.span);
         let content_end = handed
-            .or(value_end)
+            .or_else(|| prop.value.as_ref().map(|v| self.view.expr(*v).span().end))
             .or_else(|| prop.type_annotation.as_ref().map(|ta| ta.span.end))
             .unwrap_or(after_modifier);
-        self.push_semicolon_with_gap_comments(&mut parts, content_end, prop.span.end, true, None);
+        // All of the gap prints here, past the value's `)` too, so a `//` that ends it closes the
+        // line whichever side of the `)` it is on.
+        self.note_handed_tail(content_end, claim_end, claim_end);
+        self.push_semicolon_with_gap_comments(&mut parts, content_end, claim_end, true, None);
 
         d.concat(&parts)
     }

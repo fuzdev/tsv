@@ -15,6 +15,20 @@
 		) // e
 	}
 
+	// The same at a class field whose whole value is the shell.
+	class B {
+		p = (b
+		// c
+		); // e
+
+		q = (b
+		// c
+		) /* e */;
+
+		r = (b // c
+		); /* e */
+	}
+
 	// A block written after the `)` keeps its place behind the run, on a line of its own.
 	r = a + (b // c
 	) /* e */;

@@ -1396,10 +1396,20 @@ body), and one belonging to a kind prettier's table does not list (`type A  =  B
   pulling the `;` up would not move it but SWALLOW it, welding `const a = x // c⏎;` +
   `(y) => 1;` into output that no longer parses at all —
   [detached terminator comment](../tests/fixtures/typescript/syntax/asi/prettier_ignore_semicolon_detached_comment_prettier_divergence/).
-  The exception, for a statement of a statement list, is a directive on a line of its own there,
-  which is the next statement's (`// prettier-ignore⏎;[a,   b].c( )⏎// prettier-ignore⏎;[d]`): the
-  slice stops ahead of the gap and the `;` is printed back glued, on both formatters
-  ([guard semicolon](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon/)).
+  The exception is a directive on a line of its own there, which is the next statement's
+  (`// prettier-ignore⏎;[a,   b].c( )⏎// prettier-ignore⏎;[d]`): the slice stops ahead of the gap
+  and the `;` is printed back glued, on both formatters, for a statement of a statement list
+  ([guard semicolon](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon/)), a
+  header's or label's body
+  ([body](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon_body/)), an exported
+  declaration
+  ([export](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon_export_prettier_divergence/),
+  which parts only over the first directive's place) and a class property, whose next member it
+  freezes
+  ([class property](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon_class_property/)).
+  Where a clause follows the body (`else`, the `while` of a `do`), no statement is there to take the
+  directive, and the slice keeps it and the `;`, as it keeps a plain comment there
+  ([kept](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon_kept_prettier_divergence/)).
   A line comment's span runs to the end of its line, so whitespace the author left after its text
   is part of the comment and the slice ends after it; the terminator still stays below
   ([detached terminator, line comment ending in whitespace](../tests/fixtures/typescript/syntax/asi/prettier_ignore_semicolon_detached_line_comment_trailing_whitespace_prettier_divergence/)).

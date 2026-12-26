@@ -22,6 +22,10 @@ fn(a);                          fn(a); // c1
 
 Both forms are stable in both formatters (`variant_reordered.svelte`).
 
+A class property whose value's parens hold a `//` on its own line (`a = (⏎1⏎// c3⏎) /* c4 */`) keeps
+its two comments in authored order the same way, on a line each: the `//` ends its line, so the
+block written past the `)` opens the next.
+
 ## Reason
 
 ◆comment_preservation: authored order over the reorder, the rule

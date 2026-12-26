@@ -102,19 +102,25 @@ impl<'a> Printer<'a> {
         // takes, so the paren-headed statements cannot drift apart.
         let (mut parts, paren_end) =
             self.build_paren_condition_head(kind.keyword, stmt_start, head, kind.grouping);
+        // `adjustClause` wraps a non-block body in one indent in every arm; nothing continues on
+        // the tail's line, so the tail falls through to whatever flushes the statement's own
+        // position.
+        let body_ctx = ctx.clause_body(false, true);
 
         if let StatementKind::BlockStatement(block) = &body.kind {
             // Block body: while (cond) { ... }
             // Uses append_close_paren_with_comments for consistency with if/for-in/for-of:
             // block comments stay inline, line comments become trailing.
             self.append_close_paren_with_comments(&mut parts, paren_end, block.span.start);
-            parts.push(self.build_statement_head_doc(paren_end, body, || {
-                if kind.collapses_empty_block {
-                    self.build_plain_block_statement_doc(block)
-                } else {
-                    self.build_block_statement_expand_empty_doc(block)
-                }
-            }));
+            parts.push(
+                self.build_statement_head_doc(paren_end, body, body_ctx, || {
+                    if kind.collapses_empty_block {
+                        self.build_plain_block_statement_doc(block)
+                    } else {
+                        self.build_block_statement_expand_empty_doc(block)
+                    }
+                }),
+            );
             d.group(d.concat(&parts))
         } else if matches!(&body.kind, StatementKind::EmptyStatement(_)) {
             // Empty statement: `while (cond);` or `while (cond) /* comment */ ;`
@@ -126,11 +132,8 @@ impl<'a> Printer<'a> {
             // - When flat: line becomes space -> `while (cond) a;`
             // - When broken: line becomes newline + indent -> `while (cond)\n\ta;`
             let body_start = body.span().start;
-            let body_doc = self.build_statement_head_doc(paren_end, body, || {
-                // `adjustClause` wraps the body in one indent in every arm; nothing
-                // continues on the tail's line, so the tail falls through to whatever
-                // flushes the statement's own position.
-                self.build_statement_doc(body, ctx.clause_body(false, true))
+            let body_doc = self.build_statement_head_doc(paren_end, body, body_ctx, || {
+                self.build_statement_doc(body, body_ctx)
             });
             self.build_adjust_clause_with_comments(&parts, paren_end, body_start, body_doc)
         }
@@ -162,7 +165,7 @@ impl<'a> Printer<'a> {
         let body_ctx = ctx.clause_body(true, gap_breaks_body || is_clause);
         // A loop body collapses its empty block form (`do {} while (cond)`) — unless an
         // own-line directive in the `do`→body gap freezes it.
-        let body_doc = self.build_statement_head_doc(do_end, body, || {
+        let body_doc = self.build_statement_head_doc(do_end, body, body_ctx, || {
             self.build_collapsing_body_doc(body, body_ctx)
         });
 

@@ -10,4 +10,13 @@
 	// prettier-ignore
 	/* c2 */
 	[a,   b].forEach(fn);
+
+	// a class property's value parens hold one comment and a second follows the `)`
+	class A {
+		a = 1;
+		// c3
+		/* c4 */
+		// prettier-ignore
+		[b]   = 2;
+	}
 </script>

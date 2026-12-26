@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 266,
+	"end": 425,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -45,17 +45,41 @@
 			"value": " c2 ",
 			"start": 224,
 			"end": 232
+		},
+		{
+			"type": "Line",
+			"value": " a class property's value parens hold one comment and a second follows the `)`",
+			"start": 258,
+			"end": 338
+		},
+		{
+			"type": "Line",
+			"value": " c3",
+			"start": 361,
+			"end": 366
+		},
+		{
+			"type": "Block",
+			"value": " c4 ",
+			"start": 369,
+			"end": 377
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 380,
+			"end": 398
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 265,
+		"end": 424,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 256,
+			"end": 415,
 			"body": [
 				{
 					"type": "ExpressionStatement",
@@ -250,6 +274,93 @@
 							"value": " c2 ",
 							"start": 224,
 							"end": 232
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 340,
+					"end": 414,
+					"id": {
+						"type": "Identifier",
+						"start": 346,
+						"end": 347,
+						"name": "A"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 348,
+						"end": 414,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 352,
+								"end": 358,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 352,
+									"end": 353,
+									"name": "a"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 356,
+									"end": 357,
+									"value": 1,
+									"raw": "1"
+								}
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 401,
+								"end": 411,
+								"static": false,
+								"computed": true,
+								"key": {
+									"type": "Identifier",
+									"start": 402,
+									"end": 403,
+									"name": "b"
+								},
+								"value": {
+									"type": "Literal",
+									"start": 409,
+									"end": 410,
+									"value": 2,
+									"raw": "2"
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c3",
+										"start": 361,
+										"end": 366
+									},
+									{
+										"type": "Block",
+										"value": " c4 ",
+										"start": 369,
+										"end": 377
+									},
+									{
+										"type": "Line",
+										"value": " prettier-ignore",
+										"start": 380,
+										"end": 398
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a class property's value parens hold one comment and a second follows the `)`",
+							"start": 258,
+							"end": 338
 						}
 					]
 				}

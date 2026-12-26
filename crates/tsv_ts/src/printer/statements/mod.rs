@@ -182,6 +182,12 @@ impl StatementContext {
         }
     }
 
+    /// Whether the comments of this statement's `;`-terminator gap are a statement list's to
+    /// place, where the statement leaves them.
+    pub(in crate::printer) const fn tail_reaches_list(self) -> bool {
+        self.tail_reaches_list
+    }
+
     /// The clause-tail deferral: `Some(dedent)` when the `;`-terminator gap's
     /// own-line run must ride in `line_suffix` docs, dedented this many levels.
     /// The `line_suffix` dedent alone — for the terminator emitters whose node ALWAYS keeps
