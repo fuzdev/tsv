@@ -18,6 +18,7 @@ use super::{Printer, value_normalization};
 use crate::ast::{Color, CssValue, StringCooked};
 use crate::lexer::hyphen_starts_own_token;
 use crate::number::sign_starts_number;
+use crate::url::{opens_url, trim_url_raw, url_holds_opener};
 use std::borrow::Cow;
 use tsv_lang::Span;
 use tsv_lang::doc::{DocBuf, arena::DocId};
@@ -692,6 +693,17 @@ fn authored_glued(prev: &CssValue, next: &CssValue) -> bool {
 }
 
 impl<'a> Printer<'a> {
+    /// Is the function an unquoted url with an operator glued ahead of its name, whose text
+    /// holds what would open a string, a group or a comment as an argument
+    /// ([`url_holds_opener`])?
+    #[inline]
+    fn operator_led_url_is_opaque(&self, name_span: Span, span: Span) -> bool {
+        let open = name_span.end_usize();
+        self.source.as_bytes().get(open) == Some(&b'(')
+            && opens_url(self.source, open)
+            && url_holds_opener(self.source, open, span.end_usize())
+    }
+
     /// Format a CSS value
     ///
     /// Uses the doc builder which handles source fidelity and proper formatting.
@@ -1076,7 +1088,7 @@ impl<'a> Printer<'a> {
             // document's own bytes and would take the span form directly.
             if span.end_usize() <= self.source.len() {
                 let raw = span.text(self.source);
-                return match crate::url::trim_url_raw(raw) {
+                return match trim_url_raw(raw) {
                     Some(trimmed) => d.text_pooled(&trimmed),
                     None => d.text_pooled(raw),
                 };
@@ -1084,6 +1096,17 @@ impl<'a> Printer<'a> {
             // Fallback (span unavailable): rejoin args with no space after commas.
             let args_doc = d.join(args.iter().map(|arg| self.build_css_value_doc(arg)), ",");
             return self.flat_function_doc(name_span, args_doc);
+        }
+
+        // An unquoted url with an operator glued ahead of it (`b/url(…)`, `+url(…)`) carries
+        // the operator in its name, so it is printed as the function prettier takes it for.
+        // Not where its text holds a quote, a `(` or a `/*`, which as an argument would be read
+        // as a string, a group or a comment (`b/url(i/*.png)`).
+        if matches!(class, FunctionName::Other | FunctionName::Substitution)
+            && self.operator_led_url_is_opaque(name_span, span)
+        {
+            let raw = span.text(self.source);
+            return d.text_pooled(&trim_url_raw(raw).unwrap_or(Cow::Borrowed(raw)));
         }
 
         // No argument came out of the region between the parens, which happens two ways.

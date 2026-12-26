@@ -1,11 +1,12 @@
 // Shared byte-scan machinery for the value scanners.
 //
-// Four scanners walk a CSS value's bytes with the same paren/quote/escape/comment
-// state machine: `ValueParser::fast_scan` (the fused fast path), `ValueCursor::consume_until`
-// (the split), `classify_separators` (the fallback classifier), and [`matching_close_paren`]
-// below (the function-extent scan). Their nesting rules are deliberately identical — the
-// fused-pass invariant — so the byte set that invariant rests on lives here once, rather
-// than being re-spelled per scanner.
+// Four scanners walk a CSS value's bytes with the same state machine: `ValueParser::fast_scan`
+// (the fused fast path), `ValueCursor::consume_until` (the split), `classify_separators` (the
+// fallback classifier), and [`matching_close_paren`] below (the function-extent scan). Each
+// nests on parens and steps a string, an escape and an unquoted url (`crate::url`) whole; a
+// comment three of them step and `fast_scan` hands the value over at. That is the fused-pass
+// invariant, so the byte set it rests on lives here once, rather than being re-spelled per
+// scanner.
 
 /// Bytes that drive a value scanner's state machine: the escape introducer, the
 /// nesting/quote triggers, and the comment introducer. All ASCII, so none can occur
@@ -39,21 +40,27 @@ pub(crate) const fn is_value_separator(b: u8) -> bool {
 // question for the two constructs a value scanner must step over whole. Re-exported here
 // so a scanner imports its whole byte-scan vocabulary from one place.
 pub(crate) use crate::comments::{comment_end, comment_run_end, is_comment_start};
+use crate::url::{opens_url, url_close};
 
-/// The bytes [`matching_close_paren`] hops between: [`is_value_structural`]'s set **less the
-/// comment introducer**, the one member that scan deliberately does not act on (its doc says
-/// why). Named once because the hop's needles and the walk's `debug_assert` are two spellings
+/// The bytes [`matching_close_paren`] hops between: the whole of [`is_value_structural`]'s
+/// set. Named once because the hop's needles and the walk's `debug_assert` are two spellings
 /// of it, and a needle missing from one is a paren the other never sees.
-const FUNCTION_EXTENT_NEEDLES: [u8; 5] = [b'(', b')', b'\'', b'"', b'\\'];
+const FUNCTION_EXTENT_NEEDLES: [u8; 6] = [b'(', b')', b'\'', b'"', b'\\', b'/'];
 
 const _: () = {
-    let mut i = 0;
-    while i < FUNCTION_EXTENT_NEEDLES.len() {
+    let mut b = 0;
+    while b < 256 {
+        let mut needle = false;
+        let mut i = 0;
+        while i < FUNCTION_EXTENT_NEEDLES.len() {
+            needle |= FUNCTION_EXTENT_NEEDLES[i] as usize == b;
+            i += 1;
+        }
         assert!(
-            is_value_structural(FUNCTION_EXTENT_NEEDLES[i]),
-            "a function-extent needle outside the structural set"
+            is_value_structural(b as u8) == needle,
+            "the function-extent needles are the structural set"
         );
-        i += 1;
+        b += 1;
     }
 };
 
@@ -62,24 +69,17 @@ const _: () = {
 ///
 /// The **function-extent** member of the scanner family above, and it must be one: a
 /// paren is only structure where the other three say it is, so a paren inside a quoted
-/// string (`fn("(", …)`) or inside an escape (`fn(a\(b, …)`) closes nothing. A scan that
-/// counted those balanced the function somewhere other than its real end — usually
-/// nowhere — and the value fell through to an opaque `CssValue::Identifier` that the
-/// printer spells back verbatim, which silently switched off **every** normalization the
-/// declaration had (quote style, number form, colour case, and the argument list's own
-/// break).
+/// string (`fn("(", …)`), inside an escape (`fn(a\(b, …)`) or inside a block comment
+/// (`fn(/* ) */ a)`) closes nothing. A scan that counted those balanced the function
+/// somewhere other than its real end — usually nowhere — and the value fell through to an
+/// opaque `CssValue::Identifier`. That switches off **every** normalization the declaration
+/// has (quote style, number form, colour case, and the argument list's own break), and the
+/// text of a comment inside it is then respaced as if it were value text, which can part its
+/// `*/`.
 ///
-/// ⚠️ **A block comment is deliberately NOT stepped over here, alone in this family.**
-/// The other three only ever *split* a value, so stepping a comment whole inside an
-/// unquoted `url()` costs them nothing — the token comes back out as one leaf either way.
-/// This one **bounds** the function, and it is entered on any leaf ending in `)`, so it
-/// cannot tell `url(foo/*bar)` — where §4.3.6 consumes to the first unescaped `)` and `/*`
-/// opens nothing — from `fn(/* ) */ a)`. Reading the url's `/*` as a comment loses its
-/// closing paren, drops the value onto the identifier path, and `normalize_css_whitespace`
-/// then pads the "comment" (`url(foo /*bar)`), rewriting the URL. The arm buys nothing on
-/// the other side of that trade: a value carrying a comment is re-emitted from source
-/// whatever this scan answers, so both readings of `fn(/* ) */ a, .10)` are the same bytes.
-/// Fixture `css/values/functions/url_comment_chars`.
+/// An unquoted `url(…)` is stepped whole by [`crate::url`]'s rule: a `/*` or a quote in one is
+/// its text, and so is every `(`. Fixtures `css/tokens/comments/value_comment_close_paren`,
+/// `css/values/functions/url_comment_chars` and `css/values/functions/url_nested_parens`.
 ///
 /// `open` must address a `(`, which is what lets the depth counter start at zero and
 /// never underflow: the first byte read raises it to one, and the walk returns the moment
@@ -87,18 +87,14 @@ const _: () = {
 ///
 /// The walk **hops between structural bytes** rather than reading every byte
 /// ([`tsv_lang::swar::next_byte_of`]), the rung this site has always sat on — a function's
-/// interior runs long between them (a mean of 18.7 bytes across 638 stylesheets) and only
-/// about 5% of the bytes it reads can move its state. Widening the needles from the two
-/// parens to the five that can now move it costs the word loop about one instruction a byte
-/// (`N` = 2 → `N` = 5 on `next_byte_of`'s disassembled table, 2.0 → 3.0, the lane loop
-/// vectorizing from `N` = 4) and leaves it well under a 256-entry skip table's flat six —
-/// needle count is the weak axis here, run length the strong one. ⚠️ Not re-boarded: the
-/// CSS format cell's `value/mod.rs` row pre-dates this widening.
+/// interior runs long between them and few of the bytes it reads can move its state. That
+/// leaves it well under a 256-entry skip table's flat cost per byte — needle count is the
+/// weak axis here, run length the strong one.
 ///
 /// ⚠️ A one-byte pre-test in front of the hop — `string_end`'s shape, for the
 /// adjacent-paren case — is deliberately NOT here. That pre-test pays in proportion to how
-/// often the run is empty, and `()` / `))` is only 8.6% of the hops on this surface against
-/// roughly half of `string_end`'s; built and measured, it removed marginally fewer
+/// often the run is empty, and `()` / `))` is a small part of the hops on this surface
+/// against roughly half of `string_end`'s; built and measured, it removed marginally fewer
 /// instructions and did not separate from this spelling on cycles. Rung by the run length
 /// the site actually sees.
 pub(crate) fn matching_close_paren(text: &str, open: usize) -> Option<usize> {
@@ -136,12 +132,25 @@ pub(crate) fn matching_close_paren(text: &str, open: usize) -> Option<usize> {
                     quote_char = b;
                 }
                 _ if in_quote && b == quote_char => in_quote = false,
+                b'(' if !in_quote && opens_url(text, i) => {
+                    let end = url_close(text, i)?;
+                    if depth == 0 {
+                        return Some(end - 1);
+                    }
+                    i = tsv_lang::swar::next_byte_of(bytes, end, FUNCTION_EXTENT_NEEDLES);
+                    continue;
+                }
                 b'(' if !in_quote => depth += 1,
                 b')' if !in_quote => {
                     depth -= 1;
                     if depth == 0 {
                         return Some(i);
                     }
+                }
+                b'/' if !in_quote && is_comment_start(bytes, i) => {
+                    let end = comment_end(bytes, i);
+                    i = tsv_lang::swar::next_byte_of(bytes, end, FUNCTION_EXTENT_NEEDLES);
+                    continue;
                 }
                 _ => {}
             }
@@ -290,6 +299,13 @@ pub(crate) fn table_run_end(bytes: &[u8], from: usize, table: &[bool; 256]) -> u
 mod matching_close_paren_tests {
     use super::matching_close_paren;
 
+    /// The run's first `(`, which the function-leaf callers enter on.
+    fn open_of(text: &str) -> usize {
+        text.bytes()
+            .position(|b| b == b'(')
+            .expect("a `(` to open on")
+    }
+
     /// A paren that is *content* — inside a string or inside an escape — closes nothing.
     /// The fixtures grade this through the printer; here it is graded at the seam, where
     /// the difference between "no function" and "a function ending elsewhere" is visible.
@@ -325,21 +341,133 @@ mod matching_close_paren_tests {
             // The function-leaf callers (`extract_function_parts`, `plain_function_parts`)
             // enter on the value's first `(` — the operator splitter enters on whichever
             // `(` its run reaches — so the tests take the first rather than hand-counting.
-            let open = text
-                .bytes()
-                .position(|b| b == b'(')
-                .expect("a `(` to open on");
-            assert_eq!(matching_close_paren(text, open), want, "for {text:?}");
+            assert_eq!(
+                matching_close_paren(text, open_of(text)),
+                want,
+                "for {text:?}"
+            );
         }
     }
 
-    /// A `/*` is **not** a comment to this scan — see the function's own note. Both
-    /// spellings answer as the raw bytes do, which is what keeps an unquoted
-    /// `<url-token>`'s content opaque.
+    /// A paren inside a block comment is content too, wherever the comment stands, and
+    /// nothing in its text is structure: a quote opens no string, a `\` no escape.
     #[test]
-    fn a_comment_is_not_stepped_over() {
-        assert_eq!(matching_close_paren("url(foo/*bar)", 3), Some(12));
-        assert_eq!(matching_close_paren("fn(/* ) */ a)", 2), Some(6));
+    fn a_comment_is_stepped_over() {
+        for (text, want) in [
+            ("fn(/* ) */ a)", Some(12)),
+            ("fn(/*)*/a)", Some(9)),
+            ("fn(a, /* a) */ b)", Some(16)),
+            ("fn(a /* ( */)", Some(12)),
+            ("fn(/* ) */ a, /* ) */ b)", Some(23)),
+            ("fn(gn(a /* ) */), /* )) */ b)", Some(28)),
+            ("(1px /* ) */ 2px)", Some(16)),
+            ("fn(/* ') */ a)", Some(13)),
+            (r"fn(/* \*/ a)", Some(11)),
+            // a comment opens only where a string is not open, and a string only where a
+            // comment is not
+            ("fn('/*' a)", Some(9)),
+            ("fn('/*)' /* ) */ a)", Some(18)),
+            // a lone `/` is an operator
+            ("fn(a / b)", Some(8)),
+            ("fn(a / /* ) */ b)", Some(16)),
+            // never closes: the comment holds the one `)`, or never ends
+            ("fn(/* ) */", None),
+            ("fn(/* a)", None),
+        ] {
+            assert_eq!(
+                matching_close_paren(text, open_of(text)),
+                want,
+                "for {text:?}"
+            );
+        }
+    }
+
+    /// An unquoted `url(…)` is stepped whole, at the head of the run or inside it: a `/*`, a
+    /// quote and a `(` are its text, and a comment on either side of it is still one.
+    #[test]
+    fn an_unquoted_url_is_stepped_over() {
+        for (text, want) in [
+            ("url(foo/*bar)", Some(12)),
+            ("url(it's)", Some(8)),
+            ("fn(url(it's), a)", Some(15)),
+            ("fn(a, url(b/*c))", Some(15)),
+            ("fn(url(a/*b), url(c*/d))", Some(23)),
+            ("fn(url(a/*b) /* ) */, c)", Some(23)),
+            ("fn(/* ) */ url(a/*b))", Some(20)),
+            // the author's own parens balance, or the token ends at its first `)`
+            ("url(a(b/*c))", Some(11)),
+            ("fn(url(a(1).png), b)", Some(19)),
+            ("fn(url(a(b), c", None),
+            ("url(a(b) c", Some(7)),
+            // a quoted argument makes it a function, whose comments are comments
+            ("url('a' /* ) */)", Some(15)),
+            // nothing closes it
+            ("url(a", None),
+            ("fn(url(a", None),
+        ] {
+            assert_eq!(
+                matching_close_paren(text, open_of(text)),
+                want,
+                "for {text:?}"
+            );
+        }
+    }
+
+    /// The scan against the lexer, over every run of up to six members of an alphabet holding
+    /// what either acts on: the `)` it answers is the one a walk of the lexer's tokens balances
+    /// on. A url holding a `(` is left out, where the scan takes the author's own parens in and
+    /// the lexer's token does not (`crate::url::url_close`).
+    #[test]
+    fn the_scan_agrees_with_the_lexer() {
+        use crate::lexer::{Lexer, TokenKind};
+
+        const ALPHABET: [&str; 10] = ["(", ")", "'", "\\", "/*", "*/", " ", "a", "url(", r"u\72l("];
+        /// Where the lexer's tokens balance the run's first `(`; `Err` where the lexer
+        /// refuses the text or the case is left out.
+        fn by_tokens(text: &str) -> Result<Option<usize>, ()> {
+            let mut lexer = Lexer::at_offset(text, 0);
+            let mut depth = 0u32;
+            loop {
+                let token = lexer.next_token().map_err(|_| ())?;
+                match token.kind {
+                    TokenKind::LeftParen => depth += 1,
+                    TokenKind::RightParen => {
+                        depth -= 1;
+                        if depth == 0 {
+                            return Ok(Some(token.end as usize - 1));
+                        }
+                    }
+                    TokenKind::Url => {
+                        let url = &text[token.start as usize..token.end as usize];
+                        let inside = url.split_once('(').map_or("", |(_, inside)| inside);
+                        if inside.contains('(') {
+                            return Err(());
+                        }
+                    }
+                    TokenKind::Eof => return Ok(None),
+                    _ => {}
+                }
+            }
+        }
+
+        let (mut graded, mut closed) = (0u32, 0u32);
+        let mut text = String::new();
+        for len in 0..=6u32 {
+            for case in 0..ALPHABET.len().pow(len) {
+                text.clear();
+                text.push('(');
+                let mut rest = case;
+                for _ in 0..len {
+                    text.push_str(ALPHABET[rest % ALPHABET.len()]);
+                    rest /= ALPHABET.len();
+                }
+                let Ok(want) = by_tokens(&text) else { continue };
+                assert_eq!(matching_close_paren(&text, 0), want, "for {text:?}");
+                graded += 1;
+                closed += u32::from(want.is_some());
+            }
+        }
+        assert!(graded > 100_000 && closed > 10_000, "{graded} {closed}");
     }
 }
 

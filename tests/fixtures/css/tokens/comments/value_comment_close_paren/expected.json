@@ -1,0 +1,435 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 1625,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 963,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 112,
+							"end": 158,
+							"property": "transition",
+							"value": "red 1px,\n\t\t\tfn(aa,  bb)"
+						},
+						{
+							"type": "Declaration",
+							"start": 162,
+							"end": 227,
+							"property": "transition",
+							"value": "red 1px,\n\t\t\tfn( aa, bb ) 2px,\n\t\t\tcc"
+						},
+						{
+							"type": "Declaration",
+							"start": 231,
+							"end": 284,
+							"property": "transition",
+							"value": "red 1px,\n\t\t\tfn(aa , bb )"
+						},
+						{
+							"type": "Declaration",
+							"start": 348,
+							"end": 410,
+							"property": "transition",
+							"value": "red 1px,\n\t\t\tfn(gn(aa,  bb),  cc)"
+						},
+						{
+							"type": "Declaration",
+							"start": 414,
+							"end": 460,
+							"property": "transition",
+							"value": "red 1px,\n\t\t\t-fn(aa,  bb)"
+						},
+						{
+							"type": "Declaration",
+							"start": 464,
+							"end": 512,
+							"property": "transition",
+							"value": "red 1px,\n\t\t\taa/fn(bb,  cc)"
+						},
+						{
+							"type": "Declaration",
+							"start": 516,
+							"end": 568,
+							"property": "transition",
+							"value": "red 1px,\n\t\t\tmax(1px,  2px) * 2"
+						},
+						{
+							"type": "Declaration",
+							"start": 572,
+							"end": 616,
+							"property": "transition",
+							"value": "red 1px,\n\t\t\t(1px  2px)"
+						},
+						{
+							"type": "Declaration",
+							"start": 680,
+							"end": 733,
+							"property": "transition",
+							"value": "red 1px,\n\t\t\tfn(aa,  0.5px)"
+						},
+						{
+							"type": "Declaration",
+							"start": 815,
+							"end": 959,
+							"property": "transition",
+							"value": "red 1px,\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)"
+						}
+					]
+				},
+				"start": 9,
+				"end": 963
+			},
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 965,
+					"end": 966,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 965,
+							"end": 966,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "b",
+											"start": 965,
+											"end": 966
+										}
+									],
+									"start": 965,
+									"end": 966
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 967,
+					"end": 1151,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 990,
+							"end": 1095,
+							"property": "grid-template-columns",
+							"value": "[a] 1fr\n\t\t\tminmax(1px,  2fr) [b]\n\t\t\trepeat(2,  minmax(1px, 2fr))"
+						},
+						{
+							"type": "Declaration",
+							"start": 1099,
+							"end": 1147,
+							"property": "grid",
+							"value": "'a b' 1fr\n\t\t\t/ minmax(1px,  2fr)"
+						}
+					]
+				},
+				"start": 965,
+				"end": 1151
+			},
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 1153,
+					"end": 1154,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 1153,
+							"end": 1154,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "c",
+											"start": 1153,
+											"end": 1154
+										}
+									],
+									"start": 1153,
+									"end": 1154
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 1155,
+					"end": 1616,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 1229,
+							"end": 1262,
+							"property": "background",
+							"value": "fn(aa, url(foo/*bar))"
+						},
+						{
+							"type": "Declaration",
+							"start": 1266,
+							"end": 1304,
+							"property": "background",
+							"value": "fn(2px, url(foo/*bar)) 3px"
+						},
+						{
+							"type": "Declaration",
+							"start": 1386,
+							"end": 1430,
+							"property": "transition",
+							"value": "red 1px,\n\t\t\t\\.url(/* ) */ aa)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1434,
+							"end": 1479,
+							"property": "transition",
+							"value": "red 1px,\n\t\t\ta\\:url(/* ) */ aa)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1483,
+							"end": 1526,
+							"property": "transition",
+							"value": "red 1px,\n\t\t\t#url(/* ) */ aa)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1530,
+							"end": 1573,
+							"property": "transition",
+							"value": "red 1px,\n\t\t\t$url(/* ) */ aa)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1577,
+							"end": 1612,
+							"property": "width",
+							"value": "\\.url(/* ) .50 */ aa, 0.5px)"
+						}
+					]
+				},
+				"start": 1153,
+				"end": 1616
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a value comment whose body holds a closing paren, in a list that takes one item per line ",
+				"start": 15,
+				"end": 109
+			},
+			{
+				"type": "CSSComment",
+				"value": " a) ",
+				"start": 146,
+				"end": 154,
+				"position": 19
+			},
+			{
+				"type": "CSSComment",
+				"value": " ) ",
+				"start": 192,
+				"end": 199,
+				"position": 15
+			},
+			{
+				"type": "CSSComment",
+				"value": " :) ",
+				"start": 207,
+				"end": 215,
+				"position": 23
+			},
+			{
+				"type": "CSSComment",
+				"value": " ) ",
+				"start": 264,
+				"end": 271,
+				"position": 18
+			},
+			{
+				"type": "CSSComment",
+				"value": " ( ",
+				"start": 276,
+				"end": 283,
+				"position": 23
+			},
+			{
+				"type": "CSSComment",
+				"value": " nested functions, a sign, an operator, a bare group ",
+				"start": 288,
+				"end": 345
+			},
+			{
+				"type": "CSSComment",
+				"value": " ) ",
+				"start": 385,
+				"end": 392,
+				"position": 22
+			},
+			{
+				"type": "CSSComment",
+				"value": " )) ",
+				"start": 398,
+				"end": 406,
+				"position": 28
+			},
+			{
+				"type": "CSSComment",
+				"value": " ) ",
+				"start": 449,
+				"end": 456,
+				"position": 20
+			},
+			{
+				"type": "CSSComment",
+				"value": " ) ",
+				"start": 501,
+				"end": 508,
+				"position": 22
+			},
+			{
+				"type": "CSSComment",
+				"value": " ) ",
+				"start": 552,
+				"end": 559,
+				"position": 21
+			},
+			{
+				"type": "CSSComment",
+				"value": " ) ",
+				"start": 604,
+				"end": 611,
+				"position": 17
+			},
+			{
+				"type": "CSSComment",
+				"value": " what the comment holds beside the paren is text too ",
+				"start": 620,
+				"end": 677
+			},
+			{
+				"type": "CSSComment",
+				"value": " 'a, b) ",
+				"start": 714,
+				"end": 726,
+				"position": 19
+			},
+			{
+				"type": "CSSComment",
+				"value": " a function past the print width breaks its arguments, not the comment ",
+				"start": 737,
+				"end": 812
+			},
+			{
+				"type": "CSSComment",
+				"value": " ) ",
+				"start": 896,
+				"end": 903,
+				"position": 66
+			},
+			{
+				"type": "CSSComment",
+				"value": " a grid row ",
+				"start": 971,
+				"end": 987
+			},
+			{
+				"type": "CSSComment",
+				"value": " ) ",
+				"start": 1039,
+				"end": 1046,
+				"position": 23
+			},
+			{
+				"type": "CSSComment",
+				"value": " a) ",
+				"start": 1069,
+				"end": 1077,
+				"position": 46
+			},
+			{
+				"type": "CSSComment",
+				"value": " ) ",
+				"start": 1135,
+				"end": 1142,
+				"position": 27
+			},
+			{
+				"type": "CSSComment",
+				"value": " no comment opens in an unquoted url: the next paren closes it ",
+				"start": 1159,
+				"end": 1226
+			},
+			{
+				"type": "CSSComment",
+				"value": " a name that only ends in `url` is another function, with its comments ",
+				"start": 1308,
+				"end": 1383
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 1617,
+			"styles": "\n\ta {\n\t\t/* a value comment whose body holds a closing paren, in a list that takes one item per line */\n\t\ttransition:\n\t\t\tred 1px,\n\t\t\tfn(aa, /* a) */ bb);\n\t\ttransition:\n\t\t\tred 1px,\n\t\t\tfn(/* ) */ aa, bb /* :) */) 2px,\n\t\t\tcc;\n\t\ttransition:\n\t\t\tred 1px,\n\t\t\tfn(aa /* ) */, bb /* ( */);\n\t\t/* nested functions, a sign, an operator, a bare group */\n\t\ttransition:\n\t\t\tred 1px,\n\t\t\tfn(gn(aa, /* ) */ bb), /* )) */ cc);\n\t\ttransition:\n\t\t\tred 1px,\n\t\t\t-fn(aa, /* ) */ bb);\n\t\ttransition:\n\t\t\tred 1px,\n\t\t\taa/fn(bb, /* ) */ cc);\n\t\ttransition:\n\t\t\tred 1px,\n\t\t\tmax(1px, /* ) */ 2px) * 2;\n\t\ttransition:\n\t\t\tred 1px,\n\t\t\t(1px /* ) */ 2px);\n\t\t/* what the comment holds beside the paren is text too */\n\t\ttransition:\n\t\t\tred 1px,\n\t\t\tfn(aa, /* 'a, b) */ 0.5px);\n\t\t/* a function past the print width breaks its arguments, not the comment */\n\t\ttransition:\n\t\t\tred 1px,\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t/* ) */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t);\n\t}\n\tb {\n\t\t/* a grid row */\n\t\tgrid-template-columns:\n\t\t\t[a] 1fr\n\t\t\tminmax(1px, /* ) */ 2fr) [b]\n\t\t\trepeat(2, /* a) */ minmax(1px, 2fr));\n\t\tgrid:\n\t\t\t'a b' 1fr\n\t\t\t/ minmax(1px, /* ) */ 2fr);\n\t}\n\tc {\n\t\t/* no comment opens in an unquoted url: the next paren closes it */\n\t\tbackground: fn(aa, url(foo/*bar));\n\t\tbackground: fn(2px, url(foo/*bar)) 3px;\n\t\t/* a name that only ends in `url` is another function, with its comments */\n\t\ttransition:\n\t\t\tred 1px,\n\t\t\t\\.url(/* ) */ aa);\n\t\ttransition:\n\t\t\tred 1px,\n\t\t\ta\\:url(/* ) */ aa);\n\t\ttransition:\n\t\t\tred 1px,\n\t\t\t#url(/* ) */ aa);\n\t\ttransition:\n\t\t\tred 1px,\n\t\t\t$url(/* ) */ aa);\n\t\twidth: \\.url(/* ) .50 */ aa, 0.5px);\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 1626,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

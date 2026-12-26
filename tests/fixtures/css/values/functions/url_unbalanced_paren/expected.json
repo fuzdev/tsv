@@ -1,0 +1,136 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 453,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 444,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 95,
+							"end": 119,
+							"property": "background",
+							"value": "url(a(b) red"
+						},
+						{
+							"type": "Declaration",
+							"start": 123,
+							"end": 149,
+							"property": "background",
+							"value": "url(((a(b) red"
+						},
+						{
+							"type": "Declaration",
+							"start": 153,
+							"end": 187,
+							"property": "background",
+							"value": "url(a(b) url(c(d)) red"
+						},
+						{
+							"type": "Declaration",
+							"start": 191,
+							"end": 217,
+							"property": "color",
+							"value": "red, url(a(b), blue"
+						},
+						{
+							"type": "Declaration",
+							"start": 288,
+							"end": 317,
+							"property": "background",
+							"value": "url(a(1).png) red"
+						},
+						{
+							"type": "Declaration",
+							"start": 321,
+							"end": 353,
+							"property": "background",
+							"value": "url(a(1)(2).png) red"
+						},
+						{
+							"type": "Declaration",
+							"start": 357,
+							"end": 386,
+							"property": "background",
+							"value": "url(a(b)')'c) red"
+						},
+						{
+							"type": "Declaration",
+							"start": 390,
+							"end": 440,
+							"property": "background",
+							"value": "image-set(url(a(1).png) 1x, url(b) 2x)"
+						}
+					]
+				},
+				"start": 9,
+				"end": 444
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a paren that nothing balances is the url's text: the next close ends it ",
+				"start": 15,
+				"end": 92
+			},
+			{
+				"type": "CSSComment",
+				"value": " a close behind it that balances the paren is the url's own ",
+				"start": 221,
+				"end": 285
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 445,
+			"styles": "\n\ta {\n\t\t/* a paren that nothing balances is the url's text: the next close ends it */\n\t\tbackground: url(a(b) red;\n\t\tbackground: url(((a(b) red;\n\t\tbackground: url(a(b) url(c(d)) red;\n\t\tcolor: red, url(a(b), blue;\n\t\t/* a close behind it that balances the paren is the url's own */\n\t\tbackground: url(a(1).png) red;\n\t\tbackground: url(a(1)(2).png) red;\n\t\tbackground: url(a(b)')'c) red;\n\t\tbackground: image-set(url(a(1).png) 1x, url(b) 2x);\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 454,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

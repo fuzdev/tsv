@@ -1,6 +1,7 @@
 // Top-level separator classification for CSS values.
 
 use crate::parser::value::scan::{comment_end, is_comment_start};
+use crate::url::{opens_url, url_close};
 
 /// Top-level separator found in a CSS value string.
 ///
@@ -85,6 +86,11 @@ pub(crate) fn classify_separators(s: &str) -> ValueSeparator {
                 quote_char = b;
             }
             _ if in_quote && b == quote_char => in_quote = false,
+            // An unquoted url is opaque as well (`crate::url`).
+            b'(' if !in_quote && opens_url(s, i) => {
+                i = url_close(s, i).unwrap_or(bytes.len());
+                continue;
+            }
             b'(' if !in_quote => in_parens += 1,
             b')' if !in_quote => in_parens = in_parens.saturating_sub(1),
             // Comma wins immediately, before whitespace is ever consulted.

@@ -4,6 +4,7 @@
 use std::borrow::Cow;
 use tsv_lang::Span;
 
+use crate::url::{opens_url, trim_url_raw, url_close};
 use crate::whitespace::is_css_whitespace;
 
 /// Emit `consumed` — an opaque construct starting at the char the loop already took from
@@ -36,32 +37,6 @@ fn step_past(
         chars.next();
     }
     *byte_pos += consumed.len() - consumed.chars().next().map_or(0, char::len_utf8);
-}
-
-/// The unquoted `url(...)` token starting at `start` in `s`, if one does: the ident `url`
-/// (ASCII case-insensitive, and not the tail of a longer ident — `foourl(` is the function
-/// `foourl`) glued to a `(` whose argument is not a string. The extent is
-/// [`super::consume_paren_group`]'s, the same bounding scan the value pass copies the
-/// token with.
-fn unquoted_url_token_at(s: &str, start: usize) -> Option<&str> {
-    let bytes = s.as_bytes();
-    let open = start + 3;
-    if bytes.get(open) != Some(&b'(') || !s[start..open].eq_ignore_ascii_case("url") {
-        return None;
-    }
-    if s[..start]
-        .chars()
-        .next_back()
-        .is_some_and(super::is_css_ident_code_point)
-    {
-        return None;
-    }
-    if super::url_arg_is_quoted(s, open) {
-        return None;
-    }
-    let mut end = open;
-    super::consume_paren_group(s, &mut end);
-    Some(&s[start..end])
 }
 
 /// Normalize CSS whitespace in extracted source text
@@ -238,22 +213,18 @@ pub(in crate::printer) fn normalize_css_whitespace(s: &str) -> Cow<'_, str> {
             continue;
         }
 
-        // An unquoted `url(...)` is one opaque `<url-token>` (CSS Syntax 3 §4.3.6): its
-        // content is copied verbatim — a comma inside it is content, not the separator the
-        // arm below spaces (`url(x,y)` and `url(x ,y)` are two different urls, and
-        // prettier keeps each) — and only the padding inside its parens trims, the same
-        // `trim_url_raw` the token takes when the lexer hands it to the printer whole. This
-        // normalizer sees one only where a value is re-read from source text: an `@import`
-        // prelude's tail, or a declaration value carrying a comment.
-        if let Some(raw) = unquoted_url_token_at(s, ch_start) {
-            if pending_space && !result.is_empty() {
-                result.push(' ');
-            }
-            pending_space = false;
-            // `trim_url_raw` is `None` only for text with no `(`, and this token has one.
-            let trimmed = crate::url::trim_url_raw(raw).unwrap_or(Cow::Borrowed(raw));
-            result.push_str(&trimmed);
+        // An unquoted `url(...)` is one opaque `<url-token>` (CSS Syntax 3 §4.3.6), its name
+        // already written: its content is copied verbatim — a comma inside it is content, not
+        // the separator the arm below spaces (`url(x,y)` and `url(x ,y)` are two different
+        // urls, and prettier keeps each) — and only the padding inside its parens trims, the
+        // same `trim_url_raw` the token takes when the lexer hands it to the printer whole.
+        // This normalizer sees one only where a value is re-read from source text: an
+        // `@import` prelude's tail, or a declaration value carrying a comment.
+        if ch == '(' && opens_url(s, ch_start) {
+            let raw = &s[ch_start..url_close(s, ch_start).unwrap_or(s.len())];
+            result.push_str(&trim_url_raw(raw).unwrap_or(Cow::Borrowed(raw)));
             step_past(&mut chars, &mut byte_pos, raw);
+            pending_space = false;
             continue;
         }
 
@@ -595,6 +566,11 @@ fn split_top_level(content: &str, is_sep: impl Fn(u8) -> bool, trim: bool) -> Ve
         }
 
         match bytes[i] {
+            // An unquoted url is opaque as well: a `/*` or a separator in one is its text.
+            b'(' if opens_url(content, i) => {
+                i = url_close(content, i).unwrap_or(content.len());
+                continue;
+            }
             b'(' => depth += 1,
             b')' => depth = depth.saturating_sub(1),
             b if depth == 0 && is_sep(b) => {

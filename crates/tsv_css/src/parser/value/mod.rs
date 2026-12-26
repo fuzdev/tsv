@@ -530,10 +530,10 @@ pub(in crate::parser) fn plain_function_paren(bytes: &[u8]) -> Option<usize> {
 /// scan runs as it would for any other leaf.
 ///
 /// The scans' models differ only in ways those conditions rule out — the boundary scan
-/// steps a comment and a url-token whole and declines on an escape, where this one reads a
-/// `/*` as content — and agree on what is left: parens nest, a string is opaque, `[]` and
-/// `{}` move no paren depth. The claim is held to the scan it replaces in every debug
-/// build.
+/// ends a url-token at its first unescaped `)` and declines on an escape, where this one
+/// takes a url holding a `(` on to the `)` that balances it ([`crate::url`]) and steps the
+/// escape — and agree on what is left: parens nest, a string is opaque, `[]` and `{}` move no
+/// paren depth. The claim is held to the scan it replaces in every debug build.
 fn plain_function_parts(s: &str, paren_pos: usize, group_closes_run: bool) -> Option<(&str, &str)> {
     let close = if group_closes_run {
         debug_assert_eq!(
@@ -708,10 +708,10 @@ fn extract_function_parts(s: &str, paren_pos: usize) -> Option<(&str, &str)> {
     }
 
     // Where the run closes is the value scanners' shared question, not this one's: a paren
-    // inside a quoted string or inside an escape closes nothing, and a walk that counted
-    // them would balance the function somewhere other than its real end. See
+    // inside a quoted string, an escape or a block comment closes nothing, and a walk that
+    // counted them would balance the function somewhere other than its real end. See
     // [`scan::matching_close_paren`], which also carries the hop's rung note, the refused
-    // pre-test, and why a block comment is deliberately NOT stepped over.
+    // pre-test, and how an unquoted `url(…)` is stepped.
     let close_pos = scan::matching_close_paren(s, paren_pos)?;
 
     // Closing paren must be at end of string

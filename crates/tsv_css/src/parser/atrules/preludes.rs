@@ -3,6 +3,7 @@ use crate::ast::*;
 use crate::escapes::ends_in_hex_terminator;
 use crate::lexer::TokenKind;
 use crate::parser::selectors::{parse_complex_selector_list, parse_forgiving_selector_list};
+use crate::url::{group_close, url_token_extent};
 use crate::whitespace::{Comments, Edge, holds_boundary_member, spell_run};
 use tsv_lang::store::{PoolText, Run, flush_run};
 use tsv_lang::{Error, Span};
@@ -671,6 +672,7 @@ fn parse_condition_part(
     // The part's content. Everything lands in `part_buf` and flushes to one `Text`
     // segment, except a `selector()` argument, which is parsed as a selector and
     // rides its own segment for the printer to hand to the selector printer.
+    let mut urls = UrlsInGroup::opening_at(parser);
     let mark = parser.stores.runs.condition_segment_scratch.mark();
     // Whether every segment so far is empty text — the part records nothing then.
     let mut all_empty = true;
@@ -883,7 +885,13 @@ fn parse_condition_part(
 
         // Emit the token verbatim from source: identifiers serialize their raw slice so
         // escapes survive (`\@foo` stays `\@foo`), a string keeps its surrounding quotes,
-        // and a comment is included verbatim.
+        // and a comment and a url are included verbatim. The raw reader's urls end at their
+        // token: one the author closed a paren in leaves a `)` over, and the prelude is kept as
+        // written.
+        let token_end = match reader {
+            ConditionReader::Value => urls.token_end(parser),
+            ConditionReader::Raw => parser.current_end(),
+        };
         match parser.current_kind() {
             TokenKind::String { quote } => {
                 let content =
@@ -892,12 +900,12 @@ fn parse_condition_part(
                 part_buf.push_str(content);
                 part_buf.push(quote);
             }
-            _ => part_buf.push_str(parser.current_value()),
+            _ => part_buf.push_str(&parser.source()[parser.current_start()..token_end]),
         }
         trailing_spaces = 0;
         let current_kind = parser.current_kind();
-        end_pos = parser.base_offset() + parser.current_end();
-        parser.advance()?;
+        end_pos = parser.base_offset() + token_end;
+        parser.advance_from(token_end)?;
 
         // Add space after boolean operators — a separator to the operand the grammar
         // binds to their right (`and <supports-in-parens>`), so a `)` closing the group
@@ -1609,6 +1617,47 @@ fn take_comment_run(parser: &mut CssParser<'_>) -> Result<Option<Span>, Error> {
     Ok(start.map(|start| Span { start, end }))
 }
 
+/// Where a url ends inside one pair of parens a prelude reader is in.
+///
+/// The lexer's url-token ends at its first `)`, and a url holding the author's own parens
+/// (`url(a(1).png)`) runs on to the one that balances them ([`crate::url`]). It is read that
+/// way only where the group around it still closes ([`group_close`]): `(a: url(b(1))` has one `)`
+/// too few, and spending the group's own on the url would leave it open.
+struct UrlsInGroup {
+    /// The offset of the group's `(`.
+    open: usize,
+    /// Whether the group closes with its urls taken whole, once one that runs past its token has
+    /// asked.
+    whole: Option<bool>,
+}
+
+impl UrlsInGroup {
+    /// The urls of the group whose `(` is the current token.
+    fn opening_at(parser: &CssParser<'_>) -> Self {
+        Self {
+            open: parser.current_start(),
+            whole: None,
+        }
+    }
+
+    /// The end of the current token, a url's being its whole extent.
+    fn token_end(&mut self, parser: &CssParser<'_>) -> usize {
+        let end = parser.current_end();
+        if !parser.check(TokenKind::Url) {
+            return end;
+        }
+        let source = parser.source();
+        let extent = url_token_extent(source, parser.current_start()).unwrap_or(end);
+        if extent == end {
+            return end;
+        }
+        let whole = *self
+            .whole
+            .get_or_insert_with(|| group_close(source, self.open).is_some());
+        if whole { extent } else { end }
+    }
+}
+
 /// Consume a function's argument list up to — but not including — its **matching** `)`,
 /// returning the arguments' outer-trimmed span (`None` when the region held nothing but
 /// whitespace).
@@ -1627,7 +1676,10 @@ fn take_comment_run(parser: &mut CssParser<'_>) -> Result<Option<Span>, Error> {
 ///
 /// The single definition of how far a prelude function's arguments reach — the `layer()`
 /// arm reads the span, the `<general-enclosed>` arm only needs the seek.
-fn consume_function_args(parser: &mut CssParser<'_>) -> Result<Option<Span>, Error> {
+fn consume_function_args(
+    parser: &mut CssParser<'_>,
+    mut urls: UrlsInGroup,
+) -> Result<Option<Span>, Error> {
     let mut start = None;
     let mut end = 0u32;
     let mut depth: u32 = 0;
@@ -1638,11 +1690,12 @@ fn consume_function_args(parser: &mut CssParser<'_>) -> Result<Option<Span>, Err
             TokenKind::RightParen => depth -= 1,
             _ => {}
         }
+        let token_end = urls.token_end(parser);
         if !parser.check(TokenKind::Whitespace) {
             start.get_or_insert_with(|| parser.span_pos(parser.current_start()));
-            end = parser.span_pos(parser.current_end());
+            end = parser.span_pos(token_end);
         }
-        parser.advance()?;
+        parser.advance_from(token_end)?;
     }
     Ok(start.map(|start| Span { start, end }))
 }
@@ -1726,6 +1779,7 @@ fn parse_function_value(parser: &mut CssParser<'_>) -> Result<CssValue, Error> {
         });
     }
 
+    let urls = UrlsInGroup::opening_at(parser);
     parser.advance()?; // consume '('
 
     // For @import functions (url, layer, supports), parse arguments based on function type
@@ -1790,7 +1844,7 @@ fn parse_function_value(parser: &mut CssParser<'_>) -> Result<CssValue, Error> {
         // A whitespace-only argument (`layer()`) yields `None`, leaving `args` empty and
         // routing the printer to its verbatim function span, the form this arm already
         // produced.
-        if let Some(span) = consume_function_args(parser)? {
+        if let Some(span) = consume_function_args(parser, urls)? {
             parser
                 .stores
                 .runs
@@ -1802,7 +1856,7 @@ fn parse_function_value(parser: &mut CssParser<'_>) -> Result<CssValue, Error> {
         // `@import`) — consume the args opaquely. Args stay empty: the printer and the
         // public-AST conversion both reconstruct the function verbatim from its span, so
         // the region's bounds are needed only to find the closing `)`.
-        consume_function_args(parser)?;
+        consume_function_args(parser, urls)?;
     }
 
     if !parser.check(TokenKind::RightParen) {

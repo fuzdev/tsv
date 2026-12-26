@@ -10,6 +10,7 @@ use crate::parser::value::scan::{
     comment_run_end, is_comment_start, is_value_separator, quoted_run_end, table_run_end,
     value_skip_table,
 };
+use crate::url::{opens_url, url_close};
 use crate::whitespace::is_css_whitespace;
 use tsv_lang::Span;
 use tsv_lang::store::{ListMark, Run, flush_run};
@@ -468,8 +469,8 @@ impl<'a> ValueParser<'a> {
     /// - a `/* */` comment outside quotes is reported so the caller takes the
     ///   comment-aware two-pass path (the comment-blind split here would diverge).
     ///
-    /// Paren nesting is tracked exactly as `classify_separators` and `ValueCursor`
-    /// track it, and a quoted string — which those two walk under a quote flag — is
+    /// Paren nesting is tracked and an unquoted url stepped exactly as `classify_separators`
+    /// and `ValueCursor` do, and a quoted string — which those two walk under a quote flag — is
     /// hopped whole to the same end (`quoted_run_end`), so for a comment-free value the
     /// comma split is byte-for-byte identical to the two-pass result.
     fn fast_scan(&self, text: &str, stores: &mut CssStores) -> FastScan {
@@ -566,6 +567,15 @@ impl<'a> ValueParser<'a> {
                 // keep the flag; `quoted_run_end` holds the two to one string model.
                 b'\'' | b'"' => {
                     i = quoted_run_end(text, i);
+                    continue;
+                }
+                // An unquoted url is opaque too, and its `)` closes the segment's first group.
+                b'(' if opens_url(text, i) => {
+                    let close = url_close(text, i);
+                    i = close.unwrap_or(bytes.len());
+                    if top && close.is_some() {
+                        seg_close = seg_close.min(i - 1);
+                    }
                     continue;
                 }
                 b'(' => in_parens += 1,

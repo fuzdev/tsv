@@ -70,6 +70,7 @@ use crate::number::{
     joined_run, joins_number, number_part_len, range_abutted_len, sign_joins_unit,
     sign_starts_number, starts_number,
 };
+use crate::url::{opens_url, url_close};
 use std::ops::Range;
 
 /// What the token just emitted was, which is what decides whether a following `/` or `-`
@@ -219,9 +220,12 @@ const _: () = {
 /// - `//` takes the whole run with it — `1.50//2.50`, `aa//1.50` and `///1.50` all come
 ///   back exactly as authored, where a single `/` splits (`/1.50` → `/1.5`). Separate the
 ///   pair by a space and both sides normalize again (`1.50/ /2.50` → `1.5/ /2.5`), so it
-///   is the adjacency that does it.
+///   is the adjacency that does it. The second `/` is not one where it opens a comment
+///   (`(1px)//* c */`).
 fn is_content_pair(bytes: &[u8], i: usize) -> bool {
-    matches!(bytes[i], b'-' | b'/') && bytes.get(i + 1) == Some(&bytes[i])
+    matches!(bytes[i], b'-' | b'/')
+        && bytes.get(i + 1) == Some(&bytes[i])
+        && !is_comment_start(bytes, i + 1)
 }
 
 /// The length of the `<unicode-range-token>` at `i`, or 0 when none starts there.
@@ -830,6 +834,10 @@ fn simple_block_end(run: &str, open: usize) -> usize {
             i = comment_end(bytes, i);
             continue;
         }
+        if b == b'(' && opens_url(run, i) {
+            i = url_close(run, i).unwrap_or(bytes.len());
+            continue;
+        }
         if b == bytes[open] {
             depth += 1;
         } else if b == close {
@@ -856,7 +864,26 @@ fn close_group(run: &str, i: &mut usize) -> TokenKind {
 
 #[cfg(test)]
 mod tests {
-    use super::{BOUNDARY_BITS, ENDS_WORD_RUN, MAY_OPEN_BOUNDARY, any_byte_has, split_value_run};
+    use super::{
+        BOUNDARY_BITS, ENDS_WORD_RUN, MAY_OPEN_BOUNDARY, any_byte_has, is_content_pair,
+        split_value_run,
+    };
+
+    /// Two of the same are content, unless the second `/` opens a comment.
+    #[test]
+    fn a_slash_that_opens_a_comment_pairs_with_none() {
+        for (run, want) in [
+            ("//", true),
+            ("//a", true),
+            ("--", true),
+            ("/", false),
+            ("/-", false),
+            ("//*", false),
+            ("///*", true),
+        ] {
+            assert_eq!(is_content_pair(run.as_bytes(), 0), want, "{run:?}");
+        }
+    }
 
     /// The chunked fold against the byte loop it is: for both bits, a carrier of each
     /// bit alone, of both and of neither at every position of every length that crosses

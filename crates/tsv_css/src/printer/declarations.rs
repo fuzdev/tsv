@@ -9,6 +9,7 @@
 use super::values::{MemberList, ValueCtx};
 use super::{Printer, first_line, value_normalization};
 use crate::ast::{self, CssValue};
+use crate::url::opens_url;
 use std::borrow::Cow;
 use tsv_lang::Span;
 use tsv_lang::doc::{DocBuf, arena::DocId};
@@ -849,7 +850,11 @@ impl<'a> Printer<'a> {
             + 2
             + visual_width(&func_normalized, TAB_WIDTH)
             + visual_width(&self.declaration_tail_line(decl), TAB_WIDTH);
-        let needs_wrap = self.indent_width() + inline_len > PRINT_WIDTH;
+        // An unquoted url is one token, whose text has no arguments to break over lines.
+        let open = name_span.end_usize();
+        let is_url =
+            self.source.as_bytes().get(open) == Some(&b'(') && opens_url(self.source, open);
+        let needs_wrap = !is_url && self.indent_width() + inline_len > PRINT_WIDTH;
 
         self.write(": ");
         if needs_wrap {

@@ -7,6 +7,7 @@
 use crate::parser::value::scan::{
     comment_end, is_comment_start, is_value_structural, table_run_end,
 };
+use crate::url::{opens_url, url_close};
 use crate::whitespace::is_css_whitespace;
 
 /// Position-tracking cursor for parsing CSS values
@@ -242,6 +243,17 @@ impl<'a> ValueCursor<'a> {
             // Check delimiter BEFORE updating state (use current nesting level)
             if self.paren_depth == 0 && !self.in_quote && is_delimiter(ch) {
                 return (start, i);
+            }
+
+            // An unquoted url is OPAQUE as well: a `/*`, a quote or a delimiter in one is its
+            // text ([`crate::url`]). It is a group to `group_close`, closed by its own `)`.
+            if ch == '(' && !self.in_quote && opens_url(self.source, i) {
+                let close = url_close(self.source, i);
+                i = close.unwrap_or(bytes.len());
+                if self.paren_depth == 0 && close.is_some() {
+                    self.group_close = self.group_close.min(i - 1);
+                }
+                continue;
             }
 
             if ch == ')'

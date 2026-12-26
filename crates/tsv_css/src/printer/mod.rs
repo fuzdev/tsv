@@ -33,6 +33,7 @@ mod values;
 
 use crate::ast::{Comment, CssBlockChild, CssDeclaration, CssNode, CssView, ParsedCssRef};
 use crate::lexer::{Lexer, TokenKind};
+use crate::url::url_token_extent;
 use std::borrow::Cow;
 use tsv_lang::{
     CommentFreeWindow, INDENT, OutputBuffer, Span, TAB_WIDTH, comments_to_emit_from,
@@ -368,9 +369,17 @@ impl<'a> Printer<'a> {
         loop {
             // A lex error (e.g. an unterminated `/* …`): report what was counted so far
             // rather than guess. This governs only layout, never content.
-            let Ok(token) = lexer.next_token() else {
+            let Ok(mut token) = lexer.next_token() else {
                 return count;
             };
+            // A url with the author's own parens in it runs past its token.
+            if token.kind == TokenKind::Url
+                && let Some(end) = url_token_extent(text, token.start as usize)
+                && end > token.end as usize
+            {
+                lexer.seek(end);
+                token.end = end as u32;
+            }
             match token.kind {
                 TokenKind::Eof => return count,
                 // Whitespace is a node *boundary*, not a node; the gap it leaves is

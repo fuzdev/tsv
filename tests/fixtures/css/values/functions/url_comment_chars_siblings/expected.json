@@ -1,0 +1,135 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 452,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 443,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 106,
+							"end": 155,
+							"property": "background",
+							"value": "url(foo/*bar) no-repeat (1px) c (2px)"
+						},
+						{
+							"type": "Declaration",
+							"start": 159,
+							"end": 200,
+							"property": "background",
+							"value": "red, fn(url(foo/*bar) url(b))"
+						},
+						{
+							"type": "Declaration",
+							"start": 204,
+							"end": 237,
+							"property": "background",
+							"value": "url(foo/*bar), url(b)"
+						},
+						{
+							"type": "Declaration",
+							"start": 266,
+							"end": 303,
+							"property": "background",
+							"value": "url(foo/*bar)  red"
+						},
+						{
+							"type": "Declaration",
+							"start": 332,
+							"end": 382,
+							"property": "background",
+							"value": "image-set(url(foo/*bar) 1x, url(b) 2x)"
+						},
+						{
+							"type": "Declaration",
+							"start": 386,
+							"end": 439,
+							"property": "background",
+							"value": "fn(url(foo/*bar), url(b*/ar), url(c)) 2px"
+						}
+					]
+				},
+				"start": 9,
+				"end": 443
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " a comment opens nowhere in an unquoted url, so what follows one is read as written ",
+				"start": 15,
+				"end": 103
+			},
+			{
+				"type": "CSSComment",
+				"value": " beside a comment ",
+				"start": 241,
+				"end": 263
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 292,
+				"end": 299,
+				"position": 14
+			},
+			{
+				"type": "CSSComment",
+				"value": " an argument list ",
+				"start": 307,
+				"end": 329
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 444,
+			"styles": "\n\ta {\n\t\t/* a comment opens nowhere in an unquoted url, so what follows one is read as written */\n\t\tbackground: url(foo/*bar) no-repeat (1px) c (2px);\n\t\tbackground: red, fn(url(foo/*bar) url(b));\n\t\tbackground: url(foo/*bar), url(b);\n\t\t/* beside a comment */\n\t\tbackground: url(foo/*bar) /* c */ red;\n\t\t/* an argument list */\n\t\tbackground: image-set(url(foo/*bar) 1x, url(b) 2x);\n\t\tbackground: fn(url(foo/*bar), url(b*/ar), url(c)) 2px;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 453,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

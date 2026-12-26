@@ -20,6 +20,7 @@ use std::borrow::Cow;
 use super::boundary_ws::boundary_run_spelling;
 use crate::color::is_hex_color_body;
 use crate::escapes::escape_span_at;
+use crate::url::{opens_url, url_close, url_holds_opener};
 use numbers::{canonical_unit, is_known_css_unit, normalize_css_number};
 use tsv_lang::printing::format_string_literal;
 
@@ -299,10 +300,12 @@ pub(super) fn normalize_value_text(input: &str, path: ValueReader) -> String {
                 && media_node_at(paren_depth, i, media_name_until) == MediaNode::Value;
             if ident.eq_ignore_ascii_case("url")
                 && bytes.get(i) == Some(&b'(')
-                && !url_arg_is_quoted(input, i)
+                && opens_url(input, i)
                 && !media_value_text
             {
-                out.push_str(consume_paren_group(input, &mut i));
+                let open = i;
+                i = url_close(input, open).unwrap_or(input.len());
+                out.push_str(&input[open..i]);
                 continue;
             }
 
@@ -481,11 +484,22 @@ pub(super) fn normalize_value_text(input: &str, path: ValueReader) -> String {
         }
 
         // Track `selector(...)` nesting for the `#`-token rule above (an unquoted
-        // `url(...)` is consumed opaquely in the ident branch and never reaches here).
+        // `url(...)` is consumed opaquely in the ident branch, bar the two named below).
         // A `(` right after a `selector` ident opens the outermost hex-preserve group;
         // its matching `)` closes it.
         match ch {
             '(' => {
+                // An unquoted url the ident arm above did not take whole (an escape-spelled
+                // one, or one in `media-value` position) is read as a function's argument,
+                // unless it holds what would then open a string or a comment.
+                if opens_url(input, i) {
+                    let end = url_close(input, i).unwrap_or(input.len());
+                    if url_holds_opener(input, i, end) {
+                        out.push_str(&input[i..end]);
+                        i = end;
+                        continue;
+                    }
+                }
                 // A **top-level** `(` opens a media-feature expression, whose interior
                 // `parseMediaFeature` cuts into a `media-feature` name and a `media-value`
                 // at its splitting colon. Only the value half reaches `adjustNumbers`, so
@@ -599,56 +613,6 @@ fn prelude_unit(unit: &str, path: ValueReader) -> Cow<'_, str> {
         }
         ValueReader::MediaQuery | ValueReader::AnyValue => Cow::Borrowed(unit),
     }
-}
-
-/// Whether the `url(` opening at `open` (the `(` byte index) is immediately
-/// followed — after optional whitespace — by a quote, i.e. `url("…")`/`url('…')` (a
-/// function with a `<string>` arg) rather than an unquoted `<url-token>`.
-fn url_arg_is_quoted(s: &str, open: usize) -> bool {
-    let bytes = s.as_bytes();
-    let mut j = open + 1;
-    while j < bytes.len() && bytes[j].is_ascii_whitespace() {
-        j += 1;
-    }
-    matches!(bytes.get(j), Some(b'"') | Some(b'\''))
-}
-
-/// Consume the balanced parenthesized group starting at the `(` at `*i`, advancing
-/// `*i` past the matching `)` (or to end of input if unbalanced), and return the
-/// consumed slice — used to copy an opaque `url(<url-token>)` verbatim.
-///
-/// **Escapes step whole.** §4.3.6 "Consume a url token" consumes an escape as url content, so
-/// the token ends at the first *unescaped* `)` — a `\)` closes nothing. Counting it does not
-/// merely end the copy early: everything past it rejoins the normalizing path and the URL's
-/// own bytes are rewritten (`url(x\)1.50)` → `url(x\)1.5)`, `url(x\)y#FFF)` → `url(x\)y#fff)`),
-/// which is the §4.3.6 opacity this arm exists to enforce, inverted.
-///
-/// ⚠️ A block comment is deliberately **not** stepped over, for the reason the value
-/// scanners' own `matching_close_paren` gives at length (`parser/value/scan.rs`): this is a
-/// *bounding* scan over url content, where `/*` opens nothing (§4.3.6), so reading one as a
-/// comment would lose the closing paren of `url(foo/*bar)`. Escapes are the opposite case —
-/// §4.3.6 names them explicitly.
-fn consume_paren_group<'s>(s: &'s str, i: &mut usize) -> &'s str {
-    let bytes = s.as_bytes();
-    let start = *i;
-    let mut depth = 0usize;
-    while *i < s.len() {
-        let b = bytes[*i];
-        if let Some(end) = escape_span_at(s, *i) {
-            *i = end;
-            continue;
-        }
-        *i += 1;
-        if b == b'(' {
-            depth += 1;
-        } else if b == b')' {
-            depth -= 1;
-            if depth == 0 {
-                break;
-            }
-        }
-    }
-    &s[start..*i]
 }
 
 /// Can `ch` begin a CSS identifier? (letter, `_`, `$`, `@`, or non-ASCII)
@@ -864,6 +828,12 @@ pub(super) fn lowercase_media_feature_names(query: &str) -> Cow<'_, str> {
             continue;
         }
         match bytes[i] {
+            // An unquoted url is one token, whatever its text spells (`crate::url`).
+            b'(' if opens_url(query, i) => {
+                let end = url_close(query, i).unwrap_or(query.len());
+                out.push_str(&query[i..end]);
+                i = end;
+            }
             b'(' if opens_feature_expression(bytes, i) => {
                 // A top-level `(` opens a media-feature-expression. A group that
                 // contains a nested *sub-condition* `(` is grouped/complex — copy it
@@ -970,6 +940,8 @@ fn scan_paren_group(s: &str, open: usize) -> (usize, bool) {
             continue;
         }
         match bytes[i] {
+            // Nor one inside an unquoted url, whose `/*` and quotes are its text too.
+            b'(' if opens_url(s, i) => i = url_close(s, i).unwrap_or(s.len()),
             b'(' => {
                 // A `(` immediately after an identifier byte is a function call inside
                 // a feature value (`calc(`, `min(`, `env(`), not a grouped
@@ -1007,7 +979,7 @@ fn scan_paren_group(s: &str, open: usize) -> (usize, bool) {
 /// (`parse_raw_prelude_content`'s `feature_colon_seen`, set by the first `Colon` at
 /// `paren_depth >= 1`), so printer and parser draw one line.
 ///
-/// Trivia and escapes are stepped, so the `:` found is one that really separates a name from
+/// Trivia, escapes and urls are stepped, so the `:` found is one that really separates a name from
 /// a value — not one inside a comment or string, and not an escaped one (`(A\:B: 1px)` is a
 /// name carrying a `:`, per [`ident_sequence_end`]). ⚠️ That is deliberately **narrower than
 /// prettier**, whose split is a raw scan with no notion of either; the divergence it leaves
@@ -1033,6 +1005,11 @@ fn feature_name_end(group: &str) -> usize {
             continue;
         }
         match bytes[i] {
+            // An unquoted url is one token, and a `:` in it is its text.
+            b'(' if opens_url(group, i) => {
+                i = url_close(group, i).unwrap_or(group.len());
+                continue;
+            }
             b'(' => depth += 1,
             b')' => depth = depth.saturating_sub(1),
             b':' if depth >= 1 => return i,
