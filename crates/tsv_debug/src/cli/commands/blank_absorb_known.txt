@@ -35,7 +35,7 @@
 # fix — or a vanished site; re-pin either way).
 #
 # Format: (NODE_TYPE, LEFT→RIGHT)
-# shapes: 543
+# shapes: 541
 (AnimateDirective, ^→expression)
 (AnimateDirective, expression→$)
 (ArrayExpression, ^→$)
@@ -88,7 +88,6 @@
 (BlockStatement, ^→$)
 (BlockStatement, ^→body)
 (BlockStatement, body→$)
-(BlockStatement, body→body)
 (BreakStatement, ^→$)
 (BreakStatement, label→$)
 (CallExpression, ^→callee)
@@ -376,7 +375,6 @@
 (SwitchCase, ^→$)
 (SwitchCase, ^→consequent)
 (SwitchCase, ^→test)
-(SwitchCase, consequent→consequent)
 (SwitchCase, test→$)
 (SwitchCase, test→consequent)
 (SwitchStatement, ^→discriminant)

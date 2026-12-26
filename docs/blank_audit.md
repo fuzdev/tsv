@@ -69,7 +69,9 @@ to the pristine output, i.e. the blank was silently deleted). Two deliberate des
 One absorption is **exempt**: an injection beside an *already-authored* blank reproduces the
 pristine output via the sanctioned 2+→1 run collapse (invariant 6's own requirement), not a drop —
 recording it would pin classes where blanks otherwise survive (a `Program.body` statement gap)
-just because one seed authors a blank beside one eligible site.
+just because one seed authors a blank beside one eligible site. A blank on the other side of a `;`
+is one of these (`a = 1⏎⏎;⏎⏎b = 2`): the `;` prints no line of its own, so its two sides are one gap
+in the output.
 
 The pin is graded only on the **full default corpus** — absorption is normal behavior, so an
 off-corpus absorbed class is not news the way an off-corpus finding is. `--report` prints every

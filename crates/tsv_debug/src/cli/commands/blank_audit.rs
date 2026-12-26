@@ -659,35 +659,31 @@ impl Tally {
     }
 }
 
-/// Whether the whitespace run containing `offset` already holds a blank line (≥2 newlines) in
-/// the SOURCE — the absorb pin's run-collapse exemption.
+/// Whether the gap at `offset` already holds a blank line in the SOURCE: one whitespace run with
+/// ≥2 newlines, in the run around `offset` or in one that only `;`s part from it. The absorb
+/// pin's run-collapse exemption.
 ///
 /// An injection adjacent to an authored blank forms a 2+ blank run, which the formatter
 /// collapses back to the single blank the pristine output already had — byte-identical output,
 /// so the fast path calls it ABSORBED. That absorption is the sanctioned 2+→1 collapse
 /// (invariant 6's own requirement), not a drop, and recording it would pin a class where blanks
 /// otherwise SURVIVE (a `Program.body` statement gap) just because one seed authors a blank
-/// beside one eligible site. A pristine seed is blank-run-clean, so "the run holds ≥2 newlines"
+/// beside one eligible site. A pristine seed is blank-run-clean, so "a run holds ≥2 newlines"
 /// is exactly "the gap already carries an authored blank".
+///
+/// A `;` in the gap is the same case: one that ends the item above it, or one that is dropped,
+/// prints no line of its own, so the blanks on its two sides (`a = 1⏎⏎;⏎⏎b = 2`) are one gap in
+/// the output. A side must hold a blank by itself: the newlines above and below a `;` alone on
+/// its line are no blank.
 fn gap_holds_blank(source: &str, offset: usize) -> bool {
-    let bytes = source.as_bytes();
-    let is_ws = |b: u8| matches!(b, b' ' | b'\t' | b'\r' | b'\n');
-    let mut newlines = 0usize;
-    let mut i = offset;
-    while i > 0 && is_ws(bytes[i - 1]) {
-        i -= 1;
-        if bytes[i] == b'\n' {
-            newlines += 1;
-        }
-    }
-    let mut j = offset;
-    while j < bytes.len() && is_ws(bytes[j]) {
-        if bytes[j] == b'\n' {
-            newlines += 1;
-        }
-        j += 1;
-    }
-    newlines >= 2
+    let in_gap = |b: &u8| matches!(b, b' ' | b'\t' | b'\r' | b'\n' | b';');
+    let (before, after) = source.as_bytes().split_at(offset);
+    let start = offset - before.iter().rev().take_while(|b| in_gap(b)).count();
+    let end = offset + after.iter().take_while(|b| in_gap(b)).count();
+    source.as_bytes()[start..end]
+        .split(|&b| b == b';')
+        // Two newlines part three lines.
+        .any(|run| run.split(|&b| b == b'\n').count() > 2)
 }
 
 /// Walk `node` collecting the verbatim-blank regions — template-literal quasis (verbatim text),
@@ -1679,6 +1675,31 @@ mod tests {
         // Indentation between the newlines still counts as one run.
         let src = "a;\n\t \nb;";
         assert!(gap_holds_blank(src, 3));
+    }
+
+    /// The exemption reaches across a `;`, whose two sides are one gap in the output, and only
+    /// to a side that holds a blank by itself.
+    #[test]
+    fn gap_holds_blank_reaches_across_a_semicolon() {
+        // An authored blank below the `;`, the offset above it.
+        let src = "a\n;\n\nb";
+        assert!(gap_holds_blank(src, 1));
+        assert!(gap_holds_blank(src, 2));
+        // The mirror: the blank above, the offset below.
+        let src = "a\n\n;\nb";
+        assert!(gap_holds_blank(src, 4));
+        assert!(gap_holds_blank(src, 5));
+        // A `;` alone on its line has a newline on either side, and no blank.
+        let src = "a\n;\nb";
+        assert!(!gap_holds_blank(src, 1));
+        assert!(!gap_holds_blank(src, 4));
+        let src = "a\n;\n;\nb";
+        assert!(!gap_holds_blank(src, 3));
+        // A run of them is one gap too; no other token is.
+        let src = "a\n\n;\n;\nb";
+        assert!(gap_holds_blank(src, 6));
+        let src = "a\n,\n\nb";
+        assert!(!gap_holds_blank(src, 1));
     }
 
     /// An absorbed injection aggregates by its precomputed node-edge class (one kind), with the
