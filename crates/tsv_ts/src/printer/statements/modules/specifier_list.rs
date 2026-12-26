@@ -371,10 +371,18 @@ impl<'a> Printer<'a> {
         let after_brace = brace_close + 1;
 
         // Expanding comments (line comments, or own-line single-line block
-        // comments) force the multiline path — the shared bracketed-list question.
+        // comments) force the multiline path — the shared bracketed-list question —
+        // and so does a multi-line block, which that question leaves to each list. Its
+        // own line breaks open the braces wherever it stands, inside a specifier
+        // (`a /* … */ as b`) included, so the list is never flat around it, and only the
+        // multiline path reads which side of a comment the author broke on: the soft one
+        // glues every leading block to its specifier.
         let brace_span = Span::new(brace_start, after_brace);
-        let has_expanding_comments =
-            self.has_expanding_comments_in_bracket_list(brace_span, specifiers, &get_span);
+        let has_expanding_comments = self
+            .has_expanding_comments_in_bracket_list(brace_span, specifiers, &get_span)
+            || self
+                .comments_on_page_between(brace_span.start, brace_span.end)
+                .any(|comment| comment.is_block && comment.multiline);
 
         let braces_doc = if has_expanding_comments {
             // `first_start` keeps a same-line `{` comment on the brace line

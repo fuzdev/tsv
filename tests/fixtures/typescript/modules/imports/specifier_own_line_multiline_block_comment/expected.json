@@ -1,0 +1,890 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1148,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A multi-line block on its own line above a specifier keeps the specifier on the line",
+			"start": 20,
+			"end": 107
+		},
+		{
+			"type": "Line",
+			"value": " below it",
+			"start": 109,
+			"end": 120
+		},
+		{
+			"type": "Block",
+			"value": "*\n * c\n ",
+			"start": 139,
+			"end": 155
+		},
+		{
+			"type": "Line",
+			"value": " Above the first specifier, and above a lone one",
+			"start": 178,
+			"end": 228
+		},
+		{
+			"type": "Block",
+			"value": "*\n * c\n ",
+			"start": 241,
+			"end": 257
+		},
+		{
+			"type": "Block",
+			"value": "*\n * c\n ",
+			"start": 296,
+			"end": 312
+		},
+		{
+			"type": "Line",
+			"value": " A default binding, a rename and an inline type",
+			"start": 335,
+			"end": 384
+		},
+		{
+			"type": "Block",
+			"value": "*\n * c\n ",
+			"start": 401,
+			"end": 417
+		},
+		{
+			"type": "Block",
+			"value": "*\n * c\n ",
+			"start": 432,
+			"end": 448
+		},
+		{
+			"type": "Line",
+			"value": " A plain block, whose lines keep their own indentation",
+			"start": 476,
+			"end": 532
+		},
+		{
+			"type": "Block",
+			"value": " c1\nc2 ",
+			"start": 551,
+			"end": 564
+		},
+		{
+			"type": "Line",
+			"value": " Glued to the specifier, the block stays on its line",
+			"start": 587,
+			"end": 641
+		},
+		{
+			"type": "Block",
+			"value": "*\n * c\n ",
+			"start": 660,
+			"end": 676
+		},
+		{
+			"type": "Line",
+			"value": " Below the last specifier",
+			"start": 697,
+			"end": 724
+		},
+		{
+			"type": "Block",
+			"value": "*\n * c\n ",
+			"start": 748,
+			"end": 764
+		},
+		{
+			"type": "Line",
+			"value": " A multi-line block inside a specifier opens the braces too, so a block above that",
+			"start": 782,
+			"end": 866
+		},
+		{
+			"type": "Line",
+			"value": " specifier keeps its line",
+			"start": 868,
+			"end": 895
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 908,
+			"end": 916
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc3 ",
+			"start": 922,
+			"end": 935
+		},
+		{
+			"type": "Line",
+			"value": " Exports take the same rule",
+			"start": 965,
+			"end": 994
+		},
+		{
+			"type": "Block",
+			"value": "*\n * c\n ",
+			"start": 1013,
+			"end": 1029
+		},
+		{
+			"type": "Block",
+			"value": "*\n * c\n ",
+			"start": 1051,
+			"end": 1067
+		},
+		{
+			"type": "Block",
+			"value": "*\n * c\n ",
+			"start": 1117,
+			"end": 1133
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1147,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1138,
+			"body": [
+				{
+					"type": "ImportDeclaration",
+					"start": 122,
+					"end": 175,
+					"importKind": "value",
+					"specifiers": [
+						{
+							"type": "ImportSpecifier",
+							"start": 133,
+							"end": 135,
+							"imported": {
+								"type": "Identifier",
+								"start": 133,
+								"end": 135,
+								"name": "a1"
+							},
+							"local": {
+								"type": "Identifier",
+								"start": 133,
+								"end": 135,
+								"name": "a1"
+							},
+							"importKind": "value"
+						},
+						{
+							"type": "ImportSpecifier",
+							"start": 158,
+							"end": 160,
+							"imported": {
+								"type": "Identifier",
+								"start": 158,
+								"end": 160,
+								"name": "b1"
+							},
+							"local": {
+								"type": "Identifier",
+								"start": 158,
+								"end": 160,
+								"name": "b1"
+							},
+							"importKind": "value",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": "*\n * c\n ",
+									"start": 139,
+									"end": 155
+								}
+							]
+						}
+					],
+					"source": {
+						"type": "Literal",
+						"start": 169,
+						"end": 174,
+						"value": "./a",
+						"raw": "'./a'"
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A multi-line block on its own line above a specifier keeps the specifier on the line",
+							"start": 20,
+							"end": 107
+						},
+						{
+							"type": "Line",
+							"value": " below it",
+							"start": 109,
+							"end": 120
+						}
+					]
+				},
+				{
+					"type": "ImportDeclaration",
+					"start": 230,
+					"end": 283,
+					"importKind": "value",
+					"specifiers": [
+						{
+							"type": "ImportSpecifier",
+							"start": 260,
+							"end": 262,
+							"imported": {
+								"type": "Identifier",
+								"start": 260,
+								"end": 262,
+								"name": "a2"
+							},
+							"local": {
+								"type": "Identifier",
+								"start": 260,
+								"end": 262,
+								"name": "a2"
+							},
+							"importKind": "value",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": "*\n * c\n ",
+									"start": 241,
+									"end": 257
+								}
+							]
+						},
+						{
+							"type": "ImportSpecifier",
+							"start": 266,
+							"end": 268,
+							"imported": {
+								"type": "Identifier",
+								"start": 266,
+								"end": 268,
+								"name": "b2"
+							},
+							"local": {
+								"type": "Identifier",
+								"start": 266,
+								"end": 268,
+								"name": "b2"
+							},
+							"importKind": "value"
+						}
+					],
+					"source": {
+						"type": "Literal",
+						"start": 277,
+						"end": 282,
+						"value": "./a",
+						"raw": "'./a'"
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Above the first specifier, and above a lone one",
+							"start": 178,
+							"end": 228
+						}
+					]
+				},
+				{
+					"type": "ImportDeclaration",
+					"start": 285,
+					"end": 332,
+					"importKind": "value",
+					"specifiers": [
+						{
+							"type": "ImportSpecifier",
+							"start": 315,
+							"end": 317,
+							"imported": {
+								"type": "Identifier",
+								"start": 315,
+								"end": 317,
+								"name": "a3"
+							},
+							"local": {
+								"type": "Identifier",
+								"start": 315,
+								"end": 317,
+								"name": "a3"
+							},
+							"importKind": "value",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": "*\n * c\n ",
+									"start": 296,
+									"end": 312
+								}
+							]
+						}
+					],
+					"source": {
+						"type": "Literal",
+						"start": 326,
+						"end": 331,
+						"value": "./a",
+						"raw": "'./a'"
+					}
+				},
+				{
+					"type": "ImportDeclaration",
+					"start": 386,
+					"end": 473,
+					"importKind": "value",
+					"specifiers": [
+						{
+							"type": "ImportDefaultSpecifier",
+							"start": 393,
+							"end": 395,
+							"local": {
+								"type": "Identifier",
+								"start": 393,
+								"end": 395,
+								"name": "d4"
+							}
+						},
+						{
+							"type": "ImportSpecifier",
+							"start": 420,
+							"end": 428,
+							"imported": {
+								"type": "Identifier",
+								"start": 420,
+								"end": 422,
+								"name": "a4"
+							},
+							"local": {
+								"type": "Identifier",
+								"start": 426,
+								"end": 428,
+								"name": "b4"
+							},
+							"importKind": "value",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": "*\n * c\n ",
+									"start": 401,
+									"end": 417
+								}
+							]
+						},
+						{
+							"type": "ImportSpecifier",
+							"start": 451,
+							"end": 458,
+							"imported": {
+								"type": "Identifier",
+								"start": 456,
+								"end": 458,
+								"name": "c4"
+							},
+							"local": {
+								"type": "Identifier",
+								"start": 456,
+								"end": 458,
+								"name": "c4"
+							},
+							"importKind": "type",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": "*\n * c\n ",
+									"start": 432,
+									"end": 448
+								}
+							]
+						}
+					],
+					"source": {
+						"type": "Literal",
+						"start": 467,
+						"end": 472,
+						"value": "./a",
+						"raw": "'./a'"
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A default binding, a rename and an inline type",
+							"start": 335,
+							"end": 384
+						}
+					]
+				},
+				{
+					"type": "ImportDeclaration",
+					"start": 534,
+					"end": 584,
+					"importKind": "value",
+					"specifiers": [
+						{
+							"type": "ImportSpecifier",
+							"start": 545,
+							"end": 547,
+							"imported": {
+								"type": "Identifier",
+								"start": 545,
+								"end": 547,
+								"name": "a5"
+							},
+							"local": {
+								"type": "Identifier",
+								"start": 545,
+								"end": 547,
+								"name": "a5"
+							},
+							"importKind": "value"
+						},
+						{
+							"type": "ImportSpecifier",
+							"start": 567,
+							"end": 569,
+							"imported": {
+								"type": "Identifier",
+								"start": 567,
+								"end": 569,
+								"name": "b5"
+							},
+							"local": {
+								"type": "Identifier",
+								"start": 567,
+								"end": 569,
+								"name": "b5"
+							},
+							"importKind": "value",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1\nc2 ",
+									"start": 551,
+									"end": 564
+								}
+							]
+						}
+					],
+					"source": {
+						"type": "Literal",
+						"start": 578,
+						"end": 583,
+						"value": "./a",
+						"raw": "'./a'"
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A plain block, whose lines keep their own indentation",
+							"start": 476,
+							"end": 532
+						}
+					]
+				},
+				{
+					"type": "ImportDeclaration",
+					"start": 643,
+					"end": 694,
+					"importKind": "value",
+					"specifiers": [
+						{
+							"type": "ImportSpecifier",
+							"start": 654,
+							"end": 656,
+							"imported": {
+								"type": "Identifier",
+								"start": 654,
+								"end": 656,
+								"name": "a6"
+							},
+							"local": {
+								"type": "Identifier",
+								"start": 654,
+								"end": 656,
+								"name": "a6"
+							},
+							"importKind": "value"
+						},
+						{
+							"type": "ImportSpecifier",
+							"start": 677,
+							"end": 679,
+							"imported": {
+								"type": "Identifier",
+								"start": 677,
+								"end": 679,
+								"name": "b6"
+							},
+							"local": {
+								"type": "Identifier",
+								"start": 677,
+								"end": 679,
+								"name": "b6"
+							},
+							"importKind": "value",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": "*\n * c\n ",
+									"start": 660,
+									"end": 676
+								}
+							]
+						}
+					],
+					"source": {
+						"type": "Literal",
+						"start": 688,
+						"end": 693,
+						"value": "./a",
+						"raw": "'./a'"
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Glued to the specifier, the block stays on its line",
+							"start": 587,
+							"end": 641
+						}
+					]
+				},
+				{
+					"type": "ImportDeclaration",
+					"start": 726,
+					"end": 779,
+					"importKind": "value",
+					"specifiers": [
+						{
+							"type": "ImportSpecifier",
+							"start": 737,
+							"end": 739,
+							"imported": {
+								"type": "Identifier",
+								"start": 737,
+								"end": 739,
+								"name": "a7"
+							},
+							"local": {
+								"type": "Identifier",
+								"start": 737,
+								"end": 739,
+								"name": "a7"
+							},
+							"importKind": "value"
+						},
+						{
+							"type": "ImportSpecifier",
+							"start": 743,
+							"end": 745,
+							"imported": {
+								"type": "Identifier",
+								"start": 743,
+								"end": 745,
+								"name": "b7"
+							},
+							"local": {
+								"type": "Identifier",
+								"start": 743,
+								"end": 745,
+								"name": "b7"
+							},
+							"importKind": "value"
+						}
+					],
+					"source": {
+						"type": "Literal",
+						"start": 773,
+						"end": 778,
+						"value": "./a",
+						"raw": "'./a'",
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": "*\n * c\n ",
+								"start": 748,
+								"end": 764
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Below the last specifier",
+							"start": 697,
+							"end": 724
+						}
+					]
+				},
+				{
+					"type": "ImportDeclaration",
+					"start": 897,
+					"end": 962,
+					"importKind": "value",
+					"specifiers": [
+						{
+							"type": "ImportSpecifier",
+							"start": 919,
+							"end": 941,
+							"imported": {
+								"type": "Identifier",
+								"start": 919,
+								"end": 921,
+								"name": "a8",
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c2\nc3 ",
+										"start": 922,
+										"end": 935
+									}
+								]
+							},
+							"local": {
+								"type": "Identifier",
+								"start": 939,
+								"end": 941,
+								"name": "b8"
+							},
+							"importKind": "value",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 908,
+									"end": 916
+								}
+							]
+						},
+						{
+							"type": "ImportSpecifier",
+							"start": 945,
+							"end": 947,
+							"imported": {
+								"type": "Identifier",
+								"start": 945,
+								"end": 947,
+								"name": "c8"
+							},
+							"local": {
+								"type": "Identifier",
+								"start": 945,
+								"end": 947,
+								"name": "c8"
+							},
+							"importKind": "value"
+						}
+					],
+					"source": {
+						"type": "Literal",
+						"start": 956,
+						"end": 961,
+						"value": "./a",
+						"raw": "'./a'"
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A multi-line block inside a specifier opens the braces too, so a block above that",
+							"start": 782,
+							"end": 866
+						},
+						{
+							"type": "Line",
+							"value": " specifier keeps its line",
+							"start": 868,
+							"end": 895
+						}
+					]
+				},
+				{
+					"type": "ExportNamedDeclaration",
+					"start": 996,
+					"end": 1038,
+					"exportKind": "value",
+					"declaration": null,
+					"specifiers": [
+						{
+							"type": "ExportSpecifier",
+							"start": 1007,
+							"end": 1009,
+							"local": {
+								"type": "Identifier",
+								"start": 1007,
+								"end": 1009,
+								"name": "a1"
+							},
+							"exported": {
+								"type": "Identifier",
+								"start": 1007,
+								"end": 1009,
+								"name": "a1"
+							},
+							"exportKind": "value"
+						},
+						{
+							"type": "ExportSpecifier",
+							"start": 1032,
+							"end": 1034,
+							"local": {
+								"type": "Identifier",
+								"start": 1032,
+								"end": 1034,
+								"name": "b1"
+							},
+							"exported": {
+								"type": "Identifier",
+								"start": 1032,
+								"end": 1034,
+								"name": "b1"
+							},
+							"exportKind": "value",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": "*\n * c\n ",
+									"start": 1013,
+									"end": 1029
+								}
+							]
+						}
+					],
+					"source": null,
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Exports take the same rule",
+							"start": 965,
+							"end": 994
+						}
+					]
+				},
+				{
+					"type": "ExportNamedDeclaration",
+					"start": 1040,
+					"end": 1099,
+					"exportKind": "value",
+					"declaration": null,
+					"specifiers": [
+						{
+							"type": "ExportSpecifier",
+							"start": 1070,
+							"end": 1078,
+							"local": {
+								"type": "Identifier",
+								"start": 1070,
+								"end": 1072,
+								"name": "a2"
+							},
+							"exported": {
+								"type": "Identifier",
+								"start": 1076,
+								"end": 1078,
+								"name": "c2"
+							},
+							"exportKind": "value",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": "*\n * c\n ",
+									"start": 1051,
+									"end": 1067
+								}
+							]
+						},
+						{
+							"type": "ExportSpecifier",
+							"start": 1082,
+							"end": 1084,
+							"local": {
+								"type": "Identifier",
+								"start": 1082,
+								"end": 1084,
+								"name": "b2"
+							},
+							"exported": {
+								"type": "Identifier",
+								"start": 1082,
+								"end": 1084,
+								"name": "b2"
+							},
+							"exportKind": "value"
+						}
+					],
+					"source": {
+						"type": "Literal",
+						"start": 1093,
+						"end": 1098,
+						"value": "./b",
+						"raw": "'./b'"
+					}
+				},
+				{
+					"type": "ExportNamedDeclaration",
+					"start": 1101,
+					"end": 1137,
+					"exportKind": "value",
+					"declaration": null,
+					"specifiers": [
+						{
+							"type": "ExportSpecifier",
+							"start": 1112,
+							"end": 1114,
+							"local": {
+								"type": "Identifier",
+								"start": 1112,
+								"end": 1114,
+								"name": "a3"
+							},
+							"exported": {
+								"type": "Identifier",
+								"start": 1112,
+								"end": 1114,
+								"name": "a3"
+							},
+							"exportKind": "value"
+						}
+					],
+					"source": null,
+					"trailingComments": [
+						{
+							"type": "Block",
+							"value": "*\n * c\n ",
+							"start": 1117,
+							"end": 1133
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
