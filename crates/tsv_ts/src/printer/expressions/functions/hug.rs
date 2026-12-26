@@ -857,6 +857,21 @@ impl<'a> Printer<'a> {
         }
     }
 
+    /// Whether a function expression's empty parameter list encloses a comment
+    /// (`function (/* c */) {…}`) — [`Self::arrow_empty_params_enclose_comments`]'s twin, on the
+    /// same on-page axis.
+    pub(in crate::printer) fn function_empty_params_enclose_comments(
+        &self,
+        function: &ast::FunctionExpression,
+    ) -> bool {
+        let (open, body) = (function.params_start, function.body.span.start);
+        function.params.is_empty()
+            && self.has_comments_on_page_between(open, body)
+            && self
+                .find_closing_paren(open, body)
+                .is_some_and(|close| self.has_comments_on_page_between(open, close))
+    }
+
     /// Whether both delimiter gaps around a lone parameter are free of comments to emit —
     /// the shared precondition of the sole-parameter hug at all three parameter builders.
     ///

@@ -1,0 +1,2089 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 3092,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a comment attached to a wrapper makes the call no test call: its arguments break out",
+			"start": 20,
+			"end": 107
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 125,
+			"end": 129
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 215,
+			"end": 222
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 242,
+			"end": 249
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 331,
+			"end": 335
+		},
+		{
+			"type": "Line",
+			"value": " a comment inside the wrapper is attached to the wrapper's own argument, so the test call",
+			"start": 342,
+			"end": 433
+		},
+		{
+			"type": "Line",
+			"value": " stays flat and the wrapper breaks its arguments out",
+			"start": 435,
+			"end": 489
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 515,
+			"end": 522
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 577,
+			"end": 584
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 656,
+			"end": 660
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 691,
+			"end": 695
+		},
+		{
+			"type": "Line",
+			"value": " a directive alone on its line there freezes the callback",
+			"start": 725,
+			"end": 784
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 810,
+			"end": 828
+		},
+		{
+			"type": "Line",
+			"value": " a comment in the callback's empty parameter list, or directly before its `=>`, is the",
+			"start": 858,
+			"end": 946
+		},
+		{
+			"type": "Line",
+			"value": " callback's own, so past the width the wrapper breaks its arguments out too",
+			"start": 948,
+			"end": 1025
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 1136,
+			"end": 1143
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 1285,
+			"end": 1292
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 1435,
+			"end": 1442
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 1574,
+			"end": 1581
+		},
+		{
+			"type": "Line",
+			"value": " one in a wrapper's empty argument list is attached to the wrapper, so the call breaks its",
+			"start": 1603,
+			"end": 1695
+		},
+		{
+			"type": "Line",
+			"value": " arguments out",
+			"start": 1697,
+			"end": 1713
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1742,
+			"end": 1746
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 1866,
+			"end": 1873
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1908,
+			"end": 1912
+		},
+		{
+			"type": "Line",
+			"value": " one between the wrapper's name and its `(` is the name's, and changes nothing",
+			"start": 1923,
+			"end": 2003
+		},
+		{
+			"type": "Block",
+			"value": " c1\n * c2 ",
+			"start": 2110,
+			"end": 2125
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 2241,
+			"end": 2248
+		},
+		{
+			"type": "Block",
+			"value": " d ",
+			"start": 2249,
+			"end": 2256
+		},
+		{
+			"type": "Block",
+			"value": "\n * c\n ",
+			"start": 2284,
+			"end": 2297
+		},
+		{
+			"type": "Line",
+			"value": " one on a parameter is that parameter's, so the wrapper keeps the callback on its line and",
+			"start": 2304,
+			"end": 2396
+		},
+		{
+			"type": "Line",
+			"value": " only the parameter list breaks",
+			"start": 2398,
+			"end": 2431
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 2542,
+			"end": 2549
+		},
+		{
+			"type": "Line",
+			"value": " a `function`'s parameter is the same, and a comment past the `)` is its body's",
+			"start": 2575,
+			"end": 2656
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 2763,
+			"end": 2770
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 2899,
+			"end": 2906
+		},
+		{
+			"type": "Line",
+			"value": " a comment in the callback's body, or past the whole call, changes nothing",
+			"start": 2923,
+			"end": 2999
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 3027,
+			"end": 3031
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 3077,
+			"end": 3081
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 3091,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 3082,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 109,
+					"end": 166,
+					"expression": {
+						"type": "CallExpression",
+						"start": 109,
+						"end": 165,
+						"callee": {
+							"type": "Identifier",
+							"start": 109,
+							"end": 111,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 115,
+								"end": 121,
+								"value": "text",
+								"raw": "'text'"
+							},
+							{
+								"type": "CallExpression",
+								"start": 132,
+								"end": 162,
+								"callee": {
+									"type": "Identifier",
+									"start": 132,
+									"end": 141,
+									"name": "fakeAsync"
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 142,
+										"end": 161,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 148,
+											"end": 161,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 153,
+													"end": 157,
+													"expression": {
+														"type": "CallExpression",
+														"start": 153,
+														"end": 156,
+														"callee": {
+															"type": "Identifier",
+															"start": 153,
+															"end": 154,
+															"name": "a"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												}
+											]
+										}
+									}
+								],
+								"optional": false,
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c",
+										"start": 125,
+										"end": 129
+									}
+								]
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a comment attached to a wrapper makes the call no test call: its arguments break out",
+							"start": 20,
+							"end": 107
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 168,
+					"end": 226,
+					"expression": {
+						"type": "CallExpression",
+						"start": 168,
+						"end": 225,
+						"callee": {
+							"type": "Identifier",
+							"start": 168,
+							"end": 170,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 174,
+								"end": 180,
+								"value": "text",
+								"raw": "'text'"
+							},
+							{
+								"type": "CallExpression",
+								"start": 184,
+								"end": 214,
+								"callee": {
+									"type": "Identifier",
+									"start": 184,
+									"end": 193,
+									"name": "fakeAsync"
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 194,
+										"end": 213,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 200,
+											"end": 213,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 205,
+													"end": 209,
+													"expression": {
+														"type": "CallExpression",
+														"start": 205,
+														"end": 208,
+														"callee": {
+															"type": "Identifier",
+															"start": 205,
+															"end": 206,
+															"name": "a"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												}
+											]
+										},
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 215,
+												"end": 222
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 228,
+					"end": 284,
+					"expression": {
+						"type": "CallExpression",
+						"start": 228,
+						"end": 283,
+						"callee": {
+							"type": "Identifier",
+							"start": 228,
+							"end": 238,
+							"name": "beforeEach"
+						},
+						"arguments": [
+							{
+								"type": "CallExpression",
+								"start": 250,
+								"end": 280,
+								"callee": {
+									"type": "Identifier",
+									"start": 250,
+									"end": 259,
+									"name": "fakeAsync"
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 260,
+										"end": 279,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 266,
+											"end": 279,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 271,
+													"end": 275,
+													"expression": {
+														"type": "CallExpression",
+														"start": 271,
+														"end": 274,
+														"callee": {
+															"type": "Identifier",
+															"start": 271,
+															"end": 272,
+															"name": "a"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												}
+											]
+										}
+									}
+								],
+								"optional": false,
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c ",
+										"start": 242,
+										"end": 249
+									}
+								]
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 286,
+					"end": 339,
+					"expression": {
+						"type": "CallExpression",
+						"start": 286,
+						"end": 338,
+						"callee": {
+							"type": "Identifier",
+							"start": 286,
+							"end": 296,
+							"name": "beforeEach"
+						},
+						"arguments": [
+							{
+								"type": "CallExpression",
+								"start": 300,
+								"end": 330,
+								"callee": {
+									"type": "Identifier",
+									"start": 300,
+									"end": 309,
+									"name": "fakeAsync"
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 310,
+										"end": 329,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 316,
+											"end": 329,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 321,
+													"end": 325,
+													"expression": {
+														"type": "CallExpression",
+														"start": 321,
+														"end": 324,
+														"callee": {
+															"type": "Identifier",
+															"start": 321,
+															"end": 322,
+															"name": "a"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												}
+											]
+										},
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 331,
+												"end": 335
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 491,
+					"end": 547,
+					"expression": {
+						"type": "CallExpression",
+						"start": 491,
+						"end": 546,
+						"callee": {
+							"type": "Identifier",
+							"start": 491,
+							"end": 493,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 494,
+								"end": 500,
+								"value": "text",
+								"raw": "'text'"
+							},
+							{
+								"type": "CallExpression",
+								"start": 502,
+								"end": 545,
+								"callee": {
+									"type": "Identifier",
+									"start": 502,
+									"end": 511,
+									"name": "fakeAsync"
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 523,
+										"end": 542,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 529,
+											"end": 542,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 534,
+													"end": 538,
+													"expression": {
+														"type": "CallExpression",
+														"start": 534,
+														"end": 537,
+														"callee": {
+															"type": "Identifier",
+															"start": 534,
+															"end": 535,
+															"name": "a"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												}
+											]
+										},
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 515,
+												"end": 522
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a comment inside the wrapper is attached to the wrapper's own argument, so the test call",
+							"start": 342,
+							"end": 433
+						},
+						{
+							"type": "Line",
+							"value": " stays flat and the wrapper breaks its arguments out",
+							"start": 435,
+							"end": 489
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 549,
+					"end": 610,
+					"expression": {
+						"type": "CallExpression",
+						"start": 549,
+						"end": 609,
+						"callee": {
+							"type": "Identifier",
+							"start": 549,
+							"end": 551,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 552,
+								"end": 558,
+								"value": "text",
+								"raw": "'text'"
+							},
+							{
+								"type": "CallExpression",
+								"start": 560,
+								"end": 608,
+								"callee": {
+									"type": "Identifier",
+									"start": 560,
+									"end": 566,
+									"name": "inject"
+								},
+								"arguments": [
+									{
+										"type": "ArrayExpression",
+										"start": 570,
+										"end": 573,
+										"elements": [
+											{
+												"type": "Identifier",
+												"start": 571,
+												"end": 572,
+												"name": "A"
+											}
+										]
+									},
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 585,
+										"end": 605,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [
+											{
+												"type": "Identifier",
+												"start": 586,
+												"end": 587,
+												"name": "a"
+											}
+										],
+										"body": {
+											"type": "BlockStatement",
+											"start": 592,
+											"end": 605,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 597,
+													"end": 601,
+													"expression": {
+														"type": "CallExpression",
+														"start": 597,
+														"end": 600,
+														"callee": {
+															"type": "Identifier",
+															"start": 597,
+															"end": 598,
+															"name": "a"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												}
+											]
+										},
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 577,
+												"end": 584
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 612,
+					"end": 665,
+					"expression": {
+						"type": "CallExpression",
+						"start": 612,
+						"end": 664,
+						"callee": {
+							"type": "Identifier",
+							"start": 612,
+							"end": 614,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 615,
+								"end": 621,
+								"value": "text",
+								"raw": "'text'"
+							},
+							{
+								"type": "CallExpression",
+								"start": 623,
+								"end": 663,
+								"callee": {
+									"type": "Identifier",
+									"start": 623,
+									"end": 632,
+									"name": "fakeAsync"
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 636,
+										"end": 655,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 642,
+											"end": 655,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 647,
+													"end": 651,
+													"expression": {
+														"type": "CallExpression",
+														"start": 647,
+														"end": 650,
+														"callee": {
+															"type": "Identifier",
+															"start": 647,
+															"end": 648,
+															"name": "a"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												}
+											]
+										},
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 656,
+												"end": 660
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 667,
+					"end": 722,
+					"expression": {
+						"type": "CallExpression",
+						"start": 667,
+						"end": 721,
+						"callee": {
+							"type": "Identifier",
+							"start": 667,
+							"end": 677,
+							"name": "beforeEach"
+						},
+						"arguments": [
+							{
+								"type": "CallExpression",
+								"start": 678,
+								"end": 720,
+								"callee": {
+									"type": "Identifier",
+									"start": 678,
+									"end": 687,
+									"name": "fakeAsync"
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 698,
+										"end": 717,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 704,
+											"end": 717,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 709,
+													"end": 713,
+													"expression": {
+														"type": "CallExpression",
+														"start": 709,
+														"end": 712,
+														"callee": {
+															"type": "Identifier",
+															"start": 709,
+															"end": 710,
+															"name": "a"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												}
+											]
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 691,
+												"end": 695
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 786,
+					"end": 855,
+					"expression": {
+						"type": "CallExpression",
+						"start": 786,
+						"end": 854,
+						"callee": {
+							"type": "Identifier",
+							"start": 786,
+							"end": 788,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 789,
+								"end": 795,
+								"value": "text",
+								"raw": "'text'"
+							},
+							{
+								"type": "CallExpression",
+								"start": 797,
+								"end": 853,
+								"callee": {
+									"type": "Identifier",
+									"start": 797,
+									"end": 806,
+									"name": "fakeAsync"
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 831,
+										"end": 850,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 837,
+											"end": 850,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 839,
+													"end": 848,
+													"expression": {
+														"type": "CallExpression",
+														"start": 839,
+														"end": 847,
+														"callee": {
+															"type": "Identifier",
+															"start": 839,
+															"end": 840,
+															"name": "a"
+														},
+														"arguments": [
+															{
+																"type": "Identifier",
+																"start": 843,
+																"end": 844,
+																"name": "b"
+															}
+														],
+														"optional": false
+													}
+												}
+											]
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 810,
+												"end": 828
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a directive alone on its line there freezes the callback",
+							"start": 725,
+							"end": 784
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1027,
+					"end": 1166,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1027,
+						"end": 1165,
+						"callee": {
+							"type": "Identifier",
+							"start": 1027,
+							"end": 1029,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 1030,
+								"end": 1120,
+								"value": "does something long enough to overflow the print width when it is combined with the rest",
+								"raw": "'does something long enough to overflow the print width when it is combined with the rest'"
+							},
+							{
+								"type": "CallExpression",
+								"start": 1122,
+								"end": 1164,
+								"callee": {
+									"type": "Identifier",
+									"start": 1122,
+									"end": 1131,
+									"name": "fakeAsync"
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 1135,
+										"end": 1161,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 1148,
+											"end": 1161,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 1153,
+													"end": 1157,
+													"expression": {
+														"type": "CallExpression",
+														"start": 1153,
+														"end": 1156,
+														"callee": {
+															"type": "Identifier",
+															"start": 1153,
+															"end": 1154,
+															"name": "a"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												}
+											],
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " c ",
+													"start": 1136,
+													"end": 1143
+												}
+											]
+										}
+									}
+								],
+								"optional": false
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a comment in the callback's empty parameter list, or directly before its `=>`, is the",
+							"start": 858,
+							"end": 946
+						},
+						{
+							"type": "Line",
+							"value": " callback's own, so past the width the wrapper breaks its arguments out too",
+							"start": 948,
+							"end": 1025
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1168,
+					"end": 1314,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1168,
+						"end": 1313,
+						"callee": {
+							"type": "Identifier",
+							"start": 1168,
+							"end": 1170,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 1171,
+								"end": 1261,
+								"value": "does something long enough to overflow the print width when it is combined with the rest",
+								"raw": "'does something long enough to overflow the print width when it is combined with the rest'"
+							},
+							{
+								"type": "CallExpression",
+								"start": 1263,
+								"end": 1312,
+								"callee": {
+									"type": "Identifier",
+									"start": 1263,
+									"end": 1272,
+									"name": "fakeAsync"
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 1276,
+										"end": 1309,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": true,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 1296,
+											"end": 1309,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 1301,
+													"end": 1305,
+													"expression": {
+														"type": "CallExpression",
+														"start": 1301,
+														"end": 1304,
+														"callee": {
+															"type": "Identifier",
+															"start": 1301,
+															"end": 1302,
+															"name": "a"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												}
+											],
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " c ",
+													"start": 1285,
+													"end": 1292
+												}
+											]
+										}
+									}
+								],
+								"optional": false
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1317,
+					"end": 1462,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1317,
+						"end": 1461,
+						"callee": {
+							"type": "Identifier",
+							"start": 1317,
+							"end": 1319,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 1320,
+								"end": 1410,
+								"value": "does something long enough to overflow the print width when it is combined with the rest",
+								"raw": "'does something long enough to overflow the print width when it is combined with the rest'"
+							},
+							{
+								"type": "CallExpression",
+								"start": 1412,
+								"end": 1460,
+								"callee": {
+									"type": "Identifier",
+									"start": 1412,
+									"end": 1421,
+									"name": "fakeAsync"
+								},
+								"arguments": [
+									{
+										"type": "FunctionExpression",
+										"start": 1425,
+										"end": 1457,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 1444,
+											"end": 1457,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 1449,
+													"end": 1453,
+													"expression": {
+														"type": "CallExpression",
+														"start": 1449,
+														"end": 1452,
+														"callee": {
+															"type": "Identifier",
+															"start": 1449,
+															"end": 1450,
+															"name": "a"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												}
+											],
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " c ",
+													"start": 1435,
+													"end": 1442
+												}
+											]
+										}
+									}
+								],
+								"optional": false
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1464,
+					"end": 1600,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1464,
+						"end": 1599,
+						"callee": {
+							"type": "Identifier",
+							"start": 1464,
+							"end": 1466,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 1470,
+								"end": 1560,
+								"value": "does something long enough to overflow the print width when it is combined with the rest",
+								"raw": "'does something long enough to overflow the print width when it is combined with the rest'"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 1564,
+								"end": 1596,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 1583,
+									"end": 1596,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 1588,
+											"end": 1592,
+											"expression": {
+												"type": "CallExpression",
+												"start": 1588,
+												"end": 1591,
+												"callee": {
+													"type": "Identifier",
+													"start": 1588,
+													"end": 1589,
+													"name": "a"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 1574,
+											"end": 1581
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1715,
+					"end": 1754,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1715,
+						"end": 1753,
+						"callee": {
+							"type": "Identifier",
+							"start": 1715,
+							"end": 1717,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 1721,
+								"end": 1727,
+								"value": "text",
+								"raw": "'text'"
+							},
+							{
+								"type": "CallExpression",
+								"start": 1731,
+								"end": 1750,
+								"callee": {
+									"type": "Identifier",
+									"start": 1731,
+									"end": 1737,
+									"name": "inject"
+								},
+								"arguments": [],
+								"optional": false
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " one in a wrapper's empty argument list is attached to the wrapper, so the call breaks its",
+							"start": 1603,
+							"end": 1695
+						},
+						{
+							"type": "Line",
+							"value": " arguments out",
+							"start": 1697,
+							"end": 1713
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1756,
+					"end": 1878,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1756,
+						"end": 1877,
+						"callee": {
+							"type": "Identifier",
+							"start": 1756,
+							"end": 1758,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 1762,
+								"end": 1852,
+								"value": "does something long enough to overflow the print width when it is combined with the rest",
+								"raw": "'does something long enough to overflow the print width when it is combined with the rest'"
+							},
+							{
+								"type": "CallExpression",
+								"start": 1856,
+								"end": 1874,
+								"callee": {
+									"type": "Identifier",
+									"start": 1856,
+									"end": 1865,
+									"name": "fakeAsync"
+								},
+								"arguments": [],
+								"optional": false
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c",
+							"start": 1742,
+							"end": 1746
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1880,
+					"end": 1920,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1880,
+						"end": 1919,
+						"callee": {
+							"type": "Identifier",
+							"start": 1880,
+							"end": 1890,
+							"name": "beforeEach"
+						},
+						"arguments": [
+							{
+								"type": "CallExpression",
+								"start": 1894,
+								"end": 1916,
+								"callee": {
+									"type": "Identifier",
+									"start": 1894,
+									"end": 1903,
+									"name": "fakeAsync"
+								},
+								"arguments": [],
+								"optional": false
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c ",
+							"start": 1866,
+							"end": 1873
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 2005,
+					"end": 2129,
+					"expression": {
+						"type": "CallExpression",
+						"start": 2005,
+						"end": 2128,
+						"callee": {
+							"type": "Identifier",
+							"start": 2005,
+							"end": 2007,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 2008,
+								"end": 2098,
+								"value": "does something long enough to overflow the print width when it is combined with the rest",
+								"raw": "'does something long enough to overflow the print width when it is combined with the rest'"
+							},
+							{
+								"type": "CallExpression",
+								"start": 2100,
+								"end": 2127,
+								"callee": {
+									"type": "Identifier",
+									"start": 2100,
+									"end": 2109,
+									"name": "fakeAsync",
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c1\n * c2 ",
+											"start": 2110,
+											"end": 2125
+										}
+									]
+								},
+								"arguments": [],
+								"optional": false
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c",
+							"start": 1908,
+							"end": 1912
+						},
+						{
+							"type": "Line",
+							"value": " one between the wrapper's name and its `(` is the name's, and changes nothing",
+							"start": 1923,
+							"end": 2003
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 2131,
+					"end": 2261,
+					"expression": {
+						"type": "CallExpression",
+						"start": 2131,
+						"end": 2260,
+						"callee": {
+							"type": "Identifier",
+							"start": 2131,
+							"end": 2133,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 2137,
+								"end": 2227,
+								"value": "does something long enough to overflow the print width when it is combined with the rest",
+								"raw": "'does something long enough to overflow the print width when it is combined with the rest'"
+							},
+							{
+								"type": "CallExpression",
+								"start": 2231,
+								"end": 2257,
+								"callee": {
+									"type": "Identifier",
+									"start": 2231,
+									"end": 2240,
+									"name": "fakeAsync",
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 2241,
+											"end": 2248
+										}
+									]
+								},
+								"arguments": [],
+								"optional": false
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 2263,
+					"end": 2301,
+					"expression": {
+						"type": "CallExpression",
+						"start": 2263,
+						"end": 2300,
+						"callee": {
+							"type": "Identifier",
+							"start": 2263,
+							"end": 2273,
+							"name": "beforeEach"
+						},
+						"arguments": [
+							{
+								"type": "CallExpression",
+								"start": 2274,
+								"end": 2299,
+								"callee": {
+									"type": "Identifier",
+									"start": 2274,
+									"end": 2283,
+									"name": "fakeAsync",
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": "\n * c\n ",
+											"start": 2284,
+											"end": 2297
+										}
+									]
+								},
+								"arguments": [],
+								"optional": false
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " d ",
+							"start": 2249,
+							"end": 2256
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 2433,
+					"end": 2572,
+					"expression": {
+						"type": "CallExpression",
+						"start": 2433,
+						"end": 2571,
+						"callee": {
+							"type": "Identifier",
+							"start": 2433,
+							"end": 2435,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 2436,
+								"end": 2526,
+								"value": "does something long enough to overflow the print width when it is combined with the rest",
+								"raw": "'does something long enough to overflow the print width when it is combined with the rest'"
+							},
+							{
+								"type": "CallExpression",
+								"start": 2528,
+								"end": 2570,
+								"callee": {
+									"type": "Identifier",
+									"start": 2528,
+									"end": 2537,
+									"name": "fakeAsync"
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 2538,
+										"end": 2569,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [
+											{
+												"type": "Identifier",
+												"start": 2550,
+												"end": 2551,
+												"name": "a",
+												"leadingComments": [
+													{
+														"type": "Block",
+														"value": " c ",
+														"start": 2542,
+														"end": 2549
+													}
+												]
+											}
+										],
+										"body": {
+											"type": "BlockStatement",
+											"start": 2558,
+											"end": 2569,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 2562,
+													"end": 2566,
+													"expression": {
+														"type": "CallExpression",
+														"start": 2562,
+														"end": 2565,
+														"callee": {
+															"type": "Identifier",
+															"start": 2562,
+															"end": 2563,
+															"name": "a"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												}
+											]
+										}
+									}
+								],
+								"optional": false
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " one on a parameter is that parameter's, so the wrapper keeps the callback on its line and",
+							"start": 2304,
+							"end": 2396
+						},
+						{
+							"type": "Line",
+							"value": " only the parameter list breaks",
+							"start": 2398,
+							"end": 2431
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 2658,
+					"end": 2790,
+					"expression": {
+						"type": "CallExpression",
+						"start": 2658,
+						"end": 2789,
+						"callee": {
+							"type": "Identifier",
+							"start": 2658,
+							"end": 2660,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 2661,
+								"end": 2751,
+								"value": "does something long enough to overflow the print width when it is combined with the rest",
+								"raw": "'does something long enough to overflow the print width when it is combined with the rest'"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 2753,
+								"end": 2788,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 2771,
+										"end": 2775,
+										"name": "done",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 2763,
+												"end": 2770
+											}
+										]
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 2777,
+									"end": 2788,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 2781,
+											"end": 2785,
+											"expression": {
+												"type": "CallExpression",
+												"start": 2781,
+												"end": 2784,
+												"callee": {
+													"type": "Identifier",
+													"start": 2781,
+													"end": 2782,
+													"name": "a"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a `function`'s parameter is the same, and a comment past the `)` is its body's",
+							"start": 2575,
+							"end": 2656
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 2792,
+					"end": 2920,
+					"expression": {
+						"type": "CallExpression",
+						"start": 2792,
+						"end": 2919,
+						"callee": {
+							"type": "Identifier",
+							"start": 2792,
+							"end": 2794,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 2795,
+								"end": 2885,
+								"value": "does something long enough to overflow the print width when it is combined with the rest",
+								"raw": "'does something long enough to overflow the print width when it is combined with the rest'"
+							},
+							{
+								"type": "FunctionExpression",
+								"start": 2887,
+								"end": 2918,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 2907,
+									"end": 2918,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 2911,
+											"end": 2915,
+											"expression": {
+												"type": "CallExpression",
+												"start": 2911,
+												"end": 2914,
+												"callee": {
+													"type": "Identifier",
+													"start": 2911,
+													"end": 2912,
+													"name": "a"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 2899,
+											"end": 2906
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 3001,
+					"end": 3037,
+					"expression": {
+						"type": "CallExpression",
+						"start": 3001,
+						"end": 3036,
+						"callee": {
+							"type": "Identifier",
+							"start": 3001,
+							"end": 3010,
+							"name": "afterEach"
+						},
+						"arguments": [
+							{
+								"type": "CallExpression",
+								"start": 3011,
+								"end": 3035,
+								"callee": {
+									"type": "Identifier",
+									"start": 3011,
+									"end": 3016,
+									"name": "async"
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 3017,
+										"end": 3034,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 3023,
+											"end": 3034,
+											"body": []
+										}
+									}
+								],
+								"optional": false
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a comment in the callback's body, or past the whole call, changes nothing",
+							"start": 2923,
+							"end": 2999
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 3039,
+					"end": 3076,
+					"expression": {
+						"type": "CallExpression",
+						"start": 3039,
+						"end": 3075,
+						"callee": {
+							"type": "Identifier",
+							"start": 3039,
+							"end": 3041,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 3042,
+								"end": 3048,
+								"value": "text",
+								"raw": "'text'"
+							},
+							{
+								"type": "CallExpression",
+								"start": 3050,
+								"end": 3074,
+								"callee": {
+									"type": "Identifier",
+									"start": 3050,
+									"end": 3055,
+									"name": "async"
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 3056,
+										"end": 3073,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 3062,
+											"end": 3073,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 3066,
+													"end": 3070,
+													"expression": {
+														"type": "CallExpression",
+														"start": 3066,
+														"end": 3069,
+														"callee": {
+															"type": "Identifier",
+															"start": 3066,
+															"end": 3067,
+															"name": "a"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												}
+											]
+										}
+									}
+								],
+								"optional": false
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c",
+							"start": 3027,
+							"end": 3031
+						}
+					],
+					"trailingComments": [
+						{
+							"type": "Line",
+							"value": " c",
+							"start": 3077,
+							"end": 3081
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

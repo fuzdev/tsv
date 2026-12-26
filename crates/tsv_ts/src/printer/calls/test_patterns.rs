@@ -148,7 +148,7 @@ fn get_member_chain_parts(
 /// prettier's `isTestCall` that reads comments ([`test_call_args_comment_free`]).
 ///
 /// Both routing sites decide the flat layout this way (`calls/mod.rs`'s chain-bypass, and
-/// `build_call_doc_with_wrapping`, which asks ONCE at its head and reads the answer twice —
+/// `build_call_doc_with_wrapping`, which asks ONCE and hands the answer down to be read twice —
 /// once to build the break-free callee, once to pick the layout), so they cannot disagree
 /// about which calls take the flat form.
 pub(super) fn test_call_flat_layout_applies(
@@ -160,19 +160,27 @@ pub(super) fn test_call_flat_layout_applies(
 }
 
 /// Whether no argument of a test call carries a comment — the half of
-/// [`test_call_flat_layout_applies`] past [`is_test_call`].
+/// [`test_call_flat_layout_applies`] past [`is_test_call`], and asked of a wrapper inside one
+/// ([`test_wrapper_flat_layout_applies`]) by the same rule.
 ///
 /// Prettier's `isTestCall` (`utilities/test-libraries.js`) refuses a call any of whose
 /// arguments has a comment attached (`args.some((node) => hasComment(node))`), so such a call
 /// lays out like any other — its arguments expand, and an author's blank line between them
 /// is kept (`anyArgEmptyLine`). A comment attaches to an argument from the argument's gaps:
-/// the `(`→first-argument gap, an inter-argument gap, and the last-argument→`)` gap. Two
-/// comments INSIDE an arrow callback attach to it as well, as the arrow's own dangling
-/// comments ([`Printer::arrow_holds_dangling_comment`]): one directly before its `=>`
-/// (`async () /* c */ => {…}`, `<T,>() /* c */ => {…}`) and one in an empty parameter list
-/// (`(/* c */) => {…}`). Every other comment inside an argument — a parameter's, one
-/// between `=>` and the body, the callback's block — attaches to a node inside it and
-/// leaves the layout alone.
+/// the `(`→first-argument gap, an inter-argument gap, and the last-argument→`)` gap. A few
+/// comments INSIDE an argument attach to it as well:
+///
+/// - an arrow callback's own dangling comments ([`Printer::arrow_holds_dangling_comment`]):
+///   one directly before its `=>` (`async () /* c */ => {…}`, `<T,>() /* c */ => {…}`) and
+///   one in an empty parameter list (`(/* c */) => {…}`);
+/// - one in a `function` callback's empty parameter list (`function (/* c */) {…}`);
+/// - a wrapper's ([`angular_test_wrapper`]) ahead of its callee, in the grouping parens the
+///   author wrote around it (`(/* c */ fakeAsync)(…)`), which prints ahead of the argument;
+/// - one in a wrapper's empty argument list (`fakeAsync(/* c */)`).
+///
+/// Every other comment inside an argument — a parameter's, one between `=>` and the body, the
+/// callback's block, one between a wrapper's name and its `(` (`fakeAsync /* c */ ()`) —
+/// attaches to a node inside it and leaves the layout alone.
 ///
 /// **On-page axis**: a glued block comment the argument owns is attached to it all the same,
 /// so it counts. See docs/comments.md for the axes.
@@ -206,11 +214,33 @@ pub(super) fn test_call_args_comment_free(
             })))
         || printer.has_comments_on_page_between(printer.view.expr(*last).span().end, span.end)
         || arguments.iter().any(|&argument| {
-            matches!(
-                printer.view.expr(argument).kind,
-                ast::ExpressionKind::ArrowFunctionExpression(arrow)
-                    if printer.arrow_holds_dangling_comment(printer.view.arrow_fn(arrow))
-            )
+            let argument = printer.view.expr(argument);
+            match &argument.kind {
+                ast::ExpressionKind::ArrowFunctionExpression(arrow) => {
+                    printer.arrow_holds_dangling_comment(printer.view.arrow_fn(*arrow))
+                }
+                ast::ExpressionKind::FunctionExpression(function) => {
+                    printer.function_empty_params_enclose_comments(printer.view.fn_expr(*function))
+                }
+                ast::ExpressionKind::CallExpression(wrapper) => {
+                    let span = argument.span();
+                    let callee_start = printer.view.expr(wrapper.callee).span().start;
+                    printer.has_comments_on_page_between(span.start, callee_start)
+                        || (wrapper.arguments.is_empty()
+                            // From the `(` itself: with no argument to stop at,
+                            // `call_paren_open` answers the callee's end
+                            && printer
+                                .find_char_outside_comments(
+                                    call_paren_open(printer, wrapper, span),
+                                    span.end,
+                                    b'(',
+                                )
+                                .is_some_and(|open| {
+                                    printer.has_comments_on_page_between(open, span.end)
+                                }))
+                }
+                _ => false,
+            }
         }))
 }
 
@@ -223,17 +253,84 @@ pub(super) fn is_test_call(call: &ast::CallExpression, printer: &Printer<'_>) ->
         return false;
     }
 
-    // Must have 2-3 arguments
-    if !(2..=3).contains(&call.arguments.len()) {
-        return false;
+    match call.arguments.len() {
+        1 => is_setup_call_of_wrapper(call, printer),
+        2 | 3 => is_test_call_by_arguments(call, printer),
+        _ => false,
     }
-    is_test_call_by_arguments(call, printer)
+}
+
+/// Whether `call`, of one argument, is a test framework's setup hook taking an Angular wrapper
+/// (`beforeEach(waitForAsync(() => {…}))`) — a hook taking a plain callback is an ordinary call.
+///
+/// The argument's kind is asked first, since most calls stop there. Out of line for the reason
+/// [`is_test_call_by_arguments`] is.
+#[inline(never)]
+fn is_setup_call_of_wrapper(call: &ast::CallExpression, printer: &Printer<'_>) -> bool {
+    let view = printer.view;
+    view.expr_list(call.arguments)
+        .first()
+        .is_some_and(|&argument| angular_test_wrapper(view.expr(argument), printer).is_some())
+        && identifier_is_one_of(
+            view.expr(call.callee),
+            &["beforeEach", "beforeAll", "afterEach", "afterAll"],
+            printer,
+        )
+}
+
+/// The call `expr` is when it is an Angular test wrapper — prettier's `isAngularTestWrapper`
+/// (`utilities/test-libraries.js`), which reads the callee's name and nothing else: `inject` is
+/// AngularJS 1.x's, `async`, `fakeAsync` and `waitForAsync` Angular's. An optional call is none.
+pub(super) fn angular_test_wrapper<'a>(
+    expr: &'a ast::Expression,
+    printer: &'a Printer<'_>,
+) -> Option<&'a ast::CallExpression> {
+    match &expr.kind {
+        ast::ExpressionKind::CallExpression(call)
+            if !call.optional
+                && identifier_is_one_of(
+                    printer.view.expr(call.callee),
+                    &["async", "inject", "fakeAsync", "waitForAsync"],
+                    printer,
+                ) =>
+        {
+            Some(call)
+        }
+        _ => None,
+    }
+}
+
+/// Whether an Angular wrapper standing in a test or setup call takes the test-call flat layout
+/// with it: its ONLY argument is a callback, and that carries no comment
+/// ([`test_call_args_comment_free`]) — the wrapper arm of prettier's `isTestCall`. A wrapper it
+/// refuses still makes its parent a test call, and lays out like any other call inside it.
+pub(super) fn test_wrapper_flat_layout_applies(
+    wrapper: &ast::CallExpression,
+    span: Span,
+    printer: &Printer<'_>,
+) -> bool {
+    matches!(
+        printer.view.expr_list(wrapper.arguments),
+        [argument] if matches!(
+            printer.view.expr(*argument).kind,
+            ast::ExpressionKind::FunctionExpression(_)
+                | ast::ExpressionKind::ArrowFunctionExpression(_)
+        )
+    ) && test_call_args_comment_free(wrapper, span, printer)
+}
+
+/// Whether `expr` is a bare identifier spelling one of `names`, through the channel every other
+/// name read uses ([`IdentName::resolve`]).
+fn identifier_is_one_of(expr: &ast::Expression, names: &[&str], printer: &Printer<'_>) -> bool {
+    get_identifier_name(expr).is_some_and(|(name, start, _)| {
+        names.contains(&name.resolve(start, printer.source, printer.view))
+    })
 }
 
 /// The rest of [`is_test_call`] for a non-optional call of two or three arguments: the
 /// argument shapes, then the callee's name.
 ///
-/// Out of line so the two tests above, which read nothing through the view, are all that
+/// Out of line so the tests above, which read nothing through the view, are all that
 /// a call site carries: a call they refuse costs it no call.
 #[inline(never)]
 fn is_test_call_by_arguments(call: &ast::CallExpression, printer: &Printer<'_>) -> bool {
@@ -284,6 +381,10 @@ fn is_test_call_by_arguments(call: &ast::CallExpression, printer: &Printer<'_>) 
         ast::ExpressionKind::ArrowFunctionExpression(arrow) => {
             let arrow = printer.view.arrow_fn(arrow);
             arg_count == 2 || (!arrow.body.is_expression() && arrow.params.len() <= 1)
+        }
+        // An Angular wrapper stands in for the callback at either arity, whatever it holds.
+        ast::ExpressionKind::CallExpression(_) => {
+            angular_test_wrapper(printer.view.expr(arguments[1]), printer).is_some()
         }
         _ => false,
     };

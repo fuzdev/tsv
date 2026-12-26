@@ -1,0 +1,265 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 371,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a wrapper's own type arguments break on width - 100 stays flat",
+			"start": 20,
+			"end": 85
+		},
+		{
+			"type": "Line",
+			"value": " 101 - the type-argument list breaks",
+			"start": 201,
+			"end": 239
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 370,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 361,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 87,
+					"end": 198,
+					"expression": {
+						"type": "CallExpression",
+						"start": 87,
+						"end": 197,
+						"callee": {
+							"type": "Identifier",
+							"start": 87,
+							"end": 97,
+							"name": "beforeEach"
+						},
+						"arguments": [
+							{
+								"type": "CallExpression",
+								"start": 98,
+								"end": 196,
+								"callee": {
+									"type": "Identifier",
+									"start": 98,
+									"end": 107,
+									"name": "fakeAsync"
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 178,
+										"end": 195,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 184,
+											"end": 195,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 188,
+													"end": 192,
+													"expression": {
+														"type": "CallExpression",
+														"start": 188,
+														"end": 191,
+														"callee": {
+															"type": "Identifier",
+															"start": 188,
+															"end": 189,
+															"name": "a"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												}
+											]
+										}
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 107,
+									"end": 177,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 108,
+											"end": 173,
+											"typeName": {
+												"type": "Identifier",
+												"start": 108,
+												"end": 173,
+												"name": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+											}
+										},
+										{
+											"type": "TSTypeReference",
+											"start": 175,
+											"end": 176,
+											"typeName": {
+												"type": "Identifier",
+												"start": 175,
+												"end": 176,
+												"name": "B"
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a wrapper's own type arguments break on width - 100 stays flat",
+							"start": 20,
+							"end": 85
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 241,
+					"end": 360,
+					"expression": {
+						"type": "CallExpression",
+						"start": 241,
+						"end": 359,
+						"callee": {
+							"type": "Identifier",
+							"start": 241,
+							"end": 251,
+							"name": "beforeEach"
+						},
+						"arguments": [
+							{
+								"type": "CallExpression",
+								"start": 252,
+								"end": 358,
+								"callee": {
+									"type": "Identifier",
+									"start": 252,
+									"end": 261,
+									"name": "fakeAsync"
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 340,
+										"end": 357,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 346,
+											"end": 357,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 350,
+													"end": 354,
+													"expression": {
+														"type": "CallExpression",
+														"start": 350,
+														"end": 353,
+														"callee": {
+															"type": "Identifier",
+															"start": 350,
+															"end": 351,
+															"name": "a"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												}
+											]
+										}
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 261,
+									"end": 339,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 265,
+											"end": 331,
+											"typeName": {
+												"type": "Identifier",
+												"start": 265,
+												"end": 331,
+												"name": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+											}
+										},
+										{
+											"type": "TSTypeReference",
+											"start": 335,
+											"end": 336,
+											"typeName": {
+												"type": "Identifier",
+												"start": 335,
+												"end": 336,
+												"name": "B"
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " 101 - the type-argument list breaks",
+							"start": 201,
+							"end": 239
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

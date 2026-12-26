@@ -1,0 +1,433 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 457,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a comment in the grouping parens around a wrapper's name prints ahead of the wrapper, where",
+			"start": 20,
+			"end": 114
+		},
+		{
+			"type": "Line",
+			"value": " it is attached to the argument, so the call is no test call and breaks its arguments out",
+			"start": 116,
+			"end": 207
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 225,
+			"end": 232
+		},
+		{
+			"type": "Block",
+			"value": "* c ",
+			"start": 285,
+			"end": 293
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 347,
+			"end": 354
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 405,
+			"end": 409
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 456,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 447,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 209,
+					"end": 267,
+					"expression": {
+						"type": "CallExpression",
+						"start": 209,
+						"end": 266,
+						"callee": {
+							"type": "Identifier",
+							"start": 209,
+							"end": 211,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 215,
+								"end": 221,
+								"value": "text",
+								"raw": "'text'"
+							},
+							{
+								"type": "CallExpression",
+								"start": 233,
+								"end": 263,
+								"callee": {
+									"type": "Identifier",
+									"start": 233,
+									"end": 242,
+									"name": "fakeAsync"
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 243,
+										"end": 262,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 249,
+											"end": 262,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 254,
+													"end": 258,
+													"expression": {
+														"type": "CallExpression",
+														"start": 254,
+														"end": 257,
+														"callee": {
+															"type": "Identifier",
+															"start": 254,
+															"end": 255,
+															"name": "a"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												}
+											]
+										}
+									}
+								],
+								"optional": false,
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c ",
+										"start": 225,
+										"end": 232
+									}
+								]
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a comment in the grouping parens around a wrapper's name prints ahead of the wrapper, where",
+							"start": 20,
+							"end": 114
+						},
+						{
+							"type": "Line",
+							"value": " it is attached to the argument, so the call is no test call and breaks its arguments out",
+							"start": 116,
+							"end": 207
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 269,
+					"end": 331,
+					"expression": {
+						"type": "CallExpression",
+						"start": 269,
+						"end": 330,
+						"callee": {
+							"type": "Identifier",
+							"start": 269,
+							"end": 271,
+							"name": "it"
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 275,
+								"end": 281,
+								"value": "text",
+								"raw": "'text'"
+							},
+							{
+								"type": "CallExpression",
+								"start": 294,
+								"end": 327,
+								"callee": {
+									"type": "Identifier",
+									"start": 294,
+									"end": 300,
+									"name": "inject"
+								},
+								"arguments": [
+									{
+										"type": "ArrayExpression",
+										"start": 301,
+										"end": 304,
+										"elements": [
+											{
+												"type": "Identifier",
+												"start": 302,
+												"end": 303,
+												"name": "A"
+											}
+										]
+									},
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 306,
+										"end": 326,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [
+											{
+												"type": "Identifier",
+												"start": 307,
+												"end": 308,
+												"name": "a"
+											}
+										],
+										"body": {
+											"type": "BlockStatement",
+											"start": 313,
+											"end": 326,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 318,
+													"end": 322,
+													"expression": {
+														"type": "CallExpression",
+														"start": 318,
+														"end": 321,
+														"callee": {
+															"type": "Identifier",
+															"start": 318,
+															"end": 319,
+															"name": "a"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												}
+											]
+										}
+									}
+								],
+								"optional": false,
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": "* c ",
+										"start": 285,
+										"end": 293
+									}
+								]
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 333,
+					"end": 389,
+					"expression": {
+						"type": "CallExpression",
+						"start": 333,
+						"end": 388,
+						"callee": {
+							"type": "Identifier",
+							"start": 333,
+							"end": 343,
+							"name": "beforeEach"
+						},
+						"arguments": [
+							{
+								"type": "CallExpression",
+								"start": 355,
+								"end": 385,
+								"callee": {
+									"type": "Identifier",
+									"start": 355,
+									"end": 364,
+									"name": "fakeAsync"
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 365,
+										"end": 384,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 371,
+											"end": 384,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 376,
+													"end": 380,
+													"expression": {
+														"type": "CallExpression",
+														"start": 376,
+														"end": 379,
+														"callee": {
+															"type": "Identifier",
+															"start": 376,
+															"end": 377,
+															"name": "a"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												}
+											]
+										}
+									}
+								],
+								"optional": false,
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c ",
+										"start": 347,
+										"end": 354
+									}
+								]
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 391,
+					"end": 446,
+					"expression": {
+						"type": "CallExpression",
+						"start": 391,
+						"end": 445,
+						"callee": {
+							"type": "Identifier",
+							"start": 391,
+							"end": 401,
+							"name": "beforeEach"
+						},
+						"arguments": [
+							{
+								"type": "CallExpression",
+								"start": 412,
+								"end": 442,
+								"callee": {
+									"type": "Identifier",
+									"start": 412,
+									"end": 421,
+									"name": "fakeAsync"
+								},
+								"arguments": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 422,
+										"end": 441,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 428,
+											"end": 441,
+											"body": [
+												{
+													"type": "ExpressionStatement",
+													"start": 433,
+													"end": 437,
+													"expression": {
+														"type": "CallExpression",
+														"start": 433,
+														"end": 436,
+														"callee": {
+															"type": "Identifier",
+															"start": 433,
+															"end": 434,
+															"name": "a"
+														},
+														"arguments": [],
+														"optional": false
+													}
+												}
+											]
+										}
+									}
+								],
+								"optional": false,
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c",
+										"start": 405,
+										"end": 409
+									}
+								]
+							}
+						],
+						"optional": false
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

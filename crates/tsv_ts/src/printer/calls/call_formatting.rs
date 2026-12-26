@@ -27,7 +27,10 @@ use super::arg_wrapping::{
 };
 use super::expand_last::{ArgOwner, try_expand_last_arg};
 use super::module_paths::{get_module_path_chain_break, is_module_path_no_break};
-use super::test_patterns::{build_test_callee_flat_doc, test_call_flat_layout_applies};
+use super::test_patterns::{
+    angular_test_wrapper, build_test_callee_flat_doc, test_call_flat_layout_applies,
+    test_wrapper_flat_layout_applies,
+};
 use crate::ast;
 use crate::printer::comments::ShareSite;
 use crate::printer::expressions::functions::{
@@ -66,13 +69,33 @@ use tsv_lang::doc::arena::DocId;
 /// split needs no such thing: its tail is one token the head simply concatenates.) On the
 /// unsplit path — every call with no `//` in that gap — the head is handed straight through
 /// and the shape is unchanged.
+///
+/// Test function calls (`it`, `test.only`, `describe`, …) stay on one line even past the print
+/// width — unless an argument carries a comment, which makes the call no test call at all, as in
+/// prettier. Asked ONCE, here, and handed down: the flat CALLEE and the flat LAYOUT are two
+/// halves of one decision, and a second [`test_call_flat_layout_applies`] call is a second
+/// question that can answer differently.
 pub(super) fn build_call_doc_with_wrapping(
     printer: &Printer<'_>,
     call: &ast::CallExpression,
     span: Span,
 ) -> DocId {
+    let test_call_flat = test_call_flat_layout_applies(call, span, printer);
+    build_call_doc_laid_out(printer, call, span, test_call_flat)
+}
+
+/// [`build_call_doc_with_wrapping`] past its test-call question, `test_call_flat` being the
+/// answer: that function's own, or `true` for an Angular wrapper standing in a test call
+/// ([`build_test_call_args_doc`]), which takes the flat layout from its parent and could not
+/// ask for it here.
+fn build_call_doc_laid_out(
+    printer: &Printer<'_>,
+    call: &ast::CallExpression,
+    span: Span,
+    test_call_flat: bool,
+) -> DocId {
     let d = printer.d();
-    let head = build_call_head(printer, call, span);
+    let head = build_call_head(printer, call, span, test_call_flat);
     let Some((split_start, paren)) = head.gap.paren_split else {
         return build_call_args_doc(printer, call, span, head.doc, &head);
     };
@@ -88,9 +111,8 @@ struct CallHead {
     doc: DocId,
     /// The one [`super::CalleeGap`] derivation both halves read.
     gap: CalleeGap,
-    /// Whether the call takes the test-call flat layout ([`test_call_flat_layout_applies`]) —
-    /// asked ONCE (see below) and re-read by the layout and by the argument side's blank-line
-    /// question.
+    /// Whether the call takes the test-call flat layout — [`build_call_doc_laid_out`]'s answer,
+    /// re-read by the layout and by the argument side's blank-line question.
     test_call_flat: bool,
     /// The argument list opens with `?.(` because the `?.` fused into it.
     fuse_optional: bool,
@@ -99,18 +121,17 @@ struct CallHead {
     ungroup_args: bool,
 }
 
-fn build_call_head(printer: &Printer<'_>, call: &ast::CallExpression, span: Span) -> CallHead {
+fn build_call_head(
+    printer: &Printer<'_>,
+    call: &ast::CallExpression,
+    span: Span,
+    test_call_flat: bool,
+) -> CallHead {
     let d = printer.d();
 
     // Read before the callee is built, which re-arms the target for the callee's own span.
     let ungroup_args = printer.long_curried_target.get() == Some(span);
 
-    // Test function calls (`it`, `test.only`, `describe`, …) stay on one line even past
-    // the print width — unless an argument carries a comment, which makes the call no test
-    // call at all, as in prettier. Asked ONCE, here, and re-read by the layout branch below:
-    // the flat CALLEE and the flat LAYOUT are two halves of one decision, and a second
-    // `test_call_flat_layout_applies` call is a second question that can answer differently.
-    let test_call_flat = test_call_flat_layout_applies(call, span, printer);
     let callee_expr = printer.view.expr(call.callee);
 
     // Two callee positions print a required pair that keeps BOTH its gaps inside it: an
@@ -367,36 +388,8 @@ fn build_call_args_doc(
         };
         let paren_close = span.end;
 
-        // The callback's own parameter list stays flat. Prettier reaches the same place from
-        // the other side — its parameter printers ask `isTestCall` of the function's PARENT
-        // (`isParametersInTestCall`) — and tsv's printer has no parent link, so the call sets
-        // a one-shot flag on the way down instead. `is_test_call` has already established
-        // that argument 1 is the callback; its type-parameter builders peek the flag and its
-        // value-parameter builder spends it before building anything nested, so nothing below
-        // the callback's own signature sees it.
-        // The `set` per argument (rather than only at index 1) keeps the flag from surviving
-        // an argument that never consumed it.
-        //
-        // Keyed on the flat LAYOUT — this branch — and not on `is_test_call`, deliberately: the
-        // flat-parameter licence is the overrunning line's, and a call whose argument carries a
-        // comment is no test call at all (`test_call_args_comment_free`, prettier's
-        // `isTestCall`), so its callback's parameters break on width like any other call's, as
-        // prettier's do too. Both boundaries are
-        // pinned by `tests/fixtures/typescript/expressions/calls/test_call_expanded_params_long`;
-        // reasoning in docs/conformance_prettier.md §Print Width Philosophy.
-        let arg_docs: DocBuf = printer
-            .view
-            .expr_list(call.arguments)
-            .iter()
-            .enumerate()
-            .map(|(i, arg)| {
-                printer.test_call_flat_params.set(i == 1);
-                printer.build_expression_doc(printer.view.expr(*arg))
-            })
-            .collect();
-        printer.test_call_flat_params.set(false);
-
-        let mut parts: DocBuf = smallvec![callee, d.text("("), d.join_doc(arg_docs, d.text(", "))];
+        let mut parts: DocBuf =
+            smallvec![callee, d.text("("), build_test_call_args_doc(printer, call)];
 
         // The last-arg→`)` gap, per the canonical trailing-run rule: a block inline
         // before the `)`, a `//` deferred past it (the flat test-call quirk — prettier
@@ -663,6 +656,61 @@ fn build_call_args_doc(
         return ArgOpener::callee(d, callee).soft_list(d, arg_parts);
     }
     wrap_call_with_soft_breaks(d, callee, arg_parts)
+}
+
+/// The arguments of a call in the test-call flat layout, joined with `", "` and no break.
+///
+/// **The callback's own parameter list stays flat.** Prettier reaches the same place from
+/// the other side — its parameter printers ask `isTestCall` of the function's PARENT
+/// (`isParametersInTestCall`) — and tsv's printer has no parent link, so the call sets
+/// a one-shot flag on the way down instead ([`Printer::test_call_flat_params`]). In a test call
+/// whose argument 1 is no Angular wrapper, that argument is the callback
+/// ([`super::test_patterns::is_test_call`]); its type-parameter builders peek the flag and its
+/// value-parameter builder spends it before building anything nested, so nothing below
+/// the callback's own signature sees it.
+/// The `set` per argument (rather than only at index 1) keeps the flag from surviving
+/// an argument that never consumed it.
+///
+/// Keyed on the flat LAYOUT and not on `is_test_call`, deliberately: the
+/// flat-parameter licence is the overrunning line's, and a call whose argument carries a
+/// comment is no test call at all (`test_call_args_comment_free`, prettier's
+/// `isTestCall`), so its callback's parameters break on width like any other call's, as
+/// prettier's do too. Both boundaries are
+/// pinned by `tests/fixtures/typescript/expressions/calls/test_call_expanded_params_long`;
+/// reasoning in docs/conformance_prettier.md §Print Width Philosophy.
+///
+/// **An Angular wrapper** (`it('…', fakeAsync(() => {…}))`, `beforeEach(inject(…))`) takes the
+/// flat layout itself where it holds one callback ([`test_wrapper_flat_layout_applies`]), and
+/// its callback never sees the flag: prettier's parameter printers ask `isTestCall` of the
+/// wrapper without the wrapper's own parent, which is what would make it one, so the callback's
+/// parameters break on width. The wrapper's layout is handed to its builder as an argument for
+/// the same reason a flag won't do — a wrapper anywhere else is an ordinary call.
+///
+/// Out of line: only a test call pays for this frame, not every call the printer nests through.
+#[inline(never)]
+fn build_test_call_args_doc(printer: &Printer<'_>, call: &ast::CallExpression) -> DocId {
+    let d = printer.d();
+    let arg_docs: DocBuf = printer
+        .view
+        .expr_list(call.arguments)
+        .iter()
+        .enumerate()
+        .map(|(i, arg)| {
+            let arg = printer.view.expr(*arg);
+            let wrapper = angular_test_wrapper(arg, printer);
+            printer
+                .test_call_flat_params
+                .set(i == 1 && wrapper.is_none());
+            match wrapper {
+                Some(wrapper) if test_wrapper_flat_layout_applies(wrapper, arg.span(), printer) => {
+                    build_call_doc_laid_out(printer, wrapper, arg.span(), true)
+                }
+                _ => printer.build_expression_doc(arg),
+            }
+        })
+        .collect();
+    printer.test_call_flat_params.set(false);
+    d.join_doc(arg_docs, d.text(", "))
 }
 
 /// Close the lone argument's `argument`→`)` gap.
