@@ -1,0 +1,503 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 540,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A module path call with a comment in its callee breaks at the comment, and the head stays on",
+			"start": 20,
+			"end": 115
+		},
+		{
+			"type": "Line",
+			"value": " the `=` line",
+			"start": 117,
+			"end": 132
+		},
+		{
+			"type": "Line",
+			"value": " `require.resolve()`, own-line `//`",
+			"start": 135,
+			"end": 172
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 195,
+			"end": 199
+		},
+		{
+			"type": "Line",
+			"value": " `require.resolve()`, same-line `//`",
+			"start": 219,
+			"end": 257
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 278,
+			"end": 282
+		},
+		{
+			"type": "Line",
+			"value": " `require.resolve()`, block",
+			"start": 302,
+			"end": 331
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 352,
+			"end": 359
+		},
+		{
+			"type": "Line",
+			"value": " `await import()`, `//`",
+			"start": 379,
+			"end": 404
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 423,
+			"end": 427
+		},
+		{
+			"type": "Line",
+			"value": " Assignment",
+			"start": 445,
+			"end": 458
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 475,
+			"end": 479
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 510,
+			"end": 514
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 539,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 530,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 174,
+					"end": 216,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 180,
+							"end": 215,
+							"id": {
+								"type": "Identifier",
+								"start": 180,
+								"end": 182,
+								"name": "v1"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 185,
+								"end": 215,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 185,
+									"end": 210,
+									"object": {
+										"type": "Identifier",
+										"start": 185,
+										"end": 192,
+										"name": "require"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 203,
+										"end": 210,
+										"name": "resolve",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 195,
+												"end": 199
+											}
+										]
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Literal",
+										"start": 211,
+										"end": 214,
+										"value": "x",
+										"raw": "'x'"
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A module path call with a comment in its callee breaks at the comment, and the head stays on",
+							"start": 20,
+							"end": 115
+						},
+						{
+							"type": "Line",
+							"value": " the `=` line",
+							"start": 117,
+							"end": 132
+						},
+						{
+							"type": "Line",
+							"value": " `require.resolve()`, own-line `//`",
+							"start": 135,
+							"end": 172
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 259,
+					"end": 299,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 265,
+							"end": 298,
+							"id": {
+								"type": "Identifier",
+								"start": 265,
+								"end": 267,
+								"name": "v2"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 270,
+								"end": 298,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 270,
+									"end": 293,
+									"object": {
+										"type": "Identifier",
+										"start": 270,
+										"end": 277,
+										"name": "require",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 278,
+												"end": 282
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 286,
+										"end": 293,
+										"name": "resolve"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Literal",
+										"start": 294,
+										"end": 297,
+										"value": "x",
+										"raw": "'x'"
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " `require.resolve()`, same-line `//`",
+							"start": 219,
+							"end": 257
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 333,
+					"end": 376,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 339,
+							"end": 375,
+							"id": {
+								"type": "Identifier",
+								"start": 339,
+								"end": 341,
+								"name": "v3"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 344,
+								"end": 375,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 344,
+									"end": 370,
+									"object": {
+										"type": "Identifier",
+										"start": 344,
+										"end": 351,
+										"name": "require",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 352,
+												"end": 359
+											}
+										]
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 363,
+										"end": 370,
+										"name": "resolve"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Literal",
+										"start": 371,
+										"end": 374,
+										"value": "x",
+										"raw": "'x'"
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " `require.resolve()`, block",
+							"start": 302,
+							"end": 331
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 406,
+					"end": 442,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 412,
+							"end": 441,
+							"id": {
+								"type": "Identifier",
+								"start": 412,
+								"end": 414,
+								"name": "v4"
+							},
+							"init": {
+								"type": "AwaitExpression",
+								"start": 417,
+								"end": 441,
+								"argument": {
+									"type": "ImportExpression",
+									"start": 430,
+									"end": 441,
+									"source": {
+										"type": "Literal",
+										"start": 437,
+										"end": 440,
+										"value": "x",
+										"raw": "'x'"
+									},
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 423,
+											"end": 427
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " `await import()`, `//`",
+							"start": 379,
+							"end": 404
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 460,
+					"end": 496,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 460,
+						"end": 495,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 460,
+							"end": 462,
+							"name": "v5"
+						},
+						"right": {
+							"type": "CallExpression",
+							"start": 465,
+							"end": 495,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 465,
+								"end": 490,
+								"object": {
+									"type": "Identifier",
+									"start": 465,
+									"end": 472,
+									"name": "require"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 483,
+									"end": 490,
+									"name": "resolve",
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 475,
+											"end": 479
+										}
+									]
+								},
+								"computed": false,
+								"optional": false
+							},
+							"arguments": [
+								{
+									"type": "Literal",
+									"start": 491,
+									"end": 494,
+									"value": "x",
+									"raw": "'x'"
+								}
+							],
+							"optional": false
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Assignment",
+							"start": 445,
+							"end": 458
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 499,
+					"end": 529,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 499,
+						"end": 528,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 499,
+							"end": 501,
+							"name": "v6"
+						},
+						"right": {
+							"type": "AwaitExpression",
+							"start": 504,
+							"end": 528,
+							"argument": {
+								"type": "ImportExpression",
+								"start": 517,
+								"end": 528,
+								"source": {
+									"type": "Literal",
+									"start": 524,
+									"end": 527,
+									"value": "x",
+									"raw": "'x'"
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c",
+										"start": 510,
+										"end": 514
+									}
+								]
+							}
+						}
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

@@ -9,7 +9,7 @@ governs every entry here live in [conformance_prettier.md](./conformance_prettie
 ## TypeScript
 
 - Nullable union type argument — ◆print_width — [return_type_generic_union_long](../tests/fixtures/typescript/declarations/function/return_type_generic_union_long_prettier_divergence/), [type_argument_nullable_union_annotation_long](../tests/fixtures/typescript/types/type_argument_nullable_union_annotation_long_prettier_divergence/), [type_argument_nested_nullable_union_long](../tests/fixtures/typescript/types/type_argument_nested_nullable_union_long_prettier_divergence/)
-- Module path calls — ◆print_width — [path_calls_long](../tests/fixtures/typescript/modules/imports/path_calls_long_prettier_divergence/)
+- Module path calls — ◆print_width ◆comment_preservation — [path_calls_long](../tests/fixtures/typescript/modules/imports/path_calls_long_prettier_divergence/), [require_trailing_comment_long](../tests/fixtures/typescript/modules/imports/require_trailing_comment_long_prettier_divergence/), [module_path_callee_comment](../tests/fixtures/typescript/modules/imports/module_path_callee_comment_prettier_divergence/)
 - Test-call wrapper type arguments — ◆print_width — [test_call_angular_wrapper_type_arguments_long](../tests/fixtures/typescript/expressions/calls/test_call_angular_wrapper_type_arguments_long_prettier_divergence/)
 - Instantiation expression parens — ◆prettier_bug — [instantiation_paren_type_args_follow](../tests/fixtures/typescript/typescript_specific/generics/instantiation_paren_type_args_follow_prettier_divergence/), [instantiation_target_paren](../tests/fixtures/typescript/expressions/assignment/instantiation_target_paren_svelte_prettier_divergence/), [instantiation_sealed_chain](../tests/fixtures/typescript/typescript_specific/generics/instantiation_sealed_chain_prettier_divergence/), [instantiation_paren_assertion_follow](../tests/fixtures/typescript/typescript_specific/generics/instantiation_paren_assertion_follow_prettier_divergence/)
 - Optional call's instantiation callee in a template — ◆design_choice — [optional_chain_instantiation_callee_template](../tests/fixtures/typescript/expressions/calls/optional_chain_instantiation_callee_template_prettier_divergence/)
@@ -1005,6 +1005,8 @@ not a fixed point), so both are pinned in
 **Module path calls**: Prettier special-cases `require`/`import` identifiers:
 
 - `require(string)`: Prettier keeps on one line regardless of length; tsv wraps at print width
+- `require(…)` as an assigned value: Prettier never breaks after the `=` (`chooseLayout`'s `never-break-after-operator`, `print/assignment.js`), so a comment beside the path (`require(⏎\t'x' // c⏎)`) leaves the line up to `(` over width, or breaks the binding instead; tsv breaks after the `=` once that line passes the print width, as it does for any call
+- `require⏎// c⏎.resolve(string)` and `await // c⏎import(string)` as an assigned value: Prettier moves an own-line comment in `require.resolve` ahead of the value, breaks after the `=` for a same-line `//`, and keeps the call whole behind a block; behind `await` it leaves `import` flush with the statement. tsv breaks at the comment, a block in `require.resolve` included, indents what follows and keeps the head on the `=` line
 - `require.resolve.paths(string)`: Prettier breaks at `.paths` chain; tsv expands call arguments
 - `import.meta.resolve(string)`: Prettier breaks at `.resolve` chain; tsv expands call arguments
 

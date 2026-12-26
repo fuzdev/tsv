@@ -1366,8 +1366,8 @@ fn build_call_with_arg_comments(
     // propagating breaks to parent (e.g., assignment) during fits().
     if force_expansion {
         // No trailing comma after the last arg (trailingComma: 'none').
-        // Use hardlines for the expansion. The assignment should use NeverBreakAfterOperator
-        // for calls since they handle their own expansion.
+        // Use hardlines for the expansion. An assigned call still lays out by width: the line
+        // up to the `(` is what an enclosing `=` measures.
         // Wrap in group_break so line() separators between non-commented args
         // are forced to Break mode (newlines). Without this, when the call doc
         // is used as a body_doc inside chain_args or other contexts that render

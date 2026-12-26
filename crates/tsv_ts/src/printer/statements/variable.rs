@@ -334,26 +334,6 @@ impl<'a> Printer<'a> {
         let is_arrow_with_breakable_left =
             matches!(init.kind, ExpressionKind::ArrowFunctionExpression(_)) && *can_break_left;
 
-        // Calls and imports with trailing comments expand internally and should not use fluid layout
-        let is_call_with_trailing_comments =
-            if let ExpressionKind::CallExpression(call) = &init.kind {
-                self.view
-                    .expr_list(call.arguments)
-                    .last()
-                    .is_some_and(|last_arg| {
-                        self.has_line_comments_between(
-                            self.view.expr(*last_arg).span().end,
-                            init.span.end,
-                        )
-                    })
-            } else {
-                false
-            };
-
-        // Import expressions with trailing comments also expand internally
-        // (handles `await import('./x' // comment)`)
-        let is_import_with_trailing_comments = self.has_import_with_trailing_comments(init);
-
         // Call chains AND member-only chains with line comments should NOT be
         // treated as fluid / break-after-operator. The chain formatter breaks
         // internally at the comment location, so keep the chain with `=`
@@ -369,12 +349,12 @@ impl<'a> Printer<'a> {
             || self.has_breaking_comments_in_member_chain(init))
             && !self.left_spine_shell_has_own_line_comment(init);
 
-        // Combined flag for expressions with trailing comments that expand internally
-        let has_trailing_comment_expansion =
-            is_call_with_trailing_comments || is_import_with_trailing_comments;
-
-        // Common exclusion: layout strategies don't apply when the init has trailing
-        // comment expansion or line comments in a chain — those need special handling.
+        // Common exclusion: layout strategies don't apply to a chain that breaks at its own
+        // comment, nor to a value whose shell a comment forces open.
+        //
+        // A comment inside a call's parentheses excludes nothing: it breaks the argument
+        // list around itself, and the `(` line is still the one the width measures
+        // (`call_last_arg_trailing_line_comment_long`, `module_path_call_comment_long`).
         //
         // An object, array, function or class initializer is as eligible as any other
         // value: prettier's `chooseLayout` has no notion of a value that "expands on its
@@ -387,7 +367,7 @@ impl<'a> Printer<'a> {
         // Withholding the layout from them left the binding as the only thing that could
         // shed width.
         //
-        // The third exclusion is the shared **retained VALUE shell** rule
+        // The second exclusion is the shared **retained VALUE shell** rule
         // ([`Printer::value_shell_forced_open`], the one statement of it — the
         // `build_assignment_layout` twin overrides its `BreakAfterOperator` with the same
         // predicate): the author's grouping parens survive because a `//` (or an own-line
@@ -401,8 +381,7 @@ impl<'a> Printer<'a> {
         // identically. Note the gate's existing wording above already claimed this shape —
         // "a chain whose own pair RETAINS the run hugging the `=`" — for the narrower
         // chain spelling alone; the predicate is what makes it true of every value kind.
-        let is_layout_eligible = !has_trailing_comment_expansion
-            && !has_breaking_comments_in_chain
+        let is_layout_eligible = !has_breaking_comments_in_chain
             && !self.value_shell_forced_open(init, declarator.span.end);
 
         // RHS expressions that should use break-after-operator layout.
@@ -423,7 +402,7 @@ impl<'a> Printer<'a> {
         // cancelling term here that `choose_layout` would lack. The string / poorly-
         // breakable pair is the twin's own `should_break_after_operator`, which asks it
         // of the value UNDER its wrappers (`!!chain`, `await chain`) as prettier does.
-        let should_break_after_op_rhs = is_module_path_fluid_call(self.view, init, self.source)
+        let should_break_after_op_rhs = is_module_path_fluid_call(init, self)
             || should_break_after_operator(init, self)
             // A SEQUENCE init breaks after the `=` and lays its operands out under
             // one indent, prettier's own `shouldBreakAfterOperator` switch arm —
@@ -688,7 +667,7 @@ impl<'a> Printer<'a> {
             // Prettier's `never-break-after-operator`: a simple value (`is_simple_value`)
             // under a binding that cannot break — a breakable one took the fluid arm above
             // — plus a value pinned to the `=` by the multi-line comment it owns, and the
-            // comment-expanding calls and chains `is_layout_eligible` excludes. The value
+            // comment-broken chains `is_layout_eligible` excludes. The value
             // rides the operator's line and breaks inside itself or not at all.
             parts.push(lhs_doc_with_comments(id_doc));
             parts.push(d.text(" = "));

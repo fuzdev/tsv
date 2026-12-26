@@ -1,0 +1,1561 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 3102,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A call value whose last argument is trailed by a `//` is no break point of its own: when the",
+			"start": 20,
+			"end": 115
+		},
+		{
+			"type": "Line",
+			"value": " line up to `(` is over width, the `=` breaks",
+			"start": 117,
+			"end": 164
+		},
+		{
+			"type": "Line",
+			"value": " Declarator, `(` line at 100",
+			"start": 167,
+			"end": 197
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 305,
+			"end": 309
+		},
+		{
+			"type": "Line",
+			"value": " Declarator, `(` line at 101",
+			"start": 316,
+			"end": 346
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 458,
+			"end": 462
+		},
+		{
+			"type": "Line",
+			"value": " Several arguments, `(` line at 100",
+			"start": 470,
+			"end": 507
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 624,
+			"end": 628
+		},
+		{
+			"type": "Line",
+			"value": " Several arguments, `(` line at 101",
+			"start": 635,
+			"end": 672
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 794,
+			"end": 798
+		},
+		{
+			"type": "Line",
+			"value": " Own-line comment, `(` line at 100",
+			"start": 806,
+			"end": 842
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 952,
+			"end": 956
+		},
+		{
+			"type": "Line",
+			"value": " Own-line comment, `(` line at 101",
+			"start": 963,
+			"end": 999
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1114,
+			"end": 1118
+		},
+		{
+			"type": "Line",
+			"value": " Member callee, `(` line at 100",
+			"start": 1126,
+			"end": 1159
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1267,
+			"end": 1271
+		},
+		{
+			"type": "Line",
+			"value": " Member callee, `(` line at 101",
+			"start": 1278,
+			"end": 1311
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1423,
+			"end": 1427
+		},
+		{
+			"type": "Line",
+			"value": " Optional call, `(` line at 100",
+			"start": 1435,
+			"end": 1468
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1576,
+			"end": 1580
+		},
+		{
+			"type": "Line",
+			"value": " Optional call, `(` line at 101",
+			"start": 1587,
+			"end": 1620
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1732,
+			"end": 1736
+		},
+		{
+			"type": "Line",
+			"value": " Object pattern, which stays whole, `(` line at 100",
+			"start": 1744,
+			"end": 1797
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1905,
+			"end": 1909
+		},
+		{
+			"type": "Line",
+			"value": " Object pattern, which stays whole, `(` line at 101",
+			"start": 1916,
+			"end": 1969
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 2081,
+			"end": 2085
+		},
+		{
+			"type": "Line",
+			"value": " Array pattern, which stays whole, `(` line at 100",
+			"start": 2093,
+			"end": 2145
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 2253,
+			"end": 2257
+		},
+		{
+			"type": "Line",
+			"value": " Array pattern, which stays whole, `(` line at 101",
+			"start": 2264,
+			"end": 2316
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 2428,
+			"end": 2432
+		},
+		{
+			"type": "Line",
+			"value": " Type annotation, which stays whole, `(` line at 100",
+			"start": 2440,
+			"end": 2494
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 2602,
+			"end": 2606
+		},
+		{
+			"type": "Line",
+			"value": " Type annotation, which stays whole, `(` line at 101",
+			"start": 2613,
+			"end": 2667
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 2779,
+			"end": 2783
+		},
+		{
+			"type": "Line",
+			"value": " Assignment, `(` line at 100",
+			"start": 2791,
+			"end": 2821
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 2929,
+			"end": 2933
+		},
+		{
+			"type": "Line",
+			"value": " Assignment, `(` line at 101",
+			"start": 2940,
+			"end": 2970
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 3082,
+			"end": 3086
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 3101,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 3092,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 199,
+					"end": 313,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 205,
+							"end": 312,
+							"id": {
+								"type": "Identifier",
+								"start": 205,
+								"end": 292,
+								"name": "v1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 295,
+								"end": 312,
+								"callee": {
+									"type": "Identifier",
+									"start": 295,
+									"end": 296,
+									"name": "f"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 300,
+										"end": 304,
+										"name": "aaaa",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 305,
+												"end": 309
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A call value whose last argument is trailed by a `//` is no break point of its own: when the",
+							"start": 20,
+							"end": 115
+						},
+						{
+							"type": "Line",
+							"value": " line up to `(` is over width, the `=` breaks",
+							"start": 117,
+							"end": 164
+						},
+						{
+							"type": "Line",
+							"value": " Declarator, `(` line at 100",
+							"start": 167,
+							"end": 197
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 348,
+					"end": 467,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 354,
+							"end": 466,
+							"id": {
+								"type": "Identifier",
+								"start": 354,
+								"end": 442,
+								"name": "v2aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 447,
+								"end": 466,
+								"callee": {
+									"type": "Identifier",
+									"start": 447,
+									"end": 448,
+									"name": "f"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 453,
+										"end": 457,
+										"name": "aaaa",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 458,
+												"end": 462
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Declarator, `(` line at 101",
+							"start": 316,
+							"end": 346
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 509,
+					"end": 632,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 515,
+							"end": 631,
+							"id": {
+								"type": "Identifier",
+								"start": 515,
+								"end": 602,
+								"name": "v3aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 605,
+								"end": 631,
+								"callee": {
+									"type": "Identifier",
+									"start": 605,
+									"end": 606,
+									"name": "f"
+								},
+								"arguments": [
+									{
+										"type": "ObjectExpression",
+										"start": 610,
+										"end": 618,
+										"properties": [
+											{
+												"type": "Property",
+												"start": 612,
+												"end": 616,
+												"method": false,
+												"shorthand": false,
+												"computed": false,
+												"key": {
+													"type": "Identifier",
+													"start": 612,
+													"end": 613,
+													"name": "k"
+												},
+												"value": {
+													"type": "Identifier",
+													"start": 615,
+													"end": 616,
+													"name": "v"
+												},
+												"kind": "init"
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 622,
+										"end": 623,
+										"name": "w",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 624,
+												"end": 628
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Several arguments, `(` line at 100",
+							"start": 470,
+							"end": 507
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 674,
+					"end": 803,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 680,
+							"end": 802,
+							"id": {
+								"type": "Identifier",
+								"start": 680,
+								"end": 768,
+								"name": "v4aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 773,
+								"end": 802,
+								"callee": {
+									"type": "Identifier",
+									"start": 773,
+									"end": 774,
+									"name": "f"
+								},
+								"arguments": [
+									{
+										"type": "ObjectExpression",
+										"start": 779,
+										"end": 787,
+										"properties": [
+											{
+												"type": "Property",
+												"start": 781,
+												"end": 785,
+												"method": false,
+												"shorthand": false,
+												"computed": false,
+												"key": {
+													"type": "Identifier",
+													"start": 781,
+													"end": 782,
+													"name": "k"
+												},
+												"value": {
+													"type": "Identifier",
+													"start": 784,
+													"end": 785,
+													"name": "v"
+												},
+												"kind": "init"
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 792,
+										"end": 793,
+										"name": "w",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 794,
+												"end": 798
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Several arguments, `(` line at 101",
+							"start": 635,
+							"end": 672
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 844,
+					"end": 960,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 850,
+							"end": 959,
+							"id": {
+								"type": "Identifier",
+								"start": 850,
+								"end": 937,
+								"name": "v5aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 940,
+								"end": 959,
+								"callee": {
+									"type": "Identifier",
+									"start": 940,
+									"end": 941,
+									"name": "f"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 945,
+										"end": 949,
+										"name": "aaaa"
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Own-line comment, `(` line at 100",
+							"start": 806,
+							"end": 842
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1001,
+					"end": 1123,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1007,
+							"end": 1122,
+							"id": {
+								"type": "Identifier",
+								"start": 1007,
+								"end": 1095,
+								"name": "v6aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1100,
+								"end": 1122,
+								"callee": {
+									"type": "Identifier",
+									"start": 1100,
+									"end": 1101,
+									"name": "f"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1106,
+										"end": 1110,
+										"name": "aaaa"
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c",
+							"start": 952,
+							"end": 956
+						},
+						{
+							"type": "Line",
+							"value": " Own-line comment, `(` line at 101",
+							"start": 963,
+							"end": 999
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1161,
+					"end": 1275,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1167,
+							"end": 1274,
+							"id": {
+								"type": "Identifier",
+								"start": 1167,
+								"end": 1250,
+								"name": "v7aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1253,
+								"end": 1274,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 1253,
+									"end": 1258,
+									"object": {
+										"type": "Identifier",
+										"start": 1253,
+										"end": 1256,
+										"name": "obj"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1257,
+										"end": 1258,
+										"name": "f"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1262,
+										"end": 1266,
+										"name": "aaaa",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 1267,
+												"end": 1271
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c",
+							"start": 1114,
+							"end": 1118
+						},
+						{
+							"type": "Line",
+							"value": " Member callee, `(` line at 100",
+							"start": 1126,
+							"end": 1159
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1313,
+					"end": 1432,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1319,
+							"end": 1431,
+							"id": {
+								"type": "Identifier",
+								"start": 1319,
+								"end": 1403,
+								"name": "v8aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1408,
+								"end": 1431,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 1408,
+									"end": 1413,
+									"object": {
+										"type": "Identifier",
+										"start": 1408,
+										"end": 1411,
+										"name": "obj"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 1412,
+										"end": 1413,
+										"name": "f"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1418,
+										"end": 1422,
+										"name": "aaaa",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 1423,
+												"end": 1427
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Member callee, `(` line at 101",
+							"start": 1278,
+							"end": 1311
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1470,
+					"end": 1584,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1476,
+							"end": 1583,
+							"id": {
+								"type": "Identifier",
+								"start": 1476,
+								"end": 1561,
+								"name": "v9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 1564,
+								"end": 1583,
+								"expression": {
+									"type": "CallExpression",
+									"start": 1564,
+									"end": 1583,
+									"callee": {
+										"type": "Identifier",
+										"start": 1564,
+										"end": 1565,
+										"name": "f"
+									},
+									"arguments": [
+										{
+											"type": "Identifier",
+											"start": 1571,
+											"end": 1575,
+											"name": "aaaa",
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 1576,
+													"end": 1580
+												}
+											]
+										}
+									],
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Optional call, `(` line at 100",
+							"start": 1435,
+							"end": 1468
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1622,
+					"end": 1741,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1628,
+							"end": 1740,
+							"id": {
+								"type": "Identifier",
+								"start": 1628,
+								"end": 1714,
+								"name": "v10aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							},
+							"init": {
+								"type": "ChainExpression",
+								"start": 1719,
+								"end": 1740,
+								"expression": {
+									"type": "CallExpression",
+									"start": 1719,
+									"end": 1740,
+									"callee": {
+										"type": "Identifier",
+										"start": 1719,
+										"end": 1720,
+										"name": "f"
+									},
+									"arguments": [
+										{
+											"type": "Identifier",
+											"start": 1727,
+											"end": 1731,
+											"name": "aaaa",
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c",
+													"start": 1732,
+													"end": 1736
+												}
+											]
+										}
+									],
+									"optional": true
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Optional call, `(` line at 101",
+							"start": 1587,
+							"end": 1620
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1799,
+					"end": 1913,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1805,
+							"end": 1912,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 1805,
+								"end": 1892,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 1807,
+										"end": 1885,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1807,
+											"end": 1885,
+											"name": "v11aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 1807,
+											"end": 1885,
+											"name": "v11aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 1887,
+										"end": 1890,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1887,
+											"end": 1890,
+											"name": "b11"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 1887,
+											"end": 1890,
+											"name": "b11"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 1895,
+								"end": 1912,
+								"callee": {
+									"type": "Identifier",
+									"start": 1895,
+									"end": 1896,
+									"name": "f"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 1900,
+										"end": 1904,
+										"name": "aaaa",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 1905,
+												"end": 1909
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Object pattern, which stays whole, `(` line at 100",
+							"start": 1744,
+							"end": 1797
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1971,
+					"end": 2090,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1977,
+							"end": 2089,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 1977,
+								"end": 2065,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 1979,
+										"end": 2058,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1979,
+											"end": 2058,
+											"name": "v12aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 1979,
+											"end": 2058,
+											"name": "v12aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 2060,
+										"end": 2063,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 2060,
+											"end": 2063,
+											"name": "b12"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 2060,
+											"end": 2063,
+											"name": "b12"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 2070,
+								"end": 2089,
+								"callee": {
+									"type": "Identifier",
+									"start": 2070,
+									"end": 2071,
+									"name": "f"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2076,
+										"end": 2080,
+										"name": "aaaa",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 2081,
+												"end": 2085
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Object pattern, which stays whole, `(` line at 101",
+							"start": 1916,
+							"end": 1969
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2147,
+					"end": 2261,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2153,
+							"end": 2260,
+							"id": {
+								"type": "ArrayPattern",
+								"start": 2153,
+								"end": 2240,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 2154,
+										"end": 2234,
+										"name": "v13aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									},
+									{
+										"type": "Identifier",
+										"start": 2236,
+										"end": 2239,
+										"name": "b13"
+									}
+								]
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 2243,
+								"end": 2260,
+								"callee": {
+									"type": "Identifier",
+									"start": 2243,
+									"end": 2244,
+									"name": "f"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2248,
+										"end": 2252,
+										"name": "aaaa",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 2253,
+												"end": 2257
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Array pattern, which stays whole, `(` line at 100",
+							"start": 2093,
+							"end": 2145
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2318,
+					"end": 2437,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2324,
+							"end": 2436,
+							"id": {
+								"type": "ArrayPattern",
+								"start": 2324,
+								"end": 2412,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 2325,
+										"end": 2406,
+										"name": "v14aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									},
+									{
+										"type": "Identifier",
+										"start": 2408,
+										"end": 2411,
+										"name": "b14"
+									}
+								]
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 2417,
+								"end": 2436,
+								"callee": {
+									"type": "Identifier",
+									"start": 2417,
+									"end": 2418,
+									"name": "f"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2423,
+										"end": 2427,
+										"name": "aaaa",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 2428,
+												"end": 2432
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Array pattern, which stays whole, `(` line at 101",
+							"start": 2264,
+							"end": 2316
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2496,
+					"end": 2610,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2502,
+							"end": 2609,
+							"id": {
+								"type": "Identifier",
+								"start": 2502,
+								"end": 2589,
+								"name": "v15aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 2577,
+									"end": 2589,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 2579,
+										"end": 2589,
+										"typeName": {
+											"type": "Identifier",
+											"start": 2579,
+											"end": 2583,
+											"name": "Aaaa"
+										},
+										"typeArguments": {
+											"type": "TSTypeParameterInstantiation",
+											"start": 2583,
+											"end": 2589,
+											"params": [
+												{
+													"type": "TSTypeReference",
+													"start": 2584,
+													"end": 2585,
+													"typeName": {
+														"type": "Identifier",
+														"start": 2584,
+														"end": 2585,
+														"name": "B"
+													}
+												},
+												{
+													"type": "TSTypeReference",
+													"start": 2587,
+													"end": 2588,
+													"typeName": {
+														"type": "Identifier",
+														"start": 2587,
+														"end": 2588,
+														"name": "C"
+													}
+												}
+											]
+										}
+									}
+								}
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 2592,
+								"end": 2609,
+								"callee": {
+									"type": "Identifier",
+									"start": 2592,
+									"end": 2593,
+									"name": "f"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2597,
+										"end": 2601,
+										"name": "aaaa",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 2602,
+												"end": 2606
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Type annotation, which stays whole, `(` line at 100",
+							"start": 2440,
+							"end": 2494
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2669,
+					"end": 2788,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2675,
+							"end": 2787,
+							"id": {
+								"type": "Identifier",
+								"start": 2675,
+								"end": 2763,
+								"name": "v16aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 2751,
+									"end": 2763,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 2753,
+										"end": 2763,
+										"typeName": {
+											"type": "Identifier",
+											"start": 2753,
+											"end": 2757,
+											"name": "Aaaa"
+										},
+										"typeArguments": {
+											"type": "TSTypeParameterInstantiation",
+											"start": 2757,
+											"end": 2763,
+											"params": [
+												{
+													"type": "TSTypeReference",
+													"start": 2758,
+													"end": 2759,
+													"typeName": {
+														"type": "Identifier",
+														"start": 2758,
+														"end": 2759,
+														"name": "B"
+													}
+												},
+												{
+													"type": "TSTypeReference",
+													"start": 2761,
+													"end": 2762,
+													"typeName": {
+														"type": "Identifier",
+														"start": 2761,
+														"end": 2762,
+														"name": "C"
+													}
+												}
+											]
+										}
+									}
+								}
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 2768,
+								"end": 2787,
+								"callee": {
+									"type": "Identifier",
+									"start": 2768,
+									"end": 2769,
+									"name": "f"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 2774,
+										"end": 2778,
+										"name": "aaaa",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 2779,
+												"end": 2783
+											}
+										]
+									}
+								],
+								"optional": false
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Type annotation, which stays whole, `(` line at 101",
+							"start": 2613,
+							"end": 2667
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 2823,
+					"end": 2937,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 2823,
+						"end": 2936,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 2823,
+							"end": 2916,
+							"name": "v17aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+						},
+						"right": {
+							"type": "CallExpression",
+							"start": 2919,
+							"end": 2936,
+							"callee": {
+								"type": "Identifier",
+								"start": 2919,
+								"end": 2920,
+								"name": "f"
+							},
+							"arguments": [
+								{
+									"type": "Identifier",
+									"start": 2924,
+									"end": 2928,
+									"name": "aaaa",
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 2929,
+											"end": 2933
+										}
+									]
+								}
+							],
+							"optional": false
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Assignment, `(` line at 100",
+							"start": 2791,
+							"end": 2821
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 2972,
+					"end": 3091,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 2972,
+						"end": 3090,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 2972,
+							"end": 3066,
+							"name": "v18aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+						},
+						"right": {
+							"type": "CallExpression",
+							"start": 3071,
+							"end": 3090,
+							"callee": {
+								"type": "Identifier",
+								"start": 3071,
+								"end": 3072,
+								"name": "f"
+							},
+							"arguments": [
+								{
+									"type": "Identifier",
+									"start": 3077,
+									"end": 3081,
+									"name": "aaaa",
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c",
+											"start": 3082,
+											"end": 3086
+										}
+									]
+								}
+							],
+							"optional": false
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Assignment, `(` line at 101",
+							"start": 2940,
+							"end": 2970
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

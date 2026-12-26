@@ -202,18 +202,26 @@ impl Printer<'_> {
 /// Patterns:
 /// - `require.resolve(stringLiteral)`
 /// - `await import(stringLiteral)`
-pub(crate) fn is_module_path_fluid_call(
-    view: AstView<'_>,
-    expr: &ast::Expression,
-    source: &str,
-) -> bool {
+///
+/// A comment beside the path, on either side of it, is a break point inside the parentheses,
+/// so such a call lays out as any other (prettier's `isSimpleModuleImport` refuses it too).
+/// So does one a comment ahead of the parentheses breaks: any in `require.resolve`, whose
+/// member chain breaks at it (`require /* c */.resolve('x')`), and a `//` behind the `await`.
+/// A block there (`await /* c */ import('x')`) adds no break point, and the call still keeps
+/// together.
+pub(crate) fn is_module_path_fluid_call(expr: &ast::Expression, printer: &Printer<'_>) -> bool {
+    let view = printer.view;
+    let source = printer.source;
     // Check for `await import(string)` — single-arg only (no options)
     if let ast::ExpressionKind::AwaitExpression(await_expr) = &expr.kind
         && let ast::ExpressionKind::ImportExpression(import_expr) =
             &view.expr(await_expr.argument).kind
         && import_expr.options.is_none()
     {
-        return is_string_literal(view.expr(import_expr.source));
+        let import_span = view.expr(await_expr.argument).span;
+        return is_string_literal(view.expr(import_expr.source))
+            && !printer.has_line_comments_between(expr.span.start, import_span.start)
+            && !printer.has_comments_on_page_between(import_span.start, import_span.end);
     }
 
     let ast::ExpressionKind::CallExpression(call) = &expr.kind else {
@@ -235,7 +243,7 @@ pub(crate) fn is_module_path_fluid_call(
         && let ast::ExpressionKind::Identifier(require_id) = &view.expr(member.object).kind
         && require_id.name(source, view) == "require"
     {
-        return true;
+        return !printer.has_comments_on_page_between(expr.span.start, expr.span.end);
     }
 
     false

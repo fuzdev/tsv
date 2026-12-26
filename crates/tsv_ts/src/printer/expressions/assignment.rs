@@ -1665,31 +1665,6 @@ impl<'a> Printer<'a> {
         chain_has_calls(self.view, expr) && self.has_breaking_comments_in_chain(expr)
     }
 
-    /// Check if an expression contains an import expression with trailing comments.
-    ///
-    /// Import expressions with trailing comments (e.g., `import('./x' // comment)` or
-    /// `import('./x' /* comment */)` or `import('./x', {opts} // comment)`)
-    /// expand internally and should not use fluid layout. The import itself handles
-    /// its own expansion, so the assignment should use default layout.
-    /// Handles both direct imports and `await import(...)`.
-    pub(in crate::printer) fn has_import_with_trailing_comments(&self, expr: &Expression) -> bool {
-        match &expr.kind {
-            ExpressionKind::ImportExpression(import) => {
-                let paren_close = expr.span.end;
-                // Check for comments after the last argument (source or options)
-                let last_arg_end = import.options.as_ref().map_or_else(
-                    || self.view.expr(import.source).span().end,
-                    |opts| self.view.expr(*opts).span().end,
-                );
-                self.has_comments_to_emit_between(last_arg_end, paren_close)
-            }
-            ExpressionKind::AwaitExpression(await_expr) => {
-                self.has_import_with_trailing_comments(self.view.expr(await_expr.argument))
-            }
-            _ => false,
-        }
-    }
-
     /// Check for comments a chain (calls, members, non-null) breaks at — a line comment, or an
     /// own-line block before a lookup's `[` — in a loop down the spine, not a recursion, since a
     /// frame per link is what the stack contract prices.
