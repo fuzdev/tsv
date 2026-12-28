@@ -1,5 +1,6 @@
 /**
- * In-process fakes the harvest suites share: `git` answering `rev-parse` from a table, and the
+ * In-process fakes the harvest suites share: `git` answering `rev-parse` from a table (and the
+ * snapshot's `status`), and the
  * checkout's files as a map that records every write and directory made. Test support only,
  * imported by the `*_test.ts` suites beside each harvest.
  *
@@ -10,15 +11,22 @@ import { GATE_CHECKOUT_IDS } from './gate_counts.ts';
 import type { StampGit, StampWrites } from './harvest_stamp.ts';
 
 /** A `git` whose `-C <repo> rev-parse <rev>` answers `ids[repo]` (or `ids['<repo>:<tree>']`
- * for `HEAD:<tree>`), and fails for a repo the table doesn't hold, recording each argv. */
+ * for `HEAD:<tree>`), and fails for a repo the table doesn't hold, recording each argv. A
+ * `status` answers `status` (`--porcelain -z` text), or fails when it is `null`. */
 export const fake_stamp_git = (
-	ids: Record<string, string>
+	ids: Record<string, string>,
+	status: string | null = ''
 ): StampGit & { calls: Array<ReadonlyArray<string>> } => {
 	const calls: Array<ReadonlyArray<string>> = [];
 	return {
 		calls,
 		out: async (args) => {
 			calls.push(args);
+			if (args.includes('status')) {
+				return status === null
+					? { kind: 'exited', code: 128, stdout: '' }
+					: { kind: 'exited', code: 0, stdout: status };
+			}
 			const [, repo, , rev] = args;
 			const key = rev === 'HEAD' ? repo! : `${repo}:${rev!.slice('HEAD:'.length)}`;
 			const id = ids[key];

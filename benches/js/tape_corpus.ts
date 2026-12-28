@@ -21,7 +21,8 @@
  * to the wire (printback, and the transcoder as canonicalizer — a failure is the reply's
  * `direct:` error), and both decoder paths must read it back to the same tree
  * (`grade_direct_tape`).
- * The run fails on an empty corpus, and on a run that graded no file.
+ * The run fails on an empty corpus, on a snapshot with uncommitted changes, and on a run that
+ * graded no file.
  *
  * **The hot-shape list.** The author's own collections (manifest `origin: own`, held off the
  * perf bench) are also counted, per language, by the fast shape each record takes — the census
@@ -37,7 +38,7 @@
  *
  * Runs under Node (`benches/js/roots/tape_corpus.ts`, which binds the program): its reach is the
  * corpus, read through the corpus loader, the checkout's schema files, and the checkout's
- * `target/corpus/tsv_debug` (`TapeCorpusDeps`). It writes nothing but, under `--update-hot`,
+ * `target/corpus/tsv_debug` and `git` (`TapeCorpusDeps`). It writes nothing but, under `--update-hot`,
  * the hot-shape list.
  *
  * @module
@@ -61,17 +62,21 @@ import {
 	TAPE_SHAPES_PATH
 } from '../../scripts/tape_schema.ts';
 import { CORPORA_COLLECTIONS, is_collection_path } from './lib/corpora.ts';
+import { check_corpora_snapshot } from './lib/corpora_snapshot.ts';
 import {
 	corpus_file_origin_resolver,
 	CorpusLoader,
 	log_unplaced_collections
 } from './lib/corpus.ts';
+import type { StampGit } from './lib/harvest_stamp.ts';
 import { type TsvDebugProgram, TsvDebugServer } from './lib/tsv_debug_server.ts';
 
 /** What `run_tape_corpus` reaches beyond the corpus loader's reads. */
 export interface TapeCorpusDeps {
 	/** Makes the checkout's `target/corpus/tsv_debug`, called once its freshness guard passed. */
 	open_tsv_debug: () => TsvDebugProgram;
+	/** `git` in the checkout, asked whether the snapshot is as committed. */
+	git: StampGit;
 	/** Writes the hot-shape list's text (`TAPE_HOT_PATH`), under `--update-hot` alone. */
 	write_hot_list: (text: string) => Promise<void>;
 }
@@ -107,6 +112,7 @@ export async function run_tape_corpus(
 		console.error(`unknown argument(s) ${unknown.join(' ')} — tape:corpus takes [--update-hot]`);
 		return 2;
 	}
+	if (!(await check_corpora_snapshot(deps.git, { update: update_hot }))) return 1;
 	const table = parse_ast_schema(
 		await readFile('crates/tsv_wasm/types/tsv_ast_schema.json', 'utf8')
 	);

@@ -69,6 +69,7 @@ const fake_deps = (
 		files?: Record<string, string>;
 		styles?: Record<string, string>;
 		tree?: string | null;
+		status?: string | null;
 	} = {}
 ) => {
 	const files = fake_files({ ...FILTER_SOURCE, ...options.files });
@@ -77,7 +78,8 @@ const fake_deps = (
 	let streams = 0;
 	const deps: SvelteStylesHarvestDeps = {
 		git: fake_stamp_git(
-			options.tree === null ? {} : { '../corpora:collections': options.tree ?? TREE }
+			options.tree === null ? {} : { '../corpora:collections': options.tree ?? TREE },
+			options.status
 		),
 		files,
 		corpus: {
@@ -169,6 +171,23 @@ test('no tree id refuses before anything is read', async () => {
 			'reads the corpora snapshot (git clone https://github.com/fuzdev/corpora ../corpora)'
 	]);
 	deepStrictEqual(run.files.log, []);
+});
+
+test('a modified snapshot is refused before the view is read', async () => {
+	const run = fake_deps({ status: ' M collections/big/c0.svelte\0' });
+	strictEqual(await run_svelte_styles_harvest(run.deps, []), 1);
+	strictEqual(run.streams(), 0);
+	ok(err.at(-1)!.includes('uncommitted changes, in big'), err.join('\n'));
+	deepStrictEqual(run.files.log, []);
+});
+
+test('a snapshot whose status fails is refused though its tree id reads, and nothing is stamped', async () => {
+	const run = fake_deps({ status: null });
+	strictEqual(await run_svelte_styles_harvest(run.deps, []), 1);
+	strictEqual(run.streams(), 0);
+	ok(err.at(-1)!.startsWith("✗ git can't read ../corpora, "), err.join('\n'));
+	deepStrictEqual(run.files.log, []);
+	deepStrictEqual(run.style_log, []);
 });
 
 test('a block from outside the snapshot fails, writing nothing', async () => {

@@ -75,6 +75,7 @@ import {
 import { crash_text, is_tsv_crash } from './lib/divergence/panic_errors.ts';
 import { first_line } from './lib/error_text.ts';
 import { fixture_document } from './lib/fixture_documents.ts';
+import { check_corpora_snapshot } from './lib/corpora_snapshot.ts';
 import { corpus_missing_entries, log_unplaced_collections } from './lib/corpus.ts';
 import { CorpusPinTally, grade_corpus_pins, type PinsFile } from './lib/corpus_pins.ts';
 import {
@@ -94,6 +95,7 @@ import {
 } from './lib/parse_diff.ts';
 import { bigint_replacer, span_only_replacer } from './lib/span_only.ts';
 import type { TsvDebugProgram } from './lib/tsv_debug_server.ts';
+import type { StampGit } from './lib/harvest_stamp.ts';
 import { type Language, LANGUAGES } from './lib/types.ts';
 import {
 	type InjectKind,
@@ -108,6 +110,8 @@ export interface CorpusCompareParseDeps {
 	init_implementations: InitCompareImplementations;
 	/** Makes the checkout's `target/corpus/tsv_debug`, called once its freshness guard passed. */
 	open_tsv_debug: () => TsvDebugProgram;
+	/** `git` in the checkout, which a full run asks whether the snapshot is as committed. */
+	git: StampGit;
 	/** `HOME`, for `~` and `--all`'s `~/dev`. */
 	home: string | undefined;
 	/** Where `--json` writes its report. */
@@ -817,6 +821,7 @@ export async function run_corpus_compare_parse(
 		);
 		return 1;
 	}
+	if (full_run && !(await check_corpora_snapshot(deps.git, { update: args.update }))) return 1;
 	if (fixtures_mode) {
 		console.log(
 			"Mode: fixture tree — each fixture's parse-pinned documents, at its `goal` marker's goal"

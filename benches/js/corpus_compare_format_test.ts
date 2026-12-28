@@ -17,6 +17,7 @@ import {
 	run_corpus_compare_format
 } from './corpus_compare_format.ts';
 import type { CompareImplementations } from './lib/compare_cli.ts';
+import { fake_stamp_git } from './lib/harvest_fakes.ts';
 import { TsvRejection } from './lib/divergence/panic_errors.ts';
 import { raise_wasm_trap } from './lib/wasm_trap_fakes.ts';
 
@@ -72,6 +73,7 @@ const fake_impls = (
 
 const deps = (impls: CompareImplementations | null): CorpusCompareFormatDeps => ({
 	init_implementations: async () => impls,
+	git: { out: () => Promise.reject(new Error('the snapshot is asked about by --all only')) },
 	home: '/home/nobody',
 	stdout: { write: async () => true },
 	pins: {
@@ -193,4 +195,43 @@ test('a file whose formatting loses content prettier keeps fails the run as a SA
 		lines.some((l) => l.includes('FAIL: 1 safety violations')),
 		lines.join('\n')
 	);
+});
+
+test('a full run over a modified snapshot is refused before any engine loads', async () => {
+	const lines = capture_console();
+	let loads = 0;
+	const dirty: CorpusCompareFormatDeps = {
+		...deps(null),
+		init_implementations: async () => {
+			loads++;
+			return null;
+		},
+		git: fake_stamp_git({}, ' M collections/kit/a.ts\0')
+	};
+	strictEqual(await run_corpus_compare_format(dirty, ['--all']), 1);
+	strictEqual(await run_corpus_compare_format(dirty, ['--all', '--update']), 1);
+	strictEqual(loads, 0);
+	strictEqual(lines.filter((l) => l.includes('uncommitted changes, in kit')).length, 2);
+});
+
+test("--update is refused over a snapshot git can't read, before any engine loads", async () => {
+	const lines = capture_console();
+	let loads = 0;
+	const unread: CorpusCompareFormatDeps = {
+		...deps(null),
+		init_implementations: async () => {
+			loads++;
+			return null;
+		},
+		git: fake_stamp_git({}, null)
+	};
+	strictEqual(await run_corpus_compare_format(unread, ['--all', '--update']), 1);
+	strictEqual(loads, 0);
+	ok(
+		lines.some((l) => l.startsWith("✗ git can't read ../corpora, ")),
+		lines.join('\n')
+	);
+	// a run that only grades goes on, with a warning
+	strictEqual(await run_corpus_compare_format(unread, ['--all']), 1);
+	strictEqual(loads, 1);
 });

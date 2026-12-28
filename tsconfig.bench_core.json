@@ -21,6 +21,7 @@
 		"benches/js/lib/fixture_documents.ts",
 		"benches/js/lib/error_text.ts",
 		"benches/js/compose_reports.ts",
+		"benches/js/lib/corpora_snapshot.ts",
 		"benches/js/lib/corpus_collections.ts",
 		"benches/js/lib/corpus_pins.ts",
 		"benches/js/lib/diff_path.ts",

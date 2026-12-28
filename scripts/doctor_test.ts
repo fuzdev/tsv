@@ -10,6 +10,7 @@ import { deepStrictEqual, ok, strictEqual } from 'node:assert';
 import { FsError } from '@fuzdev/gro/fs_error.ts';
 import { afterEach, beforeEach, describe, test, vi } from 'vitest';
 
+import { CORPORA_RESTORE } from '../benches/js/lib/corpora.ts';
 import { GATE_CHECKOUT_IDS } from '../benches/js/lib/gate_counts.ts';
 import { HARVEST_STAMPS } from '../benches/js/lib/harvest_stamp_table.ts';
 import { native_library_filename } from '../benches/js/lib/runtime.ts';
@@ -108,6 +109,8 @@ const FFI = native_library_filename('tsv_ffi');
 const NAPI = native_library_filename('tsv_napi');
 
 const CORPORA_HASH = `${GATE_CHECKOUT_IDS['../corpora']!.hash}0000000000000000000000000000000`;
+const CORPORA_STATUS =
+	'--no-optional-locks -C ../corpora status --porcelain -z --untracked-files=normal --ignored -- collections';
 
 /** The commit each checkout's git reports, by the path `git -C` names. */
 const HEADS: Record<string, string> = {
@@ -215,7 +218,7 @@ const healthy = (): World => ({
 				])
 			),
 			'-C ../corpora rev-parse HEAD:collections': exited(`${CORPORA_HASH}\n`),
-			'--no-optional-locks -C ../corpora status --porcelain -- collections': exited('')
+			[CORPORA_STATUS]: exited('')
 		}
 	},
 	probe_node_modules: () => Promise.resolve({ status: 'ok' }),
@@ -337,8 +340,7 @@ describe('a provisioned machine', () => {
 		]);
 		for (const call of r.programs.git!.calls) {
 			ok(
-				(call[2] === 'rev-parse' && call.length === 4) ||
-					call.join(' ') === '--no-optional-locks -C ../corpora status --porcelain -- collections',
+				(call[2] === 'rev-parse' && call.length === 4) || call.join(' ') === CORPORA_STATUS,
 				call.join(' ')
 			);
 		}
@@ -904,21 +906,19 @@ const CASES: Case[] = [
 	{
 		name: '../corpora modified',
 		change: (w) => {
-			w.programs.git!['--no-optional-locks -C ../corpora status --porcelain -- collections'] =
-				exited(' M x\n');
+			w.programs.git![CORPORA_STATUS] = exited(' M x\n');
 		},
 		mark: '⚠',
-		line: `../corpora is at pinned ${GATE_CHECKOUT_IDS['../corpora']!.hash} but collections/ has local modifications — the corpus gates would grade bytes that commit does not hold (git -C ../corpora checkout -- collections)`,
+		line: `../corpora is at pinned ${GATE_CHECKOUT_IDS['../corpora']!.hash} but collections/ has local modifications — the corpus gates would grade bytes that commit does not hold: ${CORPORA_RESTORE}`,
 		code: 0
 	},
 	{
 		name: '../corpora whose status fails',
 		change: (w) => {
-			w.programs.git!['--no-optional-locks -C ../corpora status --porcelain -- collections'] =
-				exited(' M x\n', 128);
+			w.programs.git![CORPORA_STATUS] = exited(' M x\n', 128);
 		},
-		mark: '✓',
-		line: `../corpora snapshot (collections/ at pinned ${GATE_CHECKOUT_IDS['../corpora']!.hash}, clean)`,
+		mark: '⚠',
+		line: `../corpora is at pinned ${GATE_CHECKOUT_IDS['../corpora']!.hash}, but git can't say whether collections/ has local modifications (git -C ../corpora status --ignored -- collections) — the corpus gates' --update refuses it`,
 		code: 0
 	},
 	{

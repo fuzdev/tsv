@@ -28,7 +28,7 @@
  *
  * The last three take an `ACCEPTED` entry below, each naming the file, the check, and why
  * tsv's answer stands. **The run** also fails on an accepted entry that no longer fires, on
- * an empty corpus, and on a count off its pin (`STRIP_CORPUS_PINS`).
+ * an empty corpus, on a snapshot with uncommitted changes, and on a count off its pin (`STRIP_CORPUS_PINS`).
  *
  * Takes no arguments: the whole corpus strips in seconds, so every run is a full one. To
  * look at one file, `tsv_debug strip <path>`.
@@ -36,7 +36,7 @@
  * Runs under Node (`benches/js/roots/strip_corpus.ts`, which binds the program): its reach is
  * the corpus and the harness's `node_modules`, read through the corpus loader and the
  * preflight, which Bun's bench shares and so stay on `node:*`, and the checkout's
- * `target/corpus/tsv_debug` (`StripCorpusDeps`). It writes nothing.
+ * `target/corpus/tsv_debug` and `git` (`StripCorpusDeps`). It writes nothing.
  *
  * @module
  */
@@ -45,14 +45,18 @@ import { relative, resolve } from 'node:path';
 
 import { check_node_modules } from './lib/check_node_modules.ts';
 import { CORPORA_COLLECTIONS, is_collection_path } from './lib/corpora.ts';
+import { check_corpora_snapshot } from './lib/corpora_snapshot.ts';
 import { CorpusLoader, log_unplaced_collections } from './lib/corpus.ts';
 import { STRIP_CORPUS_PINS } from './lib/gate_counts.ts';
+import type { StampGit } from './lib/harvest_stamp.ts';
 import { type TsvDebugProgram, TsvDebugServer } from './lib/tsv_debug_server.ts';
 
 /** What `run_strip_corpus` reaches beyond the corpus loader's reads. */
 export interface StripCorpusDeps {
 	/** Makes the checkout's `target/corpus/tsv_debug`, called once its freshness guard passed. */
 	open_tsv_debug: () => TsvDebugProgram;
+	/** `git` in the checkout, asked whether the snapshot is as committed. */
+	git: StampGit;
 }
 
 /** A check an `ACCEPTED` entry can excuse. */
@@ -89,6 +93,7 @@ type StripReply =
  * @returns the exit code: `1` on any failure, else `0`
  */
 export async function run_strip_corpus(deps: StripCorpusDeps): Promise<number> {
+	if (!(await check_corpora_snapshot(deps.git))) return 1;
 	await check_node_modules();
 	const server = await TsvDebugServer.start<{ source: string }, StripReply>(
 		'strip',

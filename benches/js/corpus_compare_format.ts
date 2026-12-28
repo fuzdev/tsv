@@ -43,8 +43,10 @@ import {
 	filter_diff_context,
 	format_diff_for_terminal
 } from './lib/diff.ts';
+import { check_corpora_snapshot } from './lib/corpora_snapshot.ts';
 import { corpus_missing_entries, log_unplaced_collections } from './lib/corpus.ts';
 import { CorpusPinTally, grade_corpus_pins, type PinsFile } from './lib/corpus_pins.ts';
+import type { StampGit } from './lib/harvest_stamp.ts';
 import { type Language, LANGUAGES } from './lib/types.ts';
 import {
 	check_expected_error,
@@ -106,6 +108,8 @@ const ENVIRONMENT_ERROR_MARKERS = [
 export interface CorpusCompareFormatDeps {
 	/** Loads the engines (`lib/compare_engines.ts`), behind their freshness guard. */
 	init_implementations: InitCompareImplementations;
+	/** `git` in the checkout, which a full run asks whether the snapshot is as committed. */
+	git: StampGit;
 	/** `HOME`, for `~` and `--all`'s `~/dev`. */
 	home: string | undefined;
 	/** Where `--json` writes its report. */
@@ -437,6 +441,7 @@ export async function run_corpus_compare_format(
 	}
 
 	if (json_mode) redirect_logs_to_stderr();
+	if (full_run && !(await check_corpora_snapshot(deps.git, { update: args.update }))) return 1;
 
 	if (use_all_repos) {
 		console.log('Comparing: the gates corpus (the ../corpora snapshot plus the prettier suites)');

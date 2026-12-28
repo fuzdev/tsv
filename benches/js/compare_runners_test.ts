@@ -64,6 +64,10 @@ const names_a_task = (tasks: Set<string>, other: Set<string>, name: string): boo
 const unwrapped = (text: string): string =>
 	text.replace(/\b(npm run|deno task)[ \t]*\r?\n[ \t]*(?:\/\/|\*|#)?[ \t]*/g, '$1 ');
 
+/** For a test that reads every doc and source of the checkout, which outlasts vitest's default
+ * limit on a busy machine. */
+const WHOLE_CHECKOUT_TIMEOUT_MS = 60_000;
+
 /** Each `npm run <x>` or `deno task <x>` in `text` whose `<x>` that runner cannot run. */
 const unrunnable = (text: string): string[] =>
 	[...unwrapped(text).matchAll(RUNNER_WORD)]
@@ -100,6 +104,7 @@ const HELP_DEPS = {
 	open_tsv_debug: () => {
 		throw new Error('a --help run starts nothing');
 	},
+	git: { out: unreached },
 	home: '/home/nobody',
 	stdout: { write: async () => true },
 	pins: { read: unreached, write: unreached }
@@ -169,54 +174,62 @@ const docs_and_sources = (dir = ''): string[] =>
 		}
 	);
 
-test("each runner word in the docs and the scripts' and the harness's sources runs the task it names", () => {
-	const files = docs_and_sources();
-	// the walk reached each kind of file it is for
-	for (const path of [
-		'CLAUDE.md',
-		'docs/tasks.md',
-		'scripts/doctor.ts',
-		'benches/js/bench.ts',
-		'Cargo.toml',
-		'crates/tsv_debug/src/cli/mod.rs',
-		'crates/tsv_debug/src/cli/commands/gap_audit_known.txt',
-		'benches/js/deno.json',
-		'.gitignore',
-		'tests/depth_limit.rs',
-		'tests/fixtures_strip/README.md'
-	]) {
-		ok(files.includes(path), path);
+test(
+	"each runner word in the docs and the scripts' and the harness's sources runs the task it names",
+	{ timeout: WHOLE_CHECKOUT_TIMEOUT_MS },
+	() => {
+		const files = docs_and_sources();
+		// the walk reached each kind of file it is for
+		for (const path of [
+			'CLAUDE.md',
+			'docs/tasks.md',
+			'scripts/doctor.ts',
+			'benches/js/bench.ts',
+			'Cargo.toml',
+			'crates/tsv_debug/src/cli/mod.rs',
+			'crates/tsv_debug/src/cli/commands/gap_audit_known.txt',
+			'benches/js/deno.json',
+			'.gitignore',
+			'tests/depth_limit.rs',
+			'tests/fixtures_strip/README.md'
+		]) {
+			ok(files.includes(path), path);
+		}
+		// a fixture's README is read, its other files are not
+		ok(files.some((path) => /^tests\/fixtures\/.+\/README\.md$/.test(path)));
+		ok(!files.some(is_fixture_file));
+		const unresolved: string[] = [];
+		for (const path of files) {
+			const found = unrunnable(readFileSync(new URL(path, CHECKOUT), 'utf8'));
+			const kept = UNRUNNABLE_KEPT[path] ?? [];
+			for (const command of kept) ok(found.includes(command), `${path}: ${command} is gone`);
+			for (const command of found)
+				if (!kept.includes(command)) unresolved.push(`${path}: ${command}`);
+		}
+		deepStrictEqual(unresolved, []);
 	}
-	// a fixture's README is read, its other files are not
-	ok(files.some((path) => /^tests\/fixtures\/.+\/README\.md$/.test(path)));
-	ok(!files.some(is_fixture_file));
-	const unresolved: string[] = [];
-	for (const path of files) {
-		const found = unrunnable(readFileSync(new URL(path, CHECKOUT), 'utf8'));
-		const kept = UNRUNNABLE_KEPT[path] ?? [];
-		for (const command of kept) ok(found.includes(command), `${path}: ${command} is gone`);
-		for (const command of found)
-			if (!kept.includes(command)) unresolved.push(`${path}: ${command}`);
-	}
-	deepStrictEqual(unresolved, []);
-});
+);
 
 /** The flags the docs pass with no `--` on purpose, to show what npm does with one. */
 const SWALLOWED_KEPT: Record<string, string[]> = {
 	'docs/tasks.md': ['npm run release --wetrun']
 };
 
-test('each `npm run` in the docs and sources that passes a flag passes it after a `--`', () => {
-	const swallowing: string[] = [];
-	for (const path of docs_and_sources()) {
-		const found = swallowed_flags(readFileSync(new URL(path, CHECKOUT), 'utf8'));
-		const kept = SWALLOWED_KEPT[path] ?? [];
-		for (const command of kept) ok(found.includes(command), `${path}: ${command} is gone`);
-		for (const command of found)
-			if (!kept.includes(command)) swallowing.push(`${path}: ${command}`);
+test(
+	'each `npm run` in the docs and sources that passes a flag passes it after a `--`',
+	{ timeout: WHOLE_CHECKOUT_TIMEOUT_MS },
+	() => {
+		const swallowing: string[] = [];
+		for (const path of docs_and_sources()) {
+			const found = swallowed_flags(readFileSync(new URL(path, CHECKOUT), 'utf8'));
+			const kept = SWALLOWED_KEPT[path] ?? [];
+			for (const command of kept) ok(found.includes(command), `${path}: ${command} is gone`);
+			for (const command of found)
+				if (!kept.includes(command)) swallowing.push(`${path}: ${command}`);
+		}
+		deepStrictEqual(swallowing, []);
 	}
-	deepStrictEqual(swallowing, []);
-});
+);
 
 test('a runner word names a task, a family member, or nothing its runner runs', () => {
 	deepStrictEqual(

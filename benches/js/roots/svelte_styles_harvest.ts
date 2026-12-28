@@ -4,7 +4,7 @@
  * reads with `node:fs`, a named exception whose reason is Bun; the checkout's files, read-only,
  * and the stamp it writes beneath `benches/js/.cache`; the concats' directory,
  * `benches/js/.cache/svelte_styles`, which it rewrites and clears of strays; and `git` with
- * git's local environment, for the snapshot's `collections/` tree id. It runs no other program.
+ * git's local environment, for the snapshot's `collections/` tree id and status. It runs no other program.
  * Run it from the checkout's root, where the corpus paths and `../corpora` resolve.
  *
  * @module

@@ -2,7 +2,8 @@
  * `strip:corpus:run`'s root (`benches/js/strip_corpus.ts`). Its reach: the corpus and the
  * harness's `node_modules`, read by the library, and the checkout's `target/corpus/tsv_debug`,
  * run in the checkout with gro's base environment and the panic hook's backtrace switches
- * (`TSV_DEBUG_PASS_ENV`). Its packages resolve from `benches/js/node_modules`, gro from the
+ * (`TSV_DEBUG_PASS_ENV`), and `git` with git's local environment, for whether the snapshot is as
+ * committed and at which tree. Its packages resolve from `benches/js/node_modules`, gro from the
  * checkout's own install above it.
  *
  * It runs from the checkout's root, where the corpus paths resolve, and refuses any other working
@@ -18,11 +19,13 @@ import { exit_unless_checkout_cwd, open_checkout } from '../../../scripts/roots/
 import { open_checkout_program } from '../../../scripts/roots/checkout_program.ts';
 import { TSV_DEBUG_CORPUS, TSV_DEBUG_PASS_ENV } from '../lib/tsv_debug_server.ts';
 import { run_strip_corpus } from '../strip_corpus.ts';
+import { stamp_git } from './harvest_deps.ts';
 
 const checkout = await open_checkout();
 exit_unless_checkout_cwd(checkout);
 const checkout_program = await open_checkout_program(checkout);
 const code = await run_strip_corpus({
-	open_tsv_debug: () => checkout_program(TSV_DEBUG_CORPUS, { pass_env: TSV_DEBUG_PASS_ENV })
+	open_tsv_debug: () => checkout_program(TSV_DEBUG_CORPUS, { pass_env: TSV_DEBUG_PASS_ENV }),
+	git: stamp_git(checkout)
 });
 set_exit_code(code);

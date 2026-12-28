@@ -13,6 +13,7 @@ import { afterAll, afterEach, test, vi } from 'vitest';
 import { type CorpusCompareParseDeps, run_corpus_compare_parse } from './corpus_compare_parse.ts';
 import type { CompareImplementations } from './lib/compare_cli.ts';
 import { TsvRejection } from './lib/divergence/panic_errors.ts';
+import { fake_stamp_git } from './lib/harvest_fakes.ts';
 import type { TsvDebugChild, TsvDebugProgram } from './lib/tsv_debug_server.ts';
 import { raise_wasm_trap } from './lib/wasm_trap_fakes.ts';
 import { reconstruct_locations } from '../../crates/tsv_wasm/npm/locations.js';
@@ -132,6 +133,7 @@ const deps = (mode: Mode): { deps: CorpusCompareParseDeps; state: { disposed: nu
 		deps: {
 			init_implementations: async () => impls,
 			open_tsv_debug: () => fake_tsv_debug(mode),
+			git: { out: () => Promise.reject(new Error('the snapshot is asked about by --all only')) },
 			home: '/home/nobody',
 			stdout: { write: async () => true },
 			pins: {
@@ -189,4 +191,45 @@ test('a run where tsv rejects every file compares nothing and fails', async () =
 		lines.some((l) => l.includes('FAIL: 0 of 2 files compared')),
 		lines.join('\n')
 	);
+});
+
+test('a full run over a modified snapshot is refused before any engine loads', async () => {
+	const lines = capture_console();
+	let loads = 0;
+	const dirty: CorpusCompareParseDeps = {
+		...deps('parse').deps,
+		init_implementations: async () => {
+			loads++;
+			return null;
+		},
+		git: fake_stamp_git({}, ' M collections/kit/a.ts\0')
+	};
+	strictEqual(await run_corpus_compare_parse(dirty, ['--all']), 1);
+	strictEqual(loads, 0);
+	ok(
+		lines.some((l) => l.includes('uncommitted changes, in kit')),
+		lines.join('\n')
+	);
+});
+
+test("--update is refused over a snapshot git can't read, before any engine loads", async () => {
+	const lines = capture_console();
+	let loads = 0;
+	const unread: CorpusCompareParseDeps = {
+		...deps('parse').deps,
+		init_implementations: async () => {
+			loads++;
+			return null;
+		},
+		git: fake_stamp_git({}, null)
+	};
+	strictEqual(await run_corpus_compare_parse(unread, ['--all', '--update']), 1);
+	strictEqual(loads, 0);
+	ok(
+		lines.some((l) => l.startsWith("✗ git can't read ../corpora, ")),
+		lines.join('\n')
+	);
+	// a run that only grades goes on, with a warning
+	strictEqual(await run_corpus_compare_parse(unread, ['--all']), 1);
+	strictEqual(loads, 1);
 });

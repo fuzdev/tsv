@@ -37,11 +37,13 @@ import { is_fs_error } from '@fuzdev/gro/fs_error.ts';
 
 import type { probe_node_modules } from '../benches/js/lib/check_node_modules.ts';
 import {
+	CORPORA_RESTORE,
 	CORPORA_ROOT,
 	CORPORA_TREE,
 	CORPORA_URL,
 	unplaced_collections_line
 } from '../benches/js/lib/corpora.ts';
+import { modified_collections } from '../benches/js/lib/corpora_snapshot.ts';
 import type {
 	corpus_missing_entries,
 	corpus_unplaced_collections
@@ -246,25 +248,6 @@ export const run_doctor = async (
 			return out.stdout.trim().split('\n')[0]!;
 		} catch {
 			return null;
-		}
-	};
-
-	/** Whether `git status` reports any change under `subpath` of the checkout at `repo`, without
-	 * the index refresh a plain `status` writes into that repository. */
-	const git_dirty = async (repo: string, subpath: string): Promise<boolean> => {
-		try {
-			const out = await stamp_git.out([
-				'--no-optional-locks',
-				'-C',
-				repo,
-				'status',
-				'--porcelain',
-				'--',
-				subpath
-			]);
-			return out.kind === 'exited' && out.code === 0 && out.stdout.length > 0;
-		} catch {
-			return false;
 		}
 	};
 
@@ -739,6 +722,7 @@ export const run_doctor = async (
 	const corpora_pin = GATE_CHECKOUT_IDS[CORPORA_ROOT]!.hash;
 	const corpora_state = await checkout_state({ path: CORPORA_ROOT, tree: CORPORA_TREE });
 	const corpora_head = typeof corpora_state === 'string' ? null : corpora_state.id;
+	const corpora_modified = corpora_head === null ? null : await modified_collections(stamp_git);
 	if (corpora_state === 'absent') {
 		warn(
 			`${CORPORA_ROOT} checkout missing — the bench + corpus:compare gates read the real-code snapshot ` +
@@ -755,13 +739,18 @@ export const run_doctor = async (
 			`${CORPORA_ROOT}:${CORPORA_TREE} is at ${short_commit(corpora_head)} but the corpus pins were measured at ${corpora_pin} — ` +
 				'a snapshot refresh re-runs the corpus gates and re-pins; otherwise check out the pinned snapshot'
 		);
-	} else if (await git_dirty(CORPORA_ROOT, CORPORA_TREE)) {
+	} else if (corpora_modified === null) {
+		warn(
+			`${CORPORA_ROOT} is at pinned ${corpora_pin}, but git can't say whether ${CORPORA_TREE}/ has local ` +
+				`modifications (git -C ${CORPORA_ROOT} status --ignored -- ${CORPORA_TREE}) — the corpus gates' --update refuses it`
+		);
+	} else if (corpora_modified.length > 0) {
 		// The gates read the working tree, so bytes the pinned commit doesn't hold would
 		// be graded under its name. Nothing in tsv writes there; a stray `tsv format` on a
 		// collection is the way this happens.
 		warn(
 			`${CORPORA_ROOT} is at pinned ${corpora_pin} but ${CORPORA_TREE}/ has local modifications — ` +
-				`the corpus gates would grade bytes that commit does not hold (git -C ${CORPORA_ROOT} checkout -- ${CORPORA_TREE})`
+				`the corpus gates would grade bytes that commit does not hold: ${CORPORA_RESTORE}`
 		);
 	} else ok(`${CORPORA_ROOT} snapshot (${CORPORA_TREE}/ at pinned ${corpora_pin}, clean)`);
 

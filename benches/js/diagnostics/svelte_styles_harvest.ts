@@ -31,7 +31,8 @@
  * fingerprint (an exclusion or extension edit in `lib/corpus.ts` changes what the
  * view yields with nothing else moving), and unchanged inputs skip the walk. The count is an EXACT pin (`SVELTE_STYLES_BLOCKS_PIN`): a move is a
  * snapshot refresh or a view change (re-pin) or a broken extraction, and either fails
- * BEFORE writing so a wrong cache never replaces a good one. `--force` re-harvests
+ * BEFORE writing so a wrong cache never replaces a good one, as does a snapshot with
+ * uncommitted changes, whose styles the stamp would name as the commit's. `--force` re-harvests
  * despite a fresh stamp (after a change to the extraction itself, which the stamp
  * can't see).
  *
@@ -47,6 +48,7 @@
 import { relative, sep } from 'node:path';
 
 import { CORPORA_COLLECTIONS, CORPORA_ROOT, CORPORA_URL } from '../lib/corpora.ts';
+import { check_corpora_snapshot } from '../lib/corpora_snapshot.ts';
 import { SVELTE_STYLES_CACHE } from '../lib/corpus.ts';
 import { GATE_CHECKOUT_IDS, SVELTE_STYLES_BLOCKS_PIN } from '../lib/gate_counts.ts';
 import {
@@ -81,7 +83,7 @@ export interface StylesDir {
 
 /** What `run_svelte_styles_harvest` reaches the world through. */
 export interface SvelteStylesHarvestDeps {
-	/** `git` for the stamp's tree id. */
+	/** `git` for the stamp's tree id, and whether the snapshot is as committed. */
 	git: StampGit;
 	/** The checkout's files by project-root-relative path; writes the stamp and makes the cache. */
 	files: StampWrites;
@@ -152,6 +154,9 @@ export async function run_svelte_styles_harvest(
 		);
 		return 0;
 	}
+
+	// The concats are stamped with the commit's tree, so they must be of its files.
+	if (!(await check_corpora_snapshot(deps.git, { update: true }))) return 1;
 
 	// The styles cache itself is a perf-view entry, so on a re-run the loader
 	// yields the previous concats too — harmless, the `.svelte` filter drops

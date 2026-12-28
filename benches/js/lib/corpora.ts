@@ -31,6 +31,17 @@ export const CORPORA_TREE = 'collections';
  */
 export const CORPORA_COLLECTIONS = `${CORPORA_ROOT}/${CORPORA_TREE}`;
 
+/**
+ * How to put a changed snapshot back as its commit has it, for a message to end a sentence with.
+ * Every command names the snapshot alone: the checkout around it holds its own ignored files. The
+ * restore takes staged changes too, and nothing here says to delete what is left.
+ */
+export const CORPORA_RESTORE =
+	'look first, since restoring throws away every edit there ' +
+	`(git -C ${CORPORA_ROOT} status --ignored -- ${CORPORA_TREE}), then restore ` +
+	`(git -C ${CORPORA_ROOT} restore --source=HEAD --staged --worktree -- ${CORPORA_TREE}) ` +
+	'and review what that status still lists, files no commit holds';
+
 /** The snapshot's recipe — one entry per collection, naming the upstream + the commit it vendored. */
 export const CORPORA_MANIFEST = `${CORPORA_ROOT}/manifest.json`;
 

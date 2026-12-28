@@ -75,7 +75,8 @@
  * parser rejecting what tsv accepts; any record or `hasModuleSyntax` difference left after
  * the normalizations. An `ACCEPTED` entry excuses one file's record difference or oxc
  * rejection, naming why tsv's answer stands. **The run** also fails on an accepted entry that
- * no longer fires, on an empty corpus, and on a count off its pin (`IMPORTS_CORPUS_PINS`).
+ * no longer fires, on an empty corpus, on a snapshot with uncommitted changes, and on a count
+ * off its pin (`IMPORTS_CORPUS_PINS`).
  *
  * **Probes.** Ahead of the corpus, each normalization runs over a source of its own
  * (`NORMALIZATION_PROBES`), which must reconcile the two sides AND apply that normalization,
@@ -89,7 +90,7 @@
  * Runs under Node (`benches/js/roots/imports_corpus.ts`, which binds the program): its reach
  * is the corpus and the harness's `node_modules`, read through the corpus loader and the
  * preflight, which Bun's bench shares and so stay on `node:*`, and the checkout's
- * `target/corpus/tsv_debug` (`ImportsCorpusDeps`). It writes nothing.
+ * `target/corpus/tsv_debug` and `git` (`ImportsCorpusDeps`). It writes nothing.
  *
  * @module
  */
@@ -99,8 +100,10 @@ import { extname, relative, resolve } from 'node:path';
 import type { ImportRecord, ImportRecordKind } from '../../crates/tsv_wasm/npm/facade_imports.d.ts';
 import { check_node_modules } from './lib/check_node_modules.ts';
 import { CORPORA_COLLECTIONS, is_collection_path } from './lib/corpora.ts';
+import { check_corpora_snapshot } from './lib/corpora_snapshot.ts';
 import { CorpusLoader, log_unplaced_collections } from './lib/corpus.ts';
 import { IMPORTS_CORPUS_PINS } from './lib/gate_counts.ts';
+import type { StampGit } from './lib/harvest_stamp.ts';
 import { oxc_fatal_errors } from './lib/oxc.ts';
 import { type TsvDebugProgram, TsvDebugServer } from './lib/tsv_debug_server.ts';
 
@@ -108,6 +111,8 @@ import { type TsvDebugProgram, TsvDebugServer } from './lib/tsv_debug_server.ts'
 export interface ImportsCorpusDeps {
 	/** Makes the checkout's `target/corpus/tsv_debug`, called once its freshness guard passed. */
 	open_tsv_debug: () => TsvDebugProgram;
+	/** `git` in the checkout, asked whether the snapshot is as committed. */
+	git: StampGit;
 }
 
 /** A check an `ACCEPTED` entry can excuse. */
@@ -291,6 +296,7 @@ interface Oracle {
  * @returns the exit code: `1` on any failure, else `0`
  */
 export async function run_imports_corpus(deps: ImportsCorpusDeps): Promise<number> {
+	if (!(await check_corpora_snapshot(deps.git))) return 1;
 	await check_node_modules();
 	const server = await TsvDebugServer.start<{ path: string; source: string }, ImportsReply>(
 		'imports',

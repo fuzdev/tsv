@@ -1579,7 +1579,7 @@ npm run tape:corpus         # builds the corpus tsv_debug; :run skips the build
 `check:tape`'s grades over every file of the `gates` view's snapshot tiers in the three
 languages (`benches/js/tape_corpus.ts`), tsv's side one `tsv_debug tape --stdin` process: a
 panic, a transcoder refusal, a byte difference between the producers, a decoded tree that is not
-`JSON.parse`'s (but for the two JS values, graded as §Tape Gate grades them), an empty corpus, or a run that graded no file fails it, and so does any parse
+`JSON.parse`'s (but for the two JS values, graded as §Tape Gate grades them), an empty corpus, a snapshot with uncommitted changes, or a run that graded no file fails it, and so does any parse
 error but one: a TypeScript file tsv rejects at the module goal yet parses at the script goal (a
 sloppy script) has no wire at the parse's goal and is counted, not graded (its verdict is
 `corpus:compare:parse`'s). Every file's direct tape is graded as `check:tape` grades it, a
@@ -3029,7 +3029,7 @@ strip one to.
 refusal disagreement fails unless the script's `ACCEPTED` list names the file and check with the
 reason tsv's answer stands; an entry that no longer fires fails too, as does a panic, a contract
 or idempotence finding, a tsv parse error, a TypeScript parse diagnostic (ts-blank-space then
-grades nothing), and an empty corpus. No argument narrows the run: the corpus strips in
+grades nothing), an empty corpus, and a snapshot with uncommitted changes. No argument narrows the run: the corpus strips in
 seconds, so every run is a full one. A `npm run conformance` leg, beside the corpus gates it
 shares `../corpora` and `node_modules` with.
 
@@ -3107,7 +3107,7 @@ probes prove the decisive one.
 the normalizations, or oxc's parser rejecting a file tsv accepts, fails unless the script's
 `ACCEPTED` list names the file and check with the reason tsv's answer stands; an entry that no
 longer fires fails too, as do a panic, a tsv parse error, Svelte's parser rejecting a component,
-and an empty corpus. No argument narrows the run: the corpus runs in seconds, so every run is a
+an empty corpus, and a snapshot with uncommitted changes. No argument narrows the run: the corpus runs in seconds, so every run is a
 full one. A `npm run conformance` leg, beside `strip:corpus`.
 
 **Blind spots.** oxc leaves out what tsv leaves out — a type-position `import()`, ambient code —

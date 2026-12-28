@@ -55,6 +55,7 @@ import type { SpawnProgram } from '@fuzdev/gro/spawn.ts';
 
 import {
 	CORPORA_COLLECTIONS,
+	CORPORA_RESTORE,
 	CORPORA_ROOT,
 	CORPORA_TREE,
 	CORPORA_URL
@@ -174,8 +175,8 @@ export async function run_discovery_audit(deps: DiscoveryAuditDeps): Promise<num
 	}
 	if (dirty.trim() !== '') {
 		log(
-			`Error: ${tree} has local modifications — restore it before grading ` +
-				`(git -C ${CORPORA_ROOT} checkout -- ${CORPORA_TREE}):\n${dirty.trimEnd()}`
+			`Error: ${tree} has local modifications, so nothing was graded — to drop them, ` +
+				`${CORPORA_RESTORE}:\n${dirty.trimEnd()}`
 		);
 		return 1;
 	}

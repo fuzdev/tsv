@@ -17,7 +17,8 @@ and failure counts; format's `match`, `known`, `partial`, `unknown` and error co
 `unknown`/`partial` fails until triaged; fixing some means re-pinning with `--all --update`
 to record the win, which is exactly the loop this document drives). All of them hold over
 the whole `gates` view, because every file in it comes from a pinned checkout: the
-`../corpora` real-code snapshot plus the prettier suites. A snapshot refresh is the one legitimate corpus move, re-pinned deliberately.
+`../corpora` real-code snapshot plus the prettier suites. A snapshot refresh is the one legitimate corpus move, re-pinned deliberately; a full run
+refuses a snapshot with uncommitted changes and warns over a committed one off the pin.
 
 Repeat runs are cheap: prettier outputs are served from a content-addressed
 cache (../benches/js/CLAUDE.md §Corpus Comparison, "Prettier-output cache"), so the
