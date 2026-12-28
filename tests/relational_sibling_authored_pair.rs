@@ -371,7 +371,7 @@ fn every_authored_pair_around_a_comparison_stays_and_no_other() {
         // An arrow that is another arrow's body, which a curried chain would print bare.
         (
             "fn(() => (c => c < d), (e).f > (g, h));",
-            "fn(() => (c => c < d), e.f > (g, h));",
+            "fn(() => (c => c < d), (e).f > (g, h));",
         ),
         (
             "fn(() => ((x) => x < y), e > (f, g));",
@@ -383,11 +383,11 @@ fn every_authored_pair_around_a_comparison_stays_and_no_other() {
         ),
         (
             "fn(() => () => (c => c < d), (e).f > (g, h));",
-            "fn(() => () => (c => c < d), e.f > (g, h));",
+            "fn(() => () => (c => c < d), (e).f > (g, h));",
         ),
         (
             "fn(x = () => (c => c < d), (e).f > (g, h));",
-            "fn(x = () => (c => c < d), e.f > (g, h));",
+            "fn(x = () => (c => c < d), (e).f > (g, h));",
         ),
         (
             "useEffect(() => (cleanup => cleanup < limit), deps > (min, max));",
@@ -1492,10 +1492,10 @@ fn an_annotation_leading_a_kept_pair_stands_where_any_comment_does() {
             "fn(a < b, y || ((/* k */ /** @type {T} */ (c) > d) && z));",
             "fn(a < b, y || /* k */ ((/** @type {T} */ (c) > d) && z));",
         ),
-        // One bound to none stays inside, where it types no pair.
+        // One around a member's object stays in its pair.
         (
             "fn(a < b, y || ((((/** @type {T} */\nc)).m > d) && z));",
-            "fn(a < b, y || ((/** @type {T} */ c.m > d) && z));",
+            "fn(a < b, y || (((/** @type {T} */ c).m > d) && z));",
         ),
         (
             "(a < b, (/* @__PURE__ */ (() => 1)() > c));",
@@ -2613,4 +2613,768 @@ fn a_head_binds_as_written_in_a_region() {
     }
     assert!(checked > 8000, "only {checked} sources parsed");
     assert!(moved.is_empty(), "moved:\n{}", moved.join("\n"));
+}
+
+#[test]
+fn a_pair_behind_the_regions_shift_stays() {
+    // tsc reads what a `<<` leads as a function type's type parameters, a name each, and a `(`
+    // among them as that type's parameter list.
+    for (source, expected) in [
+        // Around a member that opens on a kept pair, however many the author wrote.
+        (
+            "fn(a << ((c).d), e > (f, g));",
+            "fn(a << ((c).d), e > (f, g));",
+        ),
+        (
+            "fn(a << (((c).d)), e > (f, g));",
+            "fn(a << ((c).d), e > (f, g));",
+        ),
+        (
+            "fn(a << b, ((c).d!), e > (f, g));",
+            "fn(a << b, ((c).d!), e > (f, g));",
+        ),
+        // Around a name, the one pair; two print none.
+        (
+            "fn(a << (b), (h), (c).d, e > (f, g));",
+            "fn(a << (b), (h), (c).d, e > (f, g));",
+        ),
+        (
+            "fn((a << (b)), (c).d, e > (f, g));",
+            "fn((a << (b)), (c).d, e > (f, g));",
+        ),
+        ("fn(a << ((b)), e > (f, g));", "fn(a << b, e > (f, g));"),
+        (
+            "fn(a << b, ((h)), e > (f, g));",
+            "fn(a << b, h, e > (f, g));",
+        ),
+        // Outside a region the pair strips.
+        ("fn(a << (b), (h));", "fn(a << b, h);"),
+        (
+            "fn(a < 1 + b, (h), e > (f, g));",
+            "fn(a < 1 + b, h, e > (f, g));",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_pair_only_the_regions_shift_reads_follows_the_ones_ahead_of_it() {
+    for (source, expected) in [
+        // The `<<` may end a longer element: what follows stands behind it all the same.
+        (
+            "fn(y || a << (b), (h), (c).d, e > (f, g));",
+            "fn(y || a << (b), (h), (c).d, e > (f, g));",
+        ),
+        (
+            "fn((x) => a << (b), (h), (c).d, e > (f, g));",
+            "fn((x) => a << (b), (h), (c).d, e > (f, g));",
+        ),
+        (
+            "fn(x = a << (b), (h), (c).d, e > (f, g));",
+            "fn(x = a << (b), (h), (c).d, e > (f, g));",
+        ),
+        (
+            "fn(q ? z : a << (b), (h), (c).d, e > (f, g));",
+            "fn(q ? z : a << (b), (h), (c).d, e > (f, g));",
+        ),
+        // A default's value, and the operand of an angle-bracket assertion, open a type too.
+        (
+            "fn(a << b, y = ((c).d), e > (f, g));",
+            "fn(a << b, y = ((c).d), e > (f, g));",
+        ),
+        (
+            "fn(a << b, <T>((c).d), e > (f, g));",
+            "fn(a << b, <T>((c).d), e > (f, g));",
+        ),
+        // Two pairs around a member's object print none: one would open a parameter list.
+        (
+            "fn(a << ((null)).d, e > (f, g));",
+            "fn(a << null.d, e > (f, g));",
+        ),
+        (
+            "fn(a << b, ((h)).d, e > (f, g));",
+            "fn(a << b, h.d, e > (f, g));",
+        ),
+        // Behind a pair that strips, the ones after it strip.
+        (
+            "fn(a << ((b)), (h), e > (f, g));",
+            "fn(a << b, h, e > (f, g));",
+        ),
+        (
+            "fn(a << ((b)), y = (c).d[0] > (f, g));",
+            "fn(a << b, y = c.d[0] > (f, g));",
+        ),
+        (
+            "f < (h).d << ((h)!) < C >> (f, g);",
+            "f < (h).d << h! < C >> (f, g);",
+        ),
+        // One the position prints reads the same however it was written.
+        (
+            "fn(a << 1 + b, (h), e > (f, g));",
+            "fn(a << (1 + b), (h), e > (f, g));",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_member_shell_behind_the_closer_strips() {
+    // The `(` it would put behind the `>` commits the type arguments, once the body ahead
+    // prints as a type literal or the pair ahead strips.
+    for (source, expected) in [
+        (
+            "fn(a < b, () => { (d)(h) }, f > (c).d);",
+            "fn(\n\ta < b,\n\t() => {\n\t\td(h);\n\t},\n\tf > c.d\n);",
+        ),
+        (
+            "fn(a < b, () => { (d)(h).e }, f > (c)[0] || y);",
+            "fn(\n\ta < b,\n\t() => {\n\t\td(h).e;\n\t},\n\tf > c[0] || y\n);",
+        ),
+        (
+            "fn(a < b, () => { (d)(h) }, f > ((c).d));",
+            "fn(\n\ta < b,\n\t() => {\n\t\td(h);\n\t},\n\tf > c.d\n);",
+        ),
+        (
+            "fn(a << c, (b(h)), e > (c).d);",
+            "fn(a << c, b(h), e > c.d);",
+        ),
+        // A pair its object needs prints, and so does the shell inside one that stays.
+        (
+            "fn(a << c, (b(h)), e > (c | d).e);",
+            "fn(a << c, b(h), e > (c | d).e);",
+        ),
+        (
+            "fn(a < b, 1 + 2, e > ((c).d < h));",
+            "fn(a < b, 1 + 2, e > ((c).d < h));",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_member_shell_with_a_reading_of_its_own_strips() {
+    for (source, expected) in [
+        // `import.meta` is no type, so the pair is what would open one.
+        (
+            "fn(a < (import.meta).d, e > (f, g));",
+            "fn(a < import.meta.d, e > (f, g));",
+        ),
+        // The pair sealing an optional chain is the chain's.
+        (
+            "fn(a < b, ((c?.d)!).e(), e > (f, g));",
+            "fn(a < b, (c?.d)!.e(), e > (f, g));",
+        ),
+        // A pair the head needs holds the comment in it.
+        (
+            "fn(a < b, typeof (x => x /* k */)().d, e > (f, g));",
+            "fn(a < b, typeof (x => x /* k */)().d, e > (f, g));",
+        ),
+        (
+            "fn(a < b, class extends ((() => B /* k */)().I) {}, e > (f, g));",
+            "fn(a < b, class extends ((() => B /* k */)().I) {}, e > (f, g));",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_comment_leading_a_shell_a_pair_opens_on_prints_ahead_of_the_pair() {
+    for (source, expected) in [
+        (
+            "fn(a < b && c, class extends (/* k */ ((c.d).e).f) {}, e > (f, g));",
+            "fn(a < b && c, class extends /* k */ (((c.d).e).f) {}, e > (f, g));",
+        ),
+        // In a shell of a member's object the comment stays.
+        (
+            "fn(a < b && c, class extends ((/* k */ (c.d).e).f) {}, e > (f, g));",
+            "fn(a < b && c, class extends ((/* k */ (c.d).e).f) {}, e > (f, g));",
+        ),
+        (
+            "fn(a << b, e >> ((/* k */ (h).d) + 1));",
+            "fn(a << b, e >> /* k */ ((h).d + 1));",
+        ),
+        // Outside a region, ahead of a pair the shell's own text needs.
+        (
+            "class A extends ((/* k */ (c | d).e) + 1) {}",
+            "class A extends /* k */ ((c | d).e + 1) {}",
+        ),
+        (
+            "class A extends ((/* k */\n(c | d).e) + 1) {}",
+            "class A extends /* k */ ((c | d).e + 1) {}",
+        ),
+        (
+            "class A extends ((// k\nc | d).e + 1) {\n\tx = 1;\n}",
+            "class A extends // k\n\t((c | d).e + 1) {\n\tx = 1;\n}",
+        ),
+        (
+            "class A extends (// k\n(c)).d(k) {\n\tx = 1;\n}",
+            "class A extends // k\n\tc.d(k) {\n\tx = 1;\n}",
+        ),
+        (
+            "x = e * ((/* k */ (c | d).e) + 1);",
+            "x = e * /* k */ ((c | d).e + 1);",
+        ),
+        // One a name binds stays beside it.
+        (
+            "x = e * ((/* k */ (c).e) + 1);",
+            "x = e * (/* k */ c.e + 1);",
+        ),
+        (
+            "class A extends ((/* k */ (b).c) || d) {}",
+            "class A extends (/* k */ b.c || d) {}",
+        ),
+        (
+            "class A extends ((/* @__PURE__ */ (mixin))(B) || C) {}",
+            "class A extends (/* @__PURE__ */ mixin(B) || C) {}",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_member_shell_ahead_of_a_bracket_holds_the_comment_behind_its_object() {
+    // tsv's own parse refuses a list with the `[` on the next line, which is where a comment
+    // that ends its line would put it past the `)`.
+    for (source, expected) in [
+        (
+            "fn(a < b, (c // k\n)[d + 1], e > (f, g));",
+            "fn(\n\ta < b,\n\t(\n\t\tc // k\n\t)[d + 1],\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(a < b, (c /* k\n */)[d + 1], e > (f, g));",
+            "fn(\n\ta < b,\n\t(\n\t\tc /* k\n\t\t */\n\t)[d + 1],\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(a < b, (c\n/* k */)[d + 1], e > (f, g));",
+            "fn(a < b, (c /* k */)[d + 1], e > (f, g));",
+        ),
+        (
+            "fn(a < b, ((c // j\n) // k\n)[d + 1], e > (f, g));",
+            "fn(\n\ta < b,\n\t(\n\t\tc // j\n\t\t// k\n\t)[d + 1],\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(a < b, (c // k\n) /* j */[d + 1], e > (f, g));",
+            "fn(\n\ta < b,\n\t(\n\t\tc // k\n\t) /* j */[d + 1],\n\te > (f, g)\n);",
+        ),
+        // A pair the object's kind needs, the comment in a shell that strips inside it.
+        (
+            "fn(a < b, (c | (d // k\n))[d + 1], e > (f, g));",
+            "fn(\n\ta < b,\n\t(\n\t\tc | d // k\n\t)[d + 1],\n\te > (f, g)\n);",
+        ),
+        // One an arrow body's leftmost object or class would print.
+        (
+            "fn(a < b, () => ({ k: c } // k\n)[d + 1], e > (f, g));",
+            "fn(\n\ta < b,\n\t() =>\n\t\t(\n\t\t\t{ k: c } // k\n\t\t)[d + 1],\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(a < b, () => (@dec class {} /* k */)[d + 1], e > (f, g));",
+            "fn(\n\ta < b,\n\t() =>\n\t\t(\n\t\t\t@dec\n\t\t\tclass {} /* k */\n\t\t)[d + 1],\n\te > (f, g)\n);",
+        ),
+        // Ahead of a `.` an object that is no name keeps no pair but the one its position
+        // needs, and the comment prints past that.
+        (
+            "fn(a < 1 + b, () => ({ k: c } /* k */).d, e > (f, g));",
+            "fn(a < 1 + b, () => ({ k: c }) /* k */.d, e > (f, g));",
+        ),
+        // Behind the closer the pair strips, and a sequence prints the one it needs.
+        (
+            "fn(a << c, (b(h)), e > (c /* k */)[d]);",
+            "fn(a << c, b(h), e > c /* k */[d]);",
+        ),
+        // An optional chain's pair is its own, sealed by a `!` or not.
+        (
+            "fn(a << ((c?.d)! /* k */)[0], e > (f, g));",
+            "fn(a << (c?.d)! /* k */[0], e > (f, g));",
+        ),
+        (
+            "fn(a << ((c?.[0] /* k */)['s']), (h)[d], e > (f, g));",
+            "fn(a << (c?.[0] /* k */)['s'], h[d], e > (f, g));",
+        ),
+        (
+            "fn(a < b, (c, d /* k */)[d + 1], e > (f, g));",
+            "fn(a < b, (c, d) /* k */[d + 1], e > (f, g));",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_lookup_on_a_kept_member_shell_stays_on_its_line() {
+    // A chain breaks ahead of the lookup on a parenthesized head, a line tsv's own parse
+    // refuses as the list.
+    let block = "(() => {\n\t\th;\n\t})\n\t\t.e()\n\t\t.e(k)\n\t\t.g()";
+    for head in [
+        "(c.d)[d]",
+        "(c)[d][e]",
+        "(c.d)[d][0]",
+        "(c.d)[d]!",
+        "(c.d) /* k */[d]",
+    ] {
+        assert_eq!(
+            stable(&format!(
+                "fn(a < b, {head}(() => {{ h }}).e().e(k).g(), e > (f, g));"
+            )),
+            format!("fn(\n\ta < b,\n\t{head}{block},\n\te > (f, g)\n);"),
+            "{head}"
+        );
+    }
+    // Behind a call the chain breaks as anywhere, and so does one sealed optional chain heads,
+    // no type with its pair or without.
+    for (source, expected) in [
+        (
+            "fn(a < b, (c)[d](k)[e](() => { h }).e(k).g(), e > (f, g));",
+            "fn(\n\ta < b,\n\t(c)[d](k)\n\t\t[e](() => {\n\t\t\th;\n\t\t})\n\t\t.e(k)\n\t\t.g(),\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(a < b, (c?.d)[d](() => { h }).e(k).g(), e > (f, g));",
+            "fn(\n\ta < b,\n\t(c?.d)\n\t\t[d](() => {\n\t\t\th;\n\t\t})\n\t\t.e(k)\n\t\t.g(),\n\te > (f, g)\n);",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_member_shell_stays_around_the_head_of_a_type_alone() {
+    for source in [
+        "fn(a < (c.d).e, f > (g, h));",
+        "fn(a < (null).d, e > (f, g));",
+        "fn(a < (true).d, e > (f, g));",
+        "fn(a < (import('x')).d, e > (f, g));",
+        "class A extends B {\n\tx = fn(a < (super.x).d, e > (f, g));\n}",
+    ] {
+        assert_eq!(stable(source), source);
+    }
+    // Any other object ends the type at the `.` behind it, bare or not.
+    for (object, bare) in [
+        ("(this)", "this"),
+        ("(h(c))", "h(c)"),
+        ("(c!)", "c!"),
+        ("(c[0])", "c[0]"),
+        ("([c])", "[c]"),
+        ("(new C())", "new C()"),
+        ("(/x/g)", "/x/g"),
+    ] {
+        assert_eq!(
+            stable(&format!("fn(a < {object}.d, e > (f, g));")),
+            format!("fn(a < {bare}.d, e > (f, g));")
+        );
+    }
+    assert_eq!(
+        stable("fn(a < b, (c!).d, e > (f, g));"),
+        "fn(a < b, c!.d, e > (f, g));"
+    );
+}
+
+#[test]
+fn a_comment_in_a_kept_member_shell_makes_no_cast() {
+    for (source, expected) in [
+        // It stays in the pair, glued to the object.
+        (
+            "fn(a < (/** @type {T} */\nc).d, e > (f, g));",
+            "fn(a < (/** @type {T} */ c).d, e > (f, g));",
+        ),
+        (
+            "fn(a < b && c, 1 + (/** @type {T} */\nc)[0], e > (f, g));",
+            "fn(a < b && c, 1 + (/** @type {T} */ c)[0], e > (f, g));",
+        ),
+        (
+            "fn(a < (/* j */\n/** @type {T} */\nc /* k */).d, e > (f, g));",
+            "fn(a < (/* j */ /** @type {T} */ c /* k */).d, e > (f, g));",
+        ),
+        (
+            "fn(a < (// k\nc).d, e > (f, g));",
+            "fn(\n\ta <\n\t\t( // k\n\t\t\tc\n\t\t).d,\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(a < (/* k\n */ (c)).d, e > (f, g));",
+            "fn(\n\ta <\n\t\t(/* k\n\t\t */ c).d,\n\te > (f, g)\n);",
+        ),
+        // One ahead of the pair's comma, on a line of its own, stays ahead of it.
+        (
+            "[q << null.d!\n/** @type {T} */ , (k)['s'], e > [f]];",
+            "[q << null.d! /** @type {T} */, (k)['s'], e > [f]];",
+        ),
+        (
+            "fn(q << 1\n/* j */\n/** @type {T} */\n, (k).s + 1, e > [f]);",
+            "fn(q << 1 /* j */ /** @type {T} */, (k).s + 1, e > [f]);",
+        ),
+        (
+            "[q << 1, , r\n/** @type {T} */\n, , (k).s, e > [f]];",
+            "[q << 1, , r /** @type {T} */, , (k).s, e > [f]];",
+        ),
+        // Where it cannot, the pair strips.
+        (
+            "fn(q << 1 // j\n/** @type {T} */\n, (k).s, e > [f]);",
+            "fn(\n\tq << 1, // j\n\t/** @type {T} */\n\tk.s,\n\te > [f]\n);",
+        ),
+        (
+            "fn(1 < (q?.[0]\n/** @type {T} */\n), (k).d!, e > [f]);",
+            "fn(\n\t1 < q?.[0],\n\t/** @type {T} */\n\tk.d!,\n\te > [f]\n);",
+        ),
+        // So does a pair behind a `<<`, whose comment prints ahead of it.
+        (
+            "fn(a << (q)['s'], (/** @type {T} */\nz), e > (f).g);",
+            "fn(a << (q)['s'], /** @type {T} */ z, e > f.g);",
+        ),
+        (
+            "fn(b, /** @type {T} */\n(c), a << (q)['s'], e > (f).g);",
+            "fn(b, /** @type {T} */ (c), a << (q)['s'], e > f.g);",
+        ),
+        (
+            "fn(a << b\n/** @type {T} */, (c), e > (f, g));",
+            "fn(a << b /** @type {T} */, (c), e > (f, g));",
+        ),
+        (
+            "x = [a << (b)[0]\n/** @type {T} */, ((y = null)[0]), e > (f, g)];",
+            "x = [a << (b)[0] /** @type {T} */, ((y = null)[0]), e > (f, g)];",
+        ),
+        (
+            "x = [null << (new C\n/** @type {T} */\n) < q, (null).d(k), e >> f];",
+            "x = [\n\tnull << new C() < q,\n\t/** @type {T} */\n\tnull.d(k),\n\te >> f\n];",
+        ),
+        (
+            "fn(a << b, (/** @type {T} */\n(c).d), e > (f, g));",
+            "fn(a << b, /** @type {T} */ (c).d, e > (f, g));",
+        ),
+        // Or one ahead of a call's `(`, which prints inside it.
+        (
+            "fn /** @type {T} */\n((c).d << a, e > (f, g));",
+            "fn(/** @type {T} */ c.d << a, e > (f, g));",
+        ),
+        // Any other comment still leads the element it is written ahead of.
+        (
+            "fn(q << 1\n/* k */ , (k).s, e > [f]);",
+            "fn(q << 1, /* k */ (k).s, e > [f]);",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_comment_in_a_sequences_kept_pair_prints_once() {
+    // Ahead of the sequence's own pair, claimed there or further out, and nowhere else.
+    for (source, expected) in [
+        (
+            "x = ((/* k */ (c).d).e < h.f(), e > (f, g));",
+            "x = /* k */ (((c).d).e < h.f(), e > (f, g));",
+        ),
+        (
+            "((/* k */\nd).f < h.c(), e > (f, g));",
+            "/* k */\n((d).f < h.c(), e > (f, g));",
+        ),
+        (
+            "((/* k */ (c)).d < h.f(), e > (f, g));",
+            "/* k */ ((c).d < h.f(), e > (f, g));",
+        ),
+        (
+            "x = ((/* k */ (c).d).e < h.f(), e > (f, g)) + 1;",
+            "x = /* k */ (((c).d).e < h.f(), e > (f, g)) + 1;",
+        ),
+        (
+            "x = ((/* k */ (c).d).e < h.f(), e > (f, g))[0];",
+            "x = /* k */ (((c).d).e < h.f(), e > (f, g))[0];",
+        ),
+        // One a name binds stays beside it.
+        (
+            "x = ((/* k */ d).f < h.c(), e > (f, g));",
+            "x = ((/* k */ d).f < h.c(), e > (f, g));",
+        ),
+    ] {
+        let output = stable(source);
+        assert_eq!(output, expected, "{source}");
+        assert_eq!(stable(&output), expected, "a third pass: {source}");
+    }
+    let expected = "{#if /* k */ (((c).d).e < h.f(), e > (f, g))}x{/if}";
+    let mut source = "{#if ((/* k */ (c).d).e < h.f(), e > (f, g))}x{/if}".to_owned();
+    for _ in 0..3 {
+        source = tsv_svelte::format(&source).expect("the component formats");
+        assert_eq!(source.trim_end(), expected);
+    }
+}
+
+#[test]
+fn a_pair_the_printer_adds_counts_as_written() {
+    for (source, expected) in [
+        // Around a number a `!` follows.
+        ("fn(a << (1!.d), e > f);", "fn(a << (1)!.d, e > f);"),
+        (
+            "fn(a << 1!.d, (c).d, e > (f, g));",
+            "fn(a << (1)!.d, c.d, e > (f, g));",
+        ),
+        // Around the comparison whose right operand is an assertion.
+        ("fn(a << b, (c).d > <T>e);", "fn(a << b, (c.d > <T>e));"),
+        // Around the comparison the closer chains onto, which opens on no pair of the author's.
+        (
+            "fn(1 < a, (k).z < (c).d > (f, g));",
+            "fn(1 < a, (k.z < c.d) > (f, g));",
+        ),
+        (
+            "fn(1 < a, (k).z < (b).e < (c).d > (f, g));",
+            "fn(1 < a, (k.z < b.e < c.d) > (f, g));",
+        ),
+        (
+            "fn(1 << a, ((k).z < (c).d) > (f, g));",
+            "fn(1 << a, ((k).z < (c).d) > (f, g));",
+        ),
+        // A name behind an assertion's `>` is no parameter list.
+        (
+            "fn(a << b, <T>(c), e > (f, g));",
+            "fn(a << b, <T>c, e > (f, g));",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_comparison_takes_a_pair_where_its_index_folds_onto_a_type() {
+    // No type runs on to a `[` on the next line, and the member chain folds the break.
+    for (source, expected) in [
+        (
+            "fn(a < c.d\n[0], e > (f, g));",
+            "fn((a < c.d[0]), e > (f, g));",
+        ),
+        // As an authored pair does, it hides a blank line past it, but for a comment's.
+        (
+            "fn(a < c.d\n[0],\n\ne > (f, g));",
+            "fn((a < c.d[0]), e > (f, g));",
+        ),
+        (
+            "fn(a < c.d\n[0]\n\n, e > (f, g));",
+            "fn((a < c.d[0]), e > (f, g));",
+        ),
+        (
+            "fn(a < c.d\n[0], // k\n\ne > (f, g));",
+            "fn(\n\t(a < c.d[0]), // k\n\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(a < c.d\n[0],\n\n// k\ne > (f, g));",
+            "fn(\n\t(a < c.d[0]),\n\t// k\n\te > (f, g)\n);",
+        ),
+        (
+            "import(a < c.d\n[0],\n\ne > (f, g));",
+            "import((a < c.d[0]), e > (f, g));",
+        ),
+        (
+            "fn(a < c.d\n\n[0][1], e > (f, g));",
+            "fn((a < c.d[0][1]), e > (f, g));",
+        ),
+        (
+            "fn(a < (c)\n[0], e > (f, g));",
+            "fn((a < (c)[0]), e > (f, g));",
+        ),
+        (
+            "fn(a < c /* k */\n[0], e > (f, g));",
+            "fn((a < c /* k */[0]), e > (f, g));",
+        ),
+        (
+            "fn(a << c\n[0], e > (f, g));",
+            "fn((a << c[0]), e > (f, g));",
+        ),
+        (
+            "x = [y || a < c\n[0], e > (f, g)];",
+            "x = [y || (a < c[0]), e > (f, g)];",
+        ),
+        // The author's pair is the one there is.
+        (
+            "fn((a < c\n[0]), e > (f, g));",
+            "fn((a < c[0]), e > (f, g));",
+        ),
+        // Every head a type runs on from.
+        (
+            "fn(a < this\n[0], e > (f, g));",
+            "fn((a < this[0]), e > (f, g));",
+        ),
+        (
+            "fn(a < 's'\n[0], e > (f, g));",
+            "fn((a < 's'[0]), e > (f, g));",
+        ),
+        (
+            "fn(a < `t`\n[0], e > (f, g));",
+            "fn((a < `t`[0]), e > (f, g));",
+        ),
+        (
+            "fn(a < [c]\n[0], e > (f, g));",
+            "fn((a < [c][0]), e > (f, g));",
+        ),
+        (
+            "fn(a < import('a')\n[0], e > (f, g));",
+            "fn((a < import('a')[0]), e > (f, g));",
+        ),
+        (
+            "fn(a < c.d\n[d.e], e > (f, g));",
+            "fn((a < c.d[d.e]), e > (f, g));",
+        ),
+        // None where something else ends the type, where the break stays or outside a region.
+        (
+            "fn(a < this.d\n[0], e > (f, g));",
+            "fn(a < this.d[0], e > (f, g));",
+        ),
+        (
+            "fn(a < new C()\n[0], e > (f, g));",
+            "fn(a < new C()[0], e > (f, g));",
+        ),
+        (
+            "fn(a < c?.d\n[0], e > (f, g));",
+            "fn(a < c?.d[0], e > (f, g));",
+        ),
+        (
+            "fn(a < (c + 1)\n[0], e > (f, g));",
+            "fn(a < (c + 1)[0], e > (f, g));",
+        ),
+        (
+            "fn(a < c`t`.d\n[0], e > (f, g));",
+            "fn(a < c`t`.d[0], e > (f, g));",
+        ),
+        (
+            "fn(a < /r/\n[0], e > (f, g));",
+            "fn(a < /r/[0], e > (f, g));",
+        ),
+        (
+            "fn(a < 's'.d\n[0], e > (f, g));",
+            "fn(a < 's'.d[0], e > (f, g));",
+        ),
+        (
+            "fn(a < c[0].d\n[0], e > (f, g));",
+            "fn(a < c[0].d[0], e > (f, g));",
+        ),
+        (
+            "fn(a < c.d\n[h(d)], e > (f, g));",
+            "fn(a < c.d[h(d)], e > (f, g));",
+        ),
+        (
+            "fn(a < c.d\n[d + 1], e > (f, g));",
+            "fn(a < c.d[d + 1], e > (f, g));",
+        ),
+        (
+            "fn(a < b, z < (c).d\n[d + 1], e > (f, g));",
+            "fn(a < b, z < (c).d[d + 1], e > (f, g));",
+        ),
+        (
+            "fn(a < c\n[0].f, e > (f, g));",
+            "fn(a < c[0].f, e > (f, g));",
+        ),
+        (
+            "fn(a < h(c)\n[0], e > (f, g));",
+            "fn(a < h(c)[0], e > (f, g));",
+        ),
+        ("fn(a < c!\n[0], e > (f, g));", "fn(a < c![0], e > (f, g));"),
+        (
+            "fn(a < c\n[0] + 1, e > (f, g));",
+            "fn(a < c[0] + 1, e > (f, g));",
+        ),
+        (
+            "fn(a < c // k\n[0], e > (f, g));",
+            "fn(\n\ta <\n\t\tc // k\n\t\t\t[0],\n\te > (f, g)\n);",
+        ),
+        ("fn(a < c\n[0], e);", "fn(a < c[0], e);"),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_comment_ahead_of_an_index_tells_whether_its_line_break_stays() {
+    for (source, expected) in [
+        // The comment is inside a kept pair, whose `)` the `[` folds onto.
+        (
+            "fn(a < (c\n/* k */)\n[0], e > (f, g));",
+            "fn((a < (c /* k */)[0]), e > (f, g));",
+        ),
+        (
+            "fn(a < (c // k\n)\n[0], e > (f, g));",
+            "fn(\n\t(a <\n\t\t(\n\t\t\tc // k\n\t\t)[0]),\n\te > (f, g)\n);",
+        ),
+        (
+            "x = (a < (b // k\n)\n[0], e > (f, g)) as T;",
+            "x =\n\t((a <\n\t\t(\n\t\t\tb // k\n\t\t)[0]),\n\te > (f, g)) as T;",
+        ),
+        (
+            "fn(a < (c // k\n.d)\n[0], e > (f, g));",
+            "fn(\n\t(a <\n\t\t(\n\t\t\tc // k\n\t\t\t\t.d\n\t\t)[0]),\n\te > (f, g)\n);",
+        ),
+        // What the pair holds need not be a type: tsv's own parse refuses some of these bare.
+        (
+            "fn(a < ((c // k\n).d)\n[0], e > (f, g));",
+            "fn(\n\t(a <\n\t\t(\n\t\t\t(\n\t\t\t\tc // k\n\t\t\t).d\n\t\t)[0]),\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(a < (c // k\n[0] /* j */)\n[1], e > (f, g));",
+            "fn(\n\t(a <\n\t\t(\n\t\t\tc // k\n\t\t\t\t[0] /* j */\n\t\t)[1]),\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(a < (c[d + 1] /* k */)\n[0], e > (f, g));",
+            "fn((a < (c[d + 1] /* k */)[0]), e > (f, g));",
+        ),
+        (
+            "fn(a < (c | d // k\n)\n[0], e > (f, g));",
+            "fn(\n\t(a <\n\t\t(\n\t\t\tc | d // k\n\t\t)[0]),\n\te > (f, g)\n);",
+        ),
+        // A comment inside the `[…]` breaks the brackets alone.
+        (
+            "fn(a < 's' /* j */\n[\n/* k */\n'x'], (h /* l */).m() > (f, g));",
+            "fn((a < 's' /* j */[/* k */ 'x']), (h /* l */).m() > (f, g));",
+        ),
+        (
+            "fn(a < c\n[\n/* k */\n0], e > (f, g));",
+            "fn((a < c[/* k */ 0]), e > (f, g));",
+        ),
+        (
+            "fn(a < c\n[0 // k\n], e > (f, g));",
+            "fn(\n\t(a <\n\t\tc[\n\t\t\t0 // k\n\t\t]),\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(a < c\n[ // k\n0], e > (f, g));",
+            "fn(\n\t(a <\n\t\tc[ // k\n\t\t\t0\n\t\t]),\n\te > (f, g)\n);",
+        ),
+        // A block ahead of a `.` prints on the object's line, and a frozen lookup as written.
+        (
+            "fn(a < c\n/* k */\n.d\n[0], e > (f, g));",
+            "fn((a < c /* k */.d[0]), e > (f, g));",
+        ),
+        (
+            "fn(a < c /* k\nj */.d\n[0], e > (f, g));",
+            "fn(\n\t(a <\n\t\tc\n\t\t\t /* k\nj */.d[0]),\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(a < c\n// prettier-ignore\n.d\n[0], e > (f, g));",
+            "fn((a < c\n// prettier-ignore\n.d[0]), e > (f, g));",
+        ),
+        // No pair where the `[` keeps its line.
+        (
+            "fn(a < c\n/* k */\n[0], e > (f, g));",
+            "fn(\n\ta <\n\t\tc\n\t\t\t/* k */\n\t\t\t[0],\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(a < c\n// k\n.d\n[0], e > (f, g));",
+            "fn(\n\ta <\n\t\tc\n\t\t\t// k\n\t\t\t.d\n\t\t\t[0],\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(a < (c // k\n)\n/* j */\n[0], e > (f, g));",
+            "fn(\n\ta <\n\t\t(\n\t\t\tc // k\n\t\t)\n\t\t\t/* j */\n\t\t\t[0],\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(a < c /* k\nj */\n[0], e > (f, g));",
+            "fn(\n\ta <\n\t\tc /* k\nj */[0],\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(a < c\n// prettier-ignore\n[0]\n[1], e > (f, g));",
+            "fn(a < c\n// prettier-ignore\n[0][1], e > (f, g));",
+        ),
+        // Nor where the index is no type.
+        (
+            "fn(a < (c // k\n)\n[d + 1], e > (f, g));",
+            "fn(\n\ta <\n\t\t(\n\t\t\tc // k\n\t\t)[d + 1],\n\te > (f, g)\n);",
+        ),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
 }

@@ -421,15 +421,15 @@ fn the_prefix_shell_keeps_every_spelling_of_its_operand() {
             "fn(a < b, typeof (c)?.() > (f, g));",
             "fn(a < b, typeof (c)?.() > (f, g));",
         ),
-        // A comment inside the head's pair prints once, ahead of the head inside the pair and
-        // past it outside.
+        // A comment inside the head's pair prints once, inside the pair on the side it was
+        // written.
         (
             "fn(a < b, typeof (/* k */ c.d).e > (f, g));",
             "fn(a < b, typeof (/* k */ c.d).e > (f, g));",
         ),
         (
             "fn(a < b, typeof (c.d /* k */).e > (f, g));",
-            "fn(a < b, typeof (c.d) /* k */.e > (f, g));",
+            "fn(a < b, typeof (c.d /* k */).e > (f, g));",
         ),
         (
             "fn(a < b, typeof (c.d /* k */)!.e > (f, g));",

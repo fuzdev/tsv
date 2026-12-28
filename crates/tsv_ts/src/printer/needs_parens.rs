@@ -2229,10 +2229,10 @@ fn prints_bare_behind_region_close(
 /// author's pair is kept by the same rule, and one the author left out is added, so tsv's
 /// reading is the one every parser takes from the output.
 ///
-/// The first token is read down the printed left spine ([`printed_left_spine_step`]): a pair
-/// that still prints on it — owed, authored, one the walk does not withhold, or one the
-/// region keeps where the position would strip it (`region_adds_pair`) — opens the
-/// operand on a `(` instead, and the comparison owes nothing.
+/// The first token is read down the printed left spine ([`any_node_opening_close_operand`]): a
+/// pair that still prints on it, one the region keeps where the position would strip it
+/// included (`region_adds_pair`), opens the operand on a `(` instead, and the comparison owes
+/// nothing.
 pub(in crate::printer) fn region_close_opens_on_angle_bracket(
     view: AstView<'_>,
     close: &BinaryExpression,
@@ -2240,28 +2240,51 @@ pub(in crate::printer) fn region_close_opens_on_angle_bracket(
     source_holds_pair: impl Fn(&Expression) -> bool,
     region_adds_pair: impl Fn(&Expression) -> bool,
 ) -> bool {
+    any_node_opening_close_operand(
+        view,
+        close,
+        in_for_init,
+        source_holds_pair,
+        region_adds_pair,
+        |node, _| matches!(node.kind, ExpressionKind::TSTypeAssertion(_)),
+    )
+}
+
+/// Visit each node whose printed form opens directly behind `close`, a `>` that may close a
+/// type-argument region, with the node it heads (`None` for the right operand itself): the
+/// right operand, then down its printed left spine ([`printed_left_spine_step`]), up to the
+/// first pair that prints there — one its position owes or keeps
+/// ([`clarity_pairs_behind_region_close`] names those it does not), one of the node's own, or
+/// one `region_adds_pair` answers for. Stops at the first node `visit` answers `true` for, and
+/// answers whether one did.
+pub(in crate::printer) fn any_node_opening_close_operand<'e>(
+    view: AstView<'e>,
+    close: &BinaryExpression,
+    in_for_init: bool,
+    source_holds_pair: impl Fn(&Expression) -> bool,
+    region_adds_pair: impl Fn(&Expression) -> bool,
+    mut visit: impl FnMut(&'e Expression, Option<&'e Expression>) -> bool,
+) -> bool {
     let withheld = clarity_pairs_behind_region_close(view, close, in_for_init, source_holds_pair);
-    let prints_pair = |node: &Expression, parenthesized: bool| {
-        prints_its_own_paren_pair(node)
+    let mut node = view.expr(close.right);
+    let mut parent = None;
+    let mut parenthesized =
+        binary_operand_pair(view, node, close.operator, true, in_for_init) != OperandPair::None;
+    loop {
+        if prints_its_own_paren_pair(node)
             || (parenthesized && !withheld.contains(&node.span()))
             || region_adds_pair(node)
-    };
-    let mut node = view.expr(close.right);
-    let root_pair = binary_operand_pair(view, node, close.operator, true, in_for_init);
-    if prints_pair(node, root_pair != OperandPair::None) {
-        return false;
-    }
-    loop {
-        if matches!(node.kind, ExpressionKind::TSTypeAssertion(_)) {
+        {
+            return false;
+        }
+        if visit(node, parent) {
             return true;
         }
-        let Some((child, parenthesized)) = printed_left_spine_step(view, node, in_for_init) else {
+        let Some((child, in_pair)) = printed_left_spine_step(view, node, in_for_init) else {
             return false;
         };
-        if prints_pair(child, parenthesized) {
-            return false;
-        }
-        node = child;
+        parent = Some(node);
+        (node, parenthesized) = (child, in_pair);
     }
 }
 

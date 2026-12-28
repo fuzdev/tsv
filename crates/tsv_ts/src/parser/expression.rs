@@ -2911,8 +2911,10 @@ impl<'a> Parser<'a> {
     ///   refuse too;
     /// - **at a `.` or a `<` right behind a `)`** — a paren shell, which the printer
     ///   strips where it is redundant, leaving a name that takes what the parenthesized
-    ///   type could not: `(c).d` prints as the qualified name `c.d`, and
-    ///   `(c) < d >> (e)` as a nested list closed with the outer one. Those two tokens
+    ///   type could not: `(c) < d >> (e)` prints as a nested list closed with the outer
+    ///   one, and `x: (c).d` in an arrow function's block body as a type literal's member
+    ///   (outside a body the printer keeps a name's pair ahead of a `.` between the two
+    ///   comparisons, so refusing one there is wider than the hazard). Those two tokens
     ///   are all a name continues with where a parenthesized type stops, so behind a
     ///   `)` the fallback is taken at every other (`(c & d) !== 0 && e > (f, g)`,
     ///   `(c)(d) > (e, f)`), and at a `<<` behind a shell the printer keeps ahead of one

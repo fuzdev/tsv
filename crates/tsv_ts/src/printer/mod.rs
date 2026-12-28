@@ -92,8 +92,9 @@ pub(crate) use needs_parens::{
     operator_operand_takes_no_pair, printer_adds_operand_pair, printer_parenthesizes_chain_base,
 };
 use needs_parens::{
-    SecondTypeArgs, clarity_pairs_behind_region_close, instantiation_keeps_pair_before_type_args,
-    is_called_function, is_in_binary, needs_parens, region_close_opens_on_angle_bracket,
+    SecondTypeArgs, any_node_opening_close_operand, clarity_pairs_behind_region_close,
+    instantiation_keeps_pair_before_type_args, is_called_function, is_in_binary, needs_parens,
+    region_close_opens_on_angle_bracket,
 };
 use types::unwrap_parenthesized;
 
@@ -982,17 +983,23 @@ pub(crate) struct Printer<'a> {
     pub(crate) relational_sibling_pair_targets: SpanMarks,
     /// Fast gate for the rare document carrying a retained comma-sibling pair.
     pub(crate) has_relational_sibling_pairs: Cell<bool>,
-    /// Spans whose style pair a comma-list region leaves out because the author wrote none
-    /// ([`Self::mark_region_source_pairs`]): an assignment at a style position, an arrow
-    /// function's conditional body, and an arrow function whose lone parameter is bare.
-    /// Each reader asks about its own kind of node, so the kinds share one set. Keyed by
-    /// span and never consumed, like [`Self::relational_sibling_pair_targets`].
+    /// Spans a comma-list region prints without a pair ([`Self::mark_region_source_pairs`]).
+    /// Some would take a style pair the author did not write: an assignment at a style
+    /// position, an arrow function's conditional body, and an arrow function whose lone
+    /// parameter is bare. The others are heads whose authored pair the region would otherwise
+    /// keep: a member's object directly behind the closer
+    /// ([`Self::withhold_member_shells_behind_close`]), and one in two pairs behind a `<<`
+    /// ([`Self::mark_pairs_opening_type_parameters`]). Each reader asks about its own kind of
+    /// node, so the kinds share one set. Keyed by span and never consumed, like
+    /// [`Self::relational_sibling_pair_targets`].
     pub(crate) region_bare_targets: SpanMarks,
-    /// Spans that keep the pair the author wrote directly behind a `typeof` or a unary `-`
-    /// or around an assignment's target inside a comma-list region
+    /// Spans that keep the pair the author wrote directly behind a `typeof` or a unary `-`,
+    /// around an assignment's target or around a member's object inside a comma-list region
     /// ([`Self::mark_region_source_pairs`]), read by the unary printer, by
     /// [`Self::needs_parens`] at an assignment target, a callee, a tag and a non-null
-    /// operand and, for the head of a longer operand, by the chain linearizer.
+    /// operand and, for a member's object and the head of a longer operand, by the chain
+    /// linearizer. Holds the comments ahead of such a pair's comma too, where one would make it
+    /// a cast ([`Self::region_binds_comment_behind`]).
     pub(crate) region_kept_shell_targets: SpanMarks,
     /// Fast gate for the rare document carrying either region mark set.
     pub(crate) has_region_source_marks: Cell<bool>,

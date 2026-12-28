@@ -764,7 +764,9 @@ impl<'a> Printer<'a> {
     /// `(a) =>⏎\t{}.x ? b : c`, which does not reparse.
     fn build_leftmost_parens_arrow_body_doc(&self, expr: &ast::Expression) -> Option<DocId> {
         let leftmost_span = leftmost_arrow_body_parens_span(self.view, expr)?;
-        let prev = self.leftmost_pair_target.replace(Some(leftmost_span));
+        // The pair a comparison region keeps there is the chain base's to print.
+        let target = (!self.region_keeps_shell_at(leftmost_span)).then_some(leftmost_span);
+        let prev = self.leftmost_pair_target.replace(target);
         let doc = self.build_flat_chain_expression_doc(expr);
         self.leftmost_pair_target.set(prev);
         Some(doc)

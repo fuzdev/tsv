@@ -18,9 +18,11 @@ list**, which is read off where the type grammar stopped:
   lone parameter as its style decides: `fn(a < b, () => { x: y => y }, f > (g, h))` would
   print `x: (y) => y`, a type literal's member (pinned in the test, not here);
 - **at a `.` or a `<` right behind a `)`** — a paren shell the printer strips, where the
-  name left bare takes the member or the list behind it: `(c).d` prints as `c.d`, a
-  qualified name, and `(c) < d >> (e, f)` as `c < d >> (e, f)`, a nested list closed with
-  the outer one. A pair ahead of any other token is no refusal
+  name left bare takes the member or the list behind it: `(c) < d >> (e, f)` prints as
+  `c < d >> (e, f)`, a nested list closed with the outer one, and `x: (c).d` in an arrow
+  function's block body as `x: c.d`, a type literal's member. Outside a body the printer
+  keeps a name's pair ahead of a `.`, so refusing one there is wider than the hazard. A pair ahead
+  of any other token is no refusal
   (`fn(a < b, (c & d) !== 0 && e > (f, g))` is two comparisons), nor is one the printer
   keeps ahead of a `<<`, where it is the operand's whole text so far
   ([relational_sibling_kept_pair_shift](../relational_sibling_kept_pair_shift/)); behind a `|`

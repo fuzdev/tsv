@@ -88,7 +88,9 @@ pub(in crate::printer) enum ChainNode<'a> {
     /// stripped grouping `)` / following `!`) in which a trailing comment from the
     /// parens should be emitted *inside* them, before the `)`. Used for a
     /// parenthesized operand of a non-null assertion (`(x + y /* c */)!.foo`) so the
-    /// comment is preserved where the author wrote it rather than dropped.
+    /// comment is preserved where the author wrote it rather than dropped, and for a
+    /// member's object in a pair a comparison region keeps
+    /// (`Printer::region_shell_trailing_gap`).
     Base {
         expr: &'a ast::Expression,
         needs_parens: bool,
@@ -231,6 +233,24 @@ impl<'a> ChainNode<'a> {
             needs_parens,
             paren_leading_start: None,
             paren_comment_end: None,
+            followed_by_non_null: false,
+            parent: BaseParent::Other,
+        }
+    }
+
+    /// A member's object printed in the pair a comparison region keeps around it, with the ends
+    /// of the gaps that hold a comment there (`Printer::region_shell_leading_gap`,
+    /// `Printer::region_shell_trailing_gap`).
+    pub(super) fn kept_shell_base(
+        expr: &'a ast::Expression,
+        paren_leading_start: Option<u32>,
+        paren_comment_end: Option<u32>,
+    ) -> Self {
+        Self::Base {
+            expr,
+            needs_parens: true,
+            paren_leading_start,
+            paren_comment_end,
             followed_by_non_null: false,
             parent: BaseParent::Other,
         }

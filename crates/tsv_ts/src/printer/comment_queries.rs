@@ -89,6 +89,20 @@ impl<'a> Printer<'a> {
         )
     }
 
+    /// **to emit**: the last comment of [`Self::comments_to_emit_between`], found from `end`
+    /// without a walk over the ones ahead of it.
+    pub(crate) fn last_comment_to_emit_between(
+        &self,
+        start: u32,
+        end: u32,
+    ) -> Option<&'a ast::Comment> {
+        self.comment_free_gap.comments()[..self.search_comments_from(end)]
+            .iter()
+            .rev()
+            .take_while(|c| c.span.start >= start)
+            .find(|c| !c.owned_by_node)
+    }
+
     /// **on page**: every comment occupying the page in `[start, end)` — an owned comment
     /// **counted**.
     ///
@@ -654,8 +668,12 @@ impl<'a> Printer<'a> {
     /// includes what no item span covers — a **stripped paren shell**'s `)` and a
     /// list's own **comma** — which is exactly why the element-comma seam asks it
     /// ([`Self::collect_trailing_comments`], `docs/comments.md` §The element-comma seam).
+    ///
+    /// A comment a comma-list region binds to the element before it answers `true` wherever it
+    /// was written ([`Self::region_binds_comment_behind`]).
     pub(crate) fn comment_follows_content_on_its_line(&self, comment: &ast::Comment) -> bool {
         !has_newline_before_position(self.source, comment.span.start)
+            || self.region_binds_comment_behind(comment.span)
     }
 
     /// Whether a comment may reach the output line end that a construct ending at `pos`

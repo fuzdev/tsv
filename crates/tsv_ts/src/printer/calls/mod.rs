@@ -36,6 +36,7 @@ mod test_patterns;
 // inside `calls/` does not belong here — re-exporting it makes a module-internal helper look
 // like crate API and blocks its visibility from being narrowed. (A sibling reaching a helper
 // through this list rather than through `super::<file>` is what kept nine dead entries alive.)
+pub(in crate::printer) use arg_comments::ArgBlankScan;
 pub(crate) use arg_comments::{
     PartitionedComments, has_stripped_paren_gap, skip_stripped_open_paren,
 };

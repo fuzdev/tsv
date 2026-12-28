@@ -1096,7 +1096,17 @@ fn member_object_step<'a>(
     {
         // A kept shell around a longer head (`typeof (c.d).e`) stays one parenthesized
         // base: flattened, the pair would have no node to print on.
-        nodes.push(ChainNode::base(object, true));
+        nodes.push(ChainNode::kept_shell_base(
+            object,
+            input
+                .printer
+                .region_shell_leading_gap(object, span)
+                .map(|(start, _)| start),
+            input
+                .printer
+                .region_shell_trailing_gap(object)
+                .map(|(_, end)| end),
+        ));
         None
     } else {
         Some(object)
@@ -1374,13 +1384,15 @@ fn linearize_member_node<'a>(
     // LEADING run inside it, asked through the same predicate. This seam then opens past
     // that `)`, so the comment is not emitted a second time outside the parens
     // (`docs/comments.md` hazard 3), while a comment the author wrote AFTER the `)`
-    // (`(a?.b) /* t */.c`) still belongs here.
+    // (`(a?.b) /* t */.c`) still belongs here. A pair a comparison region keeps holds the run
+    // written in it the same way.
     let operand_end = object.span().end;
     let object_end = Printer::gap_start_after_owned_pair(
         operand_end,
         member_object_paren_leading_start(view, member, object, member_span)
             .and_then(|_| paren_shell_close_after(source, operand_end))
-            .map(|close| (operand_end, close)),
+            .map(|close| (operand_end, close))
+            .or_else(|| input.printer.region_shell_trailing_gap(object)),
     );
     // A gap the object's own pair does not end opens at the object's printed end, claiming
     // the run of stripped shells a binary on its right spine prints after its last operand
@@ -1454,6 +1466,9 @@ fn chain_head_is_call(nodes: &[ChainNode<'_>]) -> bool {
 ///    a call — consecutive members
 /// 2. Remaining groups: members* + calls*, break when seeing memberish after call
 ///
+/// A base in the pair a comparison region keeps, tsv's own, takes every computed lookup
+/// ahead of its first call into the first group.
+///
 /// Plus prettier's comment rule (member-chain.js: a node with a trailing comment
 /// closes its group), scoped to the comments that carry a correctness stake: a member
 /// whose gap holds a **line comment** — or, before a computed lookup, an **own-line
@@ -1488,13 +1503,25 @@ pub(super) fn group_chain_nodes<'a>(
     // First node always goes into first group
     let mut i = 1;
 
+    // The computed lookups on a base whose pair a comparison region keeps
+    // (`Printer::region_keeps_shell`) stay on its line, ahead of any call: no type runs on to
+    // a `[` on the next line, so tsv's own parse refuses the list where the chain breaks there.
+    let mut base_takes_lookups = matches!(
+        nodes[0],
+        ChainNode::Base { expr, .. } if printer.region_keeps_shell(expr)
+    );
+
     // Phase 1: Build first group
     // Add: calls, non-null, numeric accessors to first group
     while i < nodes.len() {
         let node = &nodes[i];
-        if (node.is_call() || node.is_non_null() || node.is_numeric_accessor())
+        if (node.is_call()
+            || node.is_non_null()
+            || node.is_numeric_accessor()
+            || (base_takes_lookups && node.is_computed()))
             && !gap_opens_group(node, printer)
         {
+            base_takes_lookups &= !node.is_call();
             i += 1;
         } else {
             break;

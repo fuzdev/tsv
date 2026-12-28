@@ -1,0 +1,852 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 778,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " Between a sibling holding a `<` and a later sibling's `>` that may close the region, a pair",
+			"start": 20,
+			"end": 114
+		},
+		{
+			"type": "Line",
+			"value": " the author wrote around a member's object stays",
+			"start": 116,
+			"end": 166
+		},
+		{
+			"type": "Line",
+			"value": " So do the pair around a superclass that opens on a `(` and the one it opens on",
+			"start": 253,
+			"end": 334
+		},
+		{
+			"type": "Line",
+			"value": " Behind a `<<` so do a pair around a member that opens on such a pair, and one around a name",
+			"start": 401,
+			"end": 495
+		},
+		{
+			"type": "Line",
+			"value": " Behind an assertion's `>` a pair around a member that opens on such a pair stays",
+			"start": 638,
+			"end": 721
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 777,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 768,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 168,
+					"end": 205,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 174,
+							"end": 204,
+							"id": {
+								"type": "Identifier",
+								"start": 174,
+								"end": 176,
+								"name": "x1"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 179,
+								"end": 204,
+								"elements": [
+									{
+										"type": "BinaryExpression",
+										"start": 180,
+										"end": 185,
+										"left": {
+											"type": "Identifier",
+											"start": 180,
+											"end": 181,
+											"name": "a"
+										},
+										"operator": "<",
+										"right": {
+											"type": "Identifier",
+											"start": 184,
+											"end": 185,
+											"name": "b"
+										}
+									},
+									null,
+									{
+										"type": "BinaryExpression",
+										"start": 189,
+										"end": 203,
+										"left": {
+											"type": "MemberExpression",
+											"start": 189,
+											"end": 194,
+											"object": {
+												"type": "Identifier",
+												"start": 190,
+												"end": 191,
+												"name": "c"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 193,
+												"end": 194,
+												"name": "d"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"operator": ">",
+										"right": {
+											"type": "SequenceExpression",
+											"start": 198,
+											"end": 202,
+											"expressions": [
+												{
+													"type": "Identifier",
+													"start": 198,
+													"end": 199,
+													"name": "e"
+												},
+												{
+													"type": "Identifier",
+													"start": 201,
+													"end": 202,
+													"name": "f"
+												}
+											]
+										}
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Between a sibling holding a `<` and a later sibling's `>` that may close the region, a pair",
+							"start": 20,
+							"end": 114
+						},
+						{
+							"type": "Line",
+							"value": " the author wrote around a member's object stays",
+							"start": 116,
+							"end": 166
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 207,
+					"end": 251,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 213,
+							"end": 250,
+							"id": {
+								"type": "Identifier",
+								"start": 213,
+								"end": 215,
+								"name": "x2"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 218,
+								"end": 250,
+								"elements": [
+									{
+										"type": "BinaryExpression",
+										"start": 219,
+										"end": 225,
+										"left": {
+											"type": "Identifier",
+											"start": 219,
+											"end": 220,
+											"name": "a"
+										},
+										"operator": "<<",
+										"right": {
+											"type": "Identifier",
+											"start": 224,
+											"end": 225,
+											"name": "b"
+										}
+									},
+									{
+										"type": "MemberExpression",
+										"start": 227,
+										"end": 237,
+										"object": {
+											"type": "MemberExpression",
+											"start": 228,
+											"end": 233,
+											"object": {
+												"type": "MemberExpression",
+												"start": 228,
+												"end": 231,
+												"object": {
+													"type": "Identifier",
+													"start": 228,
+													"end": 229,
+													"name": "c"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 230,
+													"end": 231,
+													"name": "d"
+												},
+												"computed": false,
+												"optional": false
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 232,
+												"end": 233,
+												"name": "e"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"property": {
+											"type": "Literal",
+											"start": 235,
+											"end": 236,
+											"value": 0,
+											"raw": "0"
+										},
+										"computed": true,
+										"optional": false
+									},
+									{
+										"type": "BinaryExpression",
+										"start": 239,
+										"end": 249,
+										"left": {
+											"type": "Identifier",
+											"start": 239,
+											"end": 240,
+											"name": "e"
+										},
+										"operator": ">",
+										"right": {
+											"type": "SequenceExpression",
+											"start": 244,
+											"end": 248,
+											"expressions": [
+												{
+													"type": "Identifier",
+													"start": 244,
+													"end": 245,
+													"name": "f"
+												},
+												{
+													"type": "Identifier",
+													"start": 247,
+													"end": 248,
+													"name": "g"
+												}
+											]
+										}
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 336,
+					"end": 399,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 342,
+							"end": 398,
+							"id": {
+								"type": "Identifier",
+								"start": 342,
+								"end": 344,
+								"name": "x3"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 347,
+								"end": 398,
+								"elements": [
+									{
+										"type": "BinaryExpression",
+										"start": 348,
+										"end": 353,
+										"left": {
+											"type": "Identifier",
+											"start": 348,
+											"end": 349,
+											"name": "a"
+										},
+										"operator": "<",
+										"right": {
+											"type": "Identifier",
+											"start": 352,
+											"end": 353,
+											"name": "b"
+										}
+									},
+									{
+										"type": "ArrayExpression",
+										"start": 355,
+										"end": 385,
+										"elements": [
+											{
+												"type": "SpreadElement",
+												"start": 356,
+												"end": 384,
+												"argument": {
+													"type": "ClassExpression",
+													"start": 359,
+													"end": 384,
+													"id": null,
+													"superClass": {
+														"type": "CallExpression",
+														"start": 374,
+														"end": 380,
+														"callee": {
+															"type": "Identifier",
+															"start": 375,
+															"end": 376,
+															"name": "f"
+														},
+														"arguments": [
+															{
+																"type": "Identifier",
+																"start": 378,
+																"end": 379,
+																"name": "h"
+															}
+														],
+														"optional": false
+													},
+													"body": {
+														"type": "ClassBody",
+														"start": 382,
+														"end": 384,
+														"body": []
+													}
+												}
+											}
+										]
+									},
+									{
+										"type": "BinaryExpression",
+										"start": 387,
+										"end": 397,
+										"left": {
+											"type": "Identifier",
+											"start": 387,
+											"end": 388,
+											"name": "e"
+										},
+										"operator": ">",
+										"right": {
+											"type": "SequenceExpression",
+											"start": 392,
+											"end": 396,
+											"expressions": [
+												{
+													"type": "Identifier",
+													"start": 392,
+													"end": 393,
+													"name": "f"
+												},
+												{
+													"type": "Identifier",
+													"start": 395,
+													"end": 396,
+													"name": "g"
+												}
+											]
+										}
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " So do the pair around a superclass that opens on a `(` and the one it opens on",
+							"start": 253,
+							"end": 334
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 497,
+					"end": 535,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 503,
+							"end": 534,
+							"id": {
+								"type": "Identifier",
+								"start": 503,
+								"end": 505,
+								"name": "x4"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 508,
+								"end": 534,
+								"elements": [
+									{
+										"type": "BinaryExpression",
+										"start": 509,
+										"end": 521,
+										"left": {
+											"type": "Identifier",
+											"start": 509,
+											"end": 510,
+											"name": "a"
+										},
+										"operator": "<<",
+										"right": {
+											"type": "MemberExpression",
+											"start": 515,
+											"end": 520,
+											"object": {
+												"type": "Identifier",
+												"start": 516,
+												"end": 517,
+												"name": "c"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 519,
+												"end": 520,
+												"name": "d"
+											},
+											"computed": false,
+											"optional": false
+										}
+									},
+									{
+										"type": "BinaryExpression",
+										"start": 523,
+										"end": 533,
+										"left": {
+											"type": "Identifier",
+											"start": 523,
+											"end": 524,
+											"name": "e"
+										},
+										"operator": ">",
+										"right": {
+											"type": "SequenceExpression",
+											"start": 528,
+											"end": 532,
+											"expressions": [
+												{
+													"type": "Identifier",
+													"start": 528,
+													"end": 529,
+													"name": "f"
+												},
+												{
+													"type": "Identifier",
+													"start": 531,
+													"end": 532,
+													"name": "g"
+												}
+											]
+										}
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Behind a `<<` so do a pair around a member that opens on such a pair, and one around a name",
+							"start": 401,
+							"end": 495
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 537,
+					"end": 583,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 543,
+							"end": 582,
+							"id": {
+								"type": "Identifier",
+								"start": 543,
+								"end": 545,
+								"name": "x5"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 548,
+								"end": 582,
+								"elements": [
+									{
+										"type": "BinaryExpression",
+										"start": 549,
+										"end": 557,
+										"left": {
+											"type": "Identifier",
+											"start": 549,
+											"end": 550,
+											"name": "a"
+										},
+										"operator": "<<",
+										"right": {
+											"type": "Identifier",
+											"start": 555,
+											"end": 556,
+											"name": "b"
+										}
+									},
+									{
+										"type": "Identifier",
+										"start": 560,
+										"end": 561,
+										"name": "h"
+									},
+									{
+										"type": "MemberExpression",
+										"start": 564,
+										"end": 569,
+										"object": {
+											"type": "Identifier",
+											"start": 565,
+											"end": 566,
+											"name": "c"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 568,
+											"end": 569,
+											"name": "d"
+										},
+										"computed": false,
+										"optional": false
+									},
+									{
+										"type": "BinaryExpression",
+										"start": 571,
+										"end": 581,
+										"left": {
+											"type": "Identifier",
+											"start": 571,
+											"end": 572,
+											"name": "e"
+										},
+										"operator": ">",
+										"right": {
+											"type": "SequenceExpression",
+											"start": 576,
+											"end": 580,
+											"expressions": [
+												{
+													"type": "Identifier",
+													"start": 576,
+													"end": 577,
+													"name": "f"
+												},
+												{
+													"type": "Identifier",
+													"start": 579,
+													"end": 580,
+													"name": "g"
+												}
+											]
+										}
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 585,
+					"end": 636,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 591,
+							"end": 635,
+							"id": {
+								"type": "Identifier",
+								"start": 591,
+								"end": 593,
+								"name": "x6"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 596,
+								"end": 635,
+								"elements": [
+									{
+										"type": "LogicalExpression",
+										"start": 597,
+										"end": 610,
+										"left": {
+											"type": "Identifier",
+											"start": 597,
+											"end": 598,
+											"name": "y"
+										},
+										"operator": "||",
+										"right": {
+											"type": "BinaryExpression",
+											"start": 602,
+											"end": 610,
+											"left": {
+												"type": "Identifier",
+												"start": 602,
+												"end": 603,
+												"name": "a"
+											},
+											"operator": "<<",
+											"right": {
+												"type": "Identifier",
+												"start": 608,
+												"end": 609,
+												"name": "b"
+											}
+										}
+									},
+									{
+										"type": "Identifier",
+										"start": 613,
+										"end": 614,
+										"name": "h"
+									},
+									{
+										"type": "MemberExpression",
+										"start": 617,
+										"end": 622,
+										"object": {
+											"type": "Identifier",
+											"start": 618,
+											"end": 619,
+											"name": "c"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 621,
+											"end": 622,
+											"name": "d"
+										},
+										"computed": false,
+										"optional": false
+									},
+									{
+										"type": "BinaryExpression",
+										"start": 624,
+										"end": 634,
+										"left": {
+											"type": "Identifier",
+											"start": 624,
+											"end": 625,
+											"name": "e"
+										},
+										"operator": ">",
+										"right": {
+											"type": "SequenceExpression",
+											"start": 629,
+											"end": 633,
+											"expressions": [
+												{
+													"type": "Identifier",
+													"start": 629,
+													"end": 630,
+													"name": "f"
+												},
+												{
+													"type": "Identifier",
+													"start": 632,
+													"end": 633,
+													"name": "g"
+												}
+											]
+										}
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 723,
+					"end": 767,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 729,
+							"end": 766,
+							"id": {
+								"type": "Identifier",
+								"start": 729,
+								"end": 731,
+								"name": "x7"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 734,
+								"end": 766,
+								"elements": [
+									{
+										"type": "BinaryExpression",
+										"start": 735,
+										"end": 741,
+										"left": {
+											"type": "Identifier",
+											"start": 735,
+											"end": 736,
+											"name": "a"
+										},
+										"operator": "<<",
+										"right": {
+											"type": "Identifier",
+											"start": 740,
+											"end": 741,
+											"name": "b"
+										}
+									},
+									{
+										"type": "TSTypeAssertion",
+										"start": 743,
+										"end": 753,
+										"typeAnnotation": {
+											"type": "TSTypeReference",
+											"start": 744,
+											"end": 745,
+											"typeName": {
+												"type": "Identifier",
+												"start": 744,
+												"end": 745,
+												"name": "T"
+											}
+										},
+										"expression": {
+											"type": "MemberExpression",
+											"start": 747,
+											"end": 752,
+											"object": {
+												"type": "Identifier",
+												"start": 748,
+												"end": 749,
+												"name": "c"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 751,
+												"end": 752,
+												"name": "d"
+											},
+											"computed": false,
+											"optional": false
+										}
+									},
+									{
+										"type": "BinaryExpression",
+										"start": 755,
+										"end": 765,
+										"left": {
+											"type": "Identifier",
+											"start": 755,
+											"end": 756,
+											"name": "e"
+										},
+										"operator": ">",
+										"right": {
+											"type": "SequenceExpression",
+											"start": 760,
+											"end": 764,
+											"expressions": [
+												{
+													"type": "Identifier",
+													"start": 760,
+													"end": 761,
+													"name": "f"
+												},
+												{
+													"type": "Identifier",
+													"start": 763,
+													"end": 764,
+													"name": "g"
+												}
+											]
+										}
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Behind an assertion's `>` a pair around a member that opens on such a pair stays",
+							"start": 638,
+							"end": 721
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

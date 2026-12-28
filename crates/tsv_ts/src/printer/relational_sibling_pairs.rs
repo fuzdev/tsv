@@ -3,15 +3,22 @@
 //! holding either operator, and the pairs the printer's style decides between the two.
 
 use super::calls::callee_heads_chain;
+use super::chain::{
+    chain_paren_leading_gap, computed_gap_has_own_line_block, find_bracket_position,
+};
 use super::comments::printed_left_spine_step;
 use super::expressions::functions::has_leftmost_arrow_body_parens;
-use super::{Printer, class_expr_has_decorators};
+use super::needs_parens::strip_non_null_wrappers;
+use super::{
+    ParenContext, Printer, any_node_opening_close_operand, class_expr_has_decorators, needs_parens,
+};
 use crate::ast::AstView;
 use crate::ast::{
-    ArrowFunctionBody, ArrowFunctionExpression, BinaryExpression, BinaryOperator, Decorator,
-    Expression, ExpressionKind, ObjectPatternProperty, ObjectProperty, UnaryExpression,
-    UnaryOperator,
+    ArrowFunctionBody, ArrowFunctionExpression, AssignmentOperator, BinaryExpression,
+    BinaryOperator, Decorator, Expression, ExpressionKind, LiteralValue, MemberExpression,
+    ObjectPatternProperty, ObjectProperty, UnaryOperator,
 };
+use crate::parser::is_jsdoc_type_cast_comment;
 use smallvec::{SmallVec, smallvec};
 use tsv_lang::Span;
 use tsv_lang::doc::arena::DocId;
@@ -281,6 +288,31 @@ fn opens_region(binary: &BinaryExpression) -> bool {
     )
 }
 
+/// The right operand of the `<<` a list element ends on (`a << b`, `y || a << b`,
+/// `(x) => a << b`), so that the next element follows what the `<<` leads. A pair around the
+/// `<<` is not asked about: behind one, the pairs this answer keeps are only redundant.
+fn trailing_shift_operand<'e>(view: AstView<'e>, expr: &'e Expression) -> Option<&'e Expression> {
+    let mut node = expr;
+    loop {
+        node = match &node.kind {
+            ExpressionKind::BinaryExpression(binary) => {
+                let right = view.expr(binary.right);
+                if binary.operator == BinaryOperator::LeftShift {
+                    return Some(right);
+                }
+                right
+            }
+            ExpressionKind::AssignmentExpression(assign) => view.expr(assign.right),
+            ExpressionKind::ConditionalExpression(cond) => view.expr(cond.alternate),
+            &ExpressionKind::ArrowFunctionExpression(arrow) => match &view.arrow_fn(arrow).body {
+                ArrowFunctionBody::Expression(body) => view.expr(*body),
+                ArrowFunctionBody::BlockStatement(_) => return None,
+            },
+            _ => return None,
+        };
+    }
+}
+
 /// Whether `binary` is one of the two ends a type-argument region can have: a `<` / `<<`
 /// ([`opens_region`]), or an operator the parser flagged as one that may close it
 /// (`BinaryExpression::may_close_type_arguments`).
@@ -318,6 +350,42 @@ fn supplies_its_own_pair(view: AstView<'_>, expr: &Expression) -> bool {
     }
 }
 
+/// Whether `expr` is a non-null that opens on the pair sealing an optional chain
+/// (`(c?.d)!`): as a member's object it prints that pair itself, where the chain it heads
+/// reaches it, and a second one around the whole would take the first's place.
+fn prints_sealed_chain_pair(view: AstView<'_>, expr: &Expression) -> bool {
+    let mut node = expr;
+    while let ExpressionKind::TSNonNullExpression(non_null) = &node.kind {
+        if non_null.seals_optional_chain(view, node.span()) {
+            return true;
+        }
+        node = view.expr(non_null.expression);
+    }
+    false
+}
+
+/// Whether `expr` is text the type grammar reads as the head of a type a `.` runs on from: a
+/// name or a chain of them, the literals acorn-typescript and tsv read as one (`null`,
+/// `true`), and an `import(…)`. A type ends at the `.` or the call behind any other operand
+/// (`this.d`, `g(h).d`, `c!.d`, `[c].d`).
+fn leads_type_name(view: AstView<'_>, expr: &Expression) -> bool {
+    let mut node = expr;
+    loop {
+        node = match &node.kind {
+            ExpressionKind::Identifier(_)
+            | ExpressionKind::Super(_)
+            | ExpressionKind::ImportExpression(_) => return true,
+            ExpressionKind::Literal(literal) => {
+                return matches!(literal.value, LiteralValue::Null | LiteralValue::Boolean(_));
+            }
+            ExpressionKind::MemberExpression(member) if !member.computed && !member.optional => {
+                view.expr(member.object)
+            }
+            _ => return false,
+        };
+    }
+}
+
 impl<'a> Printer<'a> {
     /// The comma-list owner's region rules, asked before any element doc is built,
     /// including alternate layouts, so a shared argument doc cannot predate its marks.
@@ -332,12 +400,12 @@ impl<'a> Printer<'a> {
     /// a `<` / `<<` or a possible closer is kept, the element itself included, as is one
     /// around a curried chain or its next head, and none of the printer's style is added.
     ///
-    /// No pair is ever synthesized where the source has none. Array holes remain list
-    /// positions. The source preflight — a `<` byte ahead of the last element — keeps the
-    /// expression walks off every list that cannot open a region; the opener is found
-    /// once from the left and the closer once from the right, never per candidate, and
-    /// an element an enclosing list's walk already covered is not walked again
-    /// ([`Self::region_walked_elements`]).
+    /// One pair is synthesized: around a `<` whose operand the member chain would fold into a
+    /// type ([`Self::folds_index_onto_type`]). Array holes remain list positions. The source
+    /// preflight — a `<` byte ahead of the last element — keeps the expression walks off every
+    /// list that cannot open a region; the opener is found once from the left and the closer
+    /// once from the right, never per candidate, and an element an enclosing list's walk
+    /// already covered is not walked again ([`Self::region_walked_elements`]).
     pub(crate) fn mark_relational_sibling_authored_pairs(
         &self,
         elements: impl Clone
@@ -390,11 +458,365 @@ impl<'a> Printer<'a> {
         else {
             return;
         };
+        // Behind a `<<`, whether every pair ahead prints as the author wrote it.
+        let mut behind_shift: Option<bool> = None;
         for expr in elements.skip(opener).take(closer - opener + 1).flatten() {
+            if let Some(as_written) = behind_shift {
+                behind_shift = Some(self.mark_pairs_opening_type_parameters(expr, as_written));
+            }
             if !self.region_walked_elements.is_marked(expr.span()) {
                 self.mark_region_source_pairs(expr, ChildSlot::Element { list_end: None });
             }
+            if let Some(operand) = trailing_shift_operand(view, expr) {
+                behind_shift =
+                    Some(self.mark_shift_operand_pairs(operand, behind_shift.unwrap_or(true)));
+            }
         }
+    }
+
+    /// The pairs `expr` opens on where tsc's recovering type-argument parse reads a function
+    /// type around it: behind a region's `<<` (its right operand, and each element behind the
+    /// one it ends), whose second `<` opens type parameters, a name each, and behind the `>` of
+    /// an angle-bracket assertion, which closes them. A `(` there opens that type's parameter
+    /// list, which a lone name fills (`(c).d`) and a second `(` does not (`((c).d)`).
+    ///
+    /// So the author's one pair around a name, a member or a non-null stays, unless a pair that
+    /// strips opens its text (`((c)!)`), as does the pair around a member that opens on a kept
+    /// one, however many stand around it. A member's object in two pairs takes none: the one
+    /// the region would keep opens the parameter list the author's two did not.
+    ///
+    /// Each pair reads as the author's line does only while those ahead of it do, so past one
+    /// that strips, or one the printer adds around a number (`1!.d`,
+    /// [`Self::opens_on_paired_number`]), `as_written` is `false` and every pair here strips,
+    /// the line's own bare spelling. A comparison the printer pairs itself
+    /// ([`Self::comparison_owes_region_pair`]) counts as one the author did. So does one a
+    /// type-cast comment would print in front of ([`Self::cast_would_bind_pair`]). Answers
+    /// whether the pairs `expr` opens on print as written too.
+    fn mark_pairs_opening_type_parameters(&self, expr: &Expression, as_written: bool) -> bool {
+        let as_written = as_written && !self.opens_on_paired_number(expr);
+        let in_pair =
+            self.holds_authored_pair(expr, None) || self.comparison_owes_region_pair(expr);
+        if as_written
+            && in_pair
+            && matches!(
+                expr.kind,
+                ExpressionKind::Identifier(_)
+                    | ExpressionKind::MemberExpression(_)
+                    | ExpressionKind::TSNonNullExpression(_)
+            )
+            && !self.cast_would_bind_pair(expr)
+            && (self.opens_on_kept_shell(expr)
+                || !(self.stands_in_two_pairs(expr) || self.opens_on_stripped_pair(expr)))
+        {
+            self.mark_relational_sibling_pair(expr.span());
+            return true;
+        }
+        let mut as_written = as_written && (!in_pair || supplies_its_own_pair(self.view, expr));
+        // `y = (c).d` is a type parameter with a default, so its value opens a type too.
+        if let ExpressionKind::AssignmentExpression(assign) = &expr.kind
+            && assign.operator == AssignmentOperator::Assign
+        {
+            return self
+                .mark_pairs_opening_type_parameters(self.view.expr(assign.right), as_written);
+        }
+        let mut node = expr;
+        loop {
+            let step = printed_left_spine_step(self.view, node, self.in_for_init.get());
+            let Some((child, false)) = step else {
+                return as_written;
+            };
+            if self.holds_authored_pair(child, None) {
+                as_written &= matches!(&node.kind, ExpressionKind::MemberExpression(member)
+                        if self.member_shell_is_kept(member, child))
+                    && !self.opens_behind_two_parens(child);
+                if as_written {
+                    return true;
+                }
+                self.mark_region_bare(child.span());
+            }
+            node = child;
+        }
+    }
+
+    /// Whether a type-cast comment would print in front of the pair around `expr`: one ahead of
+    /// it ([`Self::hold_cast_off_pair`]), or one inside, but for one on the pair's line that the
+    /// first token owns.
+    fn cast_would_bind_pair(&self, expr: &Expression) -> bool {
+        let start = expr.span().start;
+        self.prev_significant_pos(start).is_some_and(|open| {
+            let on_one_line = !self.has_newline_between(open, start);
+            !self.hold_cast_off_pair(open)
+                || self
+                    .comments_in_source_between(open, start)
+                    .filter(|c| !(on_one_line && c.owned_by_node))
+                    .any(|c| c.is_block && is_jsdoc_type_cast_comment(c.content(self.source)))
+        })
+    }
+
+    /// [`Self::mark_pairs_opening_type_parameters`] for the right operand of a region's `<<`,
+    /// where a pair the position prints (`a << (b + c)`) reads the same however it was written.
+    fn mark_shift_operand_pairs(&self, operand: &Expression, as_written: bool) -> bool {
+        let position = ParenContext::BinaryRight {
+            parent_op: BinaryOperator::LeftShift,
+        };
+        if needs_parens(self.view, operand, position, self.in_for_init.get()) {
+            return as_written;
+        }
+        self.mark_pairs_opening_type_parameters(operand, as_written)
+    }
+
+    /// Whether `expr` opens on a number a `!` follows ahead of a member (`1!.d`), which prints in
+    /// a pair (`(1)!.d`) whether the author wrote one or not.
+    fn opens_on_paired_number(&self, expr: &Expression) -> bool {
+        let mut node = expr;
+        while let Some((child, false)) =
+            printed_left_spine_step(self.view, node, self.in_for_init.get())
+        {
+            if matches!(node.kind, ExpressionKind::MemberExpression(_))
+                && matches!(child.kind, ExpressionKind::TSNonNullExpression(_))
+                && matches!(
+                    &strip_non_null_wrappers(self.view, child).kind,
+                    ExpressionKind::Literal(literal)
+                        if matches!(literal.value, LiteralValue::Number(_))
+                )
+            {
+                return true;
+            }
+            node = child;
+        }
+        false
+    }
+
+    /// Whether the two tokens ahead of `expr` are both a `(`.
+    fn opens_behind_two_parens(&self, expr: &Expression) -> bool {
+        self.prev_significant_pos(expr.span().start)
+            .is_some_and(|open| self.prev_significant_byte(open) == Some(b'('))
+    }
+
+    /// Whether two of the author's pairs stand directly around `expr`, which stands in one.
+    fn stands_in_two_pairs(&self, expr: &Expression) -> bool {
+        self.paren_shell_close_after(expr.span().end)
+            .is_some_and(|close| self.paren_shell_close_after(close).is_some())
+            && self.opens_behind_two_parens(expr)
+    }
+
+    /// Whether the first pair of the author's down the left spine of `expr` strips. One a
+    /// region keeps around a member's object is [`Self::opens_on_kept_shell`]'s to answer.
+    fn opens_on_stripped_pair(&self, expr: &Expression) -> bool {
+        let mut node = expr;
+        while let Some((child, false)) =
+            printed_left_spine_step(self.view, node, self.in_for_init.get())
+        {
+            if self.holds_authored_pair(child, None) {
+                return true;
+            }
+            node = child;
+        }
+        false
+    }
+
+    /// Whether `expr` opens on the pair around a member's object that a region keeps
+    /// ([`Self::mark_region_node`]), down a spine of members and non-nulls.
+    fn opens_on_kept_shell(&self, expr: &Expression) -> bool {
+        let mut node = expr;
+        loop {
+            node = match &node.kind {
+                ExpressionKind::MemberExpression(member) => {
+                    let object = self.view.expr(member.object);
+                    if self.member_shell_is_kept(member, object) {
+                        return true;
+                    }
+                    object
+                }
+                ExpressionKind::TSNonNullExpression(non_null) => {
+                    self.view.expr(non_null.expression)
+                }
+                _ => return false,
+            };
+        }
+    }
+
+    /// Whether the author's pair around a member's `object` is one a region keeps: stripped,
+    /// `(c).d` is a qualified name, a type, where the pair ends the type at its `)`. A `[` runs
+    /// on past the pair (`(c)[0]` is an indexed access type as `c[0]` is), and there the pair
+    /// tells only tsc the two apart. A `?.` ends the type with the pair or without.
+    ///
+    /// So the pair around any other operand strips: bare, a type ends at the `.` behind it
+    /// anyway (`this.d`, `g(h).d`). Ahead of a `[` one stays where it holds a comment, which
+    /// prints inside it ([`Self::region_shell_trailing_gap`]), but for three: a sequence's and a
+    /// sealed optional chain's, which each prints itself, and one around an `import.meta`, no
+    /// type without the pair and an `import(…)` type's head with it.
+    fn member_shell_is_kept(&self, member: &MemberExpression, object: &Expression) -> bool {
+        if member.optional
+            || !self.holds_authored_pair(object, None)
+            || self.region_withholds_pair(object)
+        {
+            return false;
+        }
+        leads_type_name(self.view, object)
+            || (member.computed
+                && !matches!(
+                    object.kind,
+                    ExpressionKind::SequenceExpression(_) | ExpressionKind::MetaProperty(_)
+                )
+                && !object.has_optional_in_chain(self.view)
+                && !prints_sealed_chain_pair(self.view, object)
+                && self.shell_run(object).is_some())
+    }
+
+    /// The end of the outermost of the author's pairs standing directly around a node that
+    /// ends at `end`, or `end` itself where there is none.
+    fn authored_shells_end(&self, mut end: u32) -> u32 {
+        while let Some(after_close) = self.paren_shell_close_after(end) {
+            end = after_close;
+        }
+        end
+    }
+
+    /// The gap from what `object` prints to the end of the author's pairs around it, where it
+    /// holds a comment.
+    #[cold]
+    #[inline(never)]
+    fn shell_run(&self, object: &Expression) -> Option<(u32, u32)> {
+        let start = self.pair_trailing_gap_start(object);
+        let end = self.authored_shells_end(object.span().end);
+        self.has_comments_to_emit_between(start, end)
+            .then_some((start, end))
+    }
+
+    /// The gap ahead of a member's `object` that prints inside the pair a region keeps around it,
+    /// where it holds a comment: printed ahead of the pair, a `/** @type {T} */` would make it a
+    /// cast. `span` is the member's.
+    #[inline]
+    pub(in crate::printer) fn region_shell_leading_gap(
+        &self,
+        object: &Expression,
+        span: Span,
+    ) -> Option<(u32, u32)> {
+        let gap = (span.start, object.span().start);
+        (self.region_keeps_shell(object) && self.has_comments_to_emit_between(gap.0, gap.1))
+            .then_some(gap)
+    }
+
+    /// Keep a type-cast comment from binding a pair a region keeps, whose `(` stands at `open`
+    /// or, for a member's object, opens the member there. Written ahead of the `,` the pair
+    /// stands behind, on a line of its own, a `/** @type {T} */` would print past the comma, in
+    /// front of the pair, and make it a cast. So it and the comments beside it trail the element
+    /// ahead of the comma.
+    ///
+    /// `false` where they cannot, and the pair is not to be kept: a `//` ends that element's
+    /// line, or a cast's comment is the last one ahead of the comma but stands deeper in that
+    /// element, in a pair that strips, or ahead of the list's own `(`, whence it prints in front
+    /// of the pair as well.
+    fn hold_cast_off_pair(&self, open: u32) -> bool {
+        let last_is_cast = |start, end| {
+            self.last_comment_to_emit_between(start, end)
+                .is_some_and(|c| c.is_block && is_jsdoc_type_cast_comment(c.content(self.source)))
+        };
+        let statement = self
+            .enclosing_statement
+            .get()
+            .map_or(0, |statement| statement.start);
+        if self.last_comment_to_emit_between(statement, open).is_none() {
+            return true;
+        }
+        let byte_at = |at: u32| self.source.as_bytes()[at as usize];
+        let mut from = open;
+        // The `(`s between the pair and the comma: pairs around it, or the list's own.
+        let comma = loop {
+            let Some(at) = self.prev_significant_pos(from) else {
+                return true;
+            };
+            if byte_at(at) == b',' {
+                break at;
+            }
+            if from != open && last_is_cast(at, from) {
+                return false;
+            }
+            if byte_at(at) != b'(' {
+                return true;
+            }
+            from = at;
+        };
+        // The holes ahead of that comma.
+        from = comma;
+        while byte_at(from) == b','
+            && let Some(at) = self.prev_significant_pos(from)
+        {
+            from = at;
+        }
+        if last_is_cast(from, comma) {
+            let run = || self.comments_to_emit_between(from, comma);
+            if run().any(|c| !c.is_block) {
+                return false;
+            }
+            for comment in run() {
+                self.region_kept_shell_targets.mark(comment.span);
+            }
+            self.has_region_source_marks.set(true);
+            return true;
+        }
+        // Outside a statement, in a template, only the gap itself is asked.
+        self.enclosing_statement.get().is_none() || !last_is_cast(statement, comma)
+    }
+
+    /// Whether the comment spanning `span` is one [`Self::hold_cast_off_pair`] binds to the
+    /// element ahead of its comma.
+    #[inline]
+    pub(in crate::printer) fn region_binds_comment_behind(&self, span: Span) -> bool {
+        self.region_keeps_shell_at(span)
+    }
+
+    /// Whether the pair a region keeps around a member's `object` opens on a multi-line block
+    /// the object's first token owns, as a name owns its own.
+    pub(in crate::printer) fn kept_shell_opens_on_multiline_comment(
+        &self,
+        object: &Expression,
+    ) -> bool {
+        let start = object.span().start;
+        self.region_keeps_shell(object)
+            && self.prev_significant_pos(start).is_some_and(|open| {
+                self.comments_in_source_between(open, start)
+                    .any(|c| c.owned_by_node && c.multiline)
+            })
+    }
+
+    /// The leading gap a chain link's own pair holds ([`chain_paren_leading_gap`]), that of a
+    /// pair a region keeps around a member's object included.
+    #[inline]
+    pub(in crate::printer) fn chain_link_leading_gap(
+        &self,
+        link: &Expression,
+    ) -> Option<(u32, u32)> {
+        let own = chain_paren_leading_gap(self.view, link, self.comments);
+        if own.is_some() || !self.has_region_source_marks.get() {
+            return own;
+        }
+        self.region_link_leading_gap(link)
+    }
+
+    /// [`Self::chain_link_leading_gap`] in a document with a region, out of line.
+    #[cold]
+    #[inline(never)]
+    fn region_link_leading_gap(&self, link: &Expression) -> Option<(u32, u32)> {
+        let ExpressionKind::MemberExpression(member) = &link.kind else {
+            return None;
+        };
+        self.region_shell_leading_gap(self.view.expr(member.object), link.span())
+    }
+
+    /// [`Self::region_shell_leading_gap`] for the gap behind the object. Ahead of a `[` the
+    /// comment could not print past the `)`: no type runs on to a `[` on the next line, so
+    /// tsv's own parse refuses a list where one stands there, as it would behind a `//`.
+    #[inline]
+    pub(in crate::printer) fn region_shell_trailing_gap(
+        &self,
+        object: &Expression,
+    ) -> Option<(u32, u32)> {
+        if !self.region_keeps_shell(object) {
+            return None;
+        }
+        self.shell_run(object)
     }
 
     /// [`Self::mark_relational_sibling_authored_pairs`] for a sequence whose trailing gap is
@@ -416,10 +838,7 @@ impl<'a> Printer<'a> {
         let Some(last) = self.view.opt_expr(expressions.last().copied()) else {
             return;
         };
-        let mut end = last.span().end;
-        while let Some(after_close) = self.paren_shell_close_after(end) {
-            end = after_close;
-        }
+        let end = self.authored_shells_end(last.span().end);
         if self.has_comments_to_emit_between(last.span().start, end) {
             self.mark_relational_sibling_authored_pairs(expressions.iter().copied().map(Some));
         }
@@ -504,26 +923,36 @@ impl<'a> Printer<'a> {
     ///   spine of a `new` callee, where a pair changes what is constructed and the printer
     ///   wraps the callee whole around any bare call (`new (g(c > d)!)(x)`,
     ///   [`Printer::new_callee_holds_bare_call`]), or heads a chain, which flattens its pair;
-    ///   and one around a curried chain or its next head, whatever the head holds;
+    ///   and one around a curried chain or its next head, whatever the head holds. One `<`
+    ///   takes the pair unwritten ([`Self::folds_index_onto_type`]);
     /// - an assignment at a position whose pair is style — an argument, an array element,
     ///   a sequence operand, a property value, a template substitution, an arrow body —
     ///   and an arrow function's conditional body ([`Self::region_withholds_pair`]);
     /// - an arrow function's lone parameter ([`Self::region_param_is_bare`]);
-    /// - the pair directly behind `typeof` or a unary `-`, and an assignment target's own
-    ///   shell (`(c) = d`) ([`Self::region_keeps_shell`]).
+    /// - the pair directly behind `typeof` or a unary `-`, an assignment target's own shell
+    ///   (`(c) = d`), and the pair around a member's object (`(c).d`,
+    ///   [`Self::member_shell_is_kept`]) ([`Self::region_keeps_shell`]), but for one directly
+    ///   behind the closer ([`Self::withhold_member_shells_behind_close`]), one a comparison
+    ///   opens on that the printer pairs itself
+    ///   ([`Self::withhold_member_shells_in_added_pair`]) and one a comment would turn into a
+    ///   cast ([`Self::hold_cast_off_pair`]);
+    /// - the pair around a superclass whose own text opens on a `(` (`extends ((c).d)`), and
+    ///   one around a name or a member behind the region's `<<` or an assertion's `>`
+    ///   ([`Self::mark_pairs_opening_type_parameters`]).
     ///
     /// A pair the printer adds there opens on text tsc's recovering type-argument parse
-    /// completes — `(c ? d : e)` and `(c = d)` as a function type's parameters, `(x) => x`
-    /// as a function type — and a pair it strips there leaves a type behind (`typeof c`,
-    /// `-1`) or a comparison whose operands run on past the element's comma, into a nested
-    /// list or a `>>` read as two `>`s (`x => c < d`, `c << d < e`), so between the `<`
-    /// and the `>` a line the author wrote as two comparisons would read as one generic
-    /// call; a curried chain stripped of its pair puts a head's `=>` past another, a line
-    /// tsv's own parse can refuse. Following the source changes no token there, so
-    /// every parser reads the output as it read the input, and each authoring is its own
-    /// fixed point. The tree decides what is marked and the source only whether the pair
-    /// was written; what the tree requires (`(c = d) + 1`, `() => ({})`, a sequence's own
-    /// pair) is never asked.
+    /// completes — `(c ? d : e)` and `(c = d)` as a function type's parameters, `(x) => x` as a
+    /// function type — and a pair it strips there leaves a type behind (`typeof c`, `-1`,
+    /// `c.d`) or a comparison whose operands run on past the element's comma, into a nested
+    /// list or a `>>` read as two `>`s (`x => c < d`, `c << d < e`), so between the `<` and the
+    /// `>` a line the author wrote as two comparisons would read as one generic call; a curried
+    /// chain stripped of its pair puts a head's `=>` past another, a line tsv's own parse can
+    /// refuse. Following the source keeps the tokens that told each parser the two apart, so it
+    /// reads the output as it read the input, unless the printer adds or strips the ones it
+    /// told them by elsewhere in the list (`() => { (d)(h) }`, whose body prints as the `{
+    /// d(h); }` of a type literal). The tree decides what is marked and the source only whether
+    /// the pair was written; what the tree requires (`(c = d) + 1`, `() => ({})`, a sequence's
+    /// own pair) is never asked.
     ///
     /// The walk keeps its own stack rather than recursing, for the reason
     /// [`expression_holds_binary`] does. It enters the nodes in the order a recursion
@@ -613,7 +1042,8 @@ impl<'a> Printer<'a> {
                     if holds_bound
                         && !matches!(node.slot, ChildSlot::NewCallee | ChildSlot::ChainHead)
                         && !supplies_its_own_pair(self.view, node.expr)
-                        && self.holds_authored_pair(node.expr, node.list_end)
+                        && (self.holds_authored_pair(node.expr, node.list_end)
+                            || self.folds_index_onto_type(node.expr))
                         && (!node.behind_directive || holds_region_opener(self.view, node.expr))
                     {
                         self.mark_relational_sibling_pair(node.expr.span());
@@ -639,6 +1069,12 @@ impl<'a> Printer<'a> {
                 .mark(chain_link_key(self.view, binary));
             self.has_relational_chain_walks.set(true);
         }
+        if let ExpressionKind::BinaryExpression(binary) = &expr.kind
+            && binary.may_close_type_arguments
+        {
+            self.withhold_member_shells_behind_close(binary);
+            self.withhold_member_shells_in_added_pair(binary);
+        }
         let list_end = match slot {
             ChildSlot::Element { list_end } => {
                 self.region_walked_elements.mark(expr.span());
@@ -647,6 +1083,11 @@ impl<'a> Printer<'a> {
             _ => None,
         };
         match &expr.kind {
+            ExpressionKind::BinaryExpression(binary)
+                if binary.operator == BinaryOperator::LeftShift =>
+            {
+                self.mark_shift_operand_pairs(self.view.expr(binary.right), true);
+            }
             ExpressionKind::AssignmentExpression(assign) => {
                 // The target's own shell (`(c) = d`): with the assignment's pair gone, a
                 // stripped one would leave `c = d` where the author's `(` stood, which
@@ -699,11 +1140,223 @@ impl<'a> Printer<'a> {
             ExpressionKind::UnaryExpression(unary)
                 if matches!(unary.operator, UnaryOperator::Typeof | UnaryOperator::Minus) =>
             {
-                self.mark_prefix_operator_shells(unary);
+                self.mark_head_shells(self.view.expr(unary.argument));
+            }
+            // A name's own pair strips behind the `>` as at any operand: bare, `<T>c` opens no
+            // parameter list and leaves no type a `.` runs on from.
+            ExpressionKind::TSTypeAssertion(assertion) => {
+                let operand = self.view.expr(assertion.expression);
+                if !matches!(operand.kind, ExpressionKind::Identifier(_)) {
+                    self.mark_pairs_opening_type_parameters(operand, true);
+                }
+            }
+            // Nothing down a `new` callee's spine is the region's, the printer pairing the
+            // callee whole.
+            ExpressionKind::MemberExpression(member) if !matches!(slot, ChildSlot::NewCallee) => {
+                let object = self.view.expr(member.object);
+                if self.member_shell_is_kept(member, object)
+                    && self.hold_cast_off_pair(expr.span.start)
+                {
+                    self.region_kept_shell_targets.mark(object.span());
+                    self.has_region_source_marks.set(true);
+                }
+            }
+            // A superclass whose own text opens on a `(` (`class extends ((c).d) {}`):
+            // tsc's recovery reads `extends (c)` as a conditional type's head, so the pair
+            // around the whole stays, and with it those around its heads.
+            &ExpressionKind::ClassExpression(class) => {
+                if let Some(superclass) = self.view.class_expr(class).super_class {
+                    let superclass = self.view.expr(superclass);
+                    if self.opens_on_a_paren(superclass)
+                        && self.holds_authored_pair(superclass, None)
+                        && !supplies_its_own_pair(self.view, superclass)
+                    {
+                        self.mark_relational_sibling_pair(superclass.span());
+                        self.mark_head_shells(superclass);
+                    }
+                }
             }
             _ => {}
         }
         list_end
+    }
+
+    /// Leave out the pair around each member's object that would print directly behind `close`,
+    /// a `>` that may close a region (`e > (c).d`, `e > (c)[0] + 1`): a `(` there commits the
+    /// type arguments ahead of it, where a name does not. The region held off that reading by
+    /// something else the author wrote, which can print as text a type list takes
+    /// (`() => { (d)(h) }` as `{ d(h); }`, a type literal), so the pair is no guard of its own
+    /// and only a hazard. One inside a pair the operand's position prints stays: that pair's
+    /// `(` is the one behind the `>`. A pair the region keeps on the way is not asked about
+    /// (its marks are not set yet), and inside one the shell is only redundant.
+    fn withhold_member_shells_behind_close(&self, close: &BinaryExpression) {
+        any_node_opening_close_operand(
+            self.view,
+            close,
+            self.in_for_init.get(),
+            |operand| self.source_holds_pair_around(operand),
+            |_| false,
+            |node, parent| {
+                if parent.is_some_and(|p| matches!(p.kind, ExpressionKind::MemberExpression(_))) {
+                    self.mark_region_bare(node.span());
+                }
+                false
+            },
+        );
+    }
+
+    /// Whether `node` prints as text the type grammar takes whole: a name or a path of them, a
+    /// literal, `this`, a template, an array, and the indexes on one of these. A type ends at
+    /// the `.` behind any other head, and behind the pair a region keeps there.
+    ///
+    /// An index on such a pair answers `true` whatever the pair holds: some of it is a type
+    /// (`(c | d /* k */)[0]`), and over some of the rest tsv's own parse refuses the list
+    /// (`((c).d)[0]`, `(c! /* k */)[0]`).
+    fn prints_as_type(&self, expr: &Expression) -> bool {
+        let (mut node, mut behind_dot) = (expr, false);
+        loop {
+            node = match &node.kind {
+                ExpressionKind::MemberExpression(member) if !member.optional => {
+                    let object = self.view.expr(member.object);
+                    if member.computed {
+                        if behind_dot || !self.prints_as_type(self.view.expr(member.property)) {
+                            return false;
+                        }
+                        if self.region_keeps_shell(object) {
+                            return true;
+                        }
+                    } else {
+                        if self.member_shell_is_kept(member, object) {
+                            return false;
+                        }
+                        behind_dot = true;
+                    }
+                    object
+                }
+                ExpressionKind::ThisExpression(_)
+                | ExpressionKind::TemplateLiteral(_)
+                | ExpressionKind::ArrayExpression(_) => return !behind_dot,
+                ExpressionKind::Literal(_) if !behind_dot => return true,
+                _ => return leads_type_name(self.view, node),
+            };
+        }
+    }
+
+    /// Whether `expr` is a `<` / `<<` whose right operand prints as a type
+    /// ([`Self::prints_as_type`]) but for a `[` on a line of its own. No type runs on to such a
+    /// `[`, which is all that ends the list there, and the member chain folds the break
+    /// (`a < c.d[0]`) unless a comment keeps it ([`Self::chain_keeps_a_break_before_index`]).
+    /// So the comparison takes a pair of its own.
+    fn folds_index_onto_type(&self, expr: &Expression) -> bool {
+        let ExpressionKind::BinaryExpression(binary) = &expr.kind else {
+            return false;
+        };
+        if !opens_region(binary) {
+            return false;
+        }
+        let mut node = self.view.expr(binary.right);
+        let operand = node;
+        let mut folds = false;
+        while let ExpressionKind::MemberExpression(member) = &node.kind
+            && member.computed
+        {
+            folds |= self.index_is_written_past_a_line_break(member);
+            node = self.view.expr(member.object);
+        }
+        folds && self.prints_as_type(operand) && !self.chain_keeps_a_break_before_index(operand)
+    }
+
+    /// Whether the author broke the line ahead of the `[` of `member`, a computed lookup.
+    fn index_is_written_past_a_line_break(&self, member: &MemberExpression) -> bool {
+        // The `[` itself is in the gap, so a line break behind it is told from one ahead of it.
+        let start = self.authored_shells_end(self.view.expr(member.object).span().end);
+        self.next_significant_byte(start, self.view.expr(member.property).span().start)
+            .is_some_and(|open| self.has_newline_between(start, open as u32))
+    }
+
+    /// Whether `operand`, a chain of member lookups that opens on its outermost `[`, prints
+    /// with a line break ahead of one of its `[`s. Only a comment keeps one, and only in a gap
+    /// the chain itself prints:
+    ///
+    /// - a `//` ahead of any lookup, or a block on a line of its own ahead of a `[`, at which
+    ///   the chain breaks before every lookup (`member_only_has_interior_breaking_comments`);
+    /// - a multi-line block ahead of a `[`, which holds the break itself.
+    ///
+    /// A block ahead of a `.` prints on the object's line, and a comment inside the `[…]`
+    /// breaks the brackets alone. One in a pair the region keeps is not the chain's: the pair
+    /// is the chain's base, and the lookups behind its `)` stay on that line. A lookup a
+    /// format-ignore directive freezes is the base too, but printed as written.
+    fn chain_keeps_a_break_before_index(&self, operand: &Expression) -> bool {
+        let mut node = operand;
+        let mut frozen = false;
+        while let ExpressionKind::MemberExpression(member) = &node.kind {
+            let object = self.view.expr(member.object);
+            frozen |= self.member_lookup_frozen(member);
+            if frozen {
+                if member.computed && self.index_is_written_past_a_line_break(member) {
+                    return true;
+                }
+                node = object;
+                continue;
+            }
+            // The gap opens where the linearizer opens it.
+            let start = self
+                .region_shell_trailing_gap(object)
+                .map_or_else(|| self.member_gap_start(object), |(_, end)| end);
+            let property_start = self.view.expr(member.property).span().start;
+            let keeps_break = if member.computed {
+                let open = find_bracket_position(self.source, start, property_start);
+                self.has_line_spanning_comments_to_emit_between(start, open)
+                    || computed_gap_has_own_line_block(self, start, property_start, None)
+            } else {
+                self.has_line_comments_between(start, property_start)
+            };
+            if keeps_break {
+                return true;
+            }
+            if self.region_keeps_shell(object) {
+                return false;
+            }
+            node = object;
+        }
+        false
+    }
+
+    /// Leave out the pairs around the members' objects each operand of the `<` that `close`
+    /// chains onto opens on (`(k).z < (c).d > (f, g)`), where the printer adds the pair around
+    /// that `<`: `((k).z < (c).d) > (f, g)` opens the list on a `(` the source did not, and
+    /// tsv's own parse refuses a type in it that a `.` runs on from past its `)`. Bare, both
+    /// passes print `(k.z < c.d) > (f, g)`.
+    fn withhold_member_shells_in_added_pair(&self, close: &BinaryExpression) {
+        let mut node = self.view.expr(close.left);
+        // One comparison under another takes a pair, where a shift takes none.
+        if !matches!(&node.kind, ExpressionKind::BinaryExpression(binary)
+            if binary.operator == BinaryOperator::LessThan)
+            || self.source_holds_pair_around(node)
+        {
+            return;
+        }
+        while let ExpressionKind::BinaryExpression(binary) = &node.kind
+            && opens_region(binary)
+        {
+            self.mark_heads_bare(self.view.expr(binary.right));
+            node = self.view.expr(binary.left);
+        }
+        self.mark_heads_bare(node);
+    }
+
+    /// Leave out the pair around each member's object down the printed left spine of `expr`,
+    /// up to the first pair its position requires.
+    fn mark_heads_bare(&self, expr: &Expression) {
+        let mut node = expr;
+        while let Some((child, false)) =
+            printed_left_spine_step(self.view, node, self.in_for_init.get())
+        {
+            if matches!(node.kind, ExpressionKind::MemberExpression(_)) {
+                self.mark_region_bare(child.span());
+            }
+            node = child;
+        }
     }
 
     fn mark_region_bare(&self, span: Span) {
@@ -788,48 +1441,62 @@ impl<'a> Printer<'a> {
             && self.prev_significant_byte(start) == Some(b'(')
     }
 
-    /// Mark the pairs the author wrote around `unary`'s operand and the heads it opens on: the
-    /// pair directly behind the operator around the operand itself (`typeof (c)`, `-(1)`) or
-    /// around the head of a longer operand whose shell holds only that head (`typeof (c)[d]`,
-    /// `typeof (c.d).e`, `typeof (c)()`, `` typeof (c)`x` ``, `typeof (c)!`) — the member
-    /// object, callee, tag or non-null operand its printed form opens on — and, inside a
-    /// pair that is marked, each further one around the head it opens on in turn
-    /// (`typeof ((c)())`). A span that opens on a `(` the node's own token does not belong
-    /// to is one whose head carries the shell.
+    /// Mark the pairs the author wrote around `operand` and around the heads it opens on, for
+    /// the operand of a `typeof` or a unary `-`: the pair directly behind the operator, around
+    /// the operand itself (`typeof (c)`, `-(1)`) or around the head of a longer operand whose
+    /// shell holds only that head (`typeof (c)[d]`, `typeof (c.d).e`, `typeof (c)()`,
+    /// `` typeof (c)`x` ``, `typeof (c)!`) — the member object, callee, tag or non-null operand
+    /// its printed form opens on — and, inside a pair that is marked, each further one around
+    /// the head it opens on in turn (`typeof ((c)())`). A span that opens on a `(` the node's
+    /// own token does not belong to is one whose head carries the shell. A superclass whose
+    /// own text opens on such a `(` is walked the same way (`class extends ((c)()) {}`).
     ///
     /// The nested pair is what keeps a comment between the operator and a head's shell a
     /// fixed point: the comment prints inside a pair of its own (`typeof (/* j */ (c)())`),
     /// which is the operand's shell on the next pass, and the head's shell inside it is
     /// still the author's.
-    fn mark_prefix_operator_shells(&self, unary: &UnaryExpression) {
-        let mut node = self.view.expr(unary.argument);
+    fn mark_head_shells<'e>(&'e self, operand: &'e Expression) {
+        let mut node = operand;
         // Where the last marked pair's content starts: a head starting there too stands
         // behind that same `(`, which is not a pair of its own.
         let mut marked_start = None;
+        // Whether the position `node` stands at prints a pair around it.
+        let mut required = false;
         loop {
             if marked_start != Some(node.span().start) && self.opens_behind_paren(node) {
                 if self.paren_shell_close_after(node.span().end).is_none() {
                     return;
                 }
-                self.region_kept_shell_targets.mark(node.span());
-                self.has_region_source_marks.set(true);
+                // A pair its position requires prints with the comments in it, and a sequence
+                // prints its own, which a mark would double.
+                if !required && !matches!(node.kind, ExpressionKind::SequenceExpression(_)) {
+                    self.region_kept_shell_targets.mark(node.span());
+                    self.has_region_source_marks.set(true);
+                }
                 marked_start = Some(node.span().start);
             }
-            if self.source.as_bytes().get(node.span().start as usize) != Some(&b'(') {
+            if !self.opens_on_a_paren(node)
+                || !matches!(
+                    node.kind,
+                    ExpressionKind::MemberExpression(_)
+                        | ExpressionKind::CallExpression(_)
+                        | ExpressionKind::TaggedTemplateExpression(_)
+                        | ExpressionKind::TSNonNullExpression(_)
+                )
+            {
                 return;
             }
-            node = match &node.kind {
-                ExpressionKind::MemberExpression(member) => self.view.expr(member.object),
-                ExpressionKind::CallExpression(call) => self.view.expr(call.callee),
-                &ExpressionKind::TaggedTemplateExpression(tagged) => {
-                    self.view.expr(self.view.tagged_tpl(tagged).tag)
-                }
-                ExpressionKind::TSNonNullExpression(non_null) => {
-                    self.view.expr(non_null.expression)
-                }
-                _ => return,
+            let Some(head) = printed_left_spine_step(self.view, node, self.in_for_init.get())
+            else {
+                return;
             };
+            (node, required) = head;
         }
+    }
+
+    /// Whether `expr`'s own text opens on a `(`.
+    fn opens_on_a_paren(&self, expr: &Expression) -> bool {
+        self.source.as_bytes().get(expr.span().start as usize) == Some(&b'(')
     }
 
     /// Whether the region rules leave out the pair the printer's style puts around `expr`
@@ -855,11 +1522,17 @@ impl<'a> Printer<'a> {
     }
 
     /// Whether `expr` prints inside the pair the author wrote directly behind a `typeof`
-    /// or a unary `-` in a region, or around an assignment's target there — a pair its
-    /// position would otherwise strip.
+    /// or a unary `-` in a region, or around an assignment's target or a member's object
+    /// there — a pair its position would otherwise strip.
     #[inline]
     pub(in crate::printer) fn region_keeps_shell(&self, expr: &Expression) -> bool {
-        self.has_region_source_marks.get() && self.region_kept_shell_targets.is_marked(expr.span())
+        self.region_keeps_shell_at(expr.span())
+    }
+
+    /// [`Self::region_keeps_shell`] of the node spanning `span`.
+    #[inline]
+    pub(in crate::printer) fn region_keeps_shell_at(&self, span: Span) -> bool {
+        self.has_region_source_marks.get() && self.region_kept_shell_targets.is_marked(span)
     }
 
     /// Whether an arrow function's expression body `body` takes the conditional's pair the

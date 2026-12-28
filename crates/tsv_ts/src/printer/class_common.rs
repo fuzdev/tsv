@@ -351,7 +351,19 @@ impl<'a> Printer<'a> {
                 ext_parts.push(comments);
             }
         }
-        ext_parts.push(self.build_super_class_doc(super_class, super_type_parameters));
+        let super_doc = self.build_super_class_doc(super_class, super_type_parameters);
+        // A run in a shell the superclass opens on prints here too, behind the keyword, and
+        // one that ends its line hangs the superclass as a run in the gap itself does.
+        ext_parts.push(
+            if self.comments_force_own_line_between(
+                super_class.span().start,
+                self.left_spine_printed_start(super_class),
+            ) {
+                d.indent(super_doc)
+            } else {
+                super_doc
+            },
+        );
         if let Some(type_args) = super_type_parameters {
             let gap_start = self.super_class_gap_start(super_class);
             let gap_end = type_args.span.start;
@@ -395,27 +407,46 @@ impl<'a> Printer<'a> {
         // doc.
         // The stripped-shell region past the printed end is the following gap's to print.
         let gap = self.super_class_gap_start(super_class);
-        let doc = self.with_claimed_right_spine_run(gap, super_class.span().end, || {
-            self.build_expression_doc(super_class)
-        });
+        let build = || {
+            self.with_claimed_right_spine_run(gap, super_class.span().end, || {
+                self.build_expression_doc(super_class)
+            })
+        };
         if self.needs_parens(super_class, super::ParenContext::SuperClass)
             || (super_type_parameters.is_some()
                 && self.instantiation_keeps_pair(super_class, super::SecondTypeArgs::Heritage))
         {
+            // A comment ahead of a pair the superclass opens on prints ahead of its own, where
+            // the reparse reads it. One a token binds stays beside it, inside.
+            let (run, doc) = if self.leading_run_opens_on_pair(super_class) {
+                self.build_pair_claiming_leading_run(super_class, super_class.span().start, build)
+            } else {
+                (None, build())
+            };
+            // As the gap after the keyword prints it: one that ends its line hangs the
+            // superclass, any other is glued to it.
+            let run = run.and_then(|run| {
+                if self.comments_force_own_line_between(run.start, run.end) {
+                    self.build_rhs_comments_opt(run.start, run.end)
+                } else {
+                    self.build_inline_comments_between_doc_trailing_space_opt(run.start, run.end)
+                }
+            });
             // A decorated class expression breaks its parens open and indents the
             // content (prettier), the decorators forcing the break:
             // `extends (⏎\t@deco⏎\tclass {}⏎)`. Every other wrapped heritage form
             // stays inline in flat parens.
-            if matches!(
+            let pair = if matches!(
                 &super_class.kind,
                 &ast::ExpressionKind::ClassExpression(c) if class_expr_has_decorators(self.view, self.view.class_expr(c))
             ) {
                 self.build_break_open_parens(doc)
             } else {
                 self.d().parens(doc)
-            }
+            };
+            self.prepend_opt(run, pair)
         } else {
-            doc
+            build()
         }
     }
 

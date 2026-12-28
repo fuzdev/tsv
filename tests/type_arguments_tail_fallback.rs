@@ -434,7 +434,8 @@ fn a_tail_the_printer_would_complete_stays_rejected() {
         "fn(a < b, () => { x: y => y }, f > (g, h));",
         "fn(a < b, () => { return (c) => c ? d : e }, f > (g, h));",
         // The list stopped at a `.` or a `<` right behind a `)`: the shell is stripped,
-        // and the name it leaves takes the member or the list behind it.
+        // and the name it leaves takes the member or the list behind it. (A pair ahead of a
+        // `.` stays outside a body, so there the refusal is wider than the hazard.)
         "fn(a < b, (c).d > (e, f));",
         "fn(a < b, ((c)).d > (e, f));",
         "fn(a < b, (c)\n\t.d > (e, f));",

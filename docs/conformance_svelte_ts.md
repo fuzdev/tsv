@@ -1052,8 +1052,10 @@ refused are those that can be read off where the type grammar stopped:
   expression-body arrow earlier in the tail (`fn(a < b, (c) => c, d => d > (e, f))`) and a
   `=>` inside a string or a comment (`fn(a < '=>', c => c > (d, e))`);
 - **at a `.` or a `<` right behind a `)`** — a paren shell the printer strips, where the
-  name left bare takes the member or the list behind it (`(c).d` prints as the qualified
-  name `c.d`, `(c) < d >> (e, f)` as a nested list closed with the outer one). Those two
+  name left bare takes the member or the list behind it (`(c) < d >> (e, f)` prints as a
+  nested list closed with the outer one, and `x: (c).d` in an arrow function's block body as
+  a type literal's member). Outside a body the printer keeps a name's pair ahead of a `.`, so
+  refusing one (`fn(a < b, (c).d > (e, f))`) is wider than the hazard. Those two
   tokens are all a name continues with where a parenthesized type stops, so a pair ahead
   of any other token is no refusal: `fn(a < b, (c & d) !== 0 && e > (f, g))` and
   `fn(a < b, (c)(d) > (e, f))` are two comparisons. Nor is one the printer keeps ahead of a

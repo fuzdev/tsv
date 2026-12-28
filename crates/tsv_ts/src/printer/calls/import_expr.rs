@@ -6,7 +6,7 @@
 
 use super::super::Printer;
 use super::super::comments::ParenLeadingValue;
-use super::arg_comments::{PartitionedComments, should_force_expansion_for_comments};
+use super::arg_comments::{ArgBlankScan, PartitionedComments, should_force_expansion_for_comments};
 use super::arg_predicates::{is_expandable_object, is_hook_callback_with_deps};
 use super::arg_wrapping::try_hug_multiline_template_arg;
 use crate::ast;
@@ -119,8 +119,8 @@ pub(in crate::printer) struct ImportOptionsArg {
     pub start: u32,
     pub end: u32,
     /// Where the scan for the author's blank behind the specifier starts
-    /// ([`Printer::arg_blank_scan_start`]).
-    pub blank_from: u32,
+    /// ([`Printer::arg_blank_scan`]).
+    pub blank_scan: ArgBlankScan,
 }
 
 /// The `import(…)` argument body for every input the plain layouts cannot print — a
@@ -202,8 +202,8 @@ pub(in crate::printer) fn build_import_args_comment_layout(
     let has_trailing_comments = printer.has_comments_to_emit_between(options.end, paren_close);
     // A blank line in the source→options gap (with no comment there) is preserved like
     // every other argument gap; the comment case re-derives it comment-aware below.
-    let inter_blank_no_comments = !has_inter_comments
-        && printer.blank_follows_arg(source_end, options.blank_from, options.start);
+    let inter_blank_no_comments =
+        !has_inter_comments && printer.blank_follows_arg(options.blank_scan, options.start);
 
     // All comment cases — plus a blank-line gap — share one layout: a comment in the
     // inter-argument gap (source→options), which the plain layouts never examine and
@@ -223,7 +223,7 @@ pub(in crate::printer) fn build_import_args_comment_layout(
     }
 
     let mut inter = PartitionedComments::for_routed_arg_gap(printer, source_end, options.start);
-    inter.blank_from = options.blank_from;
+    inter.blank_scan = options.blank_scan;
 
     // Source arg + comma: before-comma blocks trail the source; stranded after-comma
     // blocks and line comments follow the comma.
@@ -388,15 +388,15 @@ fn build_import_args_doc(
             end: options.span().end,
             // An assignment is the one argument whose pair this list leaves off, unless a
             // region keeps it or a directive froze it.
-            blank_from: if !matches!(source.kind, ast::ExpressionKind::AssignmentExpression(_))
+            blank_scan: if !matches!(source.kind, ast::ExpressionKind::AssignmentExpression(_))
                 || printer.relational_sibling_pair_is_kept(source)
                 || printer
                     .gap_frozen_span(leading_scan_start, source.span())
                     .is_some()
             {
-                printer.arg_blank_scan_start(source)
+                printer.arg_blank_scan(source)
             } else {
-                source_end
+                ArgBlankScan::behind(source_end)
             },
         }
     });

@@ -523,8 +523,10 @@ impl<'a> Printer<'a> {
         // operand's own group ([`Printer::build_value_with_outermost_owned_comment`]).
         // Asked only where the pair is KEPT — see that seam's ⚠️.
         if self.needs_parens(operand, ctx) || (is_right && self.is_dividend_tail(operand)) {
-            let region_pair = is_right && self.relational_sibling_pair_is_kept(operand);
-            self.build_behind_leading_run_if(operand, region_pair, || {
+            let run_leads_pair = is_right
+                && (self.relational_sibling_pair_is_kept(operand)
+                    || self.leading_run_opens_on_pair(operand));
+            self.build_behind_leading_run_if(operand, run_leads_pair, || {
                 self.build_minted_pair_doc(operand, || {
                     let inner = self.build_pair_interior(operand, || {
                         self.build_chain_aware_operand_doc(operand)

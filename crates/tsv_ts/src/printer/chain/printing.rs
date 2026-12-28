@@ -192,11 +192,12 @@ pub(super) fn print_node_inner<'a>(
                     // after that shell (`(a + (b // c⏎) /* x */ // d⏎)!.m`); claimed below from
                     // the base's own trailing emitters, which deferred it behind the run. A lone
                     // such comment keeps trailing the statement — except in a pair that keeps its
-                    // interior (an IIFE callee, `(() => a + (b // c⏎))().m`), where it is that
+                    // interior (an IIFE callee, `(() => a + (b // c⏎))().m`, or a member's
+                    // object in a pair a comparison region keeps), where it is that
                     // interior, printed inside the `)` as the bare spelling's is
                     // ([`Printer::owned_pair_printed_trailing_gap`]). A frozen base returned above.
-                    let keeps_interior =
-                        paren_comment_end.is_none() && paren_leading_start.is_some();
+                    let keeps_interior = !*followed_by_non_null
+                        && (paren_leading_start.is_some() || paren_comment_end.is_some());
                     let trailing_gap = trailing_gap.map(|(start, end)| {
                         if keeps_interior || printer.has_comments_to_emit_between(start, end) {
                             (printer.pair_trailing_gap_start(expr), end)
@@ -274,10 +275,35 @@ pub(super) fn print_node_inner<'a>(
                     let multiline_lead = printer.value_claims_outermost_owned_comment(expr)
                         || printer
                             .comments_to_emit_between(leading_gap.0, leading_gap.1)
-                            .any(|comment| comment.multiline);
+                            .any(|comment| comment.multiline)
+                        || printer.kept_shell_opens_on_multiline_comment(expr);
                     let shape = match BaseShape::of(expr, base_ternary, *parent) {
                         BaseShape::Hang if multiline_lead => BaseShape::Hug,
                         shape => shape,
+                    };
+                    // A block run in a pair a comparison region keeps is glued to the object,
+                    // wherever the author broke the lines around it: a name owns the comment
+                    // ahead of it, so the glued form is its own fixed point. A run an outer
+                    // site claimed prints there, as the shell builder below reads it.
+                    let kept_start = printer
+                        .past_claimed_left_spine_run(leading_gap.0)
+                        .min(leading_gap.1);
+                    let kept_lead = (printer.region_keeps_shell(expr)
+                        && !printer
+                            .has_line_spanning_comments_to_emit_between(kept_start, leading_gap.1)
+                        && !trailing_gap.is_some_and(|(start, end)| {
+                            printer.has_line_spanning_comments_to_emit_between(start, end)
+                        }))
+                    .then(|| {
+                        printer.build_inline_comments_between_doc_trailing_space_opt(
+                            kept_start,
+                            leading_gap.1,
+                        )
+                    })
+                    .flatten();
+                    let leading_gap = match kept_lead {
+                        Some(_) => (base_start, base_start),
+                        None => leading_gap,
                     };
                     // A base that OWNS its leading gap emits it here, inside the pair —
                     // nothing else can reach between a surviving `(` and the base
@@ -347,7 +373,7 @@ pub(super) fn print_node_inner<'a>(
                                 });
                                 shape.apply(
                                     printer,
-                                    printer.concat_pair_runs(lead, content, trailing),
+                                    printer.concat_pair_runs(lead.or(kept_lead), content, trailing),
                                 )
                             },
                             ")",

@@ -17,8 +17,8 @@ use crate::ast::AstView;
 use crate::ast::{self, AssignmentOperator, Expression, ExpressionKind};
 use crate::printer::calls::{chain_has_calls, is_memberish};
 use crate::printer::chain::{
-    chain_mid_chain_paren_gaps, chain_paren_leading_gap, child_stops_optional_chain,
-    computed_gap_has_own_line_block, find_bracket_position,
+    chain_mid_chain_paren_gaps, child_stops_optional_chain, computed_gap_has_own_line_block,
+    find_bracket_position,
 };
 use crate::printer::class_expr_has_decorators;
 use crate::printer::comments::{ValueGap, left_spine_shell_is_comment_free};
@@ -1734,11 +1734,10 @@ impl<'a> Printer<'a> {
             // That run breaks the chain internally exactly as one in a member or
             // operand→`!` gap does, so the `=` hugs the shell rather than also breaking.
             // The gap is asked through the one predicate the linearizer and the chain
-            // head read (`chain_paren_leading_gap`); a run the pair does NOT keep — a
+            // head read ([`Printer::chain_link_leading_gap`]); a run the pair does NOT keep — a
             // cast, a sequence, a ternary base — leads the whole value instead and is
             // deliberately not a chain break.
-            if let Some((start, base_start)) =
-                chain_paren_leading_gap(self.view, expr, self.comments)
+            if let Some((start, base_start)) = self.chain_link_leading_gap(expr)
                 && self.has_line_comments_between(start, base_start)
             {
                 return true;

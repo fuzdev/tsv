@@ -2,7 +2,7 @@
 
 use super::{CommentSpacing, Printer, ShiftRescan};
 use crate::ast::TSImportType;
-use crate::printer::calls::{ImportOptionsArg, build_import_args_comment_layout};
+use crate::printer::calls::{ArgBlankScan, ImportOptionsArg, build_import_args_comment_layout};
 use smallvec::smallvec;
 use tsv_lang::doc::DocBuf;
 use tsv_lang::doc::arena::DocId;
@@ -105,7 +105,7 @@ impl<'a> Printer<'a> {
             start: self.view.expr(*options).span().start,
             end: self.view.expr(*options).span().end,
             // The specifier is a string literal, which prints no pair.
-            blank_from: arg_end,
+            blank_scan: ArgBlankScan::behind(arg_end),
         });
 
         if let Some(doc) = build_import_args_comment_layout(

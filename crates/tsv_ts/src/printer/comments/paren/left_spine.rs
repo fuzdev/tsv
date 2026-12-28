@@ -80,9 +80,7 @@ impl<'a> Printer<'a> {
             // (`v = (// c⏎arr)⏎// prettier-ignore⏎[k].p` would print `// c` twice).
             ExpressionKind::MemberExpression(member) if self.member_lookup_frozen(member) => None,
             ExpressionKind::MemberExpression(_) | ExpressionKind::CallExpression(_) => {
-                chain_paren_leading_gap(self.view, expr, self.comments)
-                    .is_none()
-                    .then(link_step)
+                self.chain_link_leading_gap(expr).is_none().then(link_step)
             }
             // The chain's base-pair answer covers the sealed optional chain and the
             // shell a trailing `//` retains; the non-null's own builder ALSO keeps the
@@ -176,8 +174,9 @@ impl<'a> Printer<'a> {
     }
 
     /// Whether the grouping shell the parser erased between `expr` and its left-spine
-    /// `child` is one the printer RE-EMITS — a pair the position requires, or one a comma-list
-    /// region keeps ([`Printer::relational_sibling_pair_is_kept`]).
+    /// `child` is one the printer RE-EMITS — a pair the position requires, or one a comparison
+    /// region keeps ([`Printer::relational_sibling_pair_is_kept`],
+    /// [`Printer::region_keeps_shell`]).
     ///
     /// The two comment classes answer the enclosing "does this run reach the keyword's
     /// line?" question differently, and this is the whole of the difference. A `//`, or any
@@ -205,7 +204,8 @@ impl<'a> Printer<'a> {
         // caller wants only the re-emitted ones.
         expr.span().start != child.span().start
             && (left_side_child_is_parenthesized(self.view, expr, child, self.in_for_init.get())
-                || self.relational_sibling_pair_is_kept(child))
+                || self.relational_sibling_pair_is_kept(child)
+                || self.region_keeps_shell(child))
     }
 
     /// The walk down `expr`'s left spine through every shell whose run the printer hoists
@@ -631,6 +631,19 @@ impl<'a> Printer<'a> {
         gap_end: u32,
         build: impl FnOnce() -> DocId,
     ) -> (Option<DocId>, DocId) {
+        let (region, pair) = self.build_pair_claiming_leading_run(expr, gap_end, build);
+        let run = region.and_then(|region| self.build_rhs_comments_opt(gap_end, region.end));
+        (run, pair)
+    }
+
+    /// [`Self::build_pair_and_leading_run_past`] for a position that prints the run as its own
+    /// gap prints one: the claimed region in place of the run's doc.
+    pub(in crate::printer) fn build_pair_claiming_leading_run(
+        &self,
+        expr: &ast::Expression,
+        gap_end: u32,
+        build: impl FnOnce() -> DocId,
+    ) -> (Option<Span>, DocId) {
         let start = expr.span().start;
         let claimer = Span::new(start, start);
         let claim = (!left_spine_has_no_shell(self.source, expr))
@@ -645,8 +658,23 @@ impl<'a> Printer<'a> {
                     })
             });
         let pair = self.with_left_spine_claim(claim, build);
-        let run = claim.and_then(|claim| self.build_rhs_comments_opt(gap_end, claim.region.end));
-        (run, pair)
+        (claim.map(|claim| claim.region), pair)
+    }
+
+    /// Whether a comment in `expr`'s own left-spine shells is followed by a pair the printer
+    /// prints on that spine (`((/* c */ (a | b).d) + 1)`). Inside a pair around `expr` it would
+    /// stand between two `(`s, where no token binds it and the reparse reads it as the gap
+    /// ahead of `expr`, so the position prints it there ([`Self::build_pair_and_leading_run`]).
+    pub(in crate::printer) fn leading_run_opens_on_pair(&self, expr: &ast::Expression) -> bool {
+        let start = expr.span().start;
+        !left_spine_has_no_shell(self.source, expr)
+            && !left_spine_shell_is_comment_free(self.source, start)
+            && self
+                .hoisted_left_spine(expr)
+                .find(|(node, next)| self.left_shell_paren_is_emitted(node, next))
+                .is_some_and(|(_, next)| {
+                    self.has_comments_to_emit_between(start, next.span().start)
+                })
     }
 
     /// Whether the run ahead of a kept pair holds a comment that may not leave the pair: a
