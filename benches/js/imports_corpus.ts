@@ -76,7 +76,7 @@
  * the normalizations. An `ACCEPTED` entry excuses one file's record difference or oxc
  * rejection, naming why tsv's answer stands. **The run** also fails on an accepted entry that
  * no longer fires, on an empty corpus, on a snapshot with uncommitted changes, and on a count
- * off its pin (`IMPORTS_CORPUS_PINS`).
+ * off its pin (`lib/imports_corpus_pins.txt`).
  *
  * **Probes.** Ahead of the corpus, each normalization runs over a source of its own
  * (`NORMALIZATION_PROBES`), which must reconcile the two sides AND apply that normalization,
@@ -84,13 +84,14 @@
  * `phase_from_ast` and `attributes_from_ast` count only the applications that decide a case
  * (a type-only verdict, a phase, a present clause), so their probes prove the decisive one.
  *
- * Takes no arguments: the whole corpus runs in seconds, so every run is a full one. To look
- * at one file, `tsv_debug imports <path>`.
+ * Takes no argument but `--update`, which rewrites the pins file from the run: the whole corpus
+ * runs in seconds, so every run is a full one. To look at one file, `tsv_debug imports <path>`.
  *
  * Runs under Node (`benches/js/roots/imports_corpus.ts`, which binds the program): its reach
  * is the corpus and the harness's `node_modules`, read through the corpus loader and the
  * preflight, which Bun's bench shares and so stay on `node:*`, and the checkout's
- * `target/corpus/tsv_debug` and `git` (`ImportsCorpusDeps`). It writes nothing.
+ * `target/corpus/tsv_debug` and `git` (`ImportsCorpusDeps`). It writes nothing but, under
+ * `--update`, the pins file.
  *
  * @module
  */
@@ -102,10 +103,11 @@ import { check_node_modules } from './lib/check_node_modules.ts';
 import { CORPORA_COLLECTIONS, is_collection_path } from './lib/corpora.ts';
 import { check_corpora_snapshot } from './lib/corpora_snapshot.ts';
 import { CorpusLoader, log_unplaced_collections } from './lib/corpus.ts';
-import { IMPORTS_CORPUS_PINS } from './lib/gate_counts.ts';
+import { CorpusPinTally, grade_corpus_pins, type PinsFile } from './lib/corpus_pins.ts';
 import type { StampGit } from './lib/harvest_stamp.ts';
 import { oxc_fatal_errors } from './lib/oxc.ts';
 import { type TsvDebugProgram, TsvDebugServer } from './lib/tsv_debug_server.ts';
+import type { SourceFile } from './lib/types.ts';
 
 /** What `run_imports_corpus` reaches beyond the corpus loader's reads. */
 export interface ImportsCorpusDeps {
@@ -113,7 +115,13 @@ export interface ImportsCorpusDeps {
 	open_tsv_debug: () => TsvDebugProgram;
 	/** `git` in the checkout, asked whether the snapshot is as committed. */
 	git: StampGit;
+	/** `IMPORTS_PINS_FILE`; written only by `--update`. */
+	pins: PinsFile;
 }
+
+/** The per-collection count pins (`lib/corpus_pins.ts`), rewritten by `--update`. */
+const IMPORTS_PINS_FILE = 'benches/js/lib/imports_corpus_pins.txt';
+const IMPORTS_PINS_UPDATE = 'npm run imports:corpus -- --update';
 
 /** A check an `ACCEPTED` entry can excuse. */
 type AcceptedCheck = 'oxc_rejects' | 'records';
@@ -292,11 +300,21 @@ interface Oracle {
 }
 
 /**
- * The differential over the whole corpus, printing its report.
- * @returns the exit code: `1` on any failure, else `0`
+ * The differential over the whole corpus, printing its report, or with `--update` also rewriting
+ * the pins file from it.
+ * @returns the exit code: `1` on any failure, `2` on an unknown argument, else `0`
  */
-export async function run_imports_corpus(deps: ImportsCorpusDeps): Promise<number> {
-	if (!(await check_corpora_snapshot(deps.git))) return 1;
+export async function run_imports_corpus(
+	deps: ImportsCorpusDeps,
+	args: ReadonlyArray<string> = []
+): Promise<number> {
+	const update = args.includes('--update');
+	const unknown = args.filter((arg) => arg !== '--update');
+	if (unknown.length > 0) {
+		console.error(`unknown argument(s) ${unknown.join(' ')} — imports:corpus takes [--update]`);
+		return 2;
+	}
+	if (!(await check_corpora_snapshot(deps.git, { update }))) return 1;
 	await check_node_modules();
 	const server = await TsvDebugServer.start<{ path: string; source: string }, ImportsReply>(
 		'imports',
@@ -326,6 +344,7 @@ export async function run_imports_corpus(deps: ImportsCorpusDeps): Promise<numbe
 	await log_unplaced_collections();
 
 	const failures: Array<string> = [];
+	const tally = new CorpusPinTally(['files', 'records'] as const);
 	const accepted_fired = new Set<string>();
 	const applied = new Map<Normalization, number>(NORMALIZATIONS.map((n) => [n, 0]));
 	const note = (n: Normalization, count = 1): void => {
@@ -334,20 +353,21 @@ export async function run_imports_corpus(deps: ImportsCorpusDeps): Promise<numbe
 	const oracle: Oracle = { parseSync, svelte_parse, note };
 	const kinds = new Map<string, number>();
 	let records = 0;
+	let svelte_records = 0;
 	let module_syntax = 0;
 	let svelte_files = 0;
 
 	/**
 	 * One file's verdict: `null` when the two sides agree, else the check that fired and why,
 	 * or `'lost'` when `tsv_debug` gave no answer (printed here; the run ends on it).
-	 * When `tally` is set, a file both sides parse is counted into the run's tallies — its
-	 * records, their kinds, its module syntax, and whether it is a component — so every tally
-	 * counts the same files.
+	 * With `counted`, the corpus file the source is from, a file both sides parse is counted into
+	 * the run's tallies — its records, their kinds, its module syntax, and whether it is a
+	 * component — so every tally counts the same files.
 	 */
 	async function grade(
 		file_path: string,
 		source: string,
-		tally: boolean
+		counted: SourceFile | null
 	): Promise<{ check: AcceptedCheck | null; message: string } | null | 'lost'> {
 		let reply: ImportsReply;
 		try {
@@ -369,9 +389,11 @@ export async function run_imports_corpus(deps: ImportsCorpusDeps): Promise<numbe
 			return { check: theirs.startsWith(OXC_REJECTS) ? 'oxc_rejects' : null, message: theirs };
 		}
 		const ours = reply.imports;
-		if (tally) {
+		if (counted !== null) {
 			if (is_svelte) svelte_files++;
 			records += ours.imports.length;
+			if (is_svelte) svelte_records += ours.imports.length;
+			tally.see(counted.source!, counted.language).records += ours.imports.length;
 			if (ours.hasModuleSyntax) module_syntax++;
 			for (const r of ours.imports) kinds.set(r.kind, (kinds.get(r.kind) ?? 0) + 1);
 		}
@@ -394,7 +416,7 @@ export async function run_imports_corpus(deps: ImportsCorpusDeps): Promise<numbe
 	// is still run, and must still reconcile the two sides
 	for (const probe of NORMALIZATION_PROBES) {
 		const before = applied.get(probe.normalization)!;
-		const verdict = await grade(probe.path, probe.source, false);
+		const verdict = await grade(probe.path, probe.source, null);
 		if (verdict === 'lost') {
 			server.kill();
 			return 1;
@@ -409,8 +431,9 @@ export async function run_imports_corpus(deps: ImportsCorpusDeps): Promise<numbe
 
 	for (const file of files) {
 		const path = relative(collections_root, file.path);
+		tally.see(file.source!, file.language).files++;
 		// a lone surrogate has no UTF-8 spelling, so both sides read the replaced string
-		const verdict = await grade(file.path, file.content.toWellFormed(), true);
+		const verdict = await grade(file.path, file.content.toWellFormed(), file);
 		if (verdict === 'lost') {
 			server.kill();
 			return 1;
@@ -436,15 +459,6 @@ export async function run_imports_corpus(deps: ImportsCorpusDeps): Promise<numbe
 			failures.push(`stale ACCEPTED entry (${a.check}) ${a.path}: it no longer fires`);
 		}
 	}
-	const counts = { files: files.length, records };
-	for (const key of Object.keys(IMPORTS_CORPUS_PINS) as Array<keyof typeof IMPORTS_CORPUS_PINS>) {
-		if (counts[key] !== IMPORTS_CORPUS_PINS[key]) {
-			failures.push(
-				`pinned count mismatch: ${key} is ${counts[key]}, pinned ${IMPORTS_CORPUS_PINS[key]} ` +
-					'(benches/js/lib/gate_counts.ts IMPORTS_CORPUS_PINS; docs/gate_counts.md §Update ritual)'
-			);
-		}
-	}
 
 	const by_kind = [...kinds].map(([kind, n]) => `${kind} ${n}`).join(', ');
 	const by_normalization = [...applied]
@@ -457,6 +471,29 @@ export async function run_imports_corpus(deps: ImportsCorpusDeps): Promise<numbe
 			`, ${module_syntax} with module syntax, ${accepted_fired.size} accepted departure(s) — ` +
 			`${seconds}s\nnormalizations applied over the corpus: ${by_normalization}`
 	);
+	const pin_failures = await grade_corpus_pins({
+		file: IMPORTS_PINS_FILE,
+		pins: deps.pins,
+		update_command: IMPORTS_PINS_UPDATE,
+		tally,
+		update,
+		update_blockers: failures.length > 0 ? [`the run has ${failures.length} failure(s)`] : [],
+		stats: (language) => ({
+			files: files.filter((f) => f.language === language).length,
+			records:
+				language === 'svelte'
+					? svelte_records
+					: language === 'typescript'
+						? records - svelte_records
+						: 0
+		})
+	});
+	if (pin_failures.length > 0) {
+		failures.push(
+			`pinned counts (${IMPORTS_PINS_FILE}; docs/gate_counts.md §Update ritual):\n    ${pin_failures.join('\n    ')}\n` +
+				`  If deliberate, re-pin with \`${IMPORTS_PINS_UPDATE}\`.`
+		);
+	}
 	if (failures.length > 0) {
 		console.error(`\n✗ ${failures.length} failure(s):`);
 		for (const f of failures) console.error(`  ${f}`);

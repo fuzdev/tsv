@@ -56,7 +56,7 @@ test('gate_counts exports the pins this test expects to grade', () => {
 	// A regex that matched nothing would pass both directions vacuously.
 	ok(exported_pins.length >= 10, `found only ${exported_pins.length} exported pins`);
 	ok(exported_pins.includes('CSS_REJECTS_PIN'));
-	ok(exported_pins.includes('STRIP_CORPUS_PINS'));
+	ok(exported_pins.includes('TS_REPO_PINS'));
 });
 
 /**
@@ -68,7 +68,7 @@ const pin_files = readdirSync(new URL('.', import.meta.url)).filter((name) =>
 );
 
 test('every pins file names the checkouts it was measured against', () => {
-	ok(pin_files.length >= 2, `found only ${pin_files.length} pins files`);
+	ok(pin_files.length >= 4, `found only ${pin_files.length} pins files`);
 	const orphans = pin_files.filter((file) => !all_entries.some(({ entry }) => entry === file));
 	deepStrictEqual(orphans, [], `pins files with no checkout in GATE_CHECKOUT_IDS: ${orphans}`);
 });

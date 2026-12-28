@@ -10,9 +10,10 @@
  * (exact two-sided `!==`). What each means, which surface takes which, and why (the
  * pinned-snapshot rule, SAFETY gating over EVERY file) is stated once in
  * docs/gate_counts.md §Semantics; the per-constant docstrings below carry only what is
- * specific to that constant. The two corpus gates' counts are not constants here: they
- * are per-source rows in the generated `corpus_format_pins.txt` / `corpus_parse_pins.txt`
- * beside this module (`corpus_pins.ts`), rewritten by each gate's own `--update`.
+ * specific to that constant. The corpus gates' counts are not constants here: they are
+ * per-source rows in the generated `corpus_format_pins.txt`, `corpus_parse_pins.txt`,
+ * `strip_corpus_pins.txt` and `imports_corpus_pins.txt` beside this module
+ * (`corpus_pins.ts`), rewritten by each gate's own `--update`.
  *
  * Pins are enforced only on FULL runs (default suite root, `--all`, default harvest
  * source) — a subtree or filtered run legitimately grades a slice. Harvest pins fail
@@ -111,8 +112,8 @@ export const GATE_CHECKOUT_IDS: Record<
 			'corpus_format_pins.txt',
 			'corpus_parse_pins.txt',
 			'SVELTE_STYLES_BLOCKS_PIN',
-			'STRIP_CORPUS_PINS',
-			'IMPORTS_CORPUS_PINS'
+			'strip_corpus_pins.txt',
+			'imports_corpus_pins.txt'
 		]
 	},
 	// `../svelte` feeds the conformance view alone (its `tests` tree); its
@@ -385,51 +386,6 @@ export const TS_REPO_PINS = {
  * collections already benched move none (svelte-ux's `lang="postcss"` blocks stay skipped).
  */
 export const SVELTE_STYLES_BLOCKS_PIN = 345;
-
-/**
- * strip:corpus — exact counts over the strippable TypeScript of the `gates` view's snapshot
- * tiers (`benches/js/strip_corpus.ts`): `files` graded and `refusals`, the files tsv refuses
- * as ts-blank-space does. A move in `files` is a snapshot refresh, a collection joining a
- * tier, or a broken filter; `refusals` moves with the snapshot, or with a verdict change on
- * both sides at once (a ts-blank-space bump), the one move the per-file agreement cannot
- * see. Measured over ../corpora `collections/`, ts-blank-space 0.10.1.
- *
- * files 4852 → 4844: fuz_mastodon leaves the corpus, taking its 8 strippable files.
- *
- * files 4844 → 5719, refusals 175 → 182: a whole-snapshot refresh to upstream HEADs.
- * The growth is mostly storybook (+324), fuz_app (+221), zzz (+106) and layerchart
- * (+89). The new refusals are new files, both sides agreeing: storybook +6
- * (`ParameterProperty`) and layerchart +1 (`TypeAssertion`).
- *
- * files 5719 → 5707: a personal-site collection leaves the snapshot, taking its 12
- * strippable files (none refused); the ryanatkn.com and docs.fuz.dev refreshes move none.
- *
- * files 5707 → 6954, refusals 182 → 190: eight third-party collections join the snapshot,
- * adding their strippable files (threlte 418, bits-ui 279, skeleton 178, shadcn-svelte 145,
- * xyflow 122, runed 105; daisyui and open-props carry none). The new refusals are new files,
- * both sides agreeing: xyflow +5 and threlte +2 (`Enum`), runed +1 (`ParameterProperty`).
- */
-export const STRIP_CORPUS_PINS = { files: 6954, refusals: 190 };
-
-/**
- * imports:corpus — exact counts over the JS/TS-family files and Svelte components of the
- * `gates` view's snapshot tiers (`benches/js/imports_corpus.ts`): `files` graded and
- * `records`, the import records tsv collects over them. A move in `files` is a snapshot
- * refresh, a collection joining a tier, or a broken filter; `records` moves with the
- * snapshot, or with a record rule changing on both sides at once (an oxc-parser bump), the one
- * move the per-file agreement cannot see. Measured over ../corpora `collections/`,
- * oxc-parser 0.156.0.
- *
- * files 8657 → 8619, records 42592 → 42495: a personal-site collection leaves the
- * snapshot, taking its 37 files, and the docs.fuz.dev refresh deletes one component
- * (`docs/library/+page.svelte`); the ryanatkn.com refresh moves no file.
- *
- * files 8619 → 11066, records 42495 → 52434: eight third-party collections join the
- * snapshot, each file and record new — threlte 602 files / 2356 records, shadcn-svelte
- * 563 / 1869, bits-ui 507 / 2459, skeleton 485 / 2426, xyflow 174 / 548, runed 105 / 277,
- * open-props 11 / 4 (daisyui is CSS alone). No file the corpus already held moves.
- */
-export const IMPORTS_CORPUS_PINS = { files: 11066, records: 52434 };
 
 /**
  * bench:harvest:wpt — exact `<style>` blocks from the default `../wpt/css`. Measured

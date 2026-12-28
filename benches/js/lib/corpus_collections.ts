@@ -38,8 +38,8 @@ export interface CollectionPlacement {
  * is a refusal, since a view that quietly lost a collection would grade less than its pins
  * claim.
  *
- * Placing a collection re-pins every corpus count pin; benching it also moves the
- * throughput headline and the styles harvest. Order matters: entries follow this
+ * Placing a collection adds rows to every corpus pins file and moves no other's; benching it
+ * also moves the throughput headline and the styles harvest. Order matters: entries follow this
  * table, and the perf view's entry list is part of the styles harvest's stamp.
  */
 export const COLLECTIONS: Record<string, CollectionPlacement> = {

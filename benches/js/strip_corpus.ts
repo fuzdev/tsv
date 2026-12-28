@@ -28,15 +28,16 @@
  *
  * The last three take an `ACCEPTED` entry below, each naming the file, the check, and why
  * tsv's answer stands. **The run** also fails on an accepted entry that no longer fires, on
- * an empty corpus, on a snapshot with uncommitted changes, and on a count off its pin (`STRIP_CORPUS_PINS`).
+ * an empty corpus, on a snapshot with uncommitted changes, and on a count off its pin (`lib/strip_corpus_pins.txt`).
  *
- * Takes no arguments: the whole corpus strips in seconds, so every run is a full one. To
- * look at one file, `tsv_debug strip <path>`.
+ * Takes no argument but `--update`, which rewrites the pins file from the run: the whole corpus
+ * strips in seconds, so every run is a full one. To look at one file, `tsv_debug strip <path>`.
  *
  * Runs under Node (`benches/js/roots/strip_corpus.ts`, which binds the program): its reach is
  * the corpus and the harness's `node_modules`, read through the corpus loader and the
  * preflight, which Bun's bench shares and so stay on `node:*`, and the checkout's
- * `target/corpus/tsv_debug` and `git` (`StripCorpusDeps`). It writes nothing.
+ * `target/corpus/tsv_debug` and `git` (`StripCorpusDeps`). It writes nothing but, under
+ * `--update`, the pins file.
  *
  * @module
  */
@@ -47,7 +48,7 @@ import { check_node_modules } from './lib/check_node_modules.ts';
 import { CORPORA_COLLECTIONS, is_collection_path } from './lib/corpora.ts';
 import { check_corpora_snapshot } from './lib/corpora_snapshot.ts';
 import { CorpusLoader, log_unplaced_collections } from './lib/corpus.ts';
-import { STRIP_CORPUS_PINS } from './lib/gate_counts.ts';
+import { CorpusPinTally, grade_corpus_pins, type PinsFile } from './lib/corpus_pins.ts';
 import type { StampGit } from './lib/harvest_stamp.ts';
 import { type TsvDebugProgram, TsvDebugServer } from './lib/tsv_debug_server.ts';
 
@@ -57,7 +58,13 @@ export interface StripCorpusDeps {
 	open_tsv_debug: () => TsvDebugProgram;
 	/** `git` in the checkout, asked whether the snapshot is as committed. */
 	git: StampGit;
+	/** `STRIP_PINS_FILE`; written only by `--update`. */
+	pins: PinsFile;
 }
+
+/** The per-collection count pins (`lib/corpus_pins.ts`), rewritten by `--update`. */
+const STRIP_PINS_FILE = 'benches/js/lib/strip_corpus_pins.txt';
+const STRIP_PINS_UPDATE = 'npm run strip:corpus -- --update';
 
 /** A check an `ACCEPTED` entry can excuse. */
 type AcceptedCheck = 'output' | 'refusal' | 'js';
@@ -89,11 +96,21 @@ type StripReply =
 	| { panic: string };
 
 /**
- * The differential over the whole corpus, printing its report.
- * @returns the exit code: `1` on any failure, else `0`
+ * The differential over the whole corpus, printing its report, or with `--update` also rewriting
+ * the pins file from it.
+ * @returns the exit code: `1` on any failure, `2` on an unknown argument, else `0`
  */
-export async function run_strip_corpus(deps: StripCorpusDeps): Promise<number> {
-	if (!(await check_corpora_snapshot(deps.git))) return 1;
+export async function run_strip_corpus(
+	deps: StripCorpusDeps,
+	args: ReadonlyArray<string> = []
+): Promise<number> {
+	const update = args.includes('--update');
+	const unknown = args.filter((arg) => arg !== '--update');
+	if (unknown.length > 0) {
+		console.error(`unknown argument(s) ${unknown.join(' ')} — strip:corpus takes [--update]`);
+		return 2;
+	}
+	if (!(await check_corpora_snapshot(deps.git, { update }))) return 1;
 	await check_node_modules();
 	const server = await TsvDebugServer.start<{ source: string }, StripReply>(
 		'strip',
@@ -116,6 +133,7 @@ export async function run_strip_corpus(deps: StripCorpusDeps): Promise<number> {
 	await log_unplaced_collections();
 
 	const failures: Array<string> = [];
+	const tally = new CorpusPinTally(['files', 'refusals'] as const);
 	const accepted_fired = new Set<string>();
 	const refusal_kinds = new Map<string, number>();
 	let outputs = 0;
@@ -124,6 +142,8 @@ export async function run_strip_corpus(deps: StripCorpusDeps): Promise<number> {
 
 	for (const file of files) {
 		const path = relative(collections_root, file.path);
+		const counts = tally.see(file.source!, file.language);
+		counts.files++;
 		// a lone surrogate has no UTF-8 spelling, so both sides read the replaced string
 		const source = file.content.toWellFormed();
 		let reply: StripReply;
@@ -161,6 +181,7 @@ export async function run_strip_corpus(deps: StripCorpusDeps): Promise<number> {
 
 		if ('refusal' in reply) {
 			refusals++;
+			counts.refusals++;
 			const kind = reply.refusal.split('\t')[0]!;
 			refusal_kinds.set(kind, (refusal_kinds.get(kind) ?? 0) + 1);
 			if (!('refusal' in theirs)) {
@@ -198,15 +219,6 @@ export async function run_strip_corpus(deps: StripCorpusDeps): Promise<number> {
 			failures.push(`stale ACCEPTED entry (${a.check}) ${a.path}: it no longer fires`);
 		}
 	}
-	const counts = { files: files.length, refusals };
-	for (const key of Object.keys(STRIP_CORPUS_PINS) as Array<keyof typeof STRIP_CORPUS_PINS>) {
-		if (counts[key] !== STRIP_CORPUS_PINS[key]) {
-			failures.push(
-				`pinned count mismatch: ${key} is ${counts[key]}, pinned ${STRIP_CORPUS_PINS[key]} ` +
-					'(benches/js/lib/gate_counts.ts STRIP_CORPUS_PINS; docs/gate_counts.md §Update ritual)'
-			);
-		}
-	}
 
 	const kinds = [...refusal_kinds].map(([kind, n]) => `${kind} ${n}`).join(', ');
 	const seconds = ((performance.now() - started) / 1000).toFixed(1);
@@ -215,6 +227,22 @@ export async function run_strip_corpus(deps: StripCorpusDeps): Promise<number> {
 			(kinds ? ` (${kinds})` : '') +
 			`, ${accepted_fired.size} accepted departure(s) — ${seconds}s`
 	);
+	const pin_failures = await grade_corpus_pins({
+		file: STRIP_PINS_FILE,
+		pins: deps.pins,
+		update_command: STRIP_PINS_UPDATE,
+		tally,
+		update,
+		update_blockers: failures.length > 0 ? [`the run has ${failures.length} failure(s)`] : [],
+		stats: (language) =>
+			language === 'typescript' ? { files: files.length, refusals } : { files: 0, refusals: 0 }
+	});
+	if (pin_failures.length > 0) {
+		failures.push(
+			`pinned counts (${STRIP_PINS_FILE}; docs/gate_counts.md §Update ritual):\n    ${pin_failures.join('\n    ')}\n` +
+				`  If deliberate, re-pin with \`${STRIP_PINS_UPDATE}\`.`
+		);
+	}
 	if (failures.length > 0) {
 		console.error(`\n✗ ${failures.length} failure(s):`);
 		for (const f of failures) console.error(`  ${f}`);

@@ -121,9 +121,9 @@ names which views an entry reaches, never who wrote it: authorship is each colle
 (`lib/corpus_collections.ts`) places
 each of its collections by name and says only whether the bench measures it — placed means gated
 either way, an `own` collection is never benched, and a bench-only slice is narrowed in the
-snapshot's manifest. Placing a collection adds rows to the two corpus pins files and moves no other
-collection's. The whole-corpus counts in `lib/gate_counts.ts` move, and so, for a benched collection
-with Svelte `<style>` blocks, does the pins files' `svelte_styles` row. A collection the snapshot
+snapshot's manifest. Placing a collection adds rows to the corpus pins files and moves no other
+collection's; for a benched collection with Svelte `<style>` blocks, the pins files'
+`svelte_styles` row and `SVELTE_STYLES_BLOCKS_PIN` move too. A collection the snapshot
 vendors and `COLLECTIONS` doesn't place is in no view; each corpus gate lists such collections on one
 line, as `doctor` does.
 

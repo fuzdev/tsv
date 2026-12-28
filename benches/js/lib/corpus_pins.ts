@@ -1,6 +1,7 @@
 /**
- * Per-row corpus count pins — the exact counts `corpus:compare:format --all` and
- * `corpus:compare:parse --all` grade, one row per corpus SOURCE (a snapshot collection,
+ * Per-row corpus count pins — the exact counts `corpus:compare:format --all`,
+ * `corpus:compare:parse --all`, `strip:corpus` and `imports:corpus` grade, one row per corpus
+ * SOURCE (a snapshot collection,
  * a prettier suite, the styles harvest) and language, kept in a generated, committed
  * text file per gate rather than as hand-written totals in `gate_counts.ts`. Adding a
  * collection adds rows and moves none; a regression names the collection it is in; and

@@ -3025,7 +3025,8 @@ checker), where JS validity and refusal parity say nothing about the strip, and 
 `robustness` view's live trees are unpinned. Declaration files are ambient: there is no JS to
 strip one to.
 
-**Gating.** Exact counts, `STRIP_CORPUS_PINS` (files graded, refusals). A JS-validity, byte or
+**Gating.** Exact counts per collection, `benches/js/lib/strip_corpus_pins.txt` (files graded,
+refusals), which `npm run strip:corpus -- --update` rewrites from a passing run. A JS-validity, byte or
 refusal disagreement fails unless the script's `ACCEPTED` list names the file and check with the
 reason tsv's answer stands; an entry that no longer fires fails too, as does a panic, a contract
 or idempotence finding, a tsv parse error, a TypeScript parse diagnostic (ts-blank-space then
@@ -3103,7 +3104,8 @@ and reconcile the two sides, so a rule the snapshot never reaches still runs; th
 phase and attribute normalizations count only the applications that decide a case, so their
 probes prove the decisive one.
 
-**Gating.** Exact counts, `IMPORTS_CORPUS_PINS` (files graded, records). A difference left after
+**Gating.** Exact counts per collection and language, `benches/js/lib/imports_corpus_pins.txt`
+(files graded, records), which `npm run imports:corpus -- --update` rewrites from a passing run. A difference left after
 the normalizations, or oxc's parser rejecting a file tsv accepts, fails unless the script's
 `ACCEPTED` list names the file and check with the reason tsv's answer stands; an entry that no
 longer fires fails too, as do a panic, a tsv parse error, Svelte's parser rejecting a component,

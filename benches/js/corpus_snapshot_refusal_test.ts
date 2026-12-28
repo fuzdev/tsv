@@ -26,6 +26,7 @@ const unreached = (): never => {
 const refusal_deps = (status: string | null) => ({
 	open_tsv_debug: unreached,
 	write_hot_list: unreached,
+	pins: { read: unreached, write: unreached },
 	git: fake_stamp_git({}, status)
 });
 type Gate = (deps: ReturnType<typeof refusal_deps>, args?: readonly string[]) => Promise<number>;
@@ -57,11 +58,12 @@ test.each(GATES)('%s refuses a modified snapshot before it opens a program', asy
 	ok(lines[0]!.includes('uncommitted changes, in kit'), lines[0]);
 });
 
-test.each([['tape_corpus', '--update-hot']])(
-	"%s %s refuses a snapshot git can't read",
-	async (name, update) => {
-		const lines = await run(name, null, [update]);
-		strictEqual(lines.length, 1);
-		ok(lines[0]!.startsWith("✗ git can't read ../corpora, "), lines[0]);
-	}
-);
+test.each([
+	['strip_corpus', '--update'],
+	['imports_corpus', '--update'],
+	['tape_corpus', '--update-hot']
+])("%s %s refuses a snapshot git can't read", async (name, update) => {
+	const lines = await run(name, null, [update]);
+	strictEqual(lines.length, 1);
+	ok(lines[0]!.startsWith("✗ git can't read ../corpora, "), lines[0]);
+});
