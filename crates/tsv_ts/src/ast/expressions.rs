@@ -742,38 +742,6 @@ pub struct BinaryExpression {
     pub left: ExprId,
     pub operator: BinaryOperator,
     pub right: ExprId,
-    /// For a `<` node UNDER A `>` only: whether the region this `<` opens would re-lex as a
-    /// TYPE-ARGUMENT LIST once printed — the parser's own relaxed reading of the same
-    /// lookahead that decided this `<` is the less-than operator, recorded here because the
-    /// printer cannot re-derive it (it holds a tree, and the question is about bytes).
-    ///
-    /// The two readings grade different TEXT — the printed form against every parser that
-    /// reads tsv's output, rather than the source against acorn. The printer's own line
-    /// breaks are the plainest case: it folds the author's break away (`fn<A⏎[T]>(t, u)`
-    /// prints as `fn < A[T] > (t, u)`, a `CallExpression` on re-parse) and may add its own
-    /// past the `>` (`x < y >⏎{ a: 1 }` is an instantiation plus a free-standing block).
-    /// Every place the two readings differ, with the seam each is read at, is enumerated
-    /// once on `TypeArgScan`.
-    ///
-    /// A `>` whose LEFT operand is such a `<` therefore keeps a paren pair —
-    /// `(fn < A[T]) > (t, u)` — synthesized and retained by `needs_parens`, which is the one
-    /// reader of this field.
-    ///
-    /// It is not the whole of that rule's condition, and the remainder is why this field is
-    /// a claim about the SOURCE rather than about every printed region. A `(` the printer
-    /// KEEPS around the `<` operand is a region head the scan never saw — the scan looked
-    /// THROUGH the shell, since the shells it was written for are ones the printer strips —
-    /// so `needs_parens` asks that half itself
-    /// (`relational_region_opens_on_a_kept_shell`), where the printed shape is known. The
-    /// two disjuncts partition the question; neither is derivable from the other.
-    ///
-    /// Set LAZILY, at the `>` that would close the region rather than at the `<`: the
-    /// verdict is a fact about the join of the two tokens, and a `<` with no `>` over it —
-    /// every ordinary comparison — must not pay the scan. The node is already a store row
-    /// by then, so the parser pushes it again with the bit set, orphaning the old row.
-    ///
-    /// `false` on every other operator, and free in the struct's existing padding.
-    pub relexes_as_type_arguments: bool,
     /// For a `>`, `>>` or `>>>` only: whether enough binary `<` stand AHEAD of it with
     /// their regions still open for it to close every list they opened — one for a `>`,
     /// two for a `>>`, three for a `>>>` (a `<<` opens two) — so this token may be where
@@ -789,7 +757,7 @@ pub struct BinaryExpression {
     /// `x < (a > b)` is a comparison while `b` shares the `>`'s line, and a syntax error
     /// once a break stands between them; `fn(x < q, a >⏎b)` needs no shell at all (the
     /// comma is the argument separator) and is a generic call to acorn-typescript and to
-    /// tsv's own parse as well. The pair `relexes_as_type_arguments` earns does not reach
+    /// tsv's own parse as well. The pair around a `>`'s own left `<` operand does not reach
     /// it: that pair ends the OUTER `>`'s region on a `)`, and this `>` is met first.
     ///
     /// Between the two tokens the printer prints what was written — inside a comma-list

@@ -287,8 +287,8 @@ fn printed_leftmost<'e>(
 /// keeps anyway only makes an asker's own wrap redundant, never wrong.
 ///
 /// The walk every "what does this expression print FIRST" question makes —
-/// [`printed_leftmost`], and the relational-chain rule's search for a kept shell
-/// (`needs_parens`'s `relational_region_opens_on_a_kept_shell`).
+/// [`printed_leftmost`], and the walks behind a region's close
+/// (`needs_parens`'s `clarity_pairs_behind_region_close`).
 pub(in crate::printer) fn printed_left_spine_step<'e>(
     view: AstView<'e>,
     node: &'e ast::Expression,

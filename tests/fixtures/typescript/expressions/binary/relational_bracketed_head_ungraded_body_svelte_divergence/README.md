@@ -11,16 +11,13 @@ chain acorn-typescript builds, and tsc reads the same chain.
 
 The reason the body is not read is the **printer**, not the grammar. A refusal would have
 to hold on tsv's own output as well as on the authored bytes, and neither delimiter gives
-it that: neither is a shell the printer strips, so the relaxed reading cannot look through
-one the way it does through a `(`; neither opens a region the printer's kept-shell rule
-puts a paren pair around; and the printer parenthesizes freely INSIDE both bodies — a
-spread argument, an `as` left operand, a for-init `in` — which moves a refused token one
-level deeper than the grade looks. A chain is safe, since the pair around a `>`'s left `<`
-operand prints whatever the operand is. A comma list is not: its `<` element prints bare,
-so a refusal there could print a line that tsv's own parse claims back, which is the
-soundness property `TypeArgScan` states.
+it that: the printer parenthesizes freely INSIDE both bodies — a spread argument, an `as`
+left operand, a for-init `in` — which moves a refused token one level deeper than the grade
+looks. A chain is safe, since the pair around a `>`'s left `<` operand prints whatever the
+operand is. A comma list is not: its `<` element prints bare, so a refusal there could print
+a line that tsv's own parse claims back.
 
-The `(` head has that shell and is graded, which is the accepting side —
+The `(` head is graded, which is the accepting side —
 [relational_paren_head_value_body](../relational_paren_head_value_body/). The bodies tsc
 itself rejects are
 [relational_bracketed_head_recovered_list](../relational_bracketed_head_recovered_list_svelte_divergence/)

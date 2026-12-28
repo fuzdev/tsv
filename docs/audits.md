@@ -1942,36 +1942,27 @@ Nothing else enumerates that twin.
 
 ### The relational chain class
 
-A `>` whose left operand is a `<` gets a paren pair around that operand whenever the `<`…`>`
-region would re-lex as a type-argument list once printed
+A `>` whose left operand is a `<` gets a paren pair around that operand, since the bare
+`<`…`>` could re-lex as a type-argument list once printed
 ([conformance_prettier_ts.md §Relational chain type-argument parens](./conformance_prettier_ts.md)).
-That rule reads **bytes** — which head the region opens with, and where its scan stops — so a
-redundant paren is exactly what can move its answer while leaving the program alone. **Two
-splices per such node**, each a pure insertion around a whole operand:
+The pair is keyed on the two operators, but which tree there is to print is the parser's, whose
+type-argument lookahead reads **bytes** — which head the region opens with, and where its scan
+stops — so a redundant paren is exactly what can move its answer while leaving the program
+alone. **Two splices per such node**, each a pure insertion around a whole operand:
 
-- **the chain** — `a < X > c` against `(a < X) > c`, the shell the printer strips, which moves
-  where the region's scan stops;
+- **the chain** — `a < X > c` against `(a < X) > c`, which moves where the region's scan stops;
 - **the operand** — `a < X > c` against `a < (X) > c`, which moves which HEAD the lookahead
   dispatches on.
 
-The second is where a byte-reading head test is most exposed: a `(` head arm that grades
-nothing commits every parenthesized operand, so `a < (arr[b - 1]) > c` would take a pair its own
-paren-free twin does not — and no other standing gate can see that, since each authoring is
-idempotent on its own and only a twin shows the two fixed points. Nothing re-associates here, so
+No other standing gate can see a pair one twin takes and the other does not, since each
+authoring is idempotent on its own and only a twin shows the two fixed points. Nothing re-associates here, so
 the logical splice's re-association argument has no counterpart; what the splice preserves, and
 what it does not, is `ParenAuditCommand::twin_exclusion_reason`'s subject (below).
 
-**The guard split this class sits in.** The re-lex rule owes two properties, and only one of
-them is gated here (both are stated on `TypeArgScan` in `crates/tsv_ts/src/parser/expression_type_args.rs`):
-
-- **Soundness** — if tsv's own parse reads a type-argument region at the `<` of `format(D)`,
-  the printer must have put a pair there. **Nothing gates it**: `gaps:audit` grades the fixture
-  tree as authored plus its injections, and no fixture can hold the shapes that break it — a
-  fixture input must format to itself, and the broken form is one only the printer produces.
-- **Independence** — the relaxed reading must agree with ITSELF across the redundant-paren
-  spellings of one program, since `a < X > c` and `a < (X) > c` are one document and owe one
-  verdict. **That is this audit**, and it is soundness's dual: a `(` arm that graded nothing
-  would give a parenthesized operand a pair its bare twin lacks.
+**What this class does not grade.** Whether tsv's own parse reads the output back as the chain
+is a separate property: every audited chain prints with its pair, and what stands in for a gate
+is the as-authored reparse legs (`roundtrip:audit`, `gaps:audit`, `fuzz:audit`). A region whose
+`<` is a comma list's own element takes no pair and is no site here.
 
 **Excluded sites: a twin that is not the same document.** The relational splice is
 tree-preserving *in the language* — parenthesizing a whole operand changes no program — but not

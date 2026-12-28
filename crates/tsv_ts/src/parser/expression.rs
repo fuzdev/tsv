@@ -22,7 +22,7 @@ use super::expression_lookahead::{
     has_line_terminator_between, is_greater_equal_op, matching_angle_close,
     type_args_follower_refused_by_tsc_alone, type_args_follower_refuses,
 };
-use super::expression_type_args::{TypeArgScan, shell_is_kept_ahead_of_shift};
+use super::expression_type_args::shell_is_kept_ahead_of_shift;
 use super::scan::{
     LeadingZeroLiteral, classify_leading_zero, parse_number_literal, skip_whitespace,
     skip_whitespace_and_comments,
@@ -149,14 +149,6 @@ pub(super) fn is_bare_assignment_head(expr: &Expression, start: usize, in_yield:
     is_head && start == expr.span().start as usize
 }
 
-/// The `Copy` pieces of a `<` comparison read back at its closing `>`.
-struct LtChild {
-    left: ExprId,
-    right: ExprId,
-    span: Span,
-    may_close_type_arguments: bool,
-}
-
 /// How `parse_postfix_expression` should treat the subscript chain.
 ///
 /// `ClassHeritage` is the `extends <expr>` clause — a `LeftHandSideExpression` that
@@ -225,23 +217,6 @@ fn contains_type_or_satisfies_tag(value: &str) -> bool {
         }
     }
     false
-}
-
-/// The byte offset of the infix operator that joins an ALREADY-BUILT binary node's two
-/// operands, located forward from the left operand's `span.end` — the first significant
-/// byte past it that is not a `)`, since a paren shell around an operand is outside that
-/// operand's own span (`(a) < b`, `((a)) < b`). `None` when the byte found is not
-/// `expected`, which is the whole verification: a caller that cannot place its own
-/// operator asks nothing further of it.
-///
-/// A binary node records no operator offset of its own — 4 bytes on every one, to serve
-/// the one reader below — so the bytes answer instead, and the reader is a cold path.
-fn infix_operator_offset(bytes: &[u8], left_end: usize, expected: u8) -> Option<usize> {
-    let mut pos = skip_whitespace_and_comments(bytes, left_end);
-    while bytes.get(pos) == Some(&b')') {
-        pos = skip_whitespace_and_comments(bytes, pos + 1);
-    }
-    (bytes.get(pos) == Some(&expected)).then_some(pos)
 }
 
 /// Infix operator info: binding powers and the corresponding binary operator.
@@ -323,24 +298,6 @@ pub(super) enum DirectivePrologue {
 }
 
 impl<'a> Parser<'a> {
-    /// `id`'s pieces, when it is a `<` comparison.
-    fn lt_child_pieces(&self, id: ExprId) -> Option<LtChild> {
-        let node = self.expr(id);
-        match &node.kind {
-            ExpressionKind::BinaryExpression(child)
-                if child.operator == BinaryOperator::LessThan =>
-            {
-                Some(LtChild {
-                    left: child.left,
-                    right: child.right,
-                    span: node.span,
-                    may_close_type_arguments: child.may_close_type_arguments,
-                })
-            }
-            _ => None,
-        }
-    }
-
     /// Parse an expression using Pratt parsing for operator precedence
     ///
     /// This is the top-level entry point that handles ALL expression forms including
@@ -770,46 +727,6 @@ impl<'a> Parser<'a> {
                 ));
             }
 
-            // Ask the RELAXED reading of the same type-argument lookahead that declined
-            // the `<` below — the one component that has already read these bytes, and the
-            // last moment they are still in reach (the printer holds a tree). It answers
-            // whether this chain's PRINTED form re-lexes as a type-argument list, which is
-            // what decides a paren pair at the enclosing `>`
-            // (`Printer::needs_parens_binary_operand`).
-            //
-            // Asked HERE, at the `>` that would close the region, rather than at the `<`
-            // that opens it: the verdict is a fact about the JOIN of the two tokens, and
-            // this is the first point both exist. A `<` with no `>` over it — `check(a < b)`
-            // and every other ordinary comparison — then pays nothing, where a question asked
-            // at the `<` would walk each one to the statement's end looking for a close that
-            // is not there. The bit rides the `<` node, already a stored row, so setting it
-            // pushes that one node again; only a chain that takes the pair pays for it.
-            if operator == BinaryOperator::GreaterThan
-                && let Some(child) = self.lt_child_pieces(left)
-                && let Some(lt) = infix_operator_offset(
-                    self.source.as_bytes(),
-                    self.local_pos(self.expr(child.left).span().end),
-                    b'<',
-                )
-                && self.chain_owes_type_argument_pair(lt, expr_start != child.span.start as usize)
-            {
-                #[cfg(feature = "_internal_ast_census")]
-                tsv_lang::ast_census_probe::dead::<Expression>(
-                    tsv_lang::ast_census_probe::Dead::Superseded,
-                    1,
-                );
-                left = self.push_expr(Expression {
-                    span: child.span,
-                    kind: ExpressionKind::BinaryExpression(BinaryExpression {
-                        left: child.left,
-                        operator: BinaryOperator::LessThan,
-                        right: child.right,
-                        relexes_as_type_arguments: true,
-                        may_close_type_arguments: child.may_close_type_arguments,
-                    }),
-                });
-            }
-
             left = self
                 .parse_binary_step(left, expr_start, operator, right_bp)?
                 .id();
@@ -1219,7 +1136,7 @@ impl<'a> Parser<'a> {
         let type_arguments = if matches!(
             self.current_kind(),
             TokenKind::LessThan | TokenKind::LeftShift
-        ) && self.is_type_arguments_start(TypeArgScan::Parse)
+        ) && self.is_type_arguments_start()
         {
             Some(self.parse_type_parameter_instantiation()?)
         } else {
@@ -1601,8 +1518,6 @@ impl<'a> Parser<'a> {
                 left,
                 operator,
                 right,
-                // Set only by the lazy `>` reading in the loop, which pushes the node again.
-                relexes_as_type_arguments: false,
                 may_close_type_arguments,
             }),
         }))
@@ -1683,9 +1598,7 @@ impl<'a> Parser<'a> {
                 });
                 self.settle_call_link(left)?;
             }
-            TokenKind::LessThan | TokenKind::LeftShift
-                if self.is_type_arguments_start(TypeArgScan::Parse) =>
-            {
+            TokenKind::LessThan | TokenKind::LeftShift if self.is_type_arguments_start() => {
                 // obj?.<T>(args) - optional call with explicit type arguments;
                 // only a call may follow (`a?.<T>` without `(` is a syntax error)
                 let type_args = self.parse_type_arguments_before_call()?;
@@ -1889,7 +1802,7 @@ impl<'a> Parser<'a> {
                     // (`Base<T>(...)`, flattened into the call), a tag's (`` f<T>`t` ``) or
                     // a member's object past a line break (`f<T>⏎[0]`). A `<` that isn't
                     // type args stops the chain either way.
-                    let consume = self.is_type_arguments_start(TypeArgScan::Parse)
+                    let consume = self.is_type_arguments_start()
                         && (mode == SubscriptMode::Normal
                             || self.heritage_type_args_continue_expression());
                     if !consume {
@@ -2025,7 +1938,7 @@ impl<'a> Parser<'a> {
             return false;
         }
 
-        let Some(close) = matching_angle_close(bytes, start + 1, TypeArgScan::Parse) else {
+        let Some(close) = matching_angle_close(bytes, start + 1) else {
             return false;
         };
         let after = skip_whitespace_and_comments(bytes, close + 1);
@@ -2677,7 +2590,7 @@ impl<'a> Parser<'a> {
     /// already-parsed `left` operand whose parse began at `start`, or hand the `<`
     /// back (`None`) where it opens no list after all.
     ///
-    /// The caller gates this on `is_type_arguments_start(TypeArgScan::Parse)`: when `<`
+    /// The caller gates this on `is_type_arguments_start()`: when `<`
     /// follows an expression it could be type arguments (`f<number>`, `arr<T, U>`) or a
     /// comparison (`a < b`), and that lookahead disambiguates before the list is read —
     /// for the list's first argument, which is as far as it grades
@@ -3469,9 +3382,7 @@ impl<'a> Parser<'a> {
                 // disambiguates: it consumes them into the tag and the callee chain
                 // continues (`new Foo<T>`x`.bar`); otherwise they are the `new`'s and
                 // the chain ends here.
-                _ if self.check_less_than_in_type()
-                    && self.is_type_arguments_start(TypeArgScan::Parse) =>
-                {
+                _ if self.check_less_than_in_type() && self.is_type_arguments_start() => {
                     // A tail that is no list leaves the `<` to compare the
                     // argument-less `new` with what follows (`new A < b`).
                     let operand = (!heritage).then_some((callee, callee_start));
@@ -3688,18 +3599,14 @@ impl<'a> Parser<'a> {
         match self.current_kind() {
             TokenKind::BracketOpen => self.had_line_terminator,
             _ => {
-                self.check_less_than_in_type()
-                    && self.is_type_arguments_start(TypeArgScan::Parse)
-                    && {
-                        let bytes = self.source.as_bytes();
-                        let lt = self.current.start as usize;
-                        matching_angle_close(bytes, lt + 1, TypeArgScan::Parse).is_none_or(
-                            |close| {
-                                let after = skip_whitespace_and_comments(bytes, close + 1);
-                                !type_args_follower_refuses(bytes, close + 1, after)
-                            },
-                        )
-                    }
+                self.check_less_than_in_type() && self.is_type_arguments_start() && {
+                    let bytes = self.source.as_bytes();
+                    let lt = self.current.start as usize;
+                    matching_angle_close(bytes, lt + 1).is_none_or(|close| {
+                        let after = skip_whitespace_and_comments(bytes, close + 1);
+                        !type_args_follower_refuses(bytes, close + 1, after)
+                    })
+                }
             }
         }
     }

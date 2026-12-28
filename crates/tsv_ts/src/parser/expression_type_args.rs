@@ -18,213 +18,6 @@ use smallvec::SmallVec;
 use tsv_lang::NESTING_LIMIT;
 use tsv_lang::source_scan::{TriviaProfile, skip_trivia};
 
-/// Which reading of the type-argument lookahead a caller wants — the one parameter the two
-/// readings are threaded through, so the walk stays a single body and they cannot drift.
-///
-/// Both readings ask the same structural question. They differ in WHICH TEXT they ask it of
-/// and WHOSE grammar answers: [`Parse`] grades the source bytes as the author wrote them
-/// against acorn-typescript, tsv's AST drop-in oracle; [`Relex`] grades the form the printer
-/// would emit from them against every parser that will read tsv's output — tsc, and tsv's
-/// own [`Parse`].
-///
-/// **What the printer MOVES**, each a place the printed form is not the source:
-///
-/// - **a line break before a `[`, which the printer folds away.** A break there ends the type
-///   to tsc and acorn-typescript alike (the loop in each is named in
-///   `docs/conformance_prettier_ts.md` §Relational chain type-argument parens), so
-///   `fn<A⏎[T]>(t, u)` is a comparison chain — and every parse-then-format entry point
-///   folds that break (`tsv_lang::printing::normalize_carriage_returns`, plus the printer's
-///   own soft-line joins) before the output is read back. [`type_arg_head_commits`]'s `[`
-///   arm, at the list's own level and inside an index alike. A break before a name's own
-///   `<` is the same move (`fn<A[B⏎<C>]>(t, u)`), read by that walk's nested-list arm.
-/// - **a paren shell, which the printer strips**, read wherever one can stand. Past an
-///   operand, a `)` the region did not open is not in the printed form, so it neither ends
-///   the operand nor ends the scan ([`skip_relex_operand_suffixes`], and
-///   [`matching_angle_close`] mid-scan) —
-///   without which the pair this reading justifies would erase itself on the next pass,
-///   since tsv's own output is the shell-bearing spelling (`(a < b) > c`). At an operand's
-///   HEAD, the shell is looked THROUGH and the head question asked of its content
-///   ([`type_arg_head_grade`]'s `(` arm), so `a < (arr[b - 1]) > c` grades the arithmetic
-///   its own paren-free twin does. The same shell stands in two more places, each one where
-///   stripping it joins the tokens on either side: behind a prefix operator's own operand
-///   (`-(1)` prints as `-1`, `typeof (b)` as `typeof b` — [`skip_stripped_shells`]), and
-///   ahead of a qualified name's next segment (`(b).c` prints as `b.c` —
-///   [`OperandSuffix::shell_only`]). [`Parse`] answers for one in a single place, where
-///   no pair of the printer's can: a shell heading the region, ahead of a `<`
-///   ([`OperandEnd::RegionHeadShell`]).
-/// - **a paren pair, which the printer adds**, wherever a pair it writes decides what a
-///   region reads as. An arrow function's bare-name parameter takes one
-///   (`b[x => y]` prints as `b[(x) => y]`, a function type's head —
-///   [`check_identifier_type_arg_pattern`]); a commented operand of a sign takes one
-///   (`- /* c */ 1` prints as `-(/* c */ 1)`, no literal type — [`skip_stripped_shells`]);
-///   and an operand of a comparison nested in an index takes whichever pair its position
-///   asks for (`a < b[B<C>[]] > c` prints its index as `b[(B < C) > []]`), which moves the
-///   delimiters a nested list is matched by — one of the two reasons this reading grades
-///   an index no further than its first operand ([`Region::Nested`]).
-/// - **a line break past the `>`, which the printer may or may not add.** Past one, tsv's
-///   own [`Parse`] (with acorn-typescript) commits the list ahead of any expression. Which
-///   followers commit, for tsc and for acorn-typescript, is stated once in the same catalog
-///   entry; where tsc refuses a follower that [`Parse`] commits on, the pair is owed to
-///   soundness (below), not to tsc. Whether the printer takes the break is unknowable where
-///   parens are decided, so [`Relex`] asks about the REGION alone and skips the follower
-///   entirely ([`scan_for_closing_angle_bracket`]).
-///
-///   That is the `>` which CLOSES the chain. A lone `>` the region reaches before it — tsc's
-///   recovering list parse stops at the first token the type grammar cannot take, so the
-///   `>` inside `x < (a > b)`, or a comma sibling's in `fn(x < q, a > b)` — is no reading's
-///   to answer, since no pair can end a region ahead of a token inside it. It takes a
-///   LAYOUT answer instead: the printer never lets it end a line, nor prints a pair of
-///   its own directly behind it (`BinaryExpression::may_close_type_arguments`).
-///
-/// WHITESPACE between a numeric type's SIGN and its digits is not one of them, though the
-/// printer folds a line break there too: a literal type's `-` is a token of its own to tsc
-/// and acorn-typescript alike, so both readings step over it
-/// ([`skip_signed_numeric_literal`]) and `fn<-⏎⏎1>(t)` is a generic call that prints as
-/// `fn<-1>(t)`.
-///
-/// **One token the two ORACLES read differently**, no printer move involved: the non-null
-/// `!`. `T!` is tsc's `JSDocNonNullableType` — prefix and postfix — so `<b!>` is a
-/// type-argument list to the compiler, where acorn-typescript reads a comparison and tsv's
-/// parse follows it. Admitting it at [`Parse`] would move tsv's AST off the drop-in
-/// contract; refusing it at [`Relex`] would emit an output tsc reads as a different program
-/// ([`skip_relex_operand_suffixes`] for the postfix, [`type_arg_head_grade`]'s `!` arm for
-/// the prefix — both at the list's own level).
-///
-/// **Two properties bound every relaxation above, and neither is "[`Relex`] is never
-/// stricter than [`Parse`] on one string".** That comparison grades both readings against
-/// the SAME bytes, which is a proxy — it holds only where the source and the printed form
-/// give [`Parse`] the same answer at that `<`, and the whole reason [`Relex`] exists is the
-/// places they do not (a line break, a shell). The two properties name the texts apart:
-///
-/// - **Soundness.** For every document `D`: if tsv's own [`Parse`] reads a type-argument
-///   region at the `<` of `format(D)`, the printer must have put a pair there. tsv's parser
-///   is one of the readers of the output the verdict is about, so a `<` [`Relex`] leaves
-///   bare and [`Parse`] then claims is an output tsv cannot reparse. **Nothing gates this
-///   today**: `gaps:audit` grades the fixture tree as authored plus its injections, and no
-///   fixture can hold the shapes that break it — a fixture input must format to itself, and
-///   the broken form is one only the printer produces.
-/// - **Independence.** [`Relex`] must agree with ITSELF across the redundant-paren
-///   spellings of one program: `a < X > c` and `a < (X) > c` are one document, so they owe
-///   one verdict. Gated by `npm run paren:audit` (its `< > chain` and `< > operand`
-///   classes). This is soundness's dual: a `(` arm that graded nothing would give a
-///   parenthesized operand a pair its bare twin lacks.
-///
-/// The bracketed heads are where soundness bites, and it is what splits them: a `(` head
-/// grades its BODY ([`paren_type_head_close`]), a `{` or `[` head grades none. The grade
-/// is the `(` head's SECOND question — a group that is a parameter list closing on `=>`
-/// is a function type and is claimed ahead of it, since no comparison chain can spell
-/// one — so what the grade reads is every other `(`-headed region.
-///
-/// **The `(` head can be graded because a region it refuses never reaches this scan bare.**
-/// Where the printer KEEPS the operand's shell, the region's first printed byte is that `(`
-/// and the chain takes a pair around the `>`'s left operand (`needs_parens`'s
-/// `relational_region_opens_on_a_kept_shell`), so tsv's own parse meets the pair and not the
-/// region; where the printer STRIPS it, the shell is not in the printed form at all and
-/// [`Relex`] looks THROUGH it at the content, grading the bytes the output will hold. Either
-/// way the verdict is taken on the text that is actually printed, which is a property of the
-/// head's own shell rather than of its body — so no enumeration of what the printer may
-/// parenthesize INSIDE the body is owed, and a wrap that moves a refusing token one level
-/// deeper cannot make the grade unsound.
-///
-/// **The other two heads have no such shell, so they grade no body.** Neither `{` nor `[` is
-/// a shell the printer strips, neither opens a region the kept-shell rule answers, and the
-/// printer parenthesizes freely inside both (a spread argument, an `as` left operand, a
-/// for-init `in`). So they commit on any matching `>` a committing follower stands past, and
-/// tsv reads `x < { ...s } >⏎c` and `x < [b, c++] > (c, d)` as type-argument lists and then
-/// rejects them — where acorn and tsc both read the comparison chain. That over-rejection is
-/// [`Parse`]'s, and belongs to the parse oracles
-/// (`docs/conformance_svelte_ts.md` §TypeScript Corrections).
-///
-/// **An index's body is a region of its own, and the same three delimiters split the same
-/// way inside it — for the same reason, one level down.** The walk grades the body of
-/// `A[`…`]` operand by operand ([`Region::Nested`]), so a body the type grammar spells keeps
-/// the list (`f<A[() => B]>(x)`, `f<A[keyof B | C]>(x)`) and an expression refuses it
-/// (`f<A[a.b()]>(x)`). A `{` or `[` there is ungraded exactly as at the head, and commits:
-/// `f<A[{ a: 1 }]>(x)` is the generic call both oracles read, and
-/// `a < b[{ c: d + 1 }] > (t, u)` the same known over-rejection. A `(` there is where the
-/// index parts from the head, because inside an index a shell is never REQUIRED — the index
-/// takes a whole expression — so the printer strips the pair around one body and adds one
-/// around another (`b[(c)]` prints as `b[c]`, `b[c = d]` as `b[(c = d)]`), and no rule of
-/// the kept-shell kind can say which spelling the output holds. So both readings read a
-/// shell there by its CONTENT ([`HeadGrade::Shell`]): the two spellings of one index are
-/// then one verdict by construction, and the parameter-list claim the head follows tsc on
-/// (`x < (a = b) > (c, d)`) is not made of `x < b[(a = c)] > (d, e)`, which stays the
-/// comparison chain acorn-typescript reads. Past the shell, [`Relex`] reads an index far
-/// more coarsely than [`Parse`] does, and always toward the pair ([`Region::Nested`]).
-///
-/// **What the `(` grade refuses is tsc's answer, not a judgment about types.** tsc parses
-/// the list for real and with error recovery, claiming the region whenever the recovery still
-/// reaches the `>` — so a body that is plainly no type is very often a region the compiler
-/// claims and then rejects, and only the bodies it ABANDONS are comparison chains. Those are
-/// the cells that may refuse, and [`grade_body_token`] states the whole table.
-///
-/// **The `(` arm's look-through carries soundness only where the printer STRIPS the shell,
-/// so the shells it KEEPS are not this reading's to answer.** Where the printer strips, the
-/// content IS the printed bytes and the two readings are asking about one text. Where it
-/// keeps the shell, they are not: [`Relex`] would answer about the content while [`Parse`]
-/// answers about the `(`-headed region that is actually printed, and on any content that is
-/// no type they disagree. That half is settled in the printer instead, where the shell's
-/// fate is known — `needs_parens`'s `relational_region_opens_on_a_kept_shell` disjunct,
-/// which asks whether the region's FIRST PRINTED BYTE is a `(` the operand or its leftmost
-/// printed spine keeps, so soundness holds over the pair of readings rather than over this
-/// one alone.
-/// The class it covers is every operand whose shell survives printing and whose head and
-/// follow token are no type — assignment and compound assignment, a conditional, `||` /
-/// `&&` / `??`, equality, `^`, `in` / `instanceof`, `await`, `yield`, `as` / `satisfies`. A
-/// kept shell whose content happens to SPELL a type reaches the pair through this reading
-/// anyway: a sequence spells the argument separator, `&` and `|` a type intersection or
-/// union, and `() =>` a function type, so [`Relex`] commits and the disjunction is
-/// redundant there. What remains is the two families [`Parse`] still refuses to read as a
-/// chain, both of them tsc's own: a group whose content spells a PARAMETER LIST
-/// (`x < (a = b) > (c, d)`), which tsc claims for a function type before reading any body,
-/// and a body its error RECOVERY carries to the `>` (`x < (a << b) > (c, d)`). tsv follows
-/// the compiler on both (`docs/conformance_svelte_ts.md` §TypeScript Corrections), so the
-/// disjunct is what keeps the pair standing over them — and, on every `(`-headed region the
-/// grade refuses, it is what makes grading the body sound at all.
-///
-/// [`Parse`]: TypeArgScan::Parse
-/// [`Relex`]: TypeArgScan::Relex
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum TypeArgScan {
-    /// What the PARSER reads a list at: the input's own bytes, line terminators and parens
-    /// and all. It grades the list's FIRST argument, and that is as far as the parser
-    /// commits on its answer: behind the first `,` this reading matches delimiters and
-    /// nothing more, so the parser tries the tail and reads the `<` as the operator where
-    /// it is none (`Parser::parse_type_arguments_or_rewind`).
-    Parse,
-    /// What the PRINTED form would re-lex as, which is the printer's question: whether a
-    /// paren pair has to stand between two tokens (see
-    /// `Printer::needs_parens_binary_operand`). It never grades a region the parser decides,
-    /// but the [`Parse`](TypeArgScan::Parse) walk asks one question of it that does decide a
-    /// parse: whether a comment carries the break between an `await` and the `<` behind it
-    /// into the output ([`list_opens_past_a_break`]).
-    Relex,
-    /// [`Relex`](TypeArgScan::Relex) with an index body graded as finely as the parse
-    /// grades it, where that reading takes the body's first operand and no more
-    /// ([`Region::Nested`]). Asked behind a region [`Relex`](TypeArgScan::Relex) has
-    /// committed on, for the one thing the coarse grade cannot see: a token inside the
-    /// index that the two parse oracles read differently
-    /// (`Parser::chain_owes_type_argument_pair`).
-    RelexFine,
-}
-
-impl TypeArgScan {
-    /// Whether this reading grades the source bytes AS WRITTEN, against acorn. False for
-    /// [`Relex`](TypeArgScan::Relex), which grades the printed form — whose readers are
-    /// named on [`TypeArgScan`], along with the sites that read each difference.
-    #[inline]
-    pub(super) const fn reads_source_as_written(self) -> bool {
-        matches!(self, TypeArgScan::Parse)
-    }
-
-    /// Whether this reading grades an index body operand by operand, rather than on its
-    /// first operand alone ([`Region::is_coarse_under`]).
-    #[inline]
-    const fn grades_index_finely(self) -> bool {
-        !matches!(self, TypeArgScan::Relex)
-    }
-}
-
 impl<'a> Parser<'a> {
     /// Check if current position starts type arguments: `<Type, ...>`
     ///
@@ -243,28 +36,14 @@ impl<'a> Parser<'a> {
     /// Every operand-headed arm ends at the shared follow-token filter
     /// ([`type_arg_head_commits`]), which is what decides call vs comparison.
     ///
-    /// `scan` names which of the two readings the caller wants — see [`TypeArgScan`]. The
-    /// parser decides a list by [`TypeArgScan::Parse`]; the one caller that asks for
-    /// [`TypeArgScan::Relex`] here is a `>` reducing over a `<` left operand, recording on
-    /// that `<` node whether its PRINTED form would re-lex as a type-argument list.
-    ///
-    /// A `true` under [`TypeArgScan::Parse`] is the whole answer for a list of one
-    /// argument, and for the first argument of any list. Past a `,` at the list's own level
-    /// it means only that a matching `>` with a committing follower exists — what stands
-    /// there is ungraded — so a caller with an operator reading to fall back to reads the
-    /// tail speculatively (`Parser::parse_type_arguments_or_rewind`).
-    pub(super) fn is_type_arguments_start(&self, scan: TypeArgScan) -> bool {
-        self.is_type_arguments_start_at(self.current.start as usize, scan)
-    }
-
-    /// [`Parser::is_type_arguments_start`] asked at an EXPLICIT `<`, rather than at the
-    /// token the parser is sitting on.
-    ///
-    /// The relaxed [`TypeArgScan::Relex`] reading is taken at a `>` — the point at which
-    /// both tokens of the join it grades exist — by which time the lexer has long left the
-    /// `<` behind, so that caller supplies the offset itself.
-    pub(super) fn is_type_arguments_start_at(&self, lt_start: usize, scan: TypeArgScan) -> bool {
+    /// A `true` is the whole answer for a list of one argument, and for the first argument
+    /// of any list. Past a `,` at the list's own level it means only that a matching `>`
+    /// with a committing follower exists — what stands there is ungraded — so a caller with
+    /// an operator reading to fall back to reads the tail speculatively
+    /// (`Parser::parse_type_arguments_or_rewind`).
+    pub(super) fn is_type_arguments_start(&self) -> bool {
         let bytes = self.source.as_bytes();
+        let lt_start = self.current.start as usize;
 
         // Must start with '<'
         if lt_start >= bytes.len() || bytes[lt_start] != b'<' {
@@ -273,42 +52,7 @@ impl<'a> Parser<'a> {
 
         // Skip whitespace AND comments after '<' - comments can appear before types
         let pos = skip_whitespace_and_comments(bytes, lt_start + 1);
-        pos < bytes.len() && type_arg_head_commits(bytes, pos, scan)
-    }
-
-    /// Whether the chain whose `<` stands at `lt_start` owes a paren pair around that
-    /// `<`'s node — the one question a whole region is graded at [`TypeArgScan::Relex`]
-    /// for. `source_pair` says the source already holds one there.
-    ///
-    /// The printed form re-lexing as a type-argument list is what owes it, with one
-    /// exception. That reading grades an index body coarsely, so it commits on bodies a
-    /// finer grade reads further into, and one kind it must not put a pair around: a body
-    /// that grade leaves, with no claim made, at a token ONE parse oracle reads a type
-    /// through ([`IndexSplit`]) — or reads to the region's close through one, a generic
-    /// head's parameter default ([`type_arg_head_walk`]). The chain is what tsv parses
-    /// either way; but that oracle reads the bare text as a generic call, and a pair
-    /// would hand it a comparison instead — a second program where the bare form keeps
-    /// the one it read. So the pair is whatever the SOURCE had there: kept where the
-    /// author wrote one, which that oracle read as the comparison too, and not added
-    /// where there was none.
-    ///
-    /// Where the chain's `<` is the `>`'s left operand the printer adds the clarity pair
-    /// every such comparison takes whatever this answers (`should_flatten`, prettier's
-    /// `(a < b) > c`), so "bare" in this rule's notes means no pair the REGION owes. The one
-    /// caller asks only about that operand, so the answer never changes whether a pair is
-    /// printed.
-    pub(super) fn chain_owes_type_argument_pair(&self, lt_start: usize, source_pair: bool) -> bool {
-        if !self.is_type_arguments_start_at(lt_start, TypeArgScan::Relex) {
-            return false;
-        }
-        if source_pair {
-            return true;
-        }
-        let bytes = self.source.as_bytes();
-        let pos = skip_whitespace_and_comments(bytes, lt_start + 1);
-        let mut split_unclaimed = false;
-        type_arg_head_walk(bytes, pos, TypeArgScan::RelexFine, &mut split_unclaimed)
-            || !split_unclaimed
+        pos < bytes.len() && type_arg_head_commits(bytes, pos)
     }
 }
 
@@ -368,73 +112,50 @@ impl<'a> Parser<'a> {
 /// and separates no arguments, so the body is an expression — and the walk goes on until
 /// the region's closer hands it back to the level outside.
 ///
-/// The operand's own end moves under [`TypeArgScan::Relex`]: what the printed form does not
-/// hold between the operand and the next token is stepped over first
-/// ([`skip_relex_operand_suffixes`]). And inside an index that reading goes no further
-/// than the body's first operand — the first token that could continue a type takes the
-/// rest of the index as it stands, for the reasons [`Region::Nested`] states.
-pub(super) fn type_arg_head_commits(bytes: &[u8], pos: usize, scan: TypeArgScan) -> bool {
-    type_arg_head_walk(bytes, pos, scan, &mut false)
+/// **Which heads grade a body, and why two do not.** A `(` head grades its own
+/// ([`paren_type_head_close`]); a `{` or `[` head grades none, at the list's level and
+/// inside an index alike, and commits on any matching `>` a committing follower stands past
+/// — so `x < { ...s } >⏎c` and `x < [b, c++] > (c, d)`, comparison chains to
+/// acorn-typescript and tsc, are claimed and then rejected by the type parse
+/// (`docs/conformance_svelte_ts.md` §TypeScript Corrections). A refusal has to hold on the
+/// form the PRINTER writes as well as on the source, since this walk reads that too, and the
+/// printer parenthesizes freely inside both bodies (a spread argument, an `as` left operand,
+/// a for-init `in`), moving a refusing token one level deeper than a grade looks. A chain
+/// would be safe, since the `<` operand of a `>` always prints in a pair
+/// (`BinaryOperator::can_flatten_with`), but a comma list's `<` element prints bare.
+/// Inside an index a shell is never REQUIRED — the index takes a whole expression, so the
+/// printer strips the pair around one body and adds one around another — and is read by its
+/// CONTENT ([`HeadGrade::Shell`]), so the two spellings of one index are one verdict.
+pub(super) fn type_arg_head_commits(bytes: &[u8], pos: usize) -> bool {
+    type_arg_head_walk(bytes, pos, 0)
 }
 
-/// The walk behind [`type_arg_head_commits`]. `split_unclaimed` is set where the walk
-/// ends, inside an index that makes no claim of it, on a token the two parse oracles read
-/// differently ([`IndexSplit`]).
+/// The walk behind [`type_arg_head_commits`], for a list `graded_lists` levels inside the
+/// region the walk was asked about: each level a nested list that closes into a shift,
+/// graded as a list of its own (the `<` arm of [`type_arg_region_walk`] behind a name).
 ///
-/// One such token ends no walk where it stands: a GENERIC function head whose parameter
-/// list holds a default (`f<A[<T>(a = 1) => B]>(x, y)`, [`HeadGrade::DefaultedPrefix`]).
-/// tsc reads a function type through it, leaving the default to its checker, and
-/// acorn-typescript an arrow function — the split a plain head's default is
-/// ([`IndexSplit`]) — and what follows the `=>` is graded like any function head's
-/// return. So it parts the oracles only where the region reads as a list THROUGH it, in
-/// an index that opens as no type: there the line is the comparison chain
-/// acorn-typescript reads, and the walk ends unclaimed. Where the return is no type both
-/// parsers read the chain already and the head decides nothing; where the index opens as
-/// a type the region stays claimed, and the type parse rejects it.
-fn type_arg_head_walk(
-    bytes: &[u8],
-    pos: usize,
-    scan: TypeArgScan,
-    split_unclaimed: &mut bool,
-) -> bool {
-    type_arg_head_walk_nested(bytes, pos, scan, split_unclaimed, 0)
-}
-
-/// [`type_arg_head_walk`] for a list `graded_lists` levels inside the region the walk was
-/// asked about: each level a nested list that closes into a shift, graded as a list of its
-/// own (the `<` arm of [`type_arg_region_walk`] behind a name).
-fn type_arg_head_walk_nested(
-    bytes: &[u8],
-    pos: usize,
-    scan: TypeArgScan,
-    split_unclaimed: &mut bool,
-    graded_lists: u32,
-) -> bool {
+/// One token the two parse oracles read differently ([`index_split_claim`]) ends no walk
+/// where it stands: a GENERIC function head whose parameter list holds a default
+/// (`f<A[<T>(a = 1) => B]>(x, y)`, [`HeadGrade::DefaultedPrefix`]). tsc reads a function
+/// type through it, leaving the default to its checker, and acorn-typescript an arrow
+/// function — the split a plain head's default is — and what follows the `=>` is graded like
+/// any function head's return. So it parts the oracles only where the region reads as a list
+/// THROUGH it, in an index that opens as no type: there the line is the comparison chain
+/// acorn-typescript reads. Where the return is no type both parsers read the chain already
+/// and the head decides nothing; where the index opens as a type the region stays claimed,
+/// and the type parse rejects it.
+fn type_arg_head_walk(bytes: &[u8], pos: usize, graded_lists: u32) -> bool {
     let mut through_default = false;
-    let commits = type_arg_region_walk(
-        bytes,
-        pos,
-        scan,
-        split_unclaimed,
-        &mut through_default,
-        graded_lists,
-    );
-    if commits && through_default {
-        *split_unclaimed = true;
-        return false;
-    }
-    commits
+    type_arg_region_walk(bytes, pos, &mut through_default, graded_lists) && !through_default
 }
 
 /// [`type_arg_head_walk`]'s walk of the region. `through_default` is set where it passes,
 /// inside an index that opens as no type, a generic function head whose parameter list
 /// holds a default ([`HeadGrade::DefaultedPrefix`]). `graded_lists` counts the nested
-/// lists the walk is inside of ([`type_arg_head_walk_nested`]).
+/// lists the walk is inside of.
 fn type_arg_region_walk(
     bytes: &[u8],
     pos: usize,
-    scan: TypeArgScan,
-    split_unclaimed: &mut bool,
     through_default: &mut bool,
     graded_lists: u32,
 ) -> bool {
@@ -447,33 +168,29 @@ fn type_arg_region_walk(
     let mut heads_region = true;
     // Whether the walk has passed, at the list's own level, a nested list or an import
     // type — and where the outermost index opened, with that fact as it stood there. Read
-    // where an index holds a token the oracles part on ([`IndexSplit`]).
+    // where an index holds a token the oracles part on ([`index_split_claim`]).
     let mut passed_list_or_import = false;
     let mut outer_index = (0, false);
     // Whether that outermost index stands behind a negative literal (`-1[…]`).
     let mut outer_index_behind_literal = false;
     'operand: loop {
         let region = region_of(&frames);
-        let (mut after_operand, mut end) = match type_arg_head_grade(bytes, head, region, scan) {
+        let (mut after_operand, mut end) = match type_arg_head_grade(bytes, head, region) {
             HeadGrade::Decided(verdict) => {
                 // A nested region is closed by its own delimiter, never by a head.
                 debug_assert!(!verdict || region == Region::List);
-                if verdict || frames.is_empty() || !scan.grades_index_finely() {
+                if verdict || frames.is_empty() {
                     return verdict;
                 }
-                // Inside an index, a head the grade refuses may still be one a parse
-                // oracle reads a type through ([`IndexSplit`]).
-                let opens_as_type = index_opens_as_type(bytes, outer_index.0, outer_index.1);
-                let claimed_from = match IndexSplit::at_head(bytes, head) {
-                    Some(IndexSplit::Claimed(token)) if opens_as_type => token,
-                    Some(_) => {
-                        *split_unclaimed = !opens_as_type;
-                        return false;
-                    }
-                    None => return false,
+                // Inside an index that opens as a type, a head the grade refuses may still
+                // be one a parse oracle reads a type through ([`index_split_claim`]).
+                let Some(claimed_from) = index_split_claim(bytes, head) else {
+                    return false;
                 };
-                let Some(after) = close_nested_region(bytes, claimed_from, &mut frames, scan)
-                else {
+                if !index_opens_as_type(bytes, outer_index.0, outer_index.1) {
+                    return false;
+                }
+                let Some(after) = close_nested_region(bytes, claimed_from, &mut frames) else {
                     return false;
                 };
                 (after, OperandEnd::Indexed)
@@ -496,12 +213,6 @@ fn type_arg_region_walk(
                 head = content;
                 continue;
             }
-            HeadGrade::Rest => {
-                let Some(after) = close_nested_region(bytes, head, &mut frames, scan) else {
-                    return false;
-                };
-                (after, OperandEnd::Indexed)
-            }
             HeadGrade::Operand { end, kind } => (end, kind),
             HeadGrade::Shelled(end) => {
                 let kind = if heads_region {
@@ -517,35 +228,23 @@ fn type_arg_region_walk(
         }
         // Whether a negative literal took a member tail glued to its digits.
         let literal_has_tail = end == OperandEnd::SignedLiteral
-            && after_operand > skip_signed_numeric_literal(bytes, head, scan);
+            && after_operand > skip_signed_numeric_literal(bytes, head);
         // A negative literal that took a glued member tail, inside an index that does
         // not open as a type: the member is the postfix the oracles part on, held by
-        // the operand itself, and the walk ends on it ([`IndexSplit`]).
+        // the operand itself, and the walk ends on it ([`index_split_claim`]).
         if literal_has_tail
             && !frames.is_empty()
-            && scan.grades_index_finely()
             && !index_opens_as_type(bytes, outer_index.0, outer_index.1)
         {
-            *split_unclaimed = true;
             return false;
         }
 
         // The operand is complete; read what follows it until a token opens the next one.
         loop {
-            let suffix = skip_relex_operand_suffixes(
-                bytes,
-                skip_whitespace_and_comments(bytes, after_operand),
-                region_of(&frames),
-                scan,
-            );
-            let pos = suffix.token;
+            let pos = skip_whitespace_and_comments(bytes, after_operand);
             let Some(&byte) = bytes.get(pos) else {
                 return false;
             };
-
-            // Whether this is the reading of the printed form, inside an index — which it
-            // grades no further than the body's first operand (see above).
-            let relex_index = !scan.grades_index_finely() && !frames.is_empty();
 
             match byte {
                 // `||` and `&&` are logical operators, NOT type operators (`a || b`, not args)
@@ -559,38 +258,11 @@ fn type_arg_region_walk(
                 // A `<<` that is the shift operator, so the region's `<` compares
                 // (`i < n << 1 || h >>> (c)`). Counted as two `<`, it would find its closes in
                 // a later `>>>`. One a type-parameter list may stand behind falls through to
-                // the arms below, which claim it ([`shift_is_operator`]). The reading of the
-                // printed form keeps every claim, which at worst adds a pair the chain does
-                // not need.
-                b'<' if scan.reads_source_as_written()
-                    && bytes.get(pos + 1) == Some(&b'<')
+                // the arms below, which claim it ([`shift_is_operator`]).
+                b'<' if bytes.get(pos + 1) == Some(&b'<')
                     && shift_is_operator(bytes, head, after_operand, end, pos + 2) =>
                 {
                     return false;
-                }
-
-                // [`TypeArgScan::Relex`], inside an index, behind a negative NUMBER: the
-                // printer writes the member on a parenthesized literal (`-(1).x`), which
-                // is an expression to every parser and no literal type, so nothing is
-                // claimed. A BigInt's member has been taken with it
-                // ([`negative_literal_end`]).
-                b'.' if relex_index && end == OperandEnd::SignedLiteral => return false,
-
-                // [`TypeArgScan::Relex`], inside an index: a token that could continue a
-                // type takes the rest of the index as it stands (see above). A `<<` is the
-                // one `<` that does not: a shift prints as a shift, which opens no list to
-                // tsv's own parse or to acorn-typescript's. (tsc re-scans it into two `<`
-                // and claims the region past a line break — one of the index's tsc-only
-                // claims, with the `!` and the dynamic import there.)
-                b'|' | b'&' | b'[' | b'<' | b'.' if relex_index => {
-                    if byte == b'<' && bytes.get(pos + 1) == Some(&b'<') {
-                        return false;
-                    }
-                    let Some(after) = close_nested_region(bytes, pos, &mut frames, scan) else {
-                        return false;
-                    };
-                    after_operand = after;
-                    end = OperandEnd::Indexed;
                 }
 
                 // Behind a keyword type, a literal, a group or an index the `<` is the
@@ -609,23 +281,19 @@ fn type_arg_region_walk(
                 // the same pair is printed and no claim is made of the source: an
                 // index's `<` is no claim there. Inside an index it is one, like the
                 // rest (`b[c[K]<D><E> + 1]`, `b[(c)<D><E> + 1]`).
-                b'<' if matches!(
-                    end,
-                    OperandEnd::Keyword | OperandEnd::Other | OperandEnd::Indexed
-                ) =>
-                {
+                b'<' if matches!(end, OperandEnd::Other | OperandEnd::Indexed) => {
                     let claimed = (end != OperandEnd::Indexed || !frames.is_empty())
-                        && second_list_start(bytes, pos, scan).is_some_and(|second| {
+                        && second_list_start(bytes, pos).is_some_and(|second| {
                             (heads_region && frames.is_empty())
-                                || operand_follows_list_run(bytes, second, scan)
+                                || operand_follows_list_run(bytes, second)
                         });
                     if !claimed {
                         return false;
                     }
                     if frames.is_empty() {
-                        return scan_for_closing_angle_bracket(bytes, pos, scan);
+                        return scan_for_closing_angle_bracket(bytes, pos);
                     }
-                    let Some(after) = close_nested_region(bytes, pos, &mut frames, scan) else {
+                    let Some(after) = close_nested_region(bytes, pos, &mut frames) else {
                         return false;
                     };
                     after_operand = after;
@@ -638,7 +306,7 @@ fn type_arg_region_walk(
                 // closing-`>` scan, whatever follows the `<` but a `<<` the arm above has
                 // read as the shift.
                 b'<' if end == OperandEnd::RegionHeadShell => {
-                    return scan_for_closing_angle_bracket(bytes, pos, scan);
+                    return scan_for_closing_angle_bracket(bytes, pos);
                 }
 
                 // A nested argument list (`<A<B>>`, `<A<B>[]>`, `<A[B<C>]>`): stepped over to
@@ -656,19 +324,19 @@ fn type_arg_region_walk(
                 // nothing follows it there, as nothing the follow filter reads does in the
                 // source either, since the shift's next `>` is the enclosing list's close,
                 // which every type list takes. A refusal in that walk ends this one on the
-                // same token, so its `split_unclaimed` is this walk's own; a commit leaves
-                // both flags as they were. Elsewhere the list's arguments are not graded,
-                // only its delimiters matched ([`matching_angle_close`]): a list closed by a
-                // lone `>` (a `,`, a `|` or a second `>` behind it leaves no comparison either
-                // parser reads; an index behind it does, `f < A < B<g(C)>[0] >> t` holding
-                // the array `[0]`, and stays claimed and rejected, since grading there admits
-                // readings the printer moves), a list inside a bracket of the region (the
-                // bracketed-head family, whose body the type parse grades), and one
-                // whose `<` is the first of a `<<`, which reaches this arm only with a tail
-                // that may open a type-parameter list: tsc reads that shift as two `<` and
-                // rejects ``x = a < b << c >>> `t` ``, so the claim stands and the type parse
-                // rejects it too. Past [`NESTING_LIMIT`] graded lists the claim stands as
-                // well: the type parse refuses that depth whatever the grade.
+                // same token; a commit leaves `through_default` as it was. Elsewhere the list's
+                // arguments are not graded, only its delimiters matched
+                // ([`matching_angle_close`]): a list closed by a lone `>` (a `,`, a `|` or a
+                // second `>` behind it leaves no comparison either parser reads; an index
+                // behind it does, `f < A < B<g(C)>[0] >> t` holding the array `[0]`, and stays
+                // claimed and rejected, since grading there admits readings the printer moves),
+                // a list inside a bracket of the region (the bracketed-head family, whose body
+                // the type parse grades), and one whose `<` is the first of a `<<`, which
+                // reaches this arm only with a tail that may open a type-parameter list: tsc
+                // reads that shift as two `<` and rejects ``x = a < b << c >>> `t` ``, so the
+                // claim stands and the type parse rejects it too. Past [`NESTING_LIMIT`] graded
+                // lists the claim stands as well: the type parse refuses that depth whatever
+                // the grade.
                 //
                 // The cost is bounded. One grade walks the region's bytes once per level of
                 // shift-closed nesting below it — O(bytes × depth) — and the parser grades a
@@ -685,9 +353,7 @@ fn type_arg_region_walk(
                 // refuse (`f<A[B⏎<C>]>(x)` compares `f` with `A[B<C>]`). The printer folds
                 // that break, which is why a name HEADING the region keeps a claim there,
                 // its printed form being a bare name with a list
-                // ([`broken_off_head_list_claims`]) — and why the reading of the printed
-                // form passes the gate, except where a comment carries the break into the
-                // output ([`list_opens_past_a_break`]). A SECOND list behind the first
+                // ([`broken_off_head_list_claims`]). A SECOND list behind the first
                 // takes no gate: it is the claim it is behind any other first list.
                 //
                 // An IMPORT type is the one name the oracles part on: acorn-typescript
@@ -707,27 +373,21 @@ fn type_arg_region_walk(
                 ) =>
                 {
                     if matches!(end, OperandEnd::Name | OperandEnd::ImportName)
-                        && list_opens_past_a_break(bytes, after_operand, pos, scan)
-                        && second_list_start(bytes, pos, scan).is_none()
+                        && has_line_terminator_between(bytes, after_operand, pos)
+                        && second_list_start(bytes, pos).is_none()
                     {
                         if end == OperandEnd::Name
                             && bytes[head..after_operand] == *b"await"
-                            && !list_opens_past_a_break(
-                                bytes,
-                                after_operand,
-                                pos,
-                                TypeArgScan::Relex,
-                            )
+                            && !comment_carries_a_break(bytes, after_operand, pos)
                         {
                             // No name the break stands a list off from: the printer folds
                             // a break no comment carries, and `await <C>…` is then an
                             // operand of its own. The region is taken as it stands and
                             // the type parse rejects it.
                             if frames.is_empty() {
-                                return scan_for_closing_angle_bracket(bytes, pos, scan);
+                                return scan_for_closing_angle_bracket(bytes, pos);
                             }
-                            let Some(after) = close_nested_region(bytes, pos, &mut frames, scan)
-                            else {
+                            let Some(after) = close_nested_region(bytes, pos, &mut frames) else {
                                 return false;
                             };
                             after_operand = after;
@@ -742,21 +402,19 @@ fn type_arg_region_walk(
                         {
                             return heads_region
                                 && frames.is_empty()
-                                && broken_off_head_list_claims(bytes, pos, scan);
+                                && broken_off_head_list_claims(bytes, pos);
                         }
                     }
-                    let Some(close) = matching_angle_close(bytes, pos + 1, scan) else {
+                    let Some(close) = matching_angle_close(bytes, pos + 1) else {
                         return false;
                     };
                     if frames.is_empty()
                         && bytes.get(close + 1) == Some(&b'>')
                         && bytes.get(pos + 1) != Some(&b'<')
                         && graded_lists < NESTING_LIMIT
-                        && !type_arg_head_walk_nested(
+                        && !type_arg_head_walk(
                             &bytes[..=close],
                             skip_whitespace_and_comments(bytes, pos + 1),
-                            scan,
-                            split_unclaimed,
                             graded_lists + 1,
                         )
                     {
@@ -768,12 +426,11 @@ fn type_arg_region_walk(
                     // An import with OPTIONS is no import type to acorn-typescript, which
                     // reads a query over one, with two lists behind it, as an expression;
                     // tsv's type parser takes both. So that spelling follows the index
-                    // like the other tokens the parsers part on ([`IndexSplit`]): a type
-                    // where the index opens as one, a comparison anywhere else.
+                    // like the other tokens the parsers part on ([`index_split_claim`]): a
+                    // type where the index opens as one, a comparison anywhere else.
                     if end == OperandEnd::ImportQuery
                         && !frames.is_empty()
-                        && scan.grades_index_finely()
-                        && second_list_start(bytes, pos, scan).is_some()
+                        && second_list_start(bytes, pos).is_some()
                         && type_query_import_takes_options(bytes, head)
                         && !index_opens_as_type(bytes, outer_index.0, outer_index.1)
                     {
@@ -791,7 +448,7 @@ fn type_arg_region_walk(
                 // `>>` is one token to every parser, so no list closed there and the `<` is
                 // the comparison operator tsc and acorn-typescript both read.
                 b'<' if end == OperandEnd::SignedLiteral
-                    && matching_angle_close(bytes, pos + 1, scan)
+                    && matching_angle_close(bytes, pos + 1)
                         .is_some_and(|close| bytes.get(close + 1) == Some(&b'>')) =>
                 {
                     return false;
@@ -827,7 +484,7 @@ fn type_arg_region_walk(
                         OperandEnd::SignedLiteral | OperandEnd::ListClose
                     ));
                     if frames.is_empty() {
-                        return scan_for_closing_angle_bracket(bytes, pos, scan);
+                        return scan_for_closing_angle_bracket(bytes, pos);
                     }
                     if bytes.get(pos + 1) == Some(&b'<') {
                         return false;
@@ -837,17 +494,16 @@ fn type_arg_region_walk(
                     // `<` is the comparison both parsers read — outside an index that
                     // opens as a type, which stays claimed like the rest of its kind.
                     if end == OperandEnd::SignedLiteral
-                        && scan.reads_source_as_written()
                         && has_line_terminator_between(bytes, after_operand, pos)
                         && !index_opens_as_type(bytes, outer_index.0, outer_index.1)
                     {
                         return false;
                     }
-                    let operand_follows = operand_follows_list_run(bytes, pos, scan);
+                    let operand_follows = operand_follows_list_run(bytes, pos);
                     if operand_follows == (end == OperandEnd::SignedLiteral) {
                         return false;
                     }
-                    let Some(after) = close_nested_region(bytes, pos, &mut frames, scan) else {
+                    let Some(after) = close_nested_region(bytes, pos, &mut frames) else {
                         return false;
                     };
                     after_operand = after;
@@ -886,7 +542,7 @@ fn type_arg_region_walk(
                 // closes nothing and a `,` separates nothing: the body is a comparison or
                 // a sequence, never a type.
                 b'>' | b',' => {
-                    return frames.is_empty() && scan_for_closing_angle_bracket(bytes, pos, scan);
+                    return frames.is_empty() && scan_for_closing_angle_bracket(bytes, pos);
                 }
 
                 // Indexed type vs array access: `T[K]` vs `arr[0]`. An empty pair is an
@@ -899,15 +555,8 @@ fn type_arg_region_walk(
                 // chain type-argument parens), and so does [`Parser::parse_type`]. Committing to
                 // type arguments here would hand that parser a `<B⏎[c]>` it stops reading at
                 // `B` — `a <⏎B // c⏎[c] >⏎d` is the comparison the same bytes on one line are.
-                //
-                // That break is exactly what the PRINTER folds away, which is why the
-                // [`TypeArgScan::Relex`] reading passes the gate: `fn<A⏎[T]>(t, u)` parses as a
-                // comparison chain and prints as `fn < A[T] > (t, u)`, whose region is a
-                // type-argument list. See [`TypeArgScan`].
                 b'[' => {
-                    if scan.reads_source_as_written()
-                        && has_line_terminator_between(bytes, after_operand, pos)
-                    {
+                    if has_line_terminator_between(bytes, after_operand, pos) {
                         return false;
                     }
                     let inside = skip_whitespace_and_comments(bytes, pos + 1);
@@ -941,22 +590,6 @@ fn type_arg_region_walk(
                     end = OperandEnd::Indexed;
                 }
 
-                // A qualified name's next segment behind a shell the printer strips
-                // ([`OperandSuffix::shell_only`], [`TypeArgScan::Relex`] alone): `(b).c`
-                // prints as `b.c`, a type reference like any other.
-                b'.' if suffix.shell_only && end.heads_qualified_name() => {
-                    let tail = skip_qualified_tail(bytes, pos);
-                    if tail == pos {
-                        return false;
-                    }
-                    after_operand = tail;
-                    end = if end == OperandEnd::Keyword {
-                        OperandEnd::Name
-                    } else {
-                        end
-                    };
-                }
-
                 // A conditional type's constraint (`T extends U ? A : B`), or a type
                 // predicate's `is` (`(a) => a is T`, `this is T`). Whole-word — an
                 // identifier that merely starts with one is an ordinary operand
@@ -973,45 +606,31 @@ fn type_arg_region_walk(
                             && !has_line_terminator_between(bytes, after_operand, pos)) =>
                 {
                     if frames.is_empty() {
-                        return scan_for_closing_angle_bracket(bytes, pos, scan);
+                        return scan_for_closing_angle_bracket(bytes, pos);
                     }
-                    let Some(after) = close_nested_region(bytes, pos, &mut frames, scan) else {
+                    let Some(after) = close_nested_region(bytes, pos, &mut frames) else {
                         return false;
                     };
                     after_operand = after;
                     end = OperandEnd::Indexed;
                 }
 
-                // A negative literal's postfix inside an index ([`IndexSplit`]): claimed
-                // where the index opens as a type — the region the literal stands in is
-                // taken as it stands, and the type parse rejects it — and the end of the
+                // A negative literal's postfix inside an index ([`index_split_claim`]):
+                // claimed where the index opens as a type — the region the literal stands in
+                // is taken as it stands, and the type parse rejects it — and the end of the
                 // walk anywhere else, where the line is a comparison chain.
                 _ if end == OperandEnd::SignedLiteral
-                    && scan.grades_index_finely()
                     && !frames.is_empty()
                     && literal_postfix_starts_at(bytes, pos, literal_has_tail) =>
                 {
                     if !index_opens_as_type(bytes, outer_index.0, outer_index.1) {
-                        *split_unclaimed = true;
                         return false;
                     }
-                    let Some(after) = close_nested_region(bytes, pos, &mut frames, scan) else {
+                    let Some(after) = close_nested_region(bytes, pos, &mut frames) else {
                         return false;
                     };
                     after_operand = after;
                     end = OperandEnd::Indexed;
-                }
-
-                // A non-null `!` behind any other operand inside an index: tsc's JSDoc
-                // non-nullable type, which acorn-typescript and this parse read as the
-                // expression's own. No claim is made of it; the walk ends, and says so
-                // where the index does not open as a type ([`IndexSplit`]).
-                b'!' if scan.grades_index_finely()
-                    && !frames.is_empty()
-                    && bytes.get(pos + 1) != Some(&b'=') =>
-                {
-                    *split_unclaimed = !index_opens_as_type(bytes, outer_index.0, outer_index.1);
-                    return false;
                 }
 
                 _ => return false,
@@ -1020,34 +639,32 @@ fn type_arg_region_walk(
     }
 }
 
-/// A token inside an index that ONE parse oracle reads a type through, where the other —
-/// and tsv's own parse — reads an expression:
+/// Where the claim starts for a HEAD inside an index that the grade refuses and ONE parse
+/// oracle reads a type through, the other — and tsv's own parse — reading an expression;
+/// `None` for any other head. The tokens the oracles part on there:
 ///
 /// - **a negative literal's postfix** — a call's arguments, a template, a member (glued to
 ///   the digits or spaced off), a non-null `!` (`-1(e)`, ``-1`t` ``, `-1 .x`, `-1..x`,
 ///   `-1!`). acorn-typescript reads a negative literal type with its EXPRESSION parser,
-///   which takes each behind the digits, so the index is a type to it. The printer's own
-///   spellings of the same postfix are read with it: the member it writes on a
-///   parenthesized literal (`-(1).x`), and the literal it makes by stripping a shell
-///   (`-(1)(e)` prints as `-1(e)`);
+///   which takes each behind the digits, so the index is a type to it. A postfix behind the
+///   bare literal is a FOLLOWER, which the walk itself reads
+///   ([`literal_postfix_starts_at`]); the head read here is the literal the printer makes by
+///   stripping a shell (`-(1)(e)` prints as `-1(e)`), claimed ahead of a call or a template
+///   and not ahead of a member, whose shell the printer keeps (`-(1).x`);
 /// - **a meta-property**, `new.target`, which acorn-typescript reads a type reference
 ///   named so in, and tsc rejects;
 /// - **an arrow function whose parameter list holds a default** of a parameter's own
 ///   (`(a = 1) => 0`, [`parameter_list_holds_default`]), which tsc reads a function type
 ///   in, leaving the default to its checker, and acorn-typescript an arrow function. A
 ///   GENERIC head's default is the same split, read where the region runs on as a list
-///   through it ([`type_arg_head_walk`]);
-/// - **a non-null `!`** on any other operand, tsc's JSDoc non-nullable type; and a
-///   **commented sign** (`- /* c */ 1`, printed as `-(/* c */ 1)`), a negative literal type
-///   in the source and an expression in the printed form.
+///   through it ([`type_arg_head_walk`]).
 ///
 /// tsv has neither tree to give for the first two, and what it does turns on the INDEX
 /// ([`index_opens_as_type`]): where the body opens as a type, the region the token stands
 /// in is taken as it stands and the type parse rejects it; anywhere else the walk ends
-/// there and the line is the comparison chain, printed with no pair the source did not
-/// have — a pair reads as a comparison to the oracle that read a generic call
-/// (`Parser::chain_owes_type_argument_pair`). The last kind is never claimed, and marks
-/// the same end.
+/// there and the line is the comparison chain. A non-null `!` on any other operand (tsc's
+/// JSDoc non-nullable type) and a commented sign (`- /* c */ 1`, printed as
+/// `-(/* c */ 1)`) part the oracles as well, and are never claimed.
 ///
 /// A member tail GLUED to the digits is taken with the literal where the index opens as
 /// a type or the literal stands at the list's own level ([`skip_glued_member_tail`]), so
@@ -1055,55 +672,26 @@ fn type_arg_region_walk(
 // TODO: one rule should answer for a negative literal's postfix wherever it stands — the
 // question [`skip_glued_member_tail`] leaves open. Until it is settled the claim keeps
 // to the indexes [`index_opens_as_type`] names and reaches no further.
-#[derive(Clone, Copy)]
-enum IndexSplit {
-    /// Claimed where the index opens as a type, from the token at this offset.
-    Claimed(usize),
-    /// Never claimed: the walk ends on it.
-    Unclaimed,
-}
-
-impl IndexSplit {
-    /// The split a HEAD the grade refused spells, if any.
-    fn at_head(bytes: &[u8], head: usize) -> Option<Self> {
-        match bytes.get(head)? {
-            b'-' => match shelled_negative_number_end(bytes, head) {
-                // A stripped shell makes the literal: a type where nothing the oracles
-                // part on follows it, a claim ahead of a call or a template, and — the
-                // shell the printer keeps — an expression ahead of a member.
-                Some(shell_end) => {
-                    let token = skip_whitespace_and_comments(bytes, shell_end);
-                    literal_postfix_starts_at(bytes, token, false).then(|| {
-                        if matches!(bytes[token], b'.' | b'?') {
-                            Self::Unclaimed
-                        } else {
-                            Self::Claimed(token)
-                        }
-                    })
-                }
-                // A commented sign, in the source's spelling or in the pair the printer
-                // writes it in (`- /* c */ 1`, `-(/* c */ 1)`).
-                None => {
-                    let inner = skip_stripped_shells(bytes, head + 1);
-                    let digits = skip_whitespace_and_comments(bytes, inner);
-                    (digits > inner && numeric_literal_starts_at(bytes, digits))
-                        .then_some(Self::Unclaimed)
-                }
-            },
-            // An arrow function whose parameter list holds a default.
-            b'(' if paren_list_arrow_end(bytes, head).is_some()
-                && parameter_list_holds_default(bytes, head) =>
-            {
-                Some(Self::Claimed(head))
-            }
-            b'!' if bytes.get(head + 1) != Some(&b'=') => Some(Self::Unclaimed),
-            b'n' if is_word_at(bytes, head, b"new")
-                && bytes.get(skip_whitespace_and_comments(bytes, head + 3)) == Some(&b'.') =>
-            {
-                Some(Self::Claimed(head))
-            }
-            _ => None,
+fn index_split_claim(bytes: &[u8], head: usize) -> Option<usize> {
+    match bytes.get(head)? {
+        b'-' => {
+            let shell_end = shelled_negative_number_end(bytes, head)?;
+            let token = skip_whitespace_and_comments(bytes, shell_end);
+            (literal_postfix_starts_at(bytes, token, false) && !matches!(bytes[token], b'.' | b'?'))
+                .then_some(token)
         }
+        // An arrow function whose parameter list holds a default.
+        b'(' if paren_list_arrow_end(bytes, head).is_some()
+            && parameter_list_holds_default(bytes, head) =>
+        {
+            Some(head)
+        }
+        b'n' if is_word_at(bytes, head, b"new")
+            && bytes.get(skip_whitespace_and_comments(bytes, head + 3)) == Some(&b'.') =>
+        {
+            Some(head)
+        }
+        _ => None,
     }
 }
 
@@ -1159,7 +747,7 @@ fn shelled_negative_number_end(bytes: &[u8], head: usize) -> Option<usize> {
 /// region holds, ahead of that index and at the list's own level, a nested argument list
 /// or an import type — a region the closing-`>` scan answers for whatever it holds.
 ///
-/// It decides what a token the oracles part on does inside the index ([`IndexSplit`]):
+/// It decides what a token the oracles part on does inside the index ([`index_split_claim`]):
 /// `f<A[B | -1(e)]>(x)`, ``f<A[A[-1`t`]]>(x)`` and `f<A[-1 .x]>(x)` are rejected, and
 /// `f<A[-1(e)]>(x)`, `f<A[() => B | -1(e)]>(x)` and `f<A[{} | -1(e)]>(x)` are comparison
 /// chains. Which half a spelling falls in is the body's first operand and nothing about
@@ -1198,7 +786,7 @@ fn index_operand_opens_type(bytes: &[u8], inside: usize) -> bool {
     let opens = match first {
         b'\'' | b'"' | b'`' => true,
         _ if numeric_literal_starts_at(bytes, content) => {
-            let after = skip_signed_numeric_literal(bytes, content, TypeArgScan::Parse);
+            let after = skip_signed_numeric_literal(bytes, content);
             after != content && type_continues_past(bytes, skip_glued_member_tail(bytes, after))
         }
         _ if identifier_starts_at(bytes, content) => {
@@ -1260,9 +848,8 @@ fn close_nested_region(
     bytes: &[u8],
     pos: usize,
     frames: &mut SmallVec<[Frame; 8]>,
-    scan: TypeArgScan,
 ) -> Option<usize> {
-    let close = nested_region_close(bytes, pos, *frames.last()?, scan)?;
+    let close = nested_region_close(bytes, pos, *frames.last()?)?;
     frames.pop();
     Some(close + 1)
 }
@@ -1292,8 +879,8 @@ fn close_nested_region(
 // token, or on a later argument's `>`, takes none, so `(f < A) < C >> `t`` prints bare and
 // reads back as a tagged template; a pair around the outer `<`'s left operand would end
 // the region, and both claims could then read the chain both oracles do.
-fn broken_off_head_list_claims(bytes: &[u8], lt: usize, scan: TypeArgScan) -> bool {
-    let Some(close) = matching_angle_close(bytes, lt + 1, scan) else {
+fn broken_off_head_list_claims(bytes: &[u8], lt: usize) -> bool {
+    let Some(close) = matching_angle_close(bytes, lt + 1) else {
         return false;
     };
     let follower = skip_whitespace_and_comments(bytes, close + 1);
@@ -1301,7 +888,7 @@ fn broken_off_head_list_claims(bytes: &[u8], lt: usize, scan: TypeArgScan) -> bo
     // their own around the `<`.
     let bar_follows = matches!(bytes.get(follower), Some(b'|' | b'&'))
         && !matches!(bytes.get(follower + 1), Some(b'|' | b'&' | b'='));
-    !bar_follows && scan_for_closing_angle_bracket(bytes, lt, scan)
+    !bar_follows && scan_for_closing_angle_bracket(bytes, lt)
 }
 
 /// Whether the `<<` ending at `from`, behind the operand that runs from `head` to
@@ -1338,7 +925,7 @@ pub(super) fn shell_is_kept_ahead_of_shift(bytes: &[u8], open: usize, end: usize
     let mut pos = skip_whitespace_and_comments(bytes, open + 1);
     // the assertions heading the shell
     while bytes.get(pos) == Some(&b'<') {
-        let Some(close) = matching_angle_close(bytes, pos + 1, TypeArgScan::Parse) else {
+        let Some(close) = matching_angle_close(bytes, pos + 1) else {
             return false;
         };
         pos = skip_whitespace_and_comments(bytes, close + 1);
@@ -1521,8 +1108,8 @@ fn encloses_kept_pair(bytes: &[u8], mut pos: usize, open_pairs: &[bool]) -> bool
 
 /// The second `<` standing right behind the list the `<` at `lt` opens, if one does —
 /// `X<A><B`, the spelling of an instantiation instantiated again.
-fn second_list_start(bytes: &[u8], lt: usize, scan: TypeArgScan) -> Option<usize> {
-    let close = matching_angle_close(bytes, lt + 1, scan)?;
+fn second_list_start(bytes: &[u8], lt: usize) -> Option<usize> {
+    let close = matching_angle_close(bytes, lt + 1)?;
     let follower = skip_whitespace_and_comments(bytes, close + 1);
     (bytes.get(follower) == Some(&b'<') && bytes.get(follower + 1) != Some(&b'='))
         .then_some(follower)
@@ -1534,10 +1121,10 @@ fn second_list_start(bytes: &[u8], lt: usize, scan: TypeArgScan) -> Option<usize
 /// over the operand, and where the chain acorn-typescript reads prints with a pair that
 /// moves that reading; a call's arguments and a template are operands to the compiler
 /// too, but the call prints as written.
-fn operand_follows_list_run(bytes: &[u8], lt: usize, scan: TypeArgScan) -> bool {
+fn operand_follows_list_run(bytes: &[u8], lt: usize) -> bool {
     let mut lt = lt;
     loop {
-        let Some(close) = matching_angle_close(bytes, lt + 1, scan) else {
+        let Some(close) = matching_angle_close(bytes, lt + 1) else {
             return false;
         };
         let follower = skip_whitespace_and_comments(bytes, close + 1);
@@ -1552,22 +1139,14 @@ fn operand_follows_list_run(bytes: &[u8], lt: usize, scan: TypeArgScan) -> bool 
     }
 }
 
-/// Whether a name's `<` at `lt` stands past a line break from the name, which ends at
-/// `name_end` — in the text `scan` grades.
-///
-/// The source's own bytes answer for [`TypeArgScan::Parse`]. The printed form folds a
-/// plain break onto the name's line, so [`TypeArgScan::Relex`] reads one only where a
-/// COMMENT carries it into the output: a `//` comment, which ends its line, or a block
-/// comment spanning one (`B // c⏎<C>`, `B /* c⏎ */ <C>` print with the break in place).
-fn list_opens_past_a_break(bytes: &[u8], name_end: usize, lt: usize, scan: TypeArgScan) -> bool {
-    if scan.reads_source_as_written() {
-        return has_line_terminator_between(bytes, name_end, lt);
-    }
-    // The gap holds whitespace, comments, and what this reading steps over with them (a
-    // stripped shell's `)`), so every other byte is passed by.
-    let mut pos = name_end;
-    while pos < lt {
-        match skip_trivia_in_grammar(bytes, pos, lt) {
+/// Whether a COMMENT in the gap from `from` to `to` carries a line break into the output: a
+/// `//` comment, which ends its line, or a block comment spanning one (`B // c⏎<C>`,
+/// `B /* c⏎ */ <C>` print with the break in place). A break of plain whitespace is one the
+/// printer folds away. The gap holds whitespace and comments alone.
+fn comment_carries_a_break(bytes: &[u8], from: usize, to: usize) -> bool {
+    let mut pos = from;
+    while pos < to {
+        match skip_trivia_in_grammar(bytes, pos, to) {
             Some(past) => {
                 if has_line_terminator_between(bytes, pos, past) {
                     return true;
@@ -1616,39 +1195,7 @@ enum Region {
     /// `b[keyof(c)]` are each as well-formed as `B[() => C]`, and only the grade tells
     /// them apart. That is why no arm may commit here on its first token the way the
     /// list-level function-type head does.
-    ///
-    /// **The reading of the printed form grades this region COARSELY**
-    /// ([`Region::is_coarse_under`]): the head of its first operand, and then the first
-    /// token that could continue a type — a `.`, a `|` or `&`, a `[`, a `<`, an `extends` —
-    /// takes the rest of the index as it stands ([`HeadGrade::Rest`]), as a string or
-    /// template key and a `keyof` or `typeof` do outright. Two things make the finer grade
-    /// the parse takes the wrong instrument for an OUTPUT:
-    ///
-    /// - **The printer moves the pairs it would have to read.** The operands of a
-    ///   comparison in the body take whichever pair their position asks for
-    ///   (`b[B<C>[]]` prints as `b[(B < C) > []]`, `b[(B)<C | d()>[]]` as
-    ///   `b[(B < C) | (d() > [])]`, `b[B<C, D>[]]` as `b[(B < C, D > [])]`), and those
-    ///   pairs move the delimiters a nested list is matched by — the bare reading closes
-    ///   one in the last of the three alone, and no reading of the source can tell.
-    /// - **tsc claims more than a type.** Its list parse is error-recovering, so a body
-    ///   that merely STARTS like a type is a region it claims past a line break and then
-    ///   rejects (`b[c.d!]`, `b[keyof]`, `b[import.meta]`, `b[c | (d, e)]`,
-    ///   `b[c[(d, e)]]`), where acorn-typescript and tsv's own parse read the chain.
-    ///
-    /// A pair the chain did not need is noise; a bare chain that a reader of the output
-    /// then claims is a different program, or none. So the coarse reading errs toward the
-    /// pair, and — reading nothing past the first operand — reaches one verdict on both
-    /// spellings of a body by construction.
     Nested,
-}
-
-impl Region {
-    /// Whether an operand in this region is graded coarsely under `scan` — inside an
-    /// index, by the reading of the printed form ([`Region::Nested`]).
-    #[inline]
-    fn is_coarse_under(self, scan: TypeArgScan) -> bool {
-        self == Region::Nested && !scan.grades_index_finely()
-    }
 }
 
 /// How an operand ends — the one fact of the operand BEHIND it that a follow token's
@@ -1689,11 +1236,6 @@ enum OperandEnd {
     /// rejects it — a loud error, and for many contents an over-rejection of a chain both
     /// parsers read. The one exception is a `<<` that [`shift_is_operator`] reads as the shift.
     RegionHeadShell,
-    /// A bare keyword type (`string`, `null`, `void`, …). It takes no argument list — the
-    /// type grammar reads the keyword, not a reference — but as an identifier token it still
-    /// heads a qualified name where a `.` follows, which one reading has to know
-    /// ([`OperandEnd::heads_qualified_name`]).
-    Keyword,
     /// A NEGATIVE numeric literal (`-1`), the one operand the two parse oracles read past
     /// differently. acorn-typescript parses it with its EXPRESSION parser, which takes an
     /// instantiation's argument list behind the digits wherever an instantiation may stand
@@ -1715,7 +1257,7 @@ enum OperandEnd {
     /// The same parser takes a MEMBER behind the digits, so the operand reaches past a
     /// tail glued to them ([`skip_glued_member_tail`]) — and a spaced member, a call's
     /// arguments, a template or a non-null `!`, each a claim inside an index that opens
-    /// as a type and a comparison chain everywhere else ([`IndexSplit`]).
+    /// as a type and a comparison chain everywhere else ([`index_split_claim`]).
     SignedLiteral,
     /// A nested argument list's own `>` (`A<B>`). A SECOND list behind one is where the
     /// oracles part again: acorn-typescript reads an instantiation instantiated
@@ -1731,24 +1273,10 @@ enum OperandEnd {
     /// because a `<` behind one is no claim at the list's own level, where a second list behind
     /// another operand's is.
     Indexed,
-    /// Everything else: a literal, an object or tuple type, a parenthesized type,
-    /// `this`, an `infer` binding.
+    /// Everything else: a bare keyword type (`string`, `null`, `void`, …), which the type
+    /// grammar reads as no reference, a literal, an object or tuple type, a parenthesized
+    /// type, `this`, an `infer` binding.
     Other,
-}
-
-impl OperandEnd {
-    /// Whether a `.Seg` behind the operand continues a qualified name. Read only where a
-    /// paren shell stood between the two in the source ([`OperandSuffix::shell_only`]) —
-    /// with nothing between them the head's own walk has taken the segment already.
-    const fn heads_qualified_name(self) -> bool {
-        matches!(
-            self,
-            OperandEnd::Name
-                | OperandEnd::ImportName
-                | OperandEnd::ImportQuery
-                | OperandEnd::Keyword
-        )
-    }
 }
 
 /// What grading a type operand's HEAD settles: the verdict on the whole list, where the
@@ -1774,8 +1302,8 @@ enum HeadGrade {
     /// head ([`OperandEnd::RegionHeadShell`]).
     Shelled(usize),
     /// The head is a PREFIX of its operand — a type operator, a leading bar, a function
-    /// type's parameter list and `=>`, a shell the graded form does not hold — and the
-    /// rest begins at this offset, to be graded by the same dispatch.
+    /// type's parameter list and `=>` — and the rest begins at this offset, to be graded by
+    /// the same dispatch.
     Prefix(usize),
     /// A [`HeadGrade::Prefix`] the two parse oracles part on, inside an index: a generic
     /// function head whose parameter list holds a default (`<T>(a = 1) =>`), which tsc
@@ -1787,9 +1315,6 @@ enum HeadGrade {
     /// A paren shell opened inside a nested region; its content begins at this offset and
     /// the walk reads it as a region of its own, closed by the shell's `)`.
     Shell(usize),
-    /// The head takes the rest of its nested region as it stands, to the region's closer —
-    /// the coarse reading's answer for a head it grades no operand of ([`Region`]).
-    Rest,
     /// The head decided the list outright — a function type that commits, a head no type
     /// can have, or an arm whose answer is the closing-`>` scan. Only `false` inside a
     /// nested region, which nothing but its own closer ends.
@@ -1825,14 +1350,9 @@ impl HeadGrade {
 /// closes unbalanced first, or where the input ends.
 ///
 /// For what reaches to the end of its region whatever stands there: a conditional type's
-/// `extends`, a type predicate's `is`, and every token and head the coarse reading of an
-/// index stops at ([`Region::Nested`]). Strings, templates and comments are opaque, as in
-/// [`matching_delimiter_close`].
-///
-/// A `)` the region did not open is a shell the printer strips, absent from the form
-/// [`TypeArgScan::Relex`] grades — that reading opens no [`Frame::Shell`] at all — so it
-/// is stepped over there and ends the scan under [`TypeArgScan::Parse`].
-fn nested_region_close(bytes: &[u8], pos: usize, frame: Frame, scan: TypeArgScan) -> Option<usize> {
+/// `extends`, a type predicate's `is`, and a region the walk claims as it stands. Strings,
+/// templates and comments are opaque, as in [`matching_delimiter_close`].
+fn nested_region_close(bytes: &[u8], pos: usize, frame: Frame) -> Option<usize> {
     let target = match frame {
         Frame::Shell => PAREN_SLOT,
         Frame::Index => BRACKET_SLOT,
@@ -1853,7 +1373,7 @@ fn nested_region_close(bytes: &[u8], pos: usize, frame: Frame, scan: TypeArgScan
                 depths[slot] -= 1;
             } else if slot == target {
                 return Some(pos);
-            } else if slot != PAREN_SLOT || scan.reads_source_as_written() {
+            } else {
                 return None; // Unbalanced - a different group ended here
             }
         }
@@ -1871,8 +1391,7 @@ fn nested_region_close(bytes: &[u8], pos: usize, frame: Frame, scan: TypeArgScan
 /// operand runs to the END of its region: at the list's level those are settled by the
 /// closing-`>` scan, and inside a nested region — which a delimiter closes, so no such scan
 /// exists — they hand the rest back as a [`HeadGrade::Prefix`].
-fn type_arg_head_grade(bytes: &[u8], pos: usize, region: Region, scan: TypeArgScan) -> HeadGrade {
-    let coarse = region.is_coarse_under(scan);
+fn type_arg_head_grade(bytes: &[u8], pos: usize, region: Region) -> HeadGrade {
     // Type keywords come ahead of the byte dispatch — every one is also
     // identifier-shaped, so the identifier arm below would otherwise claim them.
     match type_keyword_at(bytes, pos) {
@@ -1884,7 +1403,7 @@ fn type_arg_head_grade(bytes: &[u8], pos: usize, region: Region, scan: TypeArgSc
         // stay instantiations — the atom answers every follow-token question
         // exactly as an ordinary identifier does.
         Some(TypeKeywordKind::Atom) => {
-            return check_identifier_type_arg_pattern(bytes, pos, WordHead::Keyword, region, scan);
+            return check_identifier_type_arg_pattern(bytes, pos, WordHead::Keyword, region);
         }
 
         // `this` is an atom too, minus one rule: `this.` is member access, never a
@@ -1894,11 +1413,7 @@ fn type_arg_head_grade(bytes: &[u8], pos: usize, region: Region, scan: TypeArgSc
         Some(TypeKeywordKind::This) => {
             let after_this = skip_whitespace_and_comments(bytes, pos + b"this".len());
             if bytes.get(after_this) == Some(&b'.') {
-                return if coarse {
-                    HeadGrade::Rest
-                } else {
-                    HeadGrade::Decided(false)
-                };
+                return HeadGrade::Decided(false);
             }
             return HeadGrade::Operand {
                 end: pos + b"this".len(),
@@ -1911,7 +1426,7 @@ fn type_arg_head_grade(bytes: &[u8], pos: usize, region: Region, scan: TypeArgSc
         // `f<typeof x>()` and `f<keyof U>()`. Each operator asks its own
         // operand-shape question instead — see `type_operator_grade`.
         Some(TypeKeywordKind::Operator(op)) => {
-            return type_operator_grade(bytes, op, pos, region, scan);
+            return type_operator_grade(bytes, op, pos, region);
         }
 
         None => {}
@@ -1921,7 +1436,7 @@ fn type_arg_head_grade(bytes: &[u8], pos: usize, region: Region, scan: TypeArgSc
     match bytes[pos] {
         // Identifier: type reference like `<T>` or `<Ns.Type>`
         _ if identifier_starts_at(bytes, pos) => {
-            check_identifier_type_arg_pattern(bytes, pos, WordHead::Name, region, scan)
+            check_identifier_type_arg_pattern(bytes, pos, WordHead::Name, region)
         }
 
         // A type argument starting with `(`: a function type (`<(a: T) => R>`,
@@ -1945,9 +1460,7 @@ fn type_arg_head_grade(bytes: &[u8], pos: usize, region: Region, scan: TypeArgSc
         // **`(…) =>` after a `<` is never an expression.** An arrow function is an
         // `AssignmentExpression`, which cannot be a relational operand, so tsc and
         // acorn-typescript both reject `x < (a) => b`: there is no comparison chain for
-        // the commit to take away, which is why no follower is consulted and why
-        // [`TypeArgScan::Relex`] needs no protection here — no printed form can spell a
-        // region this arm claims either.
+        // the commit to take away, which is why no follower is consulted.
         //
         // The body grade cannot answer for these heads: its follow-token filter is asked
         // past the `)`, where the `=>` opening the return type continues a type the filter
@@ -1971,26 +1484,17 @@ fn type_arg_head_grade(bytes: &[u8], pos: usize, region: Region, scan: TypeArgSc
         // `x < (b) > (c)` are type arguments — matching acorn-typescript's follower handling
         // (quoted in `docs/conformance_prettier_ts.md` §Relational chain type-argument parens).
         //
-        // Past the function-type reading, [`TypeArgScan::Relex`] LOOKS THROUGH the shell
-        // instead of skipping it: a redundant pair is not in the form that reading grades
-        // (`a < (arr[b - 1]) > c` prints as `a < arr[b - 1] > c`), so the head question is
-        // the CONTENT's, asked with the content's own first byte. Skipping to the follow
-        // filter would grade nothing at all there — the filter is the region's only
-        // discriminator and [`TypeArgScan::Relex`] deletes its follow-token half, so every
-        // parenthesized operand would commit, type or not. The closing side needs no rule
-        // of its own: [`skip_relex_operand_suffixes`] already steps over the `)`.
-        //
         // **A shell at the list's own level is reported as one** ([`HeadGrade::Shelled`]),
-        // so the walk can read the single place the source and the printed form part
-        // under THIS reading: a shell heading the region, which the printer may strip
+        // so the walk can read the single place the source and the printed form part: a
+        // shell heading the region, which the printer may strip
         // ([`OperandEnd::RegionHeadShell`]).
         //
         // **Inside a nested region neither half is the list level's.** A function type
         // there is no verdict: an index takes any expression, an arrow function among
         // them, so `b[() => c + 1]` is as well-formed as `B[() => C]` and the RETURN is
         // what tells them apart — the head is a [`HeadGrade::Prefix`], and the walk grades
-        // what stands past the `=>`. And a shell there is read by its CONTENT under both
-        // readings ([`HeadGrade::Shell`]), because inside an index a pair is never the
+        // what stands past the `=>`. And a shell there is read by its CONTENT
+        // ([`HeadGrade::Shell`]), because inside an index a pair is never the
         // operand's own: the index takes a whole expression, so the printer strips the
         // pair around one and adds one around another (`b[(c)]` prints as `b[c]`,
         // `b[c = d]` as `b[(c = d)]`), and a grade that read the `(` rather than what it
@@ -2016,28 +1520,12 @@ fn type_arg_head_grade(bytes: &[u8], pos: usize, region: Region, scan: TypeArgSc
                     HeadGrade::Decided(false)
                 }
                 (Some(return_type), Region::Nested) => HeadGrade::prefix(bytes, return_type),
-                (None, _) if !scan.reads_source_as_written() => HeadGrade::prefix(bytes, pos + 1),
                 (None, Region::List) => paren_type_head_close(bytes, pos)
                     .map_or(HeadGrade::Decided(false), |close| {
                         HeadGrade::Shelled(close + 1)
                     }),
                 (None, Region::Nested) => HeadGrade::shell(bytes, pos),
             }
-        }
-
-        // A non-null `!` ahead of the operand — `<!T>` is tsc's JSDoc non-nullable type,
-        // so `a < !b >⏎c` is an instantiation plus a statement where the flat line is a
-        // comparison chain. Only [`TypeArgScan::Relex`] reads it: acorn-typescript, tsv's
-        // parse oracle, has no such type, so admitting it at [`TypeArgScan::Parse`] would
-        // move a PARSE off the drop-in contract. `!=` / `!==` are operators, never a mark.
-        //
-        // At the list's own level alone: a `!` inside an index is read by neither scan
-        // ([`skip_relex_operand_suffixes`]).
-        b'!' if !scan.reads_source_as_written()
-            && region == Region::List
-            && bytes.get(pos + 1) != Some(&b'=') =>
-        {
-            HeadGrade::prefix(bytes, pos + 1)
         }
 
         // A second `<` — the tail of a `<<` shift token, or a spaced
@@ -2048,12 +1536,12 @@ fn type_arg_head_grade(bytes: &[u8], pos: usize, region: Region, scan: TypeArgSc
         //
         // A parameter default there is the split it is behind a plain head
         // ([`parameter_list_holds_default`]), reported with the prefix
-        // ([`HeadGrade::DefaultedPrefix`]) to the reading that grades an index finely.
+        // ([`HeadGrade::DefaultedPrefix`]).
         b'<' => match (generic_function_type_arrow_end(bytes, pos + 1), region) {
             (None, _) => HeadGrade::Decided(false),
             (Some(_), Region::List) => HeadGrade::Decided(true),
             (Some(return_type), Region::Nested) => match HeadGrade::prefix(bytes, return_type) {
-                HeadGrade::Prefix(next) if !coarse && generic_head_holds_default(bytes, pos) => {
+                HeadGrade::Prefix(next) if generic_head_holds_default(bytes, pos) => {
                     HeadGrade::DefaultedPrefix(next)
                 }
                 grade => grade,
@@ -2068,15 +1556,11 @@ fn type_arg_head_grade(bytes: &[u8], pos: usize, region: Region, scan: TypeArgSc
         //
         // The BODY is deliberately not graded, though tsc's answer turns on it (`<[1, 2]>`
         // and `<{ x: B }>` are types to the compiler, `<[b, c++]>` and `<{ ...s }>` are
-        // not). Neither delimiter is a shell the printer strips, so [`TypeArgScan::Relex`]
-        // cannot look through one the way the `(` arm does, and neither opens a region the
-        // printer's kept-shell rule puts a pair around — while the printer parenthesizes
-        // freely INSIDE both bodies, moving a token a grade refused one level deeper. A
-        // refusal here would therefore print a bare chain that tsv's own parse then claims,
-        // which is the unsound direction ([`TypeArgScan`]'s soundness property). So these
-        // arms commit on any matching `>` that a line terminator, a `(` or a template
-        // follows, and tsv reads `x < { ...s } >⏎c` as a type-argument list and then REJECTS
-        // it — where acorn and tsc both read the comparison chain.
+        // not), for the reason [`type_arg_head_commits`] states: the printer parenthesizes
+        // freely INSIDE both bodies, so a refusal could print a line that this walk then
+        // claims. So these arms commit on any matching `>` that a line terminator, a `(` or
+        // a template follows, and tsv reads `x < { ...s } >⏎c` as a type-argument list and
+        // then REJECTS it — where acorn and tsc both read the comparison chain.
         //
         // The same holds one level down, as an index's body: `f<A[{ a: 1 }]>(x)` and
         // `f<A[[0]] | B>(x)` are the generic calls both oracles read, and
@@ -2091,9 +1575,6 @@ fn type_arg_head_grade(bytes: &[u8], pos: usize, region: Region, scan: TypeArgSc
                 }
             })
         }
-
-        // A string or template key settles an index for the coarse reading ([`Region`]).
-        b'\'' | b'"' | b'`' if coarse => HeadGrade::Rest,
 
         // String literal types — the same follow-token question after the literal:
         // `f<'a' | 'b'>()` commits, `x < 'a' + 'b' > (t, u)` stays a comparison.
@@ -2127,9 +1608,9 @@ fn type_arg_head_grade(bytes: &[u8], pos: usize, region: Region, scan: TypeArgSc
         // refused at the other.
         //
         // A NEGATIVE literal ends past a member tail glued to its digits
-        // ([`negative_literal_end`]).
+        // ([`skip_glued_member_tail`]).
         _ if numeric_literal_starts_at(bytes, pos) => {
-            let after = skip_signed_numeric_literal(bytes, pos, scan);
+            let after = skip_signed_numeric_literal(bytes, pos);
             if after == pos {
                 HeadGrade::Decided(false)
             } else if bytes[pos] != b'-' {
@@ -2139,7 +1620,7 @@ fn type_arg_head_grade(bytes: &[u8], pos: usize, region: Region, scan: TypeArgSc
                 }
             } else {
                 HeadGrade::Operand {
-                    end: negative_literal_end(bytes, after, scan),
+                    end: skip_glued_member_tail(bytes, after),
                     kind: OperandEnd::SignedLiteral,
                 }
             }
@@ -2157,9 +1638,8 @@ fn type_arg_head_grade(bytes: &[u8], pos: usize, region: Region, scan: TypeArgSc
         // there (`fn<⏎A[⏎| B // c⏎| C]⏎>()`), so its output has to read back as the
         // instantiation it printed; the member behind the bar is graded like any other.
         b'|' | b'&' => match region {
-            Region::List => HeadGrade::Decided(scan_for_closing_angle_bracket(bytes, pos, scan)),
+            Region::List => HeadGrade::Decided(scan_for_closing_angle_bracket(bytes, pos)),
             Region::Nested if bytes.get(pos + 1) == Some(&bytes[pos]) => HeadGrade::Decided(false),
-            Region::Nested if coarse => HeadGrade::Rest,
             Region::Nested => HeadGrade::prefix(bytes, pos + 1),
         },
 
@@ -2188,7 +1668,7 @@ fn type_query_array_follows(bytes: &[u8], query: usize) -> bool {
     }
     pos = skip_whitespace_and_comments(bytes, skip_qualified_tail(bytes, pos));
     while bytes.get(pos) == Some(&b'<') {
-        match matching_angle_close(bytes, pos + 1, TypeArgScan::Parse) {
+        match matching_angle_close(bytes, pos + 1) {
             Some(close) => pos = skip_whitespace_and_comments(bytes, close + 1),
             None => return false,
         }
@@ -2226,7 +1706,7 @@ fn type_query_import_takes_options(bytes: &[u8], query: usize) -> bool {
 /// holds a default ([`parameter_list_holds_default`]) — behind its type-parameter list,
 /// whose own defaults (`<T = 1>(a) =>`) are none of a parameter's.
 fn generic_head_holds_default(bytes: &[u8], lt: usize) -> bool {
-    matching_angle_close(bytes, lt + 1, TypeArgScan::Parse).is_some_and(|close| {
+    matching_angle_close(bytes, lt + 1).is_some_and(|close| {
         parameter_list_holds_default(bytes, skip_whitespace_and_comments(bytes, close + 1))
     })
 }
@@ -2258,8 +1738,7 @@ fn parameter_list_holds_default(bytes: &[u8], open: usize) -> bool {
             // A type-parameter or type-argument list of an annotation's — the only `<`
             // the list's own level holds ahead of a default.
             b'<' => {
-                if let Some(angle_close) = matching_angle_close(bytes, pos + 1, TypeArgScan::Parse)
-                {
+                if let Some(angle_close) = matching_angle_close(bytes, pos + 1) {
                     pos = angle_close;
                 }
             }
@@ -2385,11 +1864,10 @@ const TYPE_PREFIX_WORDS: &[&[u8]] = &[
 ///
 /// A redundant `(` SHELL the printer strips is not part of the head: `x < ((a || b)) > c`
 /// grades the content its own shell-free twin does, so the two authorings of one chain reach
-/// one verdict (`npm run paren:audit`'s `< > operand` class enumerates exactly that pair),
-/// and [`TypeArgScan::Relex`]'s look-through has the same rule to agree with. The chain of
-/// them is located by ONE descent over the head's leading `(`s and then walked once from the
-/// innermost — never by re-walking the body per shell, which is quadratic in the nesting the
-/// input chose (`x < ((((a)))) > (t, u)`).
+/// one verdict (`npm run paren:audit`'s `< > operand` class enumerates exactly that pair).
+/// The chain of them is located by ONE descent over the head's leading `(`s and then walked
+/// once from the innermost — never by re-walking the body per shell, which is quadratic in
+/// the nesting the input chose (`x < ((((a)))) > (t, u)`).
 ///
 /// The grade is a REFUSAL list, not a whitelist, and deliberately: a body wrongly refused
 /// turns a real generic call into a comparison chain — a silent wrong tree on code that
@@ -2397,10 +1875,9 @@ const TYPE_PREFIX_WORDS: &[&[u8]] = &[
 /// generic has. So only tokens that no type carries at a body's top level refuse, and
 /// everything else commits.
 ///
-/// Both readings ask this, which is what keeps them at one verdict on one text, and the
-/// grade is blind to WHITESPACE and LINE TERMINATORS for the same reason: the printer folds
-/// and adds breaks and renormalizes spacing, so a grade that read either would answer the
-/// source and the printed form differently.
+/// The grade is blind to WHITESPACE and LINE TERMINATORS: the printer folds and adds breaks
+/// and renormalizes spacing, so a grade that read either would answer the source and the
+/// printed form differently.
 fn paren_type_head_close(bytes: &[u8], open: usize) -> Option<usize> {
     if bytes.get(open) != Some(&b'(') {
         return None;
@@ -2889,25 +2366,8 @@ fn type_operator_grade(
     op: TypeOperator,
     kw_start: usize,
     region: Region,
-    scan: TypeArgScan,
 ) -> HeadGrade {
     let after_kw = skip_whitespace_and_comments(bytes, skip_identifier(bytes, kw_start));
-
-    // The coarse reading of an index ([`Region`]) takes `keyof` and `typeof` — an operator
-    // of the expression grammar too, in the second case — for the rest of the body as it
-    // stands, and reads the three contextual operators as the plain names an expression
-    // spells with them (`b[infer - 1]`, `b[readonly]`).
-    if region.is_coarse_under(scan) {
-        return match op {
-            TypeOperator::Keyof | TypeOperator::Typeof => HeadGrade::Rest,
-            // `unique` takes any type operand in both parsers' grammars, so with one
-            // behind it the body is a type to every reader (`b[unique - 1]`).
-            TypeOperator::Unique if can_start_type_operand(bytes, after_kw) => HeadGrade::Rest,
-            TypeOperator::Unique | TypeOperator::Infer | TypeOperator::Readonly => {
-                check_identifier_type_arg_pattern(bytes, kw_start, WordHead::Name, region, scan)
-            }
-        };
-    }
 
     match op {
         // The operand is any type, and it is graded like any other operand, in either
@@ -2937,16 +2397,7 @@ fn type_operator_grade(
         // *expression* operand but only an entity-name *type* operand). Skip the operand
         // and ask the shared follow filter, so `p < typeof x ? q : r > `t`` stays a
         // comparison while `f<typeof x>()` commits.
-        //
-        // The EXPRESSION `typeof` takes a parenthesized operand, whose shell the printer
-        // strips (`typeof (b)` prints as `typeof b`, a type query's spelling), so the
-        // reading of the printed form steps over one ([`skip_stripped_shells`]).
         TypeOperator::Typeof => {
-            let after_kw = if scan.reads_source_as_written() {
-                after_kw
-            } else {
-                skip_stripped_shells(bytes, skip_identifier(bytes, kw_start))
-            };
             if !identifier_starts_at(bytes, after_kw) {
                 return HeadGrade::Decided(false);
             }
@@ -3031,14 +2482,9 @@ fn type_operator_grade(
                 // which acorn-typescript reads in a comparison chain, refusing `readonly`
                 // over the indexed access — the paren arm's rule below. An empty `[]` anywhere
                 // in the run, the tuple's own brackets included, leaves no member access, so
-                // the type reading stands (`readonly [A]['k'][]`, `readonly []['k']`). Only
-                // the source reading takes the comparison: the printed-form readings keep the
-                // type reading, because tsc — one of the output's readers — reads the bare
-                // line as the call where a `(` or a template follows, and those readings
-                // never grade the follower, so the relational pair stands around it.
+                // the type reading stands (`readonly [A]['k'][]`, `readonly []['k']`).
                 let next = skip_whitespace_and_comments(bytes, close + 1);
-                if scan.reads_source_as_written()
-                    && bytes.get(next) == Some(&b'[')
+                if bytes.get(next) == Some(&b'[')
                     && !has_line_terminator_between(bytes, close + 1, next)
                     && postfix_run_holds_array_suffix(bytes, after_kw) != Some(true)
                 {
@@ -3055,15 +2501,11 @@ fn type_operator_grade(
                 // acorn-typescript refuses under `readonly`, reading the call
                 // `readonly(d)[e]` in a comparison instead; `readonly (d)[e][]` is an array,
                 // and `readonly (d)[]['k']` an index into one. The run's indices are left for
-                // the follow filter to grade, from `close + 1`. As at the tuple arm, only the
-                // source reading takes the comparison: the printed-form readings keep the type
-                // reading, since tsc reads the bare line as the call where a `(` or a template
-                // follows, so the relational pair stands around it.
-                match postfix_run_holds_array_suffix(bytes, close + 1) {
-                    Some(true) => close + 1,
-                    Some(false) if !scan.reads_source_as_written() => close + 1,
-                    _ => return HeadGrade::Decided(false),
+                // the follow filter to grade, from `close + 1`.
+                if postfix_run_holds_array_suffix(bytes, close + 1) != Some(true) {
+                    return HeadGrade::Decided(false);
                 }
+                close + 1
             } else if let Some(literal_end) = readonly_literal_element_end(bytes, after_kw) {
                 // A literal element type (`readonly 1[]`, `readonly 'a'[]`, `` readonly `t`[] ``,
                 // `readonly {}[]`), under the same rule: the run must hold an empty `[]`.
@@ -3072,14 +2514,11 @@ fn type_operator_grade(
                 // whether a type-argument list closes here. A negative literal stays out:
                 // acorn-typescript reads it with its expression parser, whose member read
                 // meets the `]` (`readonly -1[]` does not parse there), and the printer
-                // always pairs one ahead of `[]`. The printed-form readings keep the type
-                // reading here too (a template is the one literal head a value spells,
-                // `` readonly`t`[0] ``, a tagged template).
-                match postfix_run_holds_array_suffix(bytes, literal_end) {
-                    Some(true) => literal_end,
-                    Some(false) if !scan.reads_source_as_written() => literal_end,
-                    _ => return HeadGrade::Decided(false),
+                // always pairs one ahead of `[]`.
+                if postfix_run_holds_array_suffix(bytes, literal_end) != Some(true) {
+                    return HeadGrade::Decided(false);
                 }
+                literal_end
             } else {
                 return HeadGrade::Decided(false);
             };
@@ -3146,7 +2585,7 @@ enum WordHead {
 ///   a name like any other from there.
 ///
 ///   A specifier that is no STRING literal is where the two parse oracles part, as they
-///   do on the non-null `!` ([`TypeArgScan`]): tsc's import type takes any type there —
+///   do on the non-null `!` ([`index_split_claim`]): tsc's import type takes any type there —
 ///   and a missing `(` too, so the meta-property's head (`import.meta`) is one to it —
 ///   leaving the rest to its diagnostics, while acorn-typescript's takes a string alone
 ///   and reads everything else as a dynamic import or a meta-property in a comparison:
@@ -3168,31 +2607,17 @@ enum WordHead {
 ///
 /// Otherwise the leading word is a type reference: the full qualified name is scanned
 /// (e.g., `Ns.Type.Sub`) and the operand ends there, a name that takes an argument list
-/// of its own ([`OperandEnd::Name`]) — unless the word is a bare keyword type
-/// ([`OperandEnd::Keyword`]).
-// TODO: inside an index the non-string import specifier is read by neither scan, like the
-// `!` there ([`skip_relex_operand_suffixes`]): `a < b[import(c)] > d` owes no pair to the
-// region, though tsc claims that region past a line break. The clarity pair every `<` left of
-// a `>` takes covers the output.
+/// of its own ([`OperandEnd::Name`]) — unless the word is a bare keyword type, which takes
+/// none ([`OperandEnd::Other`]).
 fn check_identifier_type_arg_pattern(
     bytes: &[u8],
     pos: usize,
     word: WordHead,
     region: Region,
-    scan: TypeArgScan,
 ) -> HeadGrade {
     // The leading identifier's end is located once and reused by the keyword
     // dispatch below and by the qualified-name loop's first step.
     let end = skip_identifier(bytes, pos);
-
-    // A member access settles an index for the coarse reading ([`Region`]), whatever the
-    // word is — a name's (`b[c.d()]`) or a meta-property's (`b[import.meta]`,
-    // `b[new.target]`).
-    if region.is_coarse_under(scan)
-        && bytes.get(skip_whitespace_and_comments(bytes, end)) == Some(&b'.')
-    {
-        return HeadGrade::Rest;
-    }
 
     // Leading keyword forms that start a non-reference type. `new`/`abstract new` require
     // the construct shape so `f<new B()>(x)` and `a < new B() > (c)` stay comparisons.
@@ -3229,7 +2654,7 @@ fn check_identifier_type_arg_pattern(
             return match (construct_type_arrow_end(bytes, pos), region) {
                 (None, _) => HeadGrade::Decided(false),
                 (Some(_), Region::List) => {
-                    HeadGrade::Decided(scan_for_closing_angle_bracket(bytes, pos, scan))
+                    HeadGrade::Decided(scan_for_closing_angle_bracket(bytes, pos))
                 }
                 (Some(return_type), Region::Nested) => HeadGrade::prefix(bytes, return_type),
             };
@@ -3238,7 +2663,7 @@ fn check_identifier_type_arg_pattern(
             let after = skip_whitespace_and_comments(bytes, end);
             match (construct_type_arrow_end(bytes, after), region) {
                 (Some(_), Region::List) => {
-                    if scan_for_closing_angle_bracket(bytes, pos, scan) {
+                    if scan_for_closing_angle_bracket(bytes, pos) {
                         return HeadGrade::Decided(true);
                     }
                 }
@@ -3259,7 +2684,7 @@ fn check_identifier_type_arg_pattern(
         // predicate's subject, which the walk grades next — and the `is` behind it, where
         // there is one. No expression spells two names in a row, so the reading takes
         // nothing from a comparison chain.
-        b"asserts" if region == Region::Nested && scan.reads_source_as_written() => {
+        b"asserts" if region == Region::Nested => {
             let subject = skip_whitespace_and_comments(bytes, end);
             if identifier_starts_at(bytes, subject)
                 && !has_line_terminator_between(bytes, end, subject)
@@ -3276,25 +2701,13 @@ fn check_identifier_type_arg_pattern(
         _ => {}
     }
 
-    // An arrow function's bare-name parameter, which the printer wraps: `b[x => y]` prints
-    // as `b[(x) => y]`, a function type's head ([`type_arg_head_grade`]'s `(` arm). The
-    // source spelling is no type — a function type's parameter list is parenthesized — so
-    // only the reading of the PRINTED form takes it, and only where an arrow function can
-    // stand at all.
-    if region == Region::Nested && !scan.reads_source_as_written() {
-        let arrow = skip_whitespace_and_comments(bytes, end);
-        if bytes[arrow.min(bytes.len())..].starts_with(b"=>") {
-            return HeadGrade::prefix(bytes, arrow + 2);
-        }
-    }
-
     // Skip any qualified parts past the leading identifier (already located as
     // `end`, e.g. `Namespace.Type.SubType`); the shared follow filter decides from there.
     let tail = skip_qualified_tail(bytes, end);
     HeadGrade::Operand {
         end: tail,
         kind: if word == WordHead::Keyword && tail == end {
-            OperandEnd::Keyword
+            OperandEnd::Other
         } else {
             OperandEnd::Name
         },
@@ -3494,85 +2907,6 @@ fn numeric_literal_starts_at(bytes: &[u8], pos: usize) -> bool {
     }
 }
 
-/// Where the token that follows an operand stands, and what the walk stepped over to reach
-/// it — [`skip_relex_operand_suffixes`]'s answer.
-#[derive(Clone, Copy)]
-struct OperandSuffix {
-    /// The first byte the reading does not step over.
-    token: usize,
-    /// Whether the walk stepped over paren shells and nothing else — at least one `)`, no
-    /// `!`. Behind such a run the printed operand is the shell's bare content, so a `.Seg`
-    /// continues the qualified name the content ended on (`(b).c` prints as `b.c`), where
-    /// behind a `!` it is a member access on a non-null value.
-    shell_only: bool,
-}
-
-/// Step past what stands between an operand and the token that settles the region, but is
-/// invisible to the reading that grades the PRINTED form. Two bytes qualify, and the loop
-/// alternates because either can wrap the other (`(b)!`, `(b!)`, `b!!`, `((b))`):
-///
-/// - a **`)` closing a paren SHELL the printer strips** — not in the graded form, so a `)`
-///   the region did not open neither ends an operand nor ends the region (`(a < b) > c`
-///   prints as `a < b > c`, whose `<`…`>` region IS a type-argument list). Without it the
-///   pair this reading justifies would erase itself on the next pass, since tsv's own
-///   output is the shell-bearing spelling.
-/// - a **non-null `!`** — `T!` is tsc's JSDoc non-nullable type, so `<b!>` is a
-///   type-argument list to the compiler while acorn-typescript, tsv's parse oracle, reads a
-///   comparison. `!=` / `!==` are operators and stop the walk. Read at the list's own
-///   level alone: a `!` inside an index ends the walk, there as under the other reading.
-///
-/// The identity under [`TypeArgScan::Parse`], where the same `)` ends a call or a group for
-/// real — the one [`Frame::Shell`] closes on, inside an index — and the same `!` is a
-/// non-null assertion on a VALUE.
-// TODO: the JSDoc `!` is read at the list's level and not inside an index, so
-// `a < b[c!] > d` owes no pair to the region where `a < b! > d` does. Both spellings are a
-// region tsc claims past a line break. The clarity pair every `<` left of a `>` takes covers
-// the output.
-#[inline]
-fn skip_relex_operand_suffixes(
-    bytes: &[u8],
-    pos: usize,
-    region: Region,
-    scan: TypeArgScan,
-) -> OperandSuffix {
-    let mut suffix = OperandSuffix {
-        token: pos,
-        shell_only: false,
-    };
-    if scan.reads_source_as_written() {
-        return suffix;
-    }
-    let mut non_null = false;
-    loop {
-        match bytes.get(suffix.token) {
-            Some(b')') => suffix.shell_only = !non_null,
-            Some(b'!') if region == Region::List && bytes.get(suffix.token + 1) != Some(&b'=') => {
-                non_null = true;
-                suffix.shell_only = false;
-            }
-            _ => return suffix,
-        }
-        suffix.token = skip_whitespace_and_comments(bytes, suffix.token + 1);
-    }
-}
-
-/// Step from a prefix operator to its operand as the PRINTED form spells the pair: over
-/// whitespace, which the printer glues away, and over the `(` of each paren shell around
-/// the operand, which it strips (`-(1)` prints as `-1`, `typeof (b)` as `typeof b`). The
-/// shell's `)` is [`skip_relex_operand_suffixes`]'s to step over, past the operand.
-///
-/// A COMMENT stops the walk, wherever it stands: the printer keeps a pair around a
-/// commented operand (`- /* c */ 1` prints as `-(/* c */ 1)`), so what stands past one is
-/// behind a `(` in the printed form and is no operand of the operator's own.
-#[inline]
-fn skip_stripped_shells(bytes: &[u8], pos: usize) -> usize {
-    let mut pos = skip_whitespace(bytes, pos);
-    while bytes.get(pos) == Some(&b'(') {
-        pos = skip_whitespace(bytes, pos + 1);
-    }
-    pos
-}
-
 /// Skip a numeric literal with its optional sign — the type-argument lookahead's own
 /// wrapper over [`skip_numeric_literal`], reporting "nothing skipped" (the position it was
 /// given) where no literal begins, exactly as that function does.
@@ -3581,30 +2915,16 @@ fn skip_stripped_shells(bytes: &[u8], pos: usize) -> usize {
 /// literal type's `-` is a token of its own in tsc and acorn-typescript alike, so
 /// `f<- 1>(x)`, `f<A | -⏎1>(x)` and `f<A | - /* c */ 1>(x)` are generic calls to both.
 ///
-/// **What [`TypeArgScan::Relex`] reads there is the printed EXPRESSION**, since that reading
-/// is only ever asked of a `<` the parser took for a comparison — whose operand is a unary
-/// minus, not a literal type. The printer glues whitespace away (`a < - 1 > d` prints its
-/// operand as `-1`, a literal type's spelling, so the chain needs its pair on the first
-/// pass) and strips a shell around the digits the same way (`-(1)`). A COMMENT in the gap is
-/// the one thing it does not fold: `- /* c */ 1` prints as `-(/* c */ 1)`, where the `(`
-/// behind the sign is no literal's, so that reading takes no literal across one — or the
-/// pair it earned on the first pass would be gone on the second
-/// ([`skip_stripped_shells`]).
-///
 /// A literal type takes ONE sign. What follows the first must be the digits (or a `.` that
 /// opens them); a second sign is no literal, so `a < - -1 > (c)` and `f<--1>(x)` skip
 /// nothing here and stay the expressions they are to the grammar.
 #[inline]
-fn skip_signed_numeric_literal(bytes: &[u8], pos: usize, scan: TypeArgScan) -> usize {
+fn skip_signed_numeric_literal(bytes: &[u8], pos: usize) -> usize {
     let end = skip_numeric_literal(bytes, pos);
     if end > pos || bytes.get(pos) != Some(&b'-') {
         return end;
     }
-    let digits = if scan.reads_source_as_written() {
-        skip_whitespace_and_comments(bytes, pos + 1)
-    } else {
-        skip_stripped_shells(bytes, pos + 1)
-    };
+    let digits = skip_whitespace_and_comments(bytes, pos + 1);
     if !matches!(bytes.get(digits), Some(b'0'..=b'9' | b'.')) {
         return pos;
     }
@@ -3627,10 +2947,10 @@ fn skip_signed_numeric_literal(bytes: &[u8], pos: usize, scan: TypeArgScan) -> u
 /// the literal: what follows it is read as it is behind the bare literal, a region that
 /// reaches its close stays claimed, and the type parse rejects it. Inside an index that
 /// holds only where the index opens as a type; in any other the walk ends on the tail
-/// and the line is the comparison chain ([`IndexSplit`]).
+/// and the line is the comparison chain ([`index_split_claim`]).
 ///
 /// Its readers: the literal at the list's own level or in an index
-/// ([`negative_literal_end`]), the same literal inside a paren shell heading the list
+/// ([`type_arg_head_grade`]), the same literal inside a paren shell heading the list
 /// ([`grade_body_token`]), and the grade of an index body's first operand
 /// ([`index_operand_opens_type`]).
 // TODO: at the list's own level the claim covers the glued spelling alone, as a byte run
@@ -3652,27 +2972,6 @@ fn skip_glued_member_tail(bytes: &[u8], end: usize) -> usize {
         pos += 1;
     }
     pos
-}
-
-/// Where a negative literal ENDS as an operand of the walk, from `after`, the end of its
-/// digits: past a member tail glued to them ([`skip_glued_member_tail`]) wherever the
-/// form `scan` reads can hold one.
-///
-/// The source holds any. The printed form holds one behind a BigInt alone: the printer
-/// writes a number's member on a parenthesized literal (`-(1).x`, no literal type to any
-/// parser) and a BigInt's on the suffix itself (`-1n.x`) — from a member the source
-/// spaced off too, so that reading steps over the space.
-#[inline]
-fn negative_literal_end(bytes: &[u8], after: usize, scan: TypeArgScan) -> usize {
-    if scan.reads_source_as_written() {
-        skip_glued_member_tail(bytes, after)
-    } else if bytes[..after].ends_with(b"n") {
-        let dot = skip_whitespace(bytes, after);
-        let tail = skip_glued_member_tail(bytes, dot);
-        if tail == dot { after } else { tail }
-    } else {
-        after
-    }
 }
 
 #[cfg(test)]

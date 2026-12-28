@@ -6,7 +6,7 @@
 //! `ScanWalk` and advanced by each ask.
 
 use super::expression_lookahead::{is_arrow_close, is_greater_equal_op, is_less_equal_op};
-use super::expression_type_args::{TypeArgScan, type_arg_head_commits};
+use super::expression_type_args::type_arg_head_commits;
 use super::scan::{
     TemplateHints, identifier_starts_at, skip_identifier, skip_numeric_literal, skip_whitespace,
     skip_whitespace_and_comments,
@@ -170,7 +170,7 @@ fn with_walk<R: Reading, T>(
 ///
 /// It asks the parser's own LOOKAHEAD question from the other end. The parser tries a list
 /// at a `<` that follows an operand (the subscript loop, `new C<T>`, a type reference) where
-/// `type_arg_head_commits` admits one under `TypeArgScan::Parse`, so the scan's walk of its
+/// `type_arg_head_commits` admits one, so the scan's walk of its
 /// region ([`Walk`]) records each `<` it reads and the `>` that closes it — matched as the
 /// delimiters of a list are, a `(`, `[` or `{` holding its own — and answers for the one
 /// whose `>` is `gt`. A `<` whose operand position the walk's own reading of the tokens
@@ -288,7 +288,7 @@ impl Pair {
         let head = skip_whitespace_and_comments(bytes, self.lt + 1);
         let commits = head < bytes.len() && {
             let _hints = templates.map(|templates| TemplateHints::lend(bytes, templates));
-            type_arg_head_commits(bytes, head, TypeArgScan::Parse)
+            type_arg_head_commits(bytes, head)
         };
         self.grade = Grade::Known(Some(commits));
         Some(commits)

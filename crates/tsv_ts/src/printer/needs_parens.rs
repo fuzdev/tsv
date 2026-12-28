@@ -922,12 +922,9 @@ fn is_instantiation_operand<'a>(view: AstView<'a>, mut expr: &'a Expression) -> 
 /// the bare spelling AST-identical there.
 ///
 /// This is the TAIL half of the `canFollowTypeArgumentsInExpression` seam — an operand that
-/// ENDS on a `>`. Its DUAL, an operand that ends on the `>`'s left and whose own `<`…`>`
-/// region would re-lex as the argument list, lives in the arm of
-/// [`needs_parens_binary_operand`] keyed on
-/// `ast::BinaryExpression::relexes_as_type_arguments`. Neither half is derivable from
-/// the other, and a change to one is a question about the other: the two are findable from
-/// here and from there, and nowhere else.
+/// ENDS on a `>`. Its DUAL, an operand on the `>`'s left whose own `<`…`>` region would
+/// re-lex as the argument list, is answered by the pair every `<` comparison takes as the
+/// left operand of a `>` (`should_flatten`), whatever stands in the region.
 pub(in crate::printer) const fn joins_a_trailing_angle_bracket(op: BinaryOperator) -> bool {
     matches!(
         op,
@@ -1332,264 +1329,12 @@ fn export_default_leftmost<'a>(
     }
 }
 
-/// Whether the `<` region of a relational chain would open on a `(` in the PRINTED form —
-/// the second disjunct of the relational arm in [`needs_parens_binary_operand`], and the
-/// half `BinaryExpression::relexes_as_type_arguments` cannot answer.
-///
-/// That flag is a byte scan the parser ran over the SOURCE, and its `(` head arm looks
-/// THROUGH a shell, because the shell the arm was written for is one the printer STRIPS:
-/// `a < (arr[b - 1]) > c` prints as `a < arr[b - 1] > c`, so the two authorings of that one
-/// document owe one verdict (`npm run paren:audit`'s `< > operand` class enumerates
-/// exactly that pair). Where the printer KEEPS the shell the look-through grades the wrong
-/// text — the content is no type, so the scan declines the pair, while the `(` it looked
-/// through is still in the output, and a `(`-headed region IS a type-argument list to a
-/// reader that grades bracket matching and the follow token rather than the body. Both of
-/// the resulting spellings are documents the printer itself would emit:
-/// `x < (a = b) > (t, u)` is rejected flat, and `x < (a = b) > c` the moment a width puts a
-/// line terminator past the `>`.
-///
-/// The question is about the region's FIRST PRINTED BYTE, not about the operand NODE, so
-/// this walks the operand's leftmost printed spine. A `(` inherited from a descendant opens
-/// the region exactly as the operand's own would: `x < (a = b)[0] > (t, u)` prints the
-/// assignment's required pair and the member prints nothing ahead of it, so the region still
-/// opens on `(` — and a bare spelling there is a document tsv cannot reparse.
-///
-/// Two nodes carry a pair no position asks for, and both are tested at every step rather
-/// than at the root alone:
+/// A node whose own doc prints a paren pair whatever position it sits in, so no
+/// context-keyed question reaches it:
 ///
 /// - a [`CommentBoundPair`](crate::ast::CommentBoundPair), whose parens are semantically
-///   required — strip them and the cast stops being one — so its own doc always prints
-///   them. A `/** @type {T} */` the author glued to the shell of a `<` operand is the same
-///   document as the shell without it, and the region reads alike either way: the head scan
-///   steps over a comment;
+///   required — strip them and the cast stops being one;
 /// - a `SequenceExpression`, which supplies its own grouping pair in `build_sequence_doc`.
-///   (The region-keyed reading already commits on a sequence — the `,` spells the argument
-///   separator — so this is belt-and-braces, and it is here because the rule is about the
-///   printed `(`, not about which reading happens to reach it.)
-///
-/// **Which `(` opens the region, and what may stand between the root and it.** The walk
-/// goes down the printed left spine to the first child that prints in a pair
-/// ([`printed_left_spine_step`]), and the node directly above that child decides
-/// ([`RegionHop`]):
-///
-/// - a plain **computed** member, whose `[` is the one postfix the type grammar gives a
-///   parenthesized type. The reading of the region then carries on past the `]`, so the
-///   pair is owed only where every node above is such a member or a list hop: any other
-///   hop puts a token there that no reading continues past — `.` (a qualified name needs
-///   an identifier head, never a `)`), a plain call's `(`, a plain template's backtick, an
-///   operator, a `?` — and an OPTIONAL member or call prints `?.` first, whose `?` is not
-///   a type token either;
-/// - an **argument list** — an instantiation's, a generic call's, a generic tagged
-///   template's. The parser's own lookahead keeps a region claimed where a `<` stands
-///   behind a shell that heads it, and reads nothing past that list (the parser's
-///   `OperandEnd::RegionHeadShell`), so whatever stands ABOVE the list on the spine is
-///   beside the point: `x < (typeof a)<C>(e).m > c` owes the pair that
-///   `x < (typeof a)<C>(e) > c` does. The pair is owed there on the shells the recorded
-///   flag does not already answer for ([`shell_content_may_read_as_a_type`]);
-/// - anything else closes the region at the `)`, and no pair is owed.
-///
-/// A hop that could put a type SEPARATOR behind the `)` instead (`,`, `|`, `&`) cannot be
-/// reached without the operand ROOT itself taking a pair first, since each of those binds
-/// looser than `<` and a sequence self-parenthesizes — so the root test above has already
-/// answered. The one other token a type operand may be followed by, `extends`, is no
-/// expression token, so no printed `)` is ever followed by it.
-///
-/// ⚠️ The one token in that list whose answer is a tsv POSITION rather than a grammar fact
-/// is the non-null `!`: it is tsc's `JSDocNonNullableType`, so a compiler reading
-/// `(a = b)! ` would carry on, while tsv's own parse follows acorn-typescript and stops —
-/// the drop-in contract. A parse that ever admitted `!` after a `)` would put the non-null
-/// hop in this walk.
-///
-/// Over-approximating within the admitted hops is free: a pair around the `>`'s left operand
-/// ends the region on a `)`, which continues no type-argument list, so a pair this adds
-/// where the bare form would have re-parsed is noise and never a hazard. The arm stays
-/// LAYOUT-BLIND with the rest of the family — whether the `>` ends a line is not knowable
-/// where parens are decided, and the follow token past the `)` is read the same way at every
-/// width — so the pair stands at every width.
-fn relational_region_opens_on_a_kept_shell(
-    view: AstView<'_>,
-    operand: &Expression,
-    in_for_init: bool,
-) -> bool {
-    // The root's own pair is the one its POSITION derives — the same `needs_parens` call
-    // `Printer::build_binary_operand_doc` makes for a `<`'s right operand.
-    let mut node = operand;
-    if prints_its_own_paren_pair(node)
-        || needs_parens(
-            view,
-            node,
-            ParenContext::BinaryRight {
-                parent_op: BinaryOperator::LessThan,
-            },
-            in_for_init,
-        )
-    {
-        return true;
-    }
-    // Then down the printed left spine to the first child that prints in a pair — the
-    // `(` the region opens on — each step asked through the context its own builder passes
-    // for that child ([`printed_left_spine_step`]), so the two cannot drift.
-    let mut open = true;
-    loop {
-        let Some((child, parenthesized)) = printed_left_spine_step(view, node, in_for_init) else {
-            return false;
-        };
-        let hop = RegionHop::of(view, node);
-        if prints_its_own_paren_pair(child) || parenthesized {
-            return match hop {
-                RegionHop::Index => open,
-                // A `<` behind the shell keeps the region claimed by the parser's own
-                // lookahead whatever stands above the list, and the recorded flag has
-                // already answered for every content but one kind — so the pair is owed
-                // on those shells alone ([`shell_content_may_read_as_a_type`]), and on a
-                // self-parenthesizing child as it is at the root.
-                RegionHop::List => {
-                    shell_content_may_read_as_a_type(view, child)
-                        || prints_its_own_paren_pair(child)
-                }
-                RegionHop::Closing => false,
-            };
-        }
-        open &= hop != RegionHop::Closing;
-        node = child;
-    }
-}
-
-/// Whether a paren shell around `expr`, kept ahead of an argument list, is one the chain's
-/// pair is owed on — a shell the parser's type-argument lookahead reads as a
-/// parenthesized type with a list behind it.
-///
-/// The recorded flag (`BinaryExpression::relexes_as_type_arguments`) answers for most of
-/// them by itself: its reading looks through the shell at the content, and a content it
-/// claims — an arrow function, a sequence, an instantiation — sets the flag whether the
-/// shell is kept or not. What it cannot answer is the content that reads as a type NAME:
-/// behind a name the reading steps over the list as the name's own and grades what
-/// follows it, which is right where the printer strips the shell (`(A)<C>(e)` prints as
-/// `A<C>(e)`, a generic call no type spells) and wrong where it keeps one, since the
-/// printed `(`…`)<C>` is a parenthesized type the lookahead claims whatever follows the
-/// list. The shells the printer keeps there are an instantiation's unary operand —
-/// `(typeof a)<C>`, `(!a)<C>`, `(-1)<C>` — and a union or intersection's own pair
-/// (`(a | b)<C>`).
-///
-/// A unary operand answers only where its own operand ends as a type operand does, and a
-/// union or intersection only where every member does ([`ends_like_a_type_operand`]):
-/// one that holds a call is no type to the parser's grade of the shell, which then makes
-/// no claim behind it.
-///
-/// **Known gap.** The parser's claim behind a shell that heads the region asks nothing of
-/// what the shell holds, so it also covers kept shells this filter omits — a conditional,
-/// an assignment, a relational or shift chain, an angle-bracket assertion, a bare-name
-/// arrow function, a unary operand that ends on a call (`(a ? b : c)<C>`, `(a = b)<C>`,
-/// `(a < b)<C>`, `(<B>a)<C>`, `(typeof a())<C>`). Those chains still print paired, by the
-/// clarity pair every `<` left of a `>` takes (`should_flatten`), so the gap is in this
-/// filter and not in the output.
-fn shell_content_may_read_as_a_type(view: AstView<'_>, expr: &Expression) -> bool {
-    match &expr.kind {
-        ExpressionKind::UnaryExpression(unary) => match unary.operator {
-            UnaryOperator::Typeof | UnaryOperator::Bang => {
-                ends_like_a_type_operand(view, view.expr(unary.argument))
-            }
-            UnaryOperator::Minus => is_numeral(view.expr(unary.argument)),
-            UnaryOperator::Plus
-            | UnaryOperator::Void
-            | UnaryOperator::Delete
-            | UnaryOperator::Tilde => false,
-        },
-        ExpressionKind::BinaryExpression(_) => ends_like_a_type_operand(view, expr),
-        _ => false,
-    }
-}
-
-/// Whether `expr` prints ending on an operand a type-argument list may stand behind in
-/// the lookahead's reading: a name or qualified name, `this`, a literal, an object or
-/// array, a group, a member of one, or one of those under `typeof` / `!` or ahead of a
-/// non-null `!`.
-fn ends_like_a_type_operand(view: AstView<'_>, expr: &Expression) -> bool {
-    let mut expr = expr;
-    // A loop down the spine, not a recursion: a chain is as long as the spine limit lets it
-    // be, and a frame per link is what the stack contract prices. Each link's own conditions
-    // are pure, so asking them before the rest of the spine answers what a recursion would.
-    loop {
-        expr = match &expr.kind {
-            ExpressionKind::Identifier(_)
-            | ExpressionKind::ThisExpression(_)
-            | ExpressionKind::Literal(_)
-            | ExpressionKind::ObjectExpression(_)
-            | ExpressionKind::ArrayExpression(_)
-            | ExpressionKind::SequenceExpression(_)
-            | ExpressionKind::ImportExpression(_) => return true,
-            ExpressionKind::MemberExpression(member) if !member.optional => {
-                view.expr(member.object)
-            }
-            ExpressionKind::TSNonNullExpression(non_null) => view.expr(non_null.expression),
-            ExpressionKind::UnaryExpression(unary) => match unary.operator {
-                UnaryOperator::Typeof | UnaryOperator::Bang => view.expr(unary.argument),
-                UnaryOperator::Minus => return is_numeral(view.expr(unary.argument)),
-                _ => return false,
-            },
-            ExpressionKind::BinaryExpression(binary)
-                if matches!(
-                    binary.operator,
-                    BinaryOperator::Pipe | BinaryOperator::Ampersand
-                ) && ends_like_a_type_operand(view, view.expr(binary.right)) =>
-            {
-                view.expr(binary.left)
-            }
-            _ => return false,
-        };
-    }
-}
-
-/// Whether `expr` is a numeric or BigInt literal — the operand a `-` makes a negative
-/// literal TYPE of.
-fn is_numeral(expr: &Expression) -> bool {
-    matches!(
-        &expr.kind,
-        ExpressionKind::Literal(literal)
-            if matches!(literal.value, LiteralValue::Number(_) | LiteralValue::BigInt)
-    )
-}
-
-/// What a node prints directly behind the child that opens its printed form, as the
-/// reading of a type-argument region that opened on that child's `(` takes it.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum RegionHop {
-    /// A plain computed member's `[` — the one postfix the type grammar gives a
-    /// parenthesized type. The region stays open through it.
-    Index,
-    /// The `<` of an argument list — an instantiation's, a generic call's, a generic
-    /// tagged template's. Behind a shell the parser's lookahead keeps the region claimed
-    /// there, reading nothing past the list.
-    List,
-    /// Anything else, each a token neither reading continues past
-    /// ([`relational_region_opens_on_a_kept_shell`] names them). An OPTIONAL member or
-    /// generic call is one: it prints `?.` first.
-    Closing,
-}
-
-impl RegionHop {
-    fn of(view: AstView<'_>, node: &Expression) -> Self {
-        match &node.kind {
-            ExpressionKind::MemberExpression(member) if member.computed && !member.optional => {
-                Self::Index
-            }
-            ExpressionKind::CallExpression(call) if call.type_args.is_some() && !call.optional => {
-                Self::List
-            }
-            &ExpressionKind::TaggedTemplateExpression(tagged)
-                if view.tagged_tpl(tagged).type_arguments.is_some() =>
-            {
-                Self::List
-            }
-            ExpressionKind::TSInstantiationExpression(_) => Self::List,
-            _ => Self::Closing,
-        }
-    }
-}
-
-/// A node whose own doc prints a paren pair whatever position it sits in, so no
-/// context-keyed question reaches it — see [`relational_region_opens_on_a_kept_shell`],
-/// which names why each one is on that list.
 fn prints_its_own_paren_pair(expr: &Expression) -> bool {
     matches!(
         expr.kind,
@@ -1769,8 +1514,8 @@ pub(crate) fn printer_adds_operand_pair(
 
 /// [`printer_adds_operand_pair`] for a binary operand of a binary where its two operators
 /// alone decide (`None` elsewhere): a right operand, or a left one under an operator that
-/// joins no `>` it may end on — so neither the instantiation-tail join nor the `>`-over-`<`
-/// region arm of [`binary_operand_pair`] can answer, and an `in` operand inside a `for`
+/// joins no `>` it may end on — so the instantiation-tail join of [`binary_operand_pair`]
+/// cannot answer, and an `in` operand inside a `for`
 /// header counts its own pair.
 #[inline]
 fn binary_operand_takes_pair_by_operators(
@@ -1922,43 +1667,11 @@ fn binary_operand_pair(
         return OperandPair::Owed;
     }
 
-    // The DUAL of the arm above, read off the same `canFollowTypeArgumentsInExpression`
-    // seam from the other side. There the operand IS an instantiation and the operator's
-    // first token re-lexes its closing `>`; here the operand is a relational `<` chain
-    // whose own printed `<`…`>` region would BE a type-argument list, and the enclosing
-    // `>` is the close. `(fn < A[T]) > (t, u)` and `(x < y) > { a: 1 }` are the same tree
-    // in the spelling every parser reads alike; bare, both re-parse as something else —
-    // a `CallExpression` with type arguments where the printer folded the author's break
-    // away, an instantiation plus a free-standing statement where it added one of its own
-    // (past a line break tsv's own parse commits the list ahead of any expression, so
-    // width alone reaches it; which followers commit, for each parser, is stated in the
-    // catalog entry). Prettier prints the pair at both.
-    //
-    // The axis is the JOIN of two tokens, not the operand's node — the same doctrine — so
-    // the question was answered where the tokens still exist: the parser recorded it on
-    // the `<` node (`BinaryExpression::relexes_as_type_arguments`), at the `>` that closes
-    // the region. It is deliberately LAYOUT-BLIND: whether the `>` ends a line is
-    // unknowable here, so the pair stands at every width, the ones that never break
-    // included. And it is REGION-keyed rather than shape-keyed: an operand that is no type
-    // owes nothing here, whatever it is parenthesized with, and takes the clarity pair
-    // below instead.
-    //
-    // The recorded flag answers for every region the parser and the printer read as one
-    // text. The second disjunct is the rest of them — the region whose head the PRINTER
-    // writes, a `(` the operand keeps ([`relational_region_opens_on_a_kept_shell`]).
-    if !is_right
-        && parent_op == BinaryOperator::GreaterThan
-        && matches!(
-            &expr.kind,
-            ExpressionKind::BinaryExpression(child)
-                if child.operator == BinaryOperator::LessThan
-                    && (child.relexes_as_type_arguments
-                        || relational_region_opens_on_a_kept_shell(view, view.expr(child.right), in_for_init))
-        )
-    {
-        return OperandPair::Owed;
-    }
-    // TODO: the `<` parent's twin of the arm above is missing, so `new f<A<B>><U>(x)` (tsc's
+    // The DUAL of the arm above — a `<` comparison left of a `>`, whose bare `<`…`>` could
+    // re-lex as a type-argument list — needs no arm: every one takes the clarity pair
+    // [`binary_child_pair`] gives two same-precedence operators that do not flatten
+    // (`should_flatten`), at every width and whatever stands in the region.
+    // TODO: the `<` parent has no such pair, so `new f<A<B>><U>(x)` (tsc's
     // `(new f < A) < (B >> <U>(x))`) prints `new f() < A < B >> <U>x`, whose region `<A<B>>`
     // closes on the shift, which acorn-typescript re-lexes as a type-argument list (tsv and
     // tsc read it back as the same program). That pair has to be graded

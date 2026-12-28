@@ -132,7 +132,9 @@ pub(crate) fn should_flatten(parent_op: BinaryOperator, child_op: BinaryOperator
     }
 
     // Step 8: a `<` comparison on the left of a `>` doesn't flatten
-    // a < b > c → (a < b) > c: bare, the `<`…`>` reads like a type argument list
+    // a < b > c → (a < b) > c: bare, the `<`…`>` reads like a type argument list, and IS one
+    // to a parser of the output wherever a break or a `(` follows the `>`. The printer keeps
+    // no other pair for that, so this answer is what the chain's reading rests on.
     if parent_op == BinaryOperator::GreaterThan && child_op == BinaryOperator::LessThan {
         return false;
     }

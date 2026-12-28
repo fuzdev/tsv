@@ -8,7 +8,6 @@
 //
 // All functions operate on byte slices for performance (no tokenization needed).
 
-use super::expression_type_args::TypeArgScan;
 use super::scan::{
     identifier_starts_at, is_word_at, skip_identifier, skip_numeric_literal,
     skip_trivia_in_grammar, skip_whitespace_and_comments,
@@ -466,7 +465,7 @@ fn scan_for_arrow(bytes: &[u8], colon: usize) -> bool {
                     type_parameters_close(bytes, pos + 1)
                 } else {
                     position = TypePos::Atom;
-                    matching_angle_close(bytes, pos + 1, TypeArgScan::Parse)
+                    matching_angle_close(bytes, pos + 1)
                 };
                 let Some(close) = close else {
                     return false;
@@ -936,28 +935,16 @@ impl PassedRegexes {
 /// that refuses the list: a `>`-led token (`>`, `>>`, `>>>`, `>>=`, `>>>=`, a lone
 /// `>=` only when glued), an `=` glued to the close (see
 /// [`type_args_close_is_joined_or_gt_followed`]), or an expression-starting token on the
-/// same line (`/=` included, as a regular expression's head).
-///
-/// The follower half is the one the two readings disagree on. [`TypeArgScan::Relex`] asks
-/// about the REGION alone and stops at the matching `>`: past a line terminator the
-/// [`TypeArgScan::Parse`] arm below commits the list ahead of any expression, and whether the
-/// printer puts a break there is unknowable where the question is asked. (Which followers
-/// commit, for tsc and for acorn-typescript, is stated in `docs/conformance_prettier_ts.md`
-/// §Relational chain type-argument parens; where tsc refuses one this parse commits on,
-/// [`TypeArgScan`]'s soundness property is why the pair still stands.) The `>`-led token is
-/// NOT part of that half — a `>>` / `>>=` is one token the printer can never split, so both
-/// readings reject it.
-pub(super) fn scan_for_closing_angle_bracket(bytes: &[u8], pos: usize, scan: TypeArgScan) -> bool {
-    match matching_angle_close(bytes, pos, scan) {
+/// same line (`/=` included, as a regular expression's head). Past a line terminator the
+/// list is committed ahead of any expression; which followers commit, for tsc and for
+/// acorn-typescript, is stated in `docs/conformance_prettier_ts.md` §Relational chain
+/// type-argument parens.
+pub(super) fn scan_for_closing_angle_bracket(bytes: &[u8], pos: usize) -> bool {
+    match matching_angle_close(bytes, pos) {
         None => false,
         Some(close) => {
             let after = skip_whitespace_and_comments(bytes, close + 1);
-            if type_args_close_is_joined_or_gt_followed(bytes, close + 1, after) {
-                return false;
-            }
-            // Past the `>`-led run, the follower is the half [`TypeArgScan::Relex`] skips.
-            !scan.reads_source_as_written()
-                || !expression_follows_type_args_close(bytes, close + 1, after)
+            !type_args_follower_refuses(bytes, close + 1, after)
         }
     }
 }
@@ -1053,8 +1040,8 @@ pub(super) fn type_args_follower_refused_by_tsc_alone(
 }
 
 /// Whether the token at `after` REFUSES the type-argument list that ended at `close_end` —
-/// the follower half of [`scan_for_closing_angle_bracket`]'s [`TypeArgScan::Parse`]
-/// reading, for the parser to ask once the list is parsed and its close is known.
+/// the follower half of [`scan_for_closing_angle_bracket`], which the parser also asks once
+/// a list is parsed and its close is known.
 ///
 /// Every head but one has been asked already: its lookahead reached the close and read this
 /// follower before committing. A FUNCTION-TYPE head commits without it
@@ -1093,7 +1080,7 @@ pub(super) fn generic_function_type_arrow_end(bytes: &[u8], pos: usize) -> Optio
     let close = if element_takes_constraint(bytes, pos) {
         type_parameters_close(bytes, pos)?
     } else {
-        matching_angle_close(bytes, pos, TypeArgScan::Parse)?
+        matching_angle_close(bytes, pos)?
     };
     let after = skip_whitespace_and_comments(bytes, close + 1);
     if bytes.get(after) != Some(&b'(') {
@@ -1160,58 +1147,47 @@ pub(super) fn construct_type_arrow_end(bytes: &[u8], pos: usize) -> Option<usize
 /// The walk is O(distance to the enclosing delimiter) — it stops at no `,` and no line end —
 /// and the parser asks it at every `<` after an operand, so a list of `<` / `<<` siblings
 /// (a flag enum's `A = 1 << 2,` members, `f(a < b, …)`, `[a < b, …]`) re-walked the rest of
-/// the list from each one: quadratic. Under [`TypeArgScan::Parse`] the answers are memoized
-/// per parse ([`AngleCloseMemo`]): the walk from one `<` passes every later top-level `<`
-/// inside it, and each of those is a walk of its own over the same bytes from the same
-/// state, so its answer is read off this one. [`TypeArgScan::Relex`] re-levels an unbalanced
-/// `)`, which a nested walk would not, so it is never memoized.
+/// the list from each one: quadratic. So the answers are memoized per parse
+/// ([`AngleCloseMemo`]): the walk from one `<` passes every later top-level `<` inside it,
+/// and each of those is a walk of its own over the same bytes from the same state, so its
+/// answer is read off this one.
 ///
 /// Operator disambiguation: `<=` and `>=` are comparison operators (not angle
 /// brackets) and `=>` is an arrow operator (not a closing bracket). The `>` of a `>=` is a close
 /// where it ends the constraint of a type parameter, with a default's `=` behind it
 /// ([`closes_ahead_of_a_default`]). Of the list's own elements that is read behind a comma
 /// alone: the ask may start past the first one's head.
-///
-/// The unbalanced `)` is the one stop the two readings split on. Under
-/// [`TypeArgScan::Relex`] a `)` the region did not open is a **paren shell the printer
-/// strips**, and the question is about the PRINTED bytes, where it is absent — so it does
-/// not end the region and the scan reads on. Without that, the pair this reading exists to
-/// justify would erase itself on the next pass: `(a < b) > c` re-read as source stops the
-/// scan at its own `)` and prints back out as `a < b > c`. `]`, `}` and a top-level `;`
-/// stop both readings — a bracket or brace is never a shell the printer strips, and a `;`
-/// ends the statement in either spelling.
-pub(super) fn matching_angle_close(bytes: &[u8], pos: usize, scan: TypeArgScan) -> Option<usize> {
-    let memoized = scan.reads_source_as_written();
+pub(super) fn matching_angle_close(bytes: &[u8], pos: usize) -> Option<usize> {
     // The common ask reads one cell: the live parser has recorded nothing (almost no walk
     // passes a nested `<`, the only kind recorded), so the plain walk answers.
-    if memoized && memo_may_answer(bytes) {
-        return memoized_angle_close(bytes, pos, scan);
+    if memo_may_answer(bytes) {
+        return memoized_angle_close(bytes, pos);
     }
     let mut nested = false;
-    let answer = angle_close_walk(bytes, pos, scan, &mut nested);
-    if memoized && nested {
-        record_angle_close(bytes, pos, scan, answer);
+    let answer = angle_close_walk(bytes, pos, &mut nested);
+    if nested {
+        record_angle_close(bytes, pos, answer);
     }
     answer
 }
 
 /// [`matching_angle_close`] over a memo that holds answers for `bytes`.
 #[inline(never)]
-fn memoized_angle_close(bytes: &[u8], pos: usize, scan: TypeArgScan) -> Option<usize> {
+fn memoized_angle_close(bytes: &[u8], pos: usize) -> Option<usize> {
     if let Some(close) = AngleCloseMemo::lookup(bytes, pos) {
         let answer = (close != NO_CLOSE).then_some(close as usize);
         #[cfg(debug_assertions)]
         assert_eq!(
             answer,
-            angle_close_walk(bytes, pos, scan, &mut false),
+            angle_close_walk(bytes, pos, &mut false),
             "a memoized angle close disagrees with its walk at {pos}"
         );
         return answer;
     }
     let mut nested = false;
-    let answer = angle_close_walk(bytes, pos, scan, &mut nested);
+    let answer = angle_close_walk(bytes, pos, &mut nested);
     if nested {
-        record_angle_close(bytes, pos, scan, answer);
+        record_angle_close(bytes, pos, answer);
     }
     answer
 }
@@ -1221,14 +1197,14 @@ fn memoized_angle_close(bytes: &[u8], pos: usize, scan: TypeArgScan) -> Option<u
 /// walk keeps the plain loop: a logged walk on every ask slowed real code.
 #[cold]
 #[inline(never)]
-fn record_angle_close(bytes: &[u8], pos: usize, scan: TypeArgScan, answer: Option<usize>) {
+fn record_angle_close(bytes: &[u8], pos: usize, answer: Option<usize>) {
     // A host's scan of its whole document (Svelte's template, full of tags) passes many a
     // `<` over bytes no live parser reads: settle that before walking again.
     if owner_of(bytes).is_none() || super::scan::templates_open() {
         return;
     }
     let mut log = AngleCloseLog::new();
-    angle_close_walk(bytes, pos, scan, &mut log);
+    angle_close_walk(bytes, pos, &mut log);
     AngleCloseMemo::record(bytes, pos, answer, &log);
 }
 
@@ -1614,12 +1590,7 @@ fn closes_ahead_of_a_default(
         .is_some_and(|element| element_takes_constraint(bytes, element) && !in_regex(element))
 }
 
-fn angle_close_walk(
-    bytes: &[u8],
-    mut pos: usize,
-    scan: TypeArgScan,
-    log: &mut impl WalkLog,
-) -> Option<usize> {
+fn angle_close_walk(bytes: &[u8], mut pos: usize, log: &mut impl WalkLog) -> Option<usize> {
     let mut paren_depth: i32 = 0;
     let mut bracket_depth: i32 = 0;
     let mut brace_depth: i32 = 0;
@@ -1706,12 +1677,7 @@ fn angle_close_walk(
             b')' => {
                 paren_depth -= 1;
                 if paren_depth < 0 {
-                    if scan.reads_source_as_written() {
-                        return None; // Unbalanced - hit call/group end
-                    }
-                    // A shell the printer strips is not in the form this reading grades;
-                    // re-level and read on (see the doc above).
-                    paren_depth = 0;
+                    return None; // Unbalanced - hit call/group end
                 }
                 let own_level = paren_depth == 0 && bracket_depth == 0 && brace_depth == 0;
                 if own_level && in_first_element(&open) {

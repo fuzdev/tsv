@@ -56,21 +56,20 @@
 //!
 //! ## The relational chain
 //!
-//! A `>` whose left operand is a `<` gets a paren pair around that operand whenever the
-//! `<`…`>` region would re-lex as a type-argument list once printed
-//! (`docs/conformance_prettier_ts.md` §Relational chain type-argument parens). That rule
-//! reads **bytes** — which head the region opens with, and where its scan stops — so a
-//! redundant paren is exactly what can move its answer while leaving the program alone. Two
-//! splices per such node, each a pure insertion around a whole operand:
+//! A `>` whose left operand is a `<` gets a paren pair around that operand, since the bare
+//! `<`…`>` could re-lex as a type-argument list once printed
+//! (`docs/conformance_prettier_ts.md` §Relational chain type-argument parens). Which tree
+//! there is to print is the parser's, whose type-argument lookahead reads **bytes** — which
+//! head the region opens with, and where its scan stops — so a redundant paren is exactly
+//! what can move its answer while leaving the program alone. Two splices per such node, each
+//! a pure insertion around a whole operand:
 //!
-//! - **the chain** — `a < X > c` against `(a < X) > c`, the shell the printer strips, which
-//!   moves where the region's scan stops;
+//! - **the chain** — `a < X > c` against `(a < X) > c`, which moves where the region's scan
+//!   stops;
 //! - **the operand** — `a < X > c` against `a < (X) > c`, which moves which HEAD the
 //!   lookahead dispatches on.
 //!
-//! The second is where a byte-reading head test is most exposed: a `(` head arm that grades
-//! nothing commits every parenthesized operand, so `a < (arr[b - 1]) > c` would take a pair
-//! its own paren-free twin does not — and no other standing gate can see that, since each
+//! No other standing gate can see a pair one twin takes and the other does not, since each
 //! authoring is idempotent on its own and only a twin shows the two fixed points. Nothing
 //! re-associates here, but that does not make every twin probeable: what the splice
 //! preserves, and what it does not, is stated on

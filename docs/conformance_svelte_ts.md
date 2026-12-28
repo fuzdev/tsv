@@ -860,7 +860,7 @@ A `(` in an index is where the index parts from the head. The three tsc-only fam
 above are claims about a `(`-headed REGION, whose shell is required there
 (`a < (b = c) > (t, u)` has no paren-free twin); inside an index a pair is never the
 operand's own — `b[(c = d)]` and `b[c = d]` are one document, which the formatter prints
-with the pair either way — so tsv reads a shell there by its content under both readings,
+with the pair either way — so tsv reads a shell there by its content,
 and `a < b[(c = d)] > (t, u)` and `a < b[(c, d)] > (t, u)` stay the comparison chains
 acorn-typescript reads, where tsc claims the shelled spelling and abandons the bare one.
 

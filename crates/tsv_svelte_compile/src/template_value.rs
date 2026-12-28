@@ -293,10 +293,9 @@ fn rebuild_value(env: &mut EmitEnv<'_>, expr: ExprId) -> Result<ExprId, CompileE
                 kind: ExpressionKind::BinaryExpression(BinaryExpression {
                     left,
                     right,
-                    // `relexes_as_type_arguments` rides along: it is a claim about the SOURCE
-                    // bytes this rewrite invalidates, and inheriting is the SAFE direction — a
-                    // stale `true` costs a redundant paren pair, a stale `false` an output
-                    // nothing reparses.
+                    // `may_close_type_arguments` rides along: it is a claim about the SOURCE
+                    // this rewrite invalidates, and a stale `true` costs a line break's side or
+                    // a clarity pair.
                     ..b
                 }),
             }

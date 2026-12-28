@@ -25,10 +25,10 @@
 //!   an expression copied out of its store and placed elsewhere, its original then
 //!   unreachable (a computed object key, `{@debug}`'s elements and the sequence they came
 //!   from).
-//! - `superseded`: rows replaced by a re-allocation (the `<` node's lazy re-allocation, a
-//!   cover-grammar literal or list converted to its pattern), passed through (a flattened
-//!   instantiation's node), or a wrapper the parse discards (the `function` shell around a
-//!   `{#snippet}` head's parameters).
+//! - `superseded`: rows replaced by a re-allocation (a cover-grammar literal or list
+//!   converted to its pattern), passed through (a flattened instantiation's node), or a
+//!   wrapper the parse discards (the `function` shell around a `{#snippet}` head's
+//!   parameters).
 //! - `built_inline`: nodes built by value in a parent's slot and never placed at all (a
 //!   non-computed class or interface key, a catch parameter). No row, counted so a by-value
 //!   slot's demand is visible.

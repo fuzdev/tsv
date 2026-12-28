@@ -148,7 +148,7 @@ fn only_a_less_than_or_a_left_shift_opens_a_region() {
 
 #[test]
 fn a_less_than_in_the_greater_thans_own_left_operand_is_the_pair_rules() {
-    // `(x < q) > …` is the chain `relexes_as_type_arguments` answers with a pair, which ends
+    // `(x < q) > …` is the chain whose `<` always prints in a pair, which ends
     // the region on a `)`; the `>` there ends its line.
     let output = tsv_ts::format(&format!("const k = ({A} < q) > {B};")).expect("parses");
     assert!(output.contains(" >\n"), "{output}");

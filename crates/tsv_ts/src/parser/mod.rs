@@ -193,9 +193,8 @@ struct LtRegion {
     floor: u32,
     /// Where its `<` stands (a span coordinate, as [`Parser::current_pos`] gives). A `>`
     /// whose own LEFT operand holds the `<` is not this rule's — `(x < q) > c` and
-    /// `x < 1 + 2 > c` are the chain the pair rule answers
-    /// (`BinaryExpression::relexes_as_type_arguments`), which either ends the region on a
-    /// `)` or has graded it no type-argument list — so the reader asks for a `<` standing
+    /// `x < 1 + 2 > c` are the chain whose `<` always prints in a pair
+    /// (`BinaryOperator::can_flatten_with`), which ends the region on a `)` — so the reader asks for a `<` standing
     /// AHEAD of that operand ([`Parser::lt_regions_open_before`]).
     lt_pos: usize,
 }
