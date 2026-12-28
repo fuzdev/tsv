@@ -8,6 +8,81 @@ use tsv_lang::Span;
 use tsv_lang::doc::DocBuf;
 use tsv_lang::doc::arena::DocId;
 
+/// A non-last param's `[param_end, next_start)` gap, read once ([`Printer::param_comma_gap`])
+/// for the two claims asked of each comment in it. The param's own emitters and
+/// [`Printer::leading_param_comments`]'s exclusions both ask here, because the two must
+/// PARTITION the gap: a spelling that drifts either drops a comment or prints it twice. The
+/// facts are the gap's, not a comment's, so a long run costs one scan and not one per comment.
+struct ParamCommaGap {
+    /// Where the param's own line ends ([`Printer::gap_anchor_line_end`]).
+    anchor_line_end: u32,
+    /// The comma the printer **emits** behind the param. A last param emits none
+    /// (`trailingComma: 'none'`) and has no such gap: its trailing region belongs to the
+    /// shared last-item→closer walk ([`Printer::build_trailing_gap_comments`]).
+    comma: u32,
+    /// Whether a comment written **before** the comma leads the next param: one past the
+    /// param's own line, ahead of the comma (`a⏎/* p */, b`). Everything behind it in the gap
+    /// has to lead that param too, or the comments change places.
+    next_run_opens_before_comma: bool,
+    /// Where the gap's first `//` starts. It ends its output line, so nothing past it is
+    /// claimed onto that line ([`Printer::gap_emitted_line_comment_before`], the type-side
+    /// comma emitter's spelling of the same stop).
+    first_line_comment: Option<u32>,
+}
+
+impl ParamCommaGap {
+    /// Whether the gap has already emitted a `//` by the time it reaches `comment`.
+    fn line_comment_before(&self, comment: &ast::Comment) -> bool {
+        self.first_line_comment
+            .is_some_and(|first| first < comment.span.start)
+    }
+
+    /// Whether a **line** comment trails the param — it sits on the param's line, or on the
+    /// line of the comma that closes it.
+    ///
+    /// The param's line is `anchor_line_end`, not `is_same_line(param_end, …)`: it follows a
+    /// multi-line block to its closing `*/` line, and a `//` written after that `*/`
+    /// (`aaaa /* x⏎y */ /* c */ // d⏎,`) is on the param's rendered line even though it is two
+    /// source lines below the param's end. Answering with the bare anchor left it claimed by
+    /// NEITHER arm — the block arm skips it for its kind, the leading arm for its line —
+    /// which is a DROP.
+    ///
+    /// The **comma** half is what an item-anchored reading cannot give. The comma is
+    /// re-emitted structure — the printer pulls it back onto the param's line whatever the
+    /// author did with it — so a `//` written after a comma the author pushed onto a line
+    /// of its own (`a⏎, // c⏎ b`) belongs to that comma, and reading only the param's line
+    /// hands it to the next param's leading run, re-binding it to a param it was never
+    /// written against. It yields where that leading run already opened before the comma:
+    /// `a⏎/* p */, // c⏎b` keeps the pair in source order below the comma, where a claim here
+    /// would print `// c` first.
+    ///
+    /// ⚠️ **At most ONE can trail**, which is why the two anchors alone do not answer it: the
+    /// claim ends at the first line comment in the gap, and the rest leads the next param on
+    /// its own line, as it does in prettier.
+    fn trails_line_comment(&self, printer: &Printer<'_>, comment: &ast::Comment) -> bool {
+        if comment.is_block || self.line_comment_before(comment) {
+            return false;
+        }
+        comment.span.start < self.anchor_line_end
+            || (comment.span.start >= self.comma
+                && !self.next_run_opens_before_comma
+                && printer.comment_on_comma_line(self.comma, comment))
+    }
+
+    /// Whether the comma keeps this **block** comment on its line, ahead of the next param:
+    /// it is stranded there ([`Printer::is_stranded_after_comma_block`]) and nothing earlier
+    /// in the gap prints after it. Two things would: a comment that leads the next param from
+    /// before the comma, and a `//` already trailing the param, which defers through
+    /// `line_suffix` to the end of this same line. Behind either one the block leads the next
+    /// param in source order, as at a call's arguments (`f(a // p⏎, /* t */⏎b)` →
+    /// `a, // p⏎/* t */⏎b`).
+    fn keeps_block(&self, printer: &Printer<'_>, comment: &ast::Comment, next_start: u32) -> bool {
+        !self.next_run_opens_before_comma
+            && !self.line_comment_before(comment)
+            && printer.is_stranded_after_comma_block(comment, self.comma, next_start)
+    }
+}
+
 impl<'a> Printer<'a> {
     /// A value-side parameter list item: the freeze-aware layer over
     /// `build_function_parameter_doc`. An alone-on-line format-ignore directive in
@@ -329,7 +404,7 @@ impl<'a> Printer<'a> {
             } else {
                 // The param's same-line **block** comments, split by side of the comma
                 // below. Line comments are deliberately not in here: their claim asks the
-                // comma as well as the param (`param_trailing_line_comment`), so a shared
+                // comma as well as the param (`ParamCommaGap::trails_line_comment`), so a shared
                 // "same-line run" would read as answering for them too while quietly using
                 // the narrower anchor.
                 //
@@ -351,6 +426,9 @@ impl<'a> Printer<'a> {
                 } else {
                     CommentVec::new()
                 };
+                let comma_gap = comma_pos.map(|comma| {
+                    self.param_comma_gap(param_end, anchor_line_end, comma, search_end)
+                });
 
                 // Block comments BEFORE comma go before comma
                 for comment in same_line_blocks
@@ -368,10 +446,18 @@ impl<'a> Printer<'a> {
                 // before the next param) trails the comma — preserving the author's
                 // placement, matching call args / declarators (prettier relocates it
                 // before the comma). A block hugging the next param leads it instead
-                // (as a leading comment). See conformance_prettier_ts_comments.md §Comment relocation.
-                if let Some(cp) = comma_pos {
+                // (as a leading comment), and so does one behind a comment that would come
+                // out after it (`ParamCommaGap::keeps_block`). See
+                // conformance_prettier_ts_comments.md §Comment relocation.
+                if let Some(gap) = &comma_gap {
                     let next_start = self.param_start_with_decorators(&params[i + 1]);
-                    self.push_stranded_after_comma_blocks(&mut inner_parts, cp, next_start);
+                    for comment in self
+                        .comments_to_emit_between(gap.comma, next_start)
+                        .take_while(|c| gap.keeps_block(self, c, next_start))
+                    {
+                        inner_parts.push(d.text(" "));
+                        inner_parts.push(self.build_comment_doc(comment));
+                    }
                 }
 
                 // Line comments trailing this param go after the comma (excluded from
@@ -379,21 +465,15 @@ impl<'a> Printer<'a> {
                 // next param.
                 //
                 // Scanned rather than filtered out of `same_line_blocks`: the claim's
-                // anchor is the COMMA as well as the param (`param_trailing_line_comment`),
-                // and a comment on a comma the author pushed onto its own line is not on
-                // the param's line at all. `leading_param_comments` excludes exactly this
-                // set, so the two partition the gap.
-                if comments_present {
-                    for comment in
-                        self.comments_to_emit_between(param_end, search_end)
-                            .filter(|c| {
-                                self.param_trailing_line_comment(
-                                    c,
-                                    param_end,
-                                    anchor_line_end,
-                                    comma_pos,
-                                )
-                            })
+                // anchor is the COMMA as well as the param
+                // (`ParamCommaGap::trails_line_comment`), and a comment on a comma the author
+                // pushed onto its own line is not on the param's line at all.
+                // `leading_param_comments` excludes exactly this set, so the two partition
+                // the gap.
+                if let Some(gap) = &comma_gap {
+                    for comment in self
+                        .comments_to_emit_between(param_end, search_end)
+                        .filter(|c| gap.trails_line_comment(self, c))
                     {
                         inner_parts.push(self.build_trailing_line_comment_doc(comment));
                     }
@@ -527,6 +607,8 @@ impl<'a> Printer<'a> {
         // ([`Printer::gap_anchor_line_end`] — it follows a multi-line block to its closing
         // `*/` line, so a comment glued past that `*/` still trails the previous param).
         let anchor_line_end = self.gap_anchor_line_end(start, param_render_start);
+        let comma_gap = prev_comma_pos
+            .map(|comma| self.param_comma_gap(start, anchor_line_end, comma, param_render_start));
         self.comments_to_emit_between(start, param_render_start)
             .filter(|c| {
                 // A comment already pulled onto the opening `(` line (first param)
@@ -536,15 +618,13 @@ impl<'a> Printer<'a> {
                 {
                     return false;
                 }
-                let Some(comma) = prev_comma_pos else {
+                let Some(gap) = &comma_gap else {
                     return true; // First param - keep all comments
                 };
                 // A stranded after-comma block (on the comma's line, newline before
-                // this param) trails the comma — emitted by the loop's
-                // `push_stranded_after_comma_blocks`, not led here.
-                if c.span.start >= comma
-                    && self.is_stranded_after_comma_block(c, comma, param_render_start)
-                {
+                // this param) trails the comma — emitted by the loop right behind the
+                // comma it pushes, not led here.
+                if c.span.start >= gap.comma && gap.keeps_block(self, c, param_render_start) {
                     return false;
                 }
                 // A line comment trailing the previous param — on its line, or on the
@@ -552,7 +632,7 @@ impl<'a> Printer<'a> {
                 // trailing-line arm, so it never leads this one. The comma reading is
                 // what the item reading cannot give: an author who pushed the comma onto
                 // its own line (`a⏎, // c⏎ b`) wrote the comment against the comma.
-                if self.param_trailing_line_comment(c, start, anchor_line_end, Some(comma)) {
+                if gap.trails_line_comment(self, c) {
                     return false;
                 }
                 // Past the prev param's anchor-line run - definitely a leading comment
@@ -561,62 +641,33 @@ impl<'a> Printer<'a> {
                 }
                 // On the prev param's line: only keep block comments after the comma
                 // (block comments before the comma are trailing)
-                c.is_block && c.span.start >= comma
+                c.is_block && c.span.start >= gap.comma
             })
             .collect()
     }
 
-    /// Whether a line comment in a param's `[param_end, next_start)` gap **trails that
-    /// param** — it sits inside the gap's anchor-line run, or on the line of the comma that
-    /// closes it. The one statement of that claim, asked by the trailing-line emitter and by
-    /// `leading_param_comments`'s exclusion: the two must PARTITION the gap, so a spelling
-    /// that drifts either drops the comment or prints it twice.
-    ///
-    /// `anchor_line_end` is that run's end ([`Printer::gap_anchor_line_end`]), passed in so
-    /// both callers hand it the same split the *block* arms partition on. It is not
-    /// `is_same_line(param_end, …)`: the run follows a multi-line block to its closing `*/`
-    /// line, and a `//` written after that `*/` (`aaaa /* x⏎y */ /* c */ // d⏎,`) is on the
-    /// param's rendered line even though it is two source lines below the param's end.
-    /// Answering with the bare anchor left it claimed by NEITHER arm — the block arm skips
-    /// it for its kind, the leading arm for its line — which is a DROP.
-    ///
-    /// The **comma** half is what an item-anchored reading cannot give. The comma is
-    /// re-emitted structure — the printer pulls it back onto the param's line whatever the
-    /// author did with it — so a `//` written after a comma the author pushed onto a line
-    /// of its own (`a⏎, // c⏎ b`) belongs to that comma, and reading only the param's line
-    /// hands it to the next param's leading run, re-binding it to a param it was never
-    /// written against. Block comments are not on this rule: they ask the hug question
-    /// instead ([`Printer::is_stranded_after_comma_block`]).
-    ///
-    /// ⚠️ **At most ONE can trail**, which is why the two anchors alone do not answer it:
-    /// the run ends at the first line comment in the gap, and the rest leads the next param
-    /// on its own line, as it does in prettier. That stop condition is
-    /// [`Printer::gap_emitted_line_comment_before`], shared with the type-side comma
-    /// emitter so the two can't disagree about a gap they answer the same way.
-    ///
-    /// `comma_pos` is the comma the printer **emits**, so this is a NON-LAST param's
-    /// predicate only: under `trailingComma: 'none'` a last param's source comma is deleted,
-    /// and the anchor's whole argument is that the printer pulls the comma back onto the
-    /// param's line. That region belongs to the shared last-item→closer walk
-    /// ([`Printer::build_trailing_gap_comments`]), whose
-    /// [`Printer::closer_trailing_comment_run`] asks the same question of a `//` (the param's
-    /// line, since the comma is not in the output for it to be written against) inside one
-    /// ordered pass that also places the block comments.
-    fn param_trailing_line_comment(
+    /// Read a non-last param's `[param_end, next_start)` gap once, for the claims
+    /// [`ParamCommaGap`] answers about each of its comments. `anchor_line_end` is where the
+    /// param's own line ends ([`Printer::gap_anchor_line_end`]).
+    fn param_comma_gap(
         &self,
-        comment: &ast::Comment,
         param_end: u32,
         anchor_line_end: u32,
-        comma_pos: Option<u32>,
-    ) -> bool {
-        if comment.is_block {
-            return false;
+        comma: u32,
+        next_start: u32,
+    ) -> ParamCommaGap {
+        ParamCommaGap {
+            anchor_line_end,
+            comma,
+            next_run_opens_before_comma: self
+                .comments_to_emit_between(anchor_line_end.max(param_end), comma)
+                .next()
+                .is_some(),
+            first_line_comment: self
+                .comments_to_emit_between(param_end, next_start)
+                .find(|c| !c.is_block)
+                .map(|c| c.span.start),
         }
-        let anchored = comment.span.start < anchor_line_end
-            || comma_pos.is_some_and(|comma| {
-                comment.span.start >= comma && self.comment_on_comma_line(comma, comment)
-            });
-        anchored && !self.gap_emitted_line_comment_before(param_end, comment.span.start)
     }
 
     /// **on page**: where the param at `param_render_start`'s printed content begins in

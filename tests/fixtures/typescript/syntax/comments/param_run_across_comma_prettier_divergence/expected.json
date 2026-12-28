@@ -1,0 +1,1203 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 972,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A block comment on a line of its own before the comma and one behind the comma both lead",
+			"start": 20,
+			"end": 111
+		},
+		{
+			"type": "Line",
+			"value": " the next parameter, in the author's order",
+			"start": 113,
+			"end": 157
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 175,
+			"end": 183
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 184,
+			"end": 192
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 225,
+			"end": 233
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 234,
+			"end": 242
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 267,
+			"end": 275
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 276,
+			"end": 284
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 316,
+			"end": 324
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 325,
+			"end": 333
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 372,
+			"end": 380
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 381,
+			"end": 389
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 403,
+			"end": 411
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 412,
+			"end": 420
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 437,
+			"end": 445
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 446,
+			"end": 454
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 519,
+			"end": 527
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 528,
+			"end": 536
+		},
+		{
+			"type": "Line",
+			"value": " A run on each side of the comma",
+			"start": 555,
+			"end": 589
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 607,
+			"end": 615
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 616,
+			"end": 624
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 625,
+			"end": 633
+		},
+		{
+			"type": "Block",
+			"value": " c4 ",
+			"start": 634,
+			"end": 642
+		},
+		{
+			"type": "Line",
+			"value": " A comment on the parameter's own line stays before the comma",
+			"start": 651,
+			"end": 714
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 731,
+			"end": 739
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 741,
+			"end": 749
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 750,
+			"end": 758
+		},
+		{
+			"type": "Line",
+			"value": " Beside a line comment, each on its line",
+			"start": 767,
+			"end": 809
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 832,
+			"end": 837
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 840,
+			"end": 848
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 881,
+			"end": 889
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 890,
+			"end": 895
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 928,
+			"end": 936
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 937,
+			"end": 945
+		},
+		{
+			"type": "Line",
+			"value": " c3",
+			"start": 946,
+			"end": 951
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 971,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 962,
+			"body": [
+				{
+					"type": "FunctionDeclaration",
+					"start": 159,
+					"end": 198,
+					"id": {
+						"type": "Identifier",
+						"start": 168,
+						"end": 171,
+						"name": "fn1"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 172,
+							"end": 173,
+							"name": "a",
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 175,
+									"end": 183
+								}
+							]
+						},
+						{
+							"type": "Identifier",
+							"start": 193,
+							"end": 194,
+							"name": "b",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 184,
+									"end": 192
+								}
+							]
+						}
+					],
+					"body": {
+						"type": "BlockStatement",
+						"start": 196,
+						"end": 198,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A block comment on a line of its own before the comma and one behind the comma both lead",
+							"start": 20,
+							"end": 111
+						},
+						{
+							"type": "Line",
+							"value": " the next parameter, in the author's order",
+							"start": 113,
+							"end": 157
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 200,
+					"end": 249,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 206,
+							"end": 248,
+							"id": {
+								"type": "Identifier",
+								"start": 206,
+								"end": 209,
+								"name": "fn2"
+							},
+							"init": {
+								"type": "FunctionExpression",
+								"start": 212,
+								"end": 248,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 222,
+										"end": 223,
+										"name": "a",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 225,
+												"end": 233
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 243,
+										"end": 244,
+										"name": "b",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 234,
+												"end": 242
+											}
+										]
+									}
+								],
+								"body": {
+									"type": "BlockStatement",
+									"start": 246,
+									"end": 248,
+									"body": []
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 251,
+					"end": 293,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 257,
+							"end": 292,
+							"id": {
+								"type": "Identifier",
+								"start": 257,
+								"end": 260,
+								"name": "fn3"
+							},
+							"init": {
+								"type": "ArrowFunctionExpression",
+								"start": 263,
+								"end": 292,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 264,
+										"end": 265,
+										"name": "a",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 267,
+												"end": 275
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 285,
+										"end": 286,
+										"name": "b",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 276,
+												"end": 284
+											}
+										]
+									}
+								],
+								"body": {
+									"type": "Identifier",
+									"start": 291,
+									"end": 292,
+									"name": "a"
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 295,
+					"end": 343,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 301,
+							"end": 342,
+							"id": {
+								"type": "Identifier",
+								"start": 301,
+								"end": 304,
+								"name": "obj"
+							},
+							"init": {
+								"type": "ObjectExpression",
+								"start": 307,
+								"end": 342,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 311,
+										"end": 339,
+										"method": true,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 311,
+											"end": 312,
+											"name": "m"
+										},
+										"value": {
+											"type": "FunctionExpression",
+											"start": 312,
+											"end": 339,
+											"id": null,
+											"expression": false,
+											"generator": false,
+											"async": false,
+											"params": [
+												{
+													"type": "Identifier",
+													"start": 313,
+													"end": 314,
+													"name": "a",
+													"trailingComments": [
+														{
+															"type": "Block",
+															"value": " c1 ",
+															"start": 316,
+															"end": 324
+														}
+													]
+												},
+												{
+													"type": "Identifier",
+													"start": 334,
+													"end": 335,
+													"name": "b",
+													"leadingComments": [
+														{
+															"type": "Block",
+															"value": " c2 ",
+															"start": 325,
+															"end": 333
+														}
+													]
+												}
+											],
+											"body": {
+												"type": "BlockStatement",
+												"start": 337,
+												"end": 339,
+												"body": []
+											}
+										},
+										"kind": "init"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 345,
+					"end": 479,
+					"id": {
+						"type": "Identifier",
+						"start": 351,
+						"end": 352,
+						"name": "A"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 353,
+						"end": 479,
+						"body": [
+							{
+								"type": "MethodDefinition",
+								"start": 357,
+								"end": 395,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 357,
+									"end": 368,
+									"name": "constructor"
+								},
+								"kind": "constructor",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 368,
+									"end": 395,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 369,
+											"end": 370,
+											"name": "a",
+											"trailingComments": [
+												{
+													"type": "Block",
+													"value": " c1 ",
+													"start": 372,
+													"end": 380
+												}
+											]
+										},
+										{
+											"type": "Identifier",
+											"start": 390,
+											"end": 391,
+											"name": "b",
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " c2 ",
+													"start": 381,
+													"end": 389
+												}
+											]
+										}
+									],
+									"body": {
+										"type": "BlockStatement",
+										"start": 393,
+										"end": 395,
+										"body": []
+									}
+								}
+							},
+							{
+								"type": "MethodDefinition",
+								"start": 398,
+								"end": 426,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 398,
+									"end": 399,
+									"name": "n"
+								},
+								"kind": "method",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 399,
+									"end": 426,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 400,
+											"end": 401,
+											"name": "a",
+											"trailingComments": [
+												{
+													"type": "Block",
+													"value": " c1 ",
+													"start": 403,
+													"end": 411
+												}
+											]
+										},
+										{
+											"type": "Identifier",
+											"start": 421,
+											"end": 422,
+											"name": "b",
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " c2 ",
+													"start": 412,
+													"end": 420
+												}
+											]
+										}
+									],
+									"body": {
+										"type": "BlockStatement",
+										"start": 424,
+										"end": 426,
+										"body": []
+									}
+								}
+							},
+							{
+								"type": "MethodDefinition",
+								"start": 429,
+								"end": 467,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 429,
+									"end": 430,
+									"name": "o"
+								},
+								"kind": "method",
+								"value": {
+									"type": "TSDeclareMethod",
+									"start": 430,
+									"end": 467,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 431,
+											"end": 435,
+											"name": "a",
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 432,
+												"end": 435,
+												"typeAnnotation": {
+													"type": "TSTypeReference",
+													"start": 434,
+													"end": 435,
+													"typeName": {
+														"type": "Identifier",
+														"start": 434,
+														"end": 435,
+														"name": "B"
+													}
+												}
+											},
+											"trailingComments": [
+												{
+													"type": "Block",
+													"value": " c1 ",
+													"start": 437,
+													"end": 445
+												}
+											]
+										},
+										{
+											"type": "Identifier",
+											"start": 455,
+											"end": 459,
+											"name": "c",
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 456,
+												"end": 459,
+												"typeAnnotation": {
+													"type": "TSTypeReference",
+													"start": 458,
+													"end": 459,
+													"typeName": {
+														"type": "Identifier",
+														"start": 458,
+														"end": 459,
+														"name": "C"
+													}
+												}
+											},
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " c2 ",
+													"start": 446,
+													"end": 454
+												}
+											]
+										}
+									],
+									"returnType": {
+										"type": "TSTypeAnnotation",
+										"start": 460,
+										"end": 466,
+										"typeAnnotation": {
+											"type": "TSVoidKeyword",
+											"start": 462,
+											"end": 466
+										}
+									}
+								}
+							},
+							{
+								"type": "MethodDefinition",
+								"start": 470,
+								"end": 476,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 470,
+									"end": 471,
+									"name": "o"
+								},
+								"kind": "method",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 471,
+									"end": 476,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BlockStatement",
+										"start": 474,
+										"end": 476,
+										"body": []
+									}
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 481,
+					"end": 552,
+					"abstract": true,
+					"id": {
+						"type": "Identifier",
+						"start": 496,
+						"end": 497,
+						"name": "D"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 498,
+						"end": 552,
+						"body": [
+							{
+								"type": "MethodDefinition",
+								"start": 502,
+								"end": 549,
+								"abstract": true,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 511,
+									"end": 512,
+									"name": "p"
+								},
+								"kind": "method",
+								"value": {
+									"type": "TSDeclareMethod",
+									"start": 512,
+									"end": 549,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 513,
+											"end": 517,
+											"name": "a",
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 514,
+												"end": 517,
+												"typeAnnotation": {
+													"type": "TSTypeReference",
+													"start": 516,
+													"end": 517,
+													"typeName": {
+														"type": "Identifier",
+														"start": 516,
+														"end": 517,
+														"name": "B"
+													}
+												}
+											},
+											"trailingComments": [
+												{
+													"type": "Block",
+													"value": " c1 ",
+													"start": 519,
+													"end": 527
+												}
+											]
+										},
+										{
+											"type": "Identifier",
+											"start": 537,
+											"end": 541,
+											"name": "c",
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 538,
+												"end": 541,
+												"typeAnnotation": {
+													"type": "TSTypeReference",
+													"start": 540,
+													"end": 541,
+													"typeName": {
+														"type": "Identifier",
+														"start": 540,
+														"end": 541,
+														"name": "C"
+													}
+												}
+											},
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " c2 ",
+													"start": 528,
+													"end": 536
+												}
+											]
+										}
+									],
+									"returnType": {
+										"type": "TSTypeAnnotation",
+										"start": 542,
+										"end": 548,
+										"typeAnnotation": {
+											"type": "TSVoidKeyword",
+											"start": 544,
+											"end": 548
+										}
+									}
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 591,
+					"end": 648,
+					"id": {
+						"type": "Identifier",
+						"start": 600,
+						"end": 603,
+						"name": "fn4"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 604,
+							"end": 605,
+							"name": "a",
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 607,
+									"end": 615
+								}
+							]
+						},
+						{
+							"type": "Identifier",
+							"start": 643,
+							"end": 644,
+							"name": "b",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 616,
+									"end": 624
+								},
+								{
+									"type": "Block",
+									"value": " c3 ",
+									"start": 625,
+									"end": 633
+								},
+								{
+									"type": "Block",
+									"value": " c4 ",
+									"start": 634,
+									"end": 642
+								}
+							]
+						}
+					],
+					"body": {
+						"type": "BlockStatement",
+						"start": 646,
+						"end": 648,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A run on each side of the comma",
+							"start": 555,
+							"end": 589
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 716,
+					"end": 764,
+					"id": {
+						"type": "Identifier",
+						"start": 725,
+						"end": 728,
+						"name": "fn5"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 729,
+							"end": 730,
+							"name": "a",
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 731,
+									"end": 739
+								}
+							]
+						},
+						{
+							"type": "Identifier",
+							"start": 759,
+							"end": 760,
+							"name": "b",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 741,
+									"end": 749
+								},
+								{
+									"type": "Block",
+									"value": " c3 ",
+									"start": 750,
+									"end": 758
+								}
+							]
+						}
+					],
+					"body": {
+						"type": "BlockStatement",
+						"start": 762,
+						"end": 764,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A comment on the parameter's own line stays before the comma",
+							"start": 651,
+							"end": 714
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 811,
+					"end": 858,
+					"id": {
+						"type": "Identifier",
+						"start": 820,
+						"end": 823,
+						"name": "fn6"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 827,
+							"end": 828,
+							"name": "a"
+						},
+						{
+							"type": "Identifier",
+							"start": 851,
+							"end": 852,
+							"name": "b",
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " c1",
+									"start": 832,
+									"end": 837
+								},
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 840,
+									"end": 848
+								}
+							]
+						}
+					],
+					"body": {
+						"type": "BlockStatement",
+						"start": 856,
+						"end": 858,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Beside a line comment, each on its line",
+							"start": 767,
+							"end": 809
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 860,
+					"end": 905,
+					"id": {
+						"type": "Identifier",
+						"start": 869,
+						"end": 872,
+						"name": "fn7"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 876,
+							"end": 877,
+							"name": "a"
+						},
+						{
+							"type": "Identifier",
+							"start": 898,
+							"end": 899,
+							"name": "b",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 881,
+									"end": 889
+								},
+								{
+									"type": "Line",
+									"value": " c2",
+									"start": 890,
+									"end": 895
+								}
+							]
+						}
+					],
+					"body": {
+						"type": "BlockStatement",
+						"start": 903,
+						"end": 905,
+						"body": []
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 907,
+					"end": 961,
+					"id": {
+						"type": "Identifier",
+						"start": 916,
+						"end": 919,
+						"name": "fn8"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 923,
+							"end": 924,
+							"name": "a"
+						},
+						{
+							"type": "Identifier",
+							"start": 954,
+							"end": 955,
+							"name": "b",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 928,
+									"end": 936
+								},
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 937,
+									"end": 945
+								},
+								{
+									"type": "Line",
+									"value": " c3",
+									"start": 946,
+									"end": 951
+								}
+							]
+						}
+					],
+					"body": {
+						"type": "BlockStatement",
+						"start": 959,
+						"end": 961,
+						"body": []
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

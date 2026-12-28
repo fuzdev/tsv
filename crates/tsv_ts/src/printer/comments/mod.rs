@@ -1494,13 +1494,15 @@ impl<'a> Printer<'a> {
     /// anchor reading misses an own-line `//` (`a /* x⏎y */ // c1⏎, // c2⏎ b`, where the
     /// block's `*/` pushes `// c1` off the anchor's line) and welds the pair.
     ///
-    /// One spelling for both emitters that claim past a comma —
-    /// [`Printer::emit_multiline_comma_with_comments`] and
-    /// [`Printer::param_trailing_line_comment`] — since a drift between them is a weld at
-    /// whichever one drifted, and the weld is lossless-looking to every structural guard.
+    /// [`Printer::emit_multiline_comma_with_comments`] asks it per comment; the value-side
+    /// param list reads the same stop once per gap (`ParamCommaGap::first_line_comment`). A
+    /// drift between the two is a weld at whichever one drifted, and the weld is
+    /// lossless-looking to every structural guard.
     pub(crate) fn gap_emitted_line_comment_before(&self, gap_start: u32, pos: u32) -> bool {
-        self.comments_to_emit_between(gap_start, pos)
-            .any(|c| !c.is_block)
+        self.comments_to_emit_between(gap_start, pos).any(|c| {
+            tsv_lang::fanout_probe::predicate();
+            !c.is_block
+        })
     }
 
     /// A block comment after the comma that sits on the comma's own line (no

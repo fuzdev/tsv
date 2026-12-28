@@ -748,6 +748,14 @@ pub(super) fn flat_inputs() -> Vec<Input> {
             Flat,
             ["x;", "/* c */ ", "\na;", "", "\n"],
         ),
+        // a run behind a parameter's comma, where each comment asks what the gap printed ahead
+        // of it
+        hand(
+            "flat_ts_param_block_comment_run",
+            Ts,
+            Flat,
+            ["function f(a, ", "/* c */ ", "\nb", "", ") {}\n"],
+        ),
         hand(
             "flat_ts_member_block_comment_run",
             Ts,

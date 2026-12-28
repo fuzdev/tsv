@@ -35,7 +35,7 @@
 # fix — or a vanished site; re-pin either way).
 #
 # Format: (NODE_TYPE, LEFT→RIGHT)
-# shapes: 541
+# shapes: 542
 (AnimateDirective, ^→expression)
 (AnimateDirective, expression→$)
 (ArrayExpression, ^→$)
@@ -351,6 +351,7 @@
 (SnippetBlock, expression→body)
 (SnippetBlock, expression→parameters)
 (SnippetBlock, parameters→body)
+(SnippetBlock, parameters→parameters)
 (SpreadAttribute, ^→expression)
 (SpreadAttribute, expression→$)
 (SpreadElement, ^→argument)
