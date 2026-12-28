@@ -99,7 +99,7 @@ import { extname, relative, resolve } from 'node:path';
 import type { ImportRecord, ImportRecordKind } from '../../crates/tsv_wasm/npm/facade_imports.d.ts';
 import { check_node_modules } from './lib/check_node_modules.ts';
 import { CORPORA_COLLECTIONS, is_collection_path } from './lib/corpora.ts';
-import { CorpusLoader } from './lib/corpus.ts';
+import { CorpusLoader, log_unplaced_collections } from './lib/corpus.ts';
 import { IMPORTS_CORPUS_PINS } from './lib/gate_counts.ts';
 import { oxc_fatal_errors } from './lib/oxc.ts';
 import { type TsvDebugProgram, TsvDebugServer } from './lib/tsv_debug_server.ts';
@@ -317,6 +317,7 @@ export async function run_imports_corpus(deps: ImportsCorpusDeps): Promise<numbe
 			`(svelte ${versions.svelte} finds the scripts); ${files.length} file(s) from ` +
 			CORPORA_COLLECTIONS
 	);
+	await log_unplaced_collections();
 
 	const failures: Array<string> = [];
 	const accepted_fired = new Set<string>();

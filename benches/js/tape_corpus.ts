@@ -61,7 +61,11 @@ import {
 	TAPE_SHAPES_PATH
 } from '../../scripts/tape_schema.ts';
 import { CORPORA_COLLECTIONS, is_collection_path } from './lib/corpora.ts';
-import { CorpusLoader, corpus_file_origin_resolver } from './lib/corpus.ts';
+import {
+	corpus_file_origin_resolver,
+	CorpusLoader,
+	log_unplaced_collections
+} from './lib/corpus.ts';
 import { type TsvDebugProgram, TsvDebugServer } from './lib/tsv_debug_server.ts';
 
 /** What `run_tape_corpus` reaches beyond the corpus loader's reads. */
@@ -119,6 +123,7 @@ export async function run_tape_corpus(
 	const files = await new CorpusLoader('gates', { only: is_collection_path }).load(() => {});
 	const origin_of = await corpus_file_origin_resolver();
 	console.log(`tape corpus: ${files.length} file(s) from ${CORPORA_COLLECTIONS}`);
+	await log_unplaced_collections();
 	// the hot-shape census: per language, records per fast shape over the `own` collections
 	const census = {
 		svelte: new Map<number, number>(),

@@ -56,7 +56,8 @@ import {
 	type CorporaCollection,
 	type CorporaOrigin,
 	is_under,
-	split_collection_path
+	split_collection_path,
+	unplaced_collections_line
 } from './corpora.ts';
 import { load_corpora_manifest } from './corpora_manifest.ts';
 import {
@@ -825,11 +826,20 @@ export async function corpus_entries(): Promise<CorpusEntry[]> {
 /**
  * Collections the snapshot vendors that `COLLECTIONS` does not place — in no bench
  * or gate view, read only by the whole-snapshot consumers (`corpus_snapshot_dir`). For
- * `scripts/doctor.ts`, so a collection waiting on its triage is listed rather than
- * forgotten. Empty when the snapshot is absent.
+ * `scripts/doctor.ts` and the corpus gates (`log_unplaced_collections`), so a collection
+ * waiting on its triage is listed rather than forgotten. Empty when the snapshot is absent.
  */
 export async function corpus_unplaced_collections(): Promise<string[]> {
 	return (await corpus_catalog()).unplaced;
+}
+
+/**
+ * Print the collections a gate over the snapshot's placed ones does not read, on one line, or
+ * nothing when it reads them all.
+ */
+export async function log_unplaced_collections(logger: Logger = console.log): Promise<void> {
+	const line = unplaced_collections_line(await corpus_unplaced_collections());
+	if (line !== null) logger(line);
 }
 
 const TIERS_BY_VIEW: Record<CorpusView, CorpusTier[]> = {

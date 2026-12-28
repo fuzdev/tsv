@@ -123,7 +123,9 @@ each of its collections by name and says only whether the bench measures it — 
 either way, an `own` collection is never benched, and a bench-only slice is narrowed in the
 snapshot's manifest. Placing a collection adds rows to the two corpus pins files and moves no other
 collection's. The whole-corpus counts in `lib/gate_counts.ts` move, and so, for a benched collection
-with Svelte `<style>` blocks, does the pins files' `svelte_styles` row.
+with Svelte `<style>` blocks, does the pins files' `svelte_styles` row. A collection the snapshot
+vendors and `COLLECTIONS` doesn't place is in no view; each corpus gate lists such collections on one
+line, as `doctor` does.
 
 Every tier a bench or gate view holds is version-pinned, so
 **every count pin gates over the whole view**. **SAFETY (content loss)

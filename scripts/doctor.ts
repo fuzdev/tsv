@@ -36,7 +36,12 @@
 import { is_fs_error } from '@fuzdev/gro/fs_error.ts';
 
 import type { probe_node_modules } from '../benches/js/lib/check_node_modules.ts';
-import { CORPORA_ROOT, CORPORA_TREE, CORPORA_URL } from '../benches/js/lib/corpora.ts';
+import {
+	CORPORA_ROOT,
+	CORPORA_TREE,
+	CORPORA_URL,
+	unplaced_collections_line
+} from '../benches/js/lib/corpora.ts';
 import type {
 	corpus_missing_entries,
 	corpus_unplaced_collections
@@ -906,13 +911,8 @@ export const run_doctor = async (
 		// A collection the snapshot vendors that `COLLECTIONS` does not place is in no bench
 		// or gate view — vendored ahead of its triage, read only by the whole-snapshot sweeps.
 		// Listed so it is a standing question rather than a forgotten one.
-		const unplaced = await corpus_unplaced_collections();
-		if (unplaced.length > 0) {
-			info(
-				`${unplaced.length} snapshot collection(s) not placed (whole-snapshot sweeps only): ` +
-					unplaced.join(', ')
-			);
-		}
+		const unplaced = unplaced_collections_line(await corpus_unplaced_collections());
+		if (unplaced !== null) info(unplaced);
 	} catch (e) {
 		// The entry list is derived from the snapshot's manifest, so this is also where a
 		// checkout whose manifest this reader can't take (or a placement table naming a

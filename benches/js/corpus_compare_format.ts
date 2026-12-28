@@ -43,7 +43,7 @@ import {
 	filter_diff_context,
 	format_diff_for_terminal
 } from './lib/diff.ts';
-import { corpus_missing_entries } from './lib/corpus.ts';
+import { corpus_missing_entries, log_unplaced_collections } from './lib/corpus.ts';
 import { CorpusPinTally, grade_corpus_pins, type PinsFile } from './lib/corpus_pins.ts';
 import { type Language, LANGUAGES } from './lib/types.ts';
 import {
@@ -440,6 +440,7 @@ export async function run_corpus_compare_format(
 
 	if (use_all_repos) {
 		console.log('Comparing: the gates corpus (the ../corpora snapshot plus the prettier suites)');
+		await log_unplaced_collections();
 	} else {
 		console.log(`Comparing: ${base_path}`);
 	}

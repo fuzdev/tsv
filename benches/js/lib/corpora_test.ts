@@ -4,10 +4,18 @@
  * @module
  */
 
-import { deepStrictEqual } from 'node:assert';
+import { deepStrictEqual, strictEqual } from 'node:assert';
 import { test } from 'vitest';
 
-import { benched_own_collections } from './corpora.ts';
+import { benched_own_collections, unplaced_collections_line } from './corpora.ts';
+
+test('unplaced_collections_line: names every unplaced collection, and says nothing for none', () => {
+	strictEqual(unplaced_collections_line([]), null);
+	strictEqual(
+		unplaced_collections_line(['x', 'y']),
+		'2 snapshot collection(s) not placed (whole-snapshot sweeps only): x, y'
+	);
+});
 
 test('benched_own_collections: an own collection on the bench is refused', () => {
 	deepStrictEqual(

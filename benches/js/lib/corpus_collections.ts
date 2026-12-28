@@ -34,8 +34,9 @@ export interface CollectionPlacement {
  * The table need not name every collection the manifest vendors: one vendored ahead of
  * its triage stays out of the views and is read only by the consumers that pin no count
  * (`corpus_snapshot_dir`); `corpus_unplaced_collections` names such collections for the
- * doctor. The reverse — a name here the manifest no longer vendors — is a refusal,
- * since a view that quietly lost a collection would grade less than its pins claim.
+ * doctor and the corpus gates. The reverse — a name here the manifest no longer vendors —
+ * is a refusal, since a view that quietly lost a collection would grade less than its pins
+ * claim.
  *
  * Placing a collection re-pins every corpus count pin; benching it also moves the
  * throughput headline and the styles harvest. Order matters: entries follow this

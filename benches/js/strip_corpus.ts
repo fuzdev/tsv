@@ -45,7 +45,7 @@ import { relative, resolve } from 'node:path';
 
 import { check_node_modules } from './lib/check_node_modules.ts';
 import { CORPORA_COLLECTIONS, is_collection_path } from './lib/corpora.ts';
-import { CorpusLoader } from './lib/corpus.ts';
+import { CorpusLoader, log_unplaced_collections } from './lib/corpus.ts';
 import { STRIP_CORPUS_PINS } from './lib/gate_counts.ts';
 import { type TsvDebugProgram, TsvDebugServer } from './lib/tsv_debug_server.ts';
 
@@ -108,6 +108,7 @@ export async function run_strip_corpus(deps: StripCorpusDeps): Promise<number> {
 			`(typescript ${ORACLE_VERSIONS.typescript}); JS guard oxc-parser ` +
 			`${ORACLE_VERSIONS.oxc_parser}; ${files.length} file(s) from ${CORPORA_COLLECTIONS}`
 	);
+	await log_unplaced_collections();
 
 	const failures: Array<string> = [];
 	const accepted_fired = new Set<string>();

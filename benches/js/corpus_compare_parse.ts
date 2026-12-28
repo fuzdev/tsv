@@ -75,7 +75,7 @@ import {
 import { crash_text, is_tsv_crash } from './lib/divergence/panic_errors.ts';
 import { first_line } from './lib/error_text.ts';
 import { fixture_document } from './lib/fixture_documents.ts';
-import { corpus_missing_entries } from './lib/corpus.ts';
+import { corpus_missing_entries, log_unplaced_collections } from './lib/corpus.ts';
 import { CorpusPinTally, grade_corpus_pins, type PinsFile } from './lib/corpus_pins.ts';
 import {
 	first_difference,
@@ -791,6 +791,7 @@ export async function run_corpus_compare_parse(
 			? 'Parse-comparing: the gates corpus (the ../corpora snapshot plus the prettier suites)'
 			: `Parse-comparing: ${base_path}`
 	);
+	if (use_all_repos) await log_unplaced_collections();
 	if (filter_lang) console.log(`Filter: ${filter_lang} only`);
 	if (limit) console.log(`Limit: ${limit} files per language`);
 	if (multibyte_only) console.log('Mode: multibyte-only (offset-translation slice)');

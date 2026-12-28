@@ -56,6 +56,16 @@ export function split_collection_path(path: string): { name: string; subpath: st
 		: { name: rest.slice(0, slash), subpath: rest.slice(slash + 1) };
 }
 
+/**
+ * The line that lists the collections no bench or gate view reads, vendored ahead of their
+ * triage, or `null` when there are none. It informs and never fails a run.
+ */
+export function unplaced_collections_line(names: readonly string[]): string | null {
+	return names.length === 0
+		? null
+		: `${names.length} snapshot collection(s) not placed (whole-snapshot sweeps only): ${names.join(', ')}`;
+}
+
 /** One collection's provenance, extent and filter, as far as consumers here need them. */
 export interface CorporaCollection {
 	/** The upstream's canonical https GitHub URL. */
