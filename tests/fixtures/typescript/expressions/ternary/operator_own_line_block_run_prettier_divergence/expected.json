@@ -1,0 +1,285 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 417,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " Two block comments each on a line of its own join their branch when the conditional",
+			"start": 10,
+			"end": 96
+		},
+		{
+			"type": "Line",
+			"value": " fits on one line",
+			"start": 98,
+			"end": 117
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 133,
+			"end": 141
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 142,
+			"end": 150
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 177,
+			"end": 185
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 186,
+			"end": 194
+		},
+		{
+			"type": "Line",
+			"value": " Contrast - a conditional that breaks keeps their lines",
+			"start": 200,
+			"end": 257
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 371,
+			"end": 379
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 384,
+			"end": 392
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 416,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 407,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 119,
+					"end": 157,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 125,
+							"end": 156,
+							"id": {
+								"type": "Identifier",
+								"start": 125,
+								"end": 126,
+								"name": "a"
+							},
+							"init": {
+								"type": "ConditionalExpression",
+								"start": 129,
+								"end": 156,
+								"test": {
+									"type": "Identifier",
+									"start": 129,
+									"end": 130,
+									"name": "b"
+								},
+								"consequent": {
+									"type": "Identifier",
+									"start": 151,
+									"end": 152,
+									"name": "c",
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c1 ",
+											"start": 133,
+											"end": 141
+										},
+										{
+											"type": "Block",
+											"value": " c2 ",
+											"start": 142,
+											"end": 150
+										}
+									]
+								},
+								"alternate": {
+									"type": "Identifier",
+									"start": 155,
+									"end": 156,
+									"name": "d"
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Two block comments each on a line of its own join their branch when the conditional",
+							"start": 10,
+							"end": 96
+						},
+						{
+							"type": "Line",
+							"value": " fits on one line",
+							"start": 98,
+							"end": 117
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 159,
+					"end": 197,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 165,
+							"end": 196,
+							"id": {
+								"type": "Identifier",
+								"start": 165,
+								"end": 166,
+								"name": "e"
+							},
+							"init": {
+								"type": "ConditionalExpression",
+								"start": 169,
+								"end": 196,
+								"test": {
+									"type": "Identifier",
+									"start": 169,
+									"end": 170,
+									"name": "f"
+								},
+								"consequent": {
+									"type": "Identifier",
+									"start": 173,
+									"end": 174,
+									"name": "g"
+								},
+								"alternate": {
+									"type": "Identifier",
+									"start": 195,
+									"end": 196,
+									"name": "h",
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c1 ",
+											"start": 177,
+											"end": 185
+										},
+										{
+											"type": "Block",
+											"value": " c2 ",
+											"start": 186,
+											"end": 194
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 259,
+					"end": 406,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 265,
+							"end": 405,
+							"id": {
+								"type": "Identifier",
+								"start": 265,
+								"end": 266,
+								"name": "i"
+							},
+							"init": {
+								"type": "ConditionalExpression",
+								"start": 271,
+								"end": 405,
+								"test": {
+									"type": "LogicalExpression",
+									"start": 271,
+									"end": 365,
+									"left": {
+										"type": "Identifier",
+										"start": 271,
+										"end": 316,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									},
+									"operator": "&&",
+									"right": {
+										"type": "Identifier",
+										"start": 320,
+										"end": 365,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+									}
+								},
+								"consequent": {
+									"type": "Identifier",
+									"start": 397,
+									"end": 398,
+									"name": "j",
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c1 ",
+											"start": 371,
+											"end": 379
+										},
+										{
+											"type": "Block",
+											"value": " c2 ",
+											"start": 384,
+											"end": 392
+										}
+									]
+								},
+								"alternate": {
+									"type": "Identifier",
+									"start": 404,
+									"end": 405,
+									"name": "k"
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Contrast - a conditional that breaks keeps their lines",
+							"start": 200,
+							"end": 257
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}

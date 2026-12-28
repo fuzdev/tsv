@@ -1,0 +1,343 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 459,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " Two block comments each on a line of its own join their branch when the conditional",
+			"start": 20,
+			"end": 106
+		},
+		{
+			"type": "Line",
+			"value": " type fits on one line",
+			"start": 108,
+			"end": 132
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 157,
+			"end": 165
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 166,
+			"end": 174
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 210,
+			"end": 218
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 219,
+			"end": 227
+		},
+		{
+			"type": "Line",
+			"value": " Contrast - a conditional type that breaks keeps their lines",
+			"start": 233,
+			"end": 295
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 413,
+			"end": 421
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 426,
+			"end": 434
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 458,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 449,
+			"body": [
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 134,
+					"end": 181,
+					"id": {
+						"type": "Identifier",
+						"start": 139,
+						"end": 140,
+						"name": "A"
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 143,
+						"end": 180,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 143,
+							"end": 144,
+							"typeName": {
+								"type": "Identifier",
+								"start": 143,
+								"end": 144,
+								"name": "B"
+							}
+						},
+						"extendsType": {
+							"type": "TSTypeReference",
+							"start": 153,
+							"end": 154,
+							"typeName": {
+								"type": "Identifier",
+								"start": 153,
+								"end": 154,
+								"name": "C"
+							}
+						},
+						"trueType": {
+							"type": "TSTypeReference",
+							"start": 175,
+							"end": 176,
+							"typeName": {
+								"type": "Identifier",
+								"start": 175,
+								"end": 176,
+								"name": "D"
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 157,
+									"end": 165
+								},
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 166,
+									"end": 174
+								}
+							]
+						},
+						"falseType": {
+							"type": "TSTypeReference",
+							"start": 179,
+							"end": 180,
+							"typeName": {
+								"type": "Identifier",
+								"start": 179,
+								"end": 180,
+								"name": "E"
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Two block comments each on a line of its own join their branch when the conditional",
+							"start": 20,
+							"end": 106
+						},
+						{
+							"type": "Line",
+							"value": " type fits on one line",
+							"start": 108,
+							"end": 132
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 183,
+					"end": 230,
+					"id": {
+						"type": "Identifier",
+						"start": 188,
+						"end": 189,
+						"name": "F"
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 192,
+						"end": 229,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 192,
+							"end": 193,
+							"typeName": {
+								"type": "Identifier",
+								"start": 192,
+								"end": 193,
+								"name": "G"
+							}
+						},
+						"extendsType": {
+							"type": "TSTypeReference",
+							"start": 202,
+							"end": 203,
+							"typeName": {
+								"type": "Identifier",
+								"start": 202,
+								"end": 203,
+								"name": "H"
+							}
+						},
+						"trueType": {
+							"type": "TSTypeReference",
+							"start": 206,
+							"end": 207,
+							"typeName": {
+								"type": "Identifier",
+								"start": 206,
+								"end": 207,
+								"name": "I"
+							}
+						},
+						"falseType": {
+							"type": "TSTypeReference",
+							"start": 228,
+							"end": 229,
+							"typeName": {
+								"type": "Identifier",
+								"start": 228,
+								"end": 229,
+								"name": "J"
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 210,
+									"end": 218
+								},
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 219,
+									"end": 227
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 297,
+					"end": 448,
+					"id": {
+						"type": "Identifier",
+						"start": 302,
+						"end": 303,
+						"name": "K"
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 308,
+						"end": 447,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 308,
+							"end": 353,
+							"typeName": {
+								"type": "Identifier",
+								"start": 308,
+								"end": 353,
+								"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							}
+						},
+						"extendsType": {
+							"type": "TSTypeReference",
+							"start": 362,
+							"end": 407,
+							"typeName": {
+								"type": "Identifier",
+								"start": 362,
+								"end": 407,
+								"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+							}
+						},
+						"trueType": {
+							"type": "TSTypeReference",
+							"start": 439,
+							"end": 440,
+							"typeName": {
+								"type": "Identifier",
+								"start": 439,
+								"end": 440,
+								"name": "L"
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 413,
+									"end": 421
+								},
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 426,
+									"end": 434
+								}
+							]
+						},
+						"falseType": {
+							"type": "TSTypeReference",
+							"start": 446,
+							"end": 447,
+							"typeName": {
+								"type": "Identifier",
+								"start": 446,
+								"end": 447,
+								"name": "M"
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Contrast - a conditional type that breaks keeps their lines",
+							"start": 233,
+							"end": 295
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
