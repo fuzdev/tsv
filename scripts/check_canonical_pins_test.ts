@@ -408,6 +408,63 @@ describe('--checkouts over a present checkout', () => {
 		ok(!asked.some((a) => a.includes('merge-base')), asked.join('\n'));
 	});
 
+	test('a moved tree pin names the collections that moved, and whether each is placed', async () => {
+		const CORPORA = GATE_CHECKOUT_IDS['../corpora']!;
+		const before = `${CORPORA.commit}:${CORPORA.tree}`;
+		const after = `HEAD:${CORPORA.tree}`;
+		const listing = (entries: Record<string, string>): string =>
+			Object.entries(entries)
+				.map(([name, c]) => `040000 tree ${c.repeat(40)}\t${name}\n`)
+				.join('');
+		const drift = async (lists: Record<string, string | null>): Promise<string> => {
+			const git = fake_git((args) => {
+				if (args[0] === 'ls-tree') {
+					const list = lists[args[1]!] ?? null;
+					return list === null
+						? { code: 128, stderr: 'fatal: bad object\n' }
+						: { code: 0, stdout: list };
+				}
+				return { code: 0, stdout: args[1] === after ? `${'d'.repeat(40)}\n` : `${CORPORA.hash}\n` };
+			});
+			const run = await run_checkouts(siblings_of({ '../corpora': {} }), git);
+			vi.restoreAllMocks();
+			strictEqual(run.code, 0, run.err.join('\n'));
+			return run.out[1]!;
+		};
+		const line = (move: string): string =>
+			`  · ../corpora:${CORPORA.tree}: measured at ${CORPORA.hash}, now at ${'d'.repeat(CORPORA.hash.length)}${move} — pins: ${CORPORA.pins.join(', ')}`;
+		const pinned = listing({ runed: 'a', kit: 'b', unlisted: 'c', zzz: 'd' });
+		strictEqual(
+			await drift({
+				[before]: pinned,
+				[after]: listing({ kit: 'e', added: 'f', unlisted: '0', zzz: 'd' })
+			}),
+			line(
+				', added added (not placed), changed kit (placed), changed unlisted (not placed), removed runed (placed)'
+			)
+		);
+		// a side git can't list names nothing
+		strictEqual(await drift({ [before]: null, [after]: pinned }), line(''));
+		strictEqual(await drift({ [before]: pinned, [after]: null }), line(''));
+	});
+
+	test('a moved tree pin names no collection in a clone without the measured commit', async () => {
+		const CORPORA = GATE_CHECKOUT_IDS['../corpora']!;
+		const asked: string[] = [];
+		const git = fake_git((args) => {
+			asked.push(args.join(' '));
+			return args[1] === `HEAD:${CORPORA.tree}`
+				? { code: 0, stdout: `${'d'.repeat(40)}\n` }
+				: { code: 128, stderr: 'fatal: invalid object name\n' };
+		});
+		const run = await run_checkouts(siblings_of({ '../corpora': {} }), git);
+		strictEqual(
+			run.out[1],
+			`  · ../corpora:${CORPORA.tree}: measured at ${CORPORA.hash}, now at ${'d'.repeat(CORPORA.hash.length)} — pins: ${CORPORA.pins.join(', ')}`
+		);
+		ok(!asked.some((a) => a.startsWith('ls-tree')), asked.join('\n'));
+	});
+
 	test('a version file missing in it fails the run as a broken checkout, no pin remedy printed', async () => {
 		const git = fake_git(() => ({ code: 0, stdout: 'f'.repeat(40) }));
 		const run = await run_checkouts(siblings_of({ '../svelte': {} }), git);

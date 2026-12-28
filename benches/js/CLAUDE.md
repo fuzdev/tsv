@@ -117,7 +117,8 @@ No jsr or remote deps: everything imports npm packages by bare specifier or uses
 
 One tagged entry list (`lib/corpus.ts` `corpus_entries()`, paths relative to the project root). A tier
 names which views an entry reaches, never who wrote it: authorship is each collection's manifest
-`origin` (`own` | `third_party`). Real code is the pinned `../corpora` snapshot. `COLLECTIONS` places
+`origin` (`own` | `third_party`). Real code is the pinned `../corpora` snapshot. `COLLECTIONS`
+(`lib/corpus_collections.ts`) places
 each of its collections by name and says only whether the bench measures it — placed means gated
 either way, an `own` collection is never benched, and a bench-only slice is narrowed in the
 snapshot's manifest. Placing a collection adds rows to the two corpus pins files and moves no other

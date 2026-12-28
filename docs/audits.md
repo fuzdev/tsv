@@ -1808,7 +1808,10 @@ reverse-engineering. A moved commit pin says which way it moved, asked of the cl
 objects (`git merge-base --is-ancestor`, replace refs and grafts ignored): ahead
 of the measured commit, behind it, diverged from it, or unknown with the reason: the clone lacks
 the measured commit, the clone is shallow (its history stops at the boundary, so commits on
-either side of it would read as diverged), or git couldn't tell, in its own words. Only a deliberate pull ahead re-pins; a
+either side of it would read as diverged), or git couldn't tell, in its own words. A moved snapshot
+says which collections were added, changed or removed since the recorded commit, and whether
+`COLLECTIONS` places each (a move of unplaced ones alone moves no count), when the clone holds that
+commit. Only a deliberate pull ahead re-pins; a
 checkout behind its measured commit is moved forward, since a re-pin there would record an older
 suite. The harvests' pinned-count failures say the same first, naming any checkout they read that
 is not at its measured commit.

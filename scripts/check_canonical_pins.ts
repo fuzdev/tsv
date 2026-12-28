@@ -84,7 +84,9 @@
  * `../corpora` snapshot the id of its `collections/` tree — is also compared
  * against the id `benches/js/lib/gate_counts.ts` records it was measured at
  * (`GATE_CHECKOUT_IDS`), and a move is reported, with which way a commit moved when the clone
- * holds the measured commit (behind it is moved forward, never re-pinned). Deliberately a WARNING:
+ * holds the measured commit (behind it is moved forward, never re-pinned), or which collections of
+ * the snapshot were added, changed or removed since the recorded `commit`, and whether
+ * `COLLECTIONS` places each, when the clone holds that commit. Deliberately a WARNING:
  * the count pins are the gate — this exists so that when one trips, "the corpus
  * moved" is distinguishable from "tsv regressed" at a glance instead of by
  * reverse-engineering. An absent checkout is skipped with a note; a present one in
@@ -103,6 +105,7 @@ import { is_fs_error } from '@fuzdev/gro/fs_error.ts';
 import type { SpawnProgram } from '@fuzdev/gro/spawn.ts';
 import { is_spawn_error } from '@fuzdev/gro/spawn_error.ts';
 
+import { is_placed_collection } from '../benches/js/lib/corpus_collections.ts';
 import { GATE_CHECKOUT_IDS } from '../benches/js/lib/gate_counts.ts';
 import { BROKEN_CHECKOUT, UNREAD_CHECKOUT_REMEDY } from './sibling_text.ts';
 import { format_error_detail } from '@fuzdev/gro/error_detail.ts';
@@ -372,6 +375,51 @@ const ask_git = async (
 			failed: `git ${args.join(' ')} failed: ${format_error_detail(error)}`
 		};
 	}
+};
+
+/** The entries of `tree` at `rev`, each name with its object id, or `null` when git can't list them. */
+const list_tree = async (
+	git: SpawnProgram,
+	cwd: FsReadDir,
+	rev: string,
+	tree: string
+): Promise<Map<string, string> | null> => {
+	const answer = await ask_git(git, cwd, ['ls-tree', `${rev}:${tree}`]);
+	if ('failed' in answer || answer.code !== 0) return null;
+	const entries = new Map<string, string>();
+	for (const line of answer.stdout.split('\n')) {
+		const m = /^\d+ \w+ ([0-9a-f]+)\t(.+)$/.exec(line);
+		if (m) entries.set(m[2]!, m[1]!);
+	}
+	return entries;
+};
+
+/**
+ * Which collections beneath `tree` differ between `commit` and `HEAD`, as the drift line says
+ * it (`added a (not placed), changed b (placed)`), or `null` when git can't list either side.
+ */
+const moved_collections = async (
+	git: SpawnProgram,
+	cwd: FsReadDir,
+	commit: string,
+	tree: string
+): Promise<string | null> => {
+	const before = await list_tree(git, cwd, commit, tree);
+	const after = await list_tree(git, cwd, 'HEAD', tree);
+	if (before === null || after === null) return null;
+	const moves = [
+		...[...after.keys()].filter((n) => !before.has(n)).map((n) => ['added', n] as const),
+		...[...after]
+			.filter(([n, id]) => (before.get(n) ?? id) !== id)
+			.map(([n]) => ['changed', n] as const),
+		...[...before.keys()].filter((n) => !after.has(n)).map((n) => ['removed', n] as const)
+	];
+	if (moves.length === 0) return null;
+	return moves
+		.map(
+			([verb, name]) => `${verb} ${name} (${is_placed_collection(name) ? 'placed' : 'not placed'})`
+		)
+		.join(', ');
 };
 
 /** How a drift line says git couldn't place a move, with git's words or its ending. */
@@ -666,6 +714,7 @@ export async function run_check_canonical_pins(
 				// A recorded commit is what the PGO training fetches, so its tree must BE the pin —
 				// a fact about the two recorded ids, not about this checkout, hence a failure. The
 				// checkout's HEAD read, so git works there: a clone without the commit is noted.
+				let holds_measured = false;
 				if (commit !== undefined && tree !== undefined) {
 					const commit_tree = await rev_parse(git, siblings, repo, `${commit}:${tree}`);
 					if (!('id' in commit_tree)) {
@@ -675,16 +724,24 @@ export async function run_check_canonical_pins(
 							`${what}: the recorded commit ${commit.slice(0, 12)} holds ${tree} ${commit_tree.id.slice(0, hash.length)}, ` +
 								`not the pinned ${hash} — re-record GATE_CHECKOUT_IDS' commit with its tree`
 						);
+					} else {
+						holds_measured = true;
 					}
 				}
 				// The recorded ids are abbreviated, so compare on the prefix.
 				if (!current.id.startsWith(hash)) {
-					// a tree id has no history to place it in, so only a commit pin says which way
-					const cwd = tree === undefined ? await siblings.open(repo) : null;
-					const direction =
-						cwd === null ? '' : `, ${await drift_direction(git, cwd, hash, current.id)}`;
+					// a tree id has no history to place it in, so only a commit pin says which way; a
+					// tree pin says which collections moved, where the clone holds the measured commit
+					const cwd = await siblings.open(repo);
+					let move: string | null = null;
+					if (cwd !== null && tree === undefined) {
+						move = await drift_direction(git, cwd, hash, current.id);
+					} else if (cwd !== null && tree !== undefined && commit !== undefined && holds_measured) {
+						move = await moved_collections(git, cwd, commit, tree);
+					}
 					drifted.push(
-						`${what}: measured at ${hash}, now at ${current.id.slice(0, hash.length)}${direction} — pins: ${pins.join(', ')}`
+						`${what}: measured at ${hash}, now at ${current.id.slice(0, hash.length)}` +
+							`${move === null ? '' : `, ${move}`} — pins: ${pins.join(', ')}`
 					);
 				}
 			}

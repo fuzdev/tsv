@@ -2,7 +2,7 @@
  * Corpus loading for benchmarks and comparison.
  *
  * One tagged entry list (`corpus_entries` — the `../corpora` snapshot's collections,
- * each placed by `COLLECTIONS` and spelled from the snapshot's own
+ * each placed by `COLLECTIONS` (`corpus_collections.ts`) and spelled from the snapshot's own
  * manifest, plus the pinned suite checkouts and the derived caches), four views:
  *
  * - `perf` — real-world third-party code only (the `benched` collections of the
@@ -59,6 +59,11 @@ import {
 	split_collection_path
 } from './corpora.ts';
 import { load_corpora_manifest } from './corpora_manifest.ts';
+import {
+	type CollectionPlacement,
+	COLLECTIONS,
+	is_placed_collection
+} from './corpus_collections.ts';
 import { clone_hint } from './corpus_repos.ts';
 import { PRETTIER_JSX_PIN, SVELTE_REJECTS_PIN } from './gate_counts.ts';
 import {
@@ -532,93 +537,6 @@ export async function* stream_entry_candidate(dir: string): AsyncGenerator<Sourc
 /** The tiers a snapshot collection's entries land in — the `CorpusTier`s read from `../corpora`. */
 type SnapshotTier = Extract<CorpusTier, 'benched' | 'gated'>;
 
-/**
- * How one placed collection reaches the views: `perf: true` benches it, `false` gates it
- * without benching it. Whole collections only — a bench-only slice is narrowed in the
- * snapshot's manifest, not here.
- */
-interface CollectionPlacement {
-	perf: boolean;
-}
-
-/**
- * Every snapshot collection a bench or gate view reads, by collection name — the ONE
- * table that places a collection, and the only thing it says is whether the bench
- * measures it: placed means gated (`gates`) and swept (`robustness`), and `perf` opts
- * the collection onto the bench as well (`TIERS_BY_VIEW`). Who wrote a collection, and
- * which formatter shaped it, are not spelled here — the manifest's `origin` and
- * `shaped_by` say them — but the origin bounds the answer: the
- * bench measures third-party code alone, so an `own` collection placed `perf: true` is a
- * refusal (`build_catalog`). The entries themselves are DERIVED
- * from the snapshot's manifest (`corpus_entries`): one per `subpath` the manifest names
- * for the collection, so an upstream's layout is spelled once, in the snapshot's own
- * recipe (language-tools alone has six subpaths), and a collection whose layout moves
- * upstream re-spells nothing here.
- *
- * The table need not name every collection the manifest vendors: one vendored ahead of
- * its triage stays out of the views and is read only by the consumers that pin no count
- * (`corpus_snapshot_dir`); `corpus_unplaced_collections` names such collections for the
- * doctor. The reverse — a name here the manifest no longer vendors — is a refusal,
- * since a view that quietly lost a collection would grade less than its pins claim.
- *
- * Placing a collection re-pins every corpus count pin; benching it also moves the
- * throughput headline and the styles harvest. Order matters: entries follow this
- * table, and the perf view's entry list is part of the styles harvest's stamp.
- */
-const COLLECTIONS: Record<string, CollectionPlacement> = {
-	// The author's own code (manifest `origin: own`) — gated and swept, NOT benched: it is
-	// reserved as the training input for profile-guided native builds, and a throughput
-	// number measured over a binary's own training input would grade the training rather
-	// than the engine.
-	// Large apps
-	zzz: { perf: false },
-	// Fuz ecosystem
-	fuz_app: { perf: false },
-	fuz_blog: { perf: false },
-	fuz_code: { perf: false },
-	fuz_css: { perf: false },
-	'docs.fuz.dev': { perf: false },
-	fuz_repos: { perf: false },
-	fuz_template: { perf: false },
-	fuz_ui: { perf: false },
-	fuz_util: { perf: false },
-	mdz: { perf: false },
-	// Build tooling
-	gro: { perf: false },
-	'svelte-docinfo': { perf: false },
-	'tsv.fuz.dev': { perf: false },
-	// Personal sites (public repos beyond the fuz ecosystem)
-	'ryanatkn.com': { perf: false },
-	// Personal apps
-	earbetter: { perf: false },
-	cosmicplayground: { perf: false },
-	// Everything below is third-party (`origin: third_party`) — the bench's corpus.
-	// Upstream framework source — each subpath a reviewed package `src/` tree, never a
-	// whole monorepo, so build output and scaffolding stay out
-	kit: { perf: true },
-	svelte: { perf: true },
-	'svelte.dev': { perf: true },
-	// Svelte libraries and tooling, and the CSS libraries daisyui and open-props
-	'flowbite-svelte': { perf: true },
-	layerchart: { perf: true },
-	layercake: { perf: true },
-	'svelte-ux': { perf: true },
-	'svelte-maplibre': { perf: true },
-	'language-tools': { perf: true },
-	'bits-ui': { perf: true },
-	'shadcn-svelte': { perf: true },
-	skeleton: { perf: true },
-	xyflow: { perf: true },
-	threlte: { perf: true },
-	runed: { perf: true },
-	daisyui: { perf: true },
-	'open-props': { perf: true },
-	// Neutral TypeScript the formatter benchmarks elsewhere compare on
-	'typescript-parser': { perf: true },
-	storybook: { perf: true },
-	continue: { perf: true }
-};
-
 /** The tier a placed collection's entries land in. */
 function snapshot_tier(placement: CollectionPlacement): SnapshotTier {
 	return placement.perf ? 'benched' : 'gated';
@@ -756,7 +674,7 @@ async function build_catalog(): Promise<CorpusCatalog> {
 				path: `../${name}/${subpath}`
 			}))
 		);
-	const unplaced = [...collections.keys()].filter((name) => !(name in COLLECTIONS));
+	const unplaced = [...collections.keys()].filter((name) => !is_placed_collection(name));
 	const origins = new Map([...collections].map(([name, c]) => [name, c.origin]));
 	return {
 		entries: assemble_entries(snapshot_entries, live_trees),
