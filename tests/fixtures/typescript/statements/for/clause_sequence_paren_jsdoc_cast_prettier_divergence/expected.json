@@ -1,0 +1,624 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 802,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A JSDoc type in the pair around a sequence's first operand casts nothing. Ahead of the",
+			"start": 10,
+			"end": 99
+		},
+		{
+			"type": "Line",
+			"value": " sequence's pair it would cast the sequence, so it stays inside, against the operand",
+			"start": 101,
+			"end": 187
+		},
+		{
+			"type": "Block",
+			"value": "* @type {A} ",
+			"start": 214,
+			"end": 230
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 236,
+			"end": 241
+		},
+		{
+			"type": "Line",
+			"value": " The comment ahead of it still leads the pair",
+			"start": 270,
+			"end": 317
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 338,
+			"end": 343
+		},
+		{
+			"type": "Block",
+			"value": "* @type {A} ",
+			"start": 353,
+			"end": 369
+		},
+		{
+			"type": "Line",
+			"value": " c3",
+			"start": 375,
+			"end": 380
+		},
+		{
+			"type": "Line",
+			"value": " An operand that prints a pair of its own holds it inside that pair",
+			"start": 409,
+			"end": 478
+		},
+		{
+			"type": "Block",
+			"value": "* @type {A} ",
+			"start": 506,
+			"end": 522
+		},
+		{
+			"type": "Line",
+			"value": " c4",
+			"start": 533,
+			"end": 538
+		},
+		{
+			"type": "Block",
+			"value": "* @type {A} ",
+			"start": 592,
+			"end": 608
+		},
+		{
+			"type": "Line",
+			"value": " c5",
+			"start": 618,
+			"end": 623
+		},
+		{
+			"type": "Line",
+			"value": " CONTROL: a cast of the operand still casts the operand",
+			"start": 652,
+			"end": 709
+		},
+		{
+			"type": "Block",
+			"value": "* @type {A} ",
+			"start": 736,
+			"end": 752
+		},
+		{
+			"type": "Line",
+			"value": " c6",
+			"start": 760,
+			"end": 765
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 801,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 792,
+			"body": [
+				{
+					"type": "ForStatement",
+					"start": 189,
+					"end": 267,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 197,
+						"end": 246,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 201,
+								"end": 246,
+								"id": {
+									"type": "Identifier",
+									"start": 201,
+									"end": 202,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 231,
+									"end": 235,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 231,
+											"end": 232,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 234,
+											"end": 235,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": "* @type {A} ",
+											"start": 214,
+											"end": 230
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c1",
+											"start": 236,
+											"end": 241
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 255,
+						"end": 267,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 259,
+								"end": 264,
+								"expression": {
+									"type": "CallExpression",
+									"start": 259,
+									"end": 263,
+									"callee": {
+										"type": "Identifier",
+										"start": 259,
+										"end": 261,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A JSDoc type in the pair around a sequence's first operand casts nothing. Ahead of the",
+							"start": 10,
+							"end": 99
+						},
+						{
+							"type": "Line",
+							"value": " sequence's pair it would cast the sequence, so it stays inside, against the operand",
+							"start": 101,
+							"end": 187
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 319,
+					"end": 406,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 327,
+						"end": 385,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 331,
+								"end": 385,
+								"id": {
+									"type": "Identifier",
+									"start": 331,
+									"end": 332,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 370,
+									"end": 374,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 370,
+											"end": 371,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 373,
+											"end": 374,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c2",
+											"start": 338,
+											"end": 343
+										},
+										{
+											"type": "Block",
+											"value": "* @type {A} ",
+											"start": 353,
+											"end": 369
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c3",
+											"start": 375,
+											"end": 380
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 394,
+						"end": 406,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 398,
+								"end": 403,
+								"expression": {
+									"type": "CallExpression",
+									"start": 398,
+									"end": 402,
+									"callee": {
+										"type": "Identifier",
+										"start": 398,
+										"end": 400,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The comment ahead of it still leads the pair",
+							"start": 270,
+							"end": 317
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 480,
+					"end": 564,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 488,
+						"end": 543,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 492,
+								"end": 543,
+								"id": {
+									"type": "Identifier",
+									"start": 492,
+									"end": 493,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 505,
+									"end": 532,
+									"expressions": [
+										{
+											"type": "AssignmentExpression",
+											"start": 523,
+											"end": 528,
+											"operator": "=",
+											"left": {
+												"type": "Identifier",
+												"start": 523,
+												"end": 524,
+												"name": "a"
+											},
+											"right": {
+												"type": "Identifier",
+												"start": 527,
+												"end": 528,
+												"name": "b"
+											},
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": "* @type {A} ",
+													"start": 506,
+													"end": 522
+												}
+											]
+										},
+										{
+											"type": "Identifier",
+											"start": 531,
+											"end": 532,
+											"name": "c"
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c4",
+											"start": 533,
+											"end": 538
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 552,
+						"end": 564,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 556,
+								"end": 561,
+								"expression": {
+									"type": "CallExpression",
+									"start": 556,
+									"end": 560,
+									"callee": {
+										"type": "Identifier",
+										"start": 556,
+										"end": 558,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An operand that prints a pair of its own holds it inside that pair",
+							"start": 409,
+							"end": 478
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 566,
+					"end": 649,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 574,
+						"end": 628,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 578,
+								"end": 628,
+								"id": {
+									"type": "Identifier",
+									"start": 578,
+									"end": 579,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 591,
+									"end": 617,
+									"expressions": [
+										{
+											"type": "SequenceExpression",
+											"start": 609,
+											"end": 613,
+											"expressions": [
+												{
+													"type": "Identifier",
+													"start": 609,
+													"end": 610,
+													"name": "a"
+												},
+												{
+													"type": "Identifier",
+													"start": 612,
+													"end": 613,
+													"name": "b"
+												}
+											],
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": "* @type {A} ",
+													"start": 592,
+													"end": 608
+												}
+											]
+										},
+										{
+											"type": "Identifier",
+											"start": 616,
+											"end": 617,
+											"name": "c"
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c5",
+											"start": 618,
+											"end": 623
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 637,
+						"end": 649,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 641,
+								"end": 646,
+								"expression": {
+									"type": "CallExpression",
+									"start": 641,
+									"end": 645,
+									"callee": {
+										"type": "Identifier",
+										"start": 641,
+										"end": 643,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "ForStatement",
+					"start": 711,
+					"end": 791,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 719,
+						"end": 770,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 723,
+								"end": 770,
+								"id": {
+									"type": "Identifier",
+									"start": 723,
+									"end": 724,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 753,
+									"end": 759,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 754,
+											"end": 755,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 758,
+											"end": 759,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": "* @type {A} ",
+											"start": 736,
+											"end": 752
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c6",
+											"start": 760,
+											"end": 765
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 779,
+						"end": 791,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 783,
+								"end": 788,
+								"expression": {
+									"type": "CallExpression",
+									"start": 783,
+									"end": 787,
+									"callee": {
+										"type": "Identifier",
+										"start": 783,
+										"end": 785,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " CONTROL: a cast of the operand still casts the operand",
+							"start": 652,
+							"end": 709
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}

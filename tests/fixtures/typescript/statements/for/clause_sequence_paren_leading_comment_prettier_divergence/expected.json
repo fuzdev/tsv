@@ -1,0 +1,1939 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1960,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A comment on its own line ahead of a sequence's first operand leads the pair the",
+			"start": 20,
+			"end": 103
+		},
+		{
+			"type": "Line",
+			"value": " sequence prints, while a line comment after its last operand holds the pair open",
+			"start": 105,
+			"end": 188
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 209,
+			"end": 214
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 235,
+			"end": 240
+		},
+		{
+			"type": "Line",
+			"value": " A block, a JSDoc block and a run",
+			"start": 269,
+			"end": 304
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 325,
+			"end": 333
+		},
+		{
+			"type": "Line",
+			"value": " c4",
+			"start": 348,
+			"end": 353
+		},
+		{
+			"type": "Block",
+			"value": "*\n * c5\n ",
+			"start": 400,
+			"end": 419
+		},
+		{
+			"type": "Line",
+			"value": " c6",
+			"start": 438,
+			"end": 443
+		},
+		{
+			"type": "Line",
+			"value": " c7",
+			"start": 490,
+			"end": 495
+		},
+		{
+			"type": "Line",
+			"value": " c8",
+			"start": 499,
+			"end": 504
+		},
+		{
+			"type": "Line",
+			"value": " c9",
+			"start": 525,
+			"end": 530
+		},
+		{
+			"type": "Line",
+			"value": " Ahead of another declarator",
+			"start": 559,
+			"end": 589
+		},
+		{
+			"type": "Line",
+			"value": " c10",
+			"start": 611,
+			"end": 617
+		},
+		{
+			"type": "Line",
+			"value": " c11",
+			"start": 640,
+			"end": 646
+		},
+		{
+			"type": "Line",
+			"value": " An assignment in each clause",
+			"start": 686,
+			"end": 717
+		},
+		{
+			"type": "Line",
+			"value": " c12",
+			"start": 734,
+			"end": 740
+		},
+		{
+			"type": "Line",
+			"value": " c13",
+			"start": 761,
+			"end": 767
+		},
+		{
+			"type": "Line",
+			"value": " c14",
+			"start": 815,
+			"end": 821
+		},
+		{
+			"type": "Line",
+			"value": " c15",
+			"start": 842,
+			"end": 848
+		},
+		{
+			"type": "Line",
+			"value": " c16",
+			"start": 896,
+			"end": 902
+		},
+		{
+			"type": "Line",
+			"value": " c17",
+			"start": 923,
+			"end": 929
+		},
+		{
+			"type": "Line",
+			"value": " The last operand of a sequence clause",
+			"start": 953,
+			"end": 993
+		},
+		{
+			"type": "Line",
+			"value": " c18",
+			"start": 1009,
+			"end": 1015
+		},
+		{
+			"type": "Line",
+			"value": " c19",
+			"start": 1036,
+			"end": 1042
+		},
+		{
+			"type": "Line",
+			"value": " A comment ahead of the author's own pair, and one in each of two nested pairs",
+			"start": 1071,
+			"end": 1151
+		},
+		{
+			"type": "Line",
+			"value": " c20",
+			"start": 1169,
+			"end": 1175
+		},
+		{
+			"type": "Line",
+			"value": " c21",
+			"start": 1179,
+			"end": 1185
+		},
+		{
+			"type": "Line",
+			"value": " c22",
+			"start": 1206,
+			"end": 1212
+		},
+		{
+			"type": "Line",
+			"value": " c23",
+			"start": 1259,
+			"end": 1265
+		},
+		{
+			"type": "Line",
+			"value": " c24",
+			"start": 1269,
+			"end": 1275
+		},
+		{
+			"type": "Line",
+			"value": " c25",
+			"start": 1296,
+			"end": 1302
+		},
+		{
+			"type": "Line",
+			"value": " Below a member or a call that is the first operand",
+			"start": 1331,
+			"end": 1384
+		},
+		{
+			"type": "Line",
+			"value": " c26",
+			"start": 1405,
+			"end": 1411
+		},
+		{
+			"type": "Line",
+			"value": " c27",
+			"start": 1428,
+			"end": 1434
+		},
+		{
+			"type": "Line",
+			"value": " c28",
+			"start": 1481,
+			"end": 1487
+		},
+		{
+			"type": "Line",
+			"value": " c29",
+			"start": 1504,
+			"end": 1510
+		},
+		{
+			"type": "Line",
+			"value": " A block on the line of a pair of the operand's own leads the sequence's pair",
+			"start": 1539,
+			"end": 1618
+		},
+		{
+			"type": "Block",
+			"value": " c30 ",
+			"start": 1639,
+			"end": 1648
+		},
+		{
+			"type": "Line",
+			"value": " c31",
+			"start": 1660,
+			"end": 1666
+		},
+		{
+			"type": "Line",
+			"value": " A bundler annotation",
+			"start": 1695,
+			"end": 1718
+		},
+		{
+			"type": "Block",
+			"value": " @__PURE__ ",
+			"start": 1739,
+			"end": 1754
+		},
+		{
+			"type": "Line",
+			"value": " c34",
+			"start": 1771,
+			"end": 1777
+		},
+		{
+			"type": "Line",
+			"value": " CONTROL: a block glued to the operand itself stays inside the pair",
+			"start": 1806,
+			"end": 1875
+		},
+		{
+			"type": "Block",
+			"value": " c32 ",
+			"start": 1902,
+			"end": 1911
+		},
+		{
+			"type": "Line",
+			"value": " c33",
+			"start": 1917,
+			"end": 1923
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1959,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1950,
+			"body": [
+				{
+					"type": "ForStatement",
+					"start": 190,
+					"end": 266,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 198,
+						"end": 245,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 202,
+								"end": 245,
+								"id": {
+									"type": "Identifier",
+									"start": 202,
+									"end": 203,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 224,
+									"end": 234,
+									"expressions": [
+										{
+											"type": "AssignmentExpression",
+											"start": 225,
+											"end": 230,
+											"operator": "=",
+											"left": {
+												"type": "Identifier",
+												"start": 225,
+												"end": 226,
+												"name": "a"
+											},
+											"right": {
+												"type": "Identifier",
+												"start": 229,
+												"end": 230,
+												"name": "b"
+											}
+										},
+										{
+											"type": "Identifier",
+											"start": 233,
+											"end": 234,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c1",
+											"start": 209,
+											"end": 214
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c2",
+											"start": 235,
+											"end": 240
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 254,
+						"end": 266,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 258,
+								"end": 263,
+								"expression": {
+									"type": "CallExpression",
+									"start": 258,
+									"end": 262,
+									"callee": {
+										"type": "Identifier",
+										"start": 258,
+										"end": 260,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A comment on its own line ahead of a sequence's first operand leads the pair the",
+							"start": 20,
+							"end": 103
+						},
+						{
+							"type": "Line",
+							"value": " sequence prints, while a line comment after its last operand holds the pair open",
+							"start": 105,
+							"end": 188
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 306,
+					"end": 379,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 314,
+						"end": 358,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 318,
+								"end": 358,
+								"id": {
+									"type": "Identifier",
+									"start": 318,
+									"end": 319,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 343,
+									"end": 347,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 343,
+											"end": 344,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 346,
+											"end": 347,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c3 ",
+											"start": 325,
+											"end": 333
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c4",
+											"start": 348,
+											"end": 353
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 367,
+						"end": 379,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 371,
+								"end": 376,
+								"expression": {
+									"type": "CallExpression",
+									"start": 371,
+									"end": 375,
+									"callee": {
+										"type": "Identifier",
+										"start": 371,
+										"end": 373,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A block, a JSDoc block and a run",
+							"start": 269,
+							"end": 304
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 381,
+					"end": 469,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 389,
+						"end": 448,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 393,
+								"end": 448,
+								"id": {
+									"type": "Identifier",
+									"start": 393,
+									"end": 394,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 429,
+									"end": 437,
+									"expressions": [
+										{
+											"type": "BinaryExpression",
+											"start": 429,
+											"end": 434,
+											"left": {
+												"type": "Identifier",
+												"start": 429,
+												"end": 430,
+												"name": "a"
+											},
+											"operator": "<",
+											"right": {
+												"type": "Identifier",
+												"start": 433,
+												"end": 434,
+												"name": "b"
+											}
+										},
+										{
+											"type": "Identifier",
+											"start": 436,
+											"end": 437,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": "*\n * c5\n ",
+											"start": 400,
+											"end": 419
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c6",
+											"start": 438,
+											"end": 443
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 457,
+						"end": 469,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 461,
+								"end": 466,
+								"expression": {
+									"type": "CallExpression",
+									"start": 461,
+									"end": 465,
+									"callee": {
+										"type": "Identifier",
+										"start": 461,
+										"end": 463,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "ForStatement",
+					"start": 471,
+					"end": 556,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 479,
+						"end": 535,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 483,
+								"end": 535,
+								"id": {
+									"type": "Identifier",
+									"start": 483,
+									"end": 484,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 514,
+									"end": 524,
+									"expressions": [
+										{
+											"type": "AssignmentExpression",
+											"start": 515,
+											"end": 520,
+											"operator": "=",
+											"left": {
+												"type": "Identifier",
+												"start": 515,
+												"end": 516,
+												"name": "a"
+											},
+											"right": {
+												"type": "Identifier",
+												"start": 519,
+												"end": 520,
+												"name": "b"
+											}
+										},
+										{
+											"type": "Identifier",
+											"start": 523,
+											"end": 524,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c7",
+											"start": 490,
+											"end": 495
+										},
+										{
+											"type": "Line",
+											"value": " c8",
+											"start": 499,
+											"end": 504
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c9",
+											"start": 525,
+											"end": 530
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 544,
+						"end": 556,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 548,
+								"end": 553,
+								"expression": {
+									"type": "CallExpression",
+									"start": 548,
+									"end": 552,
+									"callee": {
+										"type": "Identifier",
+										"start": 548,
+										"end": 550,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "ForStatement",
+					"start": 591,
+					"end": 683,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 599,
+						"end": 662,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 603,
+								"end": 652,
+								"id": {
+									"type": "Identifier",
+									"start": 603,
+									"end": 604,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 629,
+									"end": 639,
+									"expressions": [
+										{
+											"type": "AssignmentExpression",
+											"start": 630,
+											"end": 635,
+											"operator": "=",
+											"left": {
+												"type": "Identifier",
+												"start": 630,
+												"end": 631,
+												"name": "a"
+											},
+											"right": {
+												"type": "Identifier",
+												"start": 634,
+												"end": 635,
+												"name": "b"
+											}
+										},
+										{
+											"type": "Identifier",
+											"start": 638,
+											"end": 639,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c10",
+											"start": 611,
+											"end": 617
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c11",
+											"start": 640,
+											"end": 646
+										}
+									]
+								}
+							},
+							{
+								"type": "VariableDeclarator",
+								"start": 657,
+								"end": 662,
+								"id": {
+									"type": "Identifier",
+									"start": 657,
+									"end": 658,
+									"name": "j"
+								},
+								"init": {
+									"type": "Literal",
+									"start": 661,
+									"end": 662,
+									"value": 0,
+									"raw": "0"
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 671,
+						"end": 683,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 675,
+								"end": 680,
+								"expression": {
+									"type": "CallExpression",
+									"start": 675,
+									"end": 679,
+									"callee": {
+										"type": "Identifier",
+										"start": 675,
+										"end": 677,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Ahead of another declarator",
+							"start": 559,
+							"end": 589
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 719,
+					"end": 793,
+					"init": {
+						"type": "AssignmentExpression",
+						"start": 727,
+						"end": 772,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 727,
+							"end": 728,
+							"name": "i"
+						},
+						"right": {
+							"type": "SequenceExpression",
+							"start": 750,
+							"end": 760,
+							"expressions": [
+								{
+									"type": "AssignmentExpression",
+									"start": 751,
+									"end": 756,
+									"operator": "=",
+									"left": {
+										"type": "Identifier",
+										"start": 751,
+										"end": 752,
+										"name": "a"
+									},
+									"right": {
+										"type": "Identifier",
+										"start": 755,
+										"end": 756,
+										"name": "b"
+									}
+								},
+								{
+									"type": "Identifier",
+									"start": 759,
+									"end": 760,
+									"name": "c"
+								}
+							],
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " c12",
+									"start": 734,
+									"end": 740
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c13",
+									"start": 761,
+									"end": 767
+								}
+							]
+						}
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 781,
+						"end": 793,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 785,
+								"end": 790,
+								"expression": {
+									"type": "CallExpression",
+									"start": 785,
+									"end": 789,
+									"callee": {
+										"type": "Identifier",
+										"start": 785,
+										"end": 787,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An assignment in each clause",
+							"start": 686,
+							"end": 717
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 795,
+					"end": 871,
+					"init": null,
+					"test": {
+						"type": "AssignmentExpression",
+						"start": 808,
+						"end": 853,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 808,
+							"end": 809,
+							"name": "i"
+						},
+						"right": {
+							"type": "SequenceExpression",
+							"start": 831,
+							"end": 841,
+							"expressions": [
+								{
+									"type": "AssignmentExpression",
+									"start": 832,
+									"end": 837,
+									"operator": "=",
+									"left": {
+										"type": "Identifier",
+										"start": 832,
+										"end": 833,
+										"name": "a"
+									},
+									"right": {
+										"type": "Identifier",
+										"start": 836,
+										"end": 837,
+										"name": "b"
+									}
+								},
+								{
+									"type": "Identifier",
+									"start": 840,
+									"end": 841,
+									"name": "c"
+								}
+							],
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " c14",
+									"start": 815,
+									"end": 821
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c15",
+									"start": 842,
+									"end": 848
+								}
+							]
+						}
+					},
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 859,
+						"end": 871,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 863,
+								"end": 868,
+								"expression": {
+									"type": "CallExpression",
+									"start": 863,
+									"end": 867,
+									"callee": {
+										"type": "Identifier",
+										"start": 863,
+										"end": 865,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "ForStatement",
+					"start": 873,
+					"end": 950,
+					"init": null,
+					"test": null,
+					"update": {
+						"type": "AssignmentExpression",
+						"start": 889,
+						"end": 934,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 889,
+							"end": 890,
+							"name": "i"
+						},
+						"right": {
+							"type": "SequenceExpression",
+							"start": 912,
+							"end": 922,
+							"expressions": [
+								{
+									"type": "AssignmentExpression",
+									"start": 913,
+									"end": 918,
+									"operator": "=",
+									"left": {
+										"type": "Identifier",
+										"start": 913,
+										"end": 914,
+										"name": "a"
+									},
+									"right": {
+										"type": "Identifier",
+										"start": 917,
+										"end": 918,
+										"name": "b"
+									}
+								},
+								{
+									"type": "Identifier",
+									"start": 921,
+									"end": 922,
+									"name": "c"
+								}
+							],
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " c16",
+									"start": 896,
+									"end": 902
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c17",
+									"start": 923,
+									"end": 929
+								}
+							]
+						}
+					},
+					"body": {
+						"type": "BlockStatement",
+						"start": 938,
+						"end": 950,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 942,
+								"end": 947,
+								"expression": {
+									"type": "CallExpression",
+									"start": 942,
+									"end": 946,
+									"callee": {
+										"type": "Identifier",
+										"start": 942,
+										"end": 944,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "ForStatement",
+					"start": 995,
+					"end": 1068,
+					"init": {
+						"type": "SequenceExpression",
+						"start": 1003,
+						"end": 1047,
+						"expressions": [
+							{
+								"type": "Identifier",
+								"start": 1003,
+								"end": 1004,
+								"name": "x"
+							},
+							{
+								"type": "SequenceExpression",
+								"start": 1025,
+								"end": 1035,
+								"expressions": [
+									{
+										"type": "AssignmentExpression",
+										"start": 1026,
+										"end": 1031,
+										"operator": "=",
+										"left": {
+											"type": "Identifier",
+											"start": 1026,
+											"end": 1027,
+											"name": "a"
+										},
+										"right": {
+											"type": "Identifier",
+											"start": 1030,
+											"end": 1031,
+											"name": "b"
+										}
+									},
+									{
+										"type": "Identifier",
+										"start": 1034,
+										"end": 1035,
+										"name": "c"
+									}
+								],
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c18",
+										"start": 1009,
+										"end": 1015
+									}
+								],
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c19",
+										"start": 1036,
+										"end": 1042
+									}
+								]
+							}
+						]
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 1056,
+						"end": 1068,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 1060,
+								"end": 1065,
+								"expression": {
+									"type": "CallExpression",
+									"start": 1060,
+									"end": 1064,
+									"callee": {
+										"type": "Identifier",
+										"start": 1060,
+										"end": 1062,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The last operand of a sequence clause",
+							"start": 953,
+							"end": 993
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 1153,
+					"end": 1238,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 1161,
+						"end": 1217,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 1165,
+								"end": 1217,
+								"id": {
+									"type": "Identifier",
+									"start": 1165,
+									"end": 1166,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 1195,
+									"end": 1205,
+									"expressions": [
+										{
+											"type": "AssignmentExpression",
+											"start": 1196,
+											"end": 1201,
+											"operator": "=",
+											"left": {
+												"type": "Identifier",
+												"start": 1196,
+												"end": 1197,
+												"name": "a"
+											},
+											"right": {
+												"type": "Identifier",
+												"start": 1200,
+												"end": 1201,
+												"name": "b"
+											}
+										},
+										{
+											"type": "Identifier",
+											"start": 1204,
+											"end": 1205,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c20",
+											"start": 1169,
+											"end": 1175
+										},
+										{
+											"type": "Line",
+											"value": " c21",
+											"start": 1179,
+											"end": 1185
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c22",
+											"start": 1206,
+											"end": 1212
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 1226,
+						"end": 1238,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 1230,
+								"end": 1235,
+								"expression": {
+									"type": "CallExpression",
+									"start": 1230,
+									"end": 1234,
+									"callee": {
+										"type": "Identifier",
+										"start": 1230,
+										"end": 1232,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A comment ahead of the author's own pair, and one in each of two nested pairs",
+							"start": 1071,
+							"end": 1151
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 1240,
+					"end": 1328,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 1248,
+						"end": 1307,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 1252,
+								"end": 1307,
+								"id": {
+									"type": "Identifier",
+									"start": 1252,
+									"end": 1253,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 1285,
+									"end": 1295,
+									"expressions": [
+										{
+											"type": "AssignmentExpression",
+											"start": 1286,
+											"end": 1291,
+											"operator": "=",
+											"left": {
+												"type": "Identifier",
+												"start": 1286,
+												"end": 1287,
+												"name": "a"
+											},
+											"right": {
+												"type": "Identifier",
+												"start": 1290,
+												"end": 1291,
+												"name": "b"
+											}
+										},
+										{
+											"type": "Identifier",
+											"start": 1294,
+											"end": 1295,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c23",
+											"start": 1259,
+											"end": 1265
+										},
+										{
+											"type": "Line",
+											"value": " c24",
+											"start": 1269,
+											"end": 1275
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c25",
+											"start": 1296,
+											"end": 1302
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 1316,
+						"end": 1328,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 1320,
+								"end": 1325,
+								"expression": {
+									"type": "CallExpression",
+									"start": 1320,
+									"end": 1324,
+									"callee": {
+										"type": "Identifier",
+										"start": 1320,
+										"end": 1322,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "ForStatement",
+					"start": 1386,
+					"end": 1460,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 1394,
+						"end": 1439,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 1398,
+								"end": 1439,
+								"id": {
+									"type": "Identifier",
+									"start": 1398,
+									"end": 1399,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 1421,
+									"end": 1427,
+									"expressions": [
+										{
+											"type": "MemberExpression",
+											"start": 1421,
+											"end": 1424,
+											"object": {
+												"type": "Identifier",
+												"start": 1421,
+												"end": 1422,
+												"name": "a"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 1423,
+												"end": 1424,
+												"name": "b"
+											},
+											"computed": false,
+											"optional": false
+										},
+										{
+											"type": "Identifier",
+											"start": 1426,
+											"end": 1427,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c26",
+											"start": 1405,
+											"end": 1411
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c27",
+											"start": 1428,
+											"end": 1434
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 1448,
+						"end": 1460,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 1452,
+								"end": 1457,
+								"expression": {
+									"type": "CallExpression",
+									"start": 1452,
+									"end": 1456,
+									"callee": {
+										"type": "Identifier",
+										"start": 1452,
+										"end": 1454,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Below a member or a call that is the first operand",
+							"start": 1331,
+							"end": 1384
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 1462,
+					"end": 1536,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 1470,
+						"end": 1515,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 1474,
+								"end": 1515,
+								"id": {
+									"type": "Identifier",
+									"start": 1474,
+									"end": 1475,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 1497,
+									"end": 1503,
+									"expressions": [
+										{
+											"type": "CallExpression",
+											"start": 1497,
+											"end": 1500,
+											"callee": {
+												"type": "Identifier",
+												"start": 1497,
+												"end": 1498,
+												"name": "a"
+											},
+											"arguments": [],
+											"optional": false
+										},
+										{
+											"type": "Identifier",
+											"start": 1502,
+											"end": 1503,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c28",
+											"start": 1481,
+											"end": 1487
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c29",
+											"start": 1504,
+											"end": 1510
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 1524,
+						"end": 1536,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 1528,
+								"end": 1533,
+								"expression": {
+									"type": "CallExpression",
+									"start": 1528,
+									"end": 1532,
+									"callee": {
+										"type": "Identifier",
+										"start": 1528,
+										"end": 1530,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "ForStatement",
+					"start": 1620,
+					"end": 1692,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 1628,
+						"end": 1671,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 1632,
+								"end": 1671,
+								"id": {
+									"type": "Identifier",
+									"start": 1632,
+									"end": 1633,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 1655,
+									"end": 1659,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 1655,
+											"end": 1656,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 1658,
+											"end": 1659,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c30 ",
+											"start": 1639,
+											"end": 1648
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c31",
+											"start": 1660,
+											"end": 1666
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 1680,
+						"end": 1692,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 1684,
+								"end": 1689,
+								"expression": {
+									"type": "CallExpression",
+									"start": 1684,
+									"end": 1688,
+									"callee": {
+										"type": "Identifier",
+										"start": 1684,
+										"end": 1686,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A block on the line of a pair of the operand's own leads the sequence's pair",
+							"start": 1539,
+							"end": 1618
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 1720,
+					"end": 1803,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 1728,
+						"end": 1782,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 1732,
+								"end": 1782,
+								"id": {
+									"type": "Identifier",
+									"start": 1732,
+									"end": 1733,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 1764,
+									"end": 1770,
+									"expressions": [
+										{
+											"type": "CallExpression",
+											"start": 1764,
+											"end": 1767,
+											"callee": {
+												"type": "Identifier",
+												"start": 1764,
+												"end": 1765,
+												"name": "a"
+											},
+											"arguments": [],
+											"optional": false
+										},
+										{
+											"type": "Identifier",
+											"start": 1769,
+											"end": 1770,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " @__PURE__ ",
+											"start": 1739,
+											"end": 1754
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c34",
+											"start": 1771,
+											"end": 1777
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 1791,
+						"end": 1803,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 1795,
+								"end": 1800,
+								"expression": {
+									"type": "CallExpression",
+									"start": 1795,
+									"end": 1799,
+									"callee": {
+										"type": "Identifier",
+										"start": 1795,
+										"end": 1797,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A bundler annotation",
+							"start": 1695,
+							"end": 1718
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 1877,
+					"end": 1949,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 1885,
+						"end": 1928,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 1889,
+								"end": 1928,
+								"id": {
+									"type": "Identifier",
+									"start": 1889,
+									"end": 1890,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 1912,
+									"end": 1916,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 1912,
+											"end": 1913,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 1915,
+											"end": 1916,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c32 ",
+											"start": 1902,
+											"end": 1911
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c33",
+											"start": 1917,
+											"end": 1923
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 1937,
+						"end": 1949,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 1941,
+								"end": 1946,
+								"expression": {
+									"type": "CallExpression",
+									"start": 1941,
+									"end": 1945,
+									"callee": {
+										"type": "Identifier",
+										"start": 1941,
+										"end": 1943,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " CONTROL: a block glued to the operand itself stays inside the pair",
+							"start": 1806,
+							"end": 1875
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

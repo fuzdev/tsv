@@ -4,7 +4,7 @@
 use super::super::{CommentSpacing, Printer};
 use super::ShellTail;
 use crate::ast;
-use crate::printer::expressions::operators::SeqLayout;
+use crate::printer::expressions::operators::{SeqEdgeHost, SeqLayout};
 use smallvec::smallvec;
 use tsv_lang::Span;
 use tsv_lang::doc::DocBuf;
@@ -512,13 +512,26 @@ impl<'a> Printer<'a> {
                 // host that takes no comment at the value's end
                 // (`EmbedContext::value_end_takes_no_comment`) has no terminator for it to
                 // defer past, so its value takes the expanded shell too.
+                //
+                // The comments on the sequence's leading edge lead the pair, floated out ahead
+                // of it as the sequence's own envelope floats them.
                 None if (tail != ShellTail::StatementTerminator
                     || self.embed.value_end_takes_no_comment)
                     && self.shell_gap_holds_unplaceable_comment(expr_end, boundary_end) =>
                 {
-                    let inner = self.build_sequence_doc_bare(*seq, expr.span, expr_end);
-                    self.build_kept_paren_shell_doc(inner, expr_end, boundary_end)
-                        .unwrap_or_else(|| self.d().parens(inner))
+                    let edge =
+                        self.sequence_leading_edge(*seq, expr.span, SeqEdgeHost::AheadOfPair);
+                    let inner = self.build_sequence_doc_bare(*seq, expr.span, expr_end, edge);
+                    let pair = self
+                        .build_kept_paren_shell_doc(inner, expr_end, boundary_end)
+                        .unwrap_or_else(|| self.d().parens(inner));
+                    if expr.span.start >= edge.end {
+                        return pair;
+                    }
+                    let mut parts = DocBuf::new();
+                    self.append_floated_leading_comments(&mut parts, expr.span.start, edge.end);
+                    parts.push(pair);
+                    self.d().concat(&parts)
                 }
                 None => self.build_shell_sequence_doc(
                     *seq,

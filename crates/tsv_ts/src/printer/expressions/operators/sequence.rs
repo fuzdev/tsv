@@ -1,8 +1,11 @@
 // Sequence expression docs: float-out envelopes, tight and floated runs, line-comment runs.
 
-use super::{SeqEnvelopeRun, SeqLayout, SeqParens, SeqTrailing, sequence_operand_run};
+use super::{
+    SeqEdgeHost, SeqEnvelopeRun, SeqLayout, SeqLeadingEdge, SeqParens, SeqTrailing,
+    sequence_operand_run,
+};
 use crate::ast::{self, Expression, ExpressionKind};
-use crate::printer::comments::CommentSpacing;
+use crate::printer::comments::{CommentSpacing, printed_left_spine_step};
 use crate::printer::{CommentVec, Printer};
 use smallvec::smallvec;
 use tsv_lang::Span;
@@ -42,7 +45,8 @@ impl<'a> Printer<'a> {
         // Float-out path: the last operand's trailing comment is the caller's job
         // (it lives in the stripped grouping-paren gap, outside `span`), so the
         // in-sequence trailing scan stops at `span.end`.
-        self.build_sequence_doc_inner(seq, span, span.end, SeqParens::FloatOut, layout)
+        let parens = SeqParens::FloatOut { held: None };
+        self.build_sequence_doc_inner(seq, span, span.end, parens, layout)
     }
 
     /// A `yield` or unary operator's operand: a sequence there hangs inside its pair
@@ -74,9 +78,10 @@ impl<'a> Printer<'a> {
     /// Bare variant: the comma-joined operands **without** the sequence's own
     /// wrapping parens (and without the paren-gap edge-comment floats). Used where an
     /// enclosing construct already supplies the required grouping parens and owns the
-    /// edge gaps, the leading one included: this builder prints nothing ahead of the first
-    /// operand's own start, so the caller must print the comments between the sequence's
-    /// start and that operand (a shell on its left spine holds them) as well as its own gap.
+    /// edge gaps, the leading one included: the comments between the sequence's start and its
+    /// first operand's text (a shell on that operand's left spine holds them) are the caller's
+    /// to print, through its own leading gap's emitter, up to `edge.end`
+    /// ([`Self::sequence_leading_edge`]).
     ///
     /// Four kinds of caller supply the pair: a restricted-production (`return` / `throw` /
     /// `yield` / `yield*`) argument forced into the hanging `kw (⏎ // c⏎ body⏎)` form by a
@@ -99,16 +104,147 @@ impl<'a> Printer<'a> {
     /// at, so a `//` it will print itself does not also split the run
     /// ([`Printer::build_kept_paren_shell_doc`] — the operands settle flat on the second
     /// pass either way, so counting it here costs the first pass its fixed point).
-    // TODO: the kept value shell and the ASI operand shell print their own gap alone, so a
-    // comment in a shell on the first operand's left spine is dropped there:
-    // `x = (/* c */ (/* d */ (foo)), z) as T` loses `/* d */`.
     pub(in crate::printer) fn build_sequence_doc_bare(
         &self,
         seq: ast::SequenceExpression,
         span: Span,
         trailing_end: u32,
+        edge: SeqLeadingEdge,
     ) -> DocId {
-        self.build_sequence_doc_inner(seq, span, trailing_end, SeqParens::Bare, SeqLayout::Aligned)
+        let parens = SeqParens::Bare(edge);
+        self.build_sequence_doc_inner(seq, span, trailing_end, parens, SeqLayout::Aligned)
+    }
+
+    /// How the comments on the leading edge of a sequence printed bare are split between the
+    /// construct around it and its own builder ([`SeqLeadingEdge`]): `span` is the sequence's,
+    /// and `host` says where the construct puts its share.
+    ///
+    /// The construct prints the edge through its own gap's emitter, as one run with the
+    /// comments it already owns ahead of the sequence, so the answer is a position and a claim,
+    /// never a built doc: two docs would split one run's separators, and a layout decided
+    /// before anything is built ([`Printer::asi_operand_shell_plan`]) has none to read.
+    ///
+    /// The run reaches past the first operand's own start where a shell below it holds a
+    /// comment (`((/* c */⏎a).b, c)`): left to that operand's hoist site it would print inside
+    /// the sequence's group, where its line break splits the operands. The claim
+    /// ([`Printer::left_spine_run_claim`]) takes it from there. No claim over a shell holding a
+    /// type cast's comment, which the operand's sites keep, nor where a directive in the edge
+    /// freezes the first operand, whose slice holds its shells.
+    pub(in crate::printer) fn sequence_leading_edge(
+        &self,
+        seq: ast::SequenceExpression,
+        span: Span,
+        host: SeqEdgeHost,
+    ) -> SeqLeadingEdge {
+        let head = self.view.expr(self.view.expr_list(seq.expressions)[0]);
+        let head_start = head.span().start;
+        // An enclosing construct's claim stops at a pair that prints, and every host prints one
+        // around the sequence.
+        debug_assert_eq!(
+            self.past_claimed_left_spine_run(span.start),
+            span.start,
+            "an enclosing claim covers the edge of a sequence printed bare"
+        );
+        let in_shell = matches!(host, SeqEdgeHost::OperandShell);
+        let head_in_pair = in_shell && self.sequence_head_opens_pair(seq, head);
+
+        if (head_in_pair || matches!(host, SeqEdgeHost::AheadOfPair))
+            && let Some(cast) = self
+                .comments_to_emit_between(span.start, head_start)
+                .find(|c| self.is_unbound_cast_comment(c))
+        {
+            return SeqLeadingEdge {
+                end: cast.span.start,
+                held: Some(Span::new(cast.span.start, head_start)),
+                claim: None,
+            };
+        }
+        // Keyed on an empty span at the sequence's start, which no node has: every site below
+        // must decline the region.
+        let claims_below = !matches!(host, SeqEdgeHost::CastPair)
+            && !self.member_gap_frozen(span.start, head_start);
+        let claim = claims_below
+            .then(|| {
+                let claimer = Span::new(span.start, span.start);
+                self.left_spine_run_claim(claimer, head_start, head, || true)
+            })
+            .flatten()
+            .filter(|claim| {
+                matches!(host, SeqEdgeHost::HangingPair)
+                    || !self
+                        .comments_to_emit_between(claim.region.start, claim.region.end)
+                        .any(|c| self.is_unbound_cast_comment(c))
+            });
+        let end = match claim {
+            Some(claim) => claim.region.end,
+            // A block glued to the operand's first token prints with it, inside the operand's
+            // pair or one further down its left spine (`(/* c */ function () {})()`): the
+            // construct's gap ends ahead of it.
+            None if head_in_pair || (in_shell && self.left_spine_prints_pair(head)) => self
+                .owned_leading_comment_at(head_start)
+                .map(|c| c.span.start)
+                .filter(|start| *start >= span.start)
+                .unwrap_or(head_start),
+            None => head_start,
+        };
+        SeqLeadingEdge {
+            end,
+            held: None,
+            claim,
+        }
+    }
+
+    /// Whether the first operand of `seq`, `head`, opens on a pair of its own: a nested
+    /// sequence's, or the one its position adds ([`Self::sequence_operand_takes_pair`]). Asked
+    /// ahead of the sequence's build, so the pairs a comparison region keeps are marked first.
+    fn sequence_head_opens_pair(&self, seq: ast::SequenceExpression, head: &Expression) -> bool {
+        self.mark_relational_sibling_authored_pairs(
+            self.view
+                .expr_list(seq.expressions)
+                .iter()
+                .copied()
+                .map(Some),
+        );
+        matches!(head.kind, ExpressionKind::SequenceExpression(_))
+            || self.sequence_operand_takes_pair(head)
+    }
+
+    /// Whether a pair the printer adds down `expr`'s left spine is the first token it prints
+    /// ([`printed_left_spine_step`]).
+    fn left_spine_prints_pair(&self, expr: &Expression) -> bool {
+        let mut node = expr;
+        while let Some((child, parenthesized)) =
+            printed_left_spine_step(self.view, node, self.in_for_init.get())
+        {
+            if parenthesized {
+                return true;
+            }
+            node = child;
+        }
+        false
+    }
+
+    /// Whether a sequence prints a pair around its operand `expr`: one a comparison region
+    /// keeps, or an assignment's clarity pair.
+    fn sequence_operand_takes_pair(&self, expr: &Expression) -> bool {
+        self.sequence_operand_pair_is_kept(expr)
+            || (matches!(expr.kind, ExpressionKind::AssignmentExpression(_))
+                && !self.region_withholds_pair(expr))
+    }
+
+    /// The run a sequence's first operand prints against itself ([`SeqLeadingEdge::held`]):
+    /// glued, whatever line the author broke, since the operand is what the comment stands
+    /// ahead of and any pair between the two would be cast. A `//` in the run, or a
+    /// format-ignore directive, keeps its line.
+    fn build_held_leading_run_opt(&self, held: Span) -> Option<DocId> {
+        if self
+            .comments_to_emit_between(held.start, held.end)
+            .any(|c| !c.is_block || self.is_honored_directive(c))
+        {
+            self.build_rhs_comments_opt(held.start, held.end)
+        } else {
+            self.build_inline_comments_between_doc_trailing_space_opt(held.start, held.end)
+        }
     }
 
     /// Value-position variant: a trailing comment on the last operand stays
@@ -150,11 +286,16 @@ impl<'a> Printer<'a> {
     /// ([`Printer::build_frozen_arg_doc`]); a nested sequence operand's own grouping parens
     /// are re-synthesized by [`Printer::build_frozen_expression_doc`], since slicing the
     /// node span alone would drop them and change what the operand means.
+    ///
+    /// The first operand prints the run `parens` holds for it ([`SeqParens::held`]) directly
+    /// ahead of its text, inside every pair that opens there: this one, a nested sequence's,
+    /// and that sequence's first operand's.
     fn build_sequence_operand_doc(
         &self,
         seq: ast::SequenceExpression,
         span: Span,
         i: usize,
+        parens: SeqParens,
     ) -> DocId {
         let d = self.d();
         let expr = self.view.expr(self.view.expr_list(seq.expressions)[i]);
@@ -176,18 +317,35 @@ impl<'a> Printer<'a> {
         // ([`Printer::build_doc_with_outermost_owned_comment_at`]), which the `Hanging` line-comment
         // twin declines on purpose.
         let region_pair = self.sequence_operand_pair_is_kept(expr);
-        let in_pair = region_pair
-            || (matches!(expr.kind, ExpressionKind::AssignmentExpression(_))
-                && !self.region_withholds_pair(expr));
+        let in_pair = self.sequence_operand_takes_pair(expr);
+        let held = parens.held().filter(|_| i == 0);
         if let Some(frozen) = frozen {
-            let core = self.build_frozen_expression_doc(expr, frozen);
+            let core = match held.and_then(|held| self.build_held_leading_run_opt(held)) {
+                Some(run) => {
+                    let slice = d.concat(&[run, self.build_frozen_node_doc(frozen)]);
+                    if matches!(expr.kind, ExpressionKind::SequenceExpression(_)) {
+                        d.parens(slice)
+                    } else {
+                        slice
+                    }
+                }
+                None => self.build_frozen_expression_doc(expr, frozen),
+            };
             return if in_pair { d.parens(core) } else { core };
         }
-        let build = || {
-            if i == 0 {
-                self.build_expression_doc(expr)
-            } else {
-                self.build_expression_doc_claiming_outermost(expr)
+        let build = || match (held, &expr.kind) {
+            (None, _) if i == 0 => self.build_expression_doc(expr),
+            (None, _) => self.build_expression_doc_claiming_outermost(expr),
+            (Some(_), ExpressionKind::SequenceExpression(nested)) => self.build_sequence_doc_inner(
+                *nested,
+                expr.span,
+                expr.span.end,
+                SeqParens::FloatOut { held },
+                SeqLayout::Aligned,
+            ),
+            (Some(held), _) => {
+                let run = self.build_held_leading_run_opt(held);
+                self.prepend_opt(run, self.build_expression_doc(expr))
             }
         };
         if !in_pair {
@@ -259,7 +417,7 @@ impl<'a> Printer<'a> {
         parens: SeqParens,
         float_run: Option<SeqEnvelopeRun>,
     ) -> DocId {
-        if matches!(parens, SeqParens::Bare) {
+        if matches!(parens, SeqParens::Bare(_)) {
             return body;
         }
         let d = self.d();
@@ -319,11 +477,11 @@ impl<'a> Printer<'a> {
     ) -> DocId {
         // The envelope is a pair the first operand prints inside, so a comment in a shell
         // on that operand's left spine leads the whole sequence, floated out ahead of the
-        // `(` with the edge (`Printer::left_spine_run_claim`). `Bare` prints no envelope and
-        // makes no claim, so its caller must print the run in a shell on the first operand's
-        // left spine as well as its own gap.
+        // `(` with the edge (`Printer::left_spine_run_claim`). `Bare` prints no envelope: the
+        // run is its caller's, and so is the claim over it ([`Self::sequence_leading_edge`]).
         let claim = match (parens, self.view.expr_list(seq.expressions).first()) {
-            (SeqParens::Bare, _) | (_, None) => None,
+            (SeqParens::Bare(edge), _) => edge.claim,
+            (_, None) => None,
             (_, Some(first)) => {
                 self.left_spine_run_claim(seq_span, seq_span.start, self.view.expr(*first), || true)
             }
@@ -355,7 +513,8 @@ impl<'a> Printer<'a> {
         // the envelope floats it out ahead of the pair it prints
         // (`append_floated_leading_comments`, the self-parenthesizing modes), and in `Bare`
         // mode the enclosing construct supplies the pair and emits the edge ahead of the
-        // operand run (`Printer::build_restricted_production_paren_doc`). So a `//` on that
+        // operand run (`Self::sequence_leading_edge`), or the first operand prints the part
+        // held for it inside its own pair (`SeqLeadingEdge::held`). So a `//` on that
         // edge must not force the operands apart for a comment this builder never prints:
         // `(⏎// c⏎a), b;` floated the comment out and still broke the operands, which the
         // reparse — the comment now ahead of the statement — printed flat (F1);
@@ -383,10 +542,10 @@ impl<'a> Printer<'a> {
         // and those down its right spine and its nested sequences' last operands, print
         // after the `)` ([`Self::sequence_float_run`]), so no comment there splits the run,
         // exactly as none in the bare spelling's own grouping gap does.
-        let float_out = matches!(parens, SeqParens::FloatOut);
+        let float_out = matches!(parens, SeqParens::FloatOut { .. });
         // The right-spine walk is asked only of a sequence holding a comment: with none, the
         // scan bound and both claims below are moot.
-        let printed_end = if matches!(parens, SeqParens::Bare)
+        let printed_end = if matches!(parens, SeqParens::Bare(_))
             || !self.has_comments_to_emit_between(interior_start, trailing_end.max(seq_span.end))
         {
             last_operand_end
@@ -665,8 +824,6 @@ impl<'a> Printer<'a> {
         layout: SeqLayout,
         float_run: Option<SeqEnvelopeRun>,
     ) -> DocId {
-        let keep_trailing_inside = matches!(parens, SeqParens::KeepInside);
-
         // A MULTI-LINE block the FIRST operand OWNS prints ahead of the run, outside the
         // layout's group — inside the envelope's `(`, where the author wrote it. Left
         // inside, its body forces the layout group and the operands break one per line
@@ -681,8 +838,7 @@ impl<'a> Printer<'a> {
         // run this closure never assembles.
         let body = self.build_doc_with_outermost_owned_comment_at(
             seq_span.start,
-            self.view
-                .opt_expr(self.view.expr_list(seq.expressions).first().copied()),
+            self.sequence_owned_claim_child(seq, parens),
             || {
                 self.build_sequence_operand_run_doc(
                     seq,
@@ -690,12 +846,26 @@ impl<'a> Printer<'a> {
                     interior_start,
                     last_operand_end,
                     trailing_end,
-                    keep_trailing_inside,
+                    parens,
                     layout,
                 )
             },
         );
         self.build_sequence_envelope_doc(seq, seq_span, body, parens, float_run)
+    }
+
+    /// The operand a run builder's claim over a multi-line owned block takes that block from
+    /// ([`Printer::build_doc_with_outermost_owned_comment_at`]): the first, or none where that
+    /// operand prints a held run ahead of its text ([`SeqParens::held`]). The block comes after
+    /// the run, so printed outside the operand it would trade places with it.
+    fn sequence_owned_claim_child(
+        &self,
+        seq: ast::SequenceExpression,
+        parens: SeqParens,
+    ) -> Option<&Expression> {
+        let first = self.view.expr_list(seq.expressions).first().copied();
+        self.view
+            .opt_expr(first.filter(|_| parens.held().is_none()))
     }
 
     /// The comma-joined operand RUN a sequence's block-comment path builds — the layout's
@@ -713,9 +883,10 @@ impl<'a> Printer<'a> {
         interior_start: u32,
         last_operand_end: u32,
         trailing_end: u32,
-        keep_trailing_inside: bool,
+        parens: SeqParens,
         layout: SeqLayout,
     ) -> DocId {
+        let keep_trailing_inside = matches!(parens, SeqParens::KeepInside);
         let d = self.d();
         let n = seq.expressions.len();
         // The comma-joined operand run the layout shapes; the parens and the floated edge
@@ -765,7 +936,7 @@ impl<'a> Printer<'a> {
                 }
             }
 
-            inner.push(self.build_sequence_operand_doc(seq, span, i));
+            inner.push(self.build_sequence_operand_doc(seq, span, i, parens));
 
             // Trailing comments of this operand: the gap before the next comma.
             if seq_has_comments
@@ -800,7 +971,16 @@ impl<'a> Printer<'a> {
     /// following comment, else the operand at `operand_start`). On re-parse these
     /// land in the enclosing context's leading-comment domain, which emits the
     /// same own-line/inline treatment — so the float is idempotent.
-    fn append_floated_leading_comments(&self, parts: &mut DocBuf, start: u32, operand_start: u32) {
+    ///
+    /// Also a kept value shell's, for the edge of the sequence it prints bare
+    /// ([`Printer::build_shell_value_doc`]): the pair is the shell's, and the run leads it as it
+    /// leads the envelope.
+    pub(in crate::printer) fn append_floated_leading_comments(
+        &self,
+        parts: &mut DocBuf,
+        start: u32,
+        operand_start: u32,
+    ) {
         let d = self.d();
         let comments: CommentVec<'_> = self
             .comments_to_emit_between(start, operand_start)
@@ -905,8 +1085,7 @@ impl<'a> Printer<'a> {
         } else {
             self.build_doc_with_outermost_owned_comment_at(
                 span.start,
-                self.view
-                    .opt_expr(self.view.expr_list(seq.expressions).first().copied()),
+                self.sequence_owned_claim_child(seq, parens),
                 || {
                     self.build_sequence_line_comment_run_doc(
                         seq,
@@ -1004,7 +1183,7 @@ impl<'a> Printer<'a> {
                 }
             }
 
-            od.push(self.build_sequence_operand_doc(seq, span, i));
+            od.push(self.build_sequence_operand_doc(seq, span, i, parens));
 
             // Same-line comments in the next comma gap trail this operand: a block
             // stays inline before the comma; a line comment defers via `line_suffix`

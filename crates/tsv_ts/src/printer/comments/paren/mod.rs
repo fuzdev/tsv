@@ -28,6 +28,7 @@ use crate::printer::ParenContext;
 use crate::printer::chain::chain_mid_chain_paren_gaps;
 use crate::printer::class_expr_has_decorators;
 use crate::printer::expressions::conditional::ternary_test_needs_parens;
+use crate::printer::expressions::operators::SeqLeadingEdge;
 use crate::printer::needs_parens::needs_parens;
 use smallvec::SmallVec;
 use tsv_lang::Span;
@@ -620,6 +621,10 @@ pub(crate) struct AsiShellPlan {
     pub(crate) expr_end: u32,
     /// The leading gap holds a run the shell keeps for.
     pub(crate) has_leading: bool,
+    /// A sequence operand's leading edge, which the shell prints with its own leading gap.
+    /// `None` for any other operand, for a shell with no run of its own in that gap
+    /// (`has_leading`), and for a sequence a directive there freezes.
+    pub(in crate::printer) edge: Option<SeqLeadingEdge>,
 }
 
 /// What an ASI-sensitive operand's grouping-paren shell comes to

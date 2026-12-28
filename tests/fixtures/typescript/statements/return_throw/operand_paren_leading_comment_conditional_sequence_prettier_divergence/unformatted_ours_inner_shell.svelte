@@ -36,4 +36,12 @@
 			// c
 			a) * 2).b satisfies T);
 	}
+
+	// and a JSDoc type below a member that heads the sequence leads it with the rest
+	function fn6() {
+		return ((
+			// c
+			/** @type {T} */
+			a).b, c);
+	}
 </script>

@@ -1,0 +1,591 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 749,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A directive on a line of its own ahead of a sequence's first operand leads the pair the",
+			"start": 20,
+			"end": 110
+		},
+		{
+			"type": "Line",
+			"value": " sequence prints and freezes it, while a line comment behind the last operand stays inside",
+			"start": 112,
+			"end": 204
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 225,
+			"end": 243
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 266,
+			"end": 271
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 318,
+			"end": 339
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 362,
+			"end": 367
+		},
+		{
+			"type": "Line",
+			"value": " The directive inside the first operand's pair freezes that operand alone",
+			"start": 396,
+			"end": 471
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 492,
+			"end": 510
+		},
+		{
+			"type": "Line",
+			"value": " c3",
+			"start": 537,
+			"end": 542
+		},
+		{
+			"type": "Line",
+			"value": " and holds the comments in that operand's own pairs",
+			"start": 571,
+			"end": 624
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 645,
+			"end": 663
+		},
+		{
+			"type": "Line",
+			"value": " c4",
+			"start": 675,
+			"end": 680
+		},
+		{
+			"type": "Line",
+			"value": " c5",
+			"start": 707,
+			"end": 712
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 748,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 739,
+			"body": [
+				{
+					"type": "ForStatement",
+					"start": 206,
+					"end": 297,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 214,
+						"end": 276,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 218,
+								"end": 276,
+								"id": {
+									"type": "Identifier",
+									"start": 218,
+									"end": 219,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 253,
+									"end": 265,
+									"expressions": [
+										{
+											"type": "BinaryExpression",
+											"start": 253,
+											"end": 262,
+											"left": {
+												"type": "Identifier",
+												"start": 253,
+												"end": 254,
+												"name": "a"
+											},
+											"operator": "+",
+											"right": {
+												"type": "Identifier",
+												"start": 261,
+												"end": 262,
+												"name": "b"
+											}
+										},
+										{
+											"type": "Identifier",
+											"start": 264,
+											"end": 265,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " prettier-ignore",
+											"start": 225,
+											"end": 243
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c1",
+											"start": 266,
+											"end": 271
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 285,
+						"end": 297,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 289,
+								"end": 294,
+								"expression": {
+									"type": "CallExpression",
+									"start": 289,
+									"end": 293,
+									"callee": {
+										"type": "Identifier",
+										"start": 289,
+										"end": 291,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A directive on a line of its own ahead of a sequence's first operand leads the pair the",
+							"start": 20,
+							"end": 110
+						},
+						{
+							"type": "Line",
+							"value": " sequence prints and freezes it, while a line comment behind the last operand stays inside",
+							"start": 112,
+							"end": 204
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 299,
+					"end": 393,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 307,
+						"end": 372,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 311,
+								"end": 372,
+								"id": {
+									"type": "Identifier",
+									"start": 311,
+									"end": 312,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 349,
+									"end": 361,
+									"expressions": [
+										{
+											"type": "BinaryExpression",
+											"start": 349,
+											"end": 358,
+											"left": {
+												"type": "Identifier",
+												"start": 349,
+												"end": 350,
+												"name": "a"
+											},
+											"operator": "+",
+											"right": {
+												"type": "Identifier",
+												"start": 357,
+												"end": 358,
+												"name": "b"
+											}
+										},
+										{
+											"type": "Identifier",
+											"start": 360,
+											"end": 361,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " prettier-ignore ",
+											"start": 318,
+											"end": 339
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c2",
+											"start": 362,
+											"end": 367
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 381,
+						"end": 393,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 385,
+								"end": 390,
+								"expression": {
+									"type": "CallExpression",
+									"start": 385,
+									"end": 389,
+									"callee": {
+										"type": "Identifier",
+										"start": 385,
+										"end": 387,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "ForStatement",
+					"start": 473,
+					"end": 568,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 481,
+						"end": 547,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 485,
+								"end": 547,
+								"id": {
+									"type": "Identifier",
+									"start": 485,
+									"end": 486,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 520,
+									"end": 536,
+									"expressions": [
+										{
+											"type": "BinaryExpression",
+											"start": 520,
+											"end": 529,
+											"left": {
+												"type": "Identifier",
+												"start": 520,
+												"end": 521,
+												"name": "a"
+											},
+											"operator": "+",
+											"right": {
+												"type": "Identifier",
+												"start": 528,
+												"end": 529,
+												"name": "b"
+											}
+										},
+										{
+											"type": "BinaryExpression",
+											"start": 531,
+											"end": 536,
+											"left": {
+												"type": "Identifier",
+												"start": 531,
+												"end": 532,
+												"name": "c"
+											},
+											"operator": "+",
+											"right": {
+												"type": "Identifier",
+												"start": 535,
+												"end": 536,
+												"name": "d"
+											}
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " prettier-ignore",
+											"start": 492,
+											"end": 510
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c3",
+											"start": 537,
+											"end": 542
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 556,
+						"end": 568,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 560,
+								"end": 565,
+								"expression": {
+									"type": "CallExpression",
+									"start": 560,
+									"end": 564,
+									"callee": {
+										"type": "Identifier",
+										"start": 560,
+										"end": 562,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The directive inside the first operand's pair freezes that operand alone",
+							"start": 396,
+							"end": 471
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 626,
+					"end": 738,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 634,
+						"end": 717,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 638,
+								"end": 717,
+								"id": {
+									"type": "Identifier",
+									"start": 638,
+									"end": 639,
+									"name": "i"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 673,
+									"end": 706,
+									"expressions": [
+										{
+											"type": "SequenceExpression",
+											"start": 674,
+											"end": 698,
+											"expressions": [
+												{
+													"type": "MemberExpression",
+													"start": 674,
+													"end": 687,
+													"object": {
+														"type": "Identifier",
+														"start": 683,
+														"end": 684,
+														"name": "a",
+														"leadingComments": [
+															{
+																"type": "Line",
+																"value": " c4",
+																"start": 675,
+																"end": 680
+															}
+														]
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 686,
+														"end": 687,
+														"name": "b"
+													},
+													"computed": false,
+													"optional": false
+												},
+												{
+													"type": "BinaryExpression",
+													"start": 689,
+													"end": 698,
+													"left": {
+														"type": "Identifier",
+														"start": 689,
+														"end": 690,
+														"name": "c"
+													},
+													"operator": "+",
+													"right": {
+														"type": "Identifier",
+														"start": 697,
+														"end": 698,
+														"name": "d"
+													}
+												}
+											]
+										},
+										{
+											"type": "Identifier",
+											"start": 705,
+											"end": 706,
+											"name": "e"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " prettier-ignore",
+											"start": 645,
+											"end": 663
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c5",
+											"start": 707,
+											"end": 712
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 726,
+						"end": 738,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 730,
+								"end": 735,
+								"expression": {
+									"type": "CallExpression",
+									"start": 730,
+									"end": 734,
+									"callee": {
+										"type": "Identifier",
+										"start": 730,
+										"end": 732,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " and holds the comments in that operand's own pairs",
+							"start": 571,
+							"end": 624
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

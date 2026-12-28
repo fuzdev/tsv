@@ -21,6 +21,7 @@ mod unary;
 
 use crate::ast::AstView;
 use crate::ast::{self, BinaryOperator, Expression, ExpressionKind};
+use crate::printer::comments::LeftSpineClaim;
 use smallvec::SmallVec;
 use tsv_lang::Span;
 use tsv_lang::doc::arena::DocId;
@@ -172,13 +173,78 @@ enum BinaryChainStyle {
 enum SeqParens {
     /// Self-parenthesize; the last operand's trailing comment floats OUT after `)`
     /// (statement / throw / call-argument position).
-    FloatOut,
+    FloatOut {
+        /// The run an enclosing sequence hands down to print inside this one's pair, against
+        /// the first operand ([`SeqLeadingEdge::held`]).
+        held: Option<Span>,
+    },
     /// Self-parenthesize; the last operand's trailing comment stays INSIDE before `)`
     /// (value position — return arg / var init / assignment RHS; prettier #19263).
     KeepInside,
     /// No parens — bare comma-joined operands; an enclosing construct supplies the
-    /// grouping and owns the edge-comment gaps (a leading-comment-forced hanging paren).
-    Bare,
+    /// grouping and owns the edge-comment gaps (a leading-comment-forced hanging paren). The
+    /// edge says how far the construct printed.
+    Bare(SeqLeadingEdge),
+}
+
+impl SeqParens {
+    /// The run the first operand prints against itself ([`SeqLeadingEdge::held`]).
+    fn held(self) -> Option<Span> {
+        match self {
+            Self::FloatOut { held } => held,
+            Self::KeepInside => None,
+            Self::Bare(edge) => edge.held,
+        }
+    }
+}
+
+/// Where a construct that prints a sequence BARE puts the comments on the sequence's leading
+/// edge, and so what a type cast's comment among them would lead
+/// ([`Printer::sequence_leading_edge`](crate::printer::Printer::sequence_leading_edge)).
+///
+/// TypeScript reads a `/** @type {T} */` directly ahead of a `(` as a cast of that pair. The
+/// author's comment stood ahead of the operand, in a pair the printer drops, and cast
+/// nothing: printed ahead of any pair, it would.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(in crate::printer) enum SeqEdgeHost {
+    /// Ahead of the pair the construct prints: a value shell a `for` header keeps open. A
+    /// cast's comment stays behind, inside the pair.
+    AheadOfPair,
+    /// Inside an ASI-sensitive operand's shell, the pair around the sequence, where the first
+    /// operand follows the run. A cast's comment stays behind only where that operand prints a
+    /// pair of its own.
+    OperandShell,
+    /// Inside a restricted production's hanging pair, which opens for the run's own line
+    /// breaks: a cast's comment with the rest.
+    // TODO: ahead of a first operand that prints a pair, a cast's comment casts that pair here
+    // and in the pair below: `return (// c⏎(/** @type {T} */⏎a = b), c)`.
+    HangingPair,
+    /// Inside a cast's own pair, which prints the sequence's edge, a cast's comment with the
+    /// rest. A shell below the first operand stays with the operand's own sites.
+    // TODO: a `//` in such a shell takes two passes: `/** @type {T} */ (((// c⏎a).b), c)`.
+    CastPair,
+}
+
+/// The leading edge of a sequence printed BARE
+/// ([`Printer::sequence_leading_edge`](crate::printer::Printer::sequence_leading_edge)): the
+/// comments between the sequence's start and its first operand's text, split between the
+/// construct around the sequence and the sequence's own builder.
+///
+/// A required argument of [`Printer::build_sequence_doc_bare`](crate::printer::Printer::build_sequence_doc_bare),
+/// which prints nothing ahead of the first operand's text but `held`: a construct that has not
+/// asked for the edge cannot build the sequence, and one that has knows how far its own
+/// leading gap reaches.
+#[derive(Clone, Copy)]
+pub(in crate::printer) struct SeqLeadingEdge {
+    /// Where the construct's leading gap ENDS. It prints every comment up to here, on the
+    /// to-emit axis.
+    pub(in crate::printer) end: u32,
+    /// The rest of the edge, from a type cast's comment on, which the sequence prints glued to
+    /// its first operand, inside the pair that operand prints.
+    held: Option<Span>,
+    /// The part of `[.., end)` in a shell BELOW the first operand (`((/* c */⏎a).b, c)`),
+    /// which that operand's own hoist sites must decline.
+    claim: Option<LeftSpineClaim>,
 }
 
 /// A trailing run the float-out envelope CLAIMED ([`Printer::build_sequence_doc_claimed`](crate::printer::Printer::build_sequence_doc_claimed)).

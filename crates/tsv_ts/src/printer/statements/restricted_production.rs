@@ -15,7 +15,7 @@ use super::Printer;
 use crate::ast::{self, Expression, ExpressionKind};
 use crate::printer::chain::{chain_mid_chain_paren_gaps, find_bracket_position};
 use crate::printer::comments::left_spine_shell_is_comment_free;
-use crate::printer::expressions::operators::SeqLayout;
+use crate::printer::expressions::operators::{SeqEdgeHost, SeqLayout};
 use crate::printer::statements::TerminatorGap;
 use smallvec::{SmallVec, smallvec};
 use tsv_lang::doc::arena::DocId;
@@ -839,40 +839,19 @@ impl<'a> Printer<'a> {
 
         // Where the argument's own docs begin — the far end of the leading gap this layout
         // emits. A sequence renders BARE below (the hanging parens ARE its grouping pair),
-        // and the bare builder emits nothing ahead of its first operand, so the sequence's
-        // leading edge — the `(` the parser stripped from that operand, and any comment
-        // inside it (`return (⏎// c⏎a), b`) — is this gap's to print too; the sequence's
-        // own span opens at that `(`, where the bare builder's scans do not reach.
-        //
-        // The bare sequence's head prints inside the sequence's group, so a run hoisted
-        // from a shell on the head's own left spine would land there, flat behind a glued
-        // block's soft `line` (`return (⏎/* d */ a.b, z⏎)`), where the reparse reads it as
-        // this gap's and prints the sequence's own pair instead. The gap claims that
-        // region ([`Printer::left_spine_run_claim`]) and prints it here, outside the group,
-        // where the run keeps the line the hang gave it.
-        let (arg_start, claim) = match &arg.kind {
-            // The slice holds the frozen sequence's comments.
-            ExpressionKind::SequenceExpression(_) if frozen.is_some() => (arg.span().start, None),
-            ExpressionKind::SequenceExpression(seq) => {
-                let head = self.view.expr(self.view.expr_list(seq.expressions)[0]);
-                let head_start = head.span().start;
-                // A directive in the sequence's leading edge freezes its head, whose slice holds the
-                // rest of the run. The claim is keyed on the empty span at the keyword's end, no
-                // node's.
-                let claim = (!self.member_gap_frozen(arg.span().start, head_start))
-                    .then(|| {
-                        self.left_spine_run_claim(
-                            Span::new(keyword_end, keyword_end),
-                            head_start,
-                            head,
-                            || true,
-                        )
-                    })
-                    .flatten();
-                (claim.map_or(head_start, |claim| claim.region.end), claim)
+        // so the sequence's leading edge — the `(` the parser stripped from its first
+        // operand, and any comment inside it (`return (⏎// c⏎a), b`), or inside a shell
+        // further down that operand — is this gap's to print too
+        // ([`Printer::sequence_leading_edge`]), outside the sequence's group, where the run
+        // keeps the line the hang gave it.
+        let edge = match &arg.kind {
+            // A frozen sequence's slice holds its comments.
+            ExpressionKind::SequenceExpression(seq) if frozen.is_none() => {
+                Some(self.sequence_leading_edge(*seq, arg.span, SeqEdgeHost::HangingPair))
             }
-            _ => (arg.span().start, None),
+            _ => None,
         };
+        let arg_start = edge.map_or_else(|| arg.span().start, |edge| edge.end);
 
         // The opening-delimiter rule at the hang's `(`: a `//` the author glued to it keeps
         // that line ([`Printer::split_located_paren_glued_run`]), as at every other opening
@@ -889,11 +868,11 @@ impl<'a> Printer<'a> {
             self.split_located_paren_glued_run(keyword_end, open_paren, arg_start);
         let inline_comments = self.build_rhs_comments_opt(leading_start, arg_start);
 
-        let expr_doc = self.with_left_spine_claim(claim, || match frozen {
+        let expr_doc = match frozen {
             Some(frozen) => self.build_frozen_node_doc(frozen),
-            None => match &arg.kind {
-                ExpressionKind::SequenceExpression(seq) => {
-                    self.build_sequence_doc_bare(*seq, arg.span, arg.span.end)
+            None => match (&arg.kind, edge) {
+                (ExpressionKind::SequenceExpression(seq), Some(edge)) => {
+                    self.build_sequence_doc_bare(*seq, arg.span, arg.span.end, edge)
                 }
                 // A return/throw argument is `shouldNotIndent` (`print/binaryish.js`) whichever
                 // form it takes: these hanging parens supply the one level, exactly as the
@@ -922,7 +901,7 @@ impl<'a> Printer<'a> {
                     self.build_flat_chain_expression_doc(arg)
                 }),
             },
-        });
+        };
         let mut body = DocBuf::new();
         if let Some(comments_doc) = inline_comments {
             body.push(comments_doc);

@@ -34,7 +34,7 @@ mod template_literal;
 /// more than the chain has any business seeing.
 pub(in crate::printer) use self::conditional::ChainBaseTernary;
 
-use self::operators::{ChainOperator, OperatorBuf, SeqLayout};
+use self::operators::{ChainOperator, OperatorBuf, SeqEdgeHost, SeqLayout};
 use crate::ast::{BinaryExpression, Expression, ExpressionKind, TSType};
 use crate::printer::ShareTag;
 use crate::printer::comments::{AsiOperandShell, AsiShellPlan, CommentFilter, CommentSpacing};
@@ -710,21 +710,25 @@ impl<'a> Printer<'a> {
         let frozen_inner = self.gap_frozen_span(open + 1, inner.span());
         // A sequence inner rides this pair BARE (below), and the bare builder scans neither
         // edge of its operand run: the leading edge — the `(` the parser stripped from the
-        // first operand and any comment inside it — and the gap past the last operand are
-        // this cast's to emit, exactly as the restricted production's hanging pair emits
-        // them (`build_restricted_production_paren_doc`). Scanned to the inner's own span
-        // instead, a comment in either operand shell reached no emitter (`gaps:audit`).
+        // first operand and any comment inside it ([`Printer::sequence_leading_edge`]) — and
+        // the gap past the last operand are this cast's to emit, exactly as the restricted
+        // production's hanging pair emits them (`build_restricted_production_paren_doc`).
+        // Scanned to the inner's own span instead, a comment in either operand shell reached
+        // no emitter (`gaps:audit`).
         // ⚠️ Only for the UNFROZEN sequence: a frozen slice is the inner's whole span,
         // shells and their comments included, so the edges there are the span's own —
         // scanned from the operand run, a shell comment printed twice.
-        let (lead_end, trail_start) = match (inner, frozen_inner) {
-            (
-                Expression {
-                    kind: ExpressionKind::SequenceExpression(seq),
-                    ..
-                },
-                None,
-            ) => operators::sequence_operand_run(self.view, *seq),
+        let edge = match &inner.kind {
+            ExpressionKind::SequenceExpression(seq) if frozen_inner.is_none() => {
+                Some(self.sequence_leading_edge(*seq, inner.span, SeqEdgeHost::CastPair))
+            }
+            _ => None,
+        };
+        let (lead_end, trail_start) = match (&inner.kind, frozen_inner) {
+            (ExpressionKind::SequenceExpression(seq), None) => {
+                let (head_start, trail_start) = operators::sequence_operand_run(self.view, *seq);
+                (edge.map_or(head_start, |edge| edge.end), trail_start)
+            }
             // Any other unfrozen inner: the interior run opens where the inner's PRINTED
             // content ends ([`Printer::pair_trailing_gap_start`]), so a comment written last in
             // a stripped shell down its right spine prints inside this pair, ahead of a run
@@ -736,15 +740,15 @@ impl<'a> Printer<'a> {
             (_, Some(_)) => (inner.span().start, inner.span().end),
         };
         let inner_doc = frozen_inner.map_or_else(
-            || match &inner.kind {
+            || match (&inner.kind, edge) {
                 // A sequence self-parenthesizes at every other position; here the cast's
                 // pair IS its required pair, so it rides that one bare — the same rule the
                 // restricted productions' hanging pair takes (`build_sequence_doc_bare`).
                 // Built with its own pair it printed `/** @type {A} */ ((b, c))`, and the
                 // reparse then read a cast around a redundant shell
                 // (`jsdoc_type_cast_sequence`).
-                ExpressionKind::SequenceExpression(seq) => {
-                    self.build_sequence_doc_bare(*seq, inner.span, trail_start)
+                (ExpressionKind::SequenceExpression(seq), Some(edge)) => {
+                    self.build_sequence_doc_bare(*seq, inner.span, trail_start, edge)
                 }
                 _ => self.with_claimed_right_spine_run(trail_start, inner.span().end, || {
                     self.build_expression_doc(inner)

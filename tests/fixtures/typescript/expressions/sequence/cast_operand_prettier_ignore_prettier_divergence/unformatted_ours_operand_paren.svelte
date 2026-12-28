@@ -12,8 +12,9 @@
 	// Below another comment
 	const a3 = (
 		/* c1 */
-		// prettier-ignore
-		a   +   1, b
+		(
+			// prettier-ignore
+			a   +   1), b
 	) as A;
 
 	// A pair around the first operand, inside the frozen sequence, prints as written

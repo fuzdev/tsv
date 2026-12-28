@@ -8,7 +8,7 @@ use super::{
 };
 use crate::ast;
 use crate::printer::ParenContext;
-use crate::printer::expressions::operators::SeqLayout;
+use crate::printer::expressions::operators::{SeqEdgeHost, SeqLayout};
 use crate::printer::ignore::FrozenOperandPair;
 use smallvec::smallvec;
 use tsv_lang::Span;
@@ -201,19 +201,31 @@ impl<'a> Printer<'a> {
         // sequence is its last operand ([`shell_content_end`]) — or its own end where a
         // directive in the leading gap freezes it whole, since the slice holds the shell
         // erased from that operand and the comments in it.
-        let expr_end = if self
+        let frozen = self
             .left_spine_operand_frozen_span(leading_start, expr)
-            .is_some()
-        {
+            .is_some();
+        let expr_end = if frozen {
             expr.span().end
         } else {
             shell_content_end(self.view, expr)
         };
         let needs_trailing = self.asi_gap_needs_parens(expr_end, boundary_end);
+        // The leading run ends where the operand's text begins: past a sequence's leading edge,
+        // whose comments print in this gap too (`(/* c */⏎(/* d */⏎a), b) as T`). They make no
+        // shell of their own, since with no run ahead of it the sequence's envelope floats the
+        // edge out ahead of its pair, so `has_leading` asks the shell's own gap alone, and only
+        // a shell with such a run asks for the edge: an enclosing claim may hold any other.
+        let edge = match &expr.kind {
+            ast::ExpressionKind::SequenceExpression(seq) if !frozen && has_leading => {
+                Some(self.sequence_leading_edge(*seq, expr.span, SeqEdgeHost::OperandShell))
+            }
+            _ => None,
+        };
+        let run_end = edge.map_or(expr_start, |edge| edge.end);
         let kind = if !has_leading && !needs_trailing {
             AsiShellKind::Bare
         } else if !needs_trailing
-            && self.leading_run_reparses_owned(leading_start, expr_start, ReparsedRun::SingleLine)
+            && self.leading_run_reparses_owned(leading_start, run_end, ReparsedRun::SingleLine)
         {
             if matches!(expr.kind, ast::ExpressionKind::SequenceExpression(_)) {
                 AsiShellKind::SequencePair
@@ -229,6 +241,7 @@ impl<'a> Printer<'a> {
             open,
             expr_end,
             has_leading,
+            edge,
         }
     }
 
@@ -256,7 +269,8 @@ impl<'a> Printer<'a> {
     /// operand, so delegating dropped the run outright (`(// c⏎x, y) as A` →
     /// `(x, y) as A`). The sequence rides the expanded shell BARE
     /// ([`Printer::build_sequence_doc_bare`]), the same one-shell-for-both-gaps layering
-    /// every required pair in the family takes.
+    /// every required pair in the family takes, and the run takes in the comments on the
+    /// sequence's own leading edge ([`Printer::sequence_leading_edge`]).
     ///
     /// ⚠️ `boundary_end` is the KEYWORD / operator, so the gap it bounds spans the pair's
     /// `)` and holds **two** runs: the pair's own trailing run and, past the `)`, the
@@ -303,16 +317,17 @@ impl<'a> Printer<'a> {
             open,
             expr_end,
             has_leading,
+            edge,
         } = plan;
-        let expr_start = expr.span().start;
+        let run_end = edge.map_or_else(|| expr.span().start, |edge| edge.end);
         if kind == AsiShellKind::Bare {
             return AsiOperandShell::Bare(None);
         }
         // A shell the TRAILING gap keeps holds this run either way — glued inside it, the
         // comment is owned on the reparse and the same shell prints the same bytes.
         if matches!(kind, AsiShellKind::BareRun | AsiShellKind::SequencePair) {
-            let run = self
-                .build_inline_comments_between_doc_trailing_space_opt(leading_start, expr_start);
+            let run =
+                self.build_inline_comments_between_doc_trailing_space_opt(leading_start, run_end);
             // A SEQUENCE's own pair is the one that survives, and the run is inside it —
             // ahead of the first operand, where the reparse's owner prints it. Left to the
             // caller it would lead the sequence's `(` instead, a form that holds only until
@@ -320,13 +335,14 @@ impl<'a> Printer<'a> {
             // comment out of that pair on the next pass). So this state composes the pair
             // itself, flat, with the operands riding bare — the expanded shell's layering.
             if kind == AsiShellKind::SequencePair
-                && let (ast::ExpressionKind::SequenceExpression(seq), Some(run)) = (&expr.kind, run)
+                && let (ast::ExpressionKind::SequenceExpression(seq), Some(run), Some(edge)) =
+                    (&expr.kind, run, edge)
             {
                 let d = self.d();
                 let mut pair: DocBuf = smallvec![
                     d.text("("),
                     run,
-                    self.build_sequence_doc_bare(*seq, expr.span, expr_end),
+                    self.build_sequence_doc_bare(*seq, expr.span, expr_end, edge),
                     d.text(")"),
                 ];
                 // The operand→keyword window holds single-line blocks at most here (the
@@ -362,8 +378,8 @@ impl<'a> Printer<'a> {
         // keeps that line ([`Self::split_located_paren_glued_run`]), as at every other
         // opening delimiter. The doc carries its own leading space.
         let (paren_trailing, run_start) =
-            self.split_located_paren_glued_run(leading_start, open, expr_start);
-        let leading_run = self.build_rhs_comments_opt(run_start, expr_start);
+            self.split_located_paren_glued_run(leading_start, open, run_end);
+        let leading_run = self.build_rhs_comments_opt(run_start, run_end);
 
         // The pair's interior run opens where the operand's PRINTED content ends
         // ([`Printer::pair_trailing_gap_start`]), so a comment written last in a stripped shell
@@ -400,9 +416,9 @@ impl<'a> Printer<'a> {
             // freezes the sequence as it does any operand (below), its slice bare inside the
             // shell too — so not through [`Printer::build_frozen_expression_doc`], which adds
             // the pair a sequence owes elsewhere.
-            ast::ExpressionKind::SequenceExpression(seq) => match frozen {
-                Some(frozen) => self.build_frozen_node_doc(frozen),
-                None => self.build_sequence_doc_bare(*seq, expr.span, expr_end),
+            ast::ExpressionKind::SequenceExpression(seq) => match edge {
+                Some(edge) => self.build_sequence_doc_bare(*seq, expr.span, expr_end, edge),
+                None => self.build_frozen_node_doc(expr.span),
             },
             // A MULTI-LINE block the operand OWNS prints just inside this shell's `(`,
             // outside the operand's own group

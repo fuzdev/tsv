@@ -657,12 +657,16 @@ impl<'a> Printer<'a> {
     #[cold]
     fn kept_pair_run_stays_per_site(&self, region: Span) -> bool {
         self.comments_in_source_between(region.start, region.end)
-            .any(|c| {
-                self.is_honored_directive(c)
-                    || (c.is_block
-                        && !c.owned_by_node
-                        && is_jsdoc_type_cast_comment(c.content(self.source)))
-            })
+            .any(|c| self.is_honored_directive(c) || self.is_unbound_cast_comment(c))
+    }
+
+    /// Whether `comment` is a type cast's (`/** @type {T} */`) that no token binds: the author
+    /// broke the line behind it, ahead of a token that is no `(`, so it casts nothing, and
+    /// printed directly ahead of a pair it would cast that pair.
+    pub(in crate::printer) fn is_unbound_cast_comment(&self, comment: &ast::Comment) -> bool {
+        comment.is_block
+            && !comment.owned_by_node
+            && is_jsdoc_type_cast_comment(comment.content(self.source))
     }
 
     /// [`Self::build_pair_and_leading_run`]'s two parts as one doc, where `in_pair` says the

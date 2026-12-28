@@ -1,0 +1,2190 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 2364,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A comment in the pair the author wrote around a cast sequence's first operand follows the",
+			"start": 20,
+			"end": 112
+		},
+		{
+			"type": "Line",
+			"value": " comment ahead of that pair, inside the one pair the sequence prints",
+			"start": 114,
+			"end": 184
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 201,
+			"end": 209
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 212,
+			"end": 220
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 253,
+			"end": 261
+		},
+		{
+			"type": "Line",
+			"value": " c4",
+			"start": 264,
+			"end": 269
+		},
+		{
+			"type": "Line",
+			"value": " c5",
+			"start": 300,
+			"end": 305
+		},
+		{
+			"type": "Block",
+			"value": " c6 ",
+			"start": 308,
+			"end": 316
+		},
+		{
+			"type": "Line",
+			"value": " c7",
+			"start": 347,
+			"end": 352
+		},
+		{
+			"type": "Line",
+			"value": " c8",
+			"start": 355,
+			"end": 360
+		},
+		{
+			"type": "Line",
+			"value": " Two blocks on the operand's line open the pair, as they do with no inner pair",
+			"start": 386,
+			"end": 466
+		},
+		{
+			"type": "Block",
+			"value": " c9 ",
+			"start": 483,
+			"end": 491
+		},
+		{
+			"type": "Block",
+			"value": " c10 ",
+			"start": 492,
+			"end": 501
+		},
+		{
+			"type": "Block",
+			"value": " c11 ",
+			"start": 532,
+			"end": 541
+		},
+		{
+			"type": "Block",
+			"value": " c12 ",
+			"start": 542,
+			"end": 551
+		},
+		{
+			"type": "Block",
+			"value": " c13 ",
+			"start": 589,
+			"end": 598
+		},
+		{
+			"type": "Block",
+			"value": " c14 ",
+			"start": 599,
+			"end": 608
+		},
+		{
+			"type": "Line",
+			"value": " Below a member or a call that is the first operand",
+			"start": 625,
+			"end": 678
+		},
+		{
+			"type": "Block",
+			"value": " c15 ",
+			"start": 695,
+			"end": 704
+		},
+		{
+			"type": "Line",
+			"value": " c16",
+			"start": 707,
+			"end": 713
+		},
+		{
+			"type": "Block",
+			"value": " c17 ",
+			"start": 748,
+			"end": 757
+		},
+		{
+			"type": "Line",
+			"value": " c18",
+			"start": 760,
+			"end": 766
+		},
+		{
+			"type": "Line",
+			"value": " A bundler annotation and a JSDoc type keep their place ahead of the operand",
+			"start": 787,
+			"end": 865
+		},
+		{
+			"type": "Block",
+			"value": " c19 ",
+			"start": 882,
+			"end": 891
+		},
+		{
+			"type": "Block",
+			"value": " @__PURE__ ",
+			"start": 894,
+			"end": 909
+		},
+		{
+			"type": "Block",
+			"value": " c20 ",
+			"start": 944,
+			"end": 953
+		},
+		{
+			"type": "Block",
+			"value": " @__PURE__ ",
+			"start": 954,
+			"end": 969
+		},
+		{
+			"type": "Block",
+			"value": " c21 ",
+			"start": 1002,
+			"end": 1011
+		},
+		{
+			"type": "Block",
+			"value": "* @type {A} ",
+			"start": 1014,
+			"end": 1030
+		},
+		{
+			"type": "Line",
+			"value": " CONTROL: with no comment ahead of the inner pair, its comment leads the sequence's pair",
+			"start": 1049,
+			"end": 1139
+		},
+		{
+			"type": "Block",
+			"value": " c22 ",
+			"start": 1154,
+			"end": 1163
+		},
+		{
+			"type": "Line",
+			"value": " c24",
+			"start": 1193,
+			"end": 1199
+		},
+		{
+			"type": "Line",
+			"value": " CONTROL: one block glued to the operand stays inside the flat pair",
+			"start": 1217,
+			"end": 1286
+		},
+		{
+			"type": "Block",
+			"value": " c25 ",
+			"start": 1300,
+			"end": 1309
+		},
+		{
+			"type": "Line",
+			"value": " A first operand that prints a pair of its own: the run leads that pair",
+			"start": 1324,
+			"end": 1397
+		},
+		{
+			"type": "Block",
+			"value": " c26 ",
+			"start": 1414,
+			"end": 1423
+		},
+		{
+			"type": "Block",
+			"value": " c27 ",
+			"start": 1426,
+			"end": 1435
+		},
+		{
+			"type": "Line",
+			"value": " but a JSDoc type stays inside it, where it casts nothing, and only the other comment",
+			"start": 1460,
+			"end": 1547
+		},
+		{
+			"type": "Line",
+			"value": " counts toward opening the sequence's pair",
+			"start": 1549,
+			"end": 1593
+		},
+		{
+			"type": "Block",
+			"value": " c28 ",
+			"start": 1607,
+			"end": 1616
+		},
+		{
+			"type": "Block",
+			"value": "* @type {A} ",
+			"start": 1618,
+			"end": 1634
+		},
+		{
+			"type": "Block",
+			"value": " c29 ",
+			"start": 1668,
+			"end": 1677
+		},
+		{
+			"type": "Block",
+			"value": "* @type {A} ",
+			"start": 1681,
+			"end": 1697
+		},
+		{
+			"type": "Line",
+			"value": " A JSDoc cast of the operand keeps its own pair",
+			"start": 1719,
+			"end": 1768
+		},
+		{
+			"type": "Block",
+			"value": " c30 ",
+			"start": 1785,
+			"end": 1794
+		},
+		{
+			"type": "Block",
+			"value": "* @type {A} ",
+			"start": 1795,
+			"end": 1811
+		},
+		{
+			"type": "Line",
+			"value": " CONTROL: a block glued inside the operand's own pair doesn't open the sequence's",
+			"start": 1830,
+			"end": 1913
+		},
+		{
+			"type": "Block",
+			"value": " c31 ",
+			"start": 1927,
+			"end": 1936
+		},
+		{
+			"type": "Block",
+			"value": " c32 ",
+			"start": 1938,
+			"end": 1947
+		},
+		{
+			"type": "Line",
+			"value": " nor one inside a pair further down the operand",
+			"start": 1967,
+			"end": 2016
+		},
+		{
+			"type": "Block",
+			"value": " c33 ",
+			"start": 2030,
+			"end": 2039
+		},
+		{
+			"type": "Block",
+			"value": " c34 ",
+			"start": 2041,
+			"end": 2050
+		},
+		{
+			"type": "Line",
+			"value": " A multi-line block behind the JSDoc type stays behind it",
+			"start": 2081,
+			"end": 2140
+		},
+		{
+			"type": "Block",
+			"value": " c35 ",
+			"start": 2157,
+			"end": 2166
+		},
+		{
+			"type": "Block",
+			"value": "* @type {A} ",
+			"start": 2170,
+			"end": 2186
+		},
+		{
+			"type": "Block",
+			"value": " c36\nc37 ",
+			"start": 2187,
+			"end": 2202
+		},
+		{
+			"type": "Line",
+			"value": " A cast that is itself a first operand: the comment leads the outer sequence's pair",
+			"start": 2227,
+			"end": 2312
+		},
+		{
+			"type": "Line",
+			"value": " c38",
+			"start": 2327,
+			"end": 2333
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 2363,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 2354,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 186,
+					"end": 236,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 192,
+							"end": 235,
+							"id": {
+								"type": "Identifier",
+								"start": 192,
+								"end": 194,
+								"name": "a1"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 197,
+								"end": 235,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 223,
+									"end": 227,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 223,
+											"end": 224,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 226,
+											"end": 227,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c1 ",
+											"start": 201,
+											"end": 209
+										},
+										{
+											"type": "Block",
+											"value": " c2 ",
+											"start": 212,
+											"end": 220
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 234,
+									"end": 235,
+									"typeName": {
+										"type": "Identifier",
+										"start": 234,
+										"end": 235,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A comment in the pair the author wrote around a cast sequence's first operand follows the",
+							"start": 20,
+							"end": 112
+						},
+						{
+							"type": "Line",
+							"value": " comment ahead of that pair, inside the one pair the sequence prints",
+							"start": 114,
+							"end": 184
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 238,
+					"end": 285,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 244,
+							"end": 284,
+							"id": {
+								"type": "Identifier",
+								"start": 244,
+								"end": 246,
+								"name": "a2"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 249,
+								"end": 284,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 272,
+									"end": 276,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 272,
+											"end": 273,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 275,
+											"end": 276,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c3 ",
+											"start": 253,
+											"end": 261
+										},
+										{
+											"type": "Line",
+											"value": " c4",
+											"start": 264,
+											"end": 269
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 283,
+									"end": 284,
+									"typeName": {
+										"type": "Identifier",
+										"start": 283,
+										"end": 284,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 287,
+					"end": 332,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 293,
+							"end": 331,
+							"id": {
+								"type": "Identifier",
+								"start": 293,
+								"end": 295,
+								"name": "a3"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 298,
+								"end": 331,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 319,
+									"end": 323,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 319,
+											"end": 320,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 322,
+											"end": 323,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c5",
+											"start": 300,
+											"end": 305
+										},
+										{
+											"type": "Block",
+											"value": " c6 ",
+											"start": 308,
+											"end": 316
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 330,
+									"end": 331,
+									"typeName": {
+										"type": "Identifier",
+										"start": 330,
+										"end": 331,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 334,
+					"end": 383,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 340,
+							"end": 382,
+							"id": {
+								"type": "Identifier",
+								"start": 340,
+								"end": 342,
+								"name": "a4"
+							},
+							"init": {
+								"type": "TSSatisfiesExpression",
+								"start": 345,
+								"end": 382,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 363,
+									"end": 367,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 363,
+											"end": 364,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 366,
+											"end": 367,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c7",
+											"start": 347,
+											"end": 352
+										},
+										{
+											"type": "Line",
+											"value": " c8",
+											"start": 355,
+											"end": 360
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 381,
+									"end": 382,
+									"typeName": {
+										"type": "Identifier",
+										"start": 381,
+										"end": 382,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 468,
+					"end": 515,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 474,
+							"end": 514,
+							"id": {
+								"type": "Identifier",
+								"start": 474,
+								"end": 476,
+								"name": "b1"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 479,
+								"end": 514,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 502,
+									"end": 506,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 502,
+											"end": 503,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 505,
+											"end": 506,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c9 ",
+											"start": 483,
+											"end": 491
+										},
+										{
+											"type": "Block",
+											"value": " c10 ",
+											"start": 492,
+											"end": 501
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 513,
+									"end": 514,
+									"typeName": {
+										"type": "Identifier",
+										"start": 513,
+										"end": 514,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Two blocks on the operand's line open the pair, as they do with no inner pair",
+							"start": 386,
+							"end": 466
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 517,
+					"end": 572,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 523,
+							"end": 571,
+							"id": {
+								"type": "Identifier",
+								"start": 523,
+								"end": 525,
+								"name": "b2"
+							},
+							"init": {
+								"type": "TSSatisfiesExpression",
+								"start": 528,
+								"end": 571,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 552,
+									"end": 556,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 552,
+											"end": 553,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 555,
+											"end": 556,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c11 ",
+											"start": 532,
+											"end": 541
+										},
+										{
+											"type": "Block",
+											"value": " c12 ",
+											"start": 542,
+											"end": 551
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 570,
+									"end": 571,
+									"typeName": {
+										"type": "Identifier",
+										"start": 570,
+										"end": 571,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 574,
+					"end": 622,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 580,
+							"end": 621,
+							"id": {
+								"type": "Identifier",
+								"start": 580,
+								"end": 582,
+								"name": "b3"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 585,
+								"end": 621,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 609,
+									"end": 613,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 609,
+											"end": 610,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 612,
+											"end": 613,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c13 ",
+											"start": 589,
+											"end": 598
+										},
+										{
+											"type": "Block",
+											"value": " c14 ",
+											"start": 599,
+											"end": 608
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 620,
+									"end": 621,
+									"typeName": {
+										"type": "Identifier",
+										"start": 620,
+										"end": 621,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 680,
+					"end": 731,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 686,
+							"end": 730,
+							"id": {
+								"type": "Identifier",
+								"start": 686,
+								"end": 688,
+								"name": "c1"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 691,
+								"end": 730,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 716,
+									"end": 722,
+									"expressions": [
+										{
+											"type": "MemberExpression",
+											"start": 716,
+											"end": 719,
+											"object": {
+												"type": "Identifier",
+												"start": 716,
+												"end": 717,
+												"name": "a"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 718,
+												"end": 719,
+												"name": "b"
+											},
+											"computed": false,
+											"optional": false
+										},
+										{
+											"type": "Identifier",
+											"start": 721,
+											"end": 722,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c15 ",
+											"start": 695,
+											"end": 704
+										},
+										{
+											"type": "Line",
+											"value": " c16",
+											"start": 707,
+											"end": 713
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 729,
+									"end": 730,
+									"typeName": {
+										"type": "Identifier",
+										"start": 729,
+										"end": 730,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Below a member or a call that is the first operand",
+							"start": 625,
+							"end": 678
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 733,
+					"end": 784,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 739,
+							"end": 783,
+							"id": {
+								"type": "Identifier",
+								"start": 739,
+								"end": 741,
+								"name": "c2"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 744,
+								"end": 783,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 769,
+									"end": 775,
+									"expressions": [
+										{
+											"type": "CallExpression",
+											"start": 769,
+											"end": 772,
+											"callee": {
+												"type": "Identifier",
+												"start": 769,
+												"end": 770,
+												"name": "a"
+											},
+											"arguments": [],
+											"optional": false
+										},
+										{
+											"type": "Identifier",
+											"start": 774,
+											"end": 775,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c17 ",
+											"start": 748,
+											"end": 757
+										},
+										{
+											"type": "Line",
+											"value": " c18",
+											"start": 760,
+											"end": 766
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 782,
+									"end": 783,
+									"typeName": {
+										"type": "Identifier",
+										"start": 782,
+										"end": 783,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 867,
+					"end": 927,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 873,
+							"end": 926,
+							"id": {
+								"type": "Identifier",
+								"start": 873,
+								"end": 875,
+								"name": "d1"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 878,
+								"end": 926,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 912,
+									"end": 918,
+									"expressions": [
+										{
+											"type": "CallExpression",
+											"start": 912,
+											"end": 915,
+											"callee": {
+												"type": "Identifier",
+												"start": 912,
+												"end": 913,
+												"name": "a"
+											},
+											"arguments": [],
+											"optional": false
+										},
+										{
+											"type": "Identifier",
+											"start": 917,
+											"end": 918,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c19 ",
+											"start": 882,
+											"end": 891
+										},
+										{
+											"type": "Block",
+											"value": " @__PURE__ ",
+											"start": 894,
+											"end": 909
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 925,
+									"end": 926,
+									"typeName": {
+										"type": "Identifier",
+										"start": 925,
+										"end": 926,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A bundler annotation and a JSDoc type keep their place ahead of the operand",
+							"start": 787,
+							"end": 865
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 929,
+					"end": 985,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 935,
+							"end": 984,
+							"id": {
+								"type": "Identifier",
+								"start": 935,
+								"end": 937,
+								"name": "d2"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 940,
+								"end": 984,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 970,
+									"end": 976,
+									"expressions": [
+										{
+											"type": "CallExpression",
+											"start": 970,
+											"end": 973,
+											"callee": {
+												"type": "Identifier",
+												"start": 970,
+												"end": 971,
+												"name": "a"
+											},
+											"arguments": [],
+											"optional": false
+										},
+										{
+											"type": "Identifier",
+											"start": 975,
+											"end": 976,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c20 ",
+											"start": 944,
+											"end": 953
+										},
+										{
+											"type": "Block",
+											"value": " @__PURE__ ",
+											"start": 954,
+											"end": 969
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 983,
+									"end": 984,
+									"typeName": {
+										"type": "Identifier",
+										"start": 983,
+										"end": 984,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 987,
+					"end": 1046,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 993,
+							"end": 1045,
+							"id": {
+								"type": "Identifier",
+								"start": 993,
+								"end": 995,
+								"name": "d3"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 998,
+								"end": 1045,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 1033,
+									"end": 1037,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 1033,
+											"end": 1034,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 1036,
+											"end": 1037,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c21 ",
+											"start": 1002,
+											"end": 1011
+										},
+										{
+											"type": "Block",
+											"value": "* @type {A} ",
+											"start": 1014,
+											"end": 1030
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 1044,
+									"end": 1045,
+									"typeName": {
+										"type": "Identifier",
+										"start": 1044,
+										"end": 1045,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1141,
+					"end": 1178,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1147,
+							"end": 1177,
+							"id": {
+								"type": "Identifier",
+								"start": 1147,
+								"end": 1149,
+								"name": "e1"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 1166,
+								"end": 1177,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 1167,
+									"end": 1171,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 1167,
+											"end": 1168,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 1170,
+											"end": 1171,
+											"name": "b"
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 1176,
+									"end": 1177,
+									"typeName": {
+										"type": "Identifier",
+										"start": 1176,
+										"end": 1177,
+										"name": "A"
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c22 ",
+										"start": 1154,
+										"end": 1163
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " CONTROL: with no comment ahead of the inner pair, its comment leads the sequence's pair",
+							"start": 1049,
+							"end": 1139
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1180,
+					"end": 1214,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1186,
+							"end": 1213,
+							"id": {
+								"type": "Identifier",
+								"start": 1186,
+								"end": 1188,
+								"name": "e2"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 1202,
+								"end": 1213,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 1203,
+									"end": 1207,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 1203,
+											"end": 1204,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 1206,
+											"end": 1207,
+											"name": "b"
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 1212,
+									"end": 1213,
+									"typeName": {
+										"type": "Identifier",
+										"start": 1212,
+										"end": 1213,
+										"name": "A"
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c24",
+										"start": 1193,
+										"end": 1199
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1288,
+					"end": 1321,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1294,
+							"end": 1320,
+							"id": {
+								"type": "Identifier",
+								"start": 1294,
+								"end": 1296,
+								"name": "f1"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 1299,
+								"end": 1320,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 1310,
+									"end": 1314,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 1310,
+											"end": 1311,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 1313,
+											"end": 1314,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c25 ",
+											"start": 1300,
+											"end": 1309
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 1319,
+									"end": 1320,
+									"typeName": {
+										"type": "Identifier",
+										"start": 1319,
+										"end": 1320,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " CONTROL: one block glued to the operand stays inside the flat pair",
+							"start": 1217,
+							"end": 1286
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1399,
+					"end": 1457,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1405,
+							"end": 1456,
+							"id": {
+								"type": "Identifier",
+								"start": 1405,
+								"end": 1407,
+								"name": "g1"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 1410,
+								"end": 1456,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 1438,
+									"end": 1448,
+									"expressions": [
+										{
+											"type": "AssignmentExpression",
+											"start": 1439,
+											"end": 1444,
+											"operator": "=",
+											"left": {
+												"type": "Identifier",
+												"start": 1439,
+												"end": 1440,
+												"name": "a"
+											},
+											"right": {
+												"type": "Identifier",
+												"start": 1443,
+												"end": 1444,
+												"name": "b"
+											}
+										},
+										{
+											"type": "Identifier",
+											"start": 1447,
+											"end": 1448,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c26 ",
+											"start": 1414,
+											"end": 1423
+										},
+										{
+											"type": "Block",
+											"value": " c27 ",
+											"start": 1426,
+											"end": 1435
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 1455,
+									"end": 1456,
+									"typeName": {
+										"type": "Identifier",
+										"start": 1455,
+										"end": 1456,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A first operand that prints a pair of its own: the run leads that pair",
+							"start": 1324,
+							"end": 1397
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1595,
+					"end": 1651,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1601,
+							"end": 1650,
+							"id": {
+								"type": "Identifier",
+								"start": 1601,
+								"end": 1603,
+								"name": "g2"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 1606,
+								"end": 1650,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 1617,
+									"end": 1644,
+									"expressions": [
+										{
+											"type": "AssignmentExpression",
+											"start": 1635,
+											"end": 1640,
+											"operator": "=",
+											"left": {
+												"type": "Identifier",
+												"start": 1635,
+												"end": 1636,
+												"name": "a"
+											},
+											"right": {
+												"type": "Identifier",
+												"start": 1639,
+												"end": 1640,
+												"name": "b"
+											},
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": "* @type {A} ",
+													"start": 1618,
+													"end": 1634
+												}
+											]
+										},
+										{
+											"type": "Identifier",
+											"start": 1643,
+											"end": 1644,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c28 ",
+											"start": 1607,
+											"end": 1616
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 1649,
+									"end": 1650,
+									"typeName": {
+										"type": "Identifier",
+										"start": 1649,
+										"end": 1650,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " but a JSDoc type stays inside it, where it casts nothing, and only the other comment",
+							"start": 1460,
+							"end": 1547
+						},
+						{
+							"type": "Line",
+							"value": " counts toward opening the sequence's pair",
+							"start": 1549,
+							"end": 1593
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1653,
+					"end": 1716,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1659,
+							"end": 1715,
+							"id": {
+								"type": "Identifier",
+								"start": 1659,
+								"end": 1661,
+								"name": "g3"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 1664,
+								"end": 1715,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 1680,
+									"end": 1707,
+									"expressions": [
+										{
+											"type": "AssignmentExpression",
+											"start": 1698,
+											"end": 1703,
+											"operator": "=",
+											"left": {
+												"type": "Identifier",
+												"start": 1698,
+												"end": 1699,
+												"name": "a"
+											},
+											"right": {
+												"type": "Identifier",
+												"start": 1702,
+												"end": 1703,
+												"name": "b"
+											},
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": "* @type {A} ",
+													"start": 1681,
+													"end": 1697
+												}
+											]
+										},
+										{
+											"type": "Identifier",
+											"start": 1706,
+											"end": 1707,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c29 ",
+											"start": 1668,
+											"end": 1677
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 1714,
+									"end": 1715,
+									"typeName": {
+										"type": "Identifier",
+										"start": 1714,
+										"end": 1715,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1770,
+					"end": 1827,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1776,
+							"end": 1826,
+							"id": {
+								"type": "Identifier",
+								"start": 1776,
+								"end": 1778,
+								"name": "g4"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 1781,
+								"end": 1826,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 1812,
+									"end": 1818,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 1813,
+											"end": 1814,
+											"name": "a"
+										},
+										{
+											"type": "Identifier",
+											"start": 1817,
+											"end": 1818,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c30 ",
+											"start": 1785,
+											"end": 1794
+										},
+										{
+											"type": "Block",
+											"value": "* @type {A} ",
+											"start": 1795,
+											"end": 1811
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 1825,
+									"end": 1826,
+									"typeName": {
+										"type": "Identifier",
+										"start": 1825,
+										"end": 1826,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A JSDoc cast of the operand keeps its own pair",
+							"start": 1719,
+							"end": 1768
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1915,
+					"end": 1964,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1921,
+							"end": 1963,
+							"id": {
+								"type": "Identifier",
+								"start": 1921,
+								"end": 1923,
+								"name": "g5"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 1926,
+								"end": 1963,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 1937,
+									"end": 1957,
+									"expressions": [
+										{
+											"type": "AssignmentExpression",
+											"start": 1948,
+											"end": 1953,
+											"operator": "=",
+											"left": {
+												"type": "Identifier",
+												"start": 1948,
+												"end": 1949,
+												"name": "a"
+											},
+											"right": {
+												"type": "Identifier",
+												"start": 1952,
+												"end": 1953,
+												"name": "b"
+											},
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " c32 ",
+													"start": 1938,
+													"end": 1947
+												}
+											]
+										},
+										{
+											"type": "Identifier",
+											"start": 1956,
+											"end": 1957,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c31 ",
+											"start": 1927,
+											"end": 1936
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 1962,
+									"end": 1963,
+									"typeName": {
+										"type": "Identifier",
+										"start": 1962,
+										"end": 1963,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " CONTROL: a block glued inside the operand's own pair doesn't open the sequence's",
+							"start": 1830,
+							"end": 1913
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2018,
+					"end": 2078,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2024,
+							"end": 2077,
+							"id": {
+								"type": "Identifier",
+								"start": 2024,
+								"end": 2026,
+								"name": "g6"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 2029,
+								"end": 2077,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 2040,
+									"end": 2071,
+									"expressions": [
+										{
+											"type": "CallExpression",
+											"start": 2040,
+											"end": 2068,
+											"callee": {
+												"type": "FunctionExpression",
+												"start": 2051,
+												"end": 2065,
+												"id": null,
+												"expression": false,
+												"generator": false,
+												"async": false,
+												"params": [],
+												"body": {
+													"type": "BlockStatement",
+													"start": 2063,
+													"end": 2065,
+													"body": []
+												},
+												"leadingComments": [
+													{
+														"type": "Block",
+														"value": " c34 ",
+														"start": 2041,
+														"end": 2050
+													}
+												]
+											},
+											"arguments": [],
+											"optional": false
+										},
+										{
+											"type": "Identifier",
+											"start": 2070,
+											"end": 2071,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c33 ",
+											"start": 2030,
+											"end": 2039
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 2076,
+									"end": 2077,
+									"typeName": {
+										"type": "Identifier",
+										"start": 2076,
+										"end": 2077,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " nor one inside a pair further down the operand",
+							"start": 1967,
+							"end": 2016
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2142,
+					"end": 2224,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2148,
+							"end": 2223,
+							"id": {
+								"type": "Identifier",
+								"start": 2148,
+								"end": 2150,
+								"name": "g7"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 2153,
+								"end": 2223,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 2169,
+									"end": 2215,
+									"expressions": [
+										{
+											"type": "SequenceExpression",
+											"start": 2203,
+											"end": 2209,
+											"expressions": [
+												{
+													"type": "Identifier",
+													"start": 2203,
+													"end": 2204,
+													"name": "a"
+												},
+												{
+													"type": "Identifier",
+													"start": 2208,
+													"end": 2209,
+													"name": "b"
+												}
+											],
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": "* @type {A} ",
+													"start": 2170,
+													"end": 2186
+												},
+												{
+													"type": "Block",
+													"value": " c36\nc37 ",
+													"start": 2187,
+													"end": 2202
+												}
+											]
+										},
+										{
+											"type": "Identifier",
+											"start": 2214,
+											"end": 2215,
+											"name": "c"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c35 ",
+											"start": 2157,
+											"end": 2166
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 2222,
+									"end": 2223,
+									"typeName": {
+										"type": "Identifier",
+										"start": 2222,
+										"end": 2223,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A multi-line block behind the JSDoc type stays behind it",
+							"start": 2081,
+							"end": 2140
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2314,
+					"end": 2353,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2320,
+							"end": 2352,
+							"id": {
+								"type": "Identifier",
+								"start": 2320,
+								"end": 2322,
+								"name": "g8"
+							},
+							"init": {
+								"type": "SequenceExpression",
+								"start": 2337,
+								"end": 2351,
+								"expressions": [
+									{
+										"type": "TSAsExpression",
+										"start": 2337,
+										"end": 2348,
+										"expression": {
+											"type": "SequenceExpression",
+											"start": 2338,
+											"end": 2342,
+											"expressions": [
+												{
+													"type": "Identifier",
+													"start": 2338,
+													"end": 2339,
+													"name": "a"
+												},
+												{
+													"type": "Identifier",
+													"start": 2341,
+													"end": 2342,
+													"name": "b"
+												}
+											]
+										},
+										"typeAnnotation": {
+											"type": "TSTypeReference",
+											"start": 2347,
+											"end": 2348,
+											"typeName": {
+												"type": "Identifier",
+												"start": 2347,
+												"end": 2348,
+												"name": "A"
+											}
+										}
+									},
+									{
+										"type": "Identifier",
+										"start": 2350,
+										"end": 2351,
+										"name": "c"
+									}
+								],
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c38",
+										"start": 2327,
+										"end": 2333
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A cast that is itself a first operand: the comment leads the outer sequence's pair",
+							"start": 2227,
+							"end": 2312
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
