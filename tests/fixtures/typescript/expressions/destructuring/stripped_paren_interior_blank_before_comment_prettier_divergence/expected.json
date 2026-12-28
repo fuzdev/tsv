@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 381,
+	"end": 717,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -51,17 +51,53 @@
 			"value": " holds the list open",
 			"start": 342,
 			"end": 364
+		},
+		{
+			"type": "Line",
+			"value": " with nothing else to hold the pattern open, that blank doesn't open it",
+			"start": 373,
+			"end": 446
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 464,
+			"end": 471
+		},
+		{
+			"type": "Line",
+			"value": " nor does one behind the comma, since the comment leads the item the blank stood ahead of",
+			"start": 484,
+			"end": 575
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 593,
+			"end": 600
+		},
+		{
+			"type": "Line",
+			"value": " nor does the first, with the comma on a line of its own",
+			"start": 613,
+			"end": 671
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 689,
+			"end": 696
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 380,
+		"end": 716,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 8,
-			"end": 371,
+			"end": 707,
 			"body": [
 				{
 					"type": "VariableDeclaration",
@@ -267,6 +303,294 @@
 						"end": 370,
 						"body": []
 					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 448,
+					"end": 481,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 454,
+							"end": 480,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 454,
+								"end": 476,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 456,
+										"end": 462,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 456,
+											"end": 458,
+											"name": "a3"
+										},
+										"value": {
+											"type": "AssignmentPattern",
+											"start": 456,
+											"end": 462,
+											"left": {
+												"type": "Identifier",
+												"start": 456,
+												"end": 458,
+												"name": "a3"
+											},
+											"right": {
+												"type": "Literal",
+												"start": 461,
+												"end": 462,
+												"value": 1,
+												"raw": "1"
+											}
+										},
+										"kind": "init",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 464,
+												"end": 471
+											}
+										]
+									},
+									{
+										"type": "Property",
+										"start": 472,
+										"end": 474,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 472,
+											"end": 474,
+											"name": "b3"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 472,
+											"end": 474,
+											"name": "b3"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 479,
+								"end": 480,
+								"name": "x"
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " with nothing else to hold the pattern open, that blank doesn't open it",
+							"start": 373,
+							"end": 446
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 577,
+					"end": 610,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 583,
+							"end": 609,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 583,
+								"end": 605,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 585,
+										"end": 591,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 585,
+											"end": 587,
+											"name": "a4"
+										},
+										"value": {
+											"type": "AssignmentPattern",
+											"start": 585,
+											"end": 591,
+											"left": {
+												"type": "Identifier",
+												"start": 585,
+												"end": 587,
+												"name": "a4"
+											},
+											"right": {
+												"type": "Literal",
+												"start": 590,
+												"end": 591,
+												"value": 1,
+												"raw": "1"
+											}
+										},
+										"kind": "init",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 593,
+												"end": 600
+											}
+										]
+									},
+									{
+										"type": "Property",
+										"start": 601,
+										"end": 603,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 601,
+											"end": 603,
+											"name": "b4"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 601,
+											"end": 603,
+											"name": "b4"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 608,
+								"end": 609,
+								"name": "x"
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " nor does one behind the comma, since the comment leads the item the blank stood ahead of",
+							"start": 484,
+							"end": 575
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 673,
+					"end": 706,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 679,
+							"end": 705,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 679,
+								"end": 701,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 681,
+										"end": 687,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 681,
+											"end": 683,
+											"name": "a5"
+										},
+										"value": {
+											"type": "AssignmentPattern",
+											"start": 681,
+											"end": 687,
+											"left": {
+												"type": "Identifier",
+												"start": 681,
+												"end": 683,
+												"name": "a5"
+											},
+											"right": {
+												"type": "Literal",
+												"start": 686,
+												"end": 687,
+												"value": 1,
+												"raw": "1"
+											}
+										},
+										"kind": "init",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 689,
+												"end": 696
+											}
+										]
+									},
+									{
+										"type": "Property",
+										"start": 697,
+										"end": 699,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 697,
+											"end": 699,
+											"name": "b5"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 697,
+											"end": 699,
+											"name": "b5"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 704,
+								"end": 705,
+								"name": "x"
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " nor does the first, with the comma on a line of its own",
+							"start": 613,
+							"end": 671
+						}
+					]
 				}
 			],
 			"sourceType": "module"

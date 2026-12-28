@@ -65,3 +65,10 @@ h }}<div>{h}</div>{/each}
 {#each items as [
 /* c */
 ]}<div>x</div>{/each}
+
+<!-- a blank line never opens the pattern, below a comment or not -->
+{#each items as {
+	a /* c */,
+
+	b
+}}<div>{a} {b}</div>{/each}

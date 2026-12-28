@@ -23,10 +23,13 @@ own line ends with the erased `)` and the comma, so it is glued and forces nothi
 open — every list here flattens when it fits, whichever side of the comment the
 author's line break fell
 ([stripped_paren_interior_own_line_comment](../stripped_paren_interior_own_line_comment_prettier_divergence/)
-is that same authoring with no blank, and collapses). So both cases hold the list
+is that same authoring with no blank, and collapses). So the first two cases hold the list
 open for a reason of their own — a trailing `//` on a later item — and the blank is
-then preserved exactly where it was written. Collapsed, it has no position at all,
-which is what an **array** pattern does with every authoring of this shape.
+then preserved exactly where it was written. The third holds nothing open and prints on one
+line. Collapsed, the blank has no position at all, which is what an **array** pattern does with
+every authoring of this shape. The fourth has its blank **behind** the comma: the open form
+would print none there either, since the comment glued to the next item takes the blank's place.
+The fifth is the third with the comma on a line of its own, which is no blank.
 
 One rule across the object pattern and the parameter list: the comment leads the
 next item inline in both (`/* c */ b1`), the glue being the author's, not the

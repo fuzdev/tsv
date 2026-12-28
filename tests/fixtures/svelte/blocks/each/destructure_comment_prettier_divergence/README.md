@@ -25,6 +25,10 @@ empty pattern, collapses onto the line as the twin collapses it (`{ a =⏎/* c *
 `{ a = /* c */ 1 }`, `{⏎/* c */⏎}` → `{ /* c */ }`), since neither position is a list gap
 the twin opens for an own-line comment.
 
+It also writes one cell with a blank line below its comment (`{⏎a /* c */,⏎⏎b⏎}`). The twin
+keeps an object pattern open on that blank line; a block pattern doesn't, as it doesn't on a
+blank line with no comment.
+
 One cell is a `//` line comment (`{ q = // c⏎1 }`): it breaks the pattern open, laid out
 like the same pattern in a TypeScript declaration — the full matrix of that broken layout is
 [destructure_own_line_comment](../destructure_own_line_comment_prettier_divergence/).

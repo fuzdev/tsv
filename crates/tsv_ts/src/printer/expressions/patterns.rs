@@ -963,16 +963,6 @@ impl<'a> Printer<'a> {
             let span = get_span(elem);
             let elem_start = span.start;
 
-            // Blank-line detection is comment-independent; when the collection has
-            // no comments the first-comment lookup is a no-op (check_pos == elem_start).
-            // **in source**: bounds a raw blank-line scan (see `blank_scan_end`).
-            let check_pos = if has_comments {
-                self.comments_in_source_between(prev_end, elem_start)
-                    .next()
-                    .map_or(elem_start, |c| c.span.start)
-            } else {
-                elem_start
-            };
             // ⚠️ The LEADING gap — the opening `{`/`[` to the first element — is skipped:
             // it is an INTER-element rule, and a blank there is not an authorship signal
             // a pattern can act on. Prettier guards its whole newline-after-`{` preserve
@@ -982,19 +972,13 @@ impl<'a> Printer<'a> {
             // on pass 1 and collapsed on pass 2, in every pattern position alike
             // (declarator, parameter, catch binding, assignment pattern, nested).
             // A blank-line rule cannot be conditioned on a trigger its own output erases.
-            //
-            // ⚠️ The blank scan keeps the SPAN end while the comment scan takes the printed
-            // one: they are opposite questions about the same stripped-paren shell
-            // (`docs/comments.md` §The element-comma seam). Measuring the distance from
-            // inside the shell reads its own line breaks as an author blank and expands a
-            // pattern prettier keeps inline (`{a = (1⏎⏎), b}`).
-            //
-            // ⚠️ And only a blank the expanded form PRINTS counts, so its own question is asked
-            // too (`Printer::push_item_blank_separator`): one below a comma on a line of its own
-            // (`{a⏎,⏎⏎b}`) prints nothing, and would expand the pattern for one pass alone.
             if i > 0
-                && self.has_blank_line_between(prev_span_end, check_pos)
-                && self.item_gap_has_blank_line(prev_end, elem_start)
+                && self.pattern_gap_prints_blank_line(
+                    prev_end,
+                    prev_span_end,
+                    elem_start,
+                    has_comments,
+                )
             {
                 has_blank_lines = true;
             }
@@ -1028,6 +1012,64 @@ impl<'a> Printer<'a> {
         }
 
         (has_line_comments, has_blank_lines)
+    }
+
+    /// Whether the gap between two items of a pattern holds a blank line the EXPANDED form
+    /// prints. `prev_end` is where the previous item's doc stops printing and `prev_span_end`
+    /// where its span does; `has_comments` is [`Self::collection_formatting_hints`]'s.
+    ///
+    /// Only a blank that form prints counts, or the pattern expands for one pass alone: one
+    /// below a comma on a line of its own (`{a⏎,⏎⏎b}`) prints nothing. So the two emitters of
+    /// the gap are asked where they ask:
+    ///
+    /// - the separator behind the previous item ([`Printer::push_item_blank_separator`]), past
+    ///   the comments that trail the item (`{a, // c⏎⏎b}`, `{a /* c */,⏎⏎b}`);
+    /// - the run leading the next item, below a comment that ends its line
+    ///   (`{a,⏎/* c */⏎⏎b}`). One the author glued to what follows it holds no blank.
+    ///
+    /// ⚠️ The separator counts no blank ahead of `prev_span_end`: the item's stripped pair closes
+    /// there, and the pair's own line breaks are no blank between two items (`{a = (1⏎⏎), b}`,
+    /// `{a = (1⏎⏎/* c */), b}`), so prettier keeps the pattern inline. The separator's own start
+    /// is asked too, since the span end alone would count what it doesn't print
+    /// (`{a = (1⏎/* c */),⏎⏎b}`).
+    fn pattern_gap_prints_blank_line(
+        &self,
+        prev_end: u32,
+        prev_span_end: u32,
+        elem_start: u32,
+        has_comments: bool,
+    ) -> bool {
+        // The separator's blank stands past the span end, so two newlines do. A leading run's may
+        // stand ahead of it, below a comment in the pair, and opens the pattern on its own there.
+        if !self.spans_two_newlines(prev_span_end, elem_start) {
+            return false;
+        }
+        let trailing_end = if has_comments {
+            self.collect_trailing_comments(prev_end, elem_start, false)
+                .end_pos
+        } else {
+            prev_end
+        };
+        if self.item_gap_has_blank_line(trailing_end, elem_start)
+            && self.item_gap_has_blank_line(trailing_end.max(prev_span_end), elem_start)
+        {
+            return true;
+        }
+        if !has_comments {
+            return false;
+        }
+        let mut leading = self
+            .comments_to_emit_between(trailing_end, elem_start)
+            .peekable();
+        while let Some(comment) = leading.next() {
+            let next = leading.peek().map_or(elem_start, |c| c.span.start);
+            if !self.comment_hugs_next(comment)
+                && self.has_blank_line_between(comment.span.end, next)
+            {
+                return true;
+            }
+        }
+        false
     }
 
     /// Check if object pattern has line comments or blank lines between properties
