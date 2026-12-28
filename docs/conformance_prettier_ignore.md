@@ -900,6 +900,11 @@ tsv diverges at the places below (the last two entries record agreements):
   operands after the first onto their own lines and keeps that break —
   [sequence clause paren shell](../tests/fixtures/typescript/statements/for/sequence_clause_prettier_ignore_paren_shell_prettier_divergence/)
 
+  A sequence under `as` / `satisfies` keeps the run **inside** the pair it prints, so a
+  directive there, on its own line, leads the sequence and freezes it. Prettier hoists the
+  directive onto the line ahead of the pair and reformats on its second pass —
+  [cast operand](../tests/fixtures/typescript/expressions/sequence/cast_operand_prettier_ignore_prettier_divergence/)
+
   Under a **value head** — `await`'s operand, `new`'s callee, a prefix unary's operand, an
   angle-bracket assertion's operand — the construct's hoisted run prints right after the
   keyword, and it carries its own line break. Bare there (`await // prettier-ignore⏎(a  ||

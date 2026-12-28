@@ -615,7 +615,8 @@ pub(crate) struct AsiShellPlan {
     pub(crate) leading_start: u32,
     /// The shell's `(`, when the source has one before the operand.
     pub(crate) open: Option<u32>,
-    /// Where the operand's doc stops printing ([`shell_content_end`]).
+    /// Where the operand's doc stops printing ([`shell_content_end`], or a frozen operand's
+    /// own end).
     pub(crate) expr_end: u32,
     /// The leading gap holds a run the shell keeps for.
     pub(crate) has_leading: bool,

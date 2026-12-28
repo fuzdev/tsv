@@ -56,12 +56,10 @@ UNHONORED	LogicalExpression.right
 UNHONORED	MemberExpression.object
 UNHONORED	MethodDefinition.value
 UNHONORED	ParenthesizedExpression.expression
-UNHONORED	TSAsExpression.expression
 UNHONORED	TSImportEqualsDeclaration.moduleReference
 UNHONORED	TSInstantiationExpression.expression
 UNHONORED	TSModuleDeclaration.body
 UNHONORED	TSParenthesizedType.typeAnnotation
-UNHONORED	TSSatisfiesExpression.expression
 UNHONORED	TaggedTemplateExpression.tag
 OVERFROZEN	Identifier.decorators
 OVERFROZEN	MemberExpression.property

@@ -1,0 +1,628 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 739,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A directive on a line of its own inside a cast sequence's pair freezes the sequence",
+			"start": 20,
+			"end": 106
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 123,
+			"end": 141
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 182,
+			"end": 203
+		},
+		{
+			"type": "Line",
+			"value": " Below another comment",
+			"start": 237,
+			"end": 261
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 278,
+			"end": 286
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 289,
+			"end": 307
+		},
+		{
+			"type": "Line",
+			"value": " A pair around the first operand, inside the frozen sequence, prints as written",
+			"start": 334,
+			"end": 415
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 432,
+			"end": 450
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 454,
+			"end": 462
+		},
+		{
+			"type": "Line",
+			"value": " CONTROL: a comment that is no directive freezes nothing",
+			"start": 482,
+			"end": 540
+		},
+		{
+			"type": "Line",
+			"value": " c3",
+			"start": 557,
+			"end": 562
+		},
+		{
+			"type": "Line",
+			"value": " A pair around the last operand prints as written too, its comment once",
+			"start": 585,
+			"end": 658
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 675,
+			"end": 693
+		},
+		{
+			"type": "Block",
+			"value": " c4 ",
+			"start": 710,
+			"end": 718
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 738,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 729,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 108,
+					"end": 165,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 114,
+							"end": 164,
+							"id": {
+								"type": "Identifier",
+								"start": 114,
+								"end": 116,
+								"name": "a1"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 119,
+								"end": 164,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 144,
+									"end": 156,
+									"expressions": [
+										{
+											"type": "BinaryExpression",
+											"start": 144,
+											"end": 153,
+											"left": {
+												"type": "Identifier",
+												"start": 144,
+												"end": 145,
+												"name": "a"
+											},
+											"operator": "+",
+											"right": {
+												"type": "Literal",
+												"start": 152,
+												"end": 153,
+												"value": 1,
+												"raw": "1"
+											}
+										},
+										{
+											"type": "Identifier",
+											"start": 155,
+											"end": 156,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " prettier-ignore",
+											"start": 123,
+											"end": 141
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 163,
+									"end": 164,
+									"typeName": {
+										"type": "Identifier",
+										"start": 163,
+										"end": 164,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A directive on a line of its own inside a cast sequence's pair freezes the sequence",
+							"start": 20,
+							"end": 106
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 167,
+					"end": 234,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 173,
+							"end": 233,
+							"id": {
+								"type": "Identifier",
+								"start": 173,
+								"end": 175,
+								"name": "a2"
+							},
+							"init": {
+								"type": "TSSatisfiesExpression",
+								"start": 178,
+								"end": 233,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 206,
+									"end": 218,
+									"expressions": [
+										{
+											"type": "BinaryExpression",
+											"start": 206,
+											"end": 215,
+											"left": {
+												"type": "Identifier",
+												"start": 206,
+												"end": 207,
+												"name": "a"
+											},
+											"operator": "+",
+											"right": {
+												"type": "Literal",
+												"start": 214,
+												"end": 215,
+												"value": 1,
+												"raw": "1"
+											}
+										},
+										{
+											"type": "Identifier",
+											"start": 217,
+											"end": 218,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " prettier-ignore ",
+											"start": 182,
+											"end": 203
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 232,
+									"end": 233,
+									"typeName": {
+										"type": "Identifier",
+										"start": 232,
+										"end": 233,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 263,
+					"end": 331,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 269,
+							"end": 330,
+							"id": {
+								"type": "Identifier",
+								"start": 269,
+								"end": 271,
+								"name": "a3"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 274,
+								"end": 330,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 310,
+									"end": 322,
+									"expressions": [
+										{
+											"type": "BinaryExpression",
+											"start": 310,
+											"end": 319,
+											"left": {
+												"type": "Identifier",
+												"start": 310,
+												"end": 311,
+												"name": "a"
+											},
+											"operator": "+",
+											"right": {
+												"type": "Literal",
+												"start": 318,
+												"end": 319,
+												"value": 1,
+												"raw": "1"
+											}
+										},
+										{
+											"type": "Identifier",
+											"start": 321,
+											"end": 322,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c1 ",
+											"start": 278,
+											"end": 286
+										},
+										{
+											"type": "Line",
+											"value": " prettier-ignore",
+											"start": 289,
+											"end": 307
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 329,
+									"end": 330,
+									"typeName": {
+										"type": "Identifier",
+										"start": 329,
+										"end": 330,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Below another comment",
+							"start": 237,
+							"end": 261
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 417,
+					"end": 479,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 423,
+							"end": 478,
+							"id": {
+								"type": "Identifier",
+								"start": 423,
+								"end": 425,
+								"name": "a4"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 428,
+								"end": 478,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 453,
+									"end": 470,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 464,
+											"end": 465,
+											"name": "a",
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " c2 ",
+													"start": 454,
+													"end": 462
+												}
+											]
+										},
+										{
+											"type": "Identifier",
+											"start": 469,
+											"end": 470,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " prettier-ignore",
+											"start": 432,
+											"end": 450
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 477,
+									"end": 478,
+									"typeName": {
+										"type": "Identifier",
+										"start": 477,
+										"end": 478,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A pair around the first operand, inside the frozen sequence, prints as written",
+							"start": 334,
+							"end": 415
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 542,
+					"end": 582,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 548,
+							"end": 581,
+							"id": {
+								"type": "Identifier",
+								"start": 548,
+								"end": 550,
+								"name": "b1"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 553,
+								"end": 581,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 565,
+									"end": 573,
+									"expressions": [
+										{
+											"type": "BinaryExpression",
+											"start": 565,
+											"end": 570,
+											"left": {
+												"type": "Identifier",
+												"start": 565,
+												"end": 566,
+												"name": "a"
+											},
+											"operator": "+",
+											"right": {
+												"type": "Literal",
+												"start": 569,
+												"end": 570,
+												"value": 1,
+												"raw": "1"
+											}
+										},
+										{
+											"type": "Identifier",
+											"start": 572,
+											"end": 573,
+											"name": "b"
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c3",
+											"start": 557,
+											"end": 562
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 580,
+									"end": 581,
+									"typeName": {
+										"type": "Identifier",
+										"start": 580,
+										"end": 581,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " CONTROL: a comment that is no directive freezes nothing",
+							"start": 482,
+							"end": 540
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 660,
+					"end": 728,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 666,
+							"end": 727,
+							"id": {
+								"type": "Identifier",
+								"start": 666,
+								"end": 668,
+								"name": "a5"
+							},
+							"init": {
+								"type": "TSAsExpression",
+								"start": 671,
+								"end": 727,
+								"expression": {
+									"type": "SequenceExpression",
+									"start": 696,
+									"end": 719,
+									"expressions": [
+										{
+											"type": "BinaryExpression",
+											"start": 696,
+											"end": 705,
+											"left": {
+												"type": "Identifier",
+												"start": 696,
+												"end": 697,
+												"name": "a"
+											},
+											"operator": "+",
+											"right": {
+												"type": "Literal",
+												"start": 704,
+												"end": 705,
+												"value": 1,
+												"raw": "1"
+											}
+										},
+										{
+											"type": "Identifier",
+											"start": 708,
+											"end": 709,
+											"name": "b",
+											"trailingComments": [
+												{
+													"type": "Block",
+													"value": " c4 ",
+													"start": 710,
+													"end": 718
+												}
+											]
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " prettier-ignore",
+											"start": 675,
+											"end": 693
+										}
+									]
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 726,
+									"end": 727,
+									"typeName": {
+										"type": "Identifier",
+										"start": 726,
+										"end": 727,
+										"name": "A"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A pair around the last operand prints as written too, its comment once",
+							"start": 585,
+							"end": 658
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

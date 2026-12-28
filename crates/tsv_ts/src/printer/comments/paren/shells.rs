@@ -181,9 +181,6 @@ impl<'a> Printer<'a> {
         operand_ctx: ParenContext,
     ) -> AsiShellPlan {
         let expr_start = expr.span().start;
-        // The trailing gap opens where the operand's doc stops printing, which for a
-        // sequence is its last operand ([`shell_content_end`]).
-        let expr_end = shell_content_end(self.view, expr);
         let open = find_char_skipping_comments(
             self.source.as_bytes(),
             node_start as usize,
@@ -200,6 +197,18 @@ impl<'a> Printer<'a> {
                     expr,
                     operand_ctx,
                 ));
+        // The trailing gap opens where the operand's doc stops printing, which for a
+        // sequence is its last operand ([`shell_content_end`]) — or its own end where a
+        // directive in the leading gap freezes it whole, since the slice holds the shell
+        // erased from that operand and the comments in it.
+        let expr_end = if self
+            .left_spine_operand_frozen_span(leading_start, expr)
+            .is_some()
+        {
+            expr.span().end
+        } else {
+            shell_content_end(self.view, expr)
+        };
         let needs_trailing = self.asi_gap_needs_parens(expr_end, boundary_end);
         let kind = if !has_leading && !needs_trailing {
             AsiShellKind::Bare
@@ -363,17 +372,14 @@ impl<'a> Printer<'a> {
         // (`expr_end`), ahead of that operand's stripped shell, where the walk would stop at the
         // sequence's own span end and skip the shell's comment — dropped. Nor for a FROZEN
         // operand, whose slice prints its shells and their comments verbatim — widened there,
-        // the claimed comment printed twice. A pair kept for its leading run alone ends the
+        // the claimed comment printed twice; the plan's `expr_end` is a frozen sequence's own
+        // end for the same reason. A pair kept for its leading run alone ends the
         // operand's line inside it either way, so the stripped shell's `//` lands there
         // whichever emitter prints it.
+        let frozen = self.left_spine_operand_frozen_span(leading_start, expr);
         let gap = match &expr.kind {
             ast::ExpressionKind::SequenceExpression(_) => expr_end,
-            _ if self
-                .left_spine_operand_frozen_span(leading_start, expr)
-                .is_some() =>
-            {
-                expr_end
-            }
+            _ if frozen.is_some() => expr_end,
             _ => self.pair_trailing_gap_start(expr),
         };
         let mut body = DocBuf::new();
@@ -390,10 +396,14 @@ impl<'a> Printer<'a> {
         let operand = self.with_expr_stmt_paren_target(None, || match &expr.kind {
             // Bare: the shell composed below IS the sequence's required pair. Its own
             // printer takes the owned-comment claim ([`Self::build_sequence_doc_bare`] →
-            // the run form), so this arm needs none.
-            ast::ExpressionKind::SequenceExpression(seq) => {
-                self.build_sequence_doc_bare(*seq, expr.span, expr_end)
-            }
+            // the run form), so this arm needs none. A directive in the run just emitted
+            // freezes the sequence as it does any operand (below), its slice bare inside the
+            // shell too — so not through [`Printer::build_frozen_expression_doc`], which adds
+            // the pair a sequence owes elsewhere.
+            ast::ExpressionKind::SequenceExpression(seq) => match frozen {
+                Some(frozen) => self.build_frozen_node_doc(frozen),
+                None => self.build_sequence_doc_bare(*seq, expr.span, expr_end),
+            },
             // A MULTI-LINE block the operand OWNS prints just inside this shell's `(`,
             // outside the operand's own group
             // ([`Printer::build_value_with_outermost_owned_comment`]). This shell is the
