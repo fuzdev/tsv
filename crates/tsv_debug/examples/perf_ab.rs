@@ -57,9 +57,13 @@
 //!   runs of one binary is caught as nondeterministic.
 //!
 //! Output (stdout): `{"lang","files","bytes","errors","iterations","parse_us","format_us",
-//! "output_bytes"}` — the per-file medians summed over the language, in microseconds, and the
-//! formatted bytes of each file's first iteration, summed. A file that fails to parse is
-//! counted in `errors` and left out of the sums.
+//! "output_bytes","collections"}` — the per-file medians summed over the language, in microseconds,
+//! and the formatted bytes of each file's first iteration, summed. A file that fails to parse is
+//! counted in `errors` and left out of the sums. `collections` holds the same sums split by the
+//! directory directly under the corpus a file is in: `[{"name","files","bytes","parse_us",
+//! "format_us"}]`, a file directly under the corpus in `.`. The split adds up medians already
+//! taken, after a file's last iteration: outside the timed regions, and once a file whatever the
+//! iteration count, so in an instruction count it is part of the fixed cost.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -145,6 +149,8 @@ fn run(args: &Args) -> ExitCode {
             && ParserType::from_extension(&p.to_string_lossy()) == args.parser_type
     });
 
+    let (mut collections, collection_of) = collections_of(&args.corpus, &files);
+
     let mut doc_arena = DocArena::new();
     let mut warm = api::Warm::default();
     let mut ok_files = 0usize;
@@ -156,7 +162,7 @@ fn run(args: &Args) -> ExitCode {
     let mut parse_times = Vec::with_capacity(args.iterations);
     let mut format_times = Vec::with_capacity(args.iterations);
 
-    for path in &files {
+    for (path, &collection) in files.iter().zip(&collection_of) {
         let source = match std::fs::read_to_string(path) {
             Ok(source) => source,
             Err(e) => {
@@ -201,8 +207,15 @@ fn run(args: &Args) -> ExitCode {
         ok_files += 1;
         bytes += source.len();
         output_bytes += file_output_bytes;
-        parse_us += median_us(&mut parse_times);
-        format_us += median_us(&mut format_times);
+        let file_parse_us = median_us(&mut parse_times);
+        let file_format_us = median_us(&mut format_times);
+        parse_us += file_parse_us;
+        format_us += file_format_us;
+        let collection = &mut collections[collection];
+        collection.files += 1;
+        collection.bytes += source.len();
+        collection.parse_us += file_parse_us;
+        collection.format_us += file_format_us;
     }
 
     let lang = match args.parser_type {
@@ -211,8 +224,9 @@ fn run(args: &Args) -> ExitCode {
         ParserType::Css => "css",
     };
     println!(
-        "{{\"lang\":\"{lang}\",\"files\":{ok_files},\"bytes\":{bytes},\"errors\":{errors},\"iterations\":{},\"parse_us\":{parse_us},\"format_us\":{format_us},\"output_bytes\":{output_bytes}}}",
-        args.iterations
+        "{{\"lang\":\"{lang}\",\"files\":{ok_files},\"bytes\":{bytes},\"errors\":{errors},\"iterations\":{},\"parse_us\":{parse_us},\"format_us\":{format_us},\"output_bytes\":{output_bytes},\"collections\":{}}}",
+        args.iterations,
+        collections_json(&collections)
     );
     ExitCode::SUCCESS
 }
@@ -342,6 +356,75 @@ mod api {
 /// the format timer, where `profile`'s `let _ =` drops it.
 fn formatted_len(output: String) -> usize {
     std::hint::black_box(output).len()
+}
+
+/// A collection: a directory directly under the corpus root, and its share of the language's sums.
+struct Collection {
+    name: String,
+    files: usize,
+    bytes: usize,
+    parse_us: f64,
+    format_us: f64,
+}
+
+/// The collections `files` fall in, their sums at zero, and each file's index among them. A file
+/// directly under `corpus` falls in `.`.
+fn collections_of(corpus: &Path, files: &[PathBuf]) -> (Vec<Collection>, Vec<usize>) {
+    let mut collections: Vec<Collection> = Vec::new();
+    let mut indexes = Vec::with_capacity(files.len());
+    for path in files {
+        let mut parts = path.strip_prefix(corpus).unwrap_or(path).components();
+        let name = match (parts.next(), parts.next()) {
+            (Some(first), Some(_)) => first.as_os_str().to_string_lossy(),
+            _ => ".".into(),
+        };
+        let index = collections
+            .iter()
+            .position(|collection| collection.name == name)
+            .unwrap_or_else(|| {
+                collections.push(Collection {
+                    name: name.into_owned(),
+                    files: 0,
+                    bytes: 0,
+                    parse_us: 0.0,
+                    format_us: 0.0,
+                });
+                collections.len() - 1
+            });
+        indexes.push(index);
+    }
+    (collections, indexes)
+}
+
+/// The collections with a measured file, as a JSON array.
+fn collections_json(collections: &[Collection]) -> String {
+    let items: Vec<String> = collections
+        .iter()
+        .filter(|collection| collection.files > 0)
+        .map(|c| {
+            format!(
+                "{{\"name\":{},\"files\":{},\"bytes\":{},\"parse_us\":{},\"format_us\":{}}}",
+                json_string(&c.name),
+                c.files,
+                c.bytes,
+                c.parse_us,
+                c.format_us
+            )
+        })
+        .collect();
+    format!("[{}]", items.join(","))
+}
+
+fn json_string(text: &str) -> String {
+    let escaped: Vec<String> = text
+        .chars()
+        .map(|c| match c {
+            '"' | '\\' => format!("\\{c}"),
+            c if c.is_control() => format!("\\u{:04x}", u32::from(c)),
+            c => c.to_string(),
+        })
+        .collect();
+    format!("\"{}\"", escaped.concat())
 }
 
 /// The median of `durations` in microseconds (the mean of the middle two for an even count;

@@ -27,8 +27,9 @@
 //!   output bytes. A file that fails to parse is counted in `errors` and left out of the sums.
 //!
 //! Output (stdout): `{"lang":"strip","files","bytes","errors","refused","iterations","parse_us",
-//! "strip_us","output_bytes"}` — the per-file medians summed, in microseconds, and the stripped
-//! bytes of each file's first iteration, summed.
+//! "strip_us","output_bytes","collections"}` — the per-file medians summed, in microseconds, and
+//! the stripped bytes of each file's first iteration, summed; `collections` splits the sums as
+//! `perf_ab.rs`'s does: `[{"name","files","bytes","parse_us","strip_us"}]`.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -96,6 +97,8 @@ fn run(args: &Args) -> ExitCode {
             .is_some_and(|n| !n.starts_with("input_invalid") && is_strippable(n))
     });
 
+    let (mut collections, collection_of) = collections_of(&args.corpus, &files);
+
     let mut warm = api::Warm::default();
     let mut ok_files = 0usize;
     let mut bytes = 0usize;
@@ -107,7 +110,7 @@ fn run(args: &Args) -> ExitCode {
     let mut parse_times = Vec::with_capacity(args.iterations);
     let mut strip_times = Vec::with_capacity(args.iterations);
 
-    for path in &files {
+    for (path, &collection) in files.iter().zip(&collection_of) {
         let source = match std::fs::read_to_string(path) {
             Ok(source) => source,
             Err(e) => {
@@ -158,13 +161,21 @@ fn run(args: &Args) -> ExitCode {
             Some(None) => refused += 1,
             None => {}
         }
-        parse_us += median_us(&mut parse_times);
-        strip_us += median_us(&mut strip_times);
+        let file_parse_us = median_us(&mut parse_times);
+        let file_strip_us = median_us(&mut strip_times);
+        parse_us += file_parse_us;
+        strip_us += file_strip_us;
+        let collection = &mut collections[collection];
+        collection.files += 1;
+        collection.bytes += source.len();
+        collection.parse_us += file_parse_us;
+        collection.strip_us += file_strip_us;
     }
 
     println!(
-        "{{\"lang\":\"strip\",\"files\":{ok_files},\"bytes\":{bytes},\"errors\":{errors},\"refused\":{refused},\"iterations\":{},\"parse_us\":{parse_us},\"strip_us\":{strip_us},\"output_bytes\":{output_bytes}}}",
-        args.iterations
+        "{{\"lang\":\"strip\",\"files\":{ok_files},\"bytes\":{bytes},\"errors\":{errors},\"refused\":{refused},\"iterations\":{},\"parse_us\":{parse_us},\"strip_us\":{strip_us},\"output_bytes\":{output_bytes},\"collections\":{}}}",
+        args.iterations,
+        collections_json(&collections)
     );
     ExitCode::SUCCESS
 }
@@ -219,6 +230,75 @@ fn is_strippable(name: &str) -> bool {
         && ![".d.ts", ".d.mts", ".d.cts"]
             .iter()
             .any(|ext| name.ends_with(ext))
+}
+
+/// A collection: a directory directly under the corpus root, and its share of the language's sums.
+struct Collection {
+    name: String,
+    files: usize,
+    bytes: usize,
+    parse_us: f64,
+    strip_us: f64,
+}
+
+/// The collections `files` fall in, their sums at zero, and each file's index among them. A file
+/// directly under `corpus` falls in `.`.
+fn collections_of(corpus: &Path, files: &[PathBuf]) -> (Vec<Collection>, Vec<usize>) {
+    let mut collections: Vec<Collection> = Vec::new();
+    let mut indexes = Vec::with_capacity(files.len());
+    for path in files {
+        let mut parts = path.strip_prefix(corpus).unwrap_or(path).components();
+        let name = match (parts.next(), parts.next()) {
+            (Some(first), Some(_)) => first.as_os_str().to_string_lossy(),
+            _ => ".".into(),
+        };
+        let index = collections
+            .iter()
+            .position(|collection| collection.name == name)
+            .unwrap_or_else(|| {
+                collections.push(Collection {
+                    name: name.into_owned(),
+                    files: 0,
+                    bytes: 0,
+                    parse_us: 0.0,
+                    strip_us: 0.0,
+                });
+                collections.len() - 1
+            });
+        indexes.push(index);
+    }
+    (collections, indexes)
+}
+
+/// The collections with a measured file, as a JSON array.
+fn collections_json(collections: &[Collection]) -> String {
+    let items: Vec<String> = collections
+        .iter()
+        .filter(|collection| collection.files > 0)
+        .map(|c| {
+            format!(
+                "{{\"name\":{},\"files\":{},\"bytes\":{},\"parse_us\":{},\"strip_us\":{}}}",
+                json_string(&c.name),
+                c.files,
+                c.bytes,
+                c.parse_us,
+                c.strip_us
+            )
+        })
+        .collect();
+    format!("[{}]", items.join(","))
+}
+
+fn json_string(text: &str) -> String {
+    let escaped: Vec<String> = text
+        .chars()
+        .map(|c| match c {
+            '"' | '\\' => format!("\\{c}"),
+            c if c.is_control() => format!("\\u{:04x}", u32::from(c)),
+            c => c.to_string(),
+        })
+        .collect();
+    format!("\"{}\"", escaped.concat())
 }
 
 /// The median of `durations` in microseconds (the mean of the middle two for an even count;

@@ -88,11 +88,22 @@
  * change. The run also prints its LAYOUT READING: the widest wall move among the
  * flat-instruction rows, what code placement alone gave this pair of builds.
  *
+ * ## Collections
+ *
+ * Each full run's driver also prints its sums per collection, a directory directly under the
+ * corpus, so the rows split with no extra timed run. A collection that slowed where the rest of
+ * its language did not is picked from the walls, then counted by itself: one uninterleaved full,
+ * parse-only and zero-iteration run per side over its directory (`count_picked`), which
+ * confirms it or not. The report prints the picked ones, `--json` every collection's row. It WARNS
+ * only: no verdict, exit code or round depends on it, and a count that fails is left out
+ * (`perf_ab_collections.ts` holds the rule).
+ *
  * ## Exit codes
  *
  * 0 every row passes; 1 a row regressed; 2 a harness error (bad arguments, a missing corpus, a
  * build or driver failure, a file set that differs between the sides or between runs, a
- * language with files on one side only, nothing to measure, a non-finite statistic). When
+ * language with files on one side only, a warm driver that prints no valid `collections`, a
+ * collection one run measured and another did not, nothing to measure, a non-finite statistic). When
  * `perf` is missing or denied the run says so loudly and grades wall-clock alone — no layout
  * escape, so any wall move over the threshold fails, and no instruction gate — rather than
  * refusing: a strict wall verdict is still a verdict.
@@ -138,6 +149,21 @@ import {
 	list_tree,
 	sha256_hex
 } from './git_snapshot.ts';
+import {
+	COLLECTION_EXCESS_ERRORS,
+	COLLECTION_EXCESS_PCT,
+	COLLECTION_FLOOR_US,
+	COLLECTION_UNEXPLAINED_PCT,
+	collection_lines,
+	collection_rows,
+	type CollectionRow,
+	type CollectionRun,
+	type CollectionWalls,
+	LOOSE_FILES,
+	type PairedInstructions,
+	read_collections,
+	with_instructions
+} from './perf_ab_collections.ts';
 import {
 	ab_row,
 	type AbRow,
@@ -336,7 +362,7 @@ const USAGE = `usage: npm run perf:ab -- <base-ref> [<cand-ref>] [--rounds N] [-
   --corpus DIR    corpus directory (default ${CORPORA_COLLECTIONS})
   --one-shot      also time the public one-shot functions (a whole call each): informational
                   rows in a table of their own, never graded
-  --json          print the result as JSON instead of the table`;
+  --json          print the result as JSON instead of the table, every collection's rows included`;
 
 /** The options `args` give, `'help'` for `--help`; relative paths resolve against `checkout`. */
 function parse_options(args: ReadonlyArray<string>, checkout: string): Options | 'help' {
@@ -773,6 +799,8 @@ interface DriverOutput extends FileSet {
 	instructions: number | null;
 	/** User cycles for the whole process, or null when `perf` did not count them. */
 	cycles: number | null;
+	/** The sums split by collection; empty on the one-shot path, whose driver prints none. */
+	collections: Array<CollectionRun>;
 }
 
 type DriverMode = 'full' | 'parse' | 'fixed';
@@ -848,16 +876,28 @@ async function run_driver(
 		}
 		return value;
 	};
+	const work_field = lang === 'strip' ? 'strip_us' : 'format_us';
+	let collections: Array<CollectionRun> = [];
+	if (path === 'warm') {
+		try {
+			collections = read_collections(printed.collections, work_field);
+		} catch (err) {
+			throw new HarnessError(
+				`driver ${binary} printed ${err instanceof Error ? err.message : err}:\n${result.stdout}`
+			);
+		}
+	}
 	return {
 		files: number_of('files'),
 		bytes: number_of('bytes'),
 		errors: number_of('errors'),
 		iterations: number_of('iterations'),
 		parse_us: number_of('parse_us'),
-		work_us: number_of(lang === 'strip' ? 'strip_us' : 'format_us'),
+		work_us: number_of(work_field),
 		output_bytes: number_of('output_bytes'),
 		instructions,
-		cycles
+		cycles,
+		collections
 	};
 }
 
@@ -914,6 +954,8 @@ interface SideSamples {
 	file_set: FileSet | null;
 	/** The first full run's formatted bytes; every later full run must match it. */
 	output_bytes: number | null;
+	/** Each full run's collections, one entry a round. */
+	collections: Array<Array<CollectionRun>>;
 }
 
 function empty_samples(): SideSamples {
@@ -923,7 +965,8 @@ function empty_samples(): SideSamples {
 		parse_cycles: [],
 		work_cycles: [],
 		file_set: null,
-		output_bytes: null
+		output_bytes: null,
+		collections: []
 	};
 }
 
@@ -1002,6 +1045,7 @@ async function measure_side(
 	}
 	s.parse.wall_us.push(full.parse_us);
 	s.work.wall_us.push(full.work_us);
+	s.collections.push(full.collections);
 	if (!use_perf) return;
 	const parse = await run_driver(runner, binary, lang, 'parse', use_perf, path);
 	const zero = await run_driver(runner, binary, lang, 'fixed', use_perf, path);
@@ -1074,6 +1118,113 @@ function grade(
 		}
 	}
 	return rows;
+}
+
+/** Every row of `langs` split by collection, read from the walls alone. */
+function read_collection_rows(
+	langs: ReadonlyArray<Lang>,
+	samples: ReadonlyArray<Record<Lang, SideSamples>>
+): Array<CollectionRow> {
+	const rows: Array<CollectionRow> = [];
+	for (const lang of langs) {
+		const [b, c] = [samples[0]![lang], samples[1]![lang]];
+		const first = b.collections[0]!;
+		for (const [i, phase] of LANG_PHASES[lang].entries()) {
+			const [key, field] =
+				i === 0 ? (['parse', 'parse_us'] as const) : (['work', 'work_us'] as const);
+			const walls_of = (s: SideSamples, name: string): Array<number> =>
+				s.collections.map((run) => {
+					const found = run.find((collection) => collection.name === name);
+					if (found === undefined) {
+						throw new HarnessError(`${lang}: a run measured no ${name} files — the corpus moved`);
+					}
+					return found[field];
+				});
+			const collections = first.map(({ name, files, bytes }): CollectionWalls => ({
+				name,
+				files,
+				bytes,
+				base: walls_of(b, name),
+				cand: walls_of(c, name)
+			}));
+			rows.push(
+				...collection_rows(lang, phase, { base: b[key].wall_us, cand: c[key].wall_us }, collections)
+			);
+		}
+	}
+	return rows;
+}
+
+/** Count one collection's instructions for `lang` on both sides, its parse then its work: the
+ * three runs a round counts, over the collection's directory. */
+async function count_collection(
+	runner: DriverRunner,
+	binaries: ReadonlyArray<Binaries>,
+	lang: Lang,
+	name: string
+): Promise<[PairedInstructions, PairedInstructions]> {
+	const { options } = runner;
+	const over: DriverRunner = {
+		...runner,
+		options: { ...options, corpus: `${options.corpus}/${name}` }
+	};
+	const counts: Array<[number, number]> = [];
+	for (const side of binaries) {
+		const count = async (mode: DriverMode): Promise<number> =>
+			(await run_driver(over, binary_for(side, lang), lang, mode, true)).instructions!;
+		const totals = {
+			full: await count('full'),
+			parse: await count('parse'),
+			fixed: await count('fixed')
+		};
+		counts.push(phase_instructions(lang, totals, options.iterations));
+	}
+	const [b, c] = [counts[0]!, counts[1]!];
+	return [
+		{ base: b[0], cand: c[0] },
+		{ base: b[1], cand: c[1] }
+	];
+}
+
+/** `collections` with each picked row read against its own instruction count, a collection picked in
+ * both its phases counted once. One whose count fails, and the files directly under the corpus,
+ * which no directory holds alone, stay as the wall picked them. */
+async function count_picked(
+	runner: DriverRunner,
+	binaries: ReadonlyArray<Binaries>,
+	rows: ReadonlyArray<AbRow>,
+	collections: ReadonlyArray<CollectionRow>
+): Promise<Array<CollectionRow>> {
+	const counted = new Map<string, [PairedInstructions, PairedInstructions] | null>();
+	const out: Array<CollectionRow> = [];
+	for (const row of collections) {
+		const { lang, phase, collection } = row;
+		if (row.reading !== 'warn' || collection === LOOSE_FILES) {
+			out.push(row);
+			continue;
+		}
+		const key = `${lang} ${collection}`;
+		if (!counted.has(key)) {
+			console.error(`perf:ab: ${key} slowed apart from the rest — counting it by itself`);
+			try {
+				counted.set(key, await count_collection(runner, binaries, lang, collection));
+			} catch (err) {
+				console.error(`perf:ab: ${key}: not counted: ${err instanceof Error ? err.message : err}`);
+				counted.set(key, null);
+			}
+		}
+		const counts = counted.get(key) ?? null;
+		const total = rows.find((r) => r.lang === lang && r.phase === phase)!;
+		out.push(
+			counts === null || total.base_instructions === null || total.cand_instructions === null
+				? row
+				: with_instructions(row, counts[LANG_PHASES[lang].indexOf(phase)]!, {
+						base: total.base_instructions,
+						cand: total.cand_instructions
+					})
+		);
+	}
+	return out;
 }
 
 /** Whether something is at `path`, absolute, its symlinks followed. */
@@ -1296,6 +1447,9 @@ async function perf_ab(deps: PerfAbDeps, args: ReadonlyArray<string>): Promise<n
 				`the machine was noisy; re-run it quiet before trusting the wall column`
 		);
 	}
+	const picked = read_collection_rows(langs, samples);
+	const collections = use_perf ? await count_picked(runner, binaries, rows, picked) : picked;
+	const collection_report = collection_lines(collections);
 	const passes = overall_passes(rows);
 	const sign_offs = sign_off_rows(rows);
 	const layout = layout_reading(rows);
@@ -1315,6 +1469,7 @@ async function perf_ab(deps: PerfAbDeps, args: ReadonlyArray<string>): Promise<n
 	if (options.json) {
 		if (layout_line !== null) console.error(layout_line);
 		for (const row of sign_offs) console.error(sign_off_line(row));
+		for (const line of collection_report) console.error(line);
 		console.log(
 			JSON.stringify(
 				{
@@ -1329,7 +1484,11 @@ async function perf_ab(deps: PerfAbDeps, args: ReadonlyArray<string>): Promise<n
 						instructions_layout_pct: INSTRUCTIONS_LAYOUT_PCT,
 						instructions_regression_pct: INSTRUCTIONS_REGRESSION_PCT,
 						sign_off_excess_pct: SIGN_OFF_EXCESS_PCT,
-						noisy_spread_pct: NOISY_SPREAD_PCT
+						noisy_spread_pct: NOISY_SPREAD_PCT,
+						collection_excess_pct: COLLECTION_EXCESS_PCT,
+						collection_excess_errors: COLLECTION_EXCESS_ERRORS,
+						collection_floor_us: COLLECTION_FLOOR_US,
+						collection_unexplained_pct: COLLECTION_UNEXPLAINED_PCT
 					},
 					load_before,
 					load_after,
@@ -1345,6 +1504,7 @@ async function perf_ab(deps: PerfAbDeps, args: ReadonlyArray<string>): Promise<n
 					cycles: cycles_by_row(langs, samples),
 					rows,
 					passes,
+					collections,
 					...(one_shot_rows === null
 						? {}
 						: {
@@ -1391,6 +1551,7 @@ async function perf_ab(deps: PerfAbDeps, args: ReadonlyArray<string>): Promise<n
 		);
 		if (layout_line !== null) console.log(layout_line);
 		for (const row of sign_offs) console.log(sign_off_line(row));
+		for (const line of collection_report) console.log(line);
 		if (one_shot_rows !== null) {
 			console.log(`\none-shot rows — ${ONE_SHOT_NOTE}\n`);
 			console.log(render_table(one_shot_rows, { informational: true }));

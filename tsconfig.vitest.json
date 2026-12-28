@@ -108,6 +108,7 @@
 		"scripts/npm_metadata_test.ts",
 		"scripts/package_audit_test.ts",
 		"scripts/patch_npm_package_test.ts",
+		"scripts/perf_ab_collections_test.ts",
 		"scripts/perf_ab_test.ts",
 		"scripts/perf_ab_verdict_test.ts",
 		"scripts/perf_gate_test.ts",

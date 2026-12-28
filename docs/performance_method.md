@@ -175,6 +175,48 @@ sign-off is read in — a +1.6% wall at +0.8% instructions beside a −1.9% layo
 small real cost on a noisy axis — and not a gate input: layout moves per function, so one row's
 draw does not bound another's.
 
+**The collections.** A row is one total over every collection of the corpus, so a slowdown in
+code only one of them holds is diluted by its share: 5% on a collection with 12% of the wall reads
+as 0.6%, and passes. So each row is also split by collection (a directory directly under the
+corpus; files beside them read as `.`), and a run warns of one that slowed apart from the rest of
+its language. **It is a warning only**: the graded rows, the rounds and the exit code are the same
+with or without it. Two readings make it:
+
+- **The walls pick.** The drivers sum the per-file medians they already take per collection too,
+  outside the timed regions, so the split costs no run. A collection's **excess** is its paired
+  delta less that of the rest of its language, round by round, so a change every collection shares
+  is no collection's excess. Picked is a collection more than 1.5% slower itself (one that a
+  speedup elsewhere left behind is not), whose excess is over 3 points and over three times its
+  own standard error. A collection whose base wall is under 1 ms, or whose rest is, is never
+  picked: its percentages move on too little work, one binary against itself by several points.
+  That leaves out nearly every collection's CSS and most of the strip column, so a slowdown
+  there shows in the graded row or not at all.
+- **The instruction count confirms.** Code placement moves functions, and collections weigh
+  functions differently, so layout alone can give one an excess. After the rounds, each picked
+  collection is counted by itself: a full, a parse-only and a zero-iteration run per side over its
+  directory, untimed: a second or a few each. Counting every collection of every language would
+  take more than a round, so only the picked ones are. Instructions that rose 0.5% or more, and by
+  0.5 points more than the rest's, confirm the warning; otherwise the line reads
+  **unconfirmed**: layout, or a cost the count does not see (cache or branch misses). Layout alone
+  can move one collection by close to 4 points on flat instructions, and tends to pick the same one
+  from build to build, so an unconfirmed line is no finding by itself. A wall more than 6 points
+  past what the count explains warns either way, since that is more than layout should be assumed
+  to give. The count runs the collection alone, so a cost that depends on stores another
+  collection grew lands in the rest's count, not in its own. Without `perf`, or when that count
+  fails, the warning stands and says it was not counted.
+
+**What it can and cannot see.** On a quiet machine a 3% to 4% slowdown in one collection warns
+while its row passes; under the 3 points it is not seen at all. A cost every collection shares
+picks few or none while it is small. A large one picks the collections that hold more of the
+costly construct than the rest, and there the row fails anyway: read the row first.
+
+The report prints the picked collections alone, each with its excess, its share of the row and its
+count, or one line saying none was. Every collection's row, the small ones included, is in the
+`--json` output under `collections`: a table of them all would be mostly noise beside the graded
+one. A corpus that is one project splits by its top-level directories the same way, and a language
+found in a single collection has no rest to read against, so no collection rows. The one-shot rows
+are not split.
+
 CSS rows grade a small absolute amount of work — the CSS corpus is small, and its parse count
 is what remains after the fixed cost — so their percentages, wall and instructions alike, move
 on small absolute changes; read a CSS failure against its absolute numbers as well.
@@ -183,7 +225,8 @@ Without `perf` the run says so loudly and grades wall alone — no layout escape
 gate — so any row over the wall threshold fails. Exit codes: 0 pass, 1 a row regressed, 2 a harness
 error — a build or driver failure (a formatter panic included), a missing corpus, a language with
 files on one side only, file sets (count, bytes, parse failures) that differ between the sides or
-between runs, formatted output that changes between runs of one binary. A language with no files
+between runs, a warm driver that prints no valid `collections`, a collection one run measured and
+another did not, formatted output that changes between runs of one binary. A language with no files
 on either side is left out with a note. Both sides must reject the same files: a change that makes
 a corpus file parse, or stop parsing, is a harness error rather than a measurement.
 

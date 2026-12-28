@@ -101,7 +101,7 @@ export const ONE_SHOT_PHASES: Readonly<Record<Lang, readonly [Phase, Phase]>> = 
  * functions (`--one-shot`), reported beside it and never graded. */
 export type DriverPath = 'warm' | 'one_shot';
 
-const LANG_LABELS: Record<Lang, string> = {
+export const LANG_LABELS: Record<Lang, string> = {
 	ts: 'TS',
 	svelte: 'Svelte',
 	css: 'CSS',
@@ -311,11 +311,17 @@ export function overall_passes(rows: ReadonlyArray<AbRow>): boolean {
 	return rows.every((row) => row.verdict !== 'fail');
 }
 
+/** The standard error of the median of `rounds` samples whose median absolute deviation is
+ * `spread`, in its unit. */
+export function median_error(spread: number, rounds: number): number {
+	return (MEDIAN_ERROR_PER_MAD * spread) / Math.sqrt(rounds);
+}
+
 /** The standard error of a row's paired wall delta, in points, after `rounds` rounds at its
  * measured spread: the spread is a property of the machine and stays put, the error of their
  * median shrinks with √rounds. Zero for a zero spread. */
 export function wall_delta_error(row: AbRow, rounds: number = row.rounds): number {
-	return (MEDIAN_ERROR_PER_MAD * row.wall_pct_spread) / Math.sqrt(rounds);
+	return median_error(row.wall_pct_spread, rounds);
 }
 
 /**
