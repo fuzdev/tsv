@@ -1025,35 +1025,26 @@ impl ComputedBracket {
 
 pub(super) fn find_computed_bracket(source: &str, start: u32, end: u32) -> ComputedBracket {
     let bytes = source.as_bytes();
-    let start_pos = start as usize;
-    let end_pos = end as usize;
-    let mut i = start_pos;
-
-    while i < end_pos {
-        if let Some(new_i) = tsv_lang::source_scan::skip_comment(bytes, i, end_pos) {
-            i = new_i;
-            continue;
-        }
-        // A contiguous `?.[` opens at the `?`
-        if bytes[i] == b'?' && i + 2 < end_pos && bytes[i + 1] == b'.' && bytes[i + 2] == b'[' {
-            return ComputedBracket {
-                open: i as u32,
-                inside: (i + 3) as u32,
-            };
-        }
-        if bytes[i] == b'[' {
-            return ComputedBracket {
-                open: i as u32,
-                inside: (i + 1) as u32,
-            };
-        }
-        i += 1;
-    }
-    // Fallback: no bracket in range. `inside` degenerates with `open`, so the
-    // interior queries see an empty range rather than a shifted one.
+    let Some(bracket) = tsv_lang::source_scan::find_token_skipping_comments(
+        bytes,
+        start as usize,
+        end as usize,
+        b"[",
+    ) else {
+        // Fallback: no bracket in range. `inside` degenerates with `open`, so the
+        // interior queries see an empty range rather than a shifted one.
+        return ComputedBracket {
+            open: start,
+            inside: start,
+        };
+    };
+    // A contiguous `?.[` opens at the `?`. The two bytes ahead of the `[` are read as they
+    // stand: a comment ending there ends on `*/` or on a line terminator, never on `?.`.
+    let bracket = bracket as u32;
+    let contiguous = bytes[start as usize..bracket as usize].ends_with(b"?.");
     ComputedBracket {
-        open: start,
-        inside: start,
+        open: if contiguous { bracket - 2 } else { bracket },
+        inside: bracket + 1,
     }
 }
 

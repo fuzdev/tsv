@@ -202,36 +202,25 @@ impl<'a> Printer<'a> {
         }
     }
 
-    /// Find the position of an operator string between two positions, skipping
-    /// whitespace and comments in the source.
+    /// Position of `operator` in the gap `[start, end)` between two nodes, or `None` when
+    /// the gap holds none — a `//` or `/* */` there can never hide it behind its text
+    /// ([`tsv_lang::source_scan::find_token_skipping_comments`]).
     ///
-    /// The multi-byte sibling of [`Printer::find_equals_position`] (a bare `=`, with a
-    /// midpoint fallback rather than `None`); both step over comments through
-    /// [`tsv_lang::source_scan::skip_comment`], so a `//` or `/* */` in the gap can
-    /// never hide the operator behind its text.
+    /// [`Printer::find_equals_position`] and the binary chain's operator scan
+    /// (`find_operator_position`) ask it and answer a miss with a position of their own.
     pub(crate) fn find_operator_in_source(
         &self,
         start: u32,
         end: u32,
         operator: &str,
     ) -> Option<u32> {
-        let bytes = self.source.as_bytes();
-        let op_bytes = operator.as_bytes();
-        let op_len = op_bytes.len();
-        let end_usize = end as usize;
-        let mut i = start as usize;
-
-        while i + op_len <= end_usize {
-            if let Some(past_comment) = tsv_lang::source_scan::skip_comment(bytes, i, end_usize) {
-                i = past_comment;
-                continue;
-            }
-            if &bytes[i..i + op_len] == op_bytes {
-                return Some(i as u32);
-            }
-            i += 1;
-        }
-        None
+        tsv_lang::source_scan::find_token_skipping_comments(
+            self.source.as_bytes(),
+            start as usize,
+            end as usize,
+            operator.as_bytes(),
+        )
+        .map(|pos| pos as u32)
     }
 
     /// Prepend comments from removed parentheses to a doc.

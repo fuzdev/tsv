@@ -142,27 +142,12 @@ impl<'a> Printer<'a> {
         })
     }
 
-    /// Find the position of `=` character in the source between two positions
-    /// Skips over comments to avoid matching `=` inside them.
-    /// Also skips `==` and `===` comparison operators (we want assignment `=`).
+    /// Position of the `=` between a binding or name (`start`, its end) and the value it
+    /// takes (`end`, the value's start), ignoring an `=` inside a comment
+    /// ([`Self::find_operator_in_source`]).
     pub(crate) fn find_equals_position(&self, start: u32, end: u32) -> u32 {
-        let bytes = self.source.as_bytes();
-        let start_pos = start as usize;
-        let end_pos = end as usize;
-        let mut i = start_pos;
-
-        while i < end_pos {
-            if let Some(new_i) = tsv_lang::source_scan::skip_comment(bytes, i, end_pos) {
-                i = new_i;
-                continue;
-            }
-            // Check for assignment `=` (not `==` or `===`)
-            if bytes[i] == b'=' && (i + 1 >= end_pos || bytes[i + 1] != b'=') {
-                return i as u32;
-            }
-            i += 1;
-        }
         // Fallback: return midpoint if `=` not found
-        usize::midpoint(start_pos, end_pos) as u32
+        self.find_operator_in_source(start, end, "=")
+            .unwrap_or_else(|| u32::midpoint(start, end))
     }
 }

@@ -918,44 +918,23 @@ impl<'a> Printer<'a> {
         parts.push(operand.doc);
     }
 
-    /// Find operator position between two operands in source
-    ///
-    /// Returns the start and end positions of the operator string in the source,
-    /// which is used to correctly split comments before/after the operator.
-    /// Skips over comments to avoid matching operators inside them.
+    /// Where the operator between two operands sits in source, which splits the gap's
+    /// comments into the ones ahead of it and the ones past it
+    /// ([`Printer::find_operator_in_source`]).
     fn find_operator_position(
         &self,
         prev_span_end: u32,
         next_span_start: u32,
         op_str: &str,
     ) -> OperatorPosition {
-        let range_start = prev_span_end as usize;
-        let range_end = next_span_start as usize;
-        let bytes = self.source.as_bytes();
-        let op_bytes = op_str.as_bytes();
-        let op_len = op_bytes.len();
-        let mut i = range_start;
-
-        while i + op_len <= range_end {
-            // Skip comments
-            if let Some(new_i) = tsv_lang::source_scan::skip_comment(bytes, i, range_end) {
-                i = new_i;
-                continue;
-            }
-            // Check for operator match
-            if &bytes[i..i + op_len] == op_bytes {
-                return OperatorPosition {
-                    start: i as u32,
-                    end: (i + op_len) as u32,
-                };
-            }
-            i += 1;
-        }
         // Fallback, reached where a `//` ahead of the operator ends at U+2028 or U+2029,
         // which `skip_comment` reads as comment text
+        let start = self
+            .find_operator_in_source(prev_span_end, next_span_start, op_str)
+            .unwrap_or(prev_span_end);
         OperatorPosition {
-            start: prev_span_end,
-            end: prev_span_end + op_str.len() as u32,
+            start,
+            end: start + op_str.len() as u32,
         }
     }
 

@@ -394,6 +394,43 @@ pub fn skip_comment(bytes: &[u8], i: usize, end: usize) -> Option<usize> {
     }
 }
 
+/// Find the first occurrence of `token` in `bytes[start..end]` that is not inside a
+/// comment. Returns its start, or `None` when the window holds none (an inverted window
+/// included).
+///
+/// The multi-byte counterpart of [`find_char_skipping_comments`], and the one scan behind
+/// every operator a printer locates in the gap between two nodes: a binary operator, an
+/// `=`, a compound assignment operator, a computed member's `[`, an `else`. Such a gap
+/// holds only trivia, closers and the token, so the bytes are matched as they stand, with
+/// no word-boundary test ([`find_keyword`] has one).
+///
+/// `token` must not begin with a comment opener (`//`, `/*`), which is consumed as trivia
+/// and would never match; a lone `/` or `/=` is found. An empty `token` is not a token:
+/// it answers `None`.
+#[inline]
+pub fn find_token_skipping_comments(
+    bytes: &[u8],
+    start: usize,
+    end: usize,
+    token: &[u8],
+) -> Option<usize> {
+    if token.is_empty() {
+        return None;
+    }
+    let mut i = start;
+    while i + token.len() <= end {
+        if let Some(past) = skip_comment(bytes, i, end) {
+            i = past;
+            continue;
+        }
+        if bytes[i..].starts_with(token) {
+            return Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+
 /// Find the first occurrence of a byte in source between `start` and `end`, skipping comments.
 ///
 /// Returns the position of the byte, or `None` if not found. Thin wrapper over
@@ -2205,6 +2242,30 @@ mod tests {
         // Not a comment.
         assert_eq!(skip_comment(b"a/b", 0, 3), None);
         assert_eq!(skip_comment(b"/x", 0, 2), None);
+    }
+
+    #[test]
+    fn find_token_skipping_comments_matches_a_whole_token_in_its_window() {
+        let find = |src: &str, start: usize, end: usize, token: &str| {
+            find_token_skipping_comments(src.as_bytes(), start, end, token.as_bytes())
+        };
+        let whole = |src: &str, token: &str| find(src, 0, src.len(), token);
+        // The token's own bytes inside a comment are not it, in a block or a `//`.
+        assert_eq!(whole("/* && */ && b", "&&"), Some(9));
+        assert_eq!(whole("// &&\n&& b", "&&"), Some(6));
+        // A `/` operator is told from a comment opener.
+        assert_eq!(whole("/* / */ / b", "/"), Some(8));
+        assert_eq!(whole("/* c */ /= b", "/="), Some(8));
+        // The window bounds the match at both ends, and an inverted one holds nothing.
+        assert_eq!(find("a && b", 0, 3, "&&"), None);
+        assert_eq!(find("a && b", 0, 4, "&&"), Some(2));
+        assert_eq!(find("a && b", 3, 6, "&&"), None);
+        assert_eq!(find("a && b", 4, 2, "&&"), None);
+        assert_eq!(whole("a b", "&&"), None);
+        assert_eq!(whole("a b", ""), None);
+        // A multibyte char beside the token costs nothing: the match is on bytes.
+        assert_eq!(whole("ex\u{2014}", "else"), None);
+        assert_eq!(whole("\u{2014}else", "else"), Some(3));
     }
 
     #[test]

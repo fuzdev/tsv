@@ -10,7 +10,6 @@ use crate::printer::statements::StatementContext;
 use tsv_lang::Span;
 use tsv_lang::doc::DocBuf;
 use tsv_lang::doc::arena::DocId;
-use tsv_lang::source_scan::skip_comment;
 
 /// Whether an alternate prints on the `else`'s own line with no indent wrap: a block (its
 /// `{` opens the body) or an else-if (prettier's `adjustClause` with `forceSpace`). Every
@@ -202,30 +201,12 @@ impl<'a> Printer<'a> {
         }
     }
 
-    /// Find the end position of the "else" keyword between two positions.
-    ///
-    /// Scans forward from `from` to `to`, skipping comment content so that
-    /// "else" inside comments (e.g., `} else /* or else */ {`) is not matched.
+    /// The end of the `else` keyword between a consequent's end and its alternate's start,
+    /// ignoring an `else` inside a comment (`} /* or else */ else {`). `None` when the scan
+    /// finds none.
     fn find_else_keyword_end_between(&self, from: u32, to: u32) -> Option<u32> {
-        let bytes = self.source.as_bytes();
-        let mut i = from as usize;
-        let end = to as usize;
-        while i + "else".len() <= end {
-            if let Some(new_i) = skip_comment(bytes, i, end) {
-                // Clamp in case a block comment was unterminated
-                i = new_i.min(end);
-                continue;
-            }
-            // `str::get` (not `source[i..i + 4]`): `bytes[i] == b'e'` proves `i` is a char
-            // boundary, but `i + "else".len()` is not — an `e` followed within 3 bytes by a
-            // multibyte char lands the slice end mid-codepoint and panics. `get` returns
-            // `None` there, so a doomed scan over minted multibyte text simply finds no `else`.
-            if bytes[i] == b'e' && self.source.get(i..i + "else".len()) == Some("else") {
-                return Some((i + "else".len()) as u32);
-            }
-            i += 1;
-        }
-        None
+        self.find_operator_in_source(from, to, "else")
+            .map(|start| start + "else".len() as u32)
     }
 
     /// The `if` head ([`Self::build_paren_condition_head`], shared with `while`) and its
@@ -374,9 +355,9 @@ mod tests {
 
     /// A synthetic if/else region (as `tsv_svelte_compile` mints) can bracket arbitrary
     /// multibyte template text. Here an `e` byte is immediately followed by a multibyte
-    /// char whose bytes straddle `i + "else".len()`, so an unchecked `source[i..i + 4]`
-    /// slice would panic on a non-char-boundary. The `str::get` form must instead find no
-    /// `else` and return `None` without panicking (prod WASM is `panic = "abort"`).
+    /// char whose bytes straddle `i + "else".len()`, so a `str` slice of the keyword's width
+    /// would panic on a non-char-boundary. The scan compares bytes, so it finds no `else` and
+    /// returns `None` without panicking (prod WASM is `panic = "abort"`).
     #[test]
     fn find_else_keyword_end_between_multibyte_is_panic_free() {
         // bytes: `e`, `x`, then the 3-byte em-dash `—` at 2,3,4 — so index 4 (the slice
