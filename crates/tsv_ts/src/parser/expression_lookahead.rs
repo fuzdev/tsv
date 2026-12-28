@@ -330,9 +330,12 @@ fn check_arrow_after_paren(bytes: &[u8], pos: usize) -> bool {
 /// - a `=>` belonging to a **function type** in the annotation, which is the
 ///   type's own arrow and not the signature's (`a ? (b, c) : (p) => 1`)
 ///
-/// Bytes that cannot occur at the top level of a type end the scan, so an
-/// assignment (`d = …`), a non-null assertion (`d! ? …`) or a regex body
-/// containing `=>` stops it rather than being scanned through.
+/// What cannot stand at the top level of a type ends the scan, so an assignment
+/// (`d = …`), a non-null assertion (`d! ? …`) or a regex body containing `=>` stops
+/// it rather than being scanned through. So does a word behind a complete type,
+/// which opens the next statement or clause: a `case` clause's test is a
+/// parenthesized expression before a `:` as well (`case (a): fn(b)` ⏎ `c => d`,
+/// `case (a): case b => c:`).
 fn scan_for_arrow(bytes: &[u8], colon: usize) -> bool {
     let end = bytes.len();
     let mut pos = colon + 1;
@@ -342,12 +345,20 @@ fn scan_for_arrow(bytes: &[u8], colon: usize) -> bool {
     // over-rejecting.
     let mut saw_extends = false;
     let mut position = TypePos::Full;
+    // Whether the atom just ended is an `asserts` where a type starts: a predicate's
+    // modifier, with the parameter's name behind it, as readily as a type's name.
+    let mut behind_asserts = false;
+    // Whether a return type starts at the next token: this annotation's, or a nested
+    // function type's behind its `=>`. A predicate about a parameter stands nowhere else.
+    let mut return_type_ahead = true;
 
     while pos < end {
+        let gap = pos;
         pos = skip_whitespace_and_comments(bytes, pos);
         if pos >= end {
             break;
         }
+        let starts_return_type = std::mem::take(&mut return_type_ahead);
 
         // Strings and templates are opaque (comments were consumed above) and,
         // as literal types, are atoms.
@@ -361,14 +372,35 @@ fn scan_for_arrow(bytes: &[u8], colon: usize) -> bool {
         // read as operators and so a keyword is matched as a word (never as the
         // opening of an `extendsFoo`).
         if identifier_starts_at(bytes, pos) {
-            position = if is_word_at(bytes, pos, b"extends") {
+            // A conditional type's `extends` stands behind the type it tests. Anywhere else the
+            // word is a type's name (`extends<B[]>`, `A.extends`).
+            let extends = position == TypePos::Atom && is_word_at(bytes, pos, b"extends");
+            // A predicate's `is` stands behind the parameter it names. Anywhere else the
+            // word is a type's name (`is<B[]>`, `a is is`).
+            let predicate = position == TypePos::Atom && is_word_at(bytes, pos, b"is");
+            // Behind a complete type only a conditional type's `extends` continues it, and on
+            // the type's own line a predicate's `is` or the name an `asserts` takes. On a line
+            // of its own either is the next statement's first word.
+            if position == TypePos::Atom
+                && !extends
+                && (!(predicate || behind_asserts) || has_line_terminator_between(bytes, gap, pos))
+            {
+                return false;
+            }
+            behind_asserts = position == TypePos::Full && is_word_at(bytes, pos, b"asserts");
+            position = if extends {
                 // The extends-type and both branches are full types.
                 saw_extends = true;
                 TypePos::Full
-            } else if TYPE_FULL_POSITION_WORDS
-                .iter()
-                .any(|w| is_word_at(bytes, pos, w))
-            {
+            } else if predicate {
+                // A predicate's type is a full type: `x is (p: P) => R`.
+                TypePos::Full
+            } else if matches!(position, TypePos::Atom | TypePos::Name) {
+                TypePos::Atom
+            } else if starts_return_type && names_predicate_parameter(bytes, pos) {
+                // `unique is B`: the parameter, not a type operator with `is` as its operand.
+                TypePos::Atom
+            } else if opens_construct_type(bytes, pos) {
                 TypePos::Full
             } else if TYPE_PREFIX_WORDS.iter().any(|w| is_word_at(bytes, pos, w)) {
                 TypePos::Operand
@@ -408,6 +440,7 @@ fn scan_for_arrow(bytes: &[u8], colon: usize) -> bool {
                         // The function type's return type is itself a full type.
                         pos = after + 2;
                         position = TypePos::Full;
+                        return_type_ahead = true;
                         continue;
                     }
                 }
@@ -423,7 +456,7 @@ fn scan_for_arrow(bytes: &[u8], colon: usize) -> bool {
                 position = TypePos::Atom;
             }
             b'<' => {
-                // At a full-type position `<…>` reads as a generic function type's type
+                // At a full-type position `<…>` is a generic function type's type
                 // parameters, whose parameter list follows; anywhere else it is a
                 // type-argument list, which completes an atom.
                 let close = if position == TypePos::Full {
@@ -439,11 +472,14 @@ fn scan_for_arrow(bytes: &[u8], colon: usize) -> bool {
             }
             // The type ended here, so this `=>` is the signature's arrow.
             b'=' if bytes.get(pos + 1) == Some(&b'>') => return true,
-            // Union / intersection constituents, qualified-name parts, and a
-            // negative literal type's sign all take a higher-precedence operand,
-            // never a bare function type.
-            b'|' | b'&' | b'.' | b'-' => {
+            // Union / intersection constituents and a negative literal type's sign
+            // take a higher-precedence operand, never a bare function type.
+            b'|' | b'&' | b'-' => {
                 position = TypePos::Operand;
+                pos += 1;
+            }
+            b'.' => {
+                position = TypePos::Name;
                 pos += 1;
             }
             // A conditional type's `?` and `:` each introduce a branch, which is
@@ -481,6 +517,9 @@ enum TypePos {
     /// `keyof`/`typeof` operand): a `(` is a parenthesized type, never a
     /// function type's parameter list.
     Operand,
+    /// The next part of a qualified name (`A.is`, `A.keyof<B>`), where every word is a
+    /// name, whatever it says elsewhere.
+    Name,
     /// A type atom just ended; only suffixes (`[]`, `<…>`, `.`) and operators
     /// may follow.
     Atom,
@@ -489,21 +528,44 @@ enum TypePos {
 /// Type-level prefix keywords that take an operand of their own, so a `(` right
 /// after one still belongs to the type (`keyof (A | B)`, `typeof import('m')`)
 /// rather than ending it.
-const TYPE_PREFIX_WORDS: &[&[u8]] = &[b"keyof", b"typeof", b"readonly", b"infer", b"import"];
-
-/// Type-level keywords after which a *whole* type may start again, function and
-/// construct types included — the [`TypePos::Full`] counterpart of
-/// [`TYPE_PREFIX_WORDS`]. `new`/`abstract` open a construct type, whose
-/// `(params) =>` is the function-type shape. A type predicate's `is` hands its
-/// operand to the same type entry as the plain `: type` branch — acorn-typescript's
-/// `tsParseTypeOrTypePredicateAnnotation` calls `tsParseTypeAnnotation` either way,
-/// and tsv's two predicate paths likewise call `Parser::parse_type` — so `x is T`
-/// stands where the return-type colon itself stood, and `x is (A | B)[]` /
-/// `x is (p: P) => R` scan like any other annotation.
 ///
-/// `extends` belongs to this class too but keeps its own arm: it additionally arms
-/// the conditional-type `?`. Matching is whole-word, so `isFoo` stays an atom.
-const TYPE_FULL_POSITION_WORDS: &[&[u8]] = &[b"new", b"abstract", b"is"];
+/// A type predicate's `asserts` is not one: a parameter's name stands behind it, and
+/// `(a): asserts (a) => b` is no arrow function.
+const TYPE_PREFIX_WORDS: &[&[u8]] = &[
+    b"import",
+    b"infer",
+    b"keyof",
+    b"readonly",
+    b"typeof",
+    b"unique",
+];
+
+/// Whether the word at `pos`, where a return type starts, is the parameter of a type
+/// predicate: a name a binding may take, with the predicate's `is` on its line. Most of
+/// [`TYPE_PREFIX_WORDS`] are such names (`unique is B`, `keyof is B`). `typeof` is not, so its
+/// `is` is the operand (`typeof is<B[]>`).
+fn names_predicate_parameter(bytes: &[u8], pos: usize) -> bool {
+    let word_end = skip_identifier(bytes, pos);
+    let next = skip_whitespace_and_comments(bytes, word_end);
+    is_word_at(bytes, next, b"is")
+        && !has_line_terminator_between(bytes, word_end, next)
+        && keyword_at(bytes, pos, word_end - pos).is_none_or(KeywordKind::can_be_binding_name)
+}
+
+/// Whether the word at `pos` opens a construct type, behind which a *whole* type may start,
+/// function and construct types included (the [`TypePos::Full`] counterpart of
+/// [`TYPE_PREFIX_WORDS`]): a `new`, whose `(params) =>` is the function-type shape, or the
+/// `abstract` ahead of one. Any other `abstract` is a type's name.
+fn opens_construct_type(bytes: &[u8], pos: usize) -> bool {
+    if is_word_at(bytes, pos, b"new") {
+        return true;
+    }
+    if !is_word_at(bytes, pos, b"abstract") {
+        return false;
+    }
+    let next = skip_whitespace_and_comments(bytes, pos + b"abstract".len());
+    is_word_at(bytes, next, b"new")
+}
 
 /// Whether the `(` at `paren` opens a **function type**'s parameter list rather
 /// than a parenthesized type — acorn-typescript's

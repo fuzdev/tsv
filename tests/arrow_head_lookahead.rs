@@ -266,3 +266,173 @@ fn only_a_default_follows_a_glued_close() {
         false,
     );
 }
+
+/// A return type ends at the first word its grammar does not take, and an operator's
+/// parenthesized operand does not end it. acorn-typescript refuses `readonly` over a `unique`
+/// operand.
+#[test]
+fn a_return_type_ends_where_its_grammar_does() {
+    check(
+        &[
+            "x = (): readonly unique (symbol) => y;",
+            "x = (a): asserts a is B => c;",
+            "x = (a): asserts this is B => c;",
+            "x = (a): asserts asserts is B => c;",
+            "x = (a): is is B => c;",
+            "x = (a): B extends infer U extends C ? 1 : 2 => c;",
+            "switch (a) { case (b): c[0]\nd => e }",
+            "switch (a) { case (b): c.d\ne => f }",
+            "switch (a) { case (b): 'c'\nd => e }",
+            "switch (a) { case (b): class C {} d => e }",
+            "switch (a) { case (b): unique(c)\nis => d }",
+            "switch (a) { case (b): unique(c)\nis\nd => e }",
+            "switch (a) { case (b): c\nis\nd => e }",
+            "switch (a) { case (b): c.asserts\nd => e }",
+            "switch (a) { case (b): abstract /*\n*/ d => e }",
+        ],
+        true,
+    );
+    check(
+        &[
+            "x = (a): asserts (a) => b;",
+            "x = (a): asserts a b => c;",
+            "x = (a): B C => c;",
+            "switch (a) { case (b): c is d => 1 }",
+            "x = (a): b\nis c => d;",
+            "x = (a): is <T>(b: T) => T => c;",
+            "x = (a): A.unique (b) => c;",
+        ],
+        false,
+    );
+}
+
+/// An `extends` behind a complete type is a conditional type's, whatever the type ends on, and
+/// one anywhere else is a type's name. A conditional type takes its `extends` on the line the
+/// tested type ends on, where an `infer`'s constraint may start a line.
+#[test]
+fn an_extends_is_a_keyword_behind_a_complete_type() {
+    check(
+        &[
+            "x = (a): extends<C[]> => b;",
+            "x = (a): extends<C[]>[] => b;",
+            "x = async <T>(a): extends<C[]> => b;",
+            "x = (a): B & extends<C[]> => b;",
+            "x = (a): B | extends<C[]> => b;",
+            "x = (a): keyof extends<C[]> => b;",
+            "x = (a): a is extends<C[]> => b;",
+            "x = (a): (b: B) => extends<C[]> => d;",
+            "x = (a): B extends extends<C[]> ? D : E => b;",
+        ],
+        true,
+    );
+    check(
+        &[
+            "x = (a): B extends C ? D : E => b;",
+            "x = (a): extends extends C ? D : E => b;",
+            "x = (a): A.extends extends C ? D : E => b;",
+            "x = (a): typeof b extends C ? D : E => b;",
+            "x = (a): B[] extends C ? D : E => b;",
+            "x = (a): [B] extends C ? D : E => b;",
+            "x = (a): (B) extends C ? D : E => b;",
+            "x = (a): { b: B } extends C ? D : E => b;",
+            "x = (a): B<C> extends D ? E : F => b;",
+            "x = (a): 'b' extends C ? D : E => b;",
+            "x = (a): `b` extends C ? D : E => b;",
+            "x = (a): -1 extends C ? D : E => b;",
+            "x = (a): B /* c */ extends C ? D : E => b;",
+            "x = (a): B extends\nC ? D : E => b;",
+            "x = (a): B extends infer U\nextends C ? D : E => b;",
+        ],
+        true,
+    );
+    check(
+        &[
+            "x = (a): B\nextends C ? D : E => b;",
+            "x = (a): B[]\nextends C ? D : E => b;",
+            "x = (a): B /*\n*/ extends C ? D : E => b;",
+            "switch (a) { case (b): c\nextends => d }",
+        ],
+        false,
+    );
+}
+
+/// A parameter named as a type operator is, in the predicate about it: a return type's first
+/// word with an `is` on its line. Anywhere else the word is the operator and the `is` its
+/// operand, as it is behind a `typeof`, which names no parameter.
+#[test]
+fn a_predicate_about_a_parameter_named_as_a_type_operator() {
+    for name in ["unique", "keyof", "readonly", "infer"] {
+        let cases = [
+            format!("x = ({name}: B): {name} is C => d;"),
+            format!("x = async <T>({name}: B): {name} is C => d;"),
+            format!("x = a ? ({name}: B): {name} is C => d : e;"),
+            format!("x = (a): ({name}: B) => {name} is C => d;"),
+            format!("x = (a): new ({name}: B) => {name} is C => d;"),
+            format!("x = (a): <T>({name}: B) => {name} is C => d;"),
+            format!("x = ({name}): {name} is (b: B) => C => d;"),
+            format!("x = ({name}): {name} /* c */ is /* c */ B => c;"),
+            format!("x = ({name}): asserts {name} is B => c;"),
+            format!("switch (a) {{ case ({name}): {name} is B => c: d }}"),
+        ];
+        check(&cases.each_ref().map(String::as_str), true);
+    }
+    check(
+        &[
+            "x = (a): unique is[] => c;",
+            "x = (a): keyof\nis<B[]> => c;",
+            "x = (a): B | keyof is<C[]> => d;",
+            "x = (a): B extends keyof is<C[]> ? D : E => c;",
+            "x = (a): typeof is<B[]> => c;",
+            "x = (a): (b: B) => typeof is<C[]> => d;",
+        ],
+        true,
+    );
+    check(
+        &[
+            "x = (a): keyof is => c;",
+            "x = (a): B | unique is C => d;",
+            "x = (a): unique\nis B => c;",
+            "switch (a) { case (b): unique\nis => d }",
+        ],
+        false,
+    );
+}
+
+/// A word that is a type operator, a predicate's or a construct type's names a type where the
+/// grammar takes a name: behind a `.`, and an `is` or `abstract` that starts a type.
+#[test]
+fn a_return_type_named_as_a_keyword_is() {
+    check(
+        &[
+            "x = (a): is<B[]> => c;",
+            "x = (a): is<B[]>[] => c;",
+            "x = (a): is extends B ? C : D => c;",
+            "x = (a): abstract<B | C> => d;",
+            "x = (a): abstract\nnew () => T => c;",
+            "x = (a): abstract new <T>() => T => c;",
+            "x = (a): A.new<B[]> => c;",
+            "x = (a): A.\nnew<B[]> => c;",
+            "x = (a): A.extends<B[]> => c;",
+            "x = (a): A.keyof => c;",
+            "x = (a): a is is<B[]> => c;",
+            "x = (a): a is A.is<B[]> => c;",
+            "x = (a): a is <T>(b: T) => T => c;",
+            "x = (is): is is is => c;",
+            "x = (asserts): asserts is T => c;",
+            "x = <T>(a): is<B[]> => c;",
+            "x = async <T>(a): is<B[]> => c;",
+            "x = a ? (b): is<C[]> => d : e;",
+            "x = a ? async <T>(b): is<C[]> => d : e;",
+        ],
+        true,
+    );
+}
+
+/// tsc takes the name behind an `asserts` on its line alone, so an `asserts` that ends its line
+/// is a statement. acorn-typescript reads on past the break and refuses the first, and reads the
+/// second as an arrow function, which tsc refuses.
+#[test]
+fn an_asserts_that_ends_its_line() {
+    check(&["switch (a) { case (b): asserts\nd => e }"], true);
+    check(&["x = (a): asserts\na => b;"], false);
+}
