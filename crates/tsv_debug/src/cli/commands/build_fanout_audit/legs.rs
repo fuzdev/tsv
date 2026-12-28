@@ -801,6 +801,26 @@ pub(super) fn flat_inputs() -> Vec<Input> {
             Flat,
             ["f(", "a < b, ", "a < b", "", ");\n"],
         ),
+        // the same where a group stands ahead of the `<`, so the ask starts behind its `)`, and
+        // where a sibling's type parameter closes its constraint ahead of a glued default
+        hand(
+            "flat_ts_group_comparison_args",
+            Ts,
+            Flat,
+            ["f(", "a < (b) < c, ", "a < (b) < c", "", ");\n"],
+        ),
+        hand(
+            "flat_ts_glued_default_args",
+            Ts,
+            Flat,
+            [
+                "f(",
+                "a < (b), <T, U extends B<C>= D>(d: T) => e, ",
+                "a",
+                "",
+                ");\n",
+            ],
+        ),
         // and behind an `async`, whether an arrow function's type parameters do
         hand(
             "flat_ts_async_comparison_args",
