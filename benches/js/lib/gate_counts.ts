@@ -106,8 +106,8 @@ export const GATE_CHECKOUT_IDS: Record<
 	// `collections/` tree (see above); what each collection vendors is its manifest.
 	[CORPORA_ROOT]: {
 		tree: CORPORA_TREE,
-		hash: '1a14f15ac',
-		commit: 'dce40bd21d5e14fb13246db0ee730120f137cbb8',
+		hash: 'cbc6a7a51',
+		commit: '2c0070f2eb6374e99c232b52d818904686ef63c4',
 		pins: [
 			'corpus_format_pins.txt',
 			'corpus_parse_pins.txt',
@@ -376,7 +376,7 @@ export const TS_REPO_PINS = {
  * the new `collections/` tree id), a collection joining or leaving the bench, or a broken
  * extraction, and the harvest fails BEFORE writing so a wrong cache never replaces a good
  * one. Stamped on the snapshot's `collections/` tree id and the perf view's entry list
- * (`lib/harvest_stamp.ts`). Measured at ../corpora `collections/` 1a14f15ac.
+ * (`lib/harvest_stamp.ts`). Measured at ../corpora `collections/` cbc6a7a51.
  *
  * 643 → 345: the bench becomes third-party code alone. The author's own collections leave
  * the perf view, taking their 316 blocks (cosmicplayground 92, zzz and fuz_ui 48 apiece,

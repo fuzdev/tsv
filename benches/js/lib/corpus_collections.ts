@@ -69,7 +69,9 @@ export const COLLECTIONS: Record<string, CollectionPlacement> = {
 	// Personal apps
 	earbetter: { perf: false },
 	cosmicplayground: { perf: false },
-	// Everything below is third-party (`origin: third_party`) — the bench's corpus.
+	// Everything below is third-party (`origin: third_party`), the only code the bench may
+	// measure: `perf: true` is the bench's corpus, and `perf: false` is gated only, for the
+	// reason above its line.
 	// Upstream framework source — each subpath a reviewed package `src/` tree, never a
 	// whole monorepo, so build output and scaffolding stay out
 	kit: { perf: true },
@@ -88,6 +90,9 @@ export const COLLECTIONS: Record<string, CollectionPlacement> = {
 	xyflow: { perf: true },
 	threlte: { perf: true },
 	runed: { perf: true },
+	// Not benched: it holds more bytes of Svelte than all the benched collections together, so
+	// the Svelte rows would mostly time this one library
+	'carbon-components-svelte': { perf: false },
 	daisyui: { perf: true },
 	'open-props': { perf: true },
 	// Neutral TypeScript the formatter benchmarks elsewhere compare on

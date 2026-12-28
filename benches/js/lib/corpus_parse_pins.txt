@@ -5,6 +5,8 @@
 benches/js/.cache/svelte_styles css compared=9 tsv_errors=0 canonical_errors=0 both_errors=0
 bits-ui svelte compared=226 tsv_errors=0 canonical_errors=0 both_errors=0
 bits-ui typescript compared=281 tsv_errors=0 canonical_errors=0 both_errors=0
+carbon-components-svelte svelte compared=658 tsv_errors=0 canonical_errors=0 both_errors=0
+carbon-components-svelte typescript compared=936 tsv_errors=0 canonical_errors=58 both_errors=0
 continue typescript compared=951 tsv_errors=0 canonical_errors=0 both_errors=0
 cosmicplayground svelte compared=131 tsv_errors=0 canonical_errors=0 both_errors=0
 cosmicplayground typescript compared=84 tsv_errors=0 canonical_errors=0 both_errors=0

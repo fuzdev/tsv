@@ -4,6 +4,8 @@
 # <row> <language> files=<n> records=<n>
 bits-ui svelte files=226 records=1134
 bits-ui typescript files=281 records=1325
+carbon-components-svelte svelte files=658 records=3786
+carbon-components-svelte typescript files=994 records=1517
 continue typescript files=951 records=3935
 cosmicplayground svelte files=131 records=551
 cosmicplayground typescript files=84 records=231

@@ -5,6 +5,8 @@
 benches/js/.cache/svelte_styles css match=8 known=1 partial=0 unknown=0 errors=0 expected_errors=0
 bits-ui svelte match=224 known=2 partial=0 unknown=0 errors=0 expected_errors=0
 bits-ui typescript match=281 known=0 partial=0 unknown=0 errors=0 expected_errors=0
+carbon-components-svelte svelte match=610 known=46 partial=1 unknown=1 errors=0 expected_errors=0
+carbon-components-svelte typescript match=988 known=5 partial=0 unknown=1 errors=0 expected_errors=0
 continue typescript match=940 known=11 partial=0 unknown=0 errors=0 expected_errors=0
 cosmicplayground svelte match=90 known=41 partial=0 unknown=0 errors=0 expected_errors=0
 cosmicplayground typescript match=84 known=0 partial=0 unknown=0 errors=0 expected_errors=0
