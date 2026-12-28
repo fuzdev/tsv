@@ -2343,7 +2343,7 @@ Corpus-scale "does `tsv format` change what a Svelte component RENDERS?". Per .s
 compares the browser-visible RENDER KEY of the source against that of format(source). The key
 is `svelte compile --generate server` reduced to its visible render (baked template text,
 `${…}` holed out, <script>/<style>/comments stripped, whitespace collapsed with block-boundary
-whitespace dropped) — equal keys prove equal renders (save the two misgrades below), and a
+whitespace dropped) — equal keys prove equal renders (save the misgrades below), and a
 <script>/<style> reformatting that leaves the template alone is correctly ignored.
 
 It is the CORPUS-SCALE arm of the fixture render-equivalence check (the R rules in
@@ -2378,16 +2378,21 @@ swallow) count *comments*, never the whitespace beside them. Nothing but a fixtu
 class, which is why a render-visible finding earns one even when every corpus gate is green
 ([inline_adjacent_comment_space](../tests/fixtures/svelte/elements/inline_adjacent_comment_space/)).
 
-**What it is blind to: two misgrades in the key itself**, one in each direction, both from
-reading the compiled template rather than a rendered page (mechanics beside `HOLE` in
-`crates/tsv_debug/sidecar/sidecar.ts`; the same key grades `render_compare` and the fixture R
+**What it is blind to: misgrades in the key itself.** Two, one in each direction, come from
+reading the compiled template rather than a rendered page, and a third from compiled output that
+isn't JS (mechanics beside `HOLE` in `crates/tsv_debug/sidecar/sidecar.ts`; the same key grades
+`render_compare` and the fixture R
 rules). A **nested `<script>` / `<style>`** is pushed as a template chunk of its own, so the
 whitespace on its two sides is never merged the way the browser merges it around an element
 with no box: `a<script>…</script> b` and `a⏎<script>…</script>⏎b` are the same page but key
 differently — a false finding, which triage must re-grade by hand. And a
 **`<svelte:element>`** carries its tag at runtime, so the key never sees a `this="pre"` and
 collapses that content as flow: a whitespace change inside it that the browser would render
-keys as equal — a missed finding, the direction the audit exists to refuse.
+keys as equal — a missed finding, the direction the audit exists to refuse. And where the
+compiler prints something acorn can't parse (TS it doesn't erase, a comment where the grammar
+takes none), the key comes from acorn's tokenizer alone, which guesses whether a `/` opens a regex:
+a wrong guess usually leaves the component without a key, counted as compile-blind, but one that
+doesn't can misgrade either way.
 
 ## Layout-Neutrality Audit (`neutrality_audit`)
 

@@ -323,7 +323,8 @@ pub async fn parse_svelte(source: &str) -> Result<Value, SidecarError> {
 /// `render_browser` model.
 ///
 /// # Errors
-/// Returns an error if the sidecar is not available or the compiler rejects the input.
+/// Returns an error if the sidecar is not available, the compiler rejects the input, or its
+/// output can't be read as JS tokens.
 pub async fn svelte_render_key(source: &str) -> Result<String, SidecarError> {
     let result = call_tool("svelte-render-key", source, None).await?;
     result
@@ -569,6 +570,50 @@ mod tests {
             glued, flowed,
             "a rendered-content difference must produce a different render key"
         );
+        // A quote or a backtick in a regex, or in a comment inside a hole, opens nothing. Read
+        // as an opening, it hides the template after it, so the rendered space deleted here
+        // would go unseen, or it turns the script after it into template text, so requoting
+        // would read as a change.
+        for script in [
+            r#"const f = (s) => s.replace(/"/g, '');"#,
+            r#"const f = (s) => `x${s.replace(/[\\"]/g, '')}y`;"#,
+            "const f = (s) => /`/.test(s);",
+            "const f = (s) => `x${/* it's */ s}y`;",
+        ] {
+            let key = async |quote: &str, template: &str| {
+                let source =
+                    format!("<script>{script} const q = {quote}q{quote};</script>{template}");
+                svelte_render_key(&source).await.unwrap()
+            };
+            let spaced = key("'", "<b>a</b> <b>c</b>").await;
+            assert!(spaced.contains("a c"), "{script}: {spaced}");
+            assert_eq!(spaced, key("\"", "<b>a</b> <b>c</b>").await, "{script}");
+            assert_ne!(spaced, key("'", "<b>a</b><b>c</b>").await, "{script}");
+        }
+        // Nested literals and holes: each literal's text stands where the literal closes.
+        assert_eq!(
+            svelte_render_key("<p>{`a${`b${i}`}c`}</p>").await.unwrap(),
+            r#"["text:b\u0001\u0001a\u0001c\u0001","text:\u0001"]"#
+        );
+        // A `/` after an anonymous `async function` expression divides.
+        assert_eq!(
+            svelte_render_key(
+                "<script lang=\"ts\"></script><b>{x + async function () {}! / 2} c</b>"
+            )
+            .await
+            .unwrap(),
+            r#"["text:\u0001 c"]"#
+        );
+        // Svelte prints TS it doesn't erase, so this component's compiled output isn't JS. It
+        // still has a key, and the key still tells a rendered space from none.
+        let class = "<script lang=\"ts\">abstract class A { abstract a: number; }</script>";
+        let typed = svelte_render_key(&format!("{class}<b>a</b> <b>c</b>"))
+            .await
+            .unwrap();
+        let typed_glued = svelte_render_key(&format!("{class}<b>a</b><b>c</b>"))
+            .await
+            .unwrap();
+        assert_ne!(typed, typed_glued);
 
         // Pool heal: kill the pooled actor's event loop, then verify the next
         // call finds the dead slot, respawns it in place, and completes the

@@ -22,6 +22,7 @@
 // so every importer resolves the same `node_modules/acorn`, and `pins:audit` refuses a lock
 // that nests a second copy.
 
+import type { Token } from 'acorn';
 import { readFileSync } from 'node:fs';
 
 /**
@@ -74,11 +75,11 @@ const ParserWithTS = acorn.Parser.extend(tsPlugin() as any);
 // server JS that differs only in collapsible whitespace. The render KEY reduces compiled
 // server JS to the browser-visible render so those authorings compare equal:
 //
-//   1. bakedSkeleton — walk the compiled JS string-/template-/comment-aware and collect the
-//      static text of every template literal, replacing each `${…}` interpolation with a
-//      HOLE. Script logic (non-template-literal code) and script string contents are NOT
-//      collected, so a `<script>` reformatting (quotes, semicolons, parens) that leaves the
-//      template unchanged produces the SAME skeleton.
+//   1. bakedSkeleton — read the compiled JS's tokens and collect the static text of every
+//      template literal, replacing each `${…}` interpolation with a HOLE. Script logic
+//      (non-template-literal code) and script string contents are NOT collected, so a
+//      `<script>` reformatting (quotes, semicolons, parens) that leaves the template
+//      unchanged produces the SAME skeleton.
 //   2. renderKey — strip HTML comments (not visible), collapse ASCII whitespace runs to one
 //      space (the browser model), and trim. Two sources with equal keys render identically,
 //      save the blind spots listed at `HOLE` below.
@@ -97,7 +98,8 @@ const ParserWithTS = acorn.Parser.extend(tsPlugin() as any);
 // unreachable today; escape literal `\x01` in the chunks before substitution if the key ever
 // grades adversarial pairs.
 //
-// ⚠️ Two known blind spots follow from reading the compiled TEMPLATE, and both are open:
+// ⚠️ Three known blind spots, all open. Two follow from reading the compiled TEMPLATE, and the
+// last from compiled output that isn't JS:
 //
 // - Whitespace never merges across a nested `<script>` / `<style>`. The compiler pushes one as
 //   a template literal of its own (`$$renderer.push(`<script>…</script>`)`), so the chunks on
@@ -109,87 +111,87 @@ const ParserWithTS = acorn.Parser.extend(tsPlugin() as any);
 //   compiles to a runtime tag name, so its content reaches `pushFlow` as flow text and is
 //   collapsed: `a   b` and `a b` inside it key equal although the browser preserves the run —
 //   a false same-render ("cosmetic"), the direction this oracle otherwise refuses.
+// - Output that acorn can't parse is read by its tokenizer alone (`compiledTokens`), whose
+//   guess between a regex and a division can be wrong. That usually throws, which leaves the
+//   component without a key, but one that doesn't can read code as template text or lose
+//   template text, and then err in either direction.
 const HOLE = '\x01';
 
+const { f_expr } = (acorn as any).tokContexts; // exported, but missing from acorn's types
+
+/**
+ * Acorn, with its slip over an anonymous `async function` expression mended. Its parser marks
+ * the function as an expression only once it has read the `(` after it, so the mark lands on
+ * the parenthesis, and a `/` after the body then opens a regex where it divides
+ * (`async function () {} / 2`).
+ */
+const CompiledParser = acorn.Parser.extend(
+	(Base: any) =>
+		class extends Base {
+			overrideContext(context: unknown): void {
+				if (context === f_expr && this.type === acorn.tokTypes.parenL) {
+					this.context[this.context.length - 2] = context;
+				} else {
+					super.overrideContext(context);
+				}
+			}
+		} as any
+);
+
+/**
+ * The tokens of compiled JS, read by acorn's parser, since only the grammar settles what is
+ * code: a quote or a backtick inside a regex or a comment opens nothing, and whether a `/`
+ * opens a regex depends on what stands before it.
+ *
+ * Some of what `compile()` returns isn't JS: it keeps the TS it doesn't erase (an `abstract`
+ * member, an `export =`), and esrap can print a comment where the grammar takes none. Acorn's
+ * tokenizer reads those alone, telling a regex from a division by the tokens before it.
+ *
+ * Throws on code that neither can read, so such a component gets no key.
+ */
+function compiledTokens(code: string): Token[] {
+	const options = { ecmaVersion: 'latest', sourceType: 'module' } as const;
+	const tokens: Token[] = [];
+	try {
+		CompiledParser.parse(code, { ...options, onToken: tokens });
+		return tokens;
+	} catch {
+		return [...acorn.tokenizer(code, options)];
+	}
+}
+
+/**
+ * The static text of every template literal in `code`, `${…}` holed out, in the order the
+ * literals close: a literal nested in another's interpolation precedes it.
+ *
+ * The text is the source spelling with the backslash of each escape dropped, not the cooked
+ * value, so an escape never reads as the whitespace or the sentinel it denotes.
+ */
 function bakedSkeleton(code: string): string {
+	const { backQuote, braceL, braceR, dollarBraceL, invalidTemplate, template } = acorn.tokTypes;
 	const chunks: string[] = [];
-	let i = 0;
-	const n = code.length;
-	const scanString = (quote: string) => {
-		i++; // opening quote
-		while (i < n) {
-			const c = code[i];
-			if (c === '\\') {
-				i += 2;
-				continue;
+	// What is open, innermost last: a literal's text so far, or `null` for a brace or a hole.
+	const open: (string | null)[] = [];
+	for (const { type, start, end } of compiledTokens(code)) {
+		const literal = open.at(-1);
+		if (typeof literal === 'string') {
+			// Only a chunk, a hole's `${`, or the closing backtick can stand directly in a literal.
+			if (type === template || type === invalidTemplate) {
+				open[open.length - 1] = literal + code.slice(start, end).replace(/\\([^])/g, '$1');
+			} else if (type === dollarBraceL) {
+				open[open.length - 1] = literal + HOLE;
+				open.push(null);
+			} else if (type === backQuote) {
+				chunks.push(literal);
+				open.pop();
 			}
-			if (c === quote) {
-				i++;
-				return;
-			}
-			i++;
+		} else if (type === backQuote) {
+			open.push('');
+		} else if (type === braceL) {
+			open.push(null);
+		} else if (type === braceR) {
+			open.pop();
 		}
-	};
-	// scan a template literal at code[i] === '`', pushing its quasi text (holes for ${…})
-	const scanTemplate = () => {
-		i++; // opening backtick
-		let text = '';
-		while (i < n) {
-			const c = code[i];
-			if (c === '\\') {
-				text += code[i + 1] ?? '';
-				i += 2;
-				continue;
-			}
-			if (c === '`') {
-				i++;
-				chunks.push(text);
-				return;
-			}
-			if (c === '$' && code[i + 1] === '{') {
-				text += HOLE;
-				i += 2;
-				scanExpr(); // consume balanced ${ … }
-				continue;
-			}
-			text += c;
-			i++;
-		}
-		chunks.push(text);
-	};
-	// consume an expression up to the matching unescaped `}` (handles nested () {} [] `` '' "")
-	const scanExpr = () => {
-		let depth = 1;
-		while (i < n && depth > 0) {
-			const c = code[i];
-			if (c === '`') {
-				scanTemplate();
-				continue;
-			}
-			if (c === "'" || c === '"') {
-				scanString(c);
-				continue;
-			}
-			if (c === '{') depth++;
-			else if (c === '}') depth--;
-			if (depth === 0) {
-				i++;
-				return;
-			}
-			i++;
-		}
-	};
-	while (i < n) {
-		const c = code[i];
-		if (c === '`') scanTemplate();
-		else if (c === "'" || c === '"') scanString(c);
-		else if (c === '/' && code[i + 1] === '/') {
-			while (i < n && code[i] !== '\n') i++;
-		} else if (c === '/' && code[i + 1] === '*') {
-			i += 2;
-			while (i < n && !(code[i] === '*' && code[i + 1] === '/')) i++;
-			i += 2;
-		} else i++;
 	}
 	return chunks.join(HOLE);
 }
