@@ -829,6 +829,20 @@ pub(super) fn flat_inputs() -> Vec<Input> {
                 ");\n",
             ],
         ),
+        // each such close asks whether a regex covers its element's start, so a `/` in every
+        // element must not have the list read again from its head
+        hand(
+            "flat_ts_glued_default_division_key",
+            Ts,
+            Flat,
+            [
+                "f<A, <T, ",
+                "U extends B<{ [a / b]: C }>= D, ",
+                "V",
+                "",
+                ">() => T>(b);\n",
+            ],
+        ),
         // and behind an `async`, whether an arrow function's type parameters do
         hand(
             "flat_ts_async_comparison_args",

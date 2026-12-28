@@ -231,6 +231,8 @@ fn a_comparison_closes_at_no_greater_equal() {
             "f(a < (b) < c, d = ', e extends ' < e >= g > h > (i));",
             "f(a < (b) < g, /<T extends B<C>= d>>/ > (e));",
             "f(a < (b) < /x, T extends B<C>= d/, h > (e) > (j));",
+            "switch (a) { case (b): E < /x, T extends B<C>= d> => f/; }",
+            "switch (a) { case (b): E | F < /x, T extends B<C>= d> => f/; }",
             "f(a < (b) < c, <T extends A>(d) => e, g < h >= i > j > (k));",
             "f(a << b, c = d, class AB extends C<D> {} >= (e));",
             "x = a << b, c = d\ne < f, g >= (h)",
