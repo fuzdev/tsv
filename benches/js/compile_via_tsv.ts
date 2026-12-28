@@ -25,7 +25,8 @@
  * `js_parse_error`, Svelte's specific codes being the adapter's known non-goal.
  *
  * **Corpus**: `tests/fixtures_compile` plus every `.svelte` file of the `../corpora` snapshot's
- * collections; positional paths (files or directories) replace it, for a narrowed run.
+ * placed collections (`COLLECTIONS` in `lib/corpus.ts`); positional paths (files or directories)
+ * replace it, for a narrowed run.
  *
  * Runs under Node (`benches/js/roots/compile_via_tsv.ts`); writes nothing. Not in `check` (it
  * needs the sidecar's install and the snapshot) — docs/compile_tooling.md §Parse-Swap Check.

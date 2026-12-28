@@ -38,9 +38,9 @@
  * tree while `tsv format --list` walks the disk, so a local modification would read as a
  * tsv finding. `npm run doctor` reports the same state.
  *
- * Cost is ~0.1 s (pure Rust, ~6,700 files — every collection the snapshot vendors, not
- * only the ones the bench views read) on the `--profile corpus` `tsv` binary of the shared
- * build world (docs/tasks.md §`build:check`), which the `format:audit` leg has already built.
+ * Cost is ~0.1 s (pure Rust, over every collection the snapshot vendors, not only the ones
+ * the bench views read) on the `--profile corpus` `tsv` binary of the shared build world
+ * (docs/tasks.md §`build:check`), which the `format:audit` leg has already built.
  *
  * ## Reach
  *

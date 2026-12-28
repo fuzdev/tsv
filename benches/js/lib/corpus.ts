@@ -545,8 +545,9 @@ interface CollectionPlacement {
  * Every snapshot collection a bench or gate view reads, by collection name — the ONE
  * table that places a collection, and the only thing it says is whether the bench
  * measures it: placed means gated (`gates`) and swept (`robustness`), and `perf` opts
- * the collection onto the bench as well (`TIERS_BY_VIEW`). Who wrote a collection is
- * not spelled here — the manifest's `origin` says it — but it bounds the answer: the
+ * the collection onto the bench as well (`TIERS_BY_VIEW`). Who wrote a collection, and
+ * which formatter shaped it, are not spelled here — the manifest's `origin` and
+ * `shaped_by` say them — but the origin bounds the answer: the
  * bench measures third-party code alone, so an `own` collection placed `perf: true` is a
  * refusal (`build_catalog`). The entries themselves are DERIVED
  * from the snapshot's manifest (`corpus_entries`): one per `subpath` the manifest names
@@ -588,8 +589,7 @@ const COLLECTIONS: Record<string, CollectionPlacement> = {
 	'tsv.fuz.dev': { perf: false },
 	// Personal sites (public repos beyond the fuz ecosystem)
 	'ryanatkn.com': { perf: false },
-	// Personal apps (public, The Unlicense; prettier-shaped, so their divergences carry
-	// third-party-shaped signal the fuz repos cannot)
+	// Personal apps
 	earbetter: { perf: false },
 	cosmicplayground: { perf: false },
 	// Everything below is third-party (`origin: third_party`) — the bench's corpus.
@@ -598,9 +598,7 @@ const COLLECTIONS: Record<string, CollectionPlacement> = {
 	kit: { perf: true },
 	svelte: { perf: true },
 	'svelte.dev': { perf: true },
-	// Third-party Svelte libraries and tooling, not the author's — prettier-shaped except
-	// bits-ui and shadcn-svelte (oxfmt); daisyui is CSS alone, open-props CSS and a little JS
-	// that no formatter shaped
+	// Svelte libraries and tooling, and the CSS libraries daisyui and open-props
 	'flowbite-svelte': { perf: true },
 	layerchart: { perf: true },
 	layercake: { perf: true },
@@ -615,8 +613,7 @@ const COLLECTIONS: Record<string, CollectionPlacement> = {
 	runed: { perf: true },
 	daisyui: { perf: true },
 	'open-props': { perf: true },
-	// Neutral TypeScript the formatter benchmarks elsewhere compare on (TypeScript's own
-	// parser, Storybook, Continue) — not tsv-shaped, and not the author's
+	// Neutral TypeScript the formatter benchmarks elsewhere compare on
 	'typescript-parser': { perf: true },
 	storybook: { perf: true },
 	continue: { perf: true }
