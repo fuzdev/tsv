@@ -1026,19 +1026,14 @@ impl<'a> Printer<'a> {
             // hazards, hazard 3).
             let param_start = self.param_start_with_decorators(param);
             // Where this param's leading run opens: past the previous param's claimed
-            // trailing run, and past the STRANDED after-comma blocks that trail the comma
-            // instead of leading this param — the same two-sided split the
-            // function/constructor-type twin takes.
+            // trailing run, and past the blocks its comma keeps.
             let mut leading_start = prev_end;
             if i > 0 {
-                param_parts.push(d.text(","));
                 if comments_present {
-                    let comma = self.find_list_comma(prev_end, param_start);
-                    if let Some(end) =
-                        self.push_stranded_after_comma_blocks(&mut param_parts, comma, param_start)
-                    {
-                        leading_start = end;
-                    }
+                    leading_start =
+                        self.push_type_param_comma(&mut param_parts, prev_end, param_start);
+                } else {
+                    param_parts.push(d.text(","));
                 }
                 param_parts.push(d.line());
             }
@@ -1314,22 +1309,12 @@ impl<'a> Printer<'a> {
                 let mut last_after_comma = DocBuf::new();
                 let mut prev_end = paren_pos.map_or(0, |p| p + 1); // After `(`
                 for (i, p) in params.iter().enumerate() {
-                    // Leading comments start after the previous comma (`prev_end`); a
-                    // stranded after-comma block (on the comma's line, newline before
-                    // this param) trails the comma instead of leading this param —
-                    // matching function params / call args (prettier relocates it before
-                    // the comma). See conformance_prettier_ts_comments.md §Comment relocation.
+                    // Leading comments start past the previous param's claimed trailing
+                    // run, and past the blocks its comma keeps.
                     let mut leading_start = prev_end;
                     if i > 0 {
-                        param_parts.push(d.text(","));
-                        let comma = self.find_list_comma(prev_end, p.span().start);
-                        if let Some(end) = self.push_stranded_after_comma_blocks(
-                            &mut param_parts,
-                            comma,
-                            p.span().start,
-                        ) {
-                            leading_start = end;
-                        }
+                        leading_start =
+                            self.push_type_param_comma(&mut param_parts, prev_end, p.span().start);
                         param_parts.push(d.line());
                     }
 
@@ -1373,6 +1358,28 @@ impl<'a> Printer<'a> {
             }
         }
         parts
+    }
+
+    /// Push the separator comma of a width-laid-out type-side param list, with the
+    /// **stranded** blocks it keeps on its line, and return where the next param's leading
+    /// run opens. Shared by the signature path ([`Self::build_signature_params_doc`]) and
+    /// the function/constructor-type path ([`Self::build_function_params_doc`]).
+    ///
+    /// `run_end` is the end of the previous param's claimed trailing run
+    /// ([`Printer::push_item_trailing_run`]), so a comment in `[run_end, comma)` stands on
+    /// a line of its own before the comma and leads the next param
+    /// (`(a: A⏎/* p */, /* t */⏎b: B)`). The comma then keeps nothing: the leading run
+    /// resumes past whatever the comma keeps, which would DROP `/* p */`, and printing it
+    /// after `/* t */` would swap the two. The whole gap leads the param in source order,
+    /// as at a call's arguments.
+    fn push_type_param_comma(&self, parts: &mut DocBuf, run_end: u32, param_start: u32) -> u32 {
+        parts.push(self.d().text(","));
+        let comma = self.find_list_comma(run_end, param_start);
+        if self.has_comments_to_emit_between(run_end, comma) {
+            return run_end;
+        }
+        self.push_stranded_after_comma_blocks(parts, comma, param_start)
+            .unwrap_or(run_end)
     }
 
     /// Emit the multiline (hardline) parameter layout shared by the two type-side

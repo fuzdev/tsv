@@ -1,0 +1,1734 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1200,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A block comment on a line of its own before the comma and one behind the comma both lead",
+			"start": 20,
+			"end": 111
+		},
+		{
+			"type": "Line",
+			"value": " the next parameter, in the author's order",
+			"start": 113,
+			"end": 157
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 175,
+			"end": 183
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 184,
+			"end": 192
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 229,
+			"end": 237
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 238,
+			"end": 246
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 292,
+			"end": 300
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 301,
+			"end": 309
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 349,
+			"end": 357
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 358,
+			"end": 366
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 393,
+			"end": 401
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 402,
+			"end": 410
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 434,
+			"end": 442
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 443,
+			"end": 451
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 494,
+			"end": 502
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 503,
+			"end": 511
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 543,
+			"end": 551
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 552,
+			"end": 560
+		},
+		{
+			"type": "Line",
+			"value": " A run on each side of the comma",
+			"start": 593,
+			"end": 627
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 645,
+			"end": 653
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 654,
+			"end": 662
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 663,
+			"end": 671
+		},
+		{
+			"type": "Block",
+			"value": " c4 ",
+			"start": 672,
+			"end": 680
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 721,
+			"end": 729
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 730,
+			"end": 738
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 739,
+			"end": 747
+		},
+		{
+			"type": "Block",
+			"value": " c4 ",
+			"start": 748,
+			"end": 756
+		},
+		{
+			"type": "Line",
+			"value": " A comment on the parameter's own line stays before the comma",
+			"start": 775,
+			"end": 838
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 855,
+			"end": 863
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 865,
+			"end": 873
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 874,
+			"end": 882
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 922,
+			"end": 930
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 932,
+			"end": 940
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 941,
+			"end": 949
+		},
+		{
+			"type": "Line",
+			"value": " Beside a line comment, each on its line",
+			"start": 968,
+			"end": 1010
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 1033,
+			"end": 1038
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 1041,
+			"end": 1049
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1091,
+			"end": 1099
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 1100,
+			"end": 1105
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1147,
+			"end": 1155
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 1156,
+			"end": 1164
+		},
+		{
+			"type": "Line",
+			"value": " c3",
+			"start": 1165,
+			"end": 1170
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1199,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1190,
+			"body": [
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 159,
+					"end": 207,
+					"id": {
+						"type": "Identifier",
+						"start": 164,
+						"end": 165,
+						"name": "A"
+					},
+					"typeAnnotation": {
+						"type": "TSFunctionType",
+						"start": 168,
+						"end": 206,
+						"parameters": [
+							{
+								"type": "Identifier",
+								"start": 169,
+								"end": 173,
+								"name": "a",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 170,
+									"end": 173,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 172,
+										"end": 173,
+										"typeName": {
+											"type": "Identifier",
+											"start": 172,
+											"end": 173,
+											"name": "B"
+										}
+									}
+								},
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 175,
+										"end": 183
+									}
+								]
+							},
+							{
+								"type": "Identifier",
+								"start": 193,
+								"end": 197,
+								"name": "c",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 194,
+									"end": 197,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 196,
+										"end": 197,
+										"typeName": {
+											"type": "Identifier",
+											"start": 196,
+											"end": 197,
+											"name": "D"
+										}
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 184,
+										"end": 192
+									}
+								]
+							}
+						],
+						"typeAnnotation": {
+							"type": "TSTypeAnnotation",
+							"start": 199,
+							"end": 206,
+							"typeAnnotation": {
+								"type": "TSVoidKeyword",
+								"start": 202,
+								"end": 206
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A block comment on a line of its own before the comma and one behind the comma both lead",
+							"start": 20,
+							"end": 111
+						},
+						{
+							"type": "Line",
+							"value": " the next parameter, in the author's order",
+							"start": 113,
+							"end": 157
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 209,
+					"end": 261,
+					"id": {
+						"type": "Identifier",
+						"start": 214,
+						"end": 215,
+						"name": "E"
+					},
+					"typeAnnotation": {
+						"type": "TSConstructorType",
+						"start": 218,
+						"end": 260,
+						"abstract": false,
+						"parameters": [
+							{
+								"type": "Identifier",
+								"start": 223,
+								"end": 227,
+								"name": "a",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 224,
+									"end": 227,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 226,
+										"end": 227,
+										"typeName": {
+											"type": "Identifier",
+											"start": 226,
+											"end": 227,
+											"name": "B"
+										}
+									}
+								},
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 229,
+										"end": 237
+									}
+								]
+							},
+							{
+								"type": "Identifier",
+								"start": 247,
+								"end": 251,
+								"name": "c",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 248,
+									"end": 251,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 250,
+										"end": 251,
+										"typeName": {
+											"type": "Identifier",
+											"start": 250,
+											"end": 251,
+											"name": "D"
+										}
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 238,
+										"end": 246
+									}
+								]
+							}
+						],
+						"typeAnnotation": {
+							"type": "TSTypeAnnotation",
+							"start": 253,
+							"end": 260,
+							"typeAnnotation": {
+								"type": "TSVoidKeyword",
+								"start": 256,
+								"end": 260
+							}
+						}
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 263,
+					"end": 324,
+					"id": {
+						"type": "Identifier",
+						"start": 268,
+						"end": 269,
+						"name": "F"
+					},
+					"typeAnnotation": {
+						"type": "TSConstructorType",
+						"start": 272,
+						"end": 323,
+						"abstract": true,
+						"parameters": [
+							{
+								"type": "Identifier",
+								"start": 286,
+								"end": 290,
+								"name": "a",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 287,
+									"end": 290,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 289,
+										"end": 290,
+										"typeName": {
+											"type": "Identifier",
+											"start": 289,
+											"end": 290,
+											"name": "B"
+										}
+									}
+								},
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 292,
+										"end": 300
+									}
+								]
+							},
+							{
+								"type": "Identifier",
+								"start": 310,
+								"end": 314,
+								"name": "c",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 311,
+									"end": 314,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 313,
+										"end": 314,
+										"typeName": {
+											"type": "Identifier",
+											"start": 313,
+											"end": 314,
+											"name": "D"
+										}
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 301,
+										"end": 309
+									}
+								]
+							}
+						],
+						"typeAnnotation": {
+							"type": "TSTypeAnnotation",
+							"start": 316,
+							"end": 323,
+							"typeAnnotation": {
+								"type": "TSVoidKeyword",
+								"start": 319,
+								"end": 323
+							}
+						}
+					}
+				},
+				{
+					"type": "TSInterfaceDeclaration",
+					"start": 326,
+					"end": 467,
+					"id": {
+						"type": "Identifier",
+						"start": 336,
+						"end": 337,
+						"name": "G"
+					},
+					"body": {
+						"type": "TSInterfaceBody",
+						"start": 338,
+						"end": 467,
+						"body": [
+							{
+								"type": "TSCallSignatureDeclaration",
+								"start": 342,
+								"end": 379,
+								"parameters": [
+									{
+										"type": "Identifier",
+										"start": 343,
+										"end": 347,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 344,
+											"end": 347,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 346,
+												"end": 347,
+												"typeName": {
+													"type": "Identifier",
+													"start": 346,
+													"end": 347,
+													"name": "B"
+												}
+											}
+										},
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 349,
+												"end": 357
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 367,
+										"end": 371,
+										"name": "c",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 368,
+											"end": 371,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 370,
+												"end": 371,
+												"typeName": {
+													"type": "Identifier",
+													"start": 370,
+													"end": 371,
+													"name": "D"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 358,
+												"end": 366
+											}
+										]
+									}
+								],
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 372,
+									"end": 378,
+									"typeAnnotation": {
+										"type": "TSVoidKeyword",
+										"start": 374,
+										"end": 378
+									}
+								}
+							},
+							{
+								"type": "TSConstructSignatureDeclaration",
+								"start": 382,
+								"end": 423,
+								"parameters": [
+									{
+										"type": "Identifier",
+										"start": 387,
+										"end": 391,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 388,
+											"end": 391,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 390,
+												"end": 391,
+												"typeName": {
+													"type": "Identifier",
+													"start": 390,
+													"end": 391,
+													"name": "B"
+												}
+											}
+										},
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 393,
+												"end": 401
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 411,
+										"end": 415,
+										"name": "c",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 412,
+											"end": 415,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 414,
+												"end": 415,
+												"typeName": {
+													"type": "Identifier",
+													"start": 414,
+													"end": 415,
+													"name": "D"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 402,
+												"end": 410
+											}
+										]
+									}
+								],
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 416,
+									"end": 422,
+									"typeAnnotation": {
+										"type": "TSVoidKeyword",
+										"start": 418,
+										"end": 422
+									}
+								}
+							},
+							{
+								"type": "TSMethodSignature",
+								"start": 426,
+								"end": 464,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 426,
+									"end": 427,
+									"name": "h"
+								},
+								"parameters": [
+									{
+										"type": "Identifier",
+										"start": 428,
+										"end": 432,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 429,
+											"end": 432,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 431,
+												"end": 432,
+												"typeName": {
+													"type": "Identifier",
+													"start": 431,
+													"end": 432,
+													"name": "B"
+												}
+											}
+										},
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 434,
+												"end": 442
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 452,
+										"end": 456,
+										"name": "c",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 453,
+											"end": 456,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 455,
+												"end": 456,
+												"typeName": {
+													"type": "Identifier",
+													"start": 455,
+													"end": 456,
+													"name": "D"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 443,
+												"end": 451
+											}
+										]
+									}
+								],
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 457,
+									"end": 463,
+									"typeAnnotation": {
+										"type": "TSVoidKeyword",
+										"start": 459,
+										"end": 463
+									}
+								},
+								"kind": "method"
+							}
+						]
+					}
+				},
+				{
+					"type": "TSDeclareFunction",
+					"start": 469,
+					"end": 524,
+					"declare": true,
+					"id": {
+						"type": "Identifier",
+						"start": 486,
+						"end": 487,
+						"name": "i"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 488,
+							"end": 492,
+							"name": "a",
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 489,
+								"end": 492,
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 491,
+									"end": 492,
+									"typeName": {
+										"type": "Identifier",
+										"start": 491,
+										"end": 492,
+										"name": "B"
+									}
+								}
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 494,
+									"end": 502
+								}
+							]
+						},
+						{
+							"type": "Identifier",
+							"start": 512,
+							"end": 516,
+							"name": "c",
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 513,
+								"end": 516,
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 515,
+									"end": 516,
+									"typeName": {
+										"type": "Identifier",
+										"start": 515,
+										"end": 516,
+										"name": "D"
+									}
+								}
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 503,
+									"end": 511
+								}
+							]
+						}
+					],
+					"returnType": {
+						"type": "TSTypeAnnotation",
+						"start": 517,
+						"end": 523,
+						"typeAnnotation": {
+							"type": "TSVoidKeyword",
+							"start": 519,
+							"end": 523
+						}
+					}
+				},
+				{
+					"type": "TSDeclareFunction",
+					"start": 526,
+					"end": 573,
+					"id": {
+						"type": "Identifier",
+						"start": 535,
+						"end": 536,
+						"name": "j"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 537,
+							"end": 541,
+							"name": "a",
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 538,
+								"end": 541,
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 540,
+									"end": 541,
+									"typeName": {
+										"type": "Identifier",
+										"start": 540,
+										"end": 541,
+										"name": "B"
+									}
+								}
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 543,
+									"end": 551
+								}
+							]
+						},
+						{
+							"type": "Identifier",
+							"start": 561,
+							"end": 565,
+							"name": "c",
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 562,
+								"end": 565,
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 564,
+									"end": 565,
+									"typeName": {
+										"type": "Identifier",
+										"start": 564,
+										"end": 565,
+										"name": "D"
+									}
+								}
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 552,
+									"end": 560
+								}
+							]
+						}
+					],
+					"returnType": {
+						"type": "TSTypeAnnotation",
+						"start": 566,
+						"end": 572,
+						"typeAnnotation": {
+							"type": "TSVoidKeyword",
+							"start": 568,
+							"end": 572
+						}
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 575,
+					"end": 590,
+					"id": {
+						"type": "Identifier",
+						"start": 584,
+						"end": 585,
+						"name": "j"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 588,
+						"end": 590,
+						"body": []
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 629,
+					"end": 695,
+					"id": {
+						"type": "Identifier",
+						"start": 634,
+						"end": 635,
+						"name": "K"
+					},
+					"typeAnnotation": {
+						"type": "TSFunctionType",
+						"start": 638,
+						"end": 694,
+						"parameters": [
+							{
+								"type": "Identifier",
+								"start": 639,
+								"end": 643,
+								"name": "a",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 640,
+									"end": 643,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 642,
+										"end": 643,
+										"typeName": {
+											"type": "Identifier",
+											"start": 642,
+											"end": 643,
+											"name": "B"
+										}
+									}
+								},
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 645,
+										"end": 653
+									}
+								]
+							},
+							{
+								"type": "Identifier",
+								"start": 681,
+								"end": 685,
+								"name": "c",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 682,
+									"end": 685,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 684,
+										"end": 685,
+										"typeName": {
+											"type": "Identifier",
+											"start": 684,
+											"end": 685,
+											"name": "D"
+										}
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 654,
+										"end": 662
+									},
+									{
+										"type": "Block",
+										"value": " c3 ",
+										"start": 663,
+										"end": 671
+									},
+									{
+										"type": "Block",
+										"value": " c4 ",
+										"start": 672,
+										"end": 680
+									}
+								]
+							}
+						],
+						"typeAnnotation": {
+							"type": "TSTypeAnnotation",
+							"start": 687,
+							"end": 694,
+							"typeAnnotation": {
+								"type": "TSVoidKeyword",
+								"start": 690,
+								"end": 694
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A run on each side of the comma",
+							"start": 593,
+							"end": 627
+						}
+					]
+				},
+				{
+					"type": "TSInterfaceDeclaration",
+					"start": 697,
+					"end": 772,
+					"id": {
+						"type": "Identifier",
+						"start": 707,
+						"end": 708,
+						"name": "L"
+					},
+					"body": {
+						"type": "TSInterfaceBody",
+						"start": 709,
+						"end": 772,
+						"body": [
+							{
+								"type": "TSMethodSignature",
+								"start": 713,
+								"end": 769,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 713,
+									"end": 714,
+									"name": "m"
+								},
+								"parameters": [
+									{
+										"type": "Identifier",
+										"start": 715,
+										"end": 719,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 716,
+											"end": 719,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 718,
+												"end": 719,
+												"typeName": {
+													"type": "Identifier",
+													"start": 718,
+													"end": 719,
+													"name": "B"
+												}
+											}
+										},
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 721,
+												"end": 729
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 757,
+										"end": 761,
+										"name": "c",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 758,
+											"end": 761,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 760,
+												"end": 761,
+												"typeName": {
+													"type": "Identifier",
+													"start": 760,
+													"end": 761,
+													"name": "D"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 730,
+												"end": 738
+											},
+											{
+												"type": "Block",
+												"value": " c3 ",
+												"start": 739,
+												"end": 747
+											},
+											{
+												"type": "Block",
+												"value": " c4 ",
+												"start": 748,
+												"end": 756
+											}
+										]
+									}
+								],
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 762,
+									"end": 768,
+									"typeAnnotation": {
+										"type": "TSVoidKeyword",
+										"start": 764,
+										"end": 768
+									}
+								},
+								"kind": "method"
+							}
+						]
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 840,
+					"end": 897,
+					"id": {
+						"type": "Identifier",
+						"start": 845,
+						"end": 846,
+						"name": "N"
+					},
+					"typeAnnotation": {
+						"type": "TSFunctionType",
+						"start": 849,
+						"end": 896,
+						"parameters": [
+							{
+								"type": "Identifier",
+								"start": 850,
+								"end": 854,
+								"name": "a",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 851,
+									"end": 854,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 853,
+										"end": 854,
+										"typeName": {
+											"type": "Identifier",
+											"start": 853,
+											"end": 854,
+											"name": "B"
+										}
+									}
+								},
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 855,
+										"end": 863
+									}
+								]
+							},
+							{
+								"type": "Identifier",
+								"start": 883,
+								"end": 887,
+								"name": "c",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 884,
+									"end": 887,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 886,
+										"end": 887,
+										"typeName": {
+											"type": "Identifier",
+											"start": 886,
+											"end": 887,
+											"name": "D"
+										}
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 865,
+										"end": 873
+									},
+									{
+										"type": "Block",
+										"value": " c3 ",
+										"start": 874,
+										"end": 882
+									}
+								]
+							}
+						],
+						"typeAnnotation": {
+							"type": "TSTypeAnnotation",
+							"start": 889,
+							"end": 896,
+							"typeAnnotation": {
+								"type": "TSVoidKeyword",
+								"start": 892,
+								"end": 896
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A comment on the parameter's own line stays before the comma",
+							"start": 775,
+							"end": 838
+						}
+					]
+				},
+				{
+					"type": "TSInterfaceDeclaration",
+					"start": 899,
+					"end": 965,
+					"id": {
+						"type": "Identifier",
+						"start": 909,
+						"end": 910,
+						"name": "O"
+					},
+					"body": {
+						"type": "TSInterfaceBody",
+						"start": 911,
+						"end": 965,
+						"body": [
+							{
+								"type": "TSMethodSignature",
+								"start": 915,
+								"end": 962,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 915,
+									"end": 916,
+									"name": "p"
+								},
+								"parameters": [
+									{
+										"type": "Identifier",
+										"start": 917,
+										"end": 921,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 918,
+											"end": 921,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 920,
+												"end": 921,
+												"typeName": {
+													"type": "Identifier",
+													"start": 920,
+													"end": 921,
+													"name": "B"
+												}
+											}
+										},
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 922,
+												"end": 930
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 950,
+										"end": 954,
+										"name": "c",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 951,
+											"end": 954,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 953,
+												"end": 954,
+												"typeName": {
+													"type": "Identifier",
+													"start": 953,
+													"end": 954,
+													"name": "D"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 932,
+												"end": 940
+											},
+											{
+												"type": "Block",
+												"value": " c3 ",
+												"start": 941,
+												"end": 949
+											}
+										]
+									}
+								],
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 955,
+									"end": 961,
+									"typeAnnotation": {
+										"type": "TSVoidKeyword",
+										"start": 957,
+										"end": 961
+									}
+								},
+								"kind": "method"
+							}
+						]
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1012,
+					"end": 1068,
+					"id": {
+						"type": "Identifier",
+						"start": 1017,
+						"end": 1018,
+						"name": "Q"
+					},
+					"typeAnnotation": {
+						"type": "TSFunctionType",
+						"start": 1021,
+						"end": 1067,
+						"parameters": [
+							{
+								"type": "Identifier",
+								"start": 1025,
+								"end": 1029,
+								"name": "a",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 1026,
+									"end": 1029,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 1028,
+										"end": 1029,
+										"typeName": {
+											"type": "Identifier",
+											"start": 1028,
+											"end": 1029,
+											"name": "B"
+										}
+									}
+								}
+							},
+							{
+								"type": "Identifier",
+								"start": 1052,
+								"end": 1056,
+								"name": "c",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 1053,
+									"end": 1056,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 1055,
+										"end": 1056,
+										"typeName": {
+											"type": "Identifier",
+											"start": 1055,
+											"end": 1056,
+											"name": "D"
+										}
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c1",
+										"start": 1033,
+										"end": 1038
+									},
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 1041,
+										"end": 1049
+									}
+								]
+							}
+						],
+						"typeAnnotation": {
+							"type": "TSTypeAnnotation",
+							"start": 1060,
+							"end": 1067,
+							"typeAnnotation": {
+								"type": "TSVoidKeyword",
+								"start": 1063,
+								"end": 1067
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Beside a line comment, each on its line",
+							"start": 968,
+							"end": 1010
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1070,
+					"end": 1124,
+					"id": {
+						"type": "Identifier",
+						"start": 1075,
+						"end": 1076,
+						"name": "R"
+					},
+					"typeAnnotation": {
+						"type": "TSFunctionType",
+						"start": 1079,
+						"end": 1123,
+						"parameters": [
+							{
+								"type": "Identifier",
+								"start": 1083,
+								"end": 1087,
+								"name": "a",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 1084,
+									"end": 1087,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 1086,
+										"end": 1087,
+										"typeName": {
+											"type": "Identifier",
+											"start": 1086,
+											"end": 1087,
+											"name": "B"
+										}
+									}
+								}
+							},
+							{
+								"type": "Identifier",
+								"start": 1108,
+								"end": 1112,
+								"name": "c",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 1109,
+									"end": 1112,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 1111,
+										"end": 1112,
+										"typeName": {
+											"type": "Identifier",
+											"start": 1111,
+											"end": 1112,
+											"name": "D"
+										}
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 1091,
+										"end": 1099
+									},
+									{
+										"type": "Line",
+										"value": " c2",
+										"start": 1100,
+										"end": 1105
+									}
+								]
+							}
+						],
+						"typeAnnotation": {
+							"type": "TSTypeAnnotation",
+							"start": 1116,
+							"end": 1123,
+							"typeAnnotation": {
+								"type": "TSVoidKeyword",
+								"start": 1119,
+								"end": 1123
+							}
+						}
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1126,
+					"end": 1189,
+					"id": {
+						"type": "Identifier",
+						"start": 1131,
+						"end": 1132,
+						"name": "S"
+					},
+					"typeAnnotation": {
+						"type": "TSFunctionType",
+						"start": 1135,
+						"end": 1188,
+						"parameters": [
+							{
+								"type": "Identifier",
+								"start": 1139,
+								"end": 1143,
+								"name": "a",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 1140,
+									"end": 1143,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 1142,
+										"end": 1143,
+										"typeName": {
+											"type": "Identifier",
+											"start": 1142,
+											"end": 1143,
+											"name": "B"
+										}
+									}
+								}
+							},
+							{
+								"type": "Identifier",
+								"start": 1173,
+								"end": 1177,
+								"name": "c",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 1174,
+									"end": 1177,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 1176,
+										"end": 1177,
+										"typeName": {
+											"type": "Identifier",
+											"start": 1176,
+											"end": 1177,
+											"name": "D"
+										}
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 1147,
+										"end": 1155
+									},
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 1156,
+										"end": 1164
+									},
+									{
+										"type": "Line",
+										"value": " c3",
+										"start": 1165,
+										"end": 1170
+									}
+								]
+							}
+						],
+						"typeAnnotation": {
+							"type": "TSTypeAnnotation",
+							"start": 1181,
+							"end": 1188,
+							"typeAnnotation": {
+								"type": "TSVoidKeyword",
+								"start": 1184,
+								"end": 1188
+							}
+						}
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
