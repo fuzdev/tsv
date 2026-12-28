@@ -9,6 +9,7 @@
 use super::values::{MemberList, ValueCtx, function_stays_flat};
 use super::{Printer, first_line, value_normalization};
 use crate::ast::{self, CssValue};
+use crate::parser::is_one_value;
 use crate::url::opens_url;
 use std::borrow::Cow;
 use tsv_lang::Span;
@@ -1568,9 +1569,10 @@ impl<'a> Printer<'a> {
     /// fill on its last line (`append_to_last_item`).
     ///
     /// `members` says whose parts they are. One item's (`build_item_doc_from_strings`) line up
-    /// what follows its leading comments with them (`behind_leading_comment`). An operator behind
-    /// a function or a group stays on its `)` (`value_gap_joins_operator`); a grid property's
-    /// rows, where it doesn't, are never built here (`build_grid_wrap_doc`).
+    /// what follows its leading comments with them (`behind_leading_comment`), and lay out one
+    /// value there as they do without them (`lone_value_behind_leading_comment`). An operator
+    /// behind a function or a group stays on its `)` (`value_gap_joins_operator`); a grid
+    /// property's rows, where it doesn't, are never built here (`build_grid_wrap_doc`).
     fn build_fill_doc_from_strings(
         &self,
         parts: &[&str],
@@ -1582,12 +1584,16 @@ impl<'a> Printer<'a> {
         let mut in_leading_run = members == MemberList::CommaItem;
         let mut i = 0;
         while let Some(part) = parts.get(i) {
-            in_leading_run = in_leading_run && part.starts_with("/*");
+            let run_open = in_leading_run;
+            in_leading_run = run_open && part.starts_with("/*");
             // A part keeps the terminator a separator follows (`split_by_space_preserving_parens`);
             // it belongs to the separator, which trims it where it breaks.
             let body = crate::escapes::strip_hex_terminator(part);
             let mut item = self.build_word_doc(body.unwrap_or(part));
             i += 1;
+            if run_open && !in_leading_run && i == parts.len() && is_one_value(part) {
+                item = self.lone_value_behind_leading_comment(item);
+            }
             if let Some(operator @ &("*" | "/" | "+" | "-")) = parts.get(i)
                 && ends_in_group(part)
             {

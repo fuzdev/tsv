@@ -48,5 +48,47 @@
 				dddddddddddddddddddddddddddddd 2px,
 			d
 		);
+		/* a function the argument goes on after hangs, as it does with no comment */
+		background: fn(
+			b,
+			/* c */
+			gn(
+					aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+					bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+				)
+				2px,
+			d
+		);
+		/* an operator glued ahead of the function: two values and more, which hang */
+		background: fn(
+			b,
+			/* c */
+			100%-gn(
+					aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+					bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+				),
+			d
+		);
+		/* a function in brackets, which prettier reads as several values */
+		background: fn(
+			b,
+			/* c */
+			[gn(
+					aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+					bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+				)],
+			d
+		);
+		background:
+			a 1s,
+			fn(
+				b,
+				/* c */
+				100%-gn(
+						aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+						bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+					),
+				d
+			);
 	}
 </style>

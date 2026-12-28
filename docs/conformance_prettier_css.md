@@ -157,6 +157,7 @@ Those five rules are where the readers part, and tsv keys on the reader for each
 - Grid value wrap — ◆print_width — [grid_template_wrap_long](../tests/fixtures/css/declarations/grid_template_wrap_long_prettier_divergence/); with a comment — [grid_template_function_comment_long](../tests/fixtures/css/declarations/grid_template_function_comment_long_prettier_divergence/)
 - Comma+space value boundary — ◆print_width — [comma_space_separated_long](../tests/fixtures/css/values/lists/comma_space_separated_long_prettier_divergence/)
 - List item under its leading comment, inside an at-rule — ◆design_choice — [comma_leading_comment_in_atrule_long](../tests/fixtures/css/values/lists/comma_leading_comment_in_atrule_long_prettier_divergence/)
+- Function behind its item's leading comment — ◆design_choice — [comma_leading_comment_function_long](../tests/fixtures/css/values/lists/comma_leading_comment_function_long_prettier_divergence/), [argument_leading_comment_function_long](../tests/fixtures/css/values/functions/argument_leading_comment_function_long_prettier_divergence/)
 - Trailing empty comma-list element — ◆spec_precedence ◆prettier_bug — [comma_trailing_empty_element](../tests/fixtures/css/values/lists/comma_trailing_empty_element_prettier_divergence/)
 - Closing comma in a value — ◆content_preservation — [comma_closing](../tests/fixtures/css/values/lists/comma_closing_prettier_divergence/)
 - Closing comma at the width boundary — ◆content_preservation — [comma_closing_long](../tests/fixtures/css/values/lists/comma_closing_long_prettier_divergence/)
@@ -238,7 +239,30 @@ Prettier keeps it flat and lets the terminator overrun — by the whole tail beh
 
 **Comma+space value boundary**: When comma-separated values contain space-separated parts (like multiple `box-shadow` values), Prettier tolerates lines exceeding printWidth. tsv breaks to stay within 100 chars. A custom property's comma list takes the same boundary. See `comma_space_separated_long/` for the matching behavior at 100 and 102 chars.
 
-**List item under its leading comment, inside an at-rule**: a comma list's item opens with a comment and the rest of the item doesn't fit beside it. Both formatters then put the rest on a line of its own at the comment's level, since the comment annotates the item ([comma_leading_comment_long](../tests/fixtures/css/values/lists/comma_leading_comment_long/), and [argument_leading_comment_long](../tests/fixtures/css/values/functions/argument_leading_comment_long/) for a function's arguments). Prettier does so only where the declaration has no at-rule above it: inside a `@media`, `@supports` or `@layer`, and in the `src` list of a `@font-face`, it indents the rest one level under the comment. A function too wide for its own line opens at the comment's level too, its arguments two levels in and its `)` one, the shape both formatters give it in a top-level rule. The value is the same in both places, so tsv lays it out the same way. See [comma_leading_comment_in_atrule_long](../tests/fixtures/css/values/lists/comma_leading_comment_in_atrule_long_prettier_divergence/).
+**List item under its leading comment, inside an at-rule**: a comma list's item opens with a comment and the rest of the item doesn't fit beside it. Both formatters then put the rest on a line of its own at the comment's level, since the comment annotates the item ([comma_leading_comment_long](../tests/fixtures/css/values/lists/comma_leading_comment_long/), and [argument_leading_comment_long](../tests/fixtures/css/values/functions/argument_leading_comment_long/) for a function's arguments). Prettier does so only where the declaration has no at-rule above it: inside a `@media`, `@supports` or `@layer`, and in the `src` list of a `@font-face`, it indents the rest one level under the comment. A function too wide for its own line starts at the comment's level too; with words behind it (`/* c */⏎fn(…)⏎2px`) its arguments stand two levels in and its `)` one, the shape both formatters give it in a top-level rule, and alone it follows the next entry. The value is the same in both places, so tsv lays it out the same way. See [comma_leading_comment_in_atrule_long](../tests/fixtures/css/values/lists/comma_leading_comment_in_atrule_long_prettier_divergence/).
+
+**Function behind its item's leading comment**: a comma list's item, or a function's argument, that is a comment and one value, a function or a parenthesized group too wide for its own line. tsv opens the function as it does with no comment, its `)` under its name and its arguments one level in:
+
+```css
+/* tsv */
+background:
+	a 1s,
+	/* c */
+	fn(
+		b,
+		d
+	);
+/* prettier */
+background:
+	a 1s,
+	/* c */
+	fn(
+			b,
+			d
+		);
+```
+
+The comment annotates the item, so the item stands beneath it laid out as it would be alone. Prettier prints the first item of a list that way, its comment being on the colon's line ([comma_first_leading_comment_function_long](../tests/fixtures/css/values/lists/comma_first_leading_comment_function_long/)); in a later item, and in every argument, the comment and the function are two words of one fill, whose indent for wrapped lines it leaves on the function's own. Inside an at-rule it also indents the function under the comment, as in the entry above. An item of more than one value is a wrapped run with or without a leading comment. Outside an at-rule the two agree there for words or a comment behind the function, and for `100%-fn(…)` in a later item. See [comma_leading_comment_function_long](../tests/fixtures/css/values/lists/comma_leading_comment_function_long_prettier_divergence/) and [argument_leading_comment_function_long](../tests/fixtures/css/values/functions/argument_leading_comment_function_long_prettier_divergence/).
 
 **Number dot-ident**: tsv matches Prettier's number normalization for all valid CSS — scientific-notation exponents (`1E+2`→`1e2`, `5e0`→`5`), trailing/leading zeros (`1.50`→`1.5`, `.5`→`0.5`), and a trailing dot before a terminator (`1.`→`1`, `1.e1`→`1e1`). This applies to declaration values and to `@media`/`@custom-media`/`@supports`/`@import` preludes; `@container` preludes are left raw, matching Prettier. The lone divergence is the _invalid_ sequence `<number>.<ident>` (e.g. `1.px`, `1.foo`): Prettier merges it into a dimension (`1px`), but per CSS Syntax 3 §4.3.3 that is three tokens (`<number>` `<delim .>` `<ident>`), not a dimension — so tsv preserves the source verbatim. This only arises in invalid CSS; Prettier itself keeps `url(1.png)` unmerged.
 

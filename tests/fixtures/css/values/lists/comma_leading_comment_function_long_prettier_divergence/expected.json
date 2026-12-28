@@ -1,0 +1,595 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 5398,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 12,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 12,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "div",
+											"start": 9,
+											"end": 12
+										}
+									],
+									"start": 9,
+									"end": 12
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 13,
+					"end": 4720,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 88,
+							"end": 211,
+							"property": "background",
+							"value": "a 1s,\n\t\t\t fn(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb),\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 280,
+							"end": 407,
+							"property": "background",
+							"value": "a 1s,\n\t\t\t\n\t\t\tfn(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb),\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 450,
+							"end": 584,
+							"property": "background",
+							"value": "a 1s,\n\t\t\t\n\t\t\tfn(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb),\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 681,
+							"end": 829,
+							"property": "background",
+							"value": "a 1s,\n\t\t\t\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 880,
+							"end": 1054,
+							"property": "background",
+							"value": "a 1s,\n\t\t\t\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1058,
+							"end": 1243,
+							"property": "background",
+							"value": "a 1s,\n\t\t\t\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t) !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 1280,
+							"end": 1458,
+							"property": "will-change",
+							"value": "a,\n\t\t\t\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 1507,
+							"end": 1695,
+							"property": "background",
+							"value": "a 1s,\n\t\t\t \n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 1699,
+							"end": 1884,
+							"property": "background",
+							"value": "a 1s,\n\t\t\t\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 1965,
+							"end": 2117,
+							"property": "background",
+							"value": "a 1s,\n\t\t\t\n\t\t\tfn(\n\t\t\t\tgn(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb),\n\t\t\t\td\n\t\t\t),\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 2152,
+							"end": 2321,
+							"property": "background",
+							"value": "a 1s,\n\t\t\t\n\t\t\tfn(\n\t\t\t\tgn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t),\n\t\t\t\td\n\t\t\t),\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 2363,
+							"end": 2551,
+							"property": "background",
+							"value": "a 1s,\n\t\t\t\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 2646,
+							"end": 2828,
+							"property": "background",
+							"value": "a 1s,\n\t\t\t\n\t\t\ta/fn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 2918,
+							"end": 3104,
+							"property": "background",
+							"value": "a 1s,\n\t\t\t a\n\t\t\t\tfn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t),\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 3199,
+							"end": 3390,
+							"property": "background",
+							"value": "a 1s,\n\t\t\t\n\t\t\tfn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t)\n\t\t\t\t2px,\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 3394,
+							"end": 3589,
+							"property": "background",
+							"value": "a 1s,\n\t\t\t\n\t\t\tfn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t)\n\t\t\t\t,\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 3674,
+							"end": 3862,
+							"property": "background",
+							"value": "a 1s,\n\t\t\t\n\t\t\t100%-fn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t),\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 3866,
+							"end": 4050,
+							"property": "--prop",
+							"value": "a 1s,\n\t\t\t\n\t\t\t100%-fn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t),\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 4125,
+							"end": 4306,
+							"property": "--prop",
+							"value": "a 1s,\n\t\t\t\n\t\t\t[fn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t)],\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 4362,
+							"end": 4538,
+							"property": "--prop",
+							"value": "a 1s,\n\t\t\t\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb"
+						},
+						{
+							"type": "Declaration",
+							"start": 4542,
+							"end": 4716,
+							"property": "--prop",
+							"value": "a 1s,\n\t\t\t\n\t\t\t(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb"
+						}
+					]
+				},
+				"start": 9,
+				"end": 4720
+			},
+			{
+				"type": "Atrule",
+				"start": 4723,
+				"end": 5132,
+				"name": "media",
+				"prelude": "print",
+				"block": {
+					"type": "Block",
+					"start": 4736,
+					"end": 5132,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 4740,
+								"end": 4743,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 4740,
+										"end": 4743,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "div",
+														"start": 4740,
+														"end": 4743
+													}
+												],
+												"start": 4740,
+												"end": 4743
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 4744,
+								"end": 5129,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 4749,
+										"end": 4936,
+										"property": "background",
+										"value": "a 1s,\n\t\t\t\t\n\t\t\t\tfn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t),\n\t\t\t\tb"
+									},
+									{
+										"type": "Declaration",
+										"start": 4941,
+										"end": 5124,
+										"property": "--prop",
+										"value": "a 1s,\n\t\t\t\t\n\t\t\t\tfn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t),\n\t\t\t\tb"
+									}
+								]
+							},
+							"start": 4740,
+							"end": 5129
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 5197,
+				"end": 5389,
+				"name": "font-face",
+				"prelude": "",
+				"block": {
+					"type": "Block",
+					"start": 5208,
+					"end": 5389,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 5212,
+							"end": 5385,
+							"property": "src",
+							"value": "a 1s,\n\t\t\t\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb"
+						}
+					]
+				}
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " the comment and the function at 100 columns: they share a line ",
+				"start": 17,
+				"end": 85
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 112,
+				"end": 119,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 columns: the function drops below the comment, whole ",
+				"start": 215,
+				"end": 277
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 304,
+				"end": 311,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " 100 columns there: still whole ",
+				"start": 411,
+				"end": 447
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 474,
+				"end": 481,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 columns: it opens, its arguments one level in and its parenthesis under its name ",
+				"start": 588,
+				"end": 678
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 705,
+				"end": 712,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " the last member, and with `!important` ",
+				"start": 833,
+				"end": 877
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 904,
+				"end": 911,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1082,
+				"end": 1089,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " members of one word each ",
+				"start": 1247,
+				"end": 1277
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1302,
+				"end": 1309,
+				"position": 6
+			},
+			{
+				"type": "CSSComment",
+				"value": " two comments, and one over two lines ",
+				"start": 1462,
+				"end": 1504
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1531,
+				"end": 1538,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " d ",
+				"start": 1539,
+				"end": 1546,
+				"position": 10
+			},
+			{
+				"type": "CSSComment",
+				"value": " c\n\t\t\td ",
+				"start": 1723,
+				"end": 1735,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " a function in the function, at 100 columns: only the outer one opens ",
+				"start": 1888,
+				"end": 1962
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1989,
+				"end": 1996,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " 101 columns: both open ",
+				"start": 2121,
+				"end": 2149
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 2176,
+				"end": 2183,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " a comment in the function too ",
+				"start": 2325,
+				"end": 2360
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 2387,
+				"end": 2394,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " d ",
+				"start": 2472,
+				"end": 2479,
+				"position": 87
+			},
+			{
+				"type": "CSSComment",
+				"value": " an operand joined to the function: the parenthesis stands under the member's start ",
+				"start": 2555,
+				"end": 2643
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 2670,
+				"end": 2677,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " a word between the comment and the function: the function wraps, one level in ",
+				"start": 2832,
+				"end": 2915
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 2942,
+				"end": 2949,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " a word or a comment after it: the member hangs, as it does with no leading comment ",
+				"start": 3108,
+				"end": 3196
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 3223,
+				"end": 3230,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 3418,
+				"end": 3425,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " d ",
+				"start": 3576,
+				"end": 3583,
+				"position": 160
+			},
+			{
+				"type": "CSSComment",
+				"value": " an operator glued ahead of the function: two values and more, which hang ",
+				"start": 3593,
+				"end": 3671
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 3698,
+				"end": 3705,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 3886,
+				"end": 3893,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " a function in brackets, which prettier reads as several values ",
+				"start": 4054,
+				"end": 4122
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 4145,
+				"end": 4152,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " a custom property: a function, a bare group ",
+				"start": 4310,
+				"end": 4359
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 4382,
+				"end": 4389,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 4562,
+				"end": 4569,
+				"position": 9
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 4775,
+				"end": 4782,
+				"position": 10
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 4963,
+				"end": 4970,
+				"position": 10
+			},
+			{
+				"type": "CSSComment",
+				"value": " a descriptor's list, whose at-rule is the block itself ",
+				"start": 5135,
+				"end": 5195
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 5229,
+				"end": 5236,
+				"position": 9
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 5390,
+			"styles": "\n\tdiv {\n\t\t/* the comment and the function at 100 columns: they share a line */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\t/* c */ fn(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb),\n\t\t\tb;\n\t\t/* 101 columns: the function drops below the comment, whole */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\t/* c */\n\t\t\tfn(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb),\n\t\t\tb;\n\t\t/* 100 columns there: still whole */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\t/* c */\n\t\t\tfn(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb),\n\t\t\tb;\n\t\t/* 101 columns: it opens, its arguments one level in and its parenthesis under its name */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\t/* c */\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb;\n\t\t/* the last member, and with `!important` */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\t/* c */\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t);\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\t/* c */\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t) !important;\n\t\t/* members of one word each */\n\t\twill-change:\n\t\t\ta,\n\t\t\t/* c */\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb;\n\t\t/* two comments, and one over two lines */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\t/* c */ /* d */\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb;\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\t/* c\n\t\t\td */\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb;\n\t\t/* a function in the function, at 100 columns: only the outer one opens */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\t/* c */\n\t\t\tfn(\n\t\t\t\tgn(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb),\n\t\t\t\td\n\t\t\t),\n\t\t\tb;\n\t\t/* 101 columns: both open */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\t/* c */\n\t\t\tfn(\n\t\t\t\tgn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t),\n\t\t\t\td\n\t\t\t),\n\t\t\tb;\n\t\t/* a comment in the function too */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\t/* c */\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t/* d */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb;\n\t\t/* an operand joined to the function: the parenthesis stands under the member's start */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\t/* c */\n\t\t\ta/fn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb;\n\t\t/* a word between the comment and the function: the function wraps, one level in */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\t/* c */ a\n\t\t\t\tfn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t),\n\t\t\tb;\n\t\t/* a word or a comment after it: the member hangs, as it does with no leading comment */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\t/* c */\n\t\t\tfn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t)\n\t\t\t\t2px,\n\t\t\tb;\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\t/* c */\n\t\t\tfn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t)\n\t\t\t\t/* d */,\n\t\t\tb;\n\t\t/* an operator glued ahead of the function: two values and more, which hang */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\t/* c */\n\t\t\t100%-fn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t),\n\t\t\tb;\n\t\t--prop:\n\t\t\ta 1s,\n\t\t\t/* c */\n\t\t\t100%-fn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t),\n\t\t\tb;\n\t\t/* a function in brackets, which prettier reads as several values */\n\t\t--prop:\n\t\t\ta 1s,\n\t\t\t/* c */\n\t\t\t[fn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t)],\n\t\t\tb;\n\t\t/* a custom property: a function, a bare group */\n\t\t--prop:\n\t\t\ta 1s,\n\t\t\t/* c */\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb;\n\t\t--prop:\n\t\t\ta 1s,\n\t\t\t/* c */\n\t\t\t(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb;\n\t}\n\n\t@media print {\n\t\tdiv {\n\t\t\tbackground:\n\t\t\t\ta 1s,\n\t\t\t\t/* c */\n\t\t\t\tfn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t),\n\t\t\t\tb;\n\t\t\t--prop:\n\t\t\t\ta 1s,\n\t\t\t\t/* c */\n\t\t\t\tfn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t),\n\t\t\t\tb;\n\t\t}\n\t}\n\n\t/* a descriptor's list, whose at-rule is the block itself */\n\t@font-face {\n\t\tsrc:\n\t\t\ta 1s,\n\t\t\t/* c */\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t),\n\t\t\tb;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 5399,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

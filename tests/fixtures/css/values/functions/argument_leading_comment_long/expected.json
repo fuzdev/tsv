@@ -2,7 +2,7 @@
 	"css": {
 		"type": "StyleSheet",
 		"start": 0,
-		"end": 1388,
+		"end": 2428,
 		"attributes": [],
 		"children": [
 			{
@@ -38,7 +38,7 @@
 				"block": {
 					"type": "Block",
 					"start": 13,
-					"end": 1379,
+					"end": 2419,
 					"children": [
 						{
 							"type": "Declaration",
@@ -81,11 +81,39 @@
 							"end": 1375,
 							"property": "background",
 							"value": "fn(\n\t\t\tb,\n\t\t\t\n\t\t\taaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\tdddddddddddddddddddddddddddddd 2px,\n\t\t\td\n\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1459,
+							"end": 1655,
+							"property": "background",
+							"value": "fn(\n\t\t\tb,\n\t\t\t\n\t\t\tgn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t)\n\t\t\t\t2px,\n\t\t\td\n\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1740,
+							"end": 1933,
+							"property": "background",
+							"value": "fn(\n\t\t\tb,\n\t\t\t\n\t\t\t100%-gn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t),\n\t\t\td\n\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 2008,
+							"end": 2198,
+							"property": "background",
+							"value": "fn(\n\t\t\tb,\n\t\t\t\n\t\t\t[gn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t)],\n\t\t\td\n\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 2202,
+							"end": 2415,
+							"property": "background",
+							"value": "a 1s,\n\t\t\tfn(\n\t\t\t\tb,\n\t\t\t\t\n\t\t\t\t100%-gn(\n\t\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t\t),\n\t\t\t\td\n\t\t\t)"
 						}
 					]
 				},
 				"start": 9,
-				"end": 1379
+				"end": 2419
 			}
 		],
 		"comments": [
@@ -154,18 +182,64 @@
 				"start": 1167,
 				"end": 1243,
 				"position": 13
+			},
+			{
+				"type": "CSSComment",
+				"value": " a function the argument goes on after hangs, as it does with no comment ",
+				"start": 1379,
+				"end": 1456
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1484,
+				"end": 1491,
+				"position": 13
+			},
+			{
+				"type": "CSSComment",
+				"value": " an operator glued ahead of the function: two values and more, which hang ",
+				"start": 1659,
+				"end": 1737
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 1765,
+				"end": 1772,
+				"position": 13
+			},
+			{
+				"type": "CSSComment",
+				"value": " a function in brackets, which prettier reads as several values ",
+				"start": 1937,
+				"end": 2005
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 2033,
+				"end": 2040,
+				"position": 13
+			},
+			{
+				"type": "CSSComment",
+				"value": " c ",
+				"start": 2241,
+				"end": 2248,
+				"position": 24
 			}
 		],
 		"content": {
 			"start": 7,
-			"end": 1380,
-			"styles": "\n\tdiv {\n\t\t/* the comment and the argument's first word fill the line to exactly 100 columns */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\tfn(\n\t\t\t\tb,\n\t\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */ aaaaaaaaaaaaaaa\n\t\t\t\t\t2px,\n\t\t\t\td\n\t\t\t);\n\t\t/* 101 columns: the word drops below the comment, at the comment's own level */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\tfn(\n\t\t\t\tb,\n\t\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */\n\t\t\t\taaaaaaaaaaaaaaaa 2px,\n\t\t\t\td\n\t\t\t);\n\t\t/* the rest of the dropped argument wraps one level below it */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\tfn(\n\t\t\t\tb,\n\t\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */\n\t\t\t\taaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t\tdddddddddddddddddddddddddddddd 2px,\n\t\t\t\td\n\t\t\t);\n\t\t/* a function that is the whole value */\n\t\tbackground: fn(\n\t\t\tb,\n\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */ aaaaaaaaaaaaaaaaa\n\t\t\t\t2px,\n\t\t\td\n\t\t);\n\t\tbackground: fn(\n\t\t\tb,\n\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */\n\t\t\taaaaaaaaaaaaaaaaaa 2px,\n\t\t\td\n\t\t);\n\t\tbackground: fn(\n\t\t\tb,\n\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */\n\t\t\taaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\tdddddddddddddddddddddddddddddd 2px,\n\t\t\td\n\t\t);\n\t}\n",
+			"end": 2420,
+			"styles": "\n\tdiv {\n\t\t/* the comment and the argument's first word fill the line to exactly 100 columns */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\tfn(\n\t\t\t\tb,\n\t\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */ aaaaaaaaaaaaaaa\n\t\t\t\t\t2px,\n\t\t\t\td\n\t\t\t);\n\t\t/* 101 columns: the word drops below the comment, at the comment's own level */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\tfn(\n\t\t\t\tb,\n\t\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */\n\t\t\t\taaaaaaaaaaaaaaaa 2px,\n\t\t\t\td\n\t\t\t);\n\t\t/* the rest of the dropped argument wraps one level below it */\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\tfn(\n\t\t\t\tb,\n\t\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */\n\t\t\t\taaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t\tdddddddddddddddddddddddddddddd 2px,\n\t\t\t\td\n\t\t\t);\n\t\t/* a function that is the whole value */\n\t\tbackground: fn(\n\t\t\tb,\n\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */ aaaaaaaaaaaaaaaaa\n\t\t\t\t2px,\n\t\t\td\n\t\t);\n\t\tbackground: fn(\n\t\t\tb,\n\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */\n\t\t\taaaaaaaaaaaaaaaaaa 2px,\n\t\t\td\n\t\t);\n\t\tbackground: fn(\n\t\t\tb,\n\t\t\t/* cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc */\n\t\t\taaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\tdddddddddddddddddddddddddddddd 2px,\n\t\t\td\n\t\t);\n\t\t/* a function the argument goes on after hangs, as it does with no comment */\n\t\tbackground: fn(\n\t\t\tb,\n\t\t\t/* c */\n\t\t\tgn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t)\n\t\t\t\t2px,\n\t\t\td\n\t\t);\n\t\t/* an operator glued ahead of the function: two values and more, which hang */\n\t\tbackground: fn(\n\t\t\tb,\n\t\t\t/* c */\n\t\t\t100%-gn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t),\n\t\t\td\n\t\t);\n\t\t/* a function in brackets, which prettier reads as several values */\n\t\tbackground: fn(\n\t\t\tb,\n\t\t\t/* c */\n\t\t\t[gn(\n\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t)],\n\t\t\td\n\t\t);\n\t\tbackground:\n\t\t\ta 1s,\n\t\t\tfn(\n\t\t\t\tb,\n\t\t\t\t/* c */\n\t\t\t\t100%-gn(\n\t\t\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t\t\t),\n\t\t\t\td\n\t\t\t);\n\t}\n",
 			"comment": null
 		}
 	},
 	"js": [],
 	"start": 0,
-	"end": 1389,
+	"end": 2429,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",

@@ -332,6 +332,18 @@ pub(crate) fn split_value_run(
     tokenize_run(run, colon_is_operator, head_welds)
 }
 
+/// Is `word` one value: a run [`split_value_run`] leaves whole where it follows a comma, a `:`
+/// in it an operator? The printer's question of a word it holds as text, asked of the
+/// tokenizer directly: a second caller of `split_value_run` costs the value parser its inlining.
+///
+/// A word that opens on a `[` or a string isn't one, though no operator splits it: prettier
+/// reads the bracket or the string as a value of its own, and wraps the word as a run.
+#[cold]
+#[inline(never)]
+pub(crate) fn is_one_value(word: &str) -> bool {
+    !word.starts_with(['[', '"', '\'']) && tokenize_run(word, true, false).is_none()
+}
+
 /// Does `bytes` open on a [`TokenKind::Word`] — an ASCII letter, `_` or `#`, a `-` before
 /// a letter, or the doubled `-` of a custom-property name? At the run's head none of them
 /// is an operator (a `--` is content, [`is_content_pair`]) and none starts a number or a
@@ -879,7 +891,7 @@ fn close_group(run: &str, i: &mut usize) -> TokenKind {
 mod tests {
     use super::{
         BOUNDARY_BITS, ENDS_WORD_RUN, MAY_OPEN_BOUNDARY, any_byte_has, is_content_pair,
-        split_value_run,
+        is_one_value, split_value_run,
     };
 
     /// Two of the same are content, unless the second `/` opens a comment.
@@ -1537,6 +1549,30 @@ mod tests {
         }
         assert_eq!(split_at(":", true, false).unwrap(), ["op :"]);
         assert_eq!(split_at(":", false, false), None);
+    }
+
+    /// One value is one operand: a sign, a slash or a hyphen a word takes as its own keeps it
+    /// one, while an operator between two operands, or a `:` or `+` ahead of one, makes it more,
+    /// as an opening `[` or string does.
+    #[test]
+    fn one_value_is_one_operand() {
+        for word in ["f(a)", "-f(a)", "a/f(b)", "(a, b)", "#a(b)", "a", ""] {
+            assert!(is_one_value(word), "{word:?}");
+        }
+        for word in [
+            "100%-f(a)",
+            "-(a)",
+            "f(a)-b",
+            "+f(a)",
+            "a:f(b)",
+            ":f(a)",
+            "+",
+            "[f(a)]",
+            "\"x\"f(a)",
+            "'x'f(a)",
+        ] {
+            assert!(!is_one_value(word), "{word:?}");
+        }
     }
 
     /// The cursor hands out each member once and then stays drained, the member the

@@ -2,7 +2,7 @@
 	"css": {
 		"type": "StyleSheet",
 		"start": 0,
-		"end": 1642,
+		"end": 1819,
 		"attributes": [],
 		"children": [
 			{
@@ -38,7 +38,7 @@
 				"block": {
 					"type": "Block",
 					"start": 13,
-					"end": 1633,
+					"end": 1810,
 					"children": [
 						{
 							"type": "Declaration",
@@ -70,36 +70,43 @@
 						},
 						{
 							"type": "Declaration",
-							"start": 890,
-							"end": 1055,
+							"start": 835,
+							"end": 1008,
+							"property": "grid-template-columns",
+							"value": "fn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)"
+						},
+						{
+							"type": "Declaration",
+							"start": 1067,
+							"end": 1232,
 							"property": "background",
 							"value": "fn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)"
 						},
 						{
 							"type": "Declaration",
-							"start": 1093,
-							"end": 1267,
+							"start": 1270,
+							"end": 1444,
 							"property": "background",
 							"value": "max(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t) *\n\t\t\t2 1px"
 						},
 						{
 							"type": "Declaration",
-							"start": 1297,
-							"end": 1462,
+							"start": 1474,
+							"end": 1639,
 							"property": "--prop",
 							"value": "fn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t1px"
 						},
 						{
 							"type": "Declaration",
-							"start": 1466,
-							"end": 1629,
+							"start": 1643,
+							"end": 1806,
 							"property": "--prop",
 							"value": "(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t1px"
 						}
 					]
 				},
 				"start": 9,
-				"end": 1633
+				"end": 1810
 			}
 		],
 		"comments": [
@@ -157,61 +164,68 @@
 			},
 			{
 				"type": "CSSComment",
+				"value": " c ",
+				"start": 858,
+				"end": 865,
+				"position": 0
+			},
+			{
+				"type": "CSSComment",
 				"value": " after a function that is the rest of the value ",
-				"start": 835,
-				"end": 887
+				"start": 1012,
+				"end": 1064
 			},
 			{
 				"type": "CSSComment",
 				"value": " c ",
-				"start": 1048,
-				"end": 1055,
+				"start": 1225,
+				"end": 1232,
 				"position": 143
 			},
 			{
 				"type": "CSSComment",
 				"value": " with an operator after it ",
-				"start": 1059,
-				"end": 1090
+				"start": 1236,
+				"end": 1267
 			},
 			{
 				"type": "CSSComment",
 				"value": " c ",
-				"start": 1183,
-				"end": 1190,
+				"start": 1360,
+				"end": 1367,
 				"position": 75
 			},
 			{
 				"type": "CSSComment",
 				"value": " a custom property ",
-				"start": 1271,
-				"end": 1294
+				"start": 1448,
+				"end": 1471
 			},
 			{
 				"type": "CSSComment",
 				"value": " c ",
-				"start": 1382,
-				"end": 1389,
+				"start": 1559,
+				"end": 1566,
 				"position": 74
 			},
 			{
 				"type": "CSSComment",
 				"value": " c ",
-				"start": 1549,
-				"end": 1556,
+				"start": 1726,
+				"end": 1733,
 				"position": 72
 			}
 		],
 		"content": {
 			"start": 7,
-			"end": 1634,
-			"styles": "\n\tdiv {\n\t\t/* the comment in the first function */\n\t\tbackground:\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t1px;\n\t\t/* after it */\n\t\tbackground:\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t/* c */ 1px;\n\t\t/* before it */\n\t\tbackground: /* c */\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t1px;\n\t\t/* before a function that is the rest of the value */\n\t\tbackground: /* c */\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t);\n\t\t/* after a function that is the rest of the value */\n\t\tbackground:\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t/* c */;\n\t\t/* with an operator after it */\n\t\tbackground:\n\t\t\tmax(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t) *\n\t\t\t2 1px;\n\t\t/* a custom property */\n\t\t--prop:\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t1px;\n\t\t--prop:\n\t\t\t(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t1px;\n\t}\n",
+			"end": 1811,
+			"styles": "\n\tdiv {\n\t\t/* the comment in the first function */\n\t\tbackground:\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t1px;\n\t\t/* after it */\n\t\tbackground:\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t/* c */ 1px;\n\t\t/* before it */\n\t\tbackground: /* c */\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t1px;\n\t\t/* before a function that is the rest of the value */\n\t\tbackground: /* c */\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t);\n\t\tgrid-template-columns: /* c */\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t);\n\t\t/* after a function that is the rest of the value */\n\t\tbackground:\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\tbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t/* c */;\n\t\t/* with an operator after it */\n\t\tbackground:\n\t\t\tmax(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t) *\n\t\t\t2 1px;\n\t\t/* a custom property */\n\t\t--prop:\n\t\t\tfn(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t1px;\n\t\t--prop:\n\t\t\t(\n\t\t\t\taaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,\n\t\t\t\t/* c */ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n\t\t\t)\n\t\t\t1px;\n\t}\n",
 			"comment": null
 		}
 	},
 	"js": [],
 	"start": 0,
-	"end": 1643,
+	"end": 1820,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",

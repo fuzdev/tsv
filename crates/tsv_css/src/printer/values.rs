@@ -1388,7 +1388,30 @@ impl<'a> Printer<'a> {
             }
             item_start = parts.len();
         }
+        if commented
+            && self.is_lone_value_behind_leading_comment(values, ctx.members)
+            && let Some(value) = parts.pop()
+        {
+            parts.push(self.lone_value_behind_leading_comment(value));
+        }
         parts
+    }
+
+    /// Do these members spell one value and, ahead of it, the comment run that opens the item
+    /// they make? A run that opens the declaration's whole value is not among them, the colon's
+    /// line taking it: a comma list's first item is then the value alone, and a value that is no
+    /// list opens no item.
+    #[cold]
+    #[inline(never)]
+    fn is_lone_value_behind_leading_comment(
+        &self,
+        values: &[CssValue],
+        members: MemberList,
+    ) -> bool {
+        values.split_last().is_some_and(|(_, run)| {
+            (members == MemberList::CommaItem || !run.is_empty())
+                && run.iter().all(|member| self.is_comment_member(member))
+        })
     }
 
     /// Fold the members pushed since `item_start` into the one item they make.
@@ -1451,13 +1474,27 @@ impl<'a> Printer<'a> {
     /// function's argument: where it breaks, what follows lines up with the comment.
     ///
     /// The run annotates the item, so the item stands beneath it rather than on a
-    /// continuation of it; past the run the rest wraps one level in, as in any item. A
+    /// continuation of it; past the run the rest wraps one level in, as in any item, but for
+    /// one value alone ([`Self::lone_value_behind_leading_comment`]). A
     /// declaration's own value is no such item, its opening run belonging to the colon's line
     /// (`print_decl_with_comments`). The indent this takes back is the item's own
     /// ([`Self::space_fill_value_doc`]). Prettier's rule, which it skips under an at-rule
     /// (`css/values/lists/comma_leading_comment_in_atrule_long_prettier_divergence`).
     pub(super) fn behind_leading_comment(&self, separator: DocId) -> DocId {
         self.d().dedent(separator)
+    }
+
+    /// The one value behind the comment run that opens an item, with nothing after it: laid out
+    /// as it is where the item holds no comment, so a function's `)` stands under its name.
+    ///
+    /// Without the comment the item is that value and no fill, and takes no indent; behind one
+    /// it is the fill's last item, whose indent this takes back, as
+    /// [`Self::behind_leading_comment`] does for the line it starts on. One VALUE, not one fill
+    /// item: a run glued from several (`100%-fn(…)`) is a fill of its own without the comment,
+    /// and wraps one level in either way, as an item with words behind the function does
+    /// (`css/values/lists/comma_leading_comment_function_long_prettier_divergence`).
+    pub(super) fn lone_value_behind_leading_comment(&self, value: DocId) -> DocId {
+        self.d().dedent(value)
     }
 
     /// Is this member a comment, or a run of them?
