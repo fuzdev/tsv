@@ -4,7 +4,7 @@
 
 None of these run in `npm run check` — everything but the census needs the sidecar, and the census is a sizing tool, not a gate. The two pure-Rust compiler audits (`conformance:audit:compiler`, `canonicalize:audit`) are gated there and live in [audits.md](audits.md), as does [`compile:fixtures:validate`](audits.md#compile-fixture-validation-compilefixturesvalidate) — split across both cadences, its parity legs pure Rust in `check` and its oracle-freshness leg sidecar-bound in `conformance`. The validation-suite ratchet, which shares the corpus pipeline but grades against a committed snapshot, has its own doc: [compile_validation_ratchet.md](compile_validation_ratchet.md).
 
-The compiler is **runes-only**, so every tool below compiles in runes mode; the parity bar throughout is `compare_canonical` over `tsv_svelte_compile::canonicalize_js` reprints (an intent-erased reprint of both sides, tolerating a comment-POSITION difference — tsv's comment placement vs the oracle's — so a remaining diff is a real code difference).
+The compiler is **runes-only**, so every tool that grades it compiles in runes mode (the parse-swap check grades tsv's AST instead, and [takes legacy components too](#parse-swap-check-compilevia-tsv)); the parity bar throughout is `compare_canonical` over `tsv_svelte_compile::canonicalize_js` reprints (an intent-erased reprint of both sides, tolerating a comment-POSITION difference — tsv's comment placement vs the oracle's — so a remaining diff is a real code difference).
 
 ## One-file tools
 
@@ -55,7 +55,9 @@ npm run compile:via-tsv:run -- path/or/dir ...   # a narrowed run, no rebuild; -
 cargo run -p tsv_debug compile_parity stock.js swapped.js   # one pair's grade and canonical diff
 ```
 
-The question every tool above leaves open: does tsv's **AST** — the public wire, divergences included — drive Svelte's **own** compiler to the same output Svelte's parser does? Each component is compiled twice by the sidecar's pinned Svelte, client and server, with this doc's options (runes mode, `css: 'external'`, the fixed `cssHash` and filename): once stock, once with tsv's parse phase swapped in. Everything after the parse — analyze, transform, esrap's print — is the same code on both sides, so a difference in their output comes from the AST alone.
+The question every tool above leaves open: does tsv's **AST** — the public wire, divergences included — drive Svelte's **own** compiler to the same output Svelte's parser does? Each component is compiled twice by the sidecar's pinned Svelte, client and server, with this doc's options but for the mode (`css: 'external'`, the fixed `cssHash` and filename): once stock, once with tsv's parse phase swapped in. Everything after the parse — analyze, transform, esrap's print — is the same code on both sides, so a difference in their output comes from the AST alone.
+
+**Modes.** Each component is compiled in the mode Svelte **infers** for it (no `runes` option, as a consumer's build compiles it), and one inferred legacy is compiled in **runes** mode as well. Neither alone is enough: runes mode refuses every component with legacy syntax (`export let`, `$$restProps`, `$:`), and inference puts a component that merely names no rune, many of the compile fixtures among them, in legacy mode, where its client code differs from its runes-mode code. A component inferred to runes mode is compiled once, since passing `runes: true` changes nothing for it. The report has a column per mode and target.
 
 **The swap** (`benches/js/lib/svelte_swap.ts`, shared with `bench:compile`) edits no Svelte source. `svelte/compiler` resolves to Svelte's source, so a module hook (`module.registerHooks`) redirects the compiler's own import of `phases/1-parse/index.js` to an override that re-exports stock and replaces `parse`; the override and the adapter it calls are served at URLs inside that Svelte's `phases/1-parse/`, so their imports of Svelte internals (errors, warnings, state, nodes) resolve to the very instance the hook patches.
 
@@ -63,21 +65,22 @@ The question every tool above leaves open: does tsv's **AST** — the public wir
 - **tsv's side** is this checkout's build: the `corpus`-profile N-API addon (a panic is caught and reported) behind the npm facade's `parse_svelte(source, {locations: true})`, the call and `{ok, ast, error}` result the packages publish.
 - **The adapter** (`benches/js/lib/svelte_swap_adapter.js`) turns the public tree into the internal one: Svelte's parse-time `metadata`, `loc` on JS nodes only (a BigInt or regex literal already holds acorn's value, as the npm parse decodes it), `<svelte:options>` re-read by Svelte's `read_options`, and the parse-time checks and warnings tsv does not raise, re-raised in Svelte's order. Three of those checks stock Svelte keeps private, so they are copied, pinned to one release (`ADAPTER_SVELTE_VERSION`): the swap refuses any other Svelte, and a pin bump re-reads them. The adapter is tsv tooling — a wire change that moves what the compiler reads changes it in the same commit.
 
-**Verdicts**, per file and target (`benches/js/lib/compile_via_tsv_grade.ts`):
+**Verdicts**, per file, mode and target (`benches/js/lib/compile_via_tsv_grade.ts`):
 
 - **identical** — JS and CSS byte for byte.
 - **cosmetic** — the JS differs only in what the canonical reprint erases, or in comment position (`tsv_debug compile_parity --stdin`: `canonicalize_js` on both, then `compare_canonical`, the bar `compile_compare` uses).
 - **differs** / **css_differs** — a code difference, or any CSS difference (nothing canonicalizes CSS).
+- **mode_differs** — both compile, but Svelte infers runes mode from one AST and legacy mode from the other. A verdict of its own because some components print the same code in either mode, where the outputs would agree.
 - **swapped_fails** / **stock_fails** — one side compiles and the other refuses: tsv over-rejects, or Svelte's parser raises a check the adapter does not.
-- **both_fail** — both refuse with one code, or tsv's parse fails (`js_parse_error`) where Svelte's raised a specific code. Never a finding: Svelte's specific codes are the adapter's known non-goal; the report counts the code splits.
+- **both_fail** — both refuse with one code, or tsv's parse fails (`js_parse_error`) where Svelte's raised a specific code. Never a finding: Svelte's specific codes are the adapter's known non-goal; the report counts the code splits. A legacy component's refusal in runes mode lands here, its code compared and its output graded in the inferred mode.
 - **both_fail_differently** — both refuse, the swapped side past tsv's parse with a code stock did not raise: an analysis that fails differently on tsv's AST.
 - **panic** — tsv crashed.
 
-Every verdict but identical, cosmetic and both_fail fails the run (exit 1); a positional path that does not exist exits 2. Warnings are compared as a multiset and reported, never graded.
+Every verdict but identical, cosmetic and both_fail fails the run (exit 1); a positional path that does not exist exits 2. No output is compared for a component whose every verdict is both_fail, so the last lines count those as **not graded** and name the first of them (`-v` lists every one's refusals), and a run that grades no component fails. A run over the default corpus refuses a snapshot with uncommitted changes, as the corpus gates do ([gate_counts.md](gate_counts.md)). Warnings are compared as a multiset and reported, never graded.
 
 **A divergence that moves output.** `docs/conformance_svelte.md` and `docs/conformance_svelte_ts.md` catalog where tsv's tree differs from Svelte's, and the divergences the compiler can see are claimed compile-neutral. A `differs` or `css_differs` on one is a bug in tsv or in that claim — triage it, never fold it into the adapter. One shows as **cosmetic** today: tsv's `loc` on a node Svelte builds without one (the `class:`/`bind:` shorthand's `Identifier`, [conformance_svelte.md §Compile Neutrality](conformance_svelte.md#compile-neutrality)) is a node esrap can flush pending comments before, so a comment the server output orphans (one inside a dropped `$effect`) prints at that node rather than at the next one Svelte gave a `loc` — same code, the comment elsewhere.
 
-**Out of its reach.** Runes mode refuses legacy components on both sides at analysis, so those grade only as both_fail; `compileModule` (`.svelte.js`/`.svelte.ts`) still parses with acorn on both sides; loose parsing has no tsv equivalent and throws on the swapped side.
+**Out of its reach.** `compileModule` (`.svelte.js`/`.svelte.ts`) still parses with acorn on both sides; loose parsing has no tsv equivalent and throws on the swapped side.
 
 **A plain report, not a ratchet.** The run fails on any finding and has no known-bug snapshot: a swap with no finding over the compile fixtures and the whole snapshot has no standing debt to pin, and a ratchet would make a new finding a re-pin away from green. Should findings accumulate that are triaged but not yet fixed, a path-keyed snapshot like `compile:validation`'s is the shape to add.
 

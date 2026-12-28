@@ -10,13 +10,20 @@ import {
 	type CompileOutcome,
 	classify_pair,
 	FINDINGS,
+	is_graded,
 	resolve_js_differs,
 	VERDICTS,
 	warnings_differ
 } from './compile_via_tsv_grade.ts';
 
-const ok = (js: string, css: string | null = null, warnings: string[] = []): CompileOutcome => ({
+const ok = (
+	js: string,
+	css: string | null = null,
+	warnings: string[] = [],
+	runes = true
+): CompileOutcome => ({
 	ok: true,
+	runes,
 	js,
 	css,
 	warnings
@@ -39,6 +46,16 @@ test('a JS byte difference goes to the canonical comparison', () => {
 test('a CSS difference outranks a JS one, since nothing canonicalizes CSS', () => {
 	assert.strictEqual(classify_pair(ok('a', 'x'), ok('b', 'y')), 'css_differs');
 	assert.strictEqual(classify_pair(ok('a', 'x'), ok('a', null)), 'css_differs');
+});
+
+test('a mode inferred differently is a finding though the output is the same', () => {
+	assert.strictEqual(classify_pair(ok('a'), ok('a', null, [], false)), 'mode_differs');
+	assert.strictEqual(classify_pair(ok('a', null, [], false), ok('a')), 'mode_differs');
+	assert.strictEqual(
+		classify_pair(ok('a', null, [], false), ok('a', null, [], false)),
+		'identical'
+	);
+	assert.ok(FINDINGS.has('mode_differs'));
 });
 
 test('one side failing names which', () => {
@@ -70,6 +87,13 @@ test('the canonical reply resolves a JS difference', () => {
 test('every finding is a verdict, and agreement never is a finding', () => {
 	for (const f of FINDINGS) assert.ok(VERDICTS.includes(f));
 	for (const v of ['identical', 'cosmetic', 'both_fail'] as const) assert.ok(!FINDINGS.has(v));
+});
+
+test('a component both sides always refuse is not graded, and one compiled in any mode is', () => {
+	assert.ok(!is_graded(['both_fail', 'both_fail']));
+	assert.ok(!is_graded([]));
+	assert.ok(is_graded(['identical', 'identical', 'both_fail', 'both_fail']));
+	for (const f of FINDINGS) assert.ok(is_graded(['both_fail', f]));
 });
 
 test('warnings compare as a multiset, and only when both compiled', () => {

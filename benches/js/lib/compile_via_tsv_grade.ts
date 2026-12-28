@@ -15,6 +15,8 @@
 export type CompileOutcome =
 	| {
 			ok: true;
+			/** The mode it was compiled in, passed or inferred: `true` for runes. */
+			runes: boolean;
 			js: string;
 			/** `null` for a component with no `<style>`. */
 			css: string | null;
@@ -37,6 +39,11 @@ export type PairClass =
 	| 'identical'
 	/** Both compiled, the CSS the same and the JS not: `compile_parity` grades it. */
 	| 'js_differs'
+	/**
+	 * Both compiled, in different modes: Svelte's analysis infers another from tsv's AST. Its own
+	 * verdict because some components print the same code in either mode.
+	 */
+	| 'mode_differs'
 	/** Both compiled and the CSS differs — no canonicalizer reads CSS, so this is a difference. */
 	| 'css_differs'
 	/** Stock compiled; the swapped side refused (tsv's parse, or the adapter's checks). */
@@ -46,7 +53,7 @@ export type PairClass =
 	/**
 	 * Both refused, with one code or with tsv's parse failure (`js_parse_error`, the swap's code
 	 * for every tsv parse failure — Svelte's specific codes are its known non-goal). Never a
-	 * finding.
+	 * finding, and no output was compared (`is_graded`).
 	 */
 	| 'both_fail'
 	/**
@@ -70,6 +77,7 @@ export const VERDICTS: readonly Verdict[] = [
 	'identical',
 	'cosmetic',
 	'differs',
+	'mode_differs',
 	'css_differs',
 	'swapped_fails',
 	'stock_fails',
@@ -81,12 +89,20 @@ export const VERDICTS: readonly Verdict[] = [
 /** The verdicts that fail the run — each a compile-output effect of the swap. */
 export const FINDINGS: ReadonlySet<Verdict> = new Set<Verdict>([
 	'differs',
+	'mode_differs',
 	'css_differs',
 	'swapped_fails',
 	'stock_fails',
 	'both_fail_differently',
 	'panic'
 ]);
+
+/**
+ * Whether a component's verdicts, over every mode and target it was compiled in, say anything of
+ * its output: `false` when both sides refused it each time.
+ */
+export const is_graded = (verdicts: readonly Verdict[]): boolean =>
+	verdicts.some((verdict) => verdict !== 'both_fail');
 
 /** The code the swap gives every tsv parse failure. */
 export const TSV_PARSE_ERROR_CODE = 'js_parse_error';
@@ -95,6 +111,7 @@ export const TSV_PARSE_ERROR_CODE = 'js_parse_error';
 export const classify_pair = (stock: CompileOutcome, swapped: CompileOutcome): PairClass => {
 	if (!swapped.ok && swapped.crash) return 'panic';
 	if (stock.ok && swapped.ok) {
+		if (stock.runes !== swapped.runes) return 'mode_differs';
 		if (stock.css !== swapped.css) return 'css_differs';
 		return stock.js === swapped.js ? 'identical' : 'js_differs';
 	}

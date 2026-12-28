@@ -124,9 +124,10 @@ real move in a number is a deliberate, visible edit.
   `tsc_conformance/runner/grade.rs`. Re-pin ritual: [typechecker.md](typechecker.md).
 
 **What is counted is a commit.** A full run of a corpus gate, `strip:corpus`, `imports:corpus`,
-`tape:corpus` (`tape-hot:update` too) and the svelte-styles harvest each refuse a `../corpora` whose
-`collections/` has uncommitted changes (`lib/corpora_snapshot.ts`), an untracked or ignored file
-included, naming the collections: the count would be of files no commit holds. A clean snapshot at
+`tape:corpus` (`tape-hot:update` too), `compile:via-tsv` over its default corpus and the
+svelte-styles harvest each refuse a `../corpora` whose `collections/` has uncommitted changes
+(`lib/corpora_snapshot.ts`), an untracked or ignored file included, naming the collections: the
+count would be of files no commit holds. A clean snapshot at
 another tree than `GATE_CHECKOUT_IDS` records is graded with a warning, so a refresh is committed
 there first and then measured. One git can't read is graded with a warning too, but every run that
 writes refuses it: a gate's `--update`, `tape-hot:update`, and the harvest, which stamps its cache

@@ -4,10 +4,10 @@
  *
  * Every component is compiled twice by the sidecar's pinned Svelte
  * (`crates/tsv_debug/sidecar/node_modules/svelte`, the compile harness's oracle), client and
- * server, with the compile harness's options (`COMPILE_OPTIONS`): once stock, once with tsv's
- * parse swapped in through `lib/svelte_swap.ts` — a module hook that replaces only the parse
- * phase, so both sides share every other module of one Svelte instance and differ by the AST
- * alone. tsv's side is this checkout's build: the `corpus`-profile N-API addon behind the npm
+ * server, with the compile harness's options (`COMPILE_OPTIONS`) but for the mode: once stock,
+ * once with tsv's parse swapped in through `lib/svelte_swap.ts` — a module hook that replaces only
+ * the parse phase, so both sides share every other module of one Svelte instance and differ by the
+ * AST alone. tsv's side is this checkout's build: the `corpus`-profile N-API addon behind the npm
  * facade's `parse_svelte` (a panic is caught and reported, never an abort).
  *
  * That is the check tsv's AST divergences from Svelte's (`docs/conformance_svelte.md`) rest on:
@@ -15,18 +15,26 @@
  * shape, comments attached once, `loc` on nodes Svelte synthesizes — is claimed
  * compile-neutral, and a divergence that moves the output is a bug in tsv or in that claim.
  *
- * **Verdicts** per file and target (`lib/compile_via_tsv_grade.ts`): `identical` (JS and CSS
+ * **Modes** (`MODES`): each component in the mode Svelte infers for it, as a consumer's build
+ * compiles it, and one inferred legacy in runes mode as well. Inference alone would leave a
+ * component that names no rune out of runes mode, where most of them compile too and to other
+ * client code; runes mode alone refuses every legacy component.
+ *
+ * **Verdicts** per file, mode and target (`lib/compile_via_tsv_grade.ts`): `identical` (JS and CSS
  * byte for byte); `cosmetic` (the JS differs only in what the compile harness's canonical
  * reprint erases, or in comment position — `tsv_debug compile_parity --stdin`); `differs`,
- * `css_differs`; `swapped_fails` / `stock_fails` (one side compiles, the other refuses);
- * `both_fail` (one code, or tsv's parse failure against Svelte's) and `both_fail_differently`
+ * `mode_differs` (whatever they print), `css_differs`; `swapped_fails` / `stock_fails` (one side
+ * compiles, the other refuses); `both_fail` (one code, or tsv's parse failure against Svelte's) and `both_fail_differently`
  * (the swapped side past tsv's parse with another code); `panic`. A finding (`FINDINGS`) fails
  * the run. `both_fail` never does: the swap reports every tsv parse failure as
- * `js_parse_error`, Svelte's specific codes being the adapter's known non-goal.
+ * `js_parse_error`, Svelte's specific codes being the adapter's known non-goal. It compares no
+ * output, though, so the report counts the components with no other verdict as not graded
+ * (`is_graded`) and names the first of them, and a run that grades none fails.
  *
  * **Corpus**: `tests/fixtures_compile` plus every `.svelte` file of the `../corpora` snapshot's
  * placed collections (`COLLECTIONS` in `lib/corpus_collections.ts`); positional paths (files or directories)
- * replace it, for a narrowed run.
+ * replace it, for a narrowed run. The default run refuses a snapshot with uncommitted changes
+ * (`lib/corpora_snapshot.ts`).
  *
  * Runs under Node (`benches/js/roots/compile_via_tsv.ts`); writes nothing. Not in `check` (it
  * needs the sidecar's install and the snapshot) — docs/compile_tooling.md §Parse-Swap Check.
@@ -42,6 +50,7 @@ import {
 	type CompileOutcome,
 	classify_pair,
 	FINDINGS,
+	is_graded,
 	type ParityReply,
 	resolve_js_differs,
 	type Verdict,
@@ -49,9 +58,11 @@ import {
 	warnings_differ
 } from './lib/compile_via_tsv_grade.ts';
 import { CORPORA_COLLECTIONS, is_collection_path } from './lib/corpora.ts';
-import { CorpusLoader, DirectoryLoader } from './lib/corpus.ts';
+import { check_corpora_snapshot } from './lib/corpora_snapshot.ts';
+import { CorpusLoader, DirectoryLoader, log_unplaced_collections } from './lib/corpus.ts';
 import { is_tsv_crash } from './lib/divergence/panic_errors.ts';
 import { first_line } from './lib/error_text.ts';
+import type { StampGit } from './lib/harvest_stamp.ts';
 import { NapiImplementation } from './lib/napi.ts';
 import {
 	import_svelte_compiler,
@@ -67,6 +78,8 @@ import { type TsvDebugProgram, TsvDebugServer } from './lib/tsv_debug_server.ts'
 export interface CompileViaTsvDeps {
 	/** Makes the checkout's `target/corpus/tsv_debug`, called once its freshness guard passed. */
 	open_tsv_debug: () => TsvDebugProgram;
+	/** `git` in the checkout, asked by the default run whether the snapshot is as committed. */
+	git: StampGit;
 }
 
 /** The sidecar's Svelte, the compile harness's oracle — relative to the checkout's root. */
@@ -84,19 +97,30 @@ export type Target = (typeof TARGETS)[number];
 
 /**
  * The compile harness's options (`docs/compile_tooling.md`, the sidecar's `svelte-compile`):
- * runes mode, external CSS, a fixed `cssHash` and filename, so a compile is deterministic.
+ * external CSS, a fixed `cssHash` and filename, so a compile is deterministic. The mode is
+ * `MODES`'s.
  */
 export const COMPILE_OPTIONS = {
 	filename: 'input.svelte',
 	dev: false,
-	runes: true,
 	css: 'external',
 	cssHash: (): string => 'svelte-tsvhash'
 } as const;
 
-/** One file's non-`identical` grade for one target. */
+/**
+ * The modes a component is compiled in, each the `runes` option it passes. `inferred` leaves the
+ * choice to Svelte's analysis (runes mode for a component that names a rune). `runes` is for the
+ * components it infers legacy; for the rest it would repeat the inferred compile, since the
+ * analysis reads the option only as an override and as `false`.
+ */
+export const MODES = { inferred: undefined, runes: true } as const;
+export type Mode = keyof typeof MODES;
+const MODE_NAMES = Object.keys(MODES) as Mode[];
+
+/** One file's non-`identical` grade for one mode and target. */
 export interface FileGrade {
 	path: string;
+	mode: Mode;
 	target: Target;
 	verdict: Verdict;
 	/** The two sides' errors, where a side failed. */
@@ -109,7 +133,7 @@ export interface FileGrade {
 /** The parsed command line. */
 export interface CompileViaTsvArgs {
 	paths: string[];
-	/** List every `cosmetic` and `both_fail` file too, not only the findings. */
+	/** List every `both_fail` pair too, not only the findings and the `cosmetic` ones. */
 	verbose: boolean;
 }
 
@@ -133,6 +157,8 @@ export async function run_compile_via_tsv(
 	deps: CompileViaTsvDeps,
 	args: CompileViaTsvArgs
 ): Promise<number> {
+	const default_corpus = args.paths.length === 0;
+	if (default_corpus && !(await check_corpora_snapshot(deps.git))) return 1;
 	if (!existsSync(SIDECAR_SVELTE_DIR)) {
 		console.error(
 			`✗ ${SIDECAR_SVELTE_DIR} is missing — install the sidecar: npm ci --prefix crates/tsv_debug/sidecar`
@@ -179,13 +205,24 @@ export async function run_compile_via_tsv(
 		`compile:via-tsv: svelte ${svelte_version} stock vs the same with tsv's parse swapped in ` +
 			`(the ${NAPI_PROFILE} addon); ${files.length} file(s), client and server`
 	);
+	if (default_corpus) await log_unplaced_collections();
 
-	const compile_side = (source: string, target: Target, swapped: boolean): CompileOutcome => {
+	const compile_side = (
+		source: string,
+		mode: Mode,
+		target: Target,
+		swapped: boolean
+	): CompileOutcome => {
 		svelte_swap.parse_svelte = swapped ? parse_svelte : null;
 		try {
-			const result = compile(source, { ...COMPILE_OPTIONS, generate: target });
+			const result = compile(source, {
+				...COMPILE_OPTIONS,
+				runes: MODES[mode],
+				generate: target
+			});
 			return {
 				ok: true,
+				runes: result.metadata.runes,
 				js: result.js.code,
 				css: result.css?.code ?? null,
 				warnings: result.warnings.map((w) =>
@@ -205,18 +242,25 @@ export async function run_compile_via_tsv(
 		}
 	};
 
-	const counts = new Map<Target, Map<Verdict, number>>(
-		TARGETS.map((t) => [t, new Map(VERDICTS.map((v) => [v, 0]))])
+	const columns: Column[] = MODE_NAMES.flatMap((mode) =>
+		TARGETS.map((target) => ({ mode, target, counts: new Map(VERDICTS.map((v) => [v, 0])) }))
 	);
 	const graded: FileGrade[] = [];
+	const ungraded: string[] = [];
+	let swapped_compiles = 0;
 	let warnings_differing = 0;
 	let both_fail_parse_codes = 0;
 	const failures: string[] = [];
 
 	for (const file of files) {
-		for (const target of TARGETS) {
-			const stock = compile_side(file.content, target, false);
-			const swapped = compile_side(file.content, target, true);
+		const verdicts: Verdict[] = [];
+		let inferred_runes = false;
+		for (const { mode, target, counts } of columns) {
+			if (mode === 'runes' && inferred_runes) continue;
+			const stock = compile_side(file.content, mode, target, false);
+			if (mode === 'inferred' && stock.ok && stock.runes) inferred_runes = true;
+			const swapped = compile_side(file.content, mode, target, true);
+			swapped_compiles++;
 			const pair = classify_pair(stock, swapped);
 			let verdict: Verdict;
 			let detail: string | undefined;
@@ -244,11 +288,12 @@ export async function run_compile_via_tsv(
 			if (verdict === 'both_fail' && !stock.ok && !swapped.ok && stock.code !== swapped.code) {
 				both_fail_parse_codes++;
 			}
-			const by_verdict = counts.get(target)!;
-			by_verdict.set(verdict, by_verdict.get(verdict)! + 1);
+			counts.set(verdict, counts.get(verdict)! + 1);
+			verdicts.push(verdict);
 			if (verdict !== 'identical') {
 				graded.push({
 					path: file.path,
+					mode,
 					target,
 					verdict,
 					...(stock.ok ? {} : { stock_error: `${stock.code ?? 'error'}: ${stock.message}` }),
@@ -259,6 +304,7 @@ export async function run_compile_via_tsv(
 				});
 			}
 		}
+		if (!is_graded(verdicts)) ungraded.push(file.path);
 	}
 
 	try {
@@ -267,7 +313,8 @@ export async function run_compile_via_tsv(
 		failures.push(first_line(e));
 	}
 	if (files.length === 0) failures.push('the corpus is empty — nothing was compiled');
-	const swapped_compiles = files.length * TARGETS.length;
+	else if (ungraded.length === files.length)
+		failures.push('no component compiled on either side — nothing was graded');
 	if (tsv_parses !== swapped_compiles) {
 		failures.push(
 			`tsv parsed ${tsv_parses} time(s) over ${swapped_compiles} swapped compile(s) — the swap ` +
@@ -275,10 +322,16 @@ export async function run_compile_via_tsv(
 		);
 	}
 
-	print_report(counts, graded, { warnings_differing, both_fail_parse_codes }, args.verbose);
+	print_report(columns, graded, { warnings_differing, both_fail_parse_codes }, args.verbose);
 	const findings = graded.filter((g) => FINDINGS.has(g.verdict));
 	const seconds = ((performance.now() - started) / 1000).toFixed(1);
-	console.log(`${files.length} file(s) × ${TARGETS.length} targets — ${seconds}s`);
+	console.log(
+		`${files.length} component(s): ${files.length - ungraded.length} graded, ${ungraded.length} not graded ` +
+			`(refused by both sides in every mode); ${swapped_compiles} compile pair(s) — ${seconds}s`
+	);
+	for (const path of ungraded.slice(0, MAX_UNGRADED_LISTED)) console.log(`  not graded: ${path}`);
+	if (ungraded.length > MAX_UNGRADED_LISTED)
+		console.log(`  … and ${ungraded.length - MAX_UNGRADED_LISTED} more (-v lists each refusal)`);
 	if (findings.length > 0 || failures.length > 0) {
 		console.error(
 			`\n✗ ${findings.length} finding(s)${failures.length > 0 ? `, ${failures.length} harness failure(s)` : ''}`
@@ -322,17 +375,28 @@ async function load_files(
 	return files;
 }
 
-/** The per-target verdict table, then the non-identical files. */
+/** One column of the verdict table: a mode and target, and how many files got each verdict. */
+interface Column {
+	mode: Mode;
+	target: Target;
+	counts: Map<Verdict, number>;
+}
+
+/** Components not graded listed by path before the rest are only counted. */
+const MAX_UNGRADED_LISTED = 20;
+
+/** The verdict table, a column per mode and target, then the non-identical files. */
 function print_report(
-	counts: ReadonlyMap<Target, ReadonlyMap<Verdict, number>>,
+	columns: readonly Column[],
 	graded: readonly FileGrade[],
 	notes: { warnings_differing: number; both_fail_parse_codes: number },
 	verbose: boolean
 ): void {
 	const width = Math.max(...VERDICTS.map((v) => v.length));
-	console.log(`\n${''.padEnd(width)}  ${TARGETS.map((t) => t.padStart(7)).join('  ')}`);
+	const heads = columns.map((c) => `${c.mode} ${c.target}`);
+	console.log(`\n${''.padEnd(width)}  ${heads.join('  ')}`);
 	for (const verdict of VERDICTS) {
-		const cells = TARGETS.map((t) => String(counts.get(t)!.get(verdict)!).padStart(7));
+		const cells = columns.map((c, i) => String(c.counts.get(verdict)!).padStart(heads[i]!.length));
 		const mark = FINDINGS.has(verdict) && cells.some((c) => c.trim() !== '0') ? '  ✗' : '';
 		console.log(`${verdict.padEnd(width)}  ${cells.join('  ')}${mark}`);
 	}
@@ -361,7 +425,7 @@ function print_report(
 			.filter(Boolean)
 			.join('; ');
 		console.log(
-			`${FINDINGS.has(g.verdict) ? '✗' : '·'} ${g.verdict} [${g.target}] ${g.path}${why ? ` — ${why}` : ''}`
+			`${FINDINGS.has(g.verdict) ? '✗' : '·'} ${g.verdict} [${g.mode} ${g.target}] ${g.path}${why ? ` — ${why}` : ''}`
 		);
 	}
 }

@@ -187,4 +187,6 @@ export interface SvelteCompileResult {
 	js: { code: string };
 	css: { code: string } | null;
 	warnings: Array<{ code: string; message: string; start?: { character: number } }>;
+	/** `runes` is the mode the component was compiled in, passed or inferred. */
+	metadata: { runes: boolean };
 }
