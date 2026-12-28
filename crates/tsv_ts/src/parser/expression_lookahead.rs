@@ -423,15 +423,18 @@ fn scan_for_arrow(bytes: &[u8], colon: usize) -> bool {
                 position = TypePos::Atom;
             }
             b'<' => {
-                let Some(close) = matching_angle_close(bytes, pos + 1, TypeArgScan::Parse) else {
+                // At a full-type position `<…>` reads as a generic function type's type
+                // parameters, whose parameter list follows; anywhere else it is a
+                // type-argument list, which completes an atom.
+                let close = if position == TypePos::Full {
+                    type_parameters_close(bytes, pos + 1)
+                } else {
+                    position = TypePos::Atom;
+                    matching_angle_close(bytes, pos + 1, TypeArgScan::Parse)
+                };
+                let Some(close) = close else {
                     return false;
                 };
-                // At a full-type position `<…>` opens a generic function type,
-                // whose parameter list follows; anywhere else it is a
-                // type-argument list, which completes an atom.
-                if position != TypePos::Full {
-                    position = TypePos::Atom;
-                }
                 pos = close + 1;
             }
             // The type ended here, so this `=>` is the signature's arrow.
@@ -653,40 +656,135 @@ pub(super) fn scan_arrow_after_identifier(bytes: &[u8], ident_end: usize) -> boo
     }
 }
 
-/// Scan through angle brackets `<...>` for type parameters
+/// Find the `>` closing the type-parameter list opened just before `pos` (the first byte
+/// after its `<`), or `None` where an unbalanced `)`, `]` or `}`, or a `;`, stands ahead of
+/// it.
 ///
-/// Assumes `pos` is at `<`. Returns position after closing `>`, or 0 if not found.
-/// Handles nested angle brackets, comments, and arrow functions in constraints: `<T extends () => void>`
-pub(super) fn scan_angle_brackets(bytes: &[u8], pos: usize) -> usize {
-    if pos >= bytes.len() || bytes[pos] != b'<' {
-        return 0;
-    }
-
+/// Every angle bracket at the list's own level is type grammar, which is what parts this walk
+/// from [`matching_angle_close`], whose `<` may be the operator:
+///
+/// - A `>` closes whatever follows it. The `=` in `<T extends A<B>= C>` opens a default, and
+///   the type parser takes the `>` alone, where that walk reads a `>=`
+///   ([`is_greater_equal_op`]). Only the `>` of a `=>` closes nothing.
+/// - A bracketed group is stepped over whole. A computed key inside one holds an expression,
+///   whose `<` and `>` are operators (`<T extends { [a > b]: A }>`).
+///
+/// Ask it only where the `<` opens type parameters or nothing at all: the answer is not
+/// memoized, so behind an operand, where the `<` may be the operator, a list of siblings
+/// would walk its tail once from each.
+pub(super) fn type_parameters_close(bytes: &[u8], pos: usize) -> Option<usize> {
     let end = bytes.len();
-    let mut pos = pos + 1;
-    let mut depth = 1;
+    let mut pos = pos;
+    let mut depth = 1usize;
 
-    while pos < end && depth > 0 {
+    while pos < end {
         // Strings, templates, and comments are opaque (the shared cursor skips
         // all three); an angle inside one isn't significant. No regex skip is
-        // needed (unlike `matching_paren_close`): this scans type-argument
-        // syntax `<…>`, where a `/…/` regex literal can't appear.
+        // needed (unlike `matching_paren_close`): a type holds no regex literal.
         if let Some(past) = skip_trivia_in_grammar(bytes, pos, end) {
             pos = past;
             continue;
         }
         match bytes[pos] {
-            b'<' if is_less_equal_op(bytes, pos) => pos += 1,
+            b'(' | b'[' | b'{' => pos = matching_delimiter_close(bytes, pos)?,
+            b')' | b']' | b'}' | b';' => return None,
             b'<' => depth += 1,
-            b'>' if is_arrow_close(bytes, pos) => {}
-            b'>' if is_greater_equal_op(bytes, pos) => pos += 1,
-            b'>' => depth -= 1,
+            b'>' if !is_arrow_close(bytes, pos) => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some(pos);
+                }
+            }
             _ => {}
         }
         pos += 1;
     }
+    None
+}
 
-    if depth == 0 { pos } else { 0 }
+/// Whether the word at `pos` is one of the modifiers a type parameter takes ahead of its name.
+fn is_type_parameter_modifier(bytes: &[u8], pos: usize) -> bool {
+    let modifiers: [&[u8]; 3] = [b"const", b"in", b"out"];
+    modifiers.iter().any(|m| is_word_at(bytes, pos, m))
+}
+
+/// Whether the element at `pos` of a `<` list is a type with an `extends` behind its first
+/// name: a type parameter with a constraint (`T extends A`, `const T extends A`), or a
+/// conditional type among type arguments (`A<B, C extends D ? E : F>`). No expression reads
+/// this way, whatever stands ahead of the element, so the list is type grammar beyond doubt:
+/// only a `class` stands directly ahead of an `extends` behind a `<` or a comma (the name in
+/// `class A extends B` is no element's head).
+fn element_takes_constraint(bytes: &[u8], pos: usize) -> bool {
+    let mut word = skip_whitespace_and_comments(bytes, pos);
+    while identifier_starts_at(bytes, word) {
+        let next = skip_whitespace_and_comments(bytes, skip_identifier(bytes, word));
+        if is_word_at(bytes, next, b"extends") {
+            return !is_word_at(bytes, word, b"class");
+        }
+        if !is_type_parameter_modifier(bytes, word) {
+            return false;
+        }
+        word = next;
+    }
+    false
+}
+
+/// The regex literals an [`angle_close_walk`] passed as plain bytes, read as far as an ask
+/// needs and resumed at the next, so one walk reads its text once more at most.
+struct PassedRegexes {
+    /// Where the reading starts: a position an operand starts at.
+    from: usize,
+    pos: usize,
+    anchor: OperandAnchor,
+    walk: ScanWalk,
+    /// The start and end of each regex read, in source order.
+    spans: Vec<(usize, usize)>,
+}
+
+impl PassedRegexes {
+    #[cold]
+    fn new(from: usize) -> Self {
+        Self {
+            from,
+            pos: from,
+            anchor: OperandAnchor::new(from),
+            walk: ScanWalk::default(),
+            spans: Vec::new(),
+        }
+    }
+
+    /// Whether the byte ahead of `at`, a `<` or a comma, stands inside a regex. A `/` the
+    /// grammar cannot read is taken for a division.
+    #[cold]
+    fn cover(&mut self, bytes: &[u8], at: usize) -> bool {
+        let grammar = crate::__private::OPERAND_GRAMMAR;
+        let end = bytes.len();
+        while self.pos < at {
+            let pos = self.pos;
+            if let Some(past) = skip_trivia_in_grammar(bytes, pos, end) {
+                if bytes[pos] == b'`' && past < end {
+                    self.walk.skipped_template(pos, past);
+                }
+                self.anchor
+                    .skipped_trivia(bytes, pos, past, self.from, grammar, &mut self.walk);
+                self.pos = past;
+            } else if bytes[pos] == b'/'
+                && self
+                    .anchor
+                    .starts_regex(bytes, pos, self.from, grammar, &mut self.walk)
+                    == Some(true)
+                && let Some(past) = skip_regex_literal(bytes, pos, end)
+            {
+                self.spans.push((pos, past));
+                self.anchor.skipped_operand(past);
+                self.pos = past;
+            } else {
+                self.pos += 1;
+            }
+        }
+        let next = self.spans.partition_point(|&(start, _)| start < at);
+        next > 0 && at <= self.spans[next - 1].1
+    }
 }
 
 /// Scan for closing `>` at angle depth 0, tracking all delimiter depths.
@@ -847,8 +945,17 @@ pub(super) fn type_args_follower_refuses(bytes: &[u8], close_end: usize, after: 
 ///
 /// A generic CONSTRUCT type has the same tail behind its `new`
 /// ([`construct_type_arrow_end`]), where `pos` is the first byte after that `<`.
+///
+/// The `<` behind a shift is an operator as readily, so a `>=` ahead of the close is read as
+/// the comparison unless it ends a type parameter's constraint, with a default's `=` behind it
+/// (`f<<T extends A<B>= C>(v: T) => void>()`). [`matching_angle_close`] reads that of every
+/// element but the first, whose constraint is asked for here ([`element_takes_constraint`]).
 pub(super) fn generic_function_type_arrow_end(bytes: &[u8], pos: usize) -> Option<usize> {
-    let close = matching_angle_close(bytes, pos, TypeArgScan::Parse)?;
+    let close = if element_takes_constraint(bytes, pos) {
+        type_parameters_close(bytes, pos)?
+    } else {
+        matching_angle_close(bytes, pos, TypeArgScan::Parse)?
+    };
     let after = skip_whitespace_and_comments(bytes, close + 1);
     if bytes.get(after) != Some(&b'(') {
         return None;
@@ -921,7 +1028,10 @@ pub(super) fn construct_type_arrow_end(bytes: &[u8], pos: usize) -> Option<usize
 /// `)`, which a nested walk would not, so it is never memoized.
 ///
 /// Operator disambiguation: `<=` and `>=` are comparison operators (not angle
-/// brackets) and `=>` is an arrow operator (not a closing bracket).
+/// brackets) and `=>` is an arrow operator (not a closing bracket). The `>` of a `>=` is a close
+/// where it ends the constraint of a type parameter, with a default's `=` behind it
+/// ([`closes_ahead_of_a_default`]). Of the list's own elements that is read behind a comma
+/// alone: the ask may start past the first one's head.
 ///
 /// The unbalanced `)` is the one stop the two readings split on. Under
 /// [`TypeArgScan::Relex`] a `)` the region did not open is a **paren shell the printer
@@ -1036,7 +1146,7 @@ fn slice_key(bytes: &[u8]) -> (usize, usize) {
 }
 
 /// A walk's start as the memo keys it: the first byte at or past `pos` the walk does not
-/// step over as a no-op — a delimiter, an angle, a `;`, or a byte that may open trivia
+/// step over as a no-op — a delimiter, an angle, a `,`, a `;`, or a byte that may open trivia
 /// ([`skip_trivia_in_grammar`]'s fast test). Every byte before it falls through the walk
 /// unread, so the walks from both positions are one walk: the start the log records one
 /// past a `<` and the one a caller asks at after grading that `<`'s first operand
@@ -1055,6 +1165,7 @@ fn memo_key(bytes: &[u8], pos: usize) -> u32 {
                         | b']'
                         | b'{'
                         | b'}'
+                        | b','
                         | b';'
                         | b'"'
                         | b'\''
@@ -1209,7 +1320,9 @@ impl AngleCloseMemo {
             // A walk that found no close leaves every nested walk still open: each of those
             // reads on to the same stop and finds none either.
             if answer.is_none() {
-                for &start in &log.open {
+                let operands = log.operands.iter().map(|(end, _)| end);
+                let open = log.open.iter().filter(|&&start| start != NOT_LOGGED);
+                for &start in open.chain(operands) {
                     memo.closes
                         .insert(memo_key(bytes, start as usize), NO_CLOSE);
                 }
@@ -1222,28 +1335,58 @@ impl AngleCloseMemo {
 /// opens (one past it), settled with its `>` when that closes. A nested walk starts in the
 /// state the outer one is in there — every delimiter depth 0, its own angle depth 1 — and
 /// reads the same bytes, so it ends where the outer one's count returns below that `<`.
+/// The one exception is a `>` closing ahead of a default's `=`
+/// ([`closes_ahead_of_a_default`]), which the head of the constrained element tells: a walk that
+/// starts past that head, or at a list whose first element it is, cannot read it and takes a
+/// `>=` there. Those starts are not logged.
+///
+/// A walk may start past the first operand of its list too, and where that is a group or a
+/// string no `<` marks the place (`a < (b) < c, …` asks from behind the `)`). So the end of
+/// each in a list's first element is a start with the list's answer.
 struct AngleCloseLog {
     open: smallvec::SmallVec<[u32; 8]>,
+    /// The end of each group or string passed in an open list's first element, with the count
+    /// of open lists there.
+    operands: smallvec::SmallVec<[(u32, u32); 8]>,
     settled: smallvec::SmallVec<[(u32, u32); 8]>,
 }
+
+/// An open walk [`AngleCloseLog`] holds the place of and logs no answer for.
+const NOT_LOGGED: u32 = u32::MAX;
 
 impl AngleCloseLog {
     fn new() -> Self {
         Self {
             open: smallvec::SmallVec::new(),
+            operands: smallvec::SmallVec::new(),
             settled: smallvec::SmallVec::new(),
         }
     }
+
+    /// Takes the last operand passed in the innermost open list off the log.
+    fn pop_operand(&mut self) -> Option<u32> {
+        let &(end, lists) = self.operands.last()?;
+        if lists as usize != self.open.len() {
+            return None;
+        }
+        self.operands.pop();
+        Some(end)
+    }
 }
 
-/// What [`angle_close_walk`] tells its caller of the nested top-level `<`s it passes: the
-/// plain walk's `bool` only that it passed one, the [`AngleCloseLog`] each one's start and
-/// close.
+/// What [`angle_close_walk`] tells its caller of the nested top-level `<`s it passes: the plain
+/// walk's `bool` only that it passed one, the [`AngleCloseLog`] each one's start and close.
 trait WalkLog {
     /// A top-level `<` opened, its nested walk starting at `start`.
     fn opened(&mut self, start: usize);
+    /// A group or a string in the first element of the innermost open walk ended just before
+    /// `end`.
+    fn passed_operand(&mut self, end: usize);
     /// The innermost open nested walk closed at `at`.
     fn closed(&mut self, at: usize);
+    /// The innermost open nested walk closed ahead of a default's `=`, in the `first` element of
+    /// the enclosing one or in a later one.
+    fn closed_ahead_of_a_default(&mut self, first: bool);
 }
 
 impl WalkLog for bool {
@@ -1253,7 +1396,13 @@ impl WalkLog for bool {
     }
 
     #[inline]
+    fn passed_operand(&mut self, _end: usize) {}
+
+    #[inline]
     fn closed(&mut self, _at: usize) {}
+
+    #[inline]
+    fn closed_ahead_of_a_default(&mut self, _first: bool) {}
 }
 
 impl WalkLog for AngleCloseLog {
@@ -1263,11 +1412,67 @@ impl WalkLog for AngleCloseLog {
     }
 
     #[expect(clippy::cast_possible_truncation, reason = "a source is under 4 GiB")]
+    fn passed_operand(&mut self, end: usize) {
+        if self.open.last().is_some_and(|&start| start != NOT_LOGGED) {
+            self.operands.push((end as u32, self.open.len() as u32));
+        }
+    }
+
+    #[expect(clippy::cast_possible_truncation, reason = "a source is under 4 GiB")]
     fn closed(&mut self, at: usize) {
-        if let Some(start) = self.open.pop() {
+        while let Some(end) = self.pop_operand() {
+            self.settled.push((end, at as u32));
+        }
+        if let Some(start) = self.open.pop()
+            && start != NOT_LOGGED
+        {
             self.settled.push((start, at as u32));
         }
     }
+
+    fn closed_ahead_of_a_default(&mut self, first: bool) {
+        while self.pop_operand().is_some() {}
+        self.open.pop();
+        if first {
+            while self.pop_operand().is_some() {}
+            if let Some(list) = self.open.last_mut() {
+                *list = NOT_LOGGED;
+            }
+        }
+    }
+}
+
+/// A list an [`angle_close_walk`] has open: the one it starts in, and each nested one.
+struct OpenList {
+    /// Where its current element starts, one past the `<` or the last comma. `None` for the
+    /// first element of the walk's own list, whose head the walk may have started past.
+    element: Option<usize>,
+    /// Whether that is its first element.
+    first: bool,
+}
+
+/// Whether the innermost of the `open` lists is on its first element.
+#[inline]
+fn in_first_element(open: &[OpenList]) -> bool {
+    open.last().is_some_and(|list| list.first)
+}
+
+/// Whether the `>` of a `>=` met with `open` lists is a close with a default's `=` behind it
+/// (`U extends A<B>= C`) rather than the comparison. The list it closes ends the constraint of
+/// the element the enclosing list is on: no default follows a `>` any other way, and no
+/// expression holds such an element ([`element_takes_constraint`]), whatever the text ahead of
+/// it reads as. A `<` or a comma inside a regex starts none, which `in_regex` answers for the
+/// start of the element.
+fn closes_ahead_of_a_default(
+    bytes: &[u8],
+    open: &[OpenList],
+    in_regex: impl FnOnce(usize) -> bool,
+) -> bool {
+    let [.., list, _] = open else {
+        return false;
+    };
+    list.element
+        .is_some_and(|element| element_takes_constraint(bytes, element) && !in_regex(element))
 }
 
 fn angle_close_walk(
@@ -1276,10 +1481,19 @@ fn angle_close_walk(
     scan: TypeArgScan,
     log: &mut impl WalkLog,
 ) -> Option<usize> {
-    let mut angle_depth: i32 = 1;
     let mut paren_depth: i32 = 0;
     let mut bracket_depth: i32 = 0;
     let mut brace_depth: i32 = 0;
+    // The open lists, the walk's own first.
+    let mut open: smallvec::SmallVec<[OpenList; 8]> = smallvec::smallvec![OpenList {
+        element: None,
+        first: true,
+    }];
+    // Whether a `/` that opens no comment was passed, the first place known to start an operand,
+    // and what was read from there: what [`closes_ahead_of_a_default`] asks of a regex.
+    let mut slash = false;
+    let mut operand = bytes[..pos].trim_ascii_end().ends_with(b"<").then_some(pos);
+    let mut regexes: Option<PassedRegexes> = None;
     let end = bytes.len();
 
     while pos < end {
@@ -1291,6 +1505,10 @@ fn angle_close_walk(
         // (`generic_function_type_arrow_end`) is the exception, since that text may be a
         // shift's right operand: `c << />(x)=>/.source` is over-rejected. Skip a regex there.
         if let Some(past) = skip_trivia_in_grammar(bytes, pos, end) {
+            let own_level = paren_depth == 0 && bracket_depth == 0 && brace_depth == 0;
+            if bytes[pos] != b'/' && own_level && in_first_element(&open) {
+                log.passed_operand(past);
+            }
             pos = past;
             continue;
         }
@@ -1300,22 +1518,49 @@ fn angle_close_walk(
             // balanced `(…)`, `[…]`, or `{…}` (e.g. `<[T<A>]>`) pair up within
             // that delimiter and must not leak into the outer angle count.
             b'<' if paren_depth == 0 && bracket_depth == 0 && brace_depth == 0 => {
-                angle_depth += 1;
                 log.opened(pos + 1);
+                operand = operand.or(Some(pos + 1));
+                open.push(OpenList {
+                    element: Some(pos + 1),
+                    first: true,
+                });
             }
+            b',' if paren_depth == 0 && bracket_depth == 0 && brace_depth == 0 => {
+                if let Some(list) = open.last_mut() {
+                    list.element = Some(pos + 1);
+                    list.first = false;
+                }
+                operand = operand.or(Some(pos + 1));
+            }
+            b'/' => slash = true,
             b'>' if paren_depth == 0 && bracket_depth == 0 && brace_depth == 0 => {
                 if is_arrow_close(bytes, pos) {
                     // `=>` arrow operator, not a closing angle bracket
-                } else if is_greater_equal_op(bytes, pos) {
-                    pos += 1; // skip the `=` too
                 } else {
-                    angle_depth -= 1;
-                    if angle_depth == 0 {
-                        return Some(pos);
+                    let greater_equal = is_greater_equal_op(bytes, pos);
+                    let in_regex = |element| {
+                        slash
+                            && regexes
+                                .get_or_insert_with(|| {
+                                    PassedRegexes::new(operand.unwrap_or(element))
+                                })
+                                .cover(bytes, element)
+                    };
+                    if greater_equal && !closes_ahead_of_a_default(bytes, &open, in_regex) {
+                        pos += 2; // the `=` too
+                        continue;
                     }
-                    // The `>` closing the innermost open `<`: the log's open starts sit at
-                    // depths 2..=the count before this `>`, one each.
-                    log.closed(pos);
+                    open.pop();
+                    let Some(enclosing) = open.last() else {
+                        return Some(pos);
+                    };
+                    // The `>` closing the innermost open `<`: the log's open starts are the
+                    // nested lists open before this `>`, one each.
+                    if greater_equal {
+                        log.closed_ahead_of_a_default(enclosing.first);
+                    } else {
+                        log.closed(pos);
+                    }
                 }
             }
             b'(' => paren_depth += 1,
@@ -1329,6 +1574,10 @@ fn angle_close_walk(
                     // re-level and read on (see the doc above).
                     paren_depth = 0;
                 }
+                let own_level = paren_depth == 0 && bracket_depth == 0 && brace_depth == 0;
+                if own_level && in_first_element(&open) {
+                    log.passed_operand(pos + 1);
+                }
             }
             b'[' => bracket_depth += 1,
             b']' => {
@@ -1336,12 +1585,20 @@ fn angle_close_walk(
                 if bracket_depth < 0 {
                     return None; // Unbalanced - hit array end
                 }
+                let own_level = paren_depth == 0 && bracket_depth == 0 && brace_depth == 0;
+                if own_level && in_first_element(&open) {
+                    log.passed_operand(pos + 1);
+                }
             }
             b'{' => brace_depth += 1,
             b'}' => {
                 brace_depth -= 1;
                 if brace_depth < 0 {
                     return None; // Unbalanced - hit block end
+                }
+                let own_level = paren_depth == 0 && bracket_depth == 0 && brace_depth == 0;
+                if own_level && in_first_element(&open) {
+                    log.passed_operand(pos + 1);
                 }
             }
             // Statement end — but only at the top level. Inside a balanced `{…}` a `;`

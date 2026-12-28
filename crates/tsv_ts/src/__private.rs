@@ -402,9 +402,9 @@ pub struct ClosedIsland {
 /// else whatever it then finds lies beyond the island, so the bracket it was matching is
 /// unclosed inside it, and the reading that answer selects fails before the parse can stop
 /// at the `}` — rewound by a speculation, or failing the parse, which falls back. The scans
-/// that stop at an unbalanced `}` (`matching_angle_close`, `matching_delimiter_close`, the
-/// return-type scan behind an arrow head) answer as at the end; the ones that do not
-/// (`matching_paren_close`, `scan_angle_brackets`) can only select a reading that needs a
+/// that stop at an unbalanced `}` (`matching_angle_close`, `matching_delimiter_close`,
+/// `type_parameters_close`, the return-type scan behind an arrow head) answer as at the end;
+/// the one that does not (`matching_paren_close`) can only select a reading that needs a
 /// closer the island does not hold. A one-byte follower test reads `}` where the slice read
 /// nothing, and each answers both alike.
 ///

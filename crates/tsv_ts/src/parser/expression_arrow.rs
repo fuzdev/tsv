@@ -9,7 +9,7 @@ use crate::lexer::TokenKind;
 use tsv_lang::store::push_row;
 use tsv_lang::{Error, Span};
 
-use super::expression_lookahead::{ArrowHead, scan_angle_brackets, scan_arrow_after_identifier};
+use super::expression_lookahead::{ArrowHead, scan_arrow_after_identifier, type_parameters_close};
 use super::scan::skip_whitespace_and_comments;
 use super::{ExprRet, Parser};
 
@@ -190,13 +190,10 @@ impl<'a> Parser<'a> {
         }
 
         // Scan through type parameters: <T, U extends V, ...>
-        let pos = scan_angle_brackets(bytes, start);
-        if pos == 0 {
-            return None;
-        }
+        let close = type_parameters_close(bytes, start + 1)?;
 
         // After '>', check for `(...) =>` (allow comments: `<T> /* comment */ () =>`)
-        ArrowHead::behind_type_parameters(bytes, skip_whitespace_and_comments(bytes, pos))
+        ArrowHead::behind_type_parameters(bytes, skip_whitespace_and_comments(bytes, close + 1))
     }
 
     /// Parse generic arrow function: `<T>() => ...`, `<T, U extends V>() => ...`

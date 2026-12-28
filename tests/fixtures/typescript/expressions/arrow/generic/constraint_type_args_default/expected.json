@@ -1,0 +1,1382 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 993,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " The constraint's type-argument close, then the default's `=`",
+			"start": 20,
+			"end": 83
+		},
+		{
+			"type": "Line",
+			"value": " Nested type arguments",
+			"start": 132,
+			"end": 156
+		},
+		{
+			"type": "Line",
+			"value": " A second type parameter",
+			"start": 208,
+			"end": 234
+		},
+		{
+			"type": "Line",
+			"value": " A default that ends in type arguments, ahead of the list's own close",
+			"start": 292,
+			"end": 363
+		},
+		{
+			"type": "Line",
+			"value": " A function type constraint, whose `=>` closes nothing",
+			"start": 415,
+			"end": 471
+		},
+		{
+			"type": "Line",
+			"value": " A generic function type constraint, with a default in its own list",
+			"start": 530,
+			"end": 599
+		},
+		{
+			"type": "Line",
+			"value": " An annotated generic arrow in a conditional's consequent",
+			"start": 671,
+			"end": 730
+		},
+		{
+			"type": "Line",
+			"value": " A `>=` that is the comparison",
+			"start": 789,
+			"end": 821
+		},
+		{
+			"type": "Line",
+			"value": " A `>=` past a type assertion",
+			"start": 848,
+			"end": 879
+		},
+		{
+			"type": "Line",
+			"value": " Async generic arrow",
+			"start": 908,
+			"end": 930
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 992,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 983,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 85,
+					"end": 129,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 91,
+							"end": 128,
+							"id": {
+								"type": "Identifier",
+								"start": 91,
+								"end": 94,
+								"name": "fn1"
+							},
+							"init": {
+								"type": "ArrowFunctionExpression",
+								"start": 97,
+								"end": 128,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 118,
+										"end": 122,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 119,
+											"end": 122,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 121,
+												"end": 122,
+												"typeName": {
+													"type": "Identifier",
+													"start": 121,
+													"end": 122,
+													"name": "T"
+												}
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "Identifier",
+									"start": 127,
+									"end": 128,
+									"name": "a"
+								},
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 97,
+									"end": 117,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 98,
+											"end": 116,
+											"name": "T",
+											"constraint": {
+												"type": "TSTypeReference",
+												"start": 108,
+												"end": 112,
+												"typeName": {
+													"type": "Identifier",
+													"start": 108,
+													"end": 109,
+													"name": "A"
+												},
+												"typeArguments": {
+													"type": "TSTypeParameterInstantiation",
+													"start": 109,
+													"end": 112,
+													"params": [
+														{
+															"type": "TSTypeReference",
+															"start": 110,
+															"end": 111,
+															"typeName": {
+																"type": "Identifier",
+																"start": 110,
+																"end": 111,
+																"name": "B"
+															}
+														}
+													]
+												}
+											},
+											"default": {
+												"type": "TSTypeReference",
+												"start": 115,
+												"end": 116,
+												"typeName": {
+													"type": "Identifier",
+													"start": 115,
+													"end": 116,
+													"name": "C"
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The constraint's type-argument close, then the default's `=`",
+							"start": 20,
+							"end": 83
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 158,
+					"end": 205,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 164,
+							"end": 204,
+							"id": {
+								"type": "Identifier",
+								"start": 164,
+								"end": 167,
+								"name": "fn2"
+							},
+							"init": {
+								"type": "ArrowFunctionExpression",
+								"start": 170,
+								"end": 204,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 194,
+										"end": 198,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 195,
+											"end": 198,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 197,
+												"end": 198,
+												"typeName": {
+													"type": "Identifier",
+													"start": 197,
+													"end": 198,
+													"name": "T"
+												}
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "Identifier",
+									"start": 203,
+									"end": 204,
+									"name": "a"
+								},
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 170,
+									"end": 193,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 171,
+											"end": 192,
+											"name": "T",
+											"constraint": {
+												"type": "TSTypeReference",
+												"start": 181,
+												"end": 188,
+												"typeName": {
+													"type": "Identifier",
+													"start": 181,
+													"end": 182,
+													"name": "A"
+												},
+												"typeArguments": {
+													"type": "TSTypeParameterInstantiation",
+													"start": 182,
+													"end": 188,
+													"params": [
+														{
+															"type": "TSTypeReference",
+															"start": 183,
+															"end": 187,
+															"typeName": {
+																"type": "Identifier",
+																"start": 183,
+																"end": 184,
+																"name": "B"
+															},
+															"typeArguments": {
+																"type": "TSTypeParameterInstantiation",
+																"start": 184,
+																"end": 187,
+																"params": [
+																	{
+																		"type": "TSTypeReference",
+																		"start": 185,
+																		"end": 186,
+																		"typeName": {
+																			"type": "Identifier",
+																			"start": 185,
+																			"end": 186,
+																			"name": "C"
+																		}
+																	}
+																]
+															}
+														}
+													]
+												}
+											},
+											"default": {
+												"type": "TSTypeReference",
+												"start": 191,
+												"end": 192,
+												"typeName": {
+													"type": "Identifier",
+													"start": 191,
+													"end": 192,
+													"name": "D"
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Nested type arguments",
+							"start": 132,
+							"end": 156
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 236,
+					"end": 289,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 242,
+							"end": 288,
+							"id": {
+								"type": "Identifier",
+								"start": 242,
+								"end": 245,
+								"name": "fn3"
+							},
+							"init": {
+								"type": "ArrowFunctionExpression",
+								"start": 248,
+								"end": 288,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 272,
+										"end": 276,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 273,
+											"end": 276,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 275,
+												"end": 276,
+												"typeName": {
+													"type": "Identifier",
+													"start": 275,
+													"end": 276,
+													"name": "T"
+												}
+											}
+										}
+									},
+									{
+										"type": "Identifier",
+										"start": 278,
+										"end": 282,
+										"name": "b",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 279,
+											"end": 282,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 281,
+												"end": 282,
+												"typeName": {
+													"type": "Identifier",
+													"start": 281,
+													"end": 282,
+													"name": "U"
+												}
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "Identifier",
+									"start": 287,
+									"end": 288,
+									"name": "a"
+								},
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 248,
+									"end": 271,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 249,
+											"end": 250,
+											"name": "T"
+										},
+										{
+											"type": "TSTypeParameter",
+											"start": 252,
+											"end": 270,
+											"name": "U",
+											"constraint": {
+												"type": "TSTypeReference",
+												"start": 262,
+												"end": 266,
+												"typeName": {
+													"type": "Identifier",
+													"start": 262,
+													"end": 263,
+													"name": "A"
+												},
+												"typeArguments": {
+													"type": "TSTypeParameterInstantiation",
+													"start": 263,
+													"end": 266,
+													"params": [
+														{
+															"type": "TSTypeReference",
+															"start": 264,
+															"end": 265,
+															"typeName": {
+																"type": "Identifier",
+																"start": 264,
+																"end": 265,
+																"name": "T"
+															}
+														}
+													]
+												}
+											},
+											"default": {
+												"type": "TSTypeReference",
+												"start": 269,
+												"end": 270,
+												"typeName": {
+													"type": "Identifier",
+													"start": 269,
+													"end": 270,
+													"name": "B"
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A second type parameter",
+							"start": 208,
+							"end": 234
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 365,
+					"end": 412,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 371,
+							"end": 411,
+							"id": {
+								"type": "Identifier",
+								"start": 371,
+								"end": 374,
+								"name": "fn4"
+							},
+							"init": {
+								"type": "ArrowFunctionExpression",
+								"start": 377,
+								"end": 411,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 401,
+										"end": 405,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 402,
+											"end": 405,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 404,
+												"end": 405,
+												"typeName": {
+													"type": "Identifier",
+													"start": 404,
+													"end": 405,
+													"name": "T"
+												}
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "Identifier",
+									"start": 410,
+									"end": 411,
+									"name": "a"
+								},
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 377,
+									"end": 400,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 378,
+											"end": 399,
+											"name": "T",
+											"constraint": {
+												"type": "TSTypeReference",
+												"start": 388,
+												"end": 392,
+												"typeName": {
+													"type": "Identifier",
+													"start": 388,
+													"end": 389,
+													"name": "A"
+												},
+												"typeArguments": {
+													"type": "TSTypeParameterInstantiation",
+													"start": 389,
+													"end": 392,
+													"params": [
+														{
+															"type": "TSTypeReference",
+															"start": 390,
+															"end": 391,
+															"typeName": {
+																"type": "Identifier",
+																"start": 390,
+																"end": 391,
+																"name": "B"
+															}
+														}
+													]
+												}
+											},
+											"default": {
+												"type": "TSTypeReference",
+												"start": 395,
+												"end": 399,
+												"typeName": {
+													"type": "Identifier",
+													"start": 395,
+													"end": 396,
+													"name": "C"
+												},
+												"typeArguments": {
+													"type": "TSTypeParameterInstantiation",
+													"start": 396,
+													"end": 399,
+													"params": [
+														{
+															"type": "TSTypeReference",
+															"start": 397,
+															"end": 398,
+															"typeName": {
+																"type": "Identifier",
+																"start": 397,
+																"end": 398,
+																"name": "D"
+															}
+														}
+													]
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A default that ends in type arguments, ahead of the list's own close",
+							"start": 292,
+							"end": 363
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 473,
+					"end": 527,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 479,
+							"end": 526,
+							"id": {
+								"type": "Identifier",
+								"start": 479,
+								"end": 482,
+								"name": "fn5"
+							},
+							"init": {
+								"type": "ArrowFunctionExpression",
+								"start": 485,
+								"end": 526,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 516,
+										"end": 520,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 517,
+											"end": 520,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 519,
+												"end": 520,
+												"typeName": {
+													"type": "Identifier",
+													"start": 519,
+													"end": 520,
+													"name": "T"
+												}
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "Identifier",
+									"start": 525,
+									"end": 526,
+									"name": "a"
+								},
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 485,
+									"end": 515,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 486,
+											"end": 514,
+											"name": "T",
+											"constraint": {
+												"type": "TSFunctionType",
+												"start": 496,
+												"end": 510,
+												"parameters": [
+													{
+														"type": "Identifier",
+														"start": 497,
+														"end": 501,
+														"name": "a",
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 498,
+															"end": 501,
+															"typeAnnotation": {
+																"type": "TSTypeReference",
+																"start": 500,
+																"end": 501,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 500,
+																	"end": 501,
+																	"name": "A"
+																}
+															}
+														}
+													}
+												],
+												"typeAnnotation": {
+													"type": "TSTypeAnnotation",
+													"start": 503,
+													"end": 510,
+													"typeAnnotation": {
+														"type": "TSTypeReference",
+														"start": 506,
+														"end": 510,
+														"typeName": {
+															"type": "Identifier",
+															"start": 506,
+															"end": 507,
+															"name": "B"
+														},
+														"typeArguments": {
+															"type": "TSTypeParameterInstantiation",
+															"start": 507,
+															"end": 510,
+															"params": [
+																{
+																	"type": "TSTypeReference",
+																	"start": 508,
+																	"end": 509,
+																	"typeName": {
+																		"type": "Identifier",
+																		"start": 508,
+																		"end": 509,
+																		"name": "C"
+																	}
+																}
+															]
+														}
+													}
+												}
+											},
+											"default": {
+												"type": "TSTypeReference",
+												"start": 513,
+												"end": 514,
+												"typeName": {
+													"type": "Identifier",
+													"start": 513,
+													"end": 514,
+													"name": "D"
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A function type constraint, whose `=>` closes nothing",
+							"start": 415,
+							"end": 471
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 601,
+					"end": 668,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 607,
+							"end": 667,
+							"id": {
+								"type": "Identifier",
+								"start": 607,
+								"end": 610,
+								"name": "fn6"
+							},
+							"init": {
+								"type": "ArrowFunctionExpression",
+								"start": 613,
+								"end": 667,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 657,
+										"end": 661,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 658,
+											"end": 661,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 660,
+												"end": 661,
+												"typeName": {
+													"type": "Identifier",
+													"start": 660,
+													"end": 661,
+													"name": "T"
+												}
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "Identifier",
+									"start": 666,
+									"end": 667,
+									"name": "a"
+								},
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 613,
+									"end": 656,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 614,
+											"end": 655,
+											"name": "T",
+											"constraint": {
+												"type": "TSFunctionType",
+												"start": 624,
+												"end": 655,
+												"typeParameters": {
+													"type": "TSTypeParameterDeclaration",
+													"start": 624,
+													"end": 644,
+													"params": [
+														{
+															"type": "TSTypeParameter",
+															"start": 625,
+															"end": 643,
+															"name": "U",
+															"constraint": {
+																"type": "TSTypeReference",
+																"start": 635,
+																"end": 639,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 635,
+																	"end": 636,
+																	"name": "A"
+																},
+																"typeArguments": {
+																	"type": "TSTypeParameterInstantiation",
+																	"start": 636,
+																	"end": 639,
+																	"params": [
+																		{
+																			"type": "TSTypeReference",
+																			"start": 637,
+																			"end": 638,
+																			"typeName": {
+																				"type": "Identifier",
+																				"start": 637,
+																				"end": 638,
+																				"name": "B"
+																			}
+																		}
+																	]
+																}
+															},
+															"default": {
+																"type": "TSTypeReference",
+																"start": 642,
+																"end": 643,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 642,
+																	"end": 643,
+																	"name": "C"
+																}
+															}
+														}
+													]
+												},
+												"parameters": [
+													{
+														"type": "Identifier",
+														"start": 645,
+														"end": 649,
+														"name": "a",
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 646,
+															"end": 649,
+															"typeAnnotation": {
+																"type": "TSTypeReference",
+																"start": 648,
+																"end": 649,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 648,
+																	"end": 649,
+																	"name": "U"
+																}
+															}
+														}
+													}
+												],
+												"typeAnnotation": {
+													"type": "TSTypeAnnotation",
+													"start": 651,
+													"end": 655,
+													"typeAnnotation": {
+														"type": "TSTypeReference",
+														"start": 654,
+														"end": 655,
+														"typeName": {
+															"type": "Identifier",
+															"start": 654,
+															"end": 655,
+															"name": "U"
+														}
+													}
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A generic function type constraint, with a default in its own list",
+							"start": 530,
+							"end": 599
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 732,
+					"end": 786,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 738,
+							"end": 785,
+							"id": {
+								"type": "Identifier",
+								"start": 738,
+								"end": 740,
+								"name": "s1"
+							},
+							"init": {
+								"type": "ConditionalExpression",
+								"start": 743,
+								"end": 785,
+								"test": {
+									"type": "Identifier",
+									"start": 743,
+									"end": 744,
+									"name": "a"
+								},
+								"consequent": {
+									"type": "ArrowFunctionExpression",
+									"start": 747,
+									"end": 781,
+									"returnType": {
+										"type": "TSTypeAnnotation",
+										"start": 773,
+										"end": 776,
+										"typeAnnotation": {
+											"type": "TSTypeReference",
+											"start": 775,
+											"end": 776,
+											"typeName": {
+												"type": "Identifier",
+												"start": 775,
+												"end": 776,
+												"name": "D"
+											}
+										}
+									},
+									"id": null,
+									"expression": true,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 768,
+											"end": 772,
+											"name": "b",
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 769,
+												"end": 772,
+												"typeAnnotation": {
+													"type": "TSTypeReference",
+													"start": 771,
+													"end": 772,
+													"typeName": {
+														"type": "Identifier",
+														"start": 771,
+														"end": 772,
+														"name": "T"
+													}
+												}
+											}
+										}
+									],
+									"body": {
+										"type": "Identifier",
+										"start": 780,
+										"end": 781,
+										"name": "b"
+									},
+									"typeParameters": {
+										"type": "TSTypeParameterDeclaration",
+										"start": 747,
+										"end": 767,
+										"params": [
+											{
+												"type": "TSTypeParameter",
+												"start": 748,
+												"end": 766,
+												"name": "T",
+												"constraint": {
+													"type": "TSTypeReference",
+													"start": 758,
+													"end": 762,
+													"typeName": {
+														"type": "Identifier",
+														"start": 758,
+														"end": 759,
+														"name": "A"
+													},
+													"typeArguments": {
+														"type": "TSTypeParameterInstantiation",
+														"start": 759,
+														"end": 762,
+														"params": [
+															{
+																"type": "TSTypeReference",
+																"start": 760,
+																"end": 761,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 760,
+																	"end": 761,
+																	"name": "B"
+																}
+															}
+														]
+													}
+												},
+												"default": {
+													"type": "TSTypeReference",
+													"start": 765,
+													"end": 766,
+													"typeName": {
+														"type": "Identifier",
+														"start": 765,
+														"end": 766,
+														"name": "C"
+													}
+												}
+											}
+										]
+									}
+								},
+								"alternate": {
+									"type": "Identifier",
+									"start": 784,
+									"end": 785,
+									"name": "e"
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An annotated generic arrow in a conditional's consequent",
+							"start": 671,
+							"end": 730
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 823,
+					"end": 845,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 829,
+							"end": 844,
+							"id": {
+								"type": "Identifier",
+								"start": 829,
+								"end": 831,
+								"name": "s2"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 834,
+								"end": 844,
+								"left": {
+									"type": "BinaryExpression",
+									"start": 834,
+									"end": 839,
+									"left": {
+										"type": "Identifier",
+										"start": 834,
+										"end": 835,
+										"name": "a"
+									},
+									"operator": "<",
+									"right": {
+										"type": "Identifier",
+										"start": 838,
+										"end": 839,
+										"name": "b"
+									}
+								},
+								"operator": ">=",
+								"right": {
+									"type": "Identifier",
+									"start": 843,
+									"end": 844,
+									"name": "c"
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A `>=` that is the comparison",
+							"start": 789,
+							"end": 821
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 881,
+					"end": 905,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 887,
+							"end": 904,
+							"id": {
+								"type": "Identifier",
+								"start": 887,
+								"end": 889,
+								"name": "s3"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 892,
+								"end": 904,
+								"left": {
+									"type": "TSTypeAssertion",
+									"start": 892,
+									"end": 899,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 893,
+										"end": 897,
+										"typeName": {
+											"type": "Identifier",
+											"start": 893,
+											"end": 894,
+											"name": "A"
+										},
+										"typeArguments": {
+											"type": "TSTypeParameterInstantiation",
+											"start": 894,
+											"end": 897,
+											"params": [
+												{
+													"type": "TSTypeReference",
+													"start": 895,
+													"end": 896,
+													"typeName": {
+														"type": "Identifier",
+														"start": 895,
+														"end": 896,
+														"name": "B"
+													}
+												}
+											]
+										}
+									},
+									"expression": {
+										"type": "Identifier",
+										"start": 898,
+										"end": 899,
+										"name": "a"
+									}
+								},
+								"operator": ">=",
+								"right": {
+									"type": "Identifier",
+									"start": 903,
+									"end": 904,
+									"name": "b"
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A `>=` past a type assertion",
+							"start": 848,
+							"end": 879
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 932,
+					"end": 982,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 938,
+							"end": 981,
+							"id": {
+								"type": "Identifier",
+								"start": 938,
+								"end": 941,
+								"name": "fn7"
+							},
+							"init": {
+								"type": "ArrowFunctionExpression",
+								"start": 944,
+								"end": 981,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 950,
+									"end": 970,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 951,
+											"end": 969,
+											"name": "T",
+											"constraint": {
+												"type": "TSTypeReference",
+												"start": 961,
+												"end": 965,
+												"typeName": {
+													"type": "Identifier",
+													"start": 961,
+													"end": 962,
+													"name": "A"
+												},
+												"typeArguments": {
+													"type": "TSTypeParameterInstantiation",
+													"start": 962,
+													"end": 965,
+													"params": [
+														{
+															"type": "TSTypeReference",
+															"start": 963,
+															"end": 964,
+															"typeName": {
+																"type": "Identifier",
+																"start": 963,
+																"end": 964,
+																"name": "B"
+															}
+														}
+													]
+												}
+											},
+											"default": {
+												"type": "TSTypeReference",
+												"start": 968,
+												"end": 969,
+												"typeName": {
+													"type": "Identifier",
+													"start": 968,
+													"end": 969,
+													"name": "C"
+												}
+											}
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 971,
+										"end": 975,
+										"name": "a",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 972,
+											"end": 975,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 974,
+												"end": 975,
+												"typeName": {
+													"type": "Identifier",
+													"start": 974,
+													"end": 975,
+													"name": "T"
+												}
+											}
+										}
+									}
+								],
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": true,
+								"body": {
+									"type": "Identifier",
+									"start": 980,
+									"end": 981,
+									"name": "a"
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Async generic arrow",
+							"start": 908,
+							"end": 930
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
