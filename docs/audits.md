@@ -186,7 +186,7 @@ that class).
 
 ## Gap-Injection Audit (`gaps:audit`)
 
-Full reference — flags, the ratchet, reading a finding, triage + re-pin workflow, scope: **[gap_audit.md](./gap_audit.md)**. Design rationale (why byte offsets and not tokens, why the ledger is the oracle, why five payloads) lives in the `gap_audit` module docs.
+Full reference — flags, the ratchet, reading a finding, triage + re-pin workflow, scope: **[gap_audit.md](./gap_audit.md)**. Design rationale (why byte offsets and not tokens, why the ledger is the oracle, why the payload set is plural) lives in the `gap_audit` module docs.
 
 ```bash
 cargo run --profile corpus -p tsv_debug --features _internal_audits gap_audit   # tests/fixtures
@@ -202,7 +202,7 @@ gaps no fixture covered were found BY HAND, all green on every gate). Pure Rust,
 snapshot of every shape `tests/fixtures` produces, every line a KNOWN BUG, the file shrinking
 is the goal. A shape not on the list, one on it that no longer fires, or any PANIC, FAILS.
 `--limit`/`--payload`/`--all-bytes`/a path narrow a run, so they skip the ratchet and refuse
-`--update`. ~37 s over `tests/fixtures`.
+`--update`. ~165 s over `tests/fixtures` on a laptop.
 
 Three detectors ride the one format, all ratcheted: the ledger's DROPPED / DOUBLE-PRINTED; the
 swallow check's SWALLOW — lost CODE, to which the print-once ledger is structurally blind (the

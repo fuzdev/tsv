@@ -85,7 +85,8 @@
 //! still never lexed as `Comment`s at all — outside the model by construction. So this
 //! speaks for both comment models — the detached class that bit us eight times and the
 //! tree-carried AST-node one — but not for CSS values. CSS also has no line comments, so the
-//! `line` payload is inert in a `.css` file (harmless: it simply never registers).
+//! `line` and `line_separator` payloads are inert in a `.css` file (harmless: they simply
+//! never register).
 //!
 //! It also inherits **[`code_regions`]' reach**: a gap
 //! the region walk doesn't name is a gap never probed. Today that means a `.svelte` file's
@@ -207,8 +208,8 @@ pub struct GapAuditCommand {
     #[argh(switch)]
     all_bytes: bool,
 
-    /// only inject this payload (block | line | jsdoc_cast | annotation | multiline);
-    /// default: all five
+    /// only inject this payload (block | line | line_separator | jsdoc_cast | annotation |
+    /// multiline); default: all of them
     #[argh(option)]
     payload: Option<String>,
 
@@ -245,6 +246,12 @@ enum Payload {
     /// A line comment — never owned (`owned ⇒ is_block`), and rides the `line_suffix`
     /// hoist-to-EOL path instead.
     Line,
+    /// A line comment ended by U+2028 LINE SEPARATOR — the same comment to the lexer, and a
+    /// different one to any scan of the source text that ends a `//` at `\n` alone: that scan
+    /// reads the code behind the comment as comment text, and misses the token it was sent
+    /// for. U+2029 has no payload of its own: the scans test the two as one class, and the
+    /// fixtures hold both.
+    LineSeparator,
     /// A JSDoc type cast — one of the **two** remaining content checks besides the
     /// format-ignore directives (`is_jsdoc_type_cast_comment`), which governs paren
     /// retention by building a `CommentBoundPair` node that prints the comment itself (and,
@@ -262,9 +269,10 @@ enum Payload {
 }
 
 impl Payload {
-    const ALL: [Payload; 5] = [
+    const ALL: [Payload; 6] = [
         Self::Block,
         Self::Line,
+        Self::LineSeparator,
         Self::JsdocCast,
         Self::Annotation,
         Self::Multiline,
@@ -277,6 +285,10 @@ impl Payload {
             // rest of the author's line — `x// c⏎ + 1` is a line comment in a gap, while
             // `x// c + 1` is a line comment that ate an operand.
             Self::Line => "// c\n",
+            // Long enough to matter to a scan that falls back to a POSITION in the gap (its
+            // midpoint, say): a comment shorter than the token behind it can land on the
+            // right side of a wrong answer.
+            Self::LineSeparator => "// comment\u{2028}",
             Self::Block => "/* c */",
             Self::JsdocCast => "/** @type {T} */",
             Self::Annotation => "/* @__PURE__ */",
@@ -288,6 +300,7 @@ impl Payload {
         match self {
             Self::Block => "block",
             Self::Line => "line",
+            Self::LineSeparator => "line_separator",
             Self::JsdocCast => "jsdoc_cast",
             Self::Annotation => "annotation",
             Self::Multiline => "multiline",
