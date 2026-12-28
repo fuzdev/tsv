@@ -1055,19 +1055,21 @@ impl<'a> Printer<'a> {
     /// Like `try_print_inline_comments`, but a declaration ends with its own `\n`:
     /// pull that newline back before trailing the first same-line comment, then
     /// re-add it after. Delegates the per-comment loop so the two stay in lockstep.
+    ///
+    /// The line is the `;`'s, which can stand below the value (`a: b⏎; /* c */`).
     fn try_print_inline_comments_after_decl(
         &mut self,
         children: &[CssBlockChild],
         current_idx: usize,
-        prev_end: u32,
+        decl_end: u32,
     ) -> usize {
         // Only a same-line comment trails the declaration; if the next child isn't
         // one, leave the declaration's trailing newline in place.
-        let has_inline = matches!(
-            children.get(current_idx + 1),
-            Some(CssBlockChild::Comment(next)) if self.is_same_line(prev_end, next.span.start)
-        );
-        if !has_inline {
+        let Some(CssBlockChild::Comment(next)) = children.get(current_idx + 1) else {
+            return 0;
+        };
+        let prev_end = self.end_after_semicolon(decl_end);
+        if !self.is_same_line(prev_end, next.span.start) {
             return 0;
         }
 

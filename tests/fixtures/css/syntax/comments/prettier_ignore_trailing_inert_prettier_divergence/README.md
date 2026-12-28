@@ -6,7 +6,8 @@ at-rule, alone or two in a row — is **inert**: the next declaration or rule fo
 Prettier honors it: its CSS printer freezes any node whose previous sibling is a `prettier-ignore`
 comment, wherever that comment sits on its line, so it freezes the declaration or rule that follows.
 `prettier_variant_frozen.svelte` holds that form, which prettier keeps and tsv normalizes to
-`input.svelte`. A directive trailing a block's last declaration freezes nothing on either side.
+`input.svelte`. The line that counts is the `;`'s: a directive beside a `;` on a line of its own, below
+the value, is trailing it too. A directive trailing a block's last declaration freezes nothing on either side.
 
 ## Reason
 

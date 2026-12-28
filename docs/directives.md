@@ -121,6 +121,9 @@ before a declaration or at-rule in a block body) is likewise not the inert glued
 above: there is nothing ahead of it on the line, so it freezes that construct, as prettier does,
 and both formatters move the directive onto a line of its own, so a second pass changes nothing
 ([css/syntax/comments/prettier_ignore_glued](../tests/fixtures/css/syntax/comments/prettier_ignore_glued/)).
+A frozen CSS declaration keeps its `;` as written: the gap ahead of it, a `;` on a line of its own,
+and no `;` at all behind the last declaration of a block
+([css/syntax/comments/prettier_ignore_semicolon](../tests/fixtures/css/syntax/comments/prettier_ignore_semicolon/)).
 A CSS directive trailing a declaration's `;` or a rule's `}` stays inert, as the bullet above
 says, though prettier freezes the declaration or rule after it: here a construct precedes the
 directive on its line, and freezing the one below would point the opposite way to a directive

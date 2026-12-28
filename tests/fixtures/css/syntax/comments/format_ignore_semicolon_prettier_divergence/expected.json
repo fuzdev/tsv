@@ -1,0 +1,303 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 527,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 307,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 75,
+							"end": 84,
+							"property": "b",
+							"value": "c"
+						},
+						{
+							"type": "Declaration",
+							"start": 139,
+							"end": 148,
+							"property": "b",
+							"value": "c"
+						},
+						{
+							"type": "Declaration",
+							"start": 202,
+							"end": 222,
+							"property": "b",
+							"value": "c  !important"
+						},
+						{
+							"type": "Declaration",
+							"start": 286,
+							"end": 295,
+							"property": "b",
+							"value": "c"
+						},
+						{
+							"type": "Declaration",
+							"start": 299,
+							"end": 303,
+							"property": "b",
+							"value": "c"
+						}
+					]
+				},
+				"start": 9,
+				"end": 307
+			},
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 357,
+					"end": 358,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 357,
+							"end": 358,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 357,
+											"end": 358
+										}
+									],
+									"start": 357,
+									"end": 358
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 359,
+					"end": 394,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 385,
+							"end": 393,
+							"property": "b",
+							"value": "c"
+						}
+					]
+				},
+				"start": 357,
+				"end": 394
+			},
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 396,
+					"end": 397,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 396,
+							"end": 397,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 396,
+											"end": 397
+										}
+									],
+									"start": 396,
+									"end": 397
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 398,
+					"end": 435,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 426,
+							"end": 434,
+							"property": "b",
+							"value": "c"
+						}
+					]
+				},
+				"start": 396,
+				"end": 435
+			},
+			{
+				"type": "Atrule",
+				"start": 437,
+				"end": 518,
+				"name": "font-face",
+				"prelude": "",
+				"block": {
+					"type": "Block",
+					"start": 448,
+					"end": 518,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 474,
+							"end": 483,
+							"property": "b",
+							"value": "c"
+						},
+						{
+							"type": "Declaration",
+							"start": 509,
+							"end": 517,
+							"property": "b",
+							"value": "c"
+						}
+					]
+				}
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " spaces ahead of the semicolon ",
+				"start": 15,
+				"end": 50
+			},
+			{
+				"type": "CSSComment",
+				"value": " format-ignore ",
+				"start": 53,
+				"end": 72
+			},
+			{
+				"type": "CSSComment",
+				"value": " on a line of its own ",
+				"start": 88,
+				"end": 114
+			},
+			{
+				"type": "CSSComment",
+				"value": " format-ignore ",
+				"start": 117,
+				"end": 136
+			},
+			{
+				"type": "CSSComment",
+				"value": " behind `!important` ",
+				"start": 152,
+				"end": 177
+			},
+			{
+				"type": "CSSComment",
+				"value": " format-ignore ",
+				"start": 180,
+				"end": 199
+			},
+			{
+				"type": "CSSComment",
+				"value": " the prettier-ignore control ",
+				"start": 226,
+				"end": 259
+			},
+			{
+				"type": "CSSComment",
+				"value": " prettier-ignore ",
+				"start": 262,
+				"end": 283
+			},
+			{
+				"type": "CSSComment",
+				"value": " the last declaration, with no semicolon ",
+				"start": 310,
+				"end": 355
+			},
+			{
+				"type": "CSSComment",
+				"value": " format-ignore ",
+				"start": 363,
+				"end": 382
+			},
+			{
+				"type": "CSSComment",
+				"value": " prettier-ignore ",
+				"start": 402,
+				"end": 423
+			},
+			{
+				"type": "CSSComment",
+				"value": " format-ignore ",
+				"start": 452,
+				"end": 471
+			},
+			{
+				"type": "CSSComment",
+				"value": " format-ignore ",
+				"start": 487,
+				"end": 506
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 519,
+			"styles": "\n\ta {\n\t\t/* spaces ahead of the semicolon */\n\t\t/* format-ignore */\n\t\tb:   c   ;\n\t\t/* on a line of its own */\n\t\t/* format-ignore */\n\t\tb:   c\n\t\t;\n\t\t/* behind `!important` */\n\t\t/* format-ignore */\n\t\tb:   c  !important  ;\n\t\t/* the prettier-ignore control */\n\t\t/* prettier-ignore */\n\t\tb:   c   ;\n\t\tb: c;\n\t}\n\n\t/* the last declaration, with no semicolon */\n\ta {\n\t\t/* format-ignore */\n\t\tb:   c\n\t}\n\ta {\n\t\t/* prettier-ignore */\n\t\tb:   c\n\t}\n\t@font-face {\n\t\t/* format-ignore */\n\t\tb:   c   ;\n\t\t/* format-ignore */\n\t\tb:   c\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 528,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}

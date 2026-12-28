@@ -281,30 +281,50 @@ impl<'a> Printer<'a> {
         });
     }
 
-    /// Emit a format-ignored declaration verbatim from source, through its last token — the
-    /// value's, or the `!important` tail's (the keyword or a comment after it), which the
-    /// span stops short of — so the tail is the author's bytes too (`a:!important/* c */`),
-    /// and only the `;` is regenerated. Shared by the rule and at-rule block loops.
+    /// Emit a format-ignored declaration verbatim from source, through its `;` or, where the
+    /// block ends without one, through its last token: the value's, or the `!important` tail's
+    /// (the keyword or a comment after it), which the span stops short of. Nothing is added
+    /// but the line's end. Shared by the rule and at-rule block loops.
     pub(super) fn write_format_ignore_declaration(&mut self, decl: &ast::CssDeclaration) {
-        let end = match decl.important_end {
-            Some(important_end) => {
-                // Past the tail's trivia to the terminator, then back over its whitespace.
-                let from = important_end as usize;
-                let terminator = crate::comments::skip_trivia_forward(
-                    self.source.as_bytes(),
-                    from,
-                    self.source.len(),
-                );
-                let tail = self.source[from..terminator].trim_end_matches(|c: char| {
-                    c.is_ascii() && crate::lexer::is_ascii_css_whitespace(c as u8)
-                });
-                important_end + tail.len() as u32
-            }
-            None => decl.span.end,
+        let through_semicolon = self.end_after_semicolon(decl.span.end);
+        let end = if through_semicolon > decl.span.end {
+            through_semicolon
+        } else {
+            self.unterminated_declaration_end(decl)
         };
         self.write_indent();
         self.write_verbatim_span(self.frozen_slice_span(Span::new(decl.span.start, end)));
-        self.write(";\n");
+        self.write("\n");
+    }
+
+    /// Where the text of a declaration with no `;` ends, the whitespace ahead of the block's
+    /// `}` left out.
+    ///
+    /// The value's own end already leaves it out, and is not trimmed again: a value can end in
+    /// a space of its own, one a `\` escapes (`a: b\ `). Only an empty value holds nothing
+    /// else, read in the value's own whitespace: a vertical tab, which the lexer skips, is
+    /// content here.
+    fn unterminated_declaration_end(&self, decl: &ast::CssDeclaration) -> u32 {
+        if let Some(important_end) = decl.important_end {
+            // Past the tail's trivia to the terminator, then back over its whitespace.
+            let from = important_end as usize;
+            let terminator = crate::comments::skip_trivia_forward(
+                self.source.as_bytes(),
+                from,
+                self.source.len(),
+            );
+            let tail = self.source[from..terminator].trim_end_matches(|c: char| {
+                c.is_ascii() && crate::lexer::is_ascii_css_whitespace(c as u8)
+            });
+            return important_end + tail.len() as u32;
+        }
+        let value_start = decl.colon_offset + 1;
+        let value = &self.source[value_start as usize..decl.span.end_usize()];
+        if value.chars().all(crate::whitespace::is_css_whitespace) {
+            value_start
+        } else {
+            decl.span.end
+        }
     }
 
     /// Check if any value in a list requires one-per-line formatting

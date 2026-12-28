@@ -1,0 +1,279 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 0,
+		"end": 266,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 9,
+					"end": 10,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 9,
+							"end": 10,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "a",
+											"start": 9,
+											"end": 10
+										}
+									],
+									"start": 9,
+									"end": 10
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 11,
+					"end": 178,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 15,
+							"end": 19,
+							"property": "b",
+							"value": "c"
+						},
+						{
+							"type": "Declaration",
+							"start": 31,
+							"end": 35,
+							"property": "b",
+							"value": "c"
+						},
+						{
+							"type": "Declaration",
+							"start": 65,
+							"end": 77,
+							"property": "b",
+							"value": "c"
+						},
+						{
+							"type": "Declaration",
+							"start": 89,
+							"end": 95,
+							"property": "--b",
+							"value": "c"
+						},
+						{
+							"type": "Declaration",
+							"start": 107,
+							"end": 122,
+							"property": "b",
+							"value": "c,\n\t\t\td e"
+						},
+						{
+							"type": "Declaration",
+							"start": 134,
+							"end": 138,
+							"property": "b",
+							"value": "c"
+						},
+						{
+							"type": "Declaration",
+							"start": 153,
+							"end": 157,
+							"property": "b",
+							"value": "c"
+						},
+						{
+							"type": "Declaration",
+							"start": 170,
+							"end": 174,
+							"property": "b",
+							"value": "c"
+						}
+					]
+				},
+				"start": 9,
+				"end": 178
+			},
+			{
+				"type": "Atrule",
+				"start": 181,
+				"end": 212,
+				"name": "font-face",
+				"prelude": "",
+				"block": {
+					"type": "Block",
+					"start": 192,
+					"end": 212,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 196,
+							"end": 200,
+							"property": "b",
+							"value": "c"
+						}
+					]
+				}
+			},
+			{
+				"type": "Atrule",
+				"start": 215,
+				"end": 257,
+				"name": "media",
+				"prelude": "(a)",
+				"block": {
+					"type": "Block",
+					"start": 226,
+					"end": 257,
+					"children": [
+						{
+							"type": "Rule",
+							"prelude": {
+								"type": "SelectorList",
+								"start": 230,
+								"end": 231,
+								"children": [
+									{
+										"type": "ComplexSelector",
+										"start": 230,
+										"end": 231,
+										"children": [
+											{
+												"type": "RelativeSelector",
+												"combinator": null,
+												"selectors": [
+													{
+														"type": "TypeSelector",
+														"name": "b",
+														"start": 230,
+														"end": 231
+													}
+												],
+												"start": 230,
+												"end": 231
+											}
+										]
+									}
+								]
+							},
+							"block": {
+								"type": "Block",
+								"start": 232,
+								"end": 254,
+								"children": [
+									{
+										"type": "Declaration",
+										"start": 237,
+										"end": 241,
+										"property": "c",
+										"value": "d"
+									}
+								]
+							},
+							"start": 230,
+							"end": 254
+						}
+					]
+				}
+			}
+		],
+		"comments": [
+			{
+				"type": "CSSComment",
+				"value": " d ",
+				"start": 21,
+				"end": 28
+			},
+			{
+				"type": "CSSComment",
+				"value": " d ",
+				"start": 37,
+				"end": 44
+			},
+			{
+				"type": "CSSComment",
+				"value": " e ",
+				"start": 45,
+				"end": 52
+			},
+			{
+				"type": "CSSComment",
+				"value": " f ",
+				"start": 55,
+				"end": 62
+			},
+			{
+				"type": "CSSComment",
+				"value": " d ",
+				"start": 70,
+				"end": 77,
+				"position": 2
+			},
+			{
+				"type": "CSSComment",
+				"value": " e ",
+				"start": 79,
+				"end": 86
+			},
+			{
+				"type": "CSSComment",
+				"value": " d ",
+				"start": 97,
+				"end": 104
+			},
+			{
+				"type": "CSSComment",
+				"value": " f ",
+				"start": 124,
+				"end": 131
+			},
+			{
+				"type": "CSSComment",
+				"value": " d ",
+				"start": 142,
+				"end": 149
+			},
+			{
+				"type": "CSSComment",
+				"value": " d ",
+				"start": 159,
+				"end": 166
+			},
+			{
+				"type": "CSSComment",
+				"value": " d ",
+				"start": 202,
+				"end": 209
+			},
+			{
+				"type": "CSSComment",
+				"value": " e ",
+				"start": 243,
+				"end": 250
+			}
+		],
+		"content": {
+			"start": 7,
+			"end": 258,
+			"styles": "\n\ta {\n\t\tb: c; /* d */\n\t\tb: c; /* d */ /* e */\n\t\t/* f */\n\t\tb: c /* d */; /* e */\n\t\t--b: c; /* d */\n\t\tb:\n\t\t\tc,\n\t\t\td e; /* f */\n\t\tb: c;\n\t\t/* d */\n\n\t\tb: c; /* d */\n\n\t\tb: c;\n\t}\n\n\t@font-face {\n\t\tb: c; /* d */\n\t}\n\n\t@media (a) {\n\t\tb {\n\t\t\tc: d; /* e */\n\t\t}\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 267,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": []
+}
