@@ -15,7 +15,7 @@ use crate::printer::types::{
 };
 use crate::printer::{
     CommentFilter, CommentSpacing, CommentVec, ContinuationValue, HeritageKeyword, LeadingGlue,
-    MemberAnchor, MemberBlankScan, MemberBody, MemberFloor, MemberFreeze, MemberSeam, ParenContext,
+    MemberAnchor, MemberBlankScan, MemberBody, MemberFloor, MemberSeam, ParenContext,
 };
 use smallvec::smallvec;
 use tsv_lang::Span;
@@ -1248,7 +1248,6 @@ impl<'a> Printer<'a> {
                 has_comments: self.has_comments_on_page_between(body_start, body_end),
                 delimiter_pull_pos,
                 blank_scan: MemberBlankScan::PastComments,
-                freeze: MemberFreeze::Span,
                 seam: MemberSeam::Whole {
                     floor: MemberFloor::MemberEnd,
                 },

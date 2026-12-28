@@ -339,8 +339,9 @@ more defensible:
   both heads —
   [object property head](../tests/fixtures/typescript/expressions/objects/value_prettier_ignore_trailing_head_prettier_divergence/)
 - `format-ignore` on a union member — ◆design_choice — tsv honors `// format-ignore` at the
-  member position identically to `// prettier-ignore`; prettier recognizes only its own
-  family and reformats the member (paired with a `prettier-ignore` control) —
+  member position, and at a member of an object type in the union, identically to
+  `// prettier-ignore`; prettier recognizes only its own family and reformats the member
+  (paired with a `prettier-ignore` control) —
   [union format-ignore](../tests/fixtures/typescript/types/union_format_ignore_prettier_divergence/)
 - Frozen member with a paren-**shell** comment — ◆comment_preservation — a frozen
   **redundant**-paren member whose shell holds a comment (`(/* keep */ a1)`) is kept

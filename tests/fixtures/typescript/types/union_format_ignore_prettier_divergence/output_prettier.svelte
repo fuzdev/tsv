@@ -8,4 +8,14 @@
 	type B =
 		// prettier-ignore
 		(c1&c2) | (d1 & d2);
+
+	// a member of an object type in the union, with the control beside it
+	type C =
+		| {
+				// format-ignore
+				a: 1;
+				// prettier-ignore
+				b:   2;
+		  }
+		| { c: 3 };
 </script>

@@ -43,36 +43,17 @@ pub(crate) enum MemberBlankScan {
     PastComments,
 }
 
-/// What an honored `prettier-ignore` in a member's leading gap emits verbatim.
-///
-/// Every family that honors the directive freezes the member's whole span, its
-/// separator included and as authored (`a:  1,`, `a:  1⏎;`, or none at all), so the
-/// walk emits no separator of its own after a frozen member: a type-literal member
-/// leaves its [`MemberSeam::AroundSeparator`] seam for the interface's
-/// [`MemberSeam::Whole`] one there.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub(crate) enum MemberFreeze {
-    /// No freeze arm at all — the alignment walk (a union-member / parenthesized-
-    /// intersection object type), which has never honored a directive here.
-    ///
-    /// TODO: this one is a KNOWN BUG rather than a family fact — it is the
-    /// `UNHONORED TSTypeLiteral.members` line in
-    /// `crates/tsv_debug/src/cli/commands/ignore_audit_known.txt`, and the plain type
-    /// literal next door honors the same directive through [`Self::Span`]. Named here so
-    /// the walk's shape does not hide it; switching this arm to `Span` is the fix, and it
-    /// needs its own fixture plus an `npm run ignore:audit:update` re-pin.
-    Never,
-    /// The member's whole span, its terminator included — except a member whose
-    /// [`MemberAnchor::terminated`] is set (a class property), which prints as a frozen
-    /// statement does: its content, then a `;` whether or not the author wrote one
-    /// ([`Printer::frozen_terminated_slice`]), prettier's `nodeTypesWithContentEnd` reading
-    /// of an ignored class property.
-    Span,
-}
-
 /// What the member walk asks of each member besides its span: where its trailing run opens
-/// (`anchor`), and whether a freeze over it prints a `;` after its content
-/// (`terminated`, read under [`MemberFreeze::Span`]).
+/// (`anchor`), and what an honored `prettier-ignore` in its leading gap emits verbatim
+/// (`terminated`).
+///
+/// Unset, that is the member's whole span, its separator included and as authored (`a:  1,`,
+/// `a:  1⏎;`, or none at all), so the walk emits no separator of its own after it: a frozen
+/// type-literal member leaves its [`MemberSeam::AroundSeparator`] seam for the interface's
+/// [`MemberSeam::Whole`] one. Set, the member (a class property) prints as a frozen statement
+/// does: its content, then a `;` whether or not the author wrote one
+/// ([`Printer::frozen_terminated_slice`]), prettier's `nodeTypesWithContentEnd` reading of an
+/// ignored class property.
 #[derive(Clone, Copy)]
 pub(crate) struct MemberAnchor {
     pub anchor: u32,
@@ -148,7 +129,6 @@ pub(crate) struct MemberBody {
     pub has_comments: bool,
     pub delimiter_pull_pos: Option<u32>,
     pub blank_scan: MemberBlankScan,
-    pub freeze: MemberFreeze,
     pub seam: MemberSeam,
 }
 
@@ -244,12 +224,10 @@ impl<'a> Printer<'a> {
             self.push_leading_comments_before(parts, &leading, member_start);
 
             // A preceding format-ignore directive keeps the member's source verbatim, over
-            // the extent the family named ([`MemberBody::freeze`]).
+            // the extent its [`MemberAnchor`] names.
             let MemberAnchor { anchor, terminated } = seam_anchor(member);
             let mut deferred = DocBuf::new();
-            let frozen = body.has_comments
-                && !matches!(body.freeze, MemberFreeze::Never)
-                && self.member_gap_frozen(prev_end, member_start);
+            let frozen = body.has_comments && self.member_gap_frozen(prev_end, member_start);
             // The gap ahead of a property's own `;` is this walk's once it holds the next
             // member's directive, so everything below reads the property as ending above it.
             let printed_span = if terminated && body.has_comments {

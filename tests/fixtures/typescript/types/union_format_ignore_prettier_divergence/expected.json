@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 317,
+	"end": 494,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -33,17 +33,35 @@
 			"value": " prettier-ignore",
 			"start": 265,
 			"end": 283
+		},
+		{
+			"type": "Line",
+			"value": " a member of an object type in the union, with the control beside it",
+			"start": 309,
+			"end": 379
+		},
+		{
+			"type": "Line",
+			"value": " format-ignore",
+			"start": 400,
+			"end": 416
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 433,
+			"end": 451
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 316,
+		"end": 493,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 307,
+			"end": 484,
 			"body": [
 				{
 					"type": "TSTypeAliasDeclaration",
@@ -246,6 +264,149 @@
 							"value": " control: // prettier-ignore is honored by both tools, so it is unchanged in output_prettier",
 							"start": 158,
 							"end": 252
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 381,
+					"end": 483,
+					"id": {
+						"type": "Identifier",
+						"start": 386,
+						"end": 387,
+						"name": "C"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 392,
+						"end": 482,
+						"types": [
+							{
+								"type": "TSTypeLiteral",
+								"start": 394,
+								"end": 469,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 421,
+										"end": 428,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 421,
+											"end": 422,
+											"name": "a"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 422,
+											"end": 427,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 426,
+												"end": 427,
+												"literal": {
+													"type": "Literal",
+													"start": 426,
+													"end": 427,
+													"value": 1,
+													"raw": "1"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " format-ignore",
+												"start": 400,
+												"end": 416
+											}
+										]
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 456,
+										"end": 463,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 456,
+											"end": 457,
+											"name": "b"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 457,
+											"end": 462,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 461,
+												"end": 462,
+												"literal": {
+													"type": "Literal",
+													"start": 461,
+													"end": 462,
+													"value": 2,
+													"raw": "2"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 433,
+												"end": 451
+											}
+										]
+									}
+								]
+							},
+							{
+								"type": "TSTypeLiteral",
+								"start": 474,
+								"end": 482,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 476,
+										"end": 480,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 476,
+											"end": 477,
+											"name": "c"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 477,
+											"end": 480,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 479,
+												"end": 480,
+												"literal": {
+													"type": "Literal",
+													"start": 479,
+													"end": 480,
+													"value": 3,
+													"raw": "3"
+												}
+											}
+										}
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a member of an object type in the union, with the control beside it",
+							"start": 309,
+							"end": 379
 						}
 					]
 				}

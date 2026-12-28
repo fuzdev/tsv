@@ -1,0 +1,2805 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 2430,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a directive above a member of an object type in a union freezes that member alone",
+			"start": 20,
+			"end": 104
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 125,
+			"end": 143
+		},
+		{
+			"type": "Line",
+			"value": " a later member, the object type last in the union",
+			"start": 187,
+			"end": 239
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 283,
+			"end": 301
+		},
+		{
+			"type": "Line",
+			"value": " a block comment, with a blank line after the frozen member",
+			"start": 332,
+			"end": 393
+		},
+		{
+			"type": "Block",
+			"value": " prettier-ignore ",
+			"start": 414,
+			"end": 435
+		},
+		{
+			"type": "Line",
+			"value": " each kind of member",
+			"start": 480,
+			"end": 502
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 523,
+			"end": 541
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 568,
+			"end": 586
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 612,
+			"end": 630
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 656,
+			"end": 674
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 704,
+			"end": 722
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 745,
+			"end": 763
+		},
+		{
+			"type": "Line",
+			"value": " the separator is frozen as written: a comma, on a line of its own, behind a comment, left out",
+			"start": 816,
+			"end": 912
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 933,
+			"end": 951
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 968,
+			"end": 986
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1008,
+			"end": 1026
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 1038,
+			"end": 1045
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1052,
+			"end": 1070
+		},
+		{
+			"type": "Line",
+			"value": " a member over two lines keeps its own indentation",
+			"start": 1103,
+			"end": 1155
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1176,
+			"end": 1194
+		},
+		{
+			"type": "Line",
+			"value": " a comment after the frozen member, and one between the directive and the member",
+			"start": 1246,
+			"end": 1328
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1349,
+			"end": 1367
+		},
+		{
+			"type": "Line",
+			"value": " c",
+			"start": 1380,
+			"end": 1384
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1389,
+			"end": 1407
+		},
+		{
+			"type": "Line",
+			"value": " d",
+			"start": 1412,
+			"end": 1416
+		},
+		{
+			"type": "Line",
+			"value": " a member that is itself a union of object types",
+			"start": 1460,
+			"end": 1510
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1531,
+			"end": 1549
+		},
+		{
+			"type": "Line",
+			"value": " an object type inside the member's object type",
+			"start": 1612,
+			"end": 1661
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1701,
+			"end": 1719
+		},
+		{
+			"type": "Line",
+			"value": " an intersection in parens",
+			"start": 1795,
+			"end": 1823
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1849,
+			"end": 1867
+		},
+		{
+			"type": "Line",
+			"value": " a union in parens, inside an intersection",
+			"start": 1905,
+			"end": 1949
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 1980,
+			"end": 1998
+		},
+		{
+			"type": "Line",
+			"value": " an annotation and a type argument",
+			"start": 2043,
+			"end": 2079
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 2111,
+			"end": 2129
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 2188,
+			"end": 2206
+		},
+		{
+			"type": "Line",
+			"value": " a nullable object type, and one that is no union member",
+			"start": 2240,
+			"end": 2298
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 2313,
+			"end": 2331
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 2379,
+			"end": 2397
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 2429,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 2420,
+			"body": [
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 106,
+					"end": 185,
+					"id": {
+						"type": "Identifier",
+						"start": 111,
+						"end": 112,
+						"name": "A"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 117,
+						"end": 184,
+						"types": [
+							{
+								"type": "TSTypeLiteral",
+								"start": 119,
+								"end": 171,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 148,
+										"end": 155,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 148,
+											"end": 149,
+											"name": "a"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 149,
+											"end": 154,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 153,
+												"end": 154,
+												"literal": {
+													"type": "Literal",
+													"start": 153,
+													"end": 154,
+													"value": 1,
+													"raw": "1"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 125,
+												"end": 143
+											}
+										]
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 160,
+										"end": 165,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 160,
+											"end": 161,
+											"name": "b"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 161,
+											"end": 164,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 163,
+												"end": 164,
+												"literal": {
+													"type": "Literal",
+													"start": 163,
+													"end": 164,
+													"value": 2,
+													"raw": "2"
+												}
+											}
+										}
+									}
+								]
+							},
+							{
+								"type": "TSTypeLiteral",
+								"start": 176,
+								"end": 184,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 178,
+										"end": 182,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 178,
+											"end": 179,
+											"name": "c"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 179,
+											"end": 182,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 181,
+												"end": 182,
+												"literal": {
+													"type": "Literal",
+													"start": 181,
+													"end": 182,
+													"value": 3,
+													"raw": "3"
+												}
+											}
+										}
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a directive above a member of an object type in a union freezes that member alone",
+							"start": 20,
+							"end": 104
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 241,
+					"end": 330,
+					"id": {
+						"type": "Identifier",
+						"start": 246,
+						"end": 247,
+						"name": "B"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 252,
+						"end": 329,
+						"types": [
+							{
+								"type": "TSTypeLiteral",
+								"start": 254,
+								"end": 262,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 256,
+										"end": 260,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 256,
+											"end": 257,
+											"name": "a"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 257,
+											"end": 260,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 259,
+												"end": 260,
+												"literal": {
+													"type": "Literal",
+													"start": 259,
+													"end": 260,
+													"value": 1,
+													"raw": "1"
+												}
+											}
+										}
+									}
+								]
+							},
+							{
+								"type": "TSTypeLiteral",
+								"start": 267,
+								"end": 329,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 273,
+										"end": 278,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 273,
+											"end": 274,
+											"name": "b"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 274,
+											"end": 277,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 276,
+												"end": 277,
+												"literal": {
+													"type": "Literal",
+													"start": 276,
+													"end": 277,
+													"value": 2,
+													"raw": "2"
+												}
+											}
+										}
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 306,
+										"end": 313,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 306,
+											"end": 307,
+											"name": "c"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 307,
+											"end": 312,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 311,
+												"end": 312,
+												"literal": {
+													"type": "Literal",
+													"start": 311,
+													"end": 312,
+													"value": 3,
+													"raw": "3"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 283,
+												"end": 301
+											}
+										]
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 318,
+										"end": 323,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 318,
+											"end": 319,
+											"name": "d"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 319,
+											"end": 322,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 321,
+												"end": 322,
+												"literal": {
+													"type": "Literal",
+													"start": 321,
+													"end": 322,
+													"value": 4,
+													"raw": "4"
+												}
+											}
+										}
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a later member, the object type last in the union",
+							"start": 187,
+							"end": 239
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 395,
+					"end": 478,
+					"id": {
+						"type": "Identifier",
+						"start": 400,
+						"end": 401,
+						"name": "C"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 406,
+						"end": 477,
+						"types": [
+							{
+								"type": "TSTypeLiteral",
+								"start": 408,
+								"end": 464,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 440,
+										"end": 447,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 440,
+											"end": 441,
+											"name": "a"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 441,
+											"end": 446,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 445,
+												"end": 446,
+												"literal": {
+													"type": "Literal",
+													"start": 445,
+													"end": 446,
+													"value": 1,
+													"raw": "1"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " prettier-ignore ",
+												"start": 414,
+												"end": 435
+											}
+										]
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 453,
+										"end": 458,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 453,
+											"end": 454,
+											"name": "b"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 454,
+											"end": 457,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 456,
+												"end": 457,
+												"literal": {
+													"type": "Literal",
+													"start": 456,
+													"end": 457,
+													"value": 2,
+													"raw": "2"
+												}
+											}
+										}
+									}
+								]
+							},
+							{
+								"type": "TSTypeLiteral",
+								"start": 469,
+								"end": 477,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 471,
+										"end": 475,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 471,
+											"end": 472,
+											"name": "c"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 472,
+											"end": 475,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 474,
+												"end": 475,
+												"literal": {
+													"type": "Literal",
+													"start": 474,
+													"end": 475,
+													"value": 3,
+													"raw": "3"
+												}
+											}
+										}
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a block comment, with a blank line after the frozen member",
+							"start": 332,
+							"end": 393
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 504,
+					"end": 814,
+					"id": {
+						"type": "Identifier",
+						"start": 509,
+						"end": 510,
+						"name": "D"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 515,
+						"end": 813,
+						"types": [
+							{
+								"type": "TSTypeLiteral",
+								"start": 517,
+								"end": 800,
+								"members": [
+									{
+										"type": "TSMethodSignature",
+										"start": 546,
+										"end": 563,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 546,
+											"end": 547,
+											"name": "m"
+										},
+										"parameters": [
+											{
+												"type": "Identifier",
+												"start": 549,
+												"end": 552,
+												"name": "a",
+												"typeAnnotation": {
+													"type": "TSTypeAnnotation",
+													"start": 550,
+													"end": 552,
+													"typeAnnotation": {
+														"type": "TSLiteralType",
+														"start": 551,
+														"end": 552,
+														"literal": {
+															"type": "Literal",
+															"start": 551,
+															"end": 552,
+															"value": 1,
+															"raw": "1"
+														}
+													}
+												}
+											}
+										],
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 554,
+											"end": 562,
+											"typeAnnotation": {
+												"type": "TSVoidKeyword",
+												"start": 558,
+												"end": 562
+											}
+										},
+										"kind": "method",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 523,
+												"end": 541
+											}
+										]
+									},
+									{
+										"type": "TSIndexSignature",
+										"start": 591,
+										"end": 607,
+										"parameters": [
+											{
+												"type": "Identifier",
+												"start": 592,
+												"end": 600,
+												"name": "k",
+												"typeAnnotation": {
+													"type": "TSTypeAnnotation",
+													"start": 593,
+													"end": 600,
+													"typeAnnotation": {
+														"type": "TSStringKeyword",
+														"start": 594,
+														"end": 600
+													}
+												}
+											}
+										],
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 601,
+											"end": 606,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 605,
+												"end": 606,
+												"literal": {
+													"type": "Literal",
+													"start": 605,
+													"end": 606,
+													"value": 1,
+													"raw": "1"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 568,
+												"end": 586
+											}
+										]
+									},
+									{
+										"type": "TSCallSignatureDeclaration",
+										"start": 635,
+										"end": 651,
+										"parameters": [
+											{
+												"type": "Identifier",
+												"start": 637,
+												"end": 640,
+												"name": "a",
+												"typeAnnotation": {
+													"type": "TSTypeAnnotation",
+													"start": 638,
+													"end": 640,
+													"typeAnnotation": {
+														"type": "TSLiteralType",
+														"start": 639,
+														"end": 640,
+														"literal": {
+															"type": "Literal",
+															"start": 639,
+															"end": 640,
+															"value": 1,
+															"raw": "1"
+														}
+													}
+												}
+											}
+										],
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 642,
+											"end": 650,
+											"typeAnnotation": {
+												"type": "TSVoidKeyword",
+												"start": 646,
+												"end": 650
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 612,
+												"end": 630
+											}
+										]
+									},
+									{
+										"type": "TSConstructSignatureDeclaration",
+										"start": 679,
+										"end": 699,
+										"parameters": [
+											{
+												"type": "Identifier",
+												"start": 685,
+												"end": 688,
+												"name": "a",
+												"typeAnnotation": {
+													"type": "TSTypeAnnotation",
+													"start": 686,
+													"end": 688,
+													"typeAnnotation": {
+														"type": "TSLiteralType",
+														"start": 687,
+														"end": 688,
+														"literal": {
+															"type": "Literal",
+															"start": 687,
+															"end": 688,
+															"value": 1,
+															"raw": "1"
+														}
+													}
+												}
+											}
+										],
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 690,
+											"end": 698,
+											"typeAnnotation": {
+												"type": "TSVoidKeyword",
+												"start": 694,
+												"end": 698
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 656,
+												"end": 674
+											}
+										]
+									},
+									{
+										"type": "TSMethodSignature",
+										"start": 727,
+										"end": 740,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 733,
+											"end": 734,
+											"name": "a"
+										},
+										"kind": "get",
+										"parameters": [],
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 737,
+											"end": 739,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 738,
+												"end": 739,
+												"literal": {
+													"type": "Literal",
+													"start": 738,
+													"end": 739,
+													"value": 1,
+													"raw": "1"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 704,
+												"end": 722
+											}
+										]
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 768,
+										"end": 784,
+										"readonly": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 779,
+											"end": 780,
+											"name": "c"
+										},
+										"optional": true,
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 781,
+											"end": 783,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 782,
+												"end": 783,
+												"literal": {
+													"type": "Literal",
+													"start": 782,
+													"end": 783,
+													"value": 1,
+													"raw": "1"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 745,
+												"end": 763
+											}
+										]
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 789,
+										"end": 794,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 789,
+											"end": 790,
+											"name": "b"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 790,
+											"end": 793,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 792,
+												"end": 793,
+												"literal": {
+													"type": "Literal",
+													"start": 792,
+													"end": 793,
+													"value": 2,
+													"raw": "2"
+												}
+											}
+										}
+									}
+								]
+							},
+							{
+								"type": "TSTypeLiteral",
+								"start": 805,
+								"end": 813,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 807,
+										"end": 811,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 807,
+											"end": 808,
+											"name": "c"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 808,
+											"end": 811,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 810,
+												"end": 811,
+												"literal": {
+													"type": "Literal",
+													"start": 810,
+													"end": 811,
+													"value": 3,
+													"raw": "3"
+												}
+											}
+										}
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " each kind of member",
+							"start": 480,
+							"end": 502
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 914,
+					"end": 1101,
+					"id": {
+						"type": "Identifier",
+						"start": 919,
+						"end": 920,
+						"name": "E"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 925,
+						"end": 1100,
+						"types": [
+							{
+								"type": "TSTypeLiteral",
+								"start": 927,
+								"end": 1087,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 956,
+										"end": 963,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 956,
+											"end": 957,
+											"name": "a"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 957,
+											"end": 962,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 961,
+												"end": 962,
+												"literal": {
+													"type": "Literal",
+													"start": 961,
+													"end": 962,
+													"value": 1,
+													"raw": "1"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 933,
+												"end": 951
+											}
+										]
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 991,
+										"end": 1003,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 991,
+											"end": 992,
+											"name": "b"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 992,
+											"end": 997,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 996,
+												"end": 997,
+												"literal": {
+													"type": "Literal",
+													"start": 996,
+													"end": 997,
+													"value": 2,
+													"raw": "2"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 968,
+												"end": 986
+											}
+										]
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 1031,
+										"end": 1047,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1031,
+											"end": 1032,
+											"name": "c"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1032,
+											"end": 1037,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 1036,
+												"end": 1037,
+												"literal": {
+													"type": "Literal",
+													"start": 1036,
+													"end": 1037,
+													"value": 3,
+													"raw": "3"
+												}
+											},
+											"trailingComments": [
+												{
+													"type": "Block",
+													"value": " c ",
+													"start": 1038,
+													"end": 1045
+												}
+											]
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 1008,
+												"end": 1026
+											}
+										]
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 1075,
+										"end": 1081,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1075,
+											"end": 1076,
+											"name": "d"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1076,
+											"end": 1081,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 1080,
+												"end": 1081,
+												"literal": {
+													"type": "Literal",
+													"start": 1080,
+													"end": 1081,
+													"value": 4,
+													"raw": "4"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 1052,
+												"end": 1070
+											}
+										]
+									}
+								]
+							},
+							{
+								"type": "TSTypeLiteral",
+								"start": 1092,
+								"end": 1100,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 1094,
+										"end": 1098,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1094,
+											"end": 1095,
+											"name": "c"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1095,
+											"end": 1098,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 1097,
+												"end": 1098,
+												"literal": {
+													"type": "Literal",
+													"start": 1097,
+													"end": 1098,
+													"value": 3,
+													"raw": "3"
+												}
+											}
+										}
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the separator is frozen as written: a comma, on a line of its own, behind a comment, left out",
+							"start": 816,
+							"end": 912
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1157,
+					"end": 1244,
+					"id": {
+						"type": "Identifier",
+						"start": 1162,
+						"end": 1163,
+						"name": "F"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 1168,
+						"end": 1243,
+						"types": [
+							{
+								"type": "TSTypeLiteral",
+								"start": 1170,
+								"end": 1230,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 1199,
+										"end": 1214,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1199,
+											"end": 1200,
+											"name": "a"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1200,
+											"end": 1213,
+											"typeAnnotation": {
+												"type": "TSTupleType",
+												"start": 1204,
+												"end": 1213,
+												"elementTypes": [
+													{
+														"type": "TSLiteralType",
+														"start": 1208,
+														"end": 1209,
+														"literal": {
+															"type": "Literal",
+															"start": 1208,
+															"end": 1209,
+															"value": 1,
+															"raw": "1"
+														}
+													},
+													{
+														"type": "TSLiteralType",
+														"start": 1210,
+														"end": 1211,
+														"literal": {
+															"type": "Literal",
+															"start": 1210,
+															"end": 1211,
+															"value": 2,
+															"raw": "2"
+														}
+													}
+												]
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 1176,
+												"end": 1194
+											}
+										]
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 1219,
+										"end": 1224,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1219,
+											"end": 1220,
+											"name": "b"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1220,
+											"end": 1223,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 1222,
+												"end": 1223,
+												"literal": {
+													"type": "Literal",
+													"start": 1222,
+													"end": 1223,
+													"value": 2,
+													"raw": "2"
+												}
+											}
+										}
+									}
+								]
+							},
+							{
+								"type": "TSTypeLiteral",
+								"start": 1235,
+								"end": 1243,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 1237,
+										"end": 1241,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1237,
+											"end": 1238,
+											"name": "c"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1238,
+											"end": 1241,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 1240,
+												"end": 1241,
+												"literal": {
+													"type": "Literal",
+													"start": 1240,
+													"end": 1241,
+													"value": 3,
+													"raw": "3"
+												}
+											}
+										}
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a member over two lines keeps its own indentation",
+							"start": 1103,
+							"end": 1155
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1330,
+					"end": 1458,
+					"id": {
+						"type": "Identifier",
+						"start": 1335,
+						"end": 1336,
+						"name": "G"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 1341,
+						"end": 1457,
+						"types": [
+							{
+								"type": "TSTypeLiteral",
+								"start": 1343,
+								"end": 1444,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 1372,
+										"end": 1379,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1372,
+											"end": 1373,
+											"name": "a"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1373,
+											"end": 1378,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 1377,
+												"end": 1378,
+												"literal": {
+													"type": "Literal",
+													"start": 1377,
+													"end": 1378,
+													"value": 1,
+													"raw": "1"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 1349,
+												"end": 1367
+											}
+										],
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c",
+												"start": 1380,
+												"end": 1384
+											}
+										]
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 1421,
+										"end": 1428,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1421,
+											"end": 1422,
+											"name": "b"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1422,
+											"end": 1427,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 1426,
+												"end": 1427,
+												"literal": {
+													"type": "Literal",
+													"start": 1426,
+													"end": 1427,
+													"value": 2,
+													"raw": "2"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 1389,
+												"end": 1407
+											},
+											{
+												"type": "Line",
+												"value": " d",
+												"start": 1412,
+												"end": 1416
+											}
+										]
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 1433,
+										"end": 1438,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1433,
+											"end": 1434,
+											"name": "c"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1434,
+											"end": 1437,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 1436,
+												"end": 1437,
+												"literal": {
+													"type": "Literal",
+													"start": 1436,
+													"end": 1437,
+													"value": 3,
+													"raw": "3"
+												}
+											}
+										}
+									}
+								]
+							},
+							{
+								"type": "TSTypeLiteral",
+								"start": 1449,
+								"end": 1457,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 1451,
+										"end": 1455,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1451,
+											"end": 1452,
+											"name": "c"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1452,
+											"end": 1455,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 1454,
+												"end": 1455,
+												"literal": {
+													"type": "Literal",
+													"start": 1454,
+													"end": 1455,
+													"value": 3,
+													"raw": "3"
+												}
+											}
+										}
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a comment after the frozen member, and one between the directive and the member",
+							"start": 1246,
+							"end": 1328
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1512,
+					"end": 1610,
+					"id": {
+						"type": "Identifier",
+						"start": 1517,
+						"end": 1518,
+						"name": "H"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 1523,
+						"end": 1609,
+						"types": [
+							{
+								"type": "TSTypeLiteral",
+								"start": 1525,
+								"end": 1596,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 1554,
+										"end": 1580,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1554,
+											"end": 1555,
+											"name": "a"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1555,
+											"end": 1579,
+											"typeAnnotation": {
+												"type": "TSUnionType",
+												"start": 1559,
+												"end": 1579,
+												"types": [
+													{
+														"type": "TSTypeLiteral",
+														"start": 1559,
+														"end": 1569,
+														"members": [
+															{
+																"type": "TSPropertySignature",
+																"start": 1561,
+																"end": 1567,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 1561,
+																	"end": 1562,
+																	"name": "b"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 1562,
+																	"end": 1567,
+																	"typeAnnotation": {
+																		"type": "TSLiteralType",
+																		"start": 1566,
+																		"end": 1567,
+																		"literal": {
+																			"type": "Literal",
+																			"start": 1566,
+																			"end": 1567,
+																			"value": 1,
+																			"raw": "1"
+																		}
+																	}
+																}
+															}
+														]
+													},
+													{
+														"type": "TSTypeLiteral",
+														"start": 1572,
+														"end": 1579,
+														"members": [
+															{
+																"type": "TSPropertySignature",
+																"start": 1573,
+																"end": 1578,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 1573,
+																	"end": 1574,
+																	"name": "c"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 1574,
+																	"end": 1578,
+																	"typeAnnotation": {
+																		"type": "TSLiteralType",
+																		"start": 1577,
+																		"end": 1578,
+																		"literal": {
+																			"type": "Literal",
+																			"start": 1577,
+																			"end": 1578,
+																			"value": 2,
+																			"raw": "2"
+																		}
+																	}
+																}
+															}
+														]
+													}
+												]
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 1531,
+												"end": 1549
+											}
+										]
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 1585,
+										"end": 1590,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1585,
+											"end": 1586,
+											"name": "d"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1586,
+											"end": 1589,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 1588,
+												"end": 1589,
+												"literal": {
+													"type": "Literal",
+													"start": 1588,
+													"end": 1589,
+													"value": 3,
+													"raw": "3"
+												}
+											}
+										}
+									}
+								]
+							},
+							{
+								"type": "TSTypeLiteral",
+								"start": 1601,
+								"end": 1609,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 1603,
+										"end": 1607,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1603,
+											"end": 1604,
+											"name": "c"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1604,
+											"end": 1607,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 1606,
+												"end": 1607,
+												"literal": {
+													"type": "Literal",
+													"start": 1606,
+													"end": 1607,
+													"value": 3,
+													"raw": "3"
+												}
+											}
+										}
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a member that is itself a union of object types",
+							"start": 1460,
+							"end": 1510
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1663,
+					"end": 1793,
+					"id": {
+						"type": "Identifier",
+						"start": 1668,
+						"end": 1669,
+						"name": "I"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 1674,
+						"end": 1792,
+						"types": [
+							{
+								"type": "TSTypeLiteral",
+								"start": 1676,
+								"end": 1779,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 1682,
+										"end": 1773,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1682,
+											"end": 1683,
+											"name": "a"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1683,
+											"end": 1772,
+											"typeAnnotation": {
+												"type": "TSUnionType",
+												"start": 1690,
+												"end": 1772,
+												"types": [
+													{
+														"type": "TSTypeLiteral",
+														"start": 1692,
+														"end": 1756,
+														"members": [
+															{
+																"type": "TSPropertySignature",
+																"start": 1727,
+																"end": 1734,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 1727,
+																	"end": 1728,
+																	"name": "b"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 1728,
+																	"end": 1733,
+																	"typeAnnotation": {
+																		"type": "TSLiteralType",
+																		"start": 1732,
+																		"end": 1733,
+																		"literal": {
+																			"type": "Literal",
+																			"start": 1732,
+																			"end": 1733,
+																			"value": 1,
+																			"raw": "1"
+																		}
+																	}
+																},
+																"leadingComments": [
+																	{
+																		"type": "Line",
+																		"value": " prettier-ignore",
+																		"start": 1701,
+																		"end": 1719
+																	}
+																]
+															},
+															{
+																"type": "TSPropertySignature",
+																"start": 1742,
+																"end": 1747,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 1742,
+																	"end": 1743,
+																	"name": "c"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 1743,
+																	"end": 1746,
+																	"typeAnnotation": {
+																		"type": "TSLiteralType",
+																		"start": 1745,
+																		"end": 1746,
+																		"literal": {
+																			"type": "Literal",
+																			"start": 1745,
+																			"end": 1746,
+																			"value": 2,
+																			"raw": "2"
+																		}
+																	}
+																}
+															}
+														]
+													},
+													{
+														"type": "TSTypeLiteral",
+														"start": 1764,
+														"end": 1772,
+														"members": [
+															{
+																"type": "TSPropertySignature",
+																"start": 1766,
+																"end": 1770,
+																"computed": false,
+																"key": {
+																	"type": "Identifier",
+																	"start": 1766,
+																	"end": 1767,
+																	"name": "d"
+																},
+																"typeAnnotation": {
+																	"type": "TSTypeAnnotation",
+																	"start": 1767,
+																	"end": 1770,
+																	"typeAnnotation": {
+																		"type": "TSLiteralType",
+																		"start": 1769,
+																		"end": 1770,
+																		"literal": {
+																			"type": "Literal",
+																			"start": 1769,
+																			"end": 1770,
+																			"value": 3,
+																			"raw": "3"
+																		}
+																	}
+																}
+															}
+														]
+													}
+												]
+											}
+										}
+									}
+								]
+							},
+							{
+								"type": "TSTypeLiteral",
+								"start": 1784,
+								"end": 1792,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 1786,
+										"end": 1790,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1786,
+											"end": 1787,
+											"name": "c"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 1787,
+											"end": 1790,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 1789,
+												"end": 1790,
+												"literal": {
+													"type": "Literal",
+													"start": 1789,
+													"end": 1790,
+													"value": 3,
+													"raw": "3"
+												}
+											}
+										}
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " an object type inside the member's object type",
+							"start": 1612,
+							"end": 1661
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1825,
+					"end": 1903,
+					"id": {
+						"type": "Identifier",
+						"start": 1830,
+						"end": 1831,
+						"name": "J"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 1836,
+						"end": 1902,
+						"types": [
+							{
+								"type": "TSParenthesizedType",
+								"start": 1838,
+								"end": 1896,
+								"typeAnnotation": {
+									"type": "TSIntersectionType",
+									"start": 1839,
+									"end": 1895,
+									"types": [
+										{
+											"type": "TSTypeReference",
+											"start": 1839,
+											"end": 1840,
+											"typeName": {
+												"type": "Identifier",
+												"start": 1839,
+												"end": 1840,
+												"name": "A"
+											}
+										},
+										{
+											"type": "TSTypeLiteral",
+											"start": 1843,
+											"end": 1895,
+											"members": [
+												{
+													"type": "TSPropertySignature",
+													"start": 1872,
+													"end": 1879,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 1872,
+														"end": 1873,
+														"name": "a"
+													},
+													"typeAnnotation": {
+														"type": "TSTypeAnnotation",
+														"start": 1873,
+														"end": 1878,
+														"typeAnnotation": {
+															"type": "TSLiteralType",
+															"start": 1877,
+															"end": 1878,
+															"literal": {
+																"type": "Literal",
+																"start": 1877,
+																"end": 1878,
+																"value": 1,
+																"raw": "1"
+															}
+														}
+													},
+													"leadingComments": [
+														{
+															"type": "Line",
+															"value": " prettier-ignore",
+															"start": 1849,
+															"end": 1867
+														}
+													]
+												},
+												{
+													"type": "TSPropertySignature",
+													"start": 1884,
+													"end": 1889,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 1884,
+														"end": 1885,
+														"name": "b"
+													},
+													"typeAnnotation": {
+														"type": "TSTypeAnnotation",
+														"start": 1885,
+														"end": 1888,
+														"typeAnnotation": {
+															"type": "TSLiteralType",
+															"start": 1887,
+															"end": 1888,
+															"literal": {
+																"type": "Literal",
+																"start": 1887,
+																"end": 1888,
+																"value": 2,
+																"raw": "2"
+															}
+														}
+													}
+												}
+											]
+										}
+									]
+								}
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 1901,
+								"end": 1902,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1901,
+									"end": 1902,
+									"name": "B"
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " an intersection in parens",
+							"start": 1795,
+							"end": 1823
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1951,
+					"end": 2041,
+					"id": {
+						"type": "Identifier",
+						"start": 1956,
+						"end": 1957,
+						"name": "K"
+					},
+					"typeAnnotation": {
+						"type": "TSIntersectionType",
+						"start": 1960,
+						"end": 2040,
+						"types": [
+							{
+								"type": "TSTypeReference",
+								"start": 1960,
+								"end": 1961,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1960,
+									"end": 1961,
+									"name": "A"
+								}
+							},
+							{
+								"type": "TSParenthesizedType",
+								"start": 1966,
+								"end": 2040,
+								"typeAnnotation": {
+									"type": "TSUnionType",
+									"start": 1971,
+									"end": 2036,
+									"types": [
+										{
+											"type": "TSTypeLiteral",
+											"start": 1973,
+											"end": 2029,
+											"members": [
+												{
+													"type": "TSPropertySignature",
+													"start": 2004,
+													"end": 2011,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 2004,
+														"end": 2005,
+														"name": "a"
+													},
+													"typeAnnotation": {
+														"type": "TSTypeAnnotation",
+														"start": 2005,
+														"end": 2010,
+														"typeAnnotation": {
+															"type": "TSLiteralType",
+															"start": 2009,
+															"end": 2010,
+															"literal": {
+																"type": "Literal",
+																"start": 2009,
+																"end": 2010,
+																"value": 1,
+																"raw": "1"
+															}
+														}
+													},
+													"leadingComments": [
+														{
+															"type": "Line",
+															"value": " prettier-ignore",
+															"start": 1980,
+															"end": 1998
+														}
+													]
+												},
+												{
+													"type": "TSPropertySignature",
+													"start": 2017,
+													"end": 2022,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 2017,
+														"end": 2018,
+														"name": "b"
+													},
+													"typeAnnotation": {
+														"type": "TSTypeAnnotation",
+														"start": 2018,
+														"end": 2021,
+														"typeAnnotation": {
+															"type": "TSLiteralType",
+															"start": 2020,
+															"end": 2021,
+															"literal": {
+																"type": "Literal",
+																"start": 2020,
+																"end": 2021,
+																"value": 2,
+																"raw": "2"
+															}
+														}
+													}
+												}
+											]
+										},
+										{
+											"type": "TSTypeReference",
+											"start": 2035,
+											"end": 2036,
+											"typeName": {
+												"type": "Identifier",
+												"start": 2035,
+												"end": 2036,
+												"name": "B"
+											}
+										}
+									]
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a union in parens, inside an intersection",
+							"start": 1905,
+							"end": 1949
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2081,
+					"end": 2158,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2085,
+							"end": 2157,
+							"id": {
+								"type": "Identifier",
+								"start": 2085,
+								"end": 2157,
+								"name": "k",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 2086,
+									"end": 2157,
+									"typeAnnotation": {
+										"type": "TSUnionType",
+										"start": 2090,
+										"end": 2157,
+										"types": [
+											{
+												"type": "TSTypeLiteral",
+												"start": 2092,
+												"end": 2100,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 2094,
+														"end": 2098,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 2094,
+															"end": 2095,
+															"name": "a"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 2095,
+															"end": 2098,
+															"typeAnnotation": {
+																"type": "TSLiteralType",
+																"start": 2097,
+																"end": 2098,
+																"literal": {
+																	"type": "Literal",
+																	"start": 2097,
+																	"end": 2098,
+																	"value": 1,
+																	"raw": "1"
+																}
+															}
+														}
+													}
+												]
+											},
+											{
+												"type": "TSTypeLiteral",
+												"start": 2105,
+												"end": 2157,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 2134,
+														"end": 2141,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 2134,
+															"end": 2135,
+															"name": "b"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 2135,
+															"end": 2140,
+															"typeAnnotation": {
+																"type": "TSLiteralType",
+																"start": 2139,
+																"end": 2140,
+																"literal": {
+																	"type": "Literal",
+																	"start": 2139,
+																	"end": 2140,
+																	"value": 2,
+																	"raw": "2"
+																}
+															}
+														},
+														"leadingComments": [
+															{
+																"type": "Line",
+																"value": " prettier-ignore",
+																"start": 2111,
+																"end": 2129
+															}
+														]
+													},
+													{
+														"type": "TSPropertySignature",
+														"start": 2146,
+														"end": 2151,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 2146,
+															"end": 2147,
+															"name": "c"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 2147,
+															"end": 2150,
+															"typeAnnotation": {
+																"type": "TSLiteralType",
+																"start": 2149,
+																"end": 2150,
+																"literal": {
+																	"type": "Literal",
+																	"start": 2149,
+																	"end": 2150,
+																	"value": 3,
+																	"raw": "3"
+																}
+															}
+														}
+													}
+												]
+											}
+										]
+									}
+								}
+							},
+							"init": null
+						}
+					],
+					"kind": "let",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " an annotation and a type argument",
+							"start": 2043,
+							"end": 2079
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 2160,
+					"end": 2238,
+					"id": {
+						"type": "Identifier",
+						"start": 2165,
+						"end": 2166,
+						"name": "L"
+					},
+					"typeAnnotation": {
+						"type": "TSTypeReference",
+						"start": 2169,
+						"end": 2237,
+						"typeName": {
+							"type": "Identifier",
+							"start": 2169,
+							"end": 2170,
+							"name": "A"
+						},
+						"typeArguments": {
+							"type": "TSTypeParameterInstantiation",
+							"start": 2170,
+							"end": 2237,
+							"params": [
+								{
+									"type": "TSUnionType",
+									"start": 2174,
+									"end": 2234,
+									"types": [
+										{
+											"type": "TSTypeReference",
+											"start": 2176,
+											"end": 2177,
+											"typeName": {
+												"type": "Identifier",
+												"start": 2176,
+												"end": 2177,
+												"name": "B"
+											}
+										},
+										{
+											"type": "TSTypeLiteral",
+											"start": 2182,
+											"end": 2234,
+											"members": [
+												{
+													"type": "TSPropertySignature",
+													"start": 2211,
+													"end": 2218,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 2211,
+														"end": 2212,
+														"name": "a"
+													},
+													"typeAnnotation": {
+														"type": "TSTypeAnnotation",
+														"start": 2212,
+														"end": 2217,
+														"typeAnnotation": {
+															"type": "TSLiteralType",
+															"start": 2216,
+															"end": 2217,
+															"literal": {
+																"type": "Literal",
+																"start": 2216,
+																"end": 2217,
+																"value": 1,
+																"raw": "1"
+															}
+														}
+													},
+													"leadingComments": [
+														{
+															"type": "Line",
+															"value": " prettier-ignore",
+															"start": 2188,
+															"end": 2206
+														}
+													]
+												},
+												{
+													"type": "TSPropertySignature",
+													"start": 2223,
+													"end": 2228,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 2223,
+														"end": 2224,
+														"name": "b"
+													},
+													"typeAnnotation": {
+														"type": "TSTypeAnnotation",
+														"start": 2224,
+														"end": 2227,
+														"typeAnnotation": {
+															"type": "TSLiteralType",
+															"start": 2226,
+															"end": 2227,
+															"literal": {
+																"type": "Literal",
+																"start": 2226,
+																"end": 2227,
+																"value": 2,
+																"raw": "2"
+															}
+														}
+													}
+												}
+											]
+										}
+									]
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 2300,
+					"end": 2360,
+					"id": {
+						"type": "Identifier",
+						"start": 2305,
+						"end": 2306,
+						"name": "M"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 2309,
+						"end": 2359,
+						"types": [
+							{
+								"type": "TSTypeLiteral",
+								"start": 2309,
+								"end": 2352,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 2334,
+										"end": 2341,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 2334,
+											"end": 2335,
+											"name": "a"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 2335,
+											"end": 2340,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 2339,
+												"end": 2340,
+												"literal": {
+													"type": "Literal",
+													"start": 2339,
+													"end": 2340,
+													"value": 1,
+													"raw": "1"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 2313,
+												"end": 2331
+											}
+										]
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 2344,
+										"end": 2349,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 2344,
+											"end": 2345,
+											"name": "b"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 2345,
+											"end": 2348,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 2347,
+												"end": 2348,
+												"literal": {
+													"type": "Literal",
+													"start": 2347,
+													"end": 2348,
+													"value": 2,
+													"raw": "2"
+												}
+											}
+										}
+									}
+								]
+							},
+							{
+								"type": "TSNullKeyword",
+								"start": 2355,
+								"end": 2359
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a nullable object type, and one that is no union member",
+							"start": 2240,
+							"end": 2298
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 2362,
+					"end": 2419,
+					"id": {
+						"type": "Identifier",
+						"start": 2367,
+						"end": 2368,
+						"name": "N"
+					},
+					"typeAnnotation": {
+						"type": "TSIntersectionType",
+						"start": 2371,
+						"end": 2418,
+						"types": [
+							{
+								"type": "TSTypeReference",
+								"start": 2371,
+								"end": 2372,
+								"typeName": {
+									"type": "Identifier",
+									"start": 2371,
+									"end": 2372,
+									"name": "A"
+								}
+							},
+							{
+								"type": "TSTypeLiteral",
+								"start": 2375,
+								"end": 2418,
+								"members": [
+									{
+										"type": "TSPropertySignature",
+										"start": 2400,
+										"end": 2407,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 2400,
+											"end": 2401,
+											"name": "a"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 2401,
+											"end": 2406,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 2405,
+												"end": 2406,
+												"literal": {
+													"type": "Literal",
+													"start": 2405,
+													"end": 2406,
+													"value": 1,
+													"raw": "1"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " prettier-ignore",
+												"start": 2379,
+												"end": 2397
+											}
+										]
+									},
+									{
+										"type": "TSPropertySignature",
+										"start": 2410,
+										"end": 2415,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 2410,
+											"end": 2411,
+											"name": "b"
+										},
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 2411,
+											"end": 2414,
+											"typeAnnotation": {
+												"type": "TSLiteralType",
+												"start": 2413,
+												"end": 2414,
+												"literal": {
+													"type": "Literal",
+													"start": 2413,
+													"end": 2414,
+													"value": 2,
+													"raw": "2"
+												}
+											}
+										}
+									}
+								]
+							}
+						]
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

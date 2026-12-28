@@ -62,7 +62,6 @@ UNHONORED	TSInstantiationExpression.expression
 UNHONORED	TSModuleDeclaration.body
 UNHONORED	TSParenthesizedType.typeAnnotation
 UNHONORED	TSSatisfiesExpression.expression
-UNHONORED	TSTypeLiteral.members
 UNHONORED	TaggedTemplateExpression.tag
 OVERFROZEN	Identifier.decorators
 OVERFROZEN	MemberExpression.property

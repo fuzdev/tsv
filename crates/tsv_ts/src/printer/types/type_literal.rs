@@ -14,7 +14,7 @@ use crate::ast::{
     TSIntersectionType, TSParenthesizedType, TSType, TSTypeElement, TSTypeLiteral, TSUnionType,
 };
 use crate::printer::{
-    AssumedBreak, LeadingGlue, MemberAnchor, MemberBlankScan, MemberBody, MemberFreeze, MemberSeam,
+    AssumedBreak, LeadingGlue, MemberAnchor, MemberBlankScan, MemberBody, MemberSeam,
     ShellLeadingRun, ShellPair,
 };
 use smallvec::{SmallVec, smallvec};
@@ -54,27 +54,23 @@ impl<'a> Printer<'a> {
     /// walk ([`Printer::build_member_list_docs_into`]): a type member's `;` is the
     /// WALK's, so its trailing run partitions around that separator
     /// ([`MemberSeam::AroundSeparator`]), except after a member a format-ignore directive
-    /// freezes, whose slice carries its separator as authored ([`MemberFreeze::Span`]).
+    /// freezes, whose slice carries its separator as authored ([`MemberAnchor`]).
     ///
     /// `delimiter_pull_pos` is the opening `{`'s own position where the caller pulled a
     /// delimiter-line comment onto it, so this walk drops the same comment from the first
     /// member's leading set — both callers supply it, since both keep such a comment on
-    /// the `{` line. `freeze` is [`MemberFreeze::Never`] for the alignment caller — a
-    /// union-member / parenthesized-intersection object type has never honored a directive
-    /// in a member gap.
+    /// the `{` line.
     fn type_literal_member_body(
         &self,
         t: &TSTypeLiteral,
         comments_present: bool,
         delimiter_pull_pos: Option<u32>,
-        freeze: MemberFreeze,
     ) -> MemberBody {
         MemberBody {
             span: t.span,
             has_comments: comments_present,
             delimiter_pull_pos,
             blank_scan: MemberBlankScan::PastComments,
-            freeze,
             seam: MemberSeam::AroundSeparator,
         }
     }
@@ -886,18 +882,11 @@ impl<'a> Printer<'a> {
         let mut member_parts = d.pooled_docbuf();
 
         if force_multiline {
-            // Forced multiline: the shared member-body walk, hardline-separated. This
-            // path has no freeze arm — a directive in a member gap has never been
-            // honored for a union-member / parenthesized-intersection object type.
+            // Forced multiline: the shared member-body walk, hardline-separated.
             self.build_member_list_docs_into(
                 &mut member_parts,
                 self.view.type_members(t.members),
-                self.type_literal_member_body(
-                    t,
-                    comments_present,
-                    delimiter_pull_pos,
-                    MemberFreeze::Never,
-                ),
+                self.type_literal_member_body(t, comments_present, delimiter_pull_pos),
                 TSTypeElement::span,
                 |m| MemberAnchor::at(m.content_end(self.source)),
                 |m, deferred| self.build_type_member_doc_inner(m, deferred),
@@ -1341,17 +1330,12 @@ impl<'a> Printer<'a> {
             // Multi-line format (same for both modes) — the shared member-body walk. A
             // preceding format-ignore directive keeps the member's whole span verbatim, its
             // separator included as authored, as an interface member's
-            // ([`MemberFreeze::Span`]).
+            // ([`MemberAnchor`]).
             let mut member_parts = d.pooled_docbuf();
             self.build_member_list_docs_into(
                 &mut member_parts,
                 self.view.type_members(t.members),
-                self.type_literal_member_body(
-                    t,
-                    comments_present,
-                    delimiter_pull_pos,
-                    MemberFreeze::Span,
-                ),
+                self.type_literal_member_body(t, comments_present, delimiter_pull_pos),
                 TSTypeElement::span,
                 |m| MemberAnchor::at(m.content_end(self.source)),
                 |m, deferred| self.build_type_member_doc_inner(m, deferred),

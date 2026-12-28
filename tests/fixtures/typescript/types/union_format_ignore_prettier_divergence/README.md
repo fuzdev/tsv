@@ -10,6 +10,9 @@ it to `(a1 & a2)` (the whole divergence). `type B` is the control: `// prettier-
 is honored by **both** tools, so its frozen `(c1&c2)` is unchanged in
 `output_prettier.svelte`.
 
+`type C` holds both spellings inside an object type in the union: tsv freezes each
+directive's member, prettier reformats the one under `// format-ignore` (`a: 1;`).
+
 ```svelte
 <script lang="ts">
 	type A =
