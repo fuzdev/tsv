@@ -4,7 +4,8 @@
 
 use super::{HeadChainGrouping, OpenParenLineBlockComment};
 use crate::ast::AstView;
-use crate::ast::{self, StatementKind};
+use crate::ast::{self, StatementKind, StmtId};
+use crate::printer::comments::TrailingLineRef;
 use crate::printer::expressions::blocks::{OrphanSemiCursor, StatementBlankScan};
 use crate::printer::ignore::StatementFreeze;
 use crate::printer::statements::StatementContext;
@@ -138,7 +139,23 @@ impl<'a> Printer<'a> {
                     case_parts.push(d.literalline());
                     case_parts.push(d.hardline());
                 } else {
-                    self.push_blank_preserving_hardline(&mut case_parts, prev_blank_end, run_start);
+                    // The case's span runs through the last `;` of its body, past a comment an
+                    // earlier `;` left to this run (`; // a⏎⏎// b⏎;`): the scan to that
+                    // comment opens where the case's own emission ended, or past the last
+                    // `;` ahead of the comment where one stands further on. A blank above a
+                    // dropped `;` is that `;`'s, and goes with it (`a();⏎⏎;⏎// b⏎;`).
+                    let blank_from = if run_start < prev_blank_end {
+                        self.view
+                            .stmt_list(self.view.cases(stmt.cases)[i - 1].consequent)
+                            .iter()
+                            .rev()
+                            .map(|s| self.view.stmt(*s).span().end)
+                            .find(|end| *end <= run_start)
+                            .map_or(prev_end, |end| end.max(prev_end))
+                    } else {
+                        prev_blank_end
+                    };
+                    self.push_blank_preserving_hardline(&mut case_parts, blank_from, run_start);
                 }
             }
             self.push_leading_comment_run(
@@ -308,6 +325,45 @@ impl<'a> Printer<'a> {
         .map_or(head_end + 1, |c| c as u32 + 1)
     }
 
+    /// Emit the run trailing the label of a case whose consequent is dropped `;`s and nothing
+    /// else (`case 1: ; // c`), into `parts`, and return where the run ends: `label_end` when
+    /// nothing trails.
+    ///
+    /// No `;` prints, so a comment on a dropped one's line is on the label's line in the
+    /// output, where the reparse reads it as the label's trailing comment. The run's line
+    /// reference therefore jumps to the nearest dropped `;` ahead of EACH comment
+    /// ([`TrailingLineRef::jump_to`]). A jump to the last of them alone would end the run at a
+    /// comment on an earlier one's line (`case 1:⏎; // a⏎; // b`), and a comment no `;` stands
+    /// ahead of (`case 1:⏎// a⏎; // b`) keeps the line it is on.
+    ///
+    /// One walk for the emission and the cursor, since the comments here can have no owner: no
+    /// token follows them for a glued block to bind.
+    fn push_dropped_consequent_label_run(
+        &self,
+        parts: &mut DocBuf,
+        label_end: u32,
+        consequent: &[StmtId],
+        upper_bound: u32,
+    ) -> u32 {
+        let mut line = TrailingLineRef::new(label_end, u32::MAX);
+        let mut semi_ends = consequent
+            .iter()
+            .map(|semi| self.view.stmt(*semi).span().end)
+            .peekable();
+        let mut run_end = label_end;
+        for comment in self.comments_to_emit_between(label_end, upper_bound) {
+            while let Some(semi_end) = semi_ends.next_if(|end| *end <= comment.span.start) {
+                line.jump_to(semi_end);
+            }
+            if !line.take(self, comment) {
+                break;
+            }
+            parts.push(self.build_trailing_comment_doc(comment));
+            run_end = comment.span.end;
+        }
+        run_end
+    }
+
     /// Build a doc for a switch case — the label, its trailing comments, and the
     /// consequent statement list (without the outer indent, which the switch owns).
     ///
@@ -473,15 +529,16 @@ impl<'a> Printer<'a> {
         // `line_suffix` (zero width) so it never forces the case test (e.g. a binary
         // expression) to break; it flushes at the consequent's hardline (prettier's
         // `lineSuffix`). A block stays inline, width counted.
-        // For fallthrough cases (no consequent), use the boundary passed by the switch
-        // printer — bounded by the case-gap claim split toward the next case's label
+        // For fallthrough cases (no consequent that prints: none, or dropped `;`s alone), use the
+        // boundary passed by the switch printer — bounded by the case-gap claim split toward the
+        // next case's label
         // ([`Self::trailing_claim_end`]): a comment hugging that label leads it
         // (`case 1: /* c */ case 2:`), and the switch's between-case run prints it, so
         // claiming it here too is a double-print. A comment hugging the case's own first
         // CONSEQUENT statement is deliberately not on that rule — the label keeps the
         // hug (`case 7: /* block */ {`, the cataloged divergence), so the bound applies
         // only where no consequent exists and the "next" is a sibling label.
-        let first_stmt_start = consequent.first().map(|s| self.view.stmt(*s).span().start);
+        //
         // The hug below is prettier's `printSwitchCase` rule: the case keeps its block on the
         // label line only when that block is the consequent's ONLY printed statement (the
         // dropped `;`s do not count). A block followed by anything else is one statement of a
@@ -491,6 +548,11 @@ impl<'a> Printer<'a> {
             .map(|s| self.view.stmt(*s))
             .filter(|s| !matches!(&s.kind, StatementKind::EmptyStatement(_)))
             .count();
+        // Where the consequent's first slot opens, `None` when nothing of it prints.
+        let first_stmt_start = consequent
+            .first()
+            .filter(|_| printed_statements > 0)
+            .map(|s| self.view.stmt(*s).span().start);
         // Such a block leaves the label's line, and a run of block comments the author glued
         // between the `:` and its `{` (`case 1: /* c */ {`) goes with it, leading the block on
         // its own line — where a glued comment ahead of any other first statement already
@@ -513,8 +575,15 @@ impl<'a> Printer<'a> {
                         && !self.comment_has_newline_between(gap_start, start)
                 }
             });
+        // The slot floor is the last dropped `;`, as in every statement list: a comment ahead
+        // of it binds in its own slot (`case 1: /* c */ ; case 2:` trails the label).
+        let fallthrough_floor = consequent
+            .last()
+            .map_or(case_label_end, |s| self.view.stmt(*s).span().end);
         let fallthrough_claim_end = match (first_stmt_start, next_case_start) {
-            (None, Some(ncs)) if body_has_comments => self.trailing_claim_end(case_label_end, ncs),
+            (None, Some(ncs)) if body_has_comments => {
+                self.trailing_claim_end(fallthrough_floor, ncs)
+            }
             _ => u32::MAX,
         };
         let inline_comment_end = if glued_run_leads_block {
@@ -524,7 +593,15 @@ impl<'a> Printer<'a> {
                 .unwrap_or(inline_comment_boundary)
                 .min(fallthrough_claim_end)
         };
-        let label_trailing_end = if body_has_comments {
+        let drops_whole = first_stmt_start.is_none() && !consequent.is_empty();
+        let label_trailing_end = if body_has_comments && drops_whole {
+            self.push_dropped_consequent_label_run(
+                &mut parts,
+                case_label_end,
+                consequent,
+                inline_comment_end,
+            )
+        } else if body_has_comments {
             parts.extend(
                 // The label's `:` is no terminator: one line, no jump.
                 self.build_trailing_same_line_comment_docs(

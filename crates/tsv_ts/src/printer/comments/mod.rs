@@ -519,6 +519,13 @@ impl TrailingLineRef {
         }
     }
 
+    /// Move the reference to `pos`, the end of a token the source holds and the output line
+    /// does not — a `;` the printer drops — so that a comment on that token's line is on the
+    /// run's. Never moves it back, and does not reopen a run a `//` closed.
+    pub(in crate::printer) fn jump_to(&mut self, pos: u32) {
+        self.line_ref = self.line_ref.max(pos);
+    }
+
     /// Whether `comment` is on the run's line — advancing the reference over it when it is.
     /// `false` ends the run.
     pub(in crate::printer) fn take(&mut self, printer: &Printer<'_>, comment: &Comment) -> bool {
@@ -527,7 +534,7 @@ impl TrailingLineRef {
             return false;
         }
         if comment.span.start >= self.printed_tail {
-            self.line_ref = self.line_ref.max(self.printed_tail);
+            self.jump_to(self.printed_tail);
         }
         if !printer.is_same_line(self.line_ref, comment.span.start) {
             return false;

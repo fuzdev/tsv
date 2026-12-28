@@ -1,0 +1,993 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1292,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a comment behind the `:`, between two `;` that are not printed, trails the label",
+			"start": 20,
+			"end": 103
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 129,
+			"end": 136
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 165,
+			"end": 172
+		},
+		{
+			"type": "Line",
+			"value": " a comment ahead of the only `;` and one behind it",
+			"start": 196,
+			"end": 248
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 274,
+			"end": 282
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 283,
+			"end": 291
+		},
+		{
+			"type": "Line",
+			"value": " a line comment ends its line, so the next one takes its own",
+			"start": 297,
+			"end": 359
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 385,
+			"end": 390
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 393,
+			"end": 398
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 427,
+			"end": 432
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 435,
+			"end": 440
+		},
+		{
+			"type": "Line",
+			"value": " `default` keeps the comment behind the `:` in both formatters",
+			"start": 464,
+			"end": 528
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 555,
+			"end": 562
+		},
+		{
+			"type": "Line",
+			"value": " a block between two `;` and a line comment behind the second",
+			"start": 568,
+			"end": 631
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 657,
+			"end": 665
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 666,
+			"end": 671
+		},
+		{
+			"type": "Line",
+			"value": " a comment on its own line ahead of the `;` stays the first of the two",
+			"start": 677,
+			"end": 749
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 777,
+			"end": 782
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 785,
+			"end": 790
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 821,
+			"end": 829
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 832,
+			"end": 840
+		},
+		{
+			"type": "Line",
+			"value": " a block ahead of the only `;`, with the next label on its line",
+			"start": 864,
+			"end": 929
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 955,
+			"end": 962
+		},
+		{
+			"type": "Line",
+			"value": " a block behind a line comment's `;` stays behind it",
+			"start": 986,
+			"end": 1040
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 1066,
+			"end": 1071
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 1074,
+			"end": 1082
+		},
+		{
+			"type": "Line",
+			"value": " a blank line between two comments stays, ahead of the last `;`",
+			"start": 1088,
+			"end": 1153
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 1179,
+			"end": 1184
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 1188,
+			"end": 1193
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1240,
+			"end": 1248
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 1252,
+			"end": 1260
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1291,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1282,
+			"body": [
+				{
+					"type": "SwitchStatement",
+					"start": 105,
+					"end": 139,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 113,
+						"end": 115,
+						"name": "a1"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 121,
+							"end": 128,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 126,
+								"end": 127,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c ",
+									"start": 129,
+									"end": 136
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a comment behind the `:`, between two `;` that are not printed, trails the label",
+							"start": 20,
+							"end": 103
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 141,
+					"end": 193,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 149,
+						"end": 151,
+						"name": "a1"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 157,
+							"end": 164,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 162,
+								"end": 163,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c ",
+									"start": 165,
+									"end": 172
+								}
+							]
+						},
+						{
+							"type": "SwitchCase",
+							"start": 175,
+							"end": 190,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 186,
+									"end": 190,
+									"expression": {
+										"type": "CallExpression",
+										"start": 186,
+										"end": 189,
+										"callee": {
+											"type": "Identifier",
+											"start": 186,
+											"end": 187,
+											"name": "b"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 180,
+								"end": 181,
+								"value": 2,
+								"raw": "2"
+							}
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 250,
+					"end": 294,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 258,
+						"end": 260,
+						"name": "a2"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 266,
+							"end": 273,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 271,
+								"end": 272,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 274,
+									"end": 282
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a comment ahead of the only `;` and one behind it",
+							"start": 196,
+							"end": 248
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 361,
+					"end": 401,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 369,
+						"end": 371,
+						"name": "a3"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 377,
+							"end": 384,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 382,
+								"end": 383,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c1",
+									"start": 385,
+									"end": 390
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c2 ",
+							"start": 283,
+							"end": 291
+						},
+						{
+							"type": "Line",
+							"value": " a line comment ends its line, so the next one takes its own",
+							"start": 297,
+							"end": 359
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 403,
+					"end": 461,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 411,
+						"end": 413,
+						"name": "a3"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 419,
+							"end": 426,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 424,
+								"end": 425,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c1",
+									"start": 427,
+									"end": 432
+								}
+							]
+						},
+						{
+							"type": "SwitchCase",
+							"start": 443,
+							"end": 458,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 454,
+									"end": 458,
+									"expression": {
+										"type": "CallExpression",
+										"start": 454,
+										"end": 457,
+										"callee": {
+											"type": "Identifier",
+											"start": 454,
+											"end": 455,
+											"name": "b"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 448,
+								"end": 449,
+								"value": 2,
+								"raw": "2"
+							},
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " c2",
+									"start": 435,
+									"end": 440
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c2",
+							"start": 393,
+							"end": 398
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 530,
+					"end": 565,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 538,
+						"end": 540,
+						"name": "a4"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 546,
+							"end": 554,
+							"consequent": [],
+							"test": null,
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c ",
+									"start": 555,
+									"end": 562
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " `default` keeps the comment behind the `:` in both formatters",
+							"start": 464,
+							"end": 528
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 633,
+					"end": 674,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 641,
+						"end": 643,
+						"name": "a5"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 649,
+							"end": 656,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 654,
+								"end": 655,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 657,
+									"end": 665
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a block between two `;` and a line comment behind the second",
+							"start": 568,
+							"end": 631
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 751,
+					"end": 793,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 759,
+						"end": 761,
+						"name": "a6"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 767,
+							"end": 774,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 772,
+								"end": 773,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c2",
+							"start": 666,
+							"end": 671
+						},
+						{
+							"type": "Line",
+							"value": " a comment on its own line ahead of the `;` stays the first of the two",
+							"start": 677,
+							"end": 749
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 795,
+					"end": 861,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 803,
+						"end": 805,
+						"name": "a6"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 811,
+							"end": 818,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 816,
+								"end": 817,
+								"value": 1,
+								"raw": "1"
+							}
+						},
+						{
+							"type": "SwitchCase",
+							"start": 843,
+							"end": 858,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 854,
+									"end": 858,
+									"expression": {
+										"type": "CallExpression",
+										"start": 854,
+										"end": 857,
+										"callee": {
+											"type": "Identifier",
+											"start": 854,
+											"end": 855,
+											"name": "b"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 848,
+								"end": 849,
+								"value": 2,
+								"raw": "2"
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 821,
+									"end": 829
+								},
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 832,
+									"end": 840
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c1",
+							"start": 777,
+							"end": 782
+						},
+						{
+							"type": "Line",
+							"value": " c2",
+							"start": 785,
+							"end": 790
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 931,
+					"end": 983,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 939,
+						"end": 941,
+						"name": "a7"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 947,
+							"end": 954,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 952,
+								"end": 953,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c ",
+									"start": 955,
+									"end": 962
+								}
+							]
+						},
+						{
+							"type": "SwitchCase",
+							"start": 965,
+							"end": 980,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 976,
+									"end": 980,
+									"expression": {
+										"type": "CallExpression",
+										"start": 976,
+										"end": 979,
+										"callee": {
+											"type": "Identifier",
+											"start": 976,
+											"end": 977,
+											"name": "b"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 970,
+								"end": 971,
+								"value": 2,
+								"raw": "2"
+							}
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a block ahead of the only `;`, with the next label on its line",
+							"start": 864,
+							"end": 929
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 1042,
+					"end": 1085,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 1050,
+						"end": 1052,
+						"name": "a8"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 1058,
+							"end": 1065,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 1063,
+								"end": 1064,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c1",
+									"start": 1066,
+									"end": 1071
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a block behind a line comment's `;` stays behind it",
+							"start": 986,
+							"end": 1040
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 1155,
+					"end": 1214,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 1163,
+						"end": 1165,
+						"name": "a9"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 1171,
+							"end": 1178,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 1176,
+								"end": 1177,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c1",
+									"start": 1179,
+									"end": 1184
+								}
+							]
+						},
+						{
+							"type": "SwitchCase",
+							"start": 1196,
+							"end": 1211,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 1207,
+									"end": 1211,
+									"expression": {
+										"type": "CallExpression",
+										"start": 1207,
+										"end": 1210,
+										"callee": {
+											"type": "Identifier",
+											"start": 1207,
+											"end": 1208,
+											"name": "b"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 1201,
+								"end": 1202,
+								"value": 2,
+								"raw": "2"
+							},
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " c2",
+									"start": 1188,
+									"end": 1193
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c2 ",
+							"start": 1074,
+							"end": 1082
+						},
+						{
+							"type": "Line",
+							"value": " a blank line between two comments stays, ahead of the last `;`",
+							"start": 1088,
+							"end": 1153
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 1216,
+					"end": 1281,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 1224,
+						"end": 1226,
+						"name": "a9"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 1232,
+							"end": 1239,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 1237,
+								"end": 1238,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 1240,
+									"end": 1248
+								}
+							]
+						},
+						{
+							"type": "SwitchCase",
+							"start": 1263,
+							"end": 1278,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 1274,
+									"end": 1278,
+									"expression": {
+										"type": "CallExpression",
+										"start": 1274,
+										"end": 1277,
+										"callee": {
+											"type": "Identifier",
+											"start": 1274,
+											"end": 1275,
+											"name": "b"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 1268,
+								"end": 1269,
+								"value": 2,
+								"raw": "2"
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 1252,
+									"end": 1260
+								}
+							]
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

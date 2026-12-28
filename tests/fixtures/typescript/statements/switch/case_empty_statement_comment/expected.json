@@ -1,0 +1,1415 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1629,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " The last case holds a lone `;`, which is not printed, and a comment on its line trails",
+			"start": 20,
+			"end": 109
+		},
+		{
+			"type": "Line",
+			"value": " the label",
+			"start": 111,
+			"end": 123
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 149,
+			"end": 154
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 183,
+			"end": 191
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 220,
+			"end": 228
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 229,
+			"end": 234
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 264,
+			"end": 269
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 308,
+			"end": 313
+		},
+		{
+			"type": "Line",
+			"value": " A comment below it keeps its own line",
+			"start": 319,
+			"end": 359
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 385,
+			"end": 390
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 393,
+			"end": 398
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 427,
+			"end": 432
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 436,
+			"end": 441
+		},
+		{
+			"type": "Line",
+			"value": " On its own line above the `;`",
+			"start": 447,
+			"end": 479
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 507,
+			"end": 512
+		},
+		{
+			"type": "Line",
+			"value": " Another case follows: the comment trails the label all the same",
+			"start": 518,
+			"end": 584
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 610,
+			"end": 615
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 662,
+			"end": 670
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 717,
+			"end": 725
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 726,
+			"end": 731
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 779,
+			"end": 784
+		},
+		{
+			"type": "Line",
+			"value": " and what is below it keeps its place",
+			"start": 808,
+			"end": 847
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 873,
+			"end": 878
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 926,
+			"end": 931
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 934,
+			"end": 939
+		},
+		{
+			"type": "Line",
+			"value": " A `;` on its own line, and more than one",
+			"start": 963,
+			"end": 1006
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 1032,
+			"end": 1037
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 1048,
+			"end": 1053
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1083,
+			"end": 1091
+		},
+		{
+			"type": "Line",
+			"value": " Behind a case with a body",
+			"start": 1097,
+			"end": 1125
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 1180,
+			"end": 1185
+		},
+		{
+			"type": "Line",
+			"value": " A comment on the next label's line leads that label",
+			"start": 1191,
+			"end": 1245
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1273,
+			"end": 1281
+		},
+		{
+			"type": "Line",
+			"value": " A block ahead of the `;`, on the `;` line below the label, keeps that line",
+			"start": 1303,
+			"end": 1380
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1408,
+			"end": 1416
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 1417,
+			"end": 1422
+		},
+		{
+			"type": "Line",
+			"value": " The last case of a switch nested in a case, and of one that ends a function",
+			"start": 1428,
+			"end": 1506
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 1582,
+			"end": 1587
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 1606,
+			"end": 1611
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1628,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1619,
+			"body": [
+				{
+					"type": "SwitchStatement",
+					"start": 125,
+					"end": 157,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 133,
+						"end": 135,
+						"name": "a1"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 141,
+							"end": 148,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 146,
+								"end": 147,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c1",
+									"start": 149,
+									"end": 154
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The last case holds a lone `;`, which is not printed, and a comment on its line trails",
+							"start": 20,
+							"end": 109
+						},
+						{
+							"type": "Line",
+							"value": " the label",
+							"start": 111,
+							"end": 123
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 159,
+					"end": 194,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 167,
+						"end": 169,
+						"name": "a1"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 175,
+							"end": 182,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 180,
+								"end": 181,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 183,
+									"end": 191
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 196,
+					"end": 237,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 204,
+						"end": 206,
+						"name": "a1"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 212,
+							"end": 219,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 217,
+								"end": 218,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 220,
+									"end": 228
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 239,
+					"end": 272,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 247,
+						"end": 249,
+						"name": "a1"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 255,
+							"end": 263,
+							"consequent": [],
+							"test": null,
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c1",
+									"start": 264,
+									"end": 269
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c2",
+							"start": 229,
+							"end": 234
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 274,
+					"end": 316,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 282,
+						"end": 284,
+						"name": "a1"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 290,
+							"end": 297,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 295,
+								"end": 296,
+								"value": 0,
+								"raw": "0"
+							}
+						},
+						{
+							"type": "SwitchCase",
+							"start": 300,
+							"end": 307,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 305,
+								"end": 306,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c1",
+									"start": 308,
+									"end": 313
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 361,
+					"end": 401,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 369,
+						"end": 371,
+						"name": "a2"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 377,
+							"end": 384,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 382,
+								"end": 383,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c1",
+									"start": 385,
+									"end": 390
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A comment below it keeps its own line",
+							"start": 319,
+							"end": 359
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 403,
+					"end": 444,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 411,
+						"end": 413,
+						"name": "a2"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 419,
+							"end": 426,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 424,
+								"end": 425,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c1",
+									"start": 427,
+									"end": 432
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c2",
+							"start": 393,
+							"end": 398
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 481,
+					"end": 515,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 489,
+						"end": 491,
+						"name": "a3"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 497,
+							"end": 504,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 502,
+								"end": 503,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c2",
+							"start": 436,
+							"end": 441
+						},
+						{
+							"type": "Line",
+							"value": " On its own line above the `;`",
+							"start": 447,
+							"end": 479
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 586,
+					"end": 636,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 594,
+						"end": 596,
+						"name": "a4"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 602,
+							"end": 609,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 607,
+								"end": 608,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c1",
+									"start": 610,
+									"end": 615
+								}
+							]
+						},
+						{
+							"type": "SwitchCase",
+							"start": 618,
+							"end": 633,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 629,
+									"end": 633,
+									"expression": {
+										"type": "CallExpression",
+										"start": 629,
+										"end": 632,
+										"callee": {
+											"type": "Identifier",
+											"start": 629,
+											"end": 630,
+											"name": "b"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 623,
+								"end": 624,
+								"value": 2,
+								"raw": "2"
+							}
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " c1",
+							"start": 507,
+							"end": 512
+						},
+						{
+							"type": "Line",
+							"value": " Another case follows: the comment trails the label all the same",
+							"start": 518,
+							"end": 584
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 638,
+					"end": 691,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 646,
+						"end": 648,
+						"name": "a4"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 654,
+							"end": 661,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 659,
+								"end": 660,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 662,
+									"end": 670
+								}
+							]
+						},
+						{
+							"type": "SwitchCase",
+							"start": 673,
+							"end": 688,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 684,
+									"end": 688,
+									"expression": {
+										"type": "CallExpression",
+										"start": 684,
+										"end": 687,
+										"callee": {
+											"type": "Identifier",
+											"start": 684,
+											"end": 685,
+											"name": "b"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 678,
+								"end": 679,
+								"value": 2,
+								"raw": "2"
+							}
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 693,
+					"end": 752,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 701,
+						"end": 703,
+						"name": "a4"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 709,
+							"end": 716,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 714,
+								"end": 715,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 717,
+									"end": 725
+								}
+							]
+						},
+						{
+							"type": "SwitchCase",
+							"start": 734,
+							"end": 749,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 745,
+									"end": 749,
+									"expression": {
+										"type": "CallExpression",
+										"start": 745,
+										"end": 748,
+										"callee": {
+											"type": "Identifier",
+											"start": 745,
+											"end": 746,
+											"name": "b"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 739,
+								"end": 740,
+								"value": 2,
+								"raw": "2"
+							},
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " c2",
+									"start": 726,
+									"end": 731
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 754,
+					"end": 805,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 762,
+						"end": 764,
+						"name": "a4"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 770,
+							"end": 778,
+							"consequent": [],
+							"test": null,
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c1",
+									"start": 779,
+									"end": 784
+								}
+							]
+						},
+						{
+							"type": "SwitchCase",
+							"start": 787,
+							"end": 802,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 798,
+									"end": 802,
+									"expression": {
+										"type": "CallExpression",
+										"start": 798,
+										"end": 801,
+										"callee": {
+											"type": "Identifier",
+											"start": 798,
+											"end": 799,
+											"name": "b"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 792,
+								"end": 793,
+								"value": 2,
+								"raw": "2"
+							}
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 849,
+					"end": 900,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 857,
+						"end": 859,
+						"name": "a5"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 865,
+							"end": 872,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 870,
+								"end": 871,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c1",
+									"start": 873,
+									"end": 878
+								}
+							]
+						},
+						{
+							"type": "SwitchCase",
+							"start": 882,
+							"end": 897,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 893,
+									"end": 897,
+									"expression": {
+										"type": "CallExpression",
+										"start": 893,
+										"end": 896,
+										"callee": {
+											"type": "Identifier",
+											"start": 893,
+											"end": 894,
+											"name": "b"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 887,
+								"end": 888,
+								"value": 2,
+								"raw": "2"
+							}
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " and what is below it keeps its place",
+							"start": 808,
+							"end": 847
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 902,
+					"end": 960,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 910,
+						"end": 912,
+						"name": "a5"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 918,
+							"end": 925,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 923,
+								"end": 924,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c1",
+									"start": 926,
+									"end": 931
+								}
+							]
+						},
+						{
+							"type": "SwitchCase",
+							"start": 942,
+							"end": 957,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 953,
+									"end": 957,
+									"expression": {
+										"type": "CallExpression",
+										"start": 953,
+										"end": 956,
+										"callee": {
+											"type": "Identifier",
+											"start": 953,
+											"end": 954,
+											"name": "b"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 947,
+								"end": 948,
+								"value": 2,
+								"raw": "2"
+							},
+							"leadingComments": [
+								{
+									"type": "Line",
+									"value": " c2",
+									"start": 934,
+									"end": 939
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 1008,
+					"end": 1056,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 1016,
+						"end": 1018,
+						"name": "a6"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 1024,
+							"end": 1031,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 1029,
+								"end": 1030,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c1",
+									"start": 1032,
+									"end": 1037
+								}
+							]
+						},
+						{
+							"type": "SwitchCase",
+							"start": 1040,
+							"end": 1047,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 1045,
+								"end": 1046,
+								"value": 2,
+								"raw": "2"
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c2",
+									"start": 1048,
+									"end": 1053
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A `;` on its own line, and more than one",
+							"start": 963,
+							"end": 1006
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 1058,
+					"end": 1094,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 1066,
+						"end": 1068,
+						"name": "a6"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 1074,
+							"end": 1082,
+							"consequent": [],
+							"test": null,
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 1083,
+									"end": 1091
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 1127,
+					"end": 1188,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 1135,
+						"end": 1137,
+						"name": "a7"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 1143,
+							"end": 1168,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 1154,
+									"end": 1158,
+									"expression": {
+										"type": "CallExpression",
+										"start": 1154,
+										"end": 1157,
+										"callee": {
+											"type": "Identifier",
+											"start": 1154,
+											"end": 1155,
+											"name": "b"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								},
+								{
+									"type": "BreakStatement",
+									"start": 1162,
+									"end": 1168,
+									"label": null
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 1148,
+								"end": 1149,
+								"value": 1,
+								"raw": "1"
+							}
+						},
+						{
+							"type": "SwitchCase",
+							"start": 1171,
+							"end": 1179,
+							"consequent": [],
+							"test": null,
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c1",
+									"start": 1180,
+									"end": 1185
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Behind a case with a body",
+							"start": 1097,
+							"end": 1125
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 1247,
+					"end": 1300,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 1255,
+						"end": 1257,
+						"name": "a8"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 1263,
+							"end": 1270,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 1268,
+								"end": 1269,
+								"value": 1,
+								"raw": "1"
+							}
+						},
+						{
+							"type": "SwitchCase",
+							"start": 1282,
+							"end": 1297,
+							"consequent": [
+								{
+									"type": "ExpressionStatement",
+									"start": 1293,
+									"end": 1297,
+									"expression": {
+										"type": "CallExpression",
+										"start": 1293,
+										"end": 1296,
+										"callee": {
+											"type": "Identifier",
+											"start": 1293,
+											"end": 1294,
+											"name": "b"
+										},
+										"arguments": [],
+										"optional": false
+									}
+								}
+							],
+							"test": {
+								"type": "Literal",
+								"start": 1287,
+								"end": 1288,
+								"value": 2,
+								"raw": "2"
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 1273,
+									"end": 1281
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A comment on the next label's line leads that label",
+							"start": 1191,
+							"end": 1245
+						}
+					]
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 1382,
+					"end": 1425,
+					"discriminant": {
+						"type": "Identifier",
+						"start": 1390,
+						"end": 1392,
+						"name": "a9"
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 1398,
+							"end": 1405,
+							"consequent": [],
+							"test": {
+								"type": "Literal",
+								"start": 1403,
+								"end": 1404,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A block ahead of the `;`, on the `;` line below the label, keeps that line",
+							"start": 1303,
+							"end": 1380
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 1508,
+					"end": 1618,
+					"id": {
+						"type": "Identifier",
+						"start": 1517,
+						"end": 1518,
+						"name": "f"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 1521,
+						"end": 1618,
+						"body": [
+							{
+								"type": "SwitchStatement",
+								"start": 1525,
+								"end": 1615,
+								"discriminant": {
+									"type": "Identifier",
+									"start": 1533,
+									"end": 1536,
+									"name": "a10"
+								},
+								"cases": [
+									{
+										"type": "SwitchCase",
+										"start": 1543,
+										"end": 1593,
+										"consequent": [
+											{
+												"type": "SwitchStatement",
+												"start": 1555,
+												"end": 1593,
+												"discriminant": {
+													"type": "Identifier",
+													"start": 1563,
+													"end": 1564,
+													"name": "b"
+												},
+												"cases": [
+													{
+														"type": "SwitchCase",
+														"start": 1573,
+														"end": 1581,
+														"consequent": [],
+														"test": null,
+														"trailingComments": [
+															{
+																"type": "Line",
+																"value": " c1",
+																"start": 1582,
+																"end": 1587
+															}
+														]
+													}
+												]
+											}
+										],
+										"test": {
+											"type": "Literal",
+											"start": 1548,
+											"end": 1549,
+											"value": 1,
+											"raw": "1"
+										}
+									},
+									{
+										"type": "SwitchCase",
+										"start": 1597,
+										"end": 1605,
+										"consequent": [],
+										"test": null,
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c2",
+												"start": 1606,
+												"end": 1611
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Block",
+							"value": " c1 ",
+							"start": 1408,
+							"end": 1416
+						},
+						{
+							"type": "Line",
+							"value": " c2",
+							"start": 1417,
+							"end": 1422
+						},
+						{
+							"type": "Line",
+							"value": " The last case of a switch nested in a case, and of one that ends a function",
+							"start": 1428,
+							"end": 1506
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
