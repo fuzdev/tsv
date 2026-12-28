@@ -262,45 +262,6 @@ pub(super) fn build_empty_args_parens_doc(
 // Comma-relative comment helpers
 //
 
-/// Find the comma position between two argument spans
-///
-/// Returns the absolute position of the separating comma in the source, or None
-/// if not found. Commas inside comments are skipped: the gap between two argument
-/// expressions only ever holds whitespace, comments, stripped parens, and the
-/// separating comma — never strings or code — so skipping `/* … */` and `// …`
-/// spans is enough to avoid mistaking a comment-internal comma (`a /* p, q */, b`)
-/// for the separator.
-#[inline]
-fn find_comma_pos(source: &str, start: u32, end: u32) -> Option<usize> {
-    // Byte scan is safe: `,`, `/`, `*`, `\n` are ASCII and never appear as a
-    // UTF-8 continuation byte, so multibyte content in a comment can't false-match.
-    let bytes = source.as_bytes();
-    let (s, e) = (start as usize, end as usize);
-    let mut i = s;
-    while i < e {
-        match bytes[i] {
-            b',' => return Some(i),
-            b'/' if i + 1 < e && bytes[i + 1] == b'*' => {
-                // Skip a block comment, including its internal commas.
-                i += 2;
-                while i + 1 < e && !(bytes[i] == b'*' && bytes[i + 1] == b'/') {
-                    i += 1;
-                }
-                i += 2;
-            }
-            b'/' if i + 1 < e && bytes[i + 1] == b'/' => {
-                // Skip a line comment to end of line.
-                i += 2;
-                while i < e && bytes[i] != b'\n' {
-                    i += 1;
-                }
-            }
-            _ => i += 1,
-        }
-    }
-    None
-}
-
 /// Find the effective start position for blank-line checking before an arg.
 ///
 /// When grouping parens are stripped (e.g., `(expr)` → `expr`), the expression's
@@ -338,15 +299,15 @@ pub(crate) fn skip_stripped_open_paren(source: &str, from: u32, to: u32) -> u32 
 /// argument a comment binds to, which is the shape of every bug this seam has produced.
 /// Callers take the partition.
 #[inline]
-fn is_comment_before_comma(comment: &ast::Comment, comma_pos: usize) -> bool {
-    (comment.span.start as usize) < comma_pos
+fn is_comment_before_comma(comment: &ast::Comment, comma_pos: u32) -> bool {
+    comment.span.start < comma_pos
 }
 
 /// Check if a comment is after the comma position — private for the reason on
 /// [`is_comment_before_comma`].
 #[inline]
-fn is_comment_after_comma(comment: &ast::Comment, comma_pos: usize) -> bool {
-    (comment.span.start as usize) > comma_pos
+fn is_comment_after_comma(comment: &ast::Comment, comma_pos: u32) -> bool {
+    comment.span.start > comma_pos
 }
 
 /// One argument gap's comments, as the two docs the break sits between: everything
@@ -683,9 +644,8 @@ pub(super) fn last_arg_has_comments(
     if arguments.len() >= 2 {
         // Multi-arg: check after comma
         let prev_end = printer.view.expr(arguments[arguments.len() - 2]).span().end;
-        if let Some(cp) = find_comma_pos(printer.source, prev_end, last_start)
-            && printer.has_comments_on_page_between((cp + 1) as u32, last_start)
-        {
+        let comma = printer.comma_between(prev_end, last_start);
+        if printer.has_comments_on_page_between(comma + 1, last_start) {
             return true;
         }
     } else {
@@ -1188,9 +1148,7 @@ impl<'a> PartitionedComments<'a> {
     /// comments + hugged after-comma) via [`Self::emit_leading_comments_inline_aware`] — so the
     /// rule lives here once and every argument path inherits it.
     fn route_after_comma_hugging_to_leading(&mut self, printer: &Printer<'_>) {
-        let Some(comma_pos) = find_comma_pos(printer.source, self.start, self.end) else {
-            return;
-        };
+        let comma_pos = printer.comma_between(self.start, self.end);
         let mut kept: SmallVec<[&'a ast::Comment; 2]> = SmallVec::new();
         for comment in self.trailing_block.drain(..) {
             if is_comment_after_comma(comment, comma_pos)
@@ -1250,7 +1208,7 @@ impl<'a> PartitionedComments<'a> {
         if self.trailing_line.is_none()
             && printer.run_leads_next_item(
                 &self.trailing_block,
-                find_comma_pos(printer.source, self.start, self.end).map(|c| c as u32),
+                Some(printer.comma_between(self.start, self.end)),
                 self.end,
             )
         {
@@ -1451,22 +1409,18 @@ impl<'a> PartitionedComments<'a> {
         printer: &Printer<'_>,
     ) {
         let d = printer.d();
-        let comma_pos = find_comma_pos(printer.source, self.start, self.end);
-        if let Some(cpos) = comma_pos {
-            for comment in &self.trailing_block {
-                if is_comment_before_comma(comment, cpos) {
-                    parts.push(d.text(" "));
-                    parts.push(printer.build_comment_doc(comment));
-                }
+        let comma_pos = printer.comma_between(self.start, self.end);
+        for comment in &self.trailing_block {
+            if is_comment_before_comma(comment, comma_pos) {
+                parts.push(d.text(" "));
+                parts.push(printer.build_comment_doc(comment));
             }
         }
         parts.push(d.text(","));
-        if let Some(cpos) = comma_pos {
-            for comment in &self.trailing_block {
-                if is_comment_after_comma(comment, cpos) {
-                    parts.push(d.text(" "));
-                    parts.push(printer.build_comment_doc(comment));
-                }
+        for comment in &self.trailing_block {
+            if is_comment_after_comma(comment, comma_pos) {
+                parts.push(d.text(" "));
+                parts.push(printer.build_comment_doc(comment));
             }
         }
         if let Some(comment) = self.trailing_line {

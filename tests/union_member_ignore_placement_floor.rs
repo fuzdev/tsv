@@ -9,6 +9,8 @@
 //! The classification (docs/conformance_prettier_ignore.md §Format-ignore directive) is
 //! exception-free: a directive alone on its line freezes the following member;
 //! any other placement — trailing, glued, after a delimiter or head — is inert.
+//!
+//! It also holds the authored gaps a U+2028 or U+2029 ends, which print as `\n`.
 
 fn format(source: &str) -> String {
     let program = tsv_ts::__private::parse(source).expect("parse failed");
@@ -56,4 +58,23 @@ fn pre_separator_directive_inert() {
     let pass1 = format(source);
     assert_eq!(pass1, expected, "pre-separator directive must be inert");
     assert_eq!(format(&pass1), pass1, "inert form must be a fixed point");
+}
+
+/// A comment below an own-line directive leaves it alone on its line whichever character
+/// the author put behind that comment: a `//` may end at U+2028 or U+2029, and any JS
+/// whitespace may stand ahead of the `|`. The kept `|` needs the pair the composite takes in
+/// print, or the output does not reparse.
+#[test]
+fn directive_above_a_comment_ended_by_any_line_terminator_freezes() {
+    let expected = "type T = A &\n\t(\n\t\t// prettier-ignore\n\t\t// c\n\t\t| {x:1}\n\t);\n";
+    for gap in ["\n", "\u{2028}", "\u{2029}", "\n\u{a0}", "\n\u{feff}"] {
+        let source = format!("type T = A & (\n// prettier-ignore\n// c{gap}| {{x:1}}\n);\n");
+        let pass1 = format(&source);
+        assert_eq!(pass1, expected, "{source:?}");
+        assert_eq!(
+            format(&pass1),
+            pass1,
+            "the frozen form must be a fixed point"
+        );
+    }
 }

@@ -9,7 +9,8 @@ use smallvec::smallvec;
 use tsv_lang::Span;
 use tsv_lang::doc::DocBuf;
 use tsv_lang::doc::arena::DocId;
-use tsv_lang::source_scan::{skip_comment, whole_word_at};
+use tsv_lang::printing::has_newline_between;
+use tsv_lang::source_scan::whole_word_at;
 
 /// Which shell supplies the leading `//` run a **required** paren pair opens over — see
 /// [`Printer::required_paren_open_run`], which resolves it, and
@@ -462,35 +463,21 @@ impl<'a> Printer<'a> {
     /// between the last crossed `)` (or `pos`) and the byte found.
     fn after_closers(&self, pos: u32) -> Option<AfterClosers> {
         let bytes = self.source.as_bytes();
-        let end = bytes.len();
-        let mut i = pos as usize;
+        // Just past the last crossed `)`, or `pos`.
+        let mut from = pos;
         let mut crossed_closer = false;
-        let mut newline_since_closer = false;
-        while i < end {
-            let b = bytes[i];
-            if b.is_ascii_whitespace() {
-                newline_since_closer |= matches!(b, b'\n' | b'\r');
-                i += 1;
-                continue;
+        loop {
+            let index = self.next_significant_byte(from, bytes.len() as u32)?;
+            if bytes[index] != b')' {
+                return Some(AfterClosers {
+                    index,
+                    crossed_closer,
+                    newline_since_closer: has_newline_between(self.source, from, index as u32),
+                });
             }
-            if let Some(next) = skip_comment(bytes, i, end) {
-                newline_since_closer |= bytes[i..next].iter().any(|b| matches!(b, b'\n' | b'\r'));
-                i = next;
-                continue;
-            }
-            if b == b')' {
-                crossed_closer = true;
-                newline_since_closer = false;
-                i += 1;
-                continue;
-            }
-            return Some(AfterClosers {
-                index: i,
-                crossed_closer,
-                newline_since_closer,
-            });
+            crossed_closer = true;
+            from = index as u32 + 1;
         }
-        None
     }
 
     /// Whether a union / intersection member separator (`|` / `&`) immediately follows

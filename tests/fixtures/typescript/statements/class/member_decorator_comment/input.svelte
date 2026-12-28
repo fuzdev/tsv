@@ -43,5 +43,18 @@
 
 		// Inline comment after call expression decorator
 		@fn(x) /* c10 */ j = 1;
+
+		// Line comment after decorator, then another comment on its own line
+		@fn // c11
+		// c12
+		k = 1;
+		@fn // c13
+		/* c14 */
+		l = 1;
+
+		// Line comment after decorator, and comments around a modifier
+		@fn // c15
+		/* c16 */
+		static /* c17 */ m = 1;
 	}
 </script>

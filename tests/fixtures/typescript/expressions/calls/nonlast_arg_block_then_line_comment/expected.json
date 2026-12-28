@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 487,
+	"end": 632,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -81,17 +81,47 @@
 			"value": " c2",
 			"start": 458,
 			"end": 463
+		},
+		{
+			"type": "Line",
+			"value": " The same argument in a dynamic import and in a member chain.",
+			"start": 479,
+			"end": 542
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 560,
+			"end": 568
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 570,
+			"end": 575
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 594,
+			"end": 602
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 604,
+			"end": 609
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 486,
+		"end": 631,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 477,
+			"end": 622,
 			"body": [
 				{
 					"type": "ExpressionStatement",
@@ -281,6 +311,135 @@
 							"end": 438
 						}
 					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 544,
+					"end": 583,
+					"expression": {
+						"type": "ImportExpression",
+						"start": 544,
+						"end": 582,
+						"source": {
+							"type": "Literal",
+							"start": 554,
+							"end": 559,
+							"value": "./a",
+							"raw": "'./a'",
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 560,
+									"end": 568
+								}
+							]
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 578,
+								"end": 579,
+								"name": "b",
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c2",
+										"start": 570,
+										"end": 575
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The same argument in a dynamic import and in a member chain.",
+							"start": 479,
+							"end": 542
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 585,
+					"end": 621,
+					"expression": {
+						"type": "CallExpression",
+						"start": 585,
+						"end": 620,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 585,
+							"end": 618,
+							"object": {
+								"type": "CallExpression",
+								"start": 585,
+								"end": 616,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 585,
+									"end": 588,
+									"object": {
+										"type": "Identifier",
+										"start": 585,
+										"end": 586,
+										"name": "a"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 587,
+										"end": 588,
+										"name": "b"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 592,
+										"end": 593,
+										"name": "c",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 594,
+												"end": 602
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 612,
+										"end": 613,
+										"name": "d",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " c2",
+												"start": 604,
+												"end": 609
+											}
+										]
+									}
+								],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 617,
+								"end": 618,
+								"name": "e"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					}
 				}
 			],
 			"sourceType": "module"

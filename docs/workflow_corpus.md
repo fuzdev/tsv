@@ -285,7 +285,7 @@ Recurring shapes worth checking before reading the printer end to end. Each name
   source between adjacent items holds bytes no node claims and a naive scan reads them as
   an author blank. Not JSDoc-specific — any stripped grouping paren does it. Step over the
   shell on the side you are scanning (`skip_stripped_open_paren` for the opening gap, the
-  `find_comma_pos` / `find_comma_after` family for the closing one) rather than measuring
+  `comma_between` / `find_comma_after` family for the closing one) rather than measuring
   from the node's own span.
 - **It diverges only when nested.** Break propagation or the indent context differs at
   depth; the construct itself is fine. Compare the doc trees, not the outputs.

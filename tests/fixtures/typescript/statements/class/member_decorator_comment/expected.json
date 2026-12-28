@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 759,
+	"end": 1015,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -129,22 +129,76 @@
 			"value": " c10 ",
 			"start": 729,
 			"end": 738
+		},
+		{
+			"type": "Line",
+			"value": " Line comment after decorator, then another comment on its own line",
+			"start": 749,
+			"end": 818
+		},
+		{
+			"type": "Line",
+			"value": " c11",
+			"start": 825,
+			"end": 831
+		},
+		{
+			"type": "Line",
+			"value": " c12",
+			"start": 834,
+			"end": 840
+		},
+		{
+			"type": "Line",
+			"value": " c13",
+			"start": 856,
+			"end": 862
+		},
+		{
+			"type": "Block",
+			"value": " c14 ",
+			"start": 865,
+			"end": 874
+		},
+		{
+			"type": "Line",
+			"value": " Line comment after decorator, and comments around a modifier",
+			"start": 887,
+			"end": 950
+		},
+		{
+			"type": "Line",
+			"value": " c15",
+			"start": 957,
+			"end": 963
+		},
+		{
+			"type": "Block",
+			"value": " c16 ",
+			"start": 966,
+			"end": 975
+		},
+		{
+			"type": "Block",
+			"value": " c17 ",
+			"start": 985,
+			"end": 994
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 758,
+		"end": 1014,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 749,
+			"end": 1005,
 			"body": [
 				{
 					"type": "ClassDeclaration",
 					"start": 20,
-					"end": 748,
+					"end": 1004,
 					"id": {
 						"type": "Identifier",
 						"start": 26,
@@ -155,7 +209,7 @@
 					"body": {
 						"type": "ClassBody",
 						"start": 28,
-						"end": 748,
+						"end": 1004,
 						"body": [
 							{
 								"type": "PropertyDefinition",
@@ -722,6 +776,169 @@
 										"value": " Inline comment after call expression decorator",
 										"start": 670,
 										"end": 719
+									}
+								]
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 821,
+								"end": 849,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 843,
+									"end": 844,
+									"name": "k",
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c11",
+											"start": 825,
+											"end": 831
+										},
+										{
+											"type": "Line",
+											"value": " c12",
+											"start": 834,
+											"end": 840
+										}
+									]
+								},
+								"value": {
+									"type": "Literal",
+									"start": 847,
+									"end": 848,
+									"value": 1,
+									"raw": "1"
+								},
+								"decorators": [
+									{
+										"type": "Decorator",
+										"start": 821,
+										"end": 824,
+										"expression": {
+											"type": "Identifier",
+											"start": 822,
+											"end": 824,
+											"name": "fn"
+										}
+									}
+								],
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " Line comment after decorator, then another comment on its own line",
+										"start": 749,
+										"end": 818
+									}
+								]
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 852,
+								"end": 883,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 877,
+									"end": 878,
+									"name": "l",
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c13",
+											"start": 856,
+											"end": 862
+										},
+										{
+											"type": "Block",
+											"value": " c14 ",
+											"start": 865,
+											"end": 874
+										}
+									]
+								},
+								"value": {
+									"type": "Literal",
+									"start": 881,
+									"end": 882,
+									"value": 1,
+									"raw": "1"
+								},
+								"decorators": [
+									{
+										"type": "Decorator",
+										"start": 852,
+										"end": 855,
+										"expression": {
+											"type": "Identifier",
+											"start": 853,
+											"end": 855,
+											"name": "fn"
+										}
+									}
+								]
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 953,
+								"end": 1001,
+								"static": true,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 995,
+									"end": 996,
+									"name": "m",
+									"leadingComments": [
+										{
+											"type": "Line",
+											"value": " c15",
+											"start": 957,
+											"end": 963
+										},
+										{
+											"type": "Block",
+											"value": " c16 ",
+											"start": 966,
+											"end": 975
+										},
+										{
+											"type": "Block",
+											"value": " c17 ",
+											"start": 985,
+											"end": 994
+										}
+									]
+								},
+								"value": {
+									"type": "Literal",
+									"start": 999,
+									"end": 1000,
+									"value": 1,
+									"raw": "1"
+								},
+								"decorators": [
+									{
+										"type": "Decorator",
+										"start": 953,
+										"end": 956,
+										"expression": {
+											"type": "Identifier",
+											"start": 954,
+											"end": 956,
+											"name": "fn"
+										}
+									}
+								],
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " Line comment after decorator, and comments around a modifier",
+										"start": 887,
+										"end": 950
 									}
 								]
 							}

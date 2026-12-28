@@ -240,18 +240,12 @@ impl<'a> Printer<'a> {
     /// claims can't overlap. The in-span comment gate can't see this directive — it is
     /// physically before the node — so the caller gates on `has_format_ignore` alone.
     fn leading_run_directive(&self, anchor: u32) -> Option<&'a Comment> {
-        let bytes = self.source.as_bytes();
         let mut pos = anchor as usize;
         loop {
             let untrimmed = pos as u32;
-            while pos > 0
-                && matches!(
-                    bytes[pos - 1],
-                    b' ' | b'\t' | b'\n' | b'\r' | b'|' | b'&' | b'('
-                )
-            {
-                pos -= 1;
-            }
+            pos = self.source[..pos]
+                .trim_end_matches(|c| tsv_lang::is_js_whitespace(c) || matches!(c, '|' | '&' | '('))
+                .len();
             // The run continues only across an immediately-preceding comment span;
             // anything else (an operator, a bracket, source text) bounds it. A line
             // comment's span takes in everything to its line terminator, so the trim can

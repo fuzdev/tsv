@@ -202,8 +202,9 @@ impl<'a> Printer<'a> {
     }
 
     /// The end of the `else` keyword between a consequent's end and its alternate's start,
-    /// ignoring an `else` inside a comment (`} /* or else */ else {`). `None` when the scan
-    /// finds none.
+    /// ignoring an `else` inside a comment (`} /* or else */ else {`). `None` when the gap
+    /// holds none, which only a program the Svelte compiler synthesizes can answer
+    /// ([`Printer::comma_between`]).
     fn find_else_keyword_end_between(&self, from: u32, to: u32) -> Option<u32> {
         self.find_operator_in_source(from, to, "else")
             .map(|start| start + "else".len() as u32)

@@ -144,10 +144,11 @@ impl<'a> Printer<'a> {
 
     /// Position of the `=` between a binding or name (`start`, its end) and the value it
     /// takes (`end`, the value's start), ignoring an `=` inside a comment
-    /// ([`Self::find_operator_in_source`]).
+    /// ([`Self::find_operator_in_source`]). Falls back to `end` when the gap holds none,
+    /// which only a program the Svelte compiler synthesizes can reach
+    /// ([`Self::comma_between`]): the whole gap then reads as ahead of the `=` and the
+    /// value's own gap as empty, so no comment is lost.
     pub(crate) fn find_equals_position(&self, start: u32, end: u32) -> u32 {
-        // Fallback: return midpoint if `=` not found
-        self.find_operator_in_source(start, end, "=")
-            .unwrap_or_else(|| u32::midpoint(start, end))
+        self.find_operator_in_source(start, end, "=").unwrap_or(end)
     }
 }

@@ -43,6 +43,9 @@ A type member's separator may equally be a `,` — tsv normalizes either spellin
 separator). Prettier reaches the same fixed point from both authorings, so both variants
 land on `variant_semi_own_line.svelte`.
 
+Which line terminator ends the `//` ahead of the `;` does not matter: the `_line_separator`
+and `_paragraph_separator` variants spell it U+2028 and U+2029.
+
 The divergence is **member bodies only**. At statement level and in a class body prettier
 keeps the pair distinct too; interface and type-literal bodies take the member rule here,
 and tsv applies it to class bodies alike. The face of the same seam

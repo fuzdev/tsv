@@ -220,8 +220,12 @@ impl<'a> Printer<'a> {
         let operator = assign.operator.as_str();
         let op_pos = self
             .has_comments_on_page_between(rhs_comment_start, rhs_comment_end)
-            .then(|| self.find_operator_in_source(rhs_comment_start, rhs_comment_end, operator))
-            .flatten();
+            .then(|| {
+                // Without an operator in the gap ([`Self::comma_between`] says when), the
+                // whole of it reads as ahead of one.
+                self.find_operator_in_source(rhs_comment_start, rhs_comment_end, operator)
+                    .unwrap_or(rhs_comment_end)
+            });
 
         // A value that is not itself an assignment, for the layouts below that place it
         // themselves: [`Self::build_assignment_layout`]'s own seam gives an `in` the pair a

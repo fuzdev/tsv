@@ -1,0 +1,533 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 466,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a union member's stripped pair, one comment inside it and one behind it",
+			"start": 20,
+			"end": 94
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 111,
+			"end": 116
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 119,
+			"end": 124
+		},
+		{
+			"type": "Line",
+			"value": " a later member's",
+			"start": 134,
+			"end": 153
+		},
+		{
+			"type": "Line",
+			"value": " c3",
+			"start": 176,
+			"end": 181
+		},
+		{
+			"type": "Line",
+			"value": " c4",
+			"start": 184,
+			"end": 189
+		},
+		{
+			"type": "Line",
+			"value": " a function type's kept pair",
+			"start": 199,
+			"end": 229
+		},
+		{
+			"type": "Line",
+			"value": " c5",
+			"start": 261,
+			"end": 266
+		},
+		{
+			"type": "Line",
+			"value": " c6",
+			"start": 269,
+			"end": 274
+		},
+		{
+			"type": "Line",
+			"value": " the break alone behind the pair",
+			"start": 284,
+			"end": 318
+		},
+		{
+			"type": "Line",
+			"value": " c7",
+			"start": 335,
+			"end": 340
+		},
+		{
+			"type": "Line",
+			"value": " a nested conditional in a true branch",
+			"start": 350,
+			"end": 390
+		},
+		{
+			"type": "Line",
+			"value": " c8",
+			"start": 443,
+			"end": 448
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 465,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 456,
+			"body": [
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 96,
+					"end": 131,
+					"id": {
+						"type": "Identifier",
+						"start": 101,
+						"end": 102,
+						"name": "A"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 107,
+						"end": 130,
+						"types": [
+							{
+								"type": "TSTypeReference",
+								"start": 109,
+								"end": 110,
+								"typeName": {
+									"type": "Identifier",
+									"start": 109,
+									"end": 110,
+									"name": "B"
+								},
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c1",
+										"start": 111,
+										"end": 116
+									}
+								]
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 129,
+								"end": 130,
+								"typeName": {
+									"type": "Identifier",
+									"start": 129,
+									"end": 130,
+									"name": "C"
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c2",
+										"start": 119,
+										"end": 124
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a union member's stripped pair, one comment inside it and one behind it",
+							"start": 20,
+							"end": 94
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 155,
+					"end": 196,
+					"id": {
+						"type": "Identifier",
+						"start": 160,
+						"end": 161,
+						"name": "D"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 166,
+						"end": 195,
+						"types": [
+							{
+								"type": "TSTypeReference",
+								"start": 168,
+								"end": 169,
+								"typeName": {
+									"type": "Identifier",
+									"start": 168,
+									"end": 169,
+									"name": "E"
+								}
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 174,
+								"end": 175,
+								"typeName": {
+									"type": "Identifier",
+									"start": 174,
+									"end": 175,
+									"name": "F"
+								},
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c3",
+										"start": 176,
+										"end": 181
+									}
+								]
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 194,
+								"end": 195,
+								"typeName": {
+									"type": "Identifier",
+									"start": 194,
+									"end": 195,
+									"name": "G"
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c4",
+										"start": 184,
+										"end": 189
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a later member's",
+							"start": 134,
+							"end": 153
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 231,
+					"end": 281,
+					"id": {
+						"type": "Identifier",
+						"start": 236,
+						"end": 237,
+						"name": "H"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 242,
+						"end": 280,
+						"types": [
+							{
+								"type": "TSParenthesizedType",
+								"start": 244,
+								"end": 260,
+								"typeAnnotation": {
+									"type": "TSFunctionType",
+									"start": 245,
+									"end": 259,
+									"parameters": [
+										{
+											"type": "Identifier",
+											"start": 246,
+											"end": 250,
+											"name": "a",
+											"typeAnnotation": {
+												"type": "TSTypeAnnotation",
+												"start": 247,
+												"end": 250,
+												"typeAnnotation": {
+													"type": "TSLiteralType",
+													"start": 249,
+													"end": 250,
+													"literal": {
+														"type": "Literal",
+														"start": 249,
+														"end": 250,
+														"value": 1,
+														"raw": "1"
+													}
+												}
+											}
+										}
+									],
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 252,
+										"end": 259,
+										"typeAnnotation": {
+											"type": "TSVoidKeyword",
+											"start": 255,
+											"end": 259
+										}
+									},
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c5",
+											"start": 261,
+											"end": 266
+										}
+									]
+								}
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 279,
+								"end": 280,
+								"typeName": {
+									"type": "Identifier",
+									"start": 279,
+									"end": 280,
+									"name": "I"
+								},
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " c6",
+										"start": 269,
+										"end": 274
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a function type's kept pair",
+							"start": 199,
+							"end": 229
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 320,
+					"end": 347,
+					"id": {
+						"type": "Identifier",
+						"start": 325,
+						"end": 326,
+						"name": "J"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 331,
+						"end": 346,
+						"types": [
+							{
+								"type": "TSTypeReference",
+								"start": 333,
+								"end": 334,
+								"typeName": {
+									"type": "Identifier",
+									"start": 333,
+									"end": 334,
+									"name": "K"
+								},
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c7",
+										"start": 335,
+										"end": 340
+									}
+								]
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 345,
+								"end": 346,
+								"typeName": {
+									"type": "Identifier",
+									"start": 345,
+									"end": 346,
+									"name": "L"
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the break alone behind the pair",
+							"start": 284,
+							"end": 318
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 392,
+					"end": 455,
+					"id": {
+						"type": "Identifier",
+						"start": 397,
+						"end": 398,
+						"name": "M"
+					},
+					"typeAnnotation": {
+						"type": "TSConditionalType",
+						"start": 401,
+						"end": 454,
+						"checkType": {
+							"type": "TSTypeReference",
+							"start": 401,
+							"end": 402,
+							"typeName": {
+								"type": "Identifier",
+								"start": 401,
+								"end": 402,
+								"name": "N"
+							}
+						},
+						"extendsType": {
+							"type": "TSTypeReference",
+							"start": 411,
+							"end": 412,
+							"typeName": {
+								"type": "Identifier",
+								"start": 411,
+								"end": 412,
+								"name": "O"
+							}
+						},
+						"trueType": {
+							"type": "TSConditionalType",
+							"start": 417,
+							"end": 442,
+							"checkType": {
+								"type": "TSTypeReference",
+								"start": 417,
+								"end": 418,
+								"typeName": {
+									"type": "Identifier",
+									"start": 417,
+									"end": 418,
+									"name": "P"
+								}
+							},
+							"extendsType": {
+								"type": "TSTypeReference",
+								"start": 427,
+								"end": 428,
+								"typeName": {
+									"type": "Identifier",
+									"start": 427,
+									"end": 428,
+									"name": "Q"
+								}
+							},
+							"trueType": {
+								"type": "TSLiteralType",
+								"start": 434,
+								"end": 435,
+								"literal": {
+									"type": "Literal",
+									"start": 434,
+									"end": 435,
+									"value": 1,
+									"raw": "1"
+								}
+							},
+							"falseType": {
+								"type": "TSLiteralType",
+								"start": 441,
+								"end": 442,
+								"literal": {
+									"type": "Literal",
+									"start": 441,
+									"end": 442,
+									"value": 2,
+									"raw": "2"
+								}
+							},
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c8",
+									"start": 443,
+									"end": 448
+								}
+							]
+						},
+						"falseType": {
+							"type": "TSLiteralType",
+							"start": 453,
+							"end": 454,
+							"literal": {
+								"type": "Literal",
+								"start": 453,
+								"end": 454,
+								"value": 3,
+								"raw": "3"
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a nested conditional in a true branch",
+							"start": 350,
+							"end": 390
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

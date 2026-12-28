@@ -4,41 +4,14 @@
 
 use super::Printer;
 use crate::ast;
-use crate::printer::comments::CommentSpacing;
+use crate::printer::comments::{CommentSpacing, next_significant_byte};
 use tsv_lang::doc::DocBuf;
 use tsv_lang::doc::arena::DocId;
 
 /// Check if a string contains only whitespace and/or comments.
 /// Used to detect empty braces that may contain comments: `{ /* c */ }`.
 pub(super) fn is_only_whitespace_and_comments(text: &str) -> bool {
-    let bytes = text.as_bytes();
-    let mut i = 0;
-    while i < bytes.len() {
-        match bytes[i] {
-            b' ' | b'\t' | b'\n' | b'\r' => i += 1,
-            b'/' if i + 1 < bytes.len() && bytes[i + 1] == b'*' => {
-                // Block comment: scan to */
-                i += 2;
-                while i + 1 < bytes.len() && !(bytes[i] == b'*' && bytes[i + 1] == b'/') {
-                    i += 1;
-                }
-                if i + 1 < bytes.len() {
-                    i += 2;
-                } else {
-                    return false;
-                }
-            }
-            b'/' if i + 1 < bytes.len() && bytes[i + 1] == b'/' => {
-                // Line comment: scan to newline
-                i += 2;
-                while i < bytes.len() && bytes[i] != b'\n' {
-                    i += 1;
-                }
-            }
-            _ => return false,
-        }
-    }
-    true
+    next_significant_byte(text, 0, text.len() as u32).is_none()
 }
 
 impl<'a> Printer<'a> {

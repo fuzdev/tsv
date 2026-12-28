@@ -443,8 +443,12 @@ fn window_queue<'a>(template_comments: &[&'a Comment], start: u32, end: u32) -> 
 /// wrapper acorn kept — a JSDoc cast emits its inner expression, whose end stops short of
 /// the cast's closing paren, and anchoring here would kill the scan on that `)`.
 ///
-/// `skip_comment` is passed `bytes.len()` (not `limit`) as its bound, and its
-/// past-`end` return on an unterminated block comment is unreachable here:
+/// A `//` here is one acorn lexed, so it ends at every ECMAScript line terminator, as
+/// `skip_comment` reads it. Svelte's own reader, which ends one at `\n` alone, reads only
+/// the comments between a tag's attributes, and none of those is in the window.
+///
+/// `skip_comment` is passed `bytes.len()` (not `limit`) as its bound, and an unterminated
+/// block comment is unreachable here:
 /// this runs only after a successful parse, and every comment in the scanned
 /// window was already lexed as terminated. Expression tags track comments in
 /// their closing-brace scan (unterminated → no `}` found → parse error);
@@ -524,6 +528,33 @@ mod tests {
         #[expect(clippy::expect_used)]
         serde_json::from_slice(&crate::__private::convert_ast_json_bytes(&root, source))
             .expect("wire")
+    }
+
+    /// acorn lexes a template expression, so a `//` in one ends at each of the four ECMAScript
+    /// line terminators, and the scans past it — for the window's end and for the `)` of a
+    /// grouping pair — go on from there: a later tag's comment is not this island's, one behind
+    /// the pair's `)` attaches outside it, and only the first comment of a run inside the pair
+    /// attaches to the operand.
+    ///
+    /// Not a fixture: tsv prints the terminator as `\n`, so no input holding another one is
+    /// its own formatted form.
+    #[test]
+    fn a_line_comment_in_an_expression_ends_at_every_line_terminator() {
+        for end in ["\n", "\r", "\r\n", "\u{2028}", "\u{2029}"] {
+            for source in [
+                format!("{{a // c{end}}}{{b /* e */}}"),
+                format!("{{(a // c{end}) /* d */}}"),
+                format!("{{(a // c{end}/* d */)}}"),
+            ] {
+                let ast = convert_component(&source);
+                let trailing = &ast["fragment"]["nodes"][0]["expression"]["trailingComments"];
+                assert_eq!(
+                    trailing.as_array().map(Vec::len),
+                    Some(1),
+                    "{source:?}: {trailing}"
+                );
+            }
+        }
     }
 
     /// `scan_past_trailing_comments` mimics acorn's post-expression token scan, so its

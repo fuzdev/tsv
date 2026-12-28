@@ -1017,7 +1017,9 @@ pub(super) struct ComputedBracket {
 
 impl ComputedBracket {
     /// The `[` itself. Derived from [`Self::inside`], which the scan set from the real
-    /// bracket — never from [`Self::open`], which is the `?` on a contiguous `?.[`.
+    /// bracket — never from [`Self::open`], which is the `?` on a contiguous `?.[`. Where
+    /// the scan found no bracket it is a byte ahead of the empty interior, which bounds
+    /// no comment.
     pub(super) const fn bracket_pos(self) -> u32 {
         self.inside - 1
     }
@@ -1031,11 +1033,11 @@ pub(super) fn find_computed_bracket(source: &str, start: u32, end: u32) -> Compu
         end as usize,
         b"[",
     ) else {
-        // Fallback: no bracket in range. `inside` degenerates with `open`, so the
-        // interior queries see an empty range rather than a shifted one.
+        // Not a parsed program's answer, see [`Printer::comma_between`]: the whole gap then
+        // reads as ahead of the bracket and the interior as empty, so no comment is lost.
         return ComputedBracket {
-            open: start,
-            inside: start,
+            open: end,
+            inside: end,
         };
     };
     // A contiguous `?.[` opens at the `?`. The two bytes ahead of the `[` are read as they

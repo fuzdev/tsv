@@ -927,15 +927,19 @@ impl<'a> Printer<'a> {
         next_span_start: u32,
         op_str: &str,
     ) -> OperatorPosition {
-        // Fallback, reached where a `//` ahead of the operator ends at U+2028 or U+2029,
-        // which `skip_comment` reads as comment text
-        let start = self
-            .find_operator_in_source(prev_span_end, next_span_start, op_str)
-            .unwrap_or(prev_span_end);
-        OperatorPosition {
-            start,
-            end: start + op_str.len() as u32,
-        }
+        self.find_operator_in_source(prev_span_end, next_span_start, op_str)
+            .map_or(
+                // Not a parsed program's answer, see [`Printer::comma_between`]: the whole
+                // gap then reads as ahead of the operator, so no comment is lost.
+                OperatorPosition {
+                    start: next_span_start,
+                    end: next_span_start,
+                },
+                |start| OperatorPosition {
+                    start,
+                    end: start + op_str.len() as u32,
+                },
+            )
     }
 
     /// The flattened left spine of `expr`'s chain, outermost first (`expr` itself the first),

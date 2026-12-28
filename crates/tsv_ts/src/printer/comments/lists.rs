@@ -448,17 +448,20 @@ impl<'a> Printer<'a> {
         span_start: u32,
         span_end: u32,
     ) -> Option<&'a ast::Comment> {
-        let bytes = self.source.as_bytes();
-        if span_end == 0 || !matches!(bytes.get(span_end as usize - 1), Some(b';' | b',')) {
+        let separator = span_end.checked_sub(1)?;
+        if !matches!(
+            self.source.as_bytes().get(separator as usize),
+            Some(b';' | b',')
+        ) {
             return None;
         }
-        let separator = span_end - 1;
         let last = self
             .comments_to_emit_between(span_start, separator)
             .last()?;
-        bytes[last.span.end as usize..separator as usize]
-            .iter()
-            .all(u8::is_ascii_whitespace)
+        // JS whitespace, not ASCII: a `//` ended by U+2028 has that terminator behind it.
+        self.source[last.span.end as usize..separator as usize]
+            .chars()
+            .all(tsv_lang::is_js_whitespace)
             .then_some(last)
     }
 

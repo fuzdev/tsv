@@ -4,8 +4,9 @@
 //! Printed bare after `return` / `throw` / `yield`, it ends the statement there and the
 //! argument becomes a statement of its own; the argument takes the hanging pair instead.
 //!
-//! These stay unit tests rather than fixtures because the bytes do: no fixture carries a
-//! `<LS>` / `<PS>`, and the comment's own `multiline` flag reads `\n` alone (Svelte's wire
+//! These stay unit tests rather than fixtures because the bytes sit inside the comment,
+//! where the printed form keeps them (a fixture's `_line_separator` variant holds one only
+//! where it prints as `\n`), and the comment's own `multiline` flag reads `\n` alone (Svelte's wire
 //! gate), so the reading under test is the leading-edge walker's, not the flag's — and, for a
 //! sequence argument, which prints its own `(` ahead of the comment, the arm chooser's.
 

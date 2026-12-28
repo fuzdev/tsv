@@ -366,11 +366,10 @@ pub fn find_char(
 /// Skip over a comment (line or block) starting at position `i`.
 ///
 /// Returns `Some(new_i)` where `new_i` is the position AFTER the comment (ready
-/// for the next iteration), or `None` if not at a comment. Unlike `skip_trivia`,
-/// a line comment stops AT the terminating newline (not past it) — this exact
-/// convention is relied on by the AST comment-attachment position math, so it is
-/// kept distinct. Only `\n` ends a line comment here, not `\r`, U+2028 or U+2029,
-/// and an unterminated block comment returns a position past `end`.
+/// for the next iteration), or `None` if not at a comment. A line comment ends at
+/// every ECMAScript `LineTerminator` (LF, CR, U+2028, U+2029), as `skip_trivia`
+/// reads it, but stops AT the terminator rather than past it, so `new_i` is the
+/// comment's own end. An unterminated block comment runs to `end`.
 pub fn skip_comment(bytes: &[u8], i: usize, end: usize) -> Option<usize> {
     if i + 1 >= end || bytes[i] != b'/' {
         return None;
@@ -378,7 +377,7 @@ pub fn skip_comment(bytes: &[u8], i: usize, end: usize) -> Option<usize> {
     if bytes[i + 1] == b'/' {
         // Line comment - skip to end of line
         let mut j = i + 2;
-        while j < end && bytes[j] != b'\n' {
+        while j < end && !is_line_terminator_at(bytes, j) {
             j += 1;
         }
         Some(j)
@@ -388,7 +387,7 @@ pub fn skip_comment(bytes: &[u8], i: usize, end: usize) -> Option<usize> {
         while j + 1 < end && !(bytes[j] == b'*' && bytes[j + 1] == b'/') {
             j += 1;
         }
-        Some(j + 2) // Past the */
+        Some((j + 2).min(end)) // Past the */
     } else {
         None
     }
@@ -2236,9 +2235,23 @@ mod tests {
     fn skip_comment_keeps_its_distinct_conventions() {
         // Block comment: position PAST the closing `*/` (index 7).
         assert_eq!(skip_comment(b"/* x */ y", 0, 9), Some(7));
-        // Line comment: stops AT the newline (index 4), not past it — relied on
-        // by the AST comment-attachment position math.
-        assert_eq!(skip_comment(b"// x\ny", 0, 6), Some(4));
+        // Line comment: stops AT the line terminator (index 4), not past it, whichever
+        // of the four it is.
+        for end in ["\n", "\r", "\r\n", "\u{2028}", "\u{2029}"] {
+            let src = format!("// x{end}y");
+            assert_eq!(
+                skip_comment(src.as_bytes(), 0, src.len()),
+                Some(4),
+                "{src:?}"
+            );
+        }
+        // Another char led by the same byte as U+2028 ends nothing.
+        let src = "// x\u{2014}y";
+        assert_eq!(skip_comment(src.as_bytes(), 0, src.len()), Some(src.len()));
+        // An unterminated block runs to the window's end, never past it.
+        assert_eq!(skip_comment(b"/* x", 0, 4), Some(4));
+        assert_eq!(skip_comment(b"/* x */", 0, 6), Some(6));
+        assert_eq!(skip_comment(b"/*", 0, 2), Some(2));
         // Not a comment.
         assert_eq!(skip_comment(b"a/b", 0, 3), None);
         assert_eq!(skip_comment(b"/x", 0, 2), None);
@@ -2253,6 +2266,7 @@ mod tests {
         // The token's own bytes inside a comment are not it, in a block or a `//`.
         assert_eq!(whole("/* && */ && b", "&&"), Some(9));
         assert_eq!(whole("// &&\n&& b", "&&"), Some(6));
+        assert_eq!(whole("// &&\u{2028}&& b", "&&"), Some(8));
         // A `/` operator is told from a comment opener.
         assert_eq!(whole("/* / */ / b", "/"), Some(8));
         assert_eq!(whole("/* c */ /= b", "/="), Some(8));

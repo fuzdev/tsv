@@ -41,6 +41,12 @@ m4 */ extends J
 	m14 */[];
 	};
 
+	// a line comment behind the `?`
+	type V1 = [
+		W1 /* m19
+	m20 */? // c3
+	];
+
 	// Where nothing restricted follows, the shell strips and the comment trails inline.
 	type Y = Z /* m15
 	m16 */;

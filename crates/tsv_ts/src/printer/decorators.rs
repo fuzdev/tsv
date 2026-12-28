@@ -341,11 +341,9 @@ impl<'a> Printer<'a> {
             return false;
         }
         decorators.iter().any(|dec| {
-            let end = dec.span.end as usize;
-            self.source[end..]
-                .bytes()
-                .find(|&b| b != b' ' && b != b'\t')
-                .is_some_and(|b| b == b'\n' || b == b'\r')
+            self.source[dec.span.end as usize..]
+                .trim_start_matches([' ', '\t'])
+                .starts_with(['\n', '\r', '\u{2028}', '\u{2029}'])
         })
     }
 

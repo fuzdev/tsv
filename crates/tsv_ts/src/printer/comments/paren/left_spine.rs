@@ -393,7 +393,9 @@ impl<'a> Printer<'a> {
                         .comments_in_source_between(shell_start, child_start)
                         .any(|c| {
                             (!mid_chain || c.owned_by_node)
-                                && has_newline_after_position(self.source, c.span.end)
+                                // a `//` ends its line at any of the four terminators
+                                && (!c.is_block
+                                    || has_newline_after_position(self.source, c.span.end))
                                 && (!in_group || self.comment_takes_line_in_group(c))
                         })
             },

@@ -279,38 +279,13 @@ impl<'a> Printer<'a> {
         .map(|i| i as u32)
     }
 
-    /// Find the position of the first non-whitespace, non-comment token after `start`.
-    ///
-    /// Skips spaces, tabs, newlines, line comments (`//`), and block comments (`/* */`).
-    /// Used to find where the first modifier keyword or identifier begins after decorators.
+    /// Find the position of the first token after `start`, past whitespace and comments
+    /// ([`Self::next_significant_byte`]) — the source's end where nothing follows. Used to
+    /// find where the first modifier keyword or identifier begins after decorators.
     pub(crate) fn find_first_token_after(&self, start: u32) -> u32 {
-        let bytes = self.source.as_bytes();
-        let mut pos = start as usize;
-        while pos < bytes.len() {
-            match bytes[pos] {
-                b' ' | b'\t' | b'\n' | b'\r' => pos += 1,
-                b'/' if bytes.get(pos + 1) == Some(&b'/') => {
-                    // Skip line comment
-                    pos += 2;
-                    while pos < bytes.len() && bytes[pos] != b'\n' {
-                        pos += 1;
-                    }
-                }
-                b'/' if bytes.get(pos + 1) == Some(&b'*') => {
-                    // Skip block comment
-                    pos += 2;
-                    while pos + 1 < bytes.len() {
-                        if bytes[pos] == b'*' && bytes[pos + 1] == b'/' {
-                            pos += 2;
-                            break;
-                        }
-                        pos += 1;
-                    }
-                }
-                _ => return pos as u32,
-            }
-        }
-        pos as u32
+        let end = self.source.len() as u32;
+        self.next_significant_byte(start, end)
+            .map_or(end, |pos| pos as u32)
     }
 
     /// Find the source position of a keyword that follows decorators.

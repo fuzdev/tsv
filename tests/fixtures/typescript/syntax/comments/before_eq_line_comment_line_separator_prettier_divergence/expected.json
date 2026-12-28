@@ -1,0 +1,1076 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 881,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " declarators",
+			"start": 20,
+			"end": 34
+		},
+		{
+			"type": "Line",
+			"value": " comment1",
+			"start": 42,
+			"end": 53
+		},
+		{
+			"type": "Line",
+			"value": " comment2",
+			"start": 71,
+			"end": 82
+		},
+		{
+			"type": "Line",
+			"value": " comment3",
+			"start": 103,
+			"end": 114
+		},
+		{
+			"type": "Line",
+			"value": " comment4",
+			"start": 129,
+			"end": 140
+		},
+		{
+			"type": "Line",
+			"value": " comment5",
+			"start": 153,
+			"end": 164
+		},
+		{
+			"type": "Line",
+			"value": " a comment early in its gap, and one late in it",
+			"start": 175,
+			"end": 224
+		},
+		{
+			"type": "Line",
+			"value": " c6",
+			"start": 232,
+			"end": 237
+		},
+		{
+			"type": "Line",
+			"value": " c7",
+			"start": 252,
+			"end": 257
+		},
+		{
+			"type": "Line",
+			"value": " a block comment beside the line comment",
+			"start": 267,
+			"end": 309
+		},
+		{
+			"type": "Block",
+			"value": " c8 ",
+			"start": 317,
+			"end": 325
+		},
+		{
+			"type": "Line",
+			"value": " comment9",
+			"start": 326,
+			"end": 337
+		},
+		{
+			"type": "Line",
+			"value": " comment10",
+			"start": 352,
+			"end": 364
+		},
+		{
+			"type": "Block",
+			"value": " c11 ",
+			"start": 367,
+			"end": 376
+		},
+		{
+			"type": "Line",
+			"value": " a `for` head",
+			"start": 384,
+			"end": 399
+		},
+		{
+			"type": "Line",
+			"value": " comment12",
+			"start": 415,
+			"end": 427
+		},
+		{
+			"type": "Line",
+			"value": " comment13",
+			"start": 462,
+			"end": 474
+		},
+		{
+			"type": "Line",
+			"value": " comment14",
+			"start": 490,
+			"end": 502
+		},
+		{
+			"type": "Line",
+			"value": " comment15",
+			"start": 529,
+			"end": 541
+		},
+		{
+			"type": "Line",
+			"value": " comment16",
+			"start": 561,
+			"end": 573
+		},
+		{
+			"type": "Line",
+			"value": " comment17",
+			"start": 592,
+			"end": 604
+		},
+		{
+			"type": "Line",
+			"value": " binding defaults: a parameter, an array element, a shorthand and a renamed property",
+			"start": 614,
+			"end": 700
+		},
+		{
+			"type": "Line",
+			"value": " comment18",
+			"start": 719,
+			"end": 731
+		},
+		{
+			"type": "Line",
+			"value": " comment19",
+			"start": 758,
+			"end": 770
+		},
+		{
+			"type": "Line",
+			"value": " comment20",
+			"start": 799,
+			"end": 811
+		},
+		{
+			"type": "Line",
+			"value": " comment21",
+			"start": 843,
+			"end": 855
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 880,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 871,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 36,
+					"end": 60,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 40,
+							"end": 59,
+							"id": {
+								"type": "Identifier",
+								"start": 40,
+								"end": 41,
+								"name": "a",
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " comment1",
+										"start": 42,
+										"end": 53
+									}
+								]
+							},
+							"init": {
+								"type": "Literal",
+								"start": 58,
+								"end": 59,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					],
+					"kind": "let",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " declarators",
+							"start": 20,
+							"end": 34
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 62,
+					"end": 89,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 66,
+							"end": 88,
+							"id": {
+								"type": "Identifier",
+								"start": 66,
+								"end": 70,
+								"name": "b",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 67,
+									"end": 70,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 69,
+										"end": 70,
+										"typeName": {
+											"type": "Identifier",
+											"start": 69,
+											"end": 70,
+											"name": "T"
+										}
+									}
+								},
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " comment2",
+										"start": 71,
+										"end": 82
+									}
+								]
+							},
+							"init": {
+								"type": "Literal",
+								"start": 87,
+								"end": 88,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					],
+					"kind": "let"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 91,
+					"end": 121,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 97,
+							"end": 120,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 97,
+								"end": 102,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 99,
+										"end": 100,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 99,
+											"end": 100,
+											"name": "c"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 99,
+											"end": 100,
+											"name": "c"
+										},
+										"kind": "init"
+									}
+								],
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " comment3",
+										"start": 103,
+										"end": 114
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 119,
+								"end": 120,
+								"name": "x"
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 123,
+					"end": 172,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 127,
+							"end": 147,
+							"id": {
+								"type": "Identifier",
+								"start": 127,
+								"end": 128,
+								"name": "d",
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " comment4",
+										"start": 129,
+										"end": 140
+									}
+								]
+							},
+							"init": {
+								"type": "Literal",
+								"start": 146,
+								"end": 147,
+								"value": 1,
+								"raw": "1"
+							}
+						},
+						{
+							"type": "VariableDeclarator",
+							"start": 151,
+							"end": 171,
+							"id": {
+								"type": "Identifier",
+								"start": 151,
+								"end": 152,
+								"name": "e",
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " comment5",
+										"start": 153,
+										"end": 164
+									}
+								]
+							},
+							"init": {
+								"type": "Literal",
+								"start": 170,
+								"end": 171,
+								"value": 2,
+								"raw": "2"
+							}
+						}
+					],
+					"kind": "let"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 226,
+					"end": 244,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 230,
+							"end": 243,
+							"id": {
+								"type": "Identifier",
+								"start": 230,
+								"end": 231,
+								"name": "f",
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c6",
+										"start": 232,
+										"end": 237
+									}
+								]
+							},
+							"init": {
+								"type": "Literal",
+								"start": 242,
+								"end": 243,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					],
+					"kind": "let",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a comment early in its gap, and one late in it",
+							"start": 175,
+							"end": 224
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 246,
+					"end": 264,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 250,
+							"end": 263,
+							"id": {
+								"type": "Identifier",
+								"start": 250,
+								"end": 251,
+								"name": "g",
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c7",
+										"start": 252,
+										"end": 257
+									}
+								]
+							},
+							"init": {
+								"type": "Literal",
+								"start": 262,
+								"end": 263,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					],
+					"kind": "let"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 311,
+					"end": 344,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 315,
+							"end": 343,
+							"id": {
+								"type": "Identifier",
+								"start": 315,
+								"end": 316,
+								"name": "h",
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c8 ",
+										"start": 317,
+										"end": 325
+									}
+								]
+							},
+							"init": {
+								"type": "Literal",
+								"start": 342,
+								"end": 343,
+								"value": 1,
+								"raw": "1",
+								"leadingComments": [
+									{
+										"type": "Line",
+										"value": " comment9",
+										"start": 326,
+										"end": 337
+									}
+								]
+							}
+						}
+					],
+					"kind": "let",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a block comment beside the line comment",
+							"start": 267,
+							"end": 309
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 346,
+					"end": 381,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 350,
+							"end": 380,
+							"id": {
+								"type": "Identifier",
+								"start": 350,
+								"end": 351,
+								"name": "i",
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " comment10",
+										"start": 352,
+										"end": 364
+									}
+								]
+							},
+							"init": {
+								"type": "Literal",
+								"start": 379,
+								"end": 380,
+								"value": 1,
+								"raw": "1",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c11 ",
+										"start": 367,
+										"end": 376
+									}
+								]
+							}
+						}
+					],
+					"kind": "let"
+				},
+				{
+					"type": "ForStatement",
+					"start": 401,
+					"end": 445,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 409,
+						"end": 434,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 413,
+								"end": 434,
+								"id": {
+									"type": "Identifier",
+									"start": 413,
+									"end": 414,
+									"name": "j",
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " comment12",
+											"start": 415,
+											"end": 427
+										}
+									]
+								},
+								"init": {
+									"type": "Literal",
+									"start": 433,
+									"end": 434,
+									"value": 1,
+									"raw": "1"
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 443,
+						"end": 445,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a `for` head",
+							"start": 384,
+							"end": 399
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 448,
+					"end": 513,
+					"id": {
+						"type": "Identifier",
+						"start": 454,
+						"end": 455,
+						"name": "A"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 456,
+						"end": 513,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 460,
+								"end": 482,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 460,
+									"end": 461,
+									"name": "k",
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " comment13",
+											"start": 462,
+											"end": 474
+										}
+									]
+								},
+								"value": {
+									"type": "Literal",
+									"start": 480,
+									"end": 481,
+									"value": 1,
+									"raw": "1"
+								}
+							},
+							{
+								"type": "PropertyDefinition",
+								"start": 485,
+								"end": 510,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 485,
+									"end": 486,
+									"name": "l"
+								},
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 486,
+									"end": 489,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 488,
+										"end": 489,
+										"typeName": {
+											"type": "Identifier",
+											"start": 488,
+											"end": 489,
+											"name": "T"
+										}
+									},
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " comment14",
+											"start": 490,
+											"end": 502
+										}
+									]
+								},
+								"value": {
+									"type": "Literal",
+									"start": 508,
+									"end": 509,
+									"value": 1,
+									"raw": "1"
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "TSEnumDeclaration",
+					"start": 516,
+					"end": 551,
+					"id": {
+						"type": "Identifier",
+						"start": 521,
+						"end": 522,
+						"name": "E"
+					},
+					"members": [
+						{
+							"type": "TSEnumMember",
+							"start": 527,
+							"end": 548,
+							"id": {
+								"type": "Identifier",
+								"start": 527,
+								"end": 528,
+								"name": "M",
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " comment15",
+										"start": 529,
+										"end": 541
+									}
+								]
+							},
+							"initializer": {
+								"type": "Literal",
+								"start": 547,
+								"end": 548,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 554,
+					"end": 580,
+					"id": {
+						"type": "Identifier",
+						"start": 559,
+						"end": 560,
+						"name": "N",
+						"trailingComments": [
+							{
+								"type": "Line",
+								"value": " comment16",
+								"start": 561,
+								"end": 573
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSTypeReference",
+						"start": 578,
+						"end": 579,
+						"typeName": {
+							"type": "Identifier",
+							"start": 578,
+							"end": 579,
+							"name": "T"
+						}
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 582,
+					"end": 611,
+					"id": {
+						"type": "Identifier",
+						"start": 587,
+						"end": 588,
+						"name": "O"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 588,
+						"end": 591,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 589,
+								"end": 590,
+								"name": "T"
+							}
+						],
+						"trailingComments": [
+							{
+								"type": "Line",
+								"value": " comment17",
+								"start": 592,
+								"end": 604
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSTypeReference",
+						"start": 609,
+						"end": 610,
+						"typeName": {
+							"type": "Identifier",
+							"start": 609,
+							"end": 610,
+							"name": "T"
+						}
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 702,
+					"end": 744,
+					"id": {
+						"type": "Identifier",
+						"start": 711,
+						"end": 713,
+						"name": "fn"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "AssignmentPattern",
+							"start": 717,
+							"end": 738,
+							"left": {
+								"type": "Identifier",
+								"start": 717,
+								"end": 718,
+								"name": "p",
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " comment18",
+										"start": 719,
+										"end": 731
+									}
+								]
+							},
+							"right": {
+								"type": "Literal",
+								"start": 737,
+								"end": 738,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					],
+					"body": {
+						"type": "BlockStatement",
+						"start": 742,
+						"end": 744,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " binding defaults: a parameter, an array element, a shorthand and a renamed property",
+							"start": 614,
+							"end": 700
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 746,
+					"end": 785,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 752,
+							"end": 784,
+							"id": {
+								"type": "ArrayPattern",
+								"start": 752,
+								"end": 780,
+								"elements": [
+									{
+										"type": "AssignmentPattern",
+										"start": 756,
+										"end": 777,
+										"left": {
+											"type": "Identifier",
+											"start": 756,
+											"end": 757,
+											"name": "q",
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " comment19",
+													"start": 758,
+													"end": 770
+												}
+											]
+										},
+										"right": {
+											"type": "Literal",
+											"start": 776,
+											"end": 777,
+											"value": 1,
+											"raw": "1"
+										}
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 783,
+								"end": 784,
+								"name": "x"
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 787,
+					"end": 826,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 793,
+							"end": 825,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 793,
+								"end": 821,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 797,
+										"end": 818,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 797,
+											"end": 798,
+											"name": "r",
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " comment20",
+													"start": 799,
+													"end": 811
+												}
+											]
+										},
+										"value": {
+											"type": "AssignmentPattern",
+											"start": 797,
+											"end": 818,
+											"left": {
+												"type": "Identifier",
+												"start": 797,
+												"end": 798,
+												"name": "r"
+											},
+											"right": {
+												"type": "Literal",
+												"start": 817,
+												"end": 818,
+												"value": 1,
+												"raw": "1"
+											}
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 824,
+								"end": 825,
+								"name": "x"
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 828,
+					"end": 870,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 834,
+							"end": 869,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 834,
+								"end": 865,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 838,
+										"end": 862,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 838,
+											"end": 839,
+											"name": "s"
+										},
+										"value": {
+											"type": "AssignmentPattern",
+											"start": 841,
+											"end": 862,
+											"left": {
+												"type": "Identifier",
+												"start": 841,
+												"end": 842,
+												"name": "t",
+												"trailingComments": [
+													{
+														"type": "Line",
+														"value": " comment21",
+														"start": 843,
+														"end": 855
+													}
+												]
+											},
+											"right": {
+												"type": "Literal",
+												"start": 861,
+												"end": 862,
+												"value": 1,
+												"raw": "1"
+											}
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 868,
+								"end": 869,
+								"name": "x"
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
