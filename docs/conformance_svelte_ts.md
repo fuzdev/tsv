@@ -902,9 +902,9 @@ them reads as another program —
   [type_args/import_type_line_break](../tests/fixtures/typescript/types/type_args/import_type_line_break_svelte_divergence/).
   Two edges: inside the index of a negative literal acorn-typescript reads an
   expression, welds no list, and the line is the chain both read
-  (``f<-1[import('m').B⏎<C<D>>[]]>`t` ``); and `async` / `await` are no names a break
-  stands a list off from, since the printer folds the break and `async<C>(e)` is a
-  generic arrow function's head, so that region stays claimed (`f<A[async⏎<C>(e)]>(x)`)
+  (``f<-1[import('m').B⏎<C<D>>[]]>`t` ``); and `await` is no name a break stands a list
+  off from, since the printer folds the break and `await <C>(e)` awaits an assertion, so
+  that region stays claimed (`f<A[await⏎<C>(e)]>(x)`)
   unless a comment carries the break into the output. A list that holds no type is
   claimed with the rest (`f<A[import('m')⏎<c + 1>[]][K]>(x, y)`, a chain to both
   parsers): a **known over-rejection**.

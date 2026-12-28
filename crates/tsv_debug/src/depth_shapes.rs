@@ -778,7 +778,17 @@ fn construct_shapes() -> Vec<Shape> {
             "}",
             ";\n",
         ),
+        ts_nesting(
+            "ts_arrow_async_generic_concise",
+            "x = ",
+            "async <T>() => ",
+            "1",
+            "",
+            ";\n",
+        ),
         ts_nesting("ts_member_call", "", "a.f(", "x", ")", ";\n"),
+        // a call of the name `async`, its type arguments read past the arrow lookahead
+        ts_nesting("ts_async_generic_call", "", "async<T>(", "x", ")", ";\n"),
         ts_nesting("ts_call", "", "f(", "x", ")", ";\n"),
         ts_nesting("ts_computed", "", "a[", "x", "]", ";\n"),
         ts_nesting("ts_binary_paren", "x = ", "1 + (", "1", ")", ";\n"),
@@ -1835,6 +1845,15 @@ const POSITIONS: &[(Lang, &str, &str, &str, &str, &str, &str)] = &[
     ),
     (
         Lang::Ts,
+        "pos_async_generic_arrow_parameter",
+        "x = ",
+        "async <T>(a = ",
+        "0",
+        ") => 0",
+        ";\n",
+    ),
+    (
+        Lang::Ts,
         "pos_generic_arrow",
         "x = ",
         "<T>() => ",
@@ -1993,6 +2012,17 @@ const POSITIONS: &[(Lang, &str, &str, &str, &str, &str, &str)] = &[
         "a ? ",
         "a",
         " : b",
+        ";\n",
+    ),
+    // The arrow function holds at every level here. One read and handed back at every level
+    // (`a ? async<T>(b) : c => …`) doubles per level, as its twin without the `async` does.
+    (
+        Lang::Ts,
+        "pos_conditional_consequent_async_generic_arrow",
+        "x = ",
+        "a ? async <T>(b): c => ",
+        "d",
+        " : e",
         ";\n",
     ),
     (

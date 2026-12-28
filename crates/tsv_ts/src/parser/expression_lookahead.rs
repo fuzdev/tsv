@@ -69,9 +69,12 @@ impl ArrowHead {
         })
     }
 
-    /// The head whose parameter list opens at `paren`, behind type parameters
-    /// (`<T>(a) =>`). Never commits — see [`ArrowHead::paren`].
-    pub(super) fn behind_type_parameters(bytes: &[u8], paren: usize) -> Option<Self> {
+    /// The head whose type parameters open at the `<` at `lt` — a plain `<T>(a) =>` head,
+    /// or the `<` an `async` precedes. Never commits — see [`ArrowHead::paren`].
+    pub(super) fn at_type_parameters(bytes: &[u8], lt: usize) -> Option<Self> {
+        let close = type_parameters_close(bytes, lt + 1)?;
+        // `(...) =>` stands behind the `>` (comments allowed: `<T> /* comment */ () =>`)
+        let paren = skip_whitespace_and_comments(bytes, close + 1);
         scan_arrow_head_close(bytes, paren).map(|close| Self { paren: None, close })
     }
 
@@ -731,29 +734,65 @@ pub(super) fn scan_arrow_after_identifier(bytes: &[u8], ident_end: usize) -> boo
 /// - A bracketed group is stepped over whole. A computed key inside one holds an expression,
 ///   whose `<` and `>` are operators (`<T extends { [a > b]: A }>`).
 ///
-/// Ask it only where the `<` opens type parameters or nothing at all: the answer is not
-/// memoized, so behind an operand, where the `<` may be the operator, a list of siblings
-/// would walk its tail once from each.
+/// `None` too where an element is headed as no type parameter is
+/// ([`type_parameter_head_end`]), asked ahead of walking it. Behind an `async` the `<` is the
+/// operator as readily, and there the head is what keeps the walk off the text past a
+/// comparison: `async < b ? c > (d) : e => f` holds a `>` with an arrow function's tail
+/// behind it, and `[async < a, async < a, …]` would walk the rest of the array from each
+/// element. `None` for a default among type ARGUMENTS too, which take none: the elements of
+/// `f(async < a, b = async < a, b = …)` are headed as parameters are, and each walk is off
+/// them at the second `=`.
 pub(super) fn type_parameters_close(bytes: &[u8], pos: usize) -> Option<usize> {
     let end = bytes.len();
-    let mut pos = pos;
-    let mut depth = 1usize;
+    let mut pos = type_parameter_head_end(bytes, pos)?;
+    // The open lists, the innermost last: whether each holds type arguments, as one behind a
+    // type does, or type parameters.
+    let mut lists: smallvec::SmallVec<[bool; 8]> = smallvec::smallvec![false];
+    // Whether a type stands right ahead, so that a `<` here opens its arguments.
+    let mut behind_type = false;
 
     while pos < end {
-        // Strings, templates, and comments are opaque (the shared cursor skips
-        // all three); an angle inside one isn't significant. No regex skip is
-        // needed (unlike `matching_paren_close`): a type holds no regex literal.
+        pos = skip_whitespace_and_comments(bytes, pos);
+        if pos >= end {
+            break;
+        }
+        // Strings and templates are opaque (comments were consumed above): an angle inside
+        // one isn't significant. No regex skip is needed (unlike `matching_paren_close`): a
+        // type holds no regex literal.
         if let Some(past) = skip_trivia_in_grammar(bytes, pos, end) {
             pos = past;
             continue;
         }
+        if identifier_starts_at(bytes, pos) {
+            // Behind these words a `<` opens a generic function type's parameters.
+            let words: [&[u8]; 3] = [b"extends", b"new", b"is"];
+            behind_type = !words.iter().any(|w| is_word_at(bytes, pos, w));
+            pos = skip_identifier(bytes, pos);
+            continue;
+        }
+        let was_behind_type = std::mem::take(&mut behind_type);
         match bytes[pos] {
-            b'(' | b'[' | b'{' => pos = matching_delimiter_close(bytes, pos)?,
+            b'(' | b'[' | b'{' => {
+                pos = matching_delimiter_close(bytes, pos)?;
+                // `import('m')<T>`
+                behind_type = true;
+            }
             b')' | b']' | b'}' | b';' => return None,
-            b'<' => depth += 1,
+            b',' if lists.len() == 1 => {
+                pos = skip_whitespace_and_comments(bytes, pos + 1);
+                // a trailing comma's `>` is the close
+                if bytes.get(pos) != Some(&b'>') {
+                    pos = type_parameter_head_end(bytes, pos)?;
+                }
+                continue;
+            }
+            b'<' => lists.push(was_behind_type),
+            b'=' if bytes.get(pos + 1) != Some(&b'>') && lists.last() == Some(&true) => {
+                return None;
+            }
             b'>' if !is_arrow_close(bytes, pos) => {
-                depth -= 1;
-                if depth == 0 {
+                lists.pop();
+                if lists.is_empty() {
                     return Some(pos);
                 }
             }
@@ -762,6 +801,44 @@ pub(super) fn type_parameters_close(bytes: &[u8], pos: usize) -> Option<usize> {
         pos += 1;
     }
     None
+}
+
+/// Where the head of the type parameter at `pos` ends — its modifiers and its name — if one
+/// stands there: a name a binding may take, with the list's end, the next element, a
+/// constraint or a default behind it. `None` for every other text, which a list that parses
+/// never holds.
+///
+/// tsc asks the first half of this ahead of its speculative parse
+/// (`isParenthesizedArrowFunctionExpressionWorker` turns away a `<` with neither an
+/// identifier nor a `const` behind it) and leaves the follower to that parse.
+fn type_parameter_head_end(bytes: &[u8], pos: usize) -> Option<usize> {
+    let mut word = skip_whitespace_and_comments(bytes, pos);
+    loop {
+        if !identifier_starts_at(bytes, word) {
+            return None;
+        }
+        let word_end = skip_identifier(bytes, word);
+        let next = skip_whitespace_and_comments(bytes, word_end);
+        // A modifier is one only ahead of a name: `<out>`, `<out = A>` and `<out` ⏎
+        // `extends A>` name a parameter `out`. On one line the last is an error to every
+        // parser, the type parser's to report.
+        if is_type_parameter_modifier(bytes, word)
+            && identifier_starts_at(bytes, next)
+            && !is_word_at(bytes, next, b"extends")
+        {
+            word = next;
+            continue;
+        }
+        // `await` is a name where the goal and the context make it one, the parser's to say.
+        let names = keyword_at(bytes, word, word_end - word)
+            .is_none_or(|kw| kw.can_be_binding_name() || kw == KeywordKind::Await);
+        let follows = match bytes.get(next)? {
+            b',' | b'>' => true,
+            b'=' => !matches!(bytes.get(next + 1), Some(b'=' | b'>')),
+            _ => is_word_at(bytes, next, b"extends"),
+        };
+        return (names && follows).then_some(next);
+    }
 }
 
 /// Whether the word at `pos` is one of the modifiers a type parameter takes ahead of its name.

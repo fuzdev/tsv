@@ -511,6 +511,8 @@ mod tests {
         "const r = c ? (x) : {X};",
         "const r = c ? (x): {X} => y : d;",
         "const r = c ? async (x): T => {X} : d;",
+        "const r = c ? async <T>(x): T => {X} : d;",
+        "const r = c ? async <T>(x) : {X};",
         // a parameter's decorators, re-read once a modifier follows them
         "class A { constructor(@d({X}) public x) {} }",
         "class A { constructor(@d({X}) x) {} }",

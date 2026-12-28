@@ -801,6 +801,26 @@ pub(super) fn flat_inputs() -> Vec<Input> {
             Flat,
             ["f(", "a < b, ", "a < b", "", ");\n"],
         ),
+        // and behind an `async`, whether an arrow function's type parameters do
+        hand(
+            "flat_ts_async_comparison_args",
+            Ts,
+            Flat,
+            ["f(", "async < b, ", "async < b", "", ");\n"],
+        ),
+        hand(
+            "flat_ts_async_comparison_object",
+            Ts,
+            Flat,
+            ["x = {\n", "k: async < b,\n", "", "", "};\n"],
+        ),
+        // the member behind each comma is headed as a type parameter with a default is
+        hand(
+            "flat_ts_async_comparison_enum",
+            Ts,
+            Flat,
+            ["enum F {\n", "A = async < b,\n", "", "", "}\n"],
+        ),
         hand(
             "flat_ts_shift_or_chain",
             Ts,

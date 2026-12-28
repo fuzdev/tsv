@@ -196,8 +196,8 @@ pub(super) enum TypeArgScan {
     /// paren pair has to stand between two tokens (see
     /// `Printer::needs_parens_binary_operand`). It never grades a region the parser decides,
     /// but the [`Parse`](TypeArgScan::Parse) walk asks one question of it that does decide a
-    /// parse: whether a comment carries the break between a name `async` or `await` and the
-    /// `<` behind it into the output ([`list_opens_past_a_break`]).
+    /// parse: whether a comment carries the break between an `await` and the `<` behind it
+    /// into the output ([`list_opens_past_a_break`]).
     Relex,
     /// [`Relex`](TypeArgScan::Relex) with an index body graded as finely as the parse
     /// grades it, where that reading takes the body's first operand and no more
@@ -710,9 +710,8 @@ fn type_arg_region_walk(
                         && list_opens_past_a_break(bytes, after_operand, pos, scan)
                         && second_list_start(bytes, pos, scan).is_none()
                     {
-                        let word = &bytes[head..after_operand];
                         if end == OperandEnd::Name
-                            && matches!(word, b"async" | b"await")
+                            && bytes[head..after_operand] == *b"await"
                             && !list_opens_past_a_break(
                                 bytes,
                                 after_operand,
@@ -721,10 +720,9 @@ fn type_arg_region_walk(
                             )
                         {
                             // No name the break stands a list off from: the printer folds
-                            // a break no comment carries, and `async<C>(e)` is then a
-                            // generic arrow function's head, `await <C>…` an operand of
-                            // its own. The region is taken as it stands and the type
-                            // parse rejects it.
+                            // a break no comment carries, and `await <C>…` is then an
+                            // operand of its own. The region is taken as it stands and
+                            // the type parse rejects it.
                             if frames.is_empty() {
                                 return scan_for_closing_angle_bracket(bytes, pos, scan);
                             }

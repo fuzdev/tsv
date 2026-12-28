@@ -262,7 +262,7 @@ written in the flags position) is not a flags production at all and is rejected,
 - Rest parameters (`(...args) => {}`)
 - Default parameters (`(x = 1) => x`)
 - Destructured parameters
-- Async arrows (`async () => {}`)
+- Async arrows (`async () => {}`, `async <T>(a: T) => a`). Without the `=>` behind its parameters, `async` is a name, and what follows is a call, type arguments or a comparison (`async<T>(a)`, `async < 1`), or ends one (`f(async < a, b > (c))` is a call with type arguments behind `async`)
 - Return-type annotation in a conditional's consequent — kept only when a second `:` follows the arrow (`a ? (b): c => d : e`); otherwise the `:` is the conditional's and the head is a parenthesized expression (`a ? (b) : c => d`), tsc's rule (acorn rejects the latter). A head tsc reads as a signature without asking (`()`, `(...a)`, `(a: T)`, `(a?: T)`, `(public a)`, and each behind `async`) is committed instead, which lifts the rule inside its body — see `tests/fixtures/typescript/expressions/arrow/return_type_ternary_consequent/`. A parameter list is a fresh frame, so a default there may be an annotated arrow with no second `:` (`a ? (x = (y): T => z) => w : v`, tsc's `parseInitializer`) — see `tests/fixtures/typescript/expressions/arrow/return_type_ternary_consequent_param_default/`
 
 ### Function Expressions

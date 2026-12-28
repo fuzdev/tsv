@@ -1,0 +1,793 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 683,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " `async<A>(b) : c => d` in a consequent is a call and the ternary's `:` — no second",
+			"start": 20,
+			"end": 105
+		},
+		{
+			"type": "Line",
+			"value": " `:` follows the would-be arrow",
+			"start": 107,
+			"end": 140
+		},
+		{
+			"type": "Line",
+			"value": " Without an argument",
+			"start": 183,
+			"end": 205
+		},
+		{
+			"type": "Line",
+			"value": " Two type arguments",
+			"start": 247,
+			"end": 268
+		},
+		{
+			"type": "Line",
+			"value": " A second `:` keeps the return type",
+			"start": 317,
+			"end": 354
+		},
+		{
+			"type": "Line",
+			"value": " The arrow function's body is a call and the ternary's `:`",
+			"start": 402,
+			"end": 462
+		},
+		{
+			"type": "Line",
+			"value": " Without a return type",
+			"start": 517,
+			"end": 541
+		},
+		{
+			"type": "Line",
+			"value": " Outside a consequent the `:` is a return type",
+			"start": 586,
+			"end": 634
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 682,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 673,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 142,
+					"end": 180,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 148,
+							"end": 179,
+							"id": {
+								"type": "Identifier",
+								"start": 148,
+								"end": 150,
+								"name": "s1"
+							},
+							"init": {
+								"type": "ConditionalExpression",
+								"start": 153,
+								"end": 179,
+								"test": {
+									"type": "Identifier",
+									"start": 153,
+									"end": 154,
+									"name": "a"
+								},
+								"consequent": {
+									"type": "CallExpression",
+									"start": 157,
+									"end": 168,
+									"callee": {
+										"type": "Identifier",
+										"start": 157,
+										"end": 162,
+										"name": "async"
+									},
+									"arguments": [
+										{
+											"type": "Identifier",
+											"start": 166,
+											"end": 167,
+											"name": "b"
+										}
+									],
+									"typeArguments": {
+										"type": "TSTypeParameterInstantiation",
+										"start": 162,
+										"end": 165,
+										"params": [
+											{
+												"type": "TSTypeReference",
+												"start": 163,
+												"end": 164,
+												"typeName": {
+													"type": "Identifier",
+													"start": 163,
+													"end": 164,
+													"name": "A"
+												}
+											}
+										]
+									}
+								},
+								"alternate": {
+									"type": "ArrowFunctionExpression",
+									"start": 171,
+									"end": 179,
+									"id": null,
+									"expression": true,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 172,
+											"end": 173,
+											"name": "c"
+										}
+									],
+									"body": {
+										"type": "Identifier",
+										"start": 178,
+										"end": 179,
+										"name": "d"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " `async<A>(b) : c => d` in a consequent is a call and the ternary's `:` — no second",
+							"start": 20,
+							"end": 105
+						},
+						{
+							"type": "Line",
+							"value": " `:` follows the would-be arrow",
+							"start": 107,
+							"end": 140
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 207,
+					"end": 244,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 213,
+							"end": 243,
+							"id": {
+								"type": "Identifier",
+								"start": 213,
+								"end": 215,
+								"name": "s2"
+							},
+							"init": {
+								"type": "ConditionalExpression",
+								"start": 218,
+								"end": 243,
+								"test": {
+									"type": "Identifier",
+									"start": 218,
+									"end": 219,
+									"name": "a"
+								},
+								"consequent": {
+									"type": "CallExpression",
+									"start": 222,
+									"end": 232,
+									"callee": {
+										"type": "Identifier",
+										"start": 222,
+										"end": 227,
+										"name": "async"
+									},
+									"arguments": [],
+									"typeArguments": {
+										"type": "TSTypeParameterInstantiation",
+										"start": 227,
+										"end": 230,
+										"params": [
+											{
+												"type": "TSTypeReference",
+												"start": 228,
+												"end": 229,
+												"typeName": {
+													"type": "Identifier",
+													"start": 228,
+													"end": 229,
+													"name": "A"
+												}
+											}
+										]
+									}
+								},
+								"alternate": {
+									"type": "ArrowFunctionExpression",
+									"start": 235,
+									"end": 243,
+									"id": null,
+									"expression": true,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 236,
+											"end": 237,
+											"name": "b"
+										}
+									],
+									"body": {
+										"type": "Identifier",
+										"start": 242,
+										"end": 243,
+										"name": "c"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Without an argument",
+							"start": 183,
+							"end": 205
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 270,
+					"end": 314,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 276,
+							"end": 313,
+							"id": {
+								"type": "Identifier",
+								"start": 276,
+								"end": 278,
+								"name": "s3"
+							},
+							"init": {
+								"type": "ConditionalExpression",
+								"start": 281,
+								"end": 313,
+								"test": {
+									"type": "Identifier",
+									"start": 281,
+									"end": 282,
+									"name": "a"
+								},
+								"consequent": {
+									"type": "CallExpression",
+									"start": 285,
+									"end": 302,
+									"callee": {
+										"type": "Identifier",
+										"start": 285,
+										"end": 290,
+										"name": "async"
+									},
+									"arguments": [
+										{
+											"type": "Identifier",
+											"start": 297,
+											"end": 298,
+											"name": "b"
+										},
+										{
+											"type": "Identifier",
+											"start": 300,
+											"end": 301,
+											"name": "c"
+										}
+									],
+									"typeArguments": {
+										"type": "TSTypeParameterInstantiation",
+										"start": 290,
+										"end": 296,
+										"params": [
+											{
+												"type": "TSTypeReference",
+												"start": 291,
+												"end": 292,
+												"typeName": {
+													"type": "Identifier",
+													"start": 291,
+													"end": 292,
+													"name": "A"
+												}
+											},
+											{
+												"type": "TSTypeReference",
+												"start": 294,
+												"end": 295,
+												"typeName": {
+													"type": "Identifier",
+													"start": 294,
+													"end": 295,
+													"name": "B"
+												}
+											}
+										]
+									}
+								},
+								"alternate": {
+									"type": "ArrowFunctionExpression",
+									"start": 305,
+									"end": 313,
+									"id": null,
+									"expression": true,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 306,
+											"end": 307,
+											"name": "d"
+										}
+									],
+									"body": {
+										"type": "Identifier",
+										"start": 312,
+										"end": 313,
+										"name": "e"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Two type arguments",
+							"start": 247,
+							"end": 268
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 356,
+					"end": 399,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 362,
+							"end": 398,
+							"id": {
+								"type": "Identifier",
+								"start": 362,
+								"end": 364,
+								"name": "s4"
+							},
+							"init": {
+								"type": "ConditionalExpression",
+								"start": 367,
+								"end": 398,
+								"test": {
+									"type": "Identifier",
+									"start": 367,
+									"end": 368,
+									"name": "a"
+								},
+								"consequent": {
+									"type": "ArrowFunctionExpression",
+									"start": 371,
+									"end": 394,
+									"typeParameters": {
+										"type": "TSTypeParameterDeclaration",
+										"start": 377,
+										"end": 383,
+										"params": [
+											{
+												"type": "TSTypeParameter",
+												"start": 378,
+												"end": 379,
+												"name": "T"
+											},
+											{
+												"type": "TSTypeParameter",
+												"start": 381,
+												"end": 382,
+												"name": "U"
+											}
+										]
+									},
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 384,
+											"end": 385,
+											"name": "b"
+										}
+									],
+									"returnType": {
+										"type": "TSTypeAnnotation",
+										"start": 386,
+										"end": 389,
+										"typeAnnotation": {
+											"type": "TSTypeReference",
+											"start": 388,
+											"end": 389,
+											"typeName": {
+												"type": "Identifier",
+												"start": 388,
+												"end": 389,
+												"name": "c"
+											}
+										}
+									},
+									"id": null,
+									"expression": true,
+									"generator": false,
+									"async": true,
+									"body": {
+										"type": "Identifier",
+										"start": 393,
+										"end": 394,
+										"name": "d"
+									}
+								},
+								"alternate": {
+									"type": "Identifier",
+									"start": 397,
+									"end": 398,
+									"name": "e"
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A second `:` keeps the return type",
+							"start": 317,
+							"end": 354
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 464,
+					"end": 514,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 470,
+							"end": 513,
+							"id": {
+								"type": "Identifier",
+								"start": 470,
+								"end": 472,
+								"name": "s5"
+							},
+							"init": {
+								"type": "ConditionalExpression",
+								"start": 475,
+								"end": 513,
+								"test": {
+									"type": "Identifier",
+									"start": 475,
+									"end": 476,
+									"name": "a"
+								},
+								"consequent": {
+									"type": "ArrowFunctionExpression",
+									"start": 479,
+									"end": 502,
+									"typeParameters": {
+										"type": "TSTypeParameterDeclaration",
+										"start": 485,
+										"end": 491,
+										"params": [
+											{
+												"type": "TSTypeParameter",
+												"start": 486,
+												"end": 487,
+												"name": "T"
+											},
+											{
+												"type": "TSTypeParameter",
+												"start": 489,
+												"end": 490,
+												"name": "U"
+											}
+										]
+									},
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 492,
+											"end": 493,
+											"name": "b"
+										}
+									],
+									"id": null,
+									"expression": true,
+									"generator": false,
+									"async": true,
+									"body": {
+										"type": "CallExpression",
+										"start": 498,
+										"end": 502,
+										"callee": {
+											"type": "Identifier",
+											"start": 498,
+											"end": 499,
+											"name": "c"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 500,
+												"end": 501,
+												"name": "d"
+											}
+										],
+										"optional": false
+									}
+								},
+								"alternate": {
+									"type": "ArrowFunctionExpression",
+									"start": 505,
+									"end": 513,
+									"id": null,
+									"expression": true,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 506,
+											"end": 507,
+											"name": "e"
+										}
+									],
+									"body": {
+										"type": "Identifier",
+										"start": 512,
+										"end": 513,
+										"name": "f"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The arrow function's body is a call and the ternary's `:`",
+							"start": 402,
+							"end": 462
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 543,
+					"end": 583,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 549,
+							"end": 582,
+							"id": {
+								"type": "Identifier",
+								"start": 549,
+								"end": 551,
+								"name": "s6"
+							},
+							"init": {
+								"type": "ConditionalExpression",
+								"start": 554,
+								"end": 582,
+								"test": {
+									"type": "Identifier",
+									"start": 554,
+									"end": 555,
+									"name": "a"
+								},
+								"consequent": {
+									"type": "ArrowFunctionExpression",
+									"start": 558,
+									"end": 578,
+									"typeParameters": {
+										"type": "TSTypeParameterDeclaration",
+										"start": 564,
+										"end": 570,
+										"params": [
+											{
+												"type": "TSTypeParameter",
+												"start": 565,
+												"end": 566,
+												"name": "T"
+											},
+											{
+												"type": "TSTypeParameter",
+												"start": 568,
+												"end": 569,
+												"name": "U"
+											}
+										]
+									},
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 571,
+											"end": 572,
+											"name": "b"
+										}
+									],
+									"id": null,
+									"expression": true,
+									"generator": false,
+									"async": true,
+									"body": {
+										"type": "Identifier",
+										"start": 577,
+										"end": 578,
+										"name": "c"
+									}
+								},
+								"alternate": {
+									"type": "Identifier",
+									"start": 581,
+									"end": 582,
+									"name": "d"
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Without a return type",
+							"start": 517,
+							"end": 541
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 636,
+					"end": 672,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 642,
+							"end": 671,
+							"id": {
+								"type": "Identifier",
+								"start": 642,
+								"end": 645,
+								"name": "fn1"
+							},
+							"init": {
+								"type": "ArrowFunctionExpression",
+								"start": 648,
+								"end": 671,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 654,
+									"end": 660,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 655,
+											"end": 656,
+											"name": "T"
+										},
+										{
+											"type": "TSTypeParameter",
+											"start": 658,
+											"end": 659,
+											"name": "U"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 661,
+										"end": 662,
+										"name": "b"
+									}
+								],
+								"returnType": {
+									"type": "TSTypeAnnotation",
+									"start": 663,
+									"end": 666,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 665,
+										"end": 666,
+										"typeName": {
+											"type": "Identifier",
+											"start": 665,
+											"end": 666,
+											"name": "c"
+										}
+									}
+								},
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": true,
+								"body": {
+									"type": "Identifier",
+									"start": 670,
+									"end": 671,
+									"name": "d"
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Outside a consequent the `:` is a return type",
+							"start": 586,
+							"end": 634
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

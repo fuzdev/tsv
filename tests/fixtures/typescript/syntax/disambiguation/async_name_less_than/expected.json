@@ -1,0 +1,1896 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1388,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Text",
+				"start": 1315,
+				"end": 1317,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "ExpressionTag",
+				"start": 1317,
+				"end": 1328,
+				"expression": {
+					"type": "BinaryExpression",
+					"start": 1318,
+					"end": 1327,
+					"left": {
+						"type": "Identifier",
+						"start": 1318,
+						"end": 1323,
+						"name": "async"
+					},
+					"operator": "<",
+					"right": {
+						"type": "Identifier",
+						"start": 1326,
+						"end": 1327,
+						"name": "a"
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1328,
+				"end": 1329,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "IfBlock",
+				"elseif": false,
+				"start": 1329,
+				"end": 1353,
+				"test": {
+					"type": "BinaryExpression",
+					"start": 1334,
+					"end": 1343,
+					"left": {
+						"type": "Identifier",
+						"start": 1334,
+						"end": 1339,
+						"name": "async"
+					},
+					"operator": "<",
+					"right": {
+						"type": "Identifier",
+						"start": 1342,
+						"end": 1343,
+						"name": "a"
+					}
+				},
+				"consequent": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 1344,
+							"end": 1348,
+							"raw": "text",
+							"data": "text"
+						}
+					]
+				},
+				"alternate": null
+			},
+			{
+				"type": "Text",
+				"start": 1353,
+				"end": 1354,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1354,
+				"end": 1387,
+				"name": "div",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 1359,
+						"end": 1380,
+						"name": "data-attr",
+						"value": {
+							"type": "ExpressionTag",
+							"start": 1369,
+							"end": 1380,
+							"expression": {
+								"type": "BinaryExpression",
+								"start": 1370,
+								"end": 1379,
+								"left": {
+									"type": "Identifier",
+									"start": 1370,
+									"end": 1375,
+									"name": "async"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 1378,
+									"end": 1379,
+									"name": "a"
+								}
+							}
+						}
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " Right operand of each kind",
+			"start": 20,
+			"end": 49
+		},
+		{
+			"type": "Line",
+			"value": " Operators behind the right operand",
+			"start": 252,
+			"end": 289
+		},
+		{
+			"type": "Line",
+			"value": " A comparison chain",
+			"start": 382,
+			"end": 403
+		},
+		{
+			"type": "Line",
+			"value": " As arguments and elements",
+			"start": 436,
+			"end": 464
+		},
+		{
+			"type": "Line",
+			"value": " Type arguments across the comma",
+			"start": 596,
+			"end": 630
+		},
+		{
+			"type": "Line",
+			"value": " An arrow function across the comma",
+			"start": 654,
+			"end": 691
+		},
+		{
+			"type": "Line",
+			"value": " Ahead of a `>` with an arrow function behind it",
+			"start": 721,
+			"end": 771
+		},
+		{
+			"type": "Line",
+			"value": " Ahead of a generic arrow function in the next statement",
+			"start": 877,
+			"end": 935
+		},
+		{
+			"type": "Line",
+			"value": " Statement heads",
+			"start": 994,
+			"end": 1012
+		},
+		{
+			"type": "Line",
+			"value": " Other `<`-led operators",
+			"start": 1124,
+			"end": 1150
+		},
+		{
+			"type": "Line",
+			"value": " Default parameter and class field",
+			"start": 1203,
+			"end": 1239
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 1315,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 1306,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 51,
+					"end": 72,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 57,
+							"end": 71,
+							"id": {
+								"type": "Identifier",
+								"start": 57,
+								"end": 59,
+								"name": "s1"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 62,
+								"end": 71,
+								"left": {
+									"type": "Identifier",
+									"start": 62,
+									"end": 67,
+									"name": "async"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 70,
+									"end": 71,
+									"name": "a"
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Right operand of each kind",
+							"start": 20,
+							"end": 49
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 74,
+					"end": 95,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 80,
+							"end": 94,
+							"id": {
+								"type": "Identifier",
+								"start": 80,
+								"end": 82,
+								"name": "s2"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 85,
+								"end": 94,
+								"left": {
+									"type": "Identifier",
+									"start": 85,
+									"end": 90,
+									"name": "async"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Literal",
+									"start": 93,
+									"end": 94,
+									"value": 1,
+									"raw": "1"
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 97,
+					"end": 120,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 103,
+							"end": 119,
+							"id": {
+								"type": "Identifier",
+								"start": 103,
+								"end": 105,
+								"name": "s3"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 108,
+								"end": 119,
+								"left": {
+									"type": "Identifier",
+									"start": 108,
+									"end": 113,
+									"name": "async"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Literal",
+									"start": 116,
+									"end": 119,
+									"value": "a",
+									"raw": "'a'"
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 122,
+					"end": 144,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 128,
+							"end": 143,
+							"id": {
+								"type": "Identifier",
+								"start": 128,
+								"end": 130,
+								"name": "s4"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 133,
+								"end": 143,
+								"left": {
+									"type": "Identifier",
+									"start": 133,
+									"end": 138,
+									"name": "async"
+								},
+								"operator": "<",
+								"right": {
+									"type": "UnaryExpression",
+									"start": 141,
+									"end": 143,
+									"operator": "-",
+									"prefix": true,
+									"argument": {
+										"type": "Identifier",
+										"start": 142,
+										"end": 143,
+										"name": "a"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 146,
+					"end": 169,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 152,
+							"end": 168,
+							"id": {
+								"type": "Identifier",
+								"start": 152,
+								"end": 154,
+								"name": "s5"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 157,
+								"end": 168,
+								"left": {
+									"type": "Identifier",
+									"start": 157,
+									"end": 162,
+									"name": "async"
+								},
+								"operator": "<",
+								"right": {
+									"type": "ArrayExpression",
+									"start": 165,
+									"end": 168,
+									"elements": [
+										{
+											"type": "Identifier",
+											"start": 166,
+											"end": 167,
+											"name": "a"
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 171,
+					"end": 194,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 177,
+							"end": 193,
+							"id": {
+								"type": "Identifier",
+								"start": 177,
+								"end": 179,
+								"name": "s6"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 182,
+								"end": 193,
+								"left": {
+									"type": "Identifier",
+									"start": 182,
+									"end": 187,
+									"name": "async"
+								},
+								"operator": "<",
+								"right": {
+									"type": "MemberExpression",
+									"start": 190,
+									"end": 193,
+									"object": {
+										"type": "Identifier",
+										"start": 190,
+										"end": 191,
+										"name": "a"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 192,
+										"end": 193,
+										"name": "b"
+									},
+									"computed": false,
+									"optional": false
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 196,
+					"end": 219,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 202,
+							"end": 218,
+							"id": {
+								"type": "Identifier",
+								"start": 202,
+								"end": 204,
+								"name": "s7"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 207,
+								"end": 218,
+								"left": {
+									"type": "Identifier",
+									"start": 207,
+									"end": 212,
+									"name": "async"
+								},
+								"operator": "<",
+								"right": {
+									"type": "CallExpression",
+									"start": 215,
+									"end": 218,
+									"callee": {
+										"type": "Identifier",
+										"start": 215,
+										"end": 216,
+										"name": "a"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 221,
+					"end": 249,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 227,
+							"end": 248,
+							"id": {
+								"type": "Identifier",
+								"start": 227,
+								"end": 229,
+								"name": "s8"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 232,
+								"end": 248,
+								"left": {
+									"type": "Identifier",
+									"start": 232,
+									"end": 237,
+									"name": "async"
+								},
+								"operator": "<",
+								"right": {
+									"type": "UnaryExpression",
+									"start": 240,
+									"end": 248,
+									"operator": "typeof",
+									"prefix": true,
+									"argument": {
+										"type": "Identifier",
+										"start": 247,
+										"end": 248,
+										"name": "a"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 291,
+					"end": 321,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 297,
+							"end": 320,
+							"id": {
+								"type": "Identifier",
+								"start": 297,
+								"end": 299,
+								"name": "s9"
+							},
+							"init": {
+								"type": "LogicalExpression",
+								"start": 302,
+								"end": 320,
+								"left": {
+									"type": "BinaryExpression",
+									"start": 302,
+									"end": 311,
+									"left": {
+										"type": "Identifier",
+										"start": 302,
+										"end": 307,
+										"name": "async"
+									},
+									"operator": "<",
+									"right": {
+										"type": "Identifier",
+										"start": 310,
+										"end": 311,
+										"name": "a"
+									}
+								},
+								"operator": "&&",
+								"right": {
+									"type": "BinaryExpression",
+									"start": 315,
+									"end": 320,
+									"left": {
+										"type": "Identifier",
+										"start": 315,
+										"end": 316,
+										"name": "b"
+									},
+									"operator": ">",
+									"right": {
+										"type": "Identifier",
+										"start": 319,
+										"end": 320,
+										"name": "c"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Operators behind the right operand",
+							"start": 252,
+							"end": 289
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 323,
+					"end": 349,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 329,
+							"end": 348,
+							"id": {
+								"type": "Identifier",
+								"start": 329,
+								"end": 332,
+								"name": "s10"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 335,
+								"end": 348,
+								"left": {
+									"type": "Identifier",
+									"start": 335,
+									"end": 340,
+									"name": "async"
+								},
+								"operator": "<",
+								"right": {
+									"type": "BinaryExpression",
+									"start": 343,
+									"end": 348,
+									"left": {
+										"type": "Identifier",
+										"start": 343,
+										"end": 344,
+										"name": "a"
+									},
+									"operator": "+",
+									"right": {
+										"type": "Literal",
+										"start": 347,
+										"end": 348,
+										"value": 1,
+										"raw": "1"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 351,
+					"end": 379,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 357,
+							"end": 378,
+							"id": {
+								"type": "Identifier",
+								"start": 357,
+								"end": 360,
+								"name": "s11"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 363,
+								"end": 378,
+								"left": {
+									"type": "BinaryExpression",
+									"start": 363,
+									"end": 372,
+									"left": {
+										"type": "Identifier",
+										"start": 363,
+										"end": 368,
+										"name": "async"
+									},
+									"operator": "<",
+									"right": {
+										"type": "Identifier",
+										"start": 371,
+										"end": 372,
+										"name": "a"
+									}
+								},
+								"operator": "===",
+								"right": {
+									"type": "Identifier",
+									"start": 377,
+									"end": 378,
+									"name": "b"
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 405,
+					"end": 433,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 411,
+							"end": 432,
+							"id": {
+								"type": "Identifier",
+								"start": 411,
+								"end": 414,
+								"name": "s12"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 417,
+								"end": 432,
+								"left": {
+									"type": "BinaryExpression",
+									"start": 418,
+									"end": 427,
+									"left": {
+										"type": "Identifier",
+										"start": 418,
+										"end": 423,
+										"name": "async"
+									},
+									"operator": "<",
+									"right": {
+										"type": "Identifier",
+										"start": 426,
+										"end": 427,
+										"name": "a"
+									}
+								},
+								"operator": ">",
+								"right": {
+									"type": "Identifier",
+									"start": 431,
+									"end": 432,
+									"name": "b"
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A comparison chain",
+							"start": 382,
+							"end": 403
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 466,
+					"end": 480,
+					"expression": {
+						"type": "CallExpression",
+						"start": 466,
+						"end": 479,
+						"callee": {
+							"type": "Identifier",
+							"start": 466,
+							"end": 468,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 469,
+								"end": 478,
+								"left": {
+									"type": "Identifier",
+									"start": 469,
+									"end": 474,
+									"name": "async"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 477,
+									"end": 478,
+									"name": "a"
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " As arguments and elements",
+							"start": 436,
+							"end": 464
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 482,
+					"end": 499,
+					"expression": {
+						"type": "CallExpression",
+						"start": 482,
+						"end": 498,
+						"callee": {
+							"type": "Identifier",
+							"start": 482,
+							"end": 484,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 485,
+								"end": 494,
+								"left": {
+									"type": "Identifier",
+									"start": 485,
+									"end": 490,
+									"name": "async"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 493,
+									"end": 494,
+									"name": "a"
+								}
+							},
+							{
+								"type": "Identifier",
+								"start": 496,
+								"end": 497,
+								"name": "b"
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 501,
+					"end": 522,
+					"expression": {
+						"type": "CallExpression",
+						"start": 501,
+						"end": 521,
+						"callee": {
+							"type": "Identifier",
+							"start": 501,
+							"end": 503,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 504,
+								"end": 513,
+								"left": {
+									"type": "Identifier",
+									"start": 504,
+									"end": 509,
+									"name": "async"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 512,
+									"end": 513,
+									"name": "a"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 515,
+								"end": 520,
+								"left": {
+									"type": "Identifier",
+									"start": 515,
+									"end": 516,
+									"name": "b"
+								},
+								"operator": ">",
+								"right": {
+									"type": "Identifier",
+									"start": 519,
+									"end": 520,
+									"name": "c"
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 524,
+					"end": 559,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 530,
+							"end": 558,
+							"id": {
+								"type": "Identifier",
+								"start": 530,
+								"end": 533,
+								"name": "s13"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 536,
+								"end": 558,
+								"elements": [
+									{
+										"type": "BinaryExpression",
+										"start": 537,
+										"end": 546,
+										"left": {
+											"type": "Identifier",
+											"start": 537,
+											"end": 542,
+											"name": "async"
+										},
+										"operator": "<",
+										"right": {
+											"type": "Identifier",
+											"start": 545,
+											"end": 546,
+											"name": "a"
+										}
+									},
+									{
+										"type": "BinaryExpression",
+										"start": 548,
+										"end": 557,
+										"left": {
+											"type": "Identifier",
+											"start": 548,
+											"end": 553,
+											"name": "async"
+										},
+										"operator": "<",
+										"right": {
+											"type": "Identifier",
+											"start": 556,
+											"end": 557,
+											"name": "b"
+										}
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 561,
+					"end": 593,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 567,
+							"end": 592,
+							"id": {
+								"type": "Identifier",
+								"start": 567,
+								"end": 570,
+								"name": "s14"
+							},
+							"init": {
+								"type": "ObjectExpression",
+								"start": 573,
+								"end": 592,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 575,
+										"end": 587,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 575,
+											"end": 576,
+											"name": "a"
+										},
+										"value": {
+											"type": "BinaryExpression",
+											"start": 578,
+											"end": 587,
+											"left": {
+												"type": "Identifier",
+												"start": 578,
+												"end": 583,
+												"name": "async"
+											},
+											"operator": "<",
+											"right": {
+												"type": "Identifier",
+												"start": 586,
+												"end": 587,
+												"name": "b"
+											}
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 589,
+										"end": 590,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 589,
+											"end": 590,
+											"name": "c"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 589,
+											"end": 590,
+											"name": "c"
+										},
+										"kind": "init"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 632,
+					"end": 651,
+					"expression": {
+						"type": "CallExpression",
+						"start": 632,
+						"end": 650,
+						"callee": {
+							"type": "Identifier",
+							"start": 632,
+							"end": 634,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "CallExpression",
+								"start": 635,
+								"end": 649,
+								"callee": {
+									"type": "Identifier",
+									"start": 635,
+									"end": 640,
+									"name": "async"
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 647,
+										"end": 648,
+										"name": "c"
+									}
+								],
+								"typeArguments": {
+									"type": "TSTypeParameterInstantiation",
+									"start": 640,
+									"end": 646,
+									"params": [
+										{
+											"type": "TSTypeReference",
+											"start": 641,
+											"end": 642,
+											"typeName": {
+												"type": "Identifier",
+												"start": 641,
+												"end": 642,
+												"name": "a"
+											}
+										},
+										{
+											"type": "TSTypeReference",
+											"start": 644,
+											"end": 645,
+											"typeName": {
+												"type": "Identifier",
+												"start": 644,
+												"end": 645,
+												"name": "b"
+											}
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Type arguments across the comma",
+							"start": 596,
+							"end": 630
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 693,
+					"end": 718,
+					"expression": {
+						"type": "CallExpression",
+						"start": 693,
+						"end": 717,
+						"callee": {
+							"type": "Identifier",
+							"start": 693,
+							"end": 695,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 696,
+								"end": 716,
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 702,
+									"end": 708,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 703,
+											"end": 704,
+											"name": "T"
+										},
+										{
+											"type": "TSTypeParameter",
+											"start": 706,
+											"end": 707,
+											"name": "U"
+										}
+									]
+								},
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 709,
+										"end": 710,
+										"name": "c"
+									}
+								],
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": true,
+								"body": {
+									"type": "Identifier",
+									"start": 715,
+									"end": 716,
+									"name": "d"
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An arrow function across the comma",
+							"start": 654,
+							"end": 691
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 773,
+					"end": 814,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 779,
+							"end": 813,
+							"id": {
+								"type": "Identifier",
+								"start": 779,
+								"end": 782,
+								"name": "s15"
+							},
+							"init": {
+								"type": "ConditionalExpression",
+								"start": 785,
+								"end": 813,
+								"test": {
+									"type": "BinaryExpression",
+									"start": 785,
+									"end": 794,
+									"left": {
+										"type": "Identifier",
+										"start": 785,
+										"end": 790,
+										"name": "async"
+									},
+									"operator": "<",
+									"right": {
+										"type": "Literal",
+										"start": 793,
+										"end": 794,
+										"value": 1,
+										"raw": "1"
+									}
+								},
+								"consequent": {
+									"type": "BinaryExpression",
+									"start": 797,
+									"end": 802,
+									"left": {
+										"type": "Identifier",
+										"start": 797,
+										"end": 798,
+										"name": "a"
+									},
+									"operator": ">",
+									"right": {
+										"type": "Identifier",
+										"start": 801,
+										"end": 802,
+										"name": "b"
+									}
+								},
+								"alternate": {
+									"type": "ArrowFunctionExpression",
+									"start": 805,
+									"end": 813,
+									"id": null,
+									"expression": true,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 806,
+											"end": 807,
+											"name": "c"
+										}
+									],
+									"body": {
+										"type": "Identifier",
+										"start": 812,
+										"end": 813,
+										"name": "d"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Ahead of a `>` with an arrow function behind it",
+							"start": 721,
+							"end": 771
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 816,
+					"end": 874,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 822,
+							"end": 873,
+							"id": {
+								"type": "Identifier",
+								"start": 822,
+								"end": 825,
+								"name": "s16"
+							},
+							"init": {
+								"type": "ConditionalExpression",
+								"start": 828,
+								"end": 873,
+								"test": {
+									"type": "BinaryExpression",
+									"start": 828,
+									"end": 854,
+									"left": {
+										"type": "Identifier",
+										"start": 828,
+										"end": 833,
+										"name": "async"
+									},
+									"operator": "<",
+									"right": {
+										"type": "ClassExpression",
+										"start": 836,
+										"end": 854,
+										"id": null,
+										"superClass": {
+											"type": "Identifier",
+											"start": 850,
+											"end": 851,
+											"name": "A"
+										},
+										"body": {
+											"type": "ClassBody",
+											"start": 852,
+											"end": 854,
+											"body": []
+										}
+									}
+								},
+								"consequent": {
+									"type": "BinaryExpression",
+									"start": 857,
+									"end": 862,
+									"left": {
+										"type": "Identifier",
+										"start": 857,
+										"end": 858,
+										"name": "b"
+									},
+									"operator": ">",
+									"right": {
+										"type": "Identifier",
+										"start": 861,
+										"end": 862,
+										"name": "c"
+									}
+								},
+								"alternate": {
+									"type": "ArrowFunctionExpression",
+									"start": 865,
+									"end": 873,
+									"id": null,
+									"expression": true,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 866,
+											"end": 867,
+											"name": "d"
+										}
+									],
+									"body": {
+										"type": "Identifier",
+										"start": 872,
+										"end": 873,
+										"name": "e"
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 937,
+					"end": 959,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 943,
+							"end": 958,
+							"id": {
+								"type": "Identifier",
+								"start": 943,
+								"end": 946,
+								"name": "s17"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 949,
+								"end": 958,
+								"left": {
+									"type": "Identifier",
+									"start": 949,
+									"end": 954,
+									"name": "async"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 957,
+									"end": 958,
+									"name": "a"
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Ahead of a generic arrow function in the next statement",
+							"start": 877,
+							"end": 935
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 961,
+					"end": 991,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 967,
+							"end": 990,
+							"id": {
+								"type": "Identifier",
+								"start": 967,
+								"end": 970,
+								"name": "fn1"
+							},
+							"init": {
+								"type": "ArrowFunctionExpression",
+								"start": 973,
+								"end": 990,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 980,
+										"end": 984,
+										"name": "b",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 981,
+											"end": 984,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 983,
+												"end": 984,
+												"typeName": {
+													"type": "Identifier",
+													"start": 983,
+													"end": 984,
+													"name": "T"
+												}
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "Identifier",
+									"start": 989,
+									"end": 990,
+									"name": "c"
+								},
+								"typeParameters": {
+									"type": "TSTypeParameterDeclaration",
+									"start": 973,
+									"end": 979,
+									"params": [
+										{
+											"type": "TSTypeParameter",
+											"start": 974,
+											"end": 975,
+											"name": "T"
+										},
+										{
+											"type": "TSTypeParameter",
+											"start": 977,
+											"end": 978,
+											"name": "U"
+										}
+									]
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "IfStatement",
+					"start": 1014,
+					"end": 1033,
+					"test": {
+						"type": "BinaryExpression",
+						"start": 1018,
+						"end": 1027,
+						"left": {
+							"type": "Identifier",
+							"start": 1018,
+							"end": 1023,
+							"name": "async"
+						},
+						"operator": "<",
+						"right": {
+							"type": "Identifier",
+							"start": 1026,
+							"end": 1027,
+							"name": "a"
+						}
+					},
+					"consequent": {
+						"type": "BlockStatement",
+						"start": 1029,
+						"end": 1033,
+						"body": []
+					},
+					"alternate": null,
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Statement heads",
+							"start": 994,
+							"end": 1012
+						}
+					]
+				},
+				{
+					"type": "WhileStatement",
+					"start": 1035,
+					"end": 1055,
+					"test": {
+						"type": "BinaryExpression",
+						"start": 1042,
+						"end": 1051,
+						"left": {
+							"type": "Identifier",
+							"start": 1042,
+							"end": 1047,
+							"name": "async"
+						},
+						"operator": "<",
+						"right": {
+							"type": "Identifier",
+							"start": 1050,
+							"end": 1051,
+							"name": "a"
+						}
+					},
+					"body": {
+						"type": "BlockStatement",
+						"start": 1053,
+						"end": 1055,
+						"body": []
+					}
+				},
+				{
+					"type": "ForStatement",
+					"start": 1057,
+					"end": 1078,
+					"init": {
+						"type": "BinaryExpression",
+						"start": 1062,
+						"end": 1071,
+						"left": {
+							"type": "Identifier",
+							"start": 1062,
+							"end": 1067,
+							"name": "async"
+						},
+						"operator": "<",
+						"right": {
+							"type": "Identifier",
+							"start": 1070,
+							"end": 1071,
+							"name": "a"
+						}
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 1076,
+						"end": 1078,
+						"body": []
+					}
+				},
+				{
+					"type": "SwitchStatement",
+					"start": 1080,
+					"end": 1121,
+					"discriminant": {
+						"type": "BinaryExpression",
+						"start": 1088,
+						"end": 1097,
+						"left": {
+							"type": "Identifier",
+							"start": 1088,
+							"end": 1093,
+							"name": "async"
+						},
+						"operator": "<",
+						"right": {
+							"type": "Identifier",
+							"start": 1096,
+							"end": 1097,
+							"name": "a"
+						}
+					},
+					"cases": [
+						{
+							"type": "SwitchCase",
+							"start": 1103,
+							"end": 1118,
+							"consequent": [],
+							"test": {
+								"type": "BinaryExpression",
+								"start": 1108,
+								"end": 1117,
+								"left": {
+									"type": "Identifier",
+									"start": 1108,
+									"end": 1113,
+									"name": "async"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 1116,
+									"end": 1117,
+									"name": "b"
+								}
+							}
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1152,
+					"end": 1175,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1158,
+							"end": 1174,
+							"id": {
+								"type": "Identifier",
+								"start": 1158,
+								"end": 1161,
+								"name": "s18"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 1164,
+								"end": 1174,
+								"left": {
+									"type": "Identifier",
+									"start": 1164,
+									"end": 1169,
+									"name": "async"
+								},
+								"operator": "<=",
+								"right": {
+									"type": "Identifier",
+									"start": 1173,
+									"end": 1174,
+									"name": "a"
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Other `<`-led operators",
+							"start": 1124,
+							"end": 1150
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1177,
+					"end": 1200,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1183,
+							"end": 1199,
+							"id": {
+								"type": "Identifier",
+								"start": 1183,
+								"end": 1186,
+								"name": "s19"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 1189,
+								"end": 1199,
+								"left": {
+									"type": "Identifier",
+									"start": 1189,
+									"end": 1194,
+									"name": "async"
+								},
+								"operator": "<<",
+								"right": {
+									"type": "Identifier",
+									"start": 1198,
+									"end": 1199,
+									"name": "a"
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1241,
+					"end": 1274,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1247,
+							"end": 1273,
+							"id": {
+								"type": "Identifier",
+								"start": 1247,
+								"end": 1250,
+								"name": "fn2"
+							},
+							"init": {
+								"type": "ArrowFunctionExpression",
+								"start": 1253,
+								"end": 1273,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "AssignmentPattern",
+										"start": 1254,
+										"end": 1267,
+										"left": {
+											"type": "Identifier",
+											"start": 1254,
+											"end": 1255,
+											"name": "a"
+										},
+										"right": {
+											"type": "BinaryExpression",
+											"start": 1258,
+											"end": 1267,
+											"left": {
+												"type": "Identifier",
+												"start": 1258,
+												"end": 1263,
+												"name": "async"
+											},
+											"operator": "<",
+											"right": {
+												"type": "Identifier",
+												"start": 1266,
+												"end": 1267,
+												"name": "b"
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "Identifier",
+									"start": 1272,
+									"end": 1273,
+									"name": "a"
+								}
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Default parameter and class field",
+							"start": 1203,
+							"end": 1239
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 1276,
+					"end": 1305,
+					"id": {
+						"type": "Identifier",
+						"start": 1282,
+						"end": 1283,
+						"name": "A"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 1284,
+						"end": 1305,
+						"body": [
+							{
+								"type": "PropertyDefinition",
+								"start": 1288,
+								"end": 1302,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 1288,
+									"end": 1289,
+									"name": "a"
+								},
+								"value": {
+									"type": "BinaryExpression",
+									"start": 1292,
+									"end": 1301,
+									"left": {
+										"type": "Identifier",
+										"start": 1292,
+										"end": 1297,
+										"name": "async"
+									},
+									"operator": "<",
+									"right": {
+										"type": "Identifier",
+										"start": 1300,
+										"end": 1301,
+										"name": "b"
+									}
+								}
+							}
+						]
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

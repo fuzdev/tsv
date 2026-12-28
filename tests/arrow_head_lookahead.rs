@@ -436,3 +436,186 @@ fn an_asserts_that_ends_its_line() {
     check(&["switch (a) { case (b): asserts\nd => e }"], true);
     check(&["x = (a): asserts\na => b;"], false);
 }
+
+/// Behind `async`, a `<` with no arrow function's tail is what it is behind any other name.
+/// tsc parses the `<…>` as type parameters first, with error recovery, and rejects each of
+/// these where that parse runs on to an arrow (as prettier does, through it); the grammar has
+/// no such reading, and acorn-typescript takes the comparison.
+#[test]
+fn a_comparison_of_async_ahead_of_an_arrow_function() {
+    check(
+        &[
+            "x = async < a ? b : (d) => e;",
+            "x = async < a ? b > (c) : d => e;",
+            "x = async < b ? (c) => 1 : 2;",
+            "x = [async < a, b ? c > (d) : e => f];",
+            "x = async < b; q = c ? a > (b) : d => e;",
+            "x = async < b;\n(c) => 1;",
+        ],
+        true,
+    );
+}
+
+/// In a conditional's consequent, `async<A>()` ahead of the `:` and a bare arrow parameter is a
+/// call. acorn-typescript refuses it. Without the type arguments the `:` is a return type's, to
+/// tsc and acorn-typescript as well.
+#[test]
+fn an_empty_async_call_ahead_of_a_bare_arrow_parameter() {
+    check(
+        &[
+            "x = a ? async<A>() : b => c;",
+            "x = a ? async<A, B>() : b => c;",
+        ],
+        true,
+    );
+    check(&["x = a ? async() : b => c;"], false);
+}
+
+/// A type parameter named as a modifier is, and what stands behind one. A modifier takes its
+/// name on its own line. acorn-typescript refuses `<out out>`.
+#[test]
+fn a_type_parameter_named_as_a_modifier() {
+    check(
+        &[
+            "x = <out\nextends A>(a) => b;",
+            "x = <out /*\n*/ extends A>(a) => b;",
+            "x = async <out\nextends A>(a) => b;",
+            "x = (a): E<<out\nextends A>() => T> => b;",
+            "x = async <out, T>(a) => b;",
+            "x = async <out = A>(a) => b;",
+            "x = async <out out>(a) => b;",
+        ],
+        true,
+    );
+    check(
+        &[
+            "x = <out extends A>(a) => b;",
+            "x = async <out extends A>(a) => b;",
+            "x = <in extends A>(a) => b;",
+            "x = async <in\nextends A>(a) => b;",
+        ],
+        false,
+    );
+}
+
+/// A default stands in a nested list of type parameters and in no list of type arguments, so
+/// the `=` behind a comparison's sibling ends the scan and the one in a generic function type
+/// does not.
+#[test]
+fn a_default_among_nested_lists() {
+    check(
+        &[
+            "x = async <T, U = <V, W = A>() => V>(a) => b;",
+            "x = async <T, U extends <V, W = A>() => V>(a) => b;",
+            "x = async <T, U = new <V = A>() => V>(a) => b;",
+            "x = async <T, U = abstract new <V = A>() => V>(a) => b;",
+            "x = async <T, U = (b) => b is <V = A>() => V>(a) => b;",
+            "x = async <T, U = B | (<V = A>() => V)>(a) => b;",
+            "x = async <T, U = B<<V = A>() => V>>(a) => b;",
+            "x = async <T, U = B<C, <V = A>() => V>>(a) => b;",
+            "x = async <T, U = (b: <V = A>() => V) => <V = A>() => V>(a) => b;",
+            "x = async <T, U = B extends C ? <V = A>() => V : <V = A>() => V>(a) => b;",
+            "x = async <T, U = import('m')<B>, V = A>(a) => b;",
+            "x = async <T, U = B<{ [c = d]: e }>>(a) => b;",
+            "x = async <T, U extends A<B>= C>(a) => b;",
+            "f(async < a, b = async < a, b = async < a);",
+            "enum F { A = async < b, B = async < b, C = async < b }",
+            "x = [async < a, b = async < c > (d)];",
+        ],
+        true,
+    );
+}
+
+/// A `>` with an arrow function's tail behind it, past the end of a comparison of `async`.
+/// Every parser reads these.
+#[test]
+fn a_comparison_of_async_ends_ahead_of_a_later_close() {
+    check(
+        &[
+            "x = async < 1; q = c ? a > (b) : d => e;",
+            "f(async < b); q = c ? a > (b) : d => e;",
+            "x = async < 1 ? b > (c) : d => e;",
+            "x = async < b;\nconst g = <T>(x) => y;",
+            "x = async < class extends B {} ? c > (d) : e => f;",
+            "x = async < b, c = d\ne < f, g > (h)",
+            "x = async < a == b ? c > (d) : e => f;",
+            "f(async < a, b == c ? d > (e) : g => h);",
+            "x = [async < a, b = c]; q = d ? e > (f) : g => h;",
+        ],
+        true,
+    );
+}
+
+/// An `async` head's `=>` makes the arrow function, and nothing short of a parameter list
+/// between the two does.
+#[test]
+fn a_list_behind_async_that_heads_no_arrow_function() {
+    check(
+        &[
+            "async <T>x => y;",
+            "async <T>(1) => y;",
+            "async <>(x) => y;",
+            "async <void>(x) => y;",
+            "async <,>(x) => y;",
+            "async <T,,>(x) => y;",
+            "async <A[]>(x) => y;",
+            "async <T extends A ? 1 : 2>(x) => y;",
+            "async\n<T>(a) => b;",
+            "async<T>(x)\n(z) => 1;",
+            "x = a ? async <T>(b) : c;\nd => e : f;",
+            "x = a < B | await\n<C>(e) > (t);",
+        ],
+        false,
+    );
+}
+
+/// A break behind an `await` that a comment carries stays in the output, so the `<` past it opens
+/// the operand's own type assertion there too.
+#[test]
+fn a_type_assertion_awaited_past_a_comment() {
+    check(
+        &[
+            "x = a < B | await // c\n<C>(e) > (t);",
+            "x = a < B | await /* c\n */ <C>(e) > (t);",
+        ],
+        true,
+    );
+}
+
+/// A comment or a line break in any gap of an `async <T>(…) =>` head the grammar leaves open
+/// moves nothing, whatever the comment holds. The grammar takes no line break ahead of the
+/// `=>`, where tsc and acorn-typescript read one.
+#[test]
+fn the_gaps_of_an_async_generic_head() {
+    check(
+        &[
+            "x = async /* c > ( */ <T>(a) => b;",
+            "x = async <T> /* > */ (a) => b;",
+            "x = async <T /* > */>(a) => b;",
+            "x = async </* > */ T, /* , */ U>(a) => b;",
+            "x = async <T // > (\n>(a) => b;",
+            "x = async <T // = >\n, U>(a) => b;",
+            "x = async <T,>(a) => b;",
+            "x = async <T, /* c */>(a) => b;",
+            "x = async <\nT\n>(a) => b;",
+            "x = async <T>\n(a) => b;",
+            "x = async <T>(a)\n: B => c;",
+            "x = async <T>(a: T /* ) => */): /* => */ B /* c */ => c;",
+            "x = async <T /* c */ extends /* c */ A>(a) => b;",
+            "x = async <T /* c */ = /* c */ A>(a) => b;",
+            "x = async <const /* c */ T>(a) => b;",
+            "x = async <T extends '>('>(a) => b;",
+            "x = async <T extends `>${A}`>(a) => b;",
+        ],
+        true,
+    );
+    check(
+        &[
+            "x = async <T>(a)\n=> b;",
+            "x = async // c\n<T>(a) => b;",
+            "x = async /* c\n */ <T>(a) => b;",
+            "x = async <const\nT>(a) => b;",
+        ],
+        false,
+    );
+}

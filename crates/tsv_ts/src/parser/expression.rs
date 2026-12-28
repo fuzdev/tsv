@@ -19,7 +19,7 @@ use tsv_lang::store::push_row;
 use tsv_lang::{Error, Span, TAB_WIDTH};
 
 use super::expression_lookahead::{
-    ArrowHead, has_line_terminator_between, is_greater_equal_op, matching_angle_close,
+    has_line_terminator_between, is_greater_equal_op, matching_angle_close,
     type_args_follower_refused_by_tsc_alone, type_args_follower_refuses,
 };
 use super::expression_type_args::{TypeArgScan, shell_is_kept_ahead_of_shift};
@@ -985,11 +985,10 @@ impl<'a> Parser<'a> {
                     let (start, _) = self.current_pos();
                     self.advance(); // consume 'async'
                     self.parse_async_function_expression(start)?
-                } else if peek == TokenKind::ParenOpen {
-                    // `async(...)` — could be async arrow or call to function named `async`
-                    // Scan ahead: if `(...)` is followed by `=>`, it's an async arrow function
-                    let paren_start = self.peek_start();
-                    if let Some(head) = ArrowHead::at_paren(self.source.as_bytes(), paren_start)
+                } else if matches!(peek, TokenKind::ParenOpen | TokenKind::LessThan) {
+                    // `async (…)` and `async <…>` could be an async arrow or the name `async`.
+                    // Scan ahead: with a `=>` past the parameters, it's an async arrow function
+                    if let Some(head) = self.peek_async_arrow_function_start()
                         && let Some(arrow) = self.parse_arrow_or_rewind(head, |p| {
                             let (start, _) = p.current_pos();
                             p.advance(); // consume 'async'
@@ -998,16 +997,14 @@ impl<'a> Parser<'a> {
                     {
                         arrow
                     } else {
-                        // `async(2)` — call to function named `async`; also the
-                        // reading an async arrow handed back in a conditional's
-                        // consequent takes (`a ? async (b): c => d` calls `async`)
+                        // The name, whatever its `(` or `<` goes on to be: `async(2)`,
+                        // `async<T>(2)`, `async < 2`. Also the reading an async arrow
+                        // handed back in a conditional's consequent takes
+                        // (`a ? async (b) : c => d` calls `async`)
                         self.parse_primary_expression()?
                     }
-                } else if matches!(peek, TokenKind::Identifier | TokenKind::LessThan)
-                    || self.peek_is_keyword_arrow_param(&peek)
-                {
-                    // Async arrow function: `async x => ...`, `async from => ...` or
-                    // `async <T>() => ...`
+                } else if peek == TokenKind::Identifier || self.peek_is_keyword_arrow_param(&peek) {
+                    // Async arrow function: `async x => ...` or `async from => ...`
                     let (start, _) = self.current_pos();
                     self.advance(); // consume 'async'
                     self.parse_async_arrow_function_after_async(start)?

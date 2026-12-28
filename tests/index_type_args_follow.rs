@@ -621,6 +621,17 @@ fn expression_index_bodies_stay_comparisons() {
         // the expression's own instantiation is what both parsers read
         ("f<A[B\n<C>]>(x);\n", "(f < A[B<C>]) > x;\n"),
         ("f<A[() => B\n<C>]>(x);\n", "(f < A[() => B<C>]) > x;\n"),
+        // (`async` is a name like any other there: its printed list has no `=>` behind it)
+        ("f<A[async\n<C>]>(x);\n", "(f < A[async<C>]) > x;\n"),
+        ("f<A[async\n<C>(e)]>(x);\n", "(f < A[async<C>(e)]) > x;\n"),
+        (
+            "f<A[B | async\n<C>(e)]>(x);\n",
+            "(f < A[B | async<C>(e)]) > x;\n",
+        ),
+        (
+            "x = a < B | async\n<C>(e) > (t);\n",
+            "x = (a < B) | (async<C>(e) > t);\n",
+        ),
         ("a < b[c\n<d>>(e)] > (f);\n", "(a < b[c < d >> e]) > f;\n"),
         ("f<B\n<C> | D>(x);\n", "(f < (B<C>)) | (D > x);\n"),
         (
@@ -922,10 +933,8 @@ fn claimed_regions_stay_rejected() {
         "f<B\n<C>, D>(x, y);\n",
         "f<B\n<C, D>[K]>(x, y);\n",
         "f<B\n<C> || d>(x);\n",
-        // (`async` and `await` are no names a list past a break stands off from: the
-        // printed `async<C>(e)` is a generic arrow function's head)
-        "f<A[async\n<C>(e)]>(x);\n",
-        "f<A[B | async\n<C>(e)]>(x);\n",
+        // (`await` is no name a list past a break stands off from: the printed
+        // `await <[C]>…` awaits an assertion)
         "f<A[await\n<[C]> + 1]>(x);\n",
         // An import type's list past a line break: acorn-typescript takes it, tsc ends the
         // type at the break.

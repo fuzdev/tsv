@@ -9,8 +9,7 @@ use crate::lexer::TokenKind;
 use tsv_lang::store::push_row;
 use tsv_lang::{Error, Span};
 
-use super::expression_lookahead::{ArrowHead, scan_arrow_after_identifier, type_parameters_close};
-use super::scan::skip_whitespace_and_comments;
+use super::expression_lookahead::{ArrowHead, scan_arrow_after_identifier};
 use super::{ExprRet, Parser};
 
 impl<'a> Parser<'a> {
@@ -176,24 +175,27 @@ impl<'a> Parser<'a> {
 
     /// Check if current position starts a generic arrow function: `<T>() =>`
     ///
-    /// Scans ahead looking for pattern: `<` ... `>` `(` ... `)` `=>`
+    /// Scans ahead looking for pattern: `<` ... `>` `(` ... `)` `=>`. Asked at a `<` token.
     ///
     /// Returns the head (slice-relative, like `self.current.start`) when it is one
     /// — what `parse_arrow_or_rewind` asks its two byte questions of.
     pub(super) fn generic_arrow_function_start(&self) -> Option<ArrowHead> {
+        ArrowHead::at_type_parameters(self.source.as_bytes(), self.current.start as usize)
+    }
+
+    /// Check if the peeked token, a `(` or a `<` behind an `async` on its line, starts an
+    /// async arrow function's head: `async (…) =>`, `async <T>(…) =>`. Behind any other name
+    /// the same text is a call, a list of type arguments or a comparison, and so it is behind
+    /// an `async` without the `=>`.
+    pub(super) fn peek_async_arrow_function_start(&mut self) -> Option<ArrowHead> {
+        let peek = self.peek_kind();
+        let start = self.peek_start();
         let bytes = self.source.as_bytes();
-        let start = self.current.start as usize;
-
-        // Must start with '<'
-        if start >= bytes.len() || bytes[start] != b'<' {
-            return None;
+        match peek {
+            TokenKind::ParenOpen => ArrowHead::at_paren(bytes, start),
+            TokenKind::LessThan => ArrowHead::at_type_parameters(bytes, start),
+            _ => None,
         }
-
-        // Scan through type parameters: <T, U extends V, ...>
-        let close = type_parameters_close(bytes, start + 1)?;
-
-        // After '>', check for `(...) =>` (allow comments: `<T> /* comment */ () =>`)
-        ArrowHead::behind_type_parameters(bytes, skip_whitespace_and_comments(bytes, close + 1))
     }
 
     /// Parse generic arrow function: `<T>() => ...`, `<T, U extends V>() => ...`
