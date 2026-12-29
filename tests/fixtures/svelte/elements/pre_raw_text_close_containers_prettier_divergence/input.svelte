@@ -6,7 +6,7 @@
 <!-- under an inline element -->
 <pre><code
 		>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa <script
-				>let q = 1;</script> text1</code
+			>let q = 1;</script> text1</code
 	></pre>
 
 <!-- in a block body -->
@@ -16,7 +16,7 @@
 <!-- in a component -->
 <pre><Comp
 		>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa <script
-				>let q = 1;</script> text1</Comp
+			>let q = 1;</script> text1</Comp
 	></pre>
 
 <!-- two glued raw-text elements: each closing tag stays whole, the second's -->

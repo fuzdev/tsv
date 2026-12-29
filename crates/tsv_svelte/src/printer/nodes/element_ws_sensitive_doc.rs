@@ -85,10 +85,11 @@ impl<'a> Printer<'a> {
     /// These elements preserve text whitespace exactly as-is, but still format
     /// expressions, blocks, and other dynamic content normally.
     ///
-    /// All indents are relative to the element's own doc-indent, which its parent's body
-    /// wrap (one level per container, like prettier — see
-    /// `build_whitespace_sensitive_content_doc`) sets to the element's nesting depth.
-    /// Preserved text carries no doc-hardlines, so that wrap never injects rendered
+    /// All indents are relative to the element's own doc-indent, which its parent sets to the
+    /// element's nesting depth: one level per container, as prettier has it, supplied by
+    /// [`Printer::build_whitespace_sensitive_content_doc`] or by the hugged `>` of
+    /// [`Self::build_ws_sensitive_head_with_content_doc`], never by both.
+    /// Preserved text carries no doc-hardlines, so that indent never injects rendered
     /// whitespace; only the tag-internal breaks below pick it up.
     ///
     /// The dispatch, in the order the arms are written (each returns, so order is the rule):
@@ -318,8 +319,8 @@ impl<'a> Printer<'a> {
         emission: AttrListEmission,
         edges: ContentEdges,
     ) -> DocId {
-        let content = self.build_whitespace_sensitive_content_doc(nodes);
-        self.build_ws_sensitive_head_with_content_doc(name, attr_docs, emission, content, edges)
+        let body = self.build_whitespace_sensitive_body_doc(nodes);
+        self.build_ws_sensitive_head_with_content_doc(name, attr_docs, emission, body, edges)
     }
 
     /// Read both content edges — the pair [`ContentEdges`] documents.
@@ -423,9 +424,17 @@ impl<'a> Printer<'a> {
     /// between the `>` and the first content byte, or between the last and the `</`, would be
     /// rendered text.
     ///
+    /// `body` comes **without** a container indent ([`Self::build_whitespace_sensitive_body_doc`]),
+    /// because the arm decides where that one level comes from: a hugged `>` already sits in
+    /// an `indent`, and the content stands behind it at the same level, while a head whose `>`
+    /// does not move indents the content itself. Indenting it in both places puts a nested
+    /// element's wrapped attributes and dangled `>` one level too deep per hugging container.
+    ///
     /// Pinned across the family by
     /// [`ws_sensitive_head_attrs_wrap`](../../../../../tests/fixtures/svelte/elements/ws_sensitive_head_attrs_wrap/)
-    /// (the list), at the exact 100/101 boundary by
+    /// (the list), over nested containers by
+    /// [`pre_glued_container_attr_indent`](../../../../../tests/fixtures/svelte/elements/pre_glued_container_attr_indent/),
+    /// at the exact 100/101 boundary by
     /// [`textarea_attrs_long`](../../../../../tests/fixtures/svelte/elements/textarea_attrs_long/),
     /// and over both edges by
     /// [`ws_sensitive_head_content_edges`](../../../../../tests/fixtures/svelte/elements/ws_sensitive_head_content_edges/).
@@ -434,18 +443,19 @@ impl<'a> Printer<'a> {
         name: DocId,
         attr_docs: &[DocId],
         emission: AttrListEmission,
-        content: DocId,
+        body: DocId,
         edges: ContentEdges,
     ) -> DocId {
         let d = self.d();
 
         if !edges.hugs_open {
+            let content = d.indent(body);
             // The `>` glues to whatever the list ends on, so the head is the ordinary
             // hug-the-`>` open tag and the content follows it directly.
             let head = self.build_ws_sensitive_open_tag_doc(name, attr_docs, emission);
             return if edges.hugs_close {
-                let body = d.group(d.concat(&[content, d.text("</"), name]));
-                d.group(d.concat(&[head, body, d.softline(), d.text(">")]))
+                let interior = d.group(d.concat(&[content, d.text("</"), name]));
+                d.group(d.concat(&[head, interior, d.softline(), d.text(">")]))
             } else {
                 d.concat(&[head, content, self.end_tag(name)])
             };
@@ -467,7 +477,7 @@ impl<'a> Printer<'a> {
         // wrapped. Prettier draws the same line by wrapping `[softline, …]` in a group in its
         // `hugStart && hugEnd` branch and leaving it bare in the `hugStart`-only one.
         if edges.hugs_close {
-            let interior = d.group(d.concat(&[d.text(">"), content, d.text("</"), name]));
+            let interior = d.group(d.concat(&[d.text(">"), body, d.text("</"), name]));
             let hugged = d.group(d.indent(d.concat(&[before_gt, interior])));
             return d.group(d.concat(&[
                 d.text("<"),
@@ -478,14 +488,29 @@ impl<'a> Printer<'a> {
                 d.text(">"),
             ]));
         }
-        let interior = d.group(d.concat(&[d.text(">"), content]));
+        let interior = d.group(d.concat(&[d.text(">"), body]));
         let hugged = d.indent(d.concat(&[before_gt, interior]));
         d.group(d.concat(&[d.text("<"), name, attrs, hugged, self.end_tag(name)]))
     }
 
-    /// Build whitespace-sensitive content — a `<pre>` / `<textarea>`'s, every element's,
-    /// component's, special element's and block section's inside a `<pre>`, and a head
-    /// `<title>`'s.
+    /// Build whitespace-sensitive content one level in from its container: the body
+    /// ([`Self::build_whitespace_sensitive_body_doc`]) under the container's body indent, for
+    /// a container that adds none of its own — a block section, or an element whose `>` stays
+    /// on its opening tag. A head that hugs the content behind a movable `>` takes the bare
+    /// body instead ([`Self::build_ws_sensitive_head_with_content_doc`]).
+    ///
+    /// Each container adds exactly one level, prettier's model. Preserved text holds no
+    /// doc-hardlines, so the indent never adds rendered whitespace to a `<pre>`: it only
+    /// accumulates the depth that nested elements' wrapped attributes and dangled `>` breaks
+    /// resolve against (docs/conformance_prettier_svelte.md §Svelte: Elements).
+    pub(super) fn build_whitespace_sensitive_content_doc(&self, nodes: &[FragmentNode]) -> DocId {
+        self.d()
+            .indent(self.build_whitespace_sensitive_body_doc(nodes))
+    }
+
+    /// Build a whitespace-sensitive body, with no indent around it — a `<pre>` /
+    /// `<textarea>`'s, every element's, component's, special element's and block section's
+    /// inside a `<pre>`, and a head `<title>`'s.
     ///
     /// Text nodes preserve their exact whitespace (significant in all of them).
     /// Expressions, blocks, and other dynamic content are formatted normally
@@ -510,7 +535,7 @@ impl<'a> Printer<'a> {
     ///
     /// Range markers stay ordinary comments here, as inside any element: a range takes effect
     /// only at the top level of the template.
-    pub(super) fn build_whitespace_sensitive_content_doc(&self, nodes: &[FragmentNode]) -> DocId {
+    fn build_whitespace_sensitive_body_doc(&self, nodes: &[FragmentNode]) -> DocId {
         let _fragment = self.enter_fragment();
         // Whitespace is significant here (`<pre>`/`<textarea>`): a block must not
         // dangle its `}` or expand its body — that would inject rendered whitespace.
@@ -535,13 +560,7 @@ impl<'a> Printer<'a> {
             self.build_whitespace_sensitive_node_doc(node)
         }));
         self.set_block_dangle_allowed(prev_dangle);
-        // One body-indent level per container (element body, block body), matching
-        // prettier's uniform "each container adds a level" model. Preserved text has
-        // no doc-hardlines so this never injects rendered whitespace into <pre> — it
-        // only accumulates the depth that nested elements' wrapped attributes and
-        // dangling `>` breaks resolve against. See nodes/element_ws_sensitive_doc.rs
-        // header + docs/conformance_prettier_svelte.md §Svelte: Elements.
-        d.indent(body)
+        body
     }
 
     /// Build doc for a single node in whitespace-sensitive context.
@@ -555,7 +574,7 @@ impl<'a> Printer<'a> {
     ///   whitespace is added beside a section body, and body nodes are formatted
     ///   whitespace-sensitively.
     /// - **Expressions and other blocks**: format normally; the per-container body-indent
-    ///   level is applied collectively by `build_whitespace_sensitive_content_doc`, not here.
+    ///   level is the container's, applied around the whole body, not here.
     fn build_whitespace_sensitive_node_doc(&self, node: &FragmentNode) -> DocId {
         let d = self.d();
         match node {
@@ -563,8 +582,8 @@ impl<'a> Printer<'a> {
             FragmentNode::Text(text) => d.source_span(text.raw_span, self.source),
 
             // Elements: recursively build as whitespace-sensitive. The body-indent level
-            // comes from the parent's collective wrap (build_whitespace_sensitive_content_doc),
-            // so no per-node wrapper here. Handles <pre><code> where <code> inherits ws preservation.
+            // comes from the container, around the whole body, so no per-node wrapper here.
+            // Handles <pre><code> where <code> inherits ws preservation.
             FragmentNode::Element(element) => {
                 let ws_is_html = element.kind == ast::ElementKind::Html;
                 // Always use whitespace-sensitive path when nested inside whitespace-sensitive elements
@@ -583,9 +602,9 @@ impl<'a> Printer<'a> {
                 self.build_ws_sensitive_special_element_doc(element)
             }
 
-            // Expressions and blocks: format normally. The body-indent level is
-            // applied collectively by build_whitespace_sensitive_content_doc, so each
-            // node sits at the container's body level without its own wrapper.
+            // Expressions and blocks: format normally. The body-indent level is the
+            // container's, applied around the whole body, so each node sits at the
+            // container's body level without its own wrapper.
             FragmentNode::ExpressionTag(tag) => self.build_text_expression_tag_doc(tag),
             FragmentNode::Comment(comment) => self.build_html_comment_doc(comment),
             FragmentNode::IfBlock(block) => self.build_ws_sensitive_if_block_doc(block),

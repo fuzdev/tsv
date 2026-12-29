@@ -1,0 +1,2036 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 4273,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "SvelteHead",
+				"start": 0,
+				"end": 178,
+				"name": "svelte:head",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 13,
+							"end": 15,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "TitleElement",
+							"start": 15,
+							"end": 163,
+							"name": "title",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 25,
+										"end": 31,
+										"raw": "text1 ",
+										"data": "text1 "
+									},
+									{
+										"type": "ExpressionTag",
+										"start": 31,
+										"end": 153,
+										"expression": {
+											"type": "CallExpression",
+											"start": 32,
+											"end": 152,
+											"callee": {
+												"type": "MemberExpression",
+												"start": 32,
+												"end": 103,
+												"object": {
+													"type": "Identifier",
+													"start": 32,
+													"end": 82,
+													"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 83,
+													"end": 103,
+													"name": "bbbbbbbbbbbbbbbbbbbb"
+												},
+												"computed": false,
+												"optional": false
+											},
+											"arguments": [
+												{
+													"type": "Identifier",
+													"start": 108,
+													"end": 148,
+													"name": "cccccccccccccccccccccccccccccccccccccccc"
+												}
+											],
+											"optional": false
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 163,
+							"end": 164,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 178,
+				"end": 180,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 180,
+				"end": 276,
+				"data": " a nested element in a container that opens on it: one level in from the container's `>` "
+			},
+			{
+				"type": "Text",
+				"start": 276,
+				"end": 277,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 277,
+				"end": 450,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "RegularElement",
+							"start": 282,
+							"end": 444,
+							"name": "code",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "RegularElement",
+										"start": 291,
+										"end": 421,
+										"name": "span",
+										"attributes": [
+											{
+												"type": "Attribute",
+												"start": 300,
+												"end": 346,
+												"name": "class",
+												"value": [
+													{
+														"start": 307,
+														"end": 345,
+														"type": "Text",
+														"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+														"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+													}
+												]
+											},
+											{
+												"type": "Attribute",
+												"start": 350,
+												"end": 409,
+												"name": "id",
+												"value": [
+													{
+														"start": 354,
+														"end": 408,
+														"type": "Text",
+														"raw": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+														"data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+													}
+												]
+											}
+										],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "Text",
+													"start": 410,
+													"end": 411,
+													"raw": "x",
+													"data": "x"
+												}
+											]
+										}
+									},
+									{
+										"type": "RegularElement",
+										"start": 421,
+										"end": 435,
+										"name": "span",
+										"attributes": [],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "Text",
+													"start": 427,
+													"end": 428,
+													"raw": "y",
+													"data": "y"
+												}
+											]
+										}
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 450,
+				"end": 452,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 452,
+				"end": 506,
+				"data": " two and three containers deep, one level each "
+			},
+			{
+				"type": "Text",
+				"start": 506,
+				"end": 507,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 507,
+				"end": 683,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "RegularElement",
+							"start": 512,
+							"end": 677,
+							"name": "code",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "RegularElement",
+										"start": 521,
+										"end": 668,
+										"name": "b",
+										"attributes": [],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "RegularElement",
+													"start": 528,
+													"end": 661,
+													"name": "span",
+													"attributes": [
+														{
+															"type": "Attribute",
+															"start": 538,
+															"end": 584,
+															"name": "class",
+															"value": [
+																{
+																	"start": 545,
+																	"end": 583,
+																	"type": "Text",
+																	"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+																	"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+																}
+															]
+														},
+														{
+															"type": "Attribute",
+															"start": 589,
+															"end": 648,
+															"name": "id",
+															"value": [
+																{
+																	"start": 593,
+																	"end": 647,
+																	"type": "Text",
+																	"raw": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+																	"data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+																}
+															]
+														}
+													],
+													"fragment": {
+														"type": "Fragment",
+														"nodes": [
+															{
+																"type": "Text",
+																"start": 649,
+																"end": 650,
+																"raw": "x",
+																"data": "x"
+															}
+														]
+													}
+												}
+											]
+										}
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 683,
+				"end": 684,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 684,
+				"end": 879,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "RegularElement",
+							"start": 689,
+							"end": 873,
+							"name": "code",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "RegularElement",
+										"start": 698,
+										"end": 864,
+										"name": "i",
+										"attributes": [],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "RegularElement",
+													"start": 705,
+													"end": 857,
+													"name": "b",
+													"attributes": [],
+													"fragment": {
+														"type": "Fragment",
+														"nodes": [
+															{
+																"type": "RegularElement",
+																"start": 713,
+																"end": 849,
+																"name": "span",
+																"attributes": [
+																	{
+																		"type": "Attribute",
+																		"start": 724,
+																		"end": 770,
+																		"name": "class",
+																		"value": [
+																			{
+																				"start": 731,
+																				"end": 769,
+																				"type": "Text",
+																				"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+																				"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+																			}
+																		]
+																	},
+																	{
+																		"type": "Attribute",
+																		"start": 776,
+																		"end": 835,
+																		"name": "id",
+																		"value": [
+																			{
+																				"start": 780,
+																				"end": 834,
+																				"type": "Text",
+																				"raw": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+																				"data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+																			}
+																		]
+																	}
+																],
+																"fragment": {
+																	"type": "Fragment",
+																	"nodes": [
+																		{
+																			"type": "Text",
+																			"start": 836,
+																			"end": 837,
+																			"raw": "x",
+																			"data": "x"
+																		}
+																	]
+																}
+															}
+														]
+													}
+												}
+											]
+										}
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 879,
+				"end": 881,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 881,
+				"end": 931,
+				"data": " control: the elements directly in `<pre>` "
+			},
+			{
+				"type": "Text",
+				"start": 931,
+				"end": 932,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 932,
+				"end": 1084,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "RegularElement",
+							"start": 937,
+							"end": 1064,
+							"name": "span",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 945,
+									"end": 991,
+									"name": "class",
+									"value": [
+										{
+											"start": 952,
+											"end": 990,
+											"type": "Text",
+											"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+											"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+										}
+									]
+								},
+								{
+									"type": "Attribute",
+									"start": 994,
+									"end": 1053,
+									"name": "id",
+									"value": [
+										{
+											"start": 998,
+											"end": 1052,
+											"type": "Text",
+											"raw": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+											"data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 1054,
+										"end": 1055,
+										"raw": "x",
+										"data": "x"
+									}
+								]
+							}
+						},
+						{
+							"type": "RegularElement",
+							"start": 1064,
+							"end": 1078,
+							"name": "span",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 1070,
+										"end": 1071,
+										"raw": "y",
+										"data": "y"
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1084,
+				"end": 1086,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1086,
+				"end": 1156,
+				"data": " content that ends on whitespace, and content that opens on it "
+			},
+			{
+				"type": "Text",
+				"start": 1156,
+				"end": 1157,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1157,
+				"end": 1315,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "RegularElement",
+							"start": 1162,
+							"end": 1309,
+							"name": "code",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "RegularElement",
+										"start": 1171,
+										"end": 1301,
+										"name": "span",
+										"attributes": [
+											{
+												"type": "Attribute",
+												"start": 1180,
+												"end": 1226,
+												"name": "class",
+												"value": [
+													{
+														"start": 1187,
+														"end": 1225,
+														"type": "Text",
+														"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+														"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+													}
+												]
+											},
+											{
+												"type": "Attribute",
+												"start": 1230,
+												"end": 1289,
+												"name": "id",
+												"value": [
+													{
+														"start": 1234,
+														"end": 1288,
+														"type": "Text",
+														"raw": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+														"data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+													}
+												]
+											}
+										],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "Text",
+													"start": 1290,
+													"end": 1291,
+													"raw": "x",
+													"data": "x"
+												}
+											]
+										}
+									},
+									{
+										"type": "Text",
+										"start": 1301,
+										"end": 1302,
+										"raw": " ",
+										"data": " "
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1315,
+				"end": 1316,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1316,
+				"end": 1473,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "RegularElement",
+							"start": 1321,
+							"end": 1467,
+							"name": "code",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 1327,
+										"end": 1328,
+										"raw": " ",
+										"data": " "
+									},
+									{
+										"type": "RegularElement",
+										"start": 1328,
+										"end": 1458,
+										"name": "span",
+										"attributes": [
+											{
+												"type": "Attribute",
+												"start": 1337,
+												"end": 1383,
+												"name": "class",
+												"value": [
+													{
+														"start": 1344,
+														"end": 1382,
+														"type": "Text",
+														"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+														"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+													}
+												]
+											},
+											{
+												"type": "Attribute",
+												"start": 1387,
+												"end": 1446,
+												"name": "id",
+												"value": [
+													{
+														"start": 1391,
+														"end": 1445,
+														"type": "Text",
+														"raw": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+														"data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+													}
+												]
+											}
+										],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "Text",
+													"start": 1447,
+													"end": 1448,
+													"raw": "x",
+													"data": "x"
+												}
+											]
+										}
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1473,
+				"end": 1475,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1475,
+				"end": 1523,
+				"data": " the container's own attributes wrap too "
+			},
+			{
+				"type": "Text",
+				"start": 1523,
+				"end": 1524,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1524,
+				"end": 1794,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "RegularElement",
+							"start": 1529,
+							"end": 1788,
+							"name": "code",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 1537,
+									"end": 1583,
+									"name": "class",
+									"value": [
+										{
+											"start": 1544,
+											"end": 1582,
+											"type": "Text",
+											"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+											"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+										}
+									]
+								},
+								{
+									"type": "Attribute",
+									"start": 1586,
+									"end": 1645,
+									"name": "id",
+									"value": [
+										{
+											"start": 1590,
+											"end": 1644,
+											"type": "Text",
+											"raw": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+											"data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "RegularElement",
+										"start": 1649,
+										"end": 1779,
+										"name": "span",
+										"attributes": [
+											{
+												"type": "Attribute",
+												"start": 1658,
+												"end": 1704,
+												"name": "class",
+												"value": [
+													{
+														"start": 1665,
+														"end": 1703,
+														"type": "Text",
+														"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+														"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+													}
+												]
+											},
+											{
+												"type": "Attribute",
+												"start": 1708,
+												"end": 1767,
+												"name": "id",
+												"value": [
+													{
+														"start": 1712,
+														"end": 1766,
+														"type": "Text",
+														"raw": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+														"data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+													}
+												]
+											}
+										],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "Text",
+													"start": 1768,
+													"end": 1769,
+													"raw": "x",
+													"data": "x"
+												}
+											]
+										}
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1794,
+				"end": 1796,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1796,
+				"end": 1853,
+				"data": " a block between the two, and a block around both "
+			},
+			{
+				"type": "Text",
+				"start": 1853,
+				"end": 1854,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 1854,
+				"end": 2028,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "RegularElement",
+							"start": 1859,
+							"end": 2022,
+							"name": "code",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "IfBlock",
+										"elseif": false,
+										"start": 1868,
+										"end": 2013,
+										"test": {
+											"type": "Identifier",
+											"start": 1873,
+											"end": 1874,
+											"name": "c"
+										},
+										"consequent": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "RegularElement",
+													"start": 1875,
+													"end": 2008,
+													"name": "span",
+													"attributes": [
+														{
+															"type": "Attribute",
+															"start": 1885,
+															"end": 1931,
+															"name": "class",
+															"value": [
+																{
+																	"start": 1892,
+																	"end": 1930,
+																	"type": "Text",
+																	"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+																	"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+																}
+															]
+														},
+														{
+															"type": "Attribute",
+															"start": 1936,
+															"end": 1995,
+															"name": "id",
+															"value": [
+																{
+																	"start": 1940,
+																	"end": 1994,
+																	"type": "Text",
+																	"raw": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+																	"data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+																}
+															]
+														}
+													],
+													"fragment": {
+														"type": "Fragment",
+														"nodes": [
+															{
+																"type": "Text",
+																"start": 1996,
+																"end": 1997,
+																"raw": "x",
+																"data": "x"
+															}
+														]
+													}
+												}
+											]
+										},
+										"alternate": null
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2028,
+				"end": 2029,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 2029,
+				"end": 2205,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "IfBlock",
+							"elseif": false,
+							"start": 2034,
+							"end": 2199,
+							"test": {
+								"type": "Identifier",
+								"start": 2039,
+								"end": 2040,
+								"name": "c"
+							},
+							"consequent": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "RegularElement",
+										"start": 2041,
+										"end": 2194,
+										"name": "code",
+										"attributes": [],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "RegularElement",
+													"start": 2051,
+													"end": 2184,
+													"name": "span",
+													"attributes": [
+														{
+															"type": "Attribute",
+															"start": 2061,
+															"end": 2107,
+															"name": "class",
+															"value": [
+																{
+																	"start": 2068,
+																	"end": 2106,
+																	"type": "Text",
+																	"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+																	"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+																}
+															]
+														},
+														{
+															"type": "Attribute",
+															"start": 2112,
+															"end": 2171,
+															"name": "id",
+															"value": [
+																{
+																	"start": 2116,
+																	"end": 2170,
+																	"type": "Text",
+																	"raw": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+																	"data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+																}
+															]
+														}
+													],
+													"fragment": {
+														"type": "Fragment",
+														"nodes": [
+															{
+																"type": "Text",
+																"start": 2172,
+																"end": 2173,
+																"raw": "x",
+																"data": "x"
+															}
+														]
+													}
+												}
+											]
+										}
+									}
+								]
+							},
+							"alternate": null
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2205,
+				"end": 2207,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 2207,
+				"end": 2266,
+				"data": " a component and a special element as the container "
+			},
+			{
+				"type": "Text",
+				"start": 2266,
+				"end": 2267,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 2267,
+				"end": 2426,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Component",
+							"start": 2272,
+							"end": 2420,
+							"name": "Comp",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "RegularElement",
+										"start": 2281,
+										"end": 2411,
+										"name": "span",
+										"attributes": [
+											{
+												"type": "Attribute",
+												"start": 2290,
+												"end": 2336,
+												"name": "class",
+												"value": [
+													{
+														"start": 2297,
+														"end": 2335,
+														"type": "Text",
+														"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+														"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+													}
+												]
+											},
+											{
+												"type": "Attribute",
+												"start": 2340,
+												"end": 2399,
+												"name": "id",
+												"value": [
+													{
+														"start": 2344,
+														"end": 2398,
+														"type": "Text",
+														"raw": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+														"data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+													}
+												]
+											}
+										],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "Text",
+													"start": 2400,
+													"end": 2401,
+													"raw": "x",
+													"data": "x"
+												}
+											]
+										}
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2426,
+				"end": 2427,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 2427,
+				"end": 2615,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "SvelteElement",
+							"start": 2432,
+							"end": 2609,
+							"name": "svelte:element",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "RegularElement",
+										"start": 2460,
+										"end": 2590,
+										"name": "span",
+										"attributes": [
+											{
+												"type": "Attribute",
+												"start": 2469,
+												"end": 2515,
+												"name": "class",
+												"value": [
+													{
+														"start": 2476,
+														"end": 2514,
+														"type": "Text",
+														"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+														"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+													}
+												]
+											},
+											{
+												"type": "Attribute",
+												"start": 2519,
+												"end": 2578,
+												"name": "id",
+												"value": [
+													{
+														"start": 2523,
+														"end": 2577,
+														"type": "Text",
+														"raw": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+														"data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+													}
+												]
+											}
+										],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "Text",
+													"start": 2579,
+													"end": 2580,
+													"raw": "x",
+													"data": "x"
+												}
+											]
+										}
+									}
+								]
+							},
+							"tag": {
+								"type": "Literal",
+								"value": "b",
+								"raw": "'b'",
+								"start": 2454,
+								"end": 2455
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2615,
+				"end": 2617,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 2617,
+				"end": 2671,
+				"data": " a self-closing component and an empty element "
+			},
+			{
+				"type": "Text",
+				"start": 2671,
+				"end": 2672,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 2672,
+				"end": 2824,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "RegularElement",
+							"start": 2677,
+							"end": 2818,
+							"name": "code",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Component",
+										"start": 2686,
+										"end": 2809,
+										"name": "Comp",
+										"attributes": [
+											{
+												"type": "Attribute",
+												"start": 2695,
+												"end": 2741,
+												"name": "class",
+												"value": [
+													{
+														"start": 2702,
+														"end": 2740,
+														"type": "Text",
+														"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+														"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+													}
+												]
+											},
+											{
+												"type": "Attribute",
+												"start": 2745,
+												"end": 2804,
+												"name": "id",
+												"value": [
+													{
+														"start": 2749,
+														"end": 2803,
+														"type": "Text",
+														"raw": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+														"data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+													}
+												]
+											}
+										],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": []
+										}
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2824,
+				"end": 2825,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 2825,
+				"end": 2980,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "RegularElement",
+							"start": 2830,
+							"end": 2974,
+							"name": "code",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "RegularElement",
+										"start": 2839,
+										"end": 2965,
+										"name": "span",
+										"attributes": [
+											{
+												"type": "Attribute",
+												"start": 2848,
+												"end": 2894,
+												"name": "class",
+												"value": [
+													{
+														"start": 2855,
+														"end": 2893,
+														"type": "Text",
+														"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+														"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+													}
+												]
+											},
+											{
+												"type": "Attribute",
+												"start": 2898,
+												"end": 2957,
+												"name": "id",
+												"value": [
+													{
+														"start": 2902,
+														"end": 2956,
+														"type": "Text",
+														"raw": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+														"data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+													}
+												]
+											}
+										],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": []
+										}
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 2980,
+				"end": 2982,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 2982,
+				"end": 3048,
+				"data": " text around the element, and text that holds a line break "
+			},
+			{
+				"type": "Text",
+				"start": 3048,
+				"end": 3049,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 3049,
+				"end": 3220,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "RegularElement",
+							"start": 3054,
+							"end": 3214,
+							"name": "code",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 3063,
+										"end": 3069,
+										"raw": "text1 ",
+										"data": "text1 "
+									},
+									{
+										"type": "RegularElement",
+										"start": 3069,
+										"end": 3199,
+										"name": "span",
+										"attributes": [
+											{
+												"type": "Attribute",
+												"start": 3078,
+												"end": 3124,
+												"name": "class",
+												"value": [
+													{
+														"start": 3085,
+														"end": 3123,
+														"type": "Text",
+														"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+														"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+													}
+												]
+											},
+											{
+												"type": "Attribute",
+												"start": 3128,
+												"end": 3187,
+												"name": "id",
+												"value": [
+													{
+														"start": 3132,
+														"end": 3186,
+														"type": "Text",
+														"raw": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+														"data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+													}
+												]
+											}
+										],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "Text",
+													"start": 3188,
+													"end": 3189,
+													"raw": "x",
+													"data": "x"
+												}
+											]
+										}
+									},
+									{
+										"type": "Text",
+										"start": 3199,
+										"end": 3205,
+										"raw": " text2",
+										"data": " text2"
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 3220,
+				"end": 3221,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 3221,
+				"end": 3392,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "RegularElement",
+							"start": 3226,
+							"end": 3386,
+							"name": "code",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "RegularElement",
+										"start": 3235,
+										"end": 3371,
+										"name": "span",
+										"attributes": [
+											{
+												"type": "Attribute",
+												"start": 3244,
+												"end": 3290,
+												"name": "class",
+												"value": [
+													{
+														"start": 3251,
+														"end": 3289,
+														"type": "Text",
+														"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+														"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+													}
+												]
+											},
+											{
+												"type": "Attribute",
+												"start": 3294,
+												"end": 3353,
+												"name": "id",
+												"value": [
+													{
+														"start": 3298,
+														"end": 3352,
+														"type": "Text",
+														"raw": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+														"data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+													}
+												]
+											}
+										],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "Text",
+													"start": 3358,
+													"end": 3361,
+													"raw": "x\ny",
+													"data": "x\ny"
+												}
+											]
+										}
+									},
+									{
+										"type": "Text",
+										"start": 3371,
+										"end": 3377,
+										"raw": " text1",
+										"data": " text1"
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 3392,
+				"end": 3394,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 3394,
+				"end": 3428,
+				"data": " an expression that breaks "
+			},
+			{
+				"type": "Text",
+				"start": 3428,
+				"end": 3429,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 3429,
+				"end": 3580,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "RegularElement",
+							"start": 3434,
+							"end": 3574,
+							"name": "code",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 3443,
+										"end": 3565,
+										"expression": {
+											"type": "CallExpression",
+											"start": 3444,
+											"end": 3564,
+											"callee": {
+												"type": "MemberExpression",
+												"start": 3444,
+												"end": 3515,
+												"object": {
+													"type": "Identifier",
+													"start": 3444,
+													"end": 3494,
+													"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 3495,
+													"end": 3515,
+													"name": "bbbbbbbbbbbbbbbbbbbb"
+												},
+												"computed": false,
+												"optional": false
+											},
+											"arguments": [
+												{
+													"type": "Identifier",
+													"start": 3520,
+													"end": 3560,
+													"name": "cccccccccccccccccccccccccccccccccccccccc"
+												}
+											],
+											"optional": false
+										}
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 3580,
+				"end": 3581,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 3581,
+				"end": 3635,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "RegularElement",
+							"start": 3586,
+							"end": 3629,
+							"name": "code",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 3595,
+										"end": 3620,
+										"expression": {
+											"type": "CallExpression",
+											"start": 3596,
+											"end": 3619,
+											"callee": {
+												"type": "Identifier",
+												"start": 3596,
+												"end": 3598,
+												"name": "fn"
+											},
+											"arguments": [
+												{
+													"type": "ArrowFunctionExpression",
+													"start": 3599,
+													"end": 3618,
+													"id": null,
+													"expression": false,
+													"generator": false,
+													"async": false,
+													"params": [],
+													"body": {
+														"type": "BlockStatement",
+														"start": 3605,
+														"end": 3618,
+														"body": [
+															{
+																"type": "ExpressionStatement",
+																"start": 3610,
+																"end": 3614,
+																"expression": {
+																	"type": "CallExpression",
+																	"start": 3610,
+																	"end": 3613,
+																	"callee": {
+																		"type": "Identifier",
+																		"start": 3610,
+																		"end": 3611,
+																		"name": "c"
+																	},
+																	"arguments": [],
+																	"optional": false
+																}
+															}
+														]
+													}
+												}
+											],
+											"optional": false
+										}
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 3635,
+				"end": 3637,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 3637,
+				"end": 3663,
+				"data": " inside an element "
+			},
+			{
+				"type": "Text",
+				"start": 3663,
+				"end": 3664,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 3664,
+				"end": 3842,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 3669,
+							"end": 3671,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 3671,
+							"end": 3835,
+							"name": "pre",
+							"attributes": [],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "RegularElement",
+										"start": 3676,
+										"end": 3829,
+										"name": "code",
+										"attributes": [],
+										"fragment": {
+											"type": "Fragment",
+											"nodes": [
+												{
+													"type": "RegularElement",
+													"start": 3686,
+													"end": 3819,
+													"name": "span",
+													"attributes": [
+														{
+															"type": "Attribute",
+															"start": 3696,
+															"end": 3742,
+															"name": "class",
+															"value": [
+																{
+																	"start": 3703,
+																	"end": 3741,
+																	"type": "Text",
+																	"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+																	"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+																}
+															]
+														},
+														{
+															"type": "Attribute",
+															"start": 3747,
+															"end": 3806,
+															"name": "id",
+															"value": [
+																{
+																	"start": 3751,
+																	"end": 3805,
+																	"type": "Text",
+																	"raw": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+																	"data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+																}
+															]
+														}
+													],
+													"fragment": {
+														"type": "Fragment",
+														"nodes": [
+															{
+																"type": "Text",
+																"start": 3807,
+																"end": 3808,
+																"raw": "x",
+																"data": "x"
+															}
+														]
+													}
+												}
+											]
+										}
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 3835,
+							"end": 3836,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 3842,
+				"end": 3844,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 3844,
+				"end": 3867,
+				"data": " a `<textarea>` "
+			},
+			{
+				"type": "Text",
+				"start": 3867,
+				"end": 3868,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 3868,
+				"end": 4012,
+				"name": "textarea",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 3880,
+							"end": 4000,
+							"expression": {
+								"type": "CallExpression",
+								"start": 3881,
+								"end": 3999,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 3881,
+									"end": 3952,
+									"object": {
+										"type": "Identifier",
+										"start": 3881,
+										"end": 3931,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 3932,
+										"end": 3952,
+										"name": "bbbbbbbbbbbbbbbbbbbb"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 3956,
+										"end": 3996,
+										"name": "cccccccccccccccccccccccccccccccccccccccc"
+									}
+								],
+								"optional": false
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 4012,
+				"end": 4013,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 4013,
+				"end": 4272,
+				"name": "textarea",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 4024,
+						"end": 4070,
+						"name": "class",
+						"value": [
+							{
+								"start": 4031,
+								"end": 4069,
+								"type": "Text",
+								"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+								"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							}
+						]
+					},
+					{
+						"type": "Attribute",
+						"start": 4072,
+						"end": 4131,
+						"name": "id",
+						"value": [
+							{
+								"start": 4076,
+								"end": 4130,
+								"type": "Text",
+								"raw": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+								"data": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+							}
+						]
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 4134,
+							"end": 4254,
+							"expression": {
+								"type": "CallExpression",
+								"start": 4135,
+								"end": 4253,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 4135,
+									"end": 4206,
+									"object": {
+										"type": "Identifier",
+										"start": 4135,
+										"end": 4185,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 4186,
+										"end": 4206,
+										"name": "bbbbbbbbbbbbbbbbbbbb"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Identifier",
+										"start": 4210,
+										"end": 4250,
+										"name": "cccccccccccccccccccccccccccccccccccccccc"
+									}
+								],
+								"optional": false
+							}
+						},
+						{
+							"start": 4254,
+							"end": 4260,
+							"type": "Text",
+							"raw": " text1",
+							"data": " text1"
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": []
+}

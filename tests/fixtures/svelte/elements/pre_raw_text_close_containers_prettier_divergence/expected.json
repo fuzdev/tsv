@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 1686,
+	"end": 1684,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -36,7 +36,7 @@
 			{
 				"type": "RegularElement",
 				"start": 225,
-				"end": 353,
+				"end": 352,
 				"name": "pre",
 				"attributes": [],
 				"fragment": {
@@ -45,7 +45,7 @@
 						{
 							"type": "RegularElement",
 							"start": 230,
-							"end": 347,
+							"end": 346,
 							"name": "code",
 							"attributes": [],
 							"fragment": {
@@ -61,15 +61,15 @@
 									{
 										"type": "RegularElement",
 										"start": 300,
-										"end": 332,
+										"end": 331,
 										"name": "script",
 										"attributes": [],
 										"fragment": {
 											"type": "Fragment",
 											"nodes": [
 												{
-													"start": 313,
-													"end": 323,
+													"start": 312,
+													"end": 322,
 													"type": "Text",
 													"data": "let q = 1;",
 													"raw": "let q = 1;"
@@ -79,8 +79,8 @@
 									},
 									{
 										"type": "Text",
-										"start": 332,
-										"end": 338,
+										"start": 331,
+										"end": 337,
 										"raw": " text1",
 										"data": " text1"
 									}
@@ -92,28 +92,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 353,
-				"end": 355,
+				"start": 352,
+				"end": 354,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 355,
-				"end": 379,
+				"start": 354,
+				"end": 378,
 				"data": " in a block body "
 			},
 			{
 				"type": "Text",
-				"start": 379,
-				"end": 380,
+				"start": 378,
+				"end": 379,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 380,
-				"end": 499,
+				"start": 379,
+				"end": 498,
 				"name": "pre",
 				"attributes": [],
 				"fragment": {
@@ -122,12 +122,12 @@
 						{
 							"type": "IfBlock",
 							"elseif": false,
-							"start": 385,
-							"end": 493,
+							"start": 384,
+							"end": 492,
 							"test": {
 								"type": "Identifier",
-								"start": 390,
-								"end": 394,
+								"start": 389,
+								"end": 393,
 								"name": "cond"
 							},
 							"consequent": {
@@ -135,23 +135,23 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 395,
-										"end": 451,
+										"start": 394,
+										"end": 450,
 										"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ",
 										"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa "
 									},
 									{
 										"type": "RegularElement",
-										"start": 451,
-										"end": 482,
+										"start": 450,
+										"end": 481,
 										"name": "script",
 										"attributes": [],
 										"fragment": {
 											"type": "Fragment",
 											"nodes": [
 												{
-													"start": 463,
-													"end": 473,
+													"start": 462,
+													"end": 472,
 													"type": "Text",
 													"data": "let q = 1;",
 													"raw": "let q = 1;"
@@ -161,8 +161,8 @@
 									},
 									{
 										"type": "Text",
-										"start": 482,
-										"end": 488,
+										"start": 481,
+										"end": 487,
 										"raw": " text1",
 										"data": " text1"
 									}
@@ -175,28 +175,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 499,
-				"end": 501,
+				"start": 498,
+				"end": 500,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 501,
-				"end": 524,
+				"start": 500,
+				"end": 523,
 				"data": " in a component "
 			},
 			{
 				"type": "Text",
-				"start": 524,
-				"end": 525,
+				"start": 523,
+				"end": 524,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 525,
-				"end": 653,
+				"start": 524,
+				"end": 651,
 				"name": "pre",
 				"attributes": [],
 				"fragment": {
@@ -204,8 +204,8 @@
 					"nodes": [
 						{
 							"type": "Component",
-							"start": 530,
-							"end": 647,
+							"start": 529,
+							"end": 645,
 							"name": "Comp",
 							"attributes": [],
 							"fragment": {
@@ -213,23 +213,23 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 539,
-										"end": 600,
+										"start": 538,
+										"end": 599,
 										"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ",
 										"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa "
 									},
 									{
 										"type": "RegularElement",
-										"start": 600,
-										"end": 632,
+										"start": 599,
+										"end": 630,
 										"name": "script",
 										"attributes": [],
 										"fragment": {
 											"type": "Fragment",
 											"nodes": [
 												{
-													"start": 613,
-													"end": 623,
+													"start": 611,
+													"end": 621,
 													"type": "Text",
 													"data": "let q = 1;",
 													"raw": "let q = 1;"
@@ -239,8 +239,8 @@
 									},
 									{
 										"type": "Text",
-										"start": 632,
-										"end": 638,
+										"start": 630,
+										"end": 636,
 										"raw": " text1",
 										"data": " text1"
 									}
@@ -252,28 +252,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 653,
-				"end": 655,
+				"start": 651,
+				"end": 653,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 655,
-				"end": 735,
+				"start": 653,
+				"end": 733,
 				"data": " two glued raw-text elements: each closing tag stays whole, the second's "
 			},
 			{
 				"type": "Text",
-				"start": 735,
-				"end": 736,
+				"start": 733,
+				"end": 734,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 736,
-				"end": 865,
+				"start": 734,
+				"end": 863,
 				"name": "pre",
 				"attributes": [],
 				"fragment": {
@@ -281,23 +281,23 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 741,
-							"end": 797,
+							"start": 739,
+							"end": 795,
 							"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ",
 							"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa "
 						},
 						{
 							"type": "RegularElement",
-							"start": 797,
-							"end": 824,
+							"start": 795,
+							"end": 822,
 							"name": "script",
 							"attributes": [],
 							"fragment": {
 								"type": "Fragment",
 								"nodes": [
 									{
-										"start": 805,
-										"end": 815,
+										"start": 803,
+										"end": 813,
 										"type": "Text",
 										"data": "let q = 1;",
 										"raw": "let q = 1;"
@@ -307,16 +307,16 @@
 						},
 						{
 							"type": "RegularElement",
-							"start": 824,
-							"end": 854,
+							"start": 822,
+							"end": 852,
 							"name": "script",
 							"attributes": [],
 							"fragment": {
 								"type": "Fragment",
 								"nodes": [
 									{
-										"start": 835,
-										"end": 845,
+										"start": 833,
+										"end": 843,
 										"type": "Text",
 										"data": "let q = 1;",
 										"raw": "let q = 1;"
@@ -326,8 +326,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 854,
-							"end": 859,
+							"start": 852,
+							"end": 857,
 							"raw": "text1",
 							"data": "text1"
 						}
@@ -336,28 +336,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 865,
-				"end": 867,
+				"start": 863,
+				"end": 865,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 867,
-				"end": 955,
+				"start": 865,
+				"end": 953,
 				"data": " and the first's, whose split would end the first body at the second closing tag "
 			},
 			{
 				"type": "Text",
-				"start": 955,
-				"end": 956,
+				"start": 953,
+				"end": 954,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 956,
-				"end": 1092,
+				"start": 954,
+				"end": 1090,
 				"name": "pre",
 				"attributes": [],
 				"fragment": {
@@ -365,23 +365,23 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 961,
-							"end": 1024,
+							"start": 959,
+							"end": 1022,
 							"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ",
 							"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa "
 						},
 						{
 							"type": "RegularElement",
-							"start": 1024,
-							"end": 1054,
+							"start": 1022,
+							"end": 1052,
 							"name": "script",
 							"attributes": [],
 							"fragment": {
 								"type": "Fragment",
 								"nodes": [
 									{
-										"start": 1035,
-										"end": 1045,
+										"start": 1033,
+										"end": 1043,
 										"type": "Text",
 										"data": "let q = 1;",
 										"raw": "let q = 1;"
@@ -391,16 +391,16 @@
 						},
 						{
 							"type": "RegularElement",
-							"start": 1054,
-							"end": 1081,
+							"start": 1052,
+							"end": 1079,
 							"name": "script",
 							"attributes": [],
 							"fragment": {
 								"type": "Fragment",
 								"nodes": [
 									{
-										"start": 1062,
-										"end": 1072,
+										"start": 1060,
+										"end": 1070,
 										"type": "Text",
 										"data": "let q = 1;",
 										"raw": "let q = 1;"
@@ -410,8 +410,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 1081,
-							"end": 1086,
+							"start": 1079,
+							"end": 1084,
 							"raw": "text1",
 							"data": "text1"
 						}
@@ -420,28 +420,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 1092,
-				"end": 1094,
+				"start": 1090,
+				"end": 1092,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 1094,
-				"end": 1195,
+				"start": 1092,
+				"end": 1193,
 				"data": " a glued pair of styles, whose first split would end the first body at the second closing tag "
 			},
 			{
 				"type": "Text",
-				"start": 1195,
-				"end": 1196,
+				"start": 1193,
+				"end": 1194,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 1196,
-				"end": 1339,
+				"start": 1194,
+				"end": 1337,
 				"name": "pre",
 				"attributes": [],
 				"fragment": {
@@ -449,23 +449,23 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1201,
-							"end": 1257,
+							"start": 1199,
+							"end": 1255,
 							"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ",
 							"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa "
 						},
 						{
 							"type": "RegularElement",
-							"start": 1257,
-							"end": 1294,
+							"start": 1255,
+							"end": 1292,
 							"name": "style",
 							"attributes": [],
 							"fragment": {
 								"type": "Fragment",
 								"nodes": [
 									{
-										"start": 1267,
-										"end": 1286,
+										"start": 1265,
+										"end": 1284,
 										"type": "Text",
 										"data": "div { color: red; }",
 										"raw": "div { color: red; }"
@@ -475,16 +475,16 @@
 						},
 						{
 							"type": "RegularElement",
-							"start": 1294,
-							"end": 1328,
+							"start": 1292,
+							"end": 1326,
 							"name": "style",
 							"attributes": [],
 							"fragment": {
 								"type": "Fragment",
 								"nodes": [
 									{
-										"start": 1301,
-										"end": 1320,
+										"start": 1299,
+										"end": 1318,
 										"type": "Text",
 										"data": "div { color: red; }",
 										"raw": "div { color: red; }"
@@ -494,8 +494,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 1328,
-							"end": 1333,
+							"start": 1326,
+							"end": 1331,
 							"raw": "text1",
 							"data": "text1"
 						}
@@ -504,28 +504,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 1339,
-				"end": 1341,
+				"start": 1337,
+				"end": 1339,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 1341,
-				"end": 1387,
+				"start": 1339,
+				"end": 1385,
 				"data": " a comment glued after the closing tag "
 			},
 			{
 				"type": "Text",
-				"start": 1387,
-				"end": 1388,
+				"start": 1385,
+				"end": 1386,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 1388,
-				"end": 1506,
+				"start": 1386,
+				"end": 1504,
 				"name": "pre",
 				"attributes": [],
 				"fragment": {
@@ -533,23 +533,23 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1393,
-							"end": 1454,
+							"start": 1391,
+							"end": 1452,
 							"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ",
 							"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa "
 						},
 						{
 							"type": "RegularElement",
-							"start": 1454,
-							"end": 1484,
+							"start": 1452,
+							"end": 1482,
 							"name": "script",
 							"attributes": [],
 							"fragment": {
 								"type": "Fragment",
 								"nodes": [
 									{
-										"start": 1465,
-										"end": 1475,
+										"start": 1463,
+										"end": 1473,
 										"type": "Text",
 										"data": "let q = 1;",
 										"raw": "let q = 1;"
@@ -559,14 +559,14 @@
 						},
 						{
 							"type": "Comment",
-							"start": 1484,
-							"end": 1494,
+							"start": 1482,
+							"end": 1492,
 							"data": " c "
 						},
 						{
 							"type": "Text",
-							"start": 1494,
-							"end": 1500,
+							"start": 1492,
+							"end": 1498,
 							"raw": " text1",
 							"data": " text1"
 						}
@@ -575,28 +575,28 @@
 			},
 			{
 				"type": "Text",
-				"start": 1506,
-				"end": 1508,
+				"start": 1504,
+				"end": 1506,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "Comment",
-				"start": 1508,
-				"end": 1544,
+				"start": 1506,
+				"end": 1542,
 				"data": " a pre inside other elements "
 			},
 			{
 				"type": "Text",
-				"start": 1544,
-				"end": 1545,
+				"start": 1542,
+				"end": 1543,
 				"raw": "\n",
 				"data": "\n"
 			},
 			{
 				"type": "RegularElement",
-				"start": 1545,
-				"end": 1685,
+				"start": 1543,
+				"end": 1683,
 				"name": "div",
 				"attributes": [],
 				"fragment": {
@@ -604,15 +604,15 @@
 					"nodes": [
 						{
 							"type": "Text",
-							"start": 1550,
-							"end": 1552,
+							"start": 1548,
+							"end": 1550,
 							"raw": "\n\t",
 							"data": "\n\t"
 						},
 						{
 							"type": "RegularElement",
-							"start": 1552,
-							"end": 1678,
+							"start": 1550,
+							"end": 1676,
 							"name": "div",
 							"attributes": [],
 							"fragment": {
@@ -620,15 +620,15 @@
 								"nodes": [
 									{
 										"type": "Text",
-										"start": 1557,
-										"end": 1560,
+										"start": 1555,
+										"end": 1558,
 										"raw": "\n\t\t",
 										"data": "\n\t\t"
 									},
 									{
 										"type": "RegularElement",
-										"start": 1560,
-										"end": 1670,
+										"start": 1558,
+										"end": 1668,
 										"name": "pre",
 										"attributes": [],
 										"fragment": {
@@ -636,23 +636,23 @@
 											"nodes": [
 												{
 													"type": "Text",
-													"start": 1565,
-													"end": 1626,
+													"start": 1563,
+													"end": 1624,
 													"raw": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ",
 													"data": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa "
 												},
 												{
 													"type": "RegularElement",
-													"start": 1626,
-													"end": 1658,
+													"start": 1624,
+													"end": 1656,
 													"name": "script",
 													"attributes": [],
 													"fragment": {
 														"type": "Fragment",
 														"nodes": [
 															{
-																"start": 1639,
-																"end": 1649,
+																"start": 1637,
+																"end": 1647,
 																"type": "Text",
 																"data": "let q = 1;",
 																"raw": "let q = 1;"
@@ -662,8 +662,8 @@
 												},
 												{
 													"type": "Text",
-													"start": 1658,
-													"end": 1664,
+													"start": 1656,
+													"end": 1662,
 													"raw": " text1",
 													"data": " text1"
 												}
@@ -672,8 +672,8 @@
 									},
 									{
 										"type": "Text",
-										"start": 1670,
-										"end": 1672,
+										"start": 1668,
+										"end": 1670,
 										"raw": "\n\t",
 										"data": "\n\t"
 									}
@@ -682,8 +682,8 @@
 						},
 						{
 							"type": "Text",
-							"start": 1678,
-							"end": 1679,
+							"start": 1676,
+							"end": 1677,
 							"raw": "\n",
 							"data": "\n"
 						}
