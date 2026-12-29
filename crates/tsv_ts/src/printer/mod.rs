@@ -96,6 +96,7 @@ use needs_parens::{
     instantiation_keeps_pair_before_type_args, is_called_function, is_in_binary, needs_parens,
     region_close_opens_on_angle_bracket,
 };
+pub(crate) use relational_sibling_pairs::comma_list_region;
 use types::unwrap_parenthesized;
 
 use crate::__private::PrinterInputs;

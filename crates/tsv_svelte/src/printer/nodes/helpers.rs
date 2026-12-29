@@ -946,6 +946,18 @@ impl<'a> Printer<'a> {
                     layout,
                 )
             }
+            // A list whose pairs tell comparisons from a generic call (`[(a < b), c > (d, e)]`)
+            // is printed whole by the one printer that reads it as a list: an element built here
+            // on its own would lose the author's pair.
+            ExpressionKind::ArrayExpression(arr)
+                if tsv_ts::__private::list_may_read_as_type_arguments(
+                    self.view,
+                    self.source,
+                    self.view.expr_opt_list(arr.elements),
+                ) =>
+            {
+                self.build_ts_expression_doc(expr)
+            }
             ExpressionKind::ArrayExpression(arr) => self.build_array_brackets(
                 self.view.expr_opt_list(arr.elements),
                 expr.span.start,

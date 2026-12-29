@@ -242,6 +242,57 @@ fn decorators_any<'e>(
     })
 }
 
+/// The region a comma list holds, as the indexes of its two ends: the first element but the
+/// last holding a binary `<` / `<<`, and the last one behind it holding a binary the parser
+/// flagged `may_close_type_arguments`.
+///
+/// The source preflight — a `<` byte ahead of the last element — keeps the expression walks off
+/// every list that cannot open one; the opener is found once from the left and the closer once
+/// from the right, never per candidate.
+pub(crate) fn comma_list_region<'e>(
+    view: AstView<'e>,
+    source: &str,
+    elements: impl Clone + DoubleEndedIterator<Item = Option<&'e Expression>> + ExactSizeIterator,
+) -> Option<(usize, usize)> {
+    let len = elements.len();
+    // A region needs a closer, and a document whose parse flagged none holds none.
+    if len < 2 || !view.holds_type_argument_closer() {
+        return None;
+    }
+    // The source the elements ahead of the last one cover. A tree built for printing
+    // need not hold its elements in source order, so the window is their hull, and a
+    // span outside the source skips nothing.
+    let (start, end) = elements
+        .clone()
+        .take(len - 1)
+        .flatten()
+        .fold((u32::MAX, 0), |(start, end), expr| {
+            (start.min(expr.span().start), end.max(expr.span().end))
+        });
+    if start < end
+        && source
+            .as_bytes()
+            .get(start as usize..end as usize)
+            .is_some_and(|heads| !heads.contains(&b'<'))
+    {
+        return None;
+    }
+    let opener = elements
+        .clone()
+        .take(len - 1)
+        .position(|element| element.is_some_and(|expr| holds_region_opener(view, expr)))?;
+    let closer = elements
+        .enumerate()
+        .skip(opener + 1)
+        .rev()
+        .find_map(|(i, element)| {
+            element
+                .is_some_and(|expr| holds_region_closer(view, expr))
+                .then_some(i)
+        })?;
+    Some((opener, closer))
+}
+
 /// Whether an expression or one of its expression children ([`any_expression_child`])
 /// holds a binary satisfying `predicate`.
 ///
@@ -443,11 +494,9 @@ impl<'a> Printer<'a> {
     /// around a curried chain or its next head, and none of the printer's style is added.
     ///
     /// One pair is synthesized: around a `<` whose operand the member chain would fold into a
-    /// type ([`Self::folds_index_onto_type`]). Array holes remain list positions. The source
-    /// preflight — a `<` byte ahead of the last element — keeps the expression walks off every
-    /// list that cannot open a region; the opener is found once from the left and the closer
-    /// once from the right, never per candidate, and an element an enclosing list's walk
-    /// already covered is not walked again ([`Self::region_walked_elements`]).
+    /// type ([`Self::folds_index_onto_type`]). Array holes remain list positions.
+    /// [`comma_list_region`] finds the two ends, and an element an enclosing list's walk already
+    /// covered is not walked again ([`Self::region_walked_elements`]).
     pub(crate) fn mark_relational_sibling_authored_pairs(
         &self,
         elements: impl Clone
@@ -456,48 +505,7 @@ impl<'a> Printer<'a> {
     ) {
         let view = self.view;
         let elements = elements.map(move |element| view.opt_expr(element));
-        let len = elements.len();
-        // A region needs a closer, and a document whose parse flagged none holds none.
-        if len < 2 || !view.holds_type_argument_closer() {
-            return;
-        }
-        // The source the elements ahead of the last one cover. A tree built for printing
-        // need not hold its elements in source order, so the window is their hull, and a
-        // span outside the source skips nothing.
-        let (start, end) = elements
-            .clone()
-            .take(len - 1)
-            .flatten()
-            .fold((u32::MAX, 0), |(start, end), expr| {
-                (start.min(expr.span().start), end.max(expr.span().end))
-            });
-        if start < end
-            && self
-                .source
-                .as_bytes()
-                .get(start as usize..end as usize)
-                .is_some_and(|heads| !heads.contains(&b'<'))
-        {
-            return;
-        }
-        let Some(opener) = elements
-            .clone()
-            .take(len - 1)
-            .position(|element| element.is_some_and(|expr| holds_region_opener(view, expr)))
-        else {
-            return;
-        };
-        let Some(closer) = elements
-            .clone()
-            .enumerate()
-            .skip(opener + 1)
-            .rev()
-            .find_map(|(i, element)| {
-                element
-                    .is_some_and(|expr| holds_region_closer(view, expr))
-                    .then_some(i)
-            })
-        else {
+        let Some((opener, closer)) = comma_list_region(view, self.source, elements.clone()) else {
             return;
         };
         // Behind a `<<`, whether every pair ahead prints as the author wrote it.

@@ -1456,6 +1456,20 @@ pub fn build_bare_sequence_operand_docs(
     })
 }
 
+/// Whether the comma list `elements` holds a `<` and, behind it, a `>` that may close the type
+/// arguments the `<` opens (`[(a < b), c > (d, e)]`) — the list whose pairs follow the source,
+/// by rules one printer applies over all of it. An embedder that prints a list's elements itself
+/// hands the whole list to [`build_expression_doc`] where this answers `true`.
+#[must_use]
+pub fn list_may_read_as_type_arguments(
+    view: AstView<'_>,
+    source: &str,
+    elements: &[Option<ExprId>],
+) -> bool {
+    let elements = elements.iter().map(|element| view.opt_expr(*element));
+    printer::comma_list_region(view, source, elements).is_some()
+}
+
 /// The comment-broken layout of a Svelte **block binding pattern** (`{#each … as P}`,
 /// `{#await … then P}`, `{:then P}`, `{:catch P}`), in the caller's arena — `Some` exactly when
 /// a comment in `pattern` breaks its TypeScript twin (`const P = x`) open: then the twin's

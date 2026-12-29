@@ -1,0 +1,1538 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 1134,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Text",
+				"start": 48,
+				"end": 50,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 50,
+				"end": 219,
+				"data": " An array default is a comma list: between an element holding a `<` and a later one holding a `>` that may close it as type arguments, the pairs print as written "
+			},
+			{
+				"type": "Text",
+				"start": 219,
+				"end": 220,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 220,
+				"end": 283,
+				"expression": {
+					"type": "Identifier",
+					"start": 227,
+					"end": 231,
+					"name": "rows"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 269,
+							"end": 276,
+							"expression": {
+								"type": "Identifier",
+								"start": 270,
+								"end": 275,
+								"name": "cells"
+							}
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 235,
+					"end": 268,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 237,
+							"end": 266,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 237,
+								"end": 242,
+								"name": "cells"
+							},
+							"value": {
+								"type": "AssignmentPattern",
+								"start": 237,
+								"end": 266,
+								"left": {
+									"type": "Identifier",
+									"start": 237,
+									"end": 242,
+									"name": "cells"
+								},
+								"right": {
+									"type": "ArrayExpression",
+									"start": 245,
+									"end": 266,
+									"elements": [
+										{
+											"type": "BinaryExpression",
+											"start": 247,
+											"end": 252,
+											"left": {
+												"type": "Identifier",
+												"start": 247,
+												"end": 248,
+												"name": "a"
+											},
+											"operator": "<",
+											"right": {
+												"type": "Identifier",
+												"start": 251,
+												"end": 252,
+												"name": "b"
+											}
+										},
+										{
+											"type": "BinaryExpression",
+											"start": 255,
+											"end": 265,
+											"left": {
+												"type": "Identifier",
+												"start": 255,
+												"end": 256,
+												"name": "c"
+											},
+											"operator": ">",
+											"right": {
+												"type": "SequenceExpression",
+												"start": 260,
+												"end": 264,
+												"expressions": [
+													{
+														"type": "Identifier",
+														"start": 260,
+														"end": 261,
+														"name": "d"
+													},
+													{
+														"type": "Identifier",
+														"start": 263,
+														"end": 264,
+														"name": "e"
+													}
+												]
+											}
+										}
+									]
+								}
+							},
+							"kind": "init"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 283,
+				"end": 284,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 284,
+				"end": 345,
+				"expression": {
+					"type": "Identifier",
+					"start": 291,
+					"end": 295,
+					"name": "rows"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 331,
+							"end": 338,
+							"expression": {
+								"type": "Identifier",
+								"start": 332,
+								"end": 337,
+								"name": "cells"
+							}
+						}
+					]
+				},
+				"context": {
+					"type": "ArrayPattern",
+					"start": 299,
+					"end": 330,
+					"elements": [
+						{
+							"type": "AssignmentPattern",
+							"start": 300,
+							"end": 329,
+							"left": {
+								"type": "Identifier",
+								"start": 300,
+								"end": 305,
+								"name": "cells"
+							},
+							"right": {
+								"type": "ArrayExpression",
+								"start": 308,
+								"end": 329,
+								"elements": [
+									{
+										"type": "BinaryExpression",
+										"start": 309,
+										"end": 314,
+										"left": {
+											"type": "Identifier",
+											"start": 309,
+											"end": 310,
+											"name": "a"
+										},
+										"operator": "<",
+										"right": {
+											"type": "Identifier",
+											"start": 313,
+											"end": 314,
+											"name": "b"
+										}
+									},
+									{
+										"type": "BinaryExpression",
+										"start": 317,
+										"end": 327,
+										"left": {
+											"type": "Identifier",
+											"start": 317,
+											"end": 318,
+											"name": "c"
+										},
+										"operator": ">",
+										"right": {
+											"type": "SequenceExpression",
+											"start": 322,
+											"end": 326,
+											"expressions": [
+												{
+													"type": "Identifier",
+													"start": 322,
+													"end": 323,
+													"name": "d"
+												},
+												{
+													"type": "Identifier",
+													"start": 325,
+													"end": 326,
+													"name": "e"
+												}
+											]
+										}
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 345,
+				"end": 346,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 346,
+				"end": 415,
+				"expression": {
+					"type": "Identifier",
+					"start": 353,
+					"end": 357,
+					"name": "rows"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 401,
+							"end": 408,
+							"expression": {
+								"type": "Identifier",
+								"start": 402,
+								"end": 407,
+								"name": "cells"
+							}
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 361,
+					"end": 400,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 363,
+							"end": 398,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 363,
+								"end": 368,
+								"name": "cells"
+							},
+							"value": {
+								"type": "AssignmentPattern",
+								"start": 363,
+								"end": 398,
+								"left": {
+									"type": "Identifier",
+									"start": 363,
+									"end": 368,
+									"name": "cells"
+								},
+								"right": {
+									"type": "ArrayExpression",
+									"start": 371,
+									"end": 398,
+									"elements": [
+										{
+											"type": "BinaryExpression",
+											"start": 372,
+											"end": 377,
+											"left": {
+												"type": "Identifier",
+												"start": 372,
+												"end": 373,
+												"name": "a"
+											},
+											"operator": "<",
+											"right": {
+												"type": "Identifier",
+												"start": 376,
+												"end": 377,
+												"name": "b"
+											}
+										},
+										{
+											"type": "ArrowFunctionExpression",
+											"start": 379,
+											"end": 385,
+											"id": null,
+											"expression": true,
+											"generator": false,
+											"async": false,
+											"params": [
+												{
+													"type": "Identifier",
+													"start": 379,
+													"end": 380,
+													"name": "v"
+												}
+											],
+											"body": {
+												"type": "Identifier",
+												"start": 384,
+												"end": 385,
+												"name": "v"
+											}
+										},
+										{
+											"type": "BinaryExpression",
+											"start": 387,
+											"end": 397,
+											"left": {
+												"type": "Identifier",
+												"start": 387,
+												"end": 388,
+												"name": "c"
+											},
+											"operator": ">",
+											"right": {
+												"type": "SequenceExpression",
+												"start": 392,
+												"end": 396,
+												"expressions": [
+													{
+														"type": "Identifier",
+														"start": 392,
+														"end": 393,
+														"name": "d"
+													},
+													{
+														"type": "Identifier",
+														"start": 395,
+														"end": 396,
+														"name": "e"
+													}
+												]
+											}
+										}
+									]
+								}
+							},
+							"kind": "init"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 415,
+				"end": 416,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 416,
+				"end": 489,
+				"expression": {
+					"type": "Identifier",
+					"start": 423,
+					"end": 427,
+					"name": "rows"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 475,
+							"end": 482,
+							"expression": {
+								"type": "Identifier",
+								"start": 476,
+								"end": 481,
+								"name": "cells"
+							}
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 431,
+					"end": 474,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 433,
+							"end": 472,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 433,
+								"end": 438,
+								"name": "cells"
+							},
+							"value": {
+								"type": "AssignmentPattern",
+								"start": 433,
+								"end": 472,
+								"left": {
+									"type": "Identifier",
+									"start": 433,
+									"end": 438,
+									"name": "cells"
+								},
+								"right": {
+									"type": "ArrayExpression",
+									"start": 441,
+									"end": 472,
+									"elements": [
+										{
+											"type": "BinaryExpression",
+											"start": 442,
+											"end": 447,
+											"left": {
+												"type": "Identifier",
+												"start": 442,
+												"end": 443,
+												"name": "a"
+											},
+											"operator": "<",
+											"right": {
+												"type": "Identifier",
+												"start": 446,
+												"end": 447,
+												"name": "b"
+											}
+										},
+										{
+											"type": "UnaryExpression",
+											"start": 449,
+											"end": 459,
+											"operator": "typeof",
+											"prefix": true,
+											"argument": {
+												"type": "Identifier",
+												"start": 457,
+												"end": 458,
+												"name": "c"
+											}
+										},
+										{
+											"type": "BinaryExpression",
+											"start": 461,
+											"end": 471,
+											"left": {
+												"type": "Identifier",
+												"start": 461,
+												"end": 462,
+												"name": "d"
+											},
+											"operator": ">",
+											"right": {
+												"type": "SequenceExpression",
+												"start": 466,
+												"end": 470,
+												"expressions": [
+													{
+														"type": "Identifier",
+														"start": 466,
+														"end": 467,
+														"name": "e"
+													},
+													{
+														"type": "Identifier",
+														"start": 469,
+														"end": 470,
+														"name": "f"
+													}
+												]
+											}
+										}
+									]
+								}
+							},
+							"kind": "init"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 489,
+				"end": 490,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 490,
+				"end": 557,
+				"expression": {
+					"type": "Identifier",
+					"start": 497,
+					"end": 501,
+					"name": "rows"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 543,
+							"end": 550,
+							"expression": {
+								"type": "Identifier",
+								"start": 544,
+								"end": 549,
+								"name": "cells"
+							}
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 505,
+					"end": 542,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 507,
+							"end": 540,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 507,
+								"end": 512,
+								"name": "cells"
+							},
+							"value": {
+								"type": "AssignmentPattern",
+								"start": 507,
+								"end": 540,
+								"left": {
+									"type": "Identifier",
+									"start": 507,
+									"end": 512,
+									"name": "cells"
+								},
+								"right": {
+									"type": "ArrayExpression",
+									"start": 515,
+									"end": 540,
+									"elements": [
+										{
+											"type": "AssignmentExpression",
+											"start": 517,
+											"end": 526,
+											"operator": "=",
+											"left": {
+												"type": "Identifier",
+												"start": 517,
+												"end": 518,
+												"name": "k"
+											},
+											"right": {
+												"type": "BinaryExpression",
+												"start": 521,
+												"end": 526,
+												"left": {
+													"type": "Identifier",
+													"start": 521,
+													"end": 522,
+													"name": "a"
+												},
+												"operator": "<",
+												"right": {
+													"type": "Identifier",
+													"start": 525,
+													"end": 526,
+													"name": "b"
+												}
+											}
+										},
+										{
+											"type": "BinaryExpression",
+											"start": 529,
+											"end": 539,
+											"left": {
+												"type": "Identifier",
+												"start": 529,
+												"end": 530,
+												"name": "c"
+											},
+											"operator": ">",
+											"right": {
+												"type": "SequenceExpression",
+												"start": 534,
+												"end": 538,
+												"expressions": [
+													{
+														"type": "Identifier",
+														"start": 534,
+														"end": 535,
+														"name": "d"
+													},
+													{
+														"type": "Identifier",
+														"start": 537,
+														"end": 538,
+														"name": "e"
+													}
+												]
+											}
+										}
+									]
+								}
+							},
+							"kind": "init"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 557,
+				"end": 559,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 559,
+				"end": 604,
+				"data": " Nested in an array, and in an object "
+			},
+			{
+				"type": "Text",
+				"start": 604,
+				"end": 605,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 605,
+				"end": 670,
+				"expression": {
+					"type": "Identifier",
+					"start": 612,
+					"end": 616,
+					"name": "rows"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 656,
+							"end": 663,
+							"expression": {
+								"type": "Identifier",
+								"start": 657,
+								"end": 662,
+								"name": "cells"
+							}
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 620,
+					"end": 655,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 622,
+							"end": 653,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 622,
+								"end": 627,
+								"name": "cells"
+							},
+							"value": {
+								"type": "AssignmentPattern",
+								"start": 622,
+								"end": 653,
+								"left": {
+									"type": "Identifier",
+									"start": 622,
+									"end": 627,
+									"name": "cells"
+								},
+								"right": {
+									"type": "ArrayExpression",
+									"start": 630,
+									"end": 653,
+									"elements": [
+										{
+											"type": "ArrayExpression",
+											"start": 631,
+											"end": 652,
+											"elements": [
+												{
+													"type": "BinaryExpression",
+													"start": 633,
+													"end": 638,
+													"left": {
+														"type": "Identifier",
+														"start": 633,
+														"end": 634,
+														"name": "a"
+													},
+													"operator": "<",
+													"right": {
+														"type": "Identifier",
+														"start": 637,
+														"end": 638,
+														"name": "b"
+													}
+												},
+												{
+													"type": "BinaryExpression",
+													"start": 641,
+													"end": 651,
+													"left": {
+														"type": "Identifier",
+														"start": 641,
+														"end": 642,
+														"name": "c"
+													},
+													"operator": ">",
+													"right": {
+														"type": "SequenceExpression",
+														"start": 646,
+														"end": 650,
+														"expressions": [
+															{
+																"type": "Identifier",
+																"start": 646,
+																"end": 647,
+																"name": "d"
+															},
+															{
+																"type": "Identifier",
+																"start": 649,
+																"end": 650,
+																"name": "e"
+															}
+														]
+													}
+												}
+											]
+										}
+									]
+								}
+							},
+							"kind": "init"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 670,
+				"end": 671,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 671,
+				"end": 741,
+				"expression": {
+					"type": "Identifier",
+					"start": 678,
+					"end": 682,
+					"name": "rows"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 727,
+							"end": 734,
+							"expression": {
+								"type": "Identifier",
+								"start": 728,
+								"end": 733,
+								"name": "cells"
+							}
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 686,
+					"end": 726,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 688,
+							"end": 724,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 688,
+								"end": 693,
+								"name": "cells"
+							},
+							"value": {
+								"type": "AssignmentPattern",
+								"start": 688,
+								"end": 724,
+								"left": {
+									"type": "Identifier",
+									"start": 688,
+									"end": 693,
+									"name": "cells"
+								},
+								"right": {
+									"type": "ObjectExpression",
+									"start": 696,
+									"end": 724,
+									"properties": [
+										{
+											"type": "Property",
+											"start": 698,
+											"end": 722,
+											"method": false,
+											"shorthand": false,
+											"computed": false,
+											"key": {
+												"type": "Identifier",
+												"start": 698,
+												"end": 699,
+												"name": "k"
+											},
+											"value": {
+												"type": "ArrayExpression",
+												"start": 701,
+												"end": 722,
+												"elements": [
+													{
+														"type": "BinaryExpression",
+														"start": 703,
+														"end": 708,
+														"left": {
+															"type": "Identifier",
+															"start": 703,
+															"end": 704,
+															"name": "a"
+														},
+														"operator": "<",
+														"right": {
+															"type": "Identifier",
+															"start": 707,
+															"end": 708,
+															"name": "b"
+														}
+													},
+													{
+														"type": "BinaryExpression",
+														"start": 711,
+														"end": 721,
+														"left": {
+															"type": "Identifier",
+															"start": 711,
+															"end": 712,
+															"name": "c"
+														},
+														"operator": ">",
+														"right": {
+															"type": "SequenceExpression",
+															"start": 716,
+															"end": 720,
+															"expressions": [
+																{
+																	"type": "Identifier",
+																	"start": 716,
+																	"end": 717,
+																	"name": "d"
+																},
+																{
+																	"type": "Identifier",
+																	"start": 719,
+																	"end": 720,
+																	"name": "e"
+																}
+															]
+														}
+													}
+												]
+											},
+											"kind": "init"
+										}
+									]
+								}
+							},
+							"kind": "init"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 741,
+				"end": 743,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 743,
+				"end": 777,
+				"data": " A comment beside the pair "
+			},
+			{
+				"type": "Text",
+				"start": 777,
+				"end": 778,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 778,
+				"end": 849,
+				"expression": {
+					"type": "Identifier",
+					"start": 785,
+					"end": 789,
+					"name": "rows"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 835,
+							"end": 842,
+							"expression": {
+								"type": "Identifier",
+								"start": 836,
+								"end": 841,
+								"name": "cells"
+							}
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 793,
+					"end": 834,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 795,
+							"end": 832,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 795,
+								"end": 800,
+								"name": "cells"
+							},
+							"value": {
+								"type": "AssignmentPattern",
+								"start": 795,
+								"end": 832,
+								"left": {
+									"type": "Identifier",
+									"start": 795,
+									"end": 800,
+									"name": "cells"
+								},
+								"right": {
+									"type": "ArrayExpression",
+									"start": 803,
+									"end": 832,
+									"elements": [
+										{
+											"type": "BinaryExpression",
+											"start": 805,
+											"end": 810,
+											"left": {
+												"type": "Identifier",
+												"start": 805,
+												"end": 806,
+												"name": "a"
+											},
+											"operator": "<",
+											"right": {
+												"type": "Identifier",
+												"start": 809,
+												"end": 810,
+												"name": "b"
+											},
+											"trailingComments": [
+												{
+													"type": "Block",
+													"value": " k ",
+													"start": 812,
+													"end": 819
+												}
+											]
+										},
+										{
+											"type": "BinaryExpression",
+											"start": 821,
+											"end": 831,
+											"left": {
+												"type": "Identifier",
+												"start": 821,
+												"end": 822,
+												"name": "c"
+											},
+											"operator": ">",
+											"right": {
+												"type": "SequenceExpression",
+												"start": 826,
+												"end": 830,
+												"expressions": [
+													{
+														"type": "Identifier",
+														"start": 826,
+														"end": 827,
+														"name": "d"
+													},
+													{
+														"type": "Identifier",
+														"start": 829,
+														"end": 830,
+														"name": "e"
+													}
+												]
+											}
+										}
+									]
+								}
+							},
+							"kind": "init"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 849,
+				"end": 851,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 851,
+				"end": 884,
+				"data": " In an `{#await}` binding "
+			},
+			{
+				"type": "Text",
+				"start": 884,
+				"end": 885,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "AwaitBlock",
+				"start": 885,
+				"end": 955,
+				"expression": {
+					"type": "Identifier",
+					"start": 893,
+					"end": 900,
+					"name": "promise"
+				},
+				"value": {
+					"type": "ObjectPattern",
+					"start": 906,
+					"end": 939,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 908,
+							"end": 937,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 908,
+								"end": 913,
+								"name": "cells"
+							},
+							"value": {
+								"type": "AssignmentPattern",
+								"start": 908,
+								"end": 937,
+								"left": {
+									"type": "Identifier",
+									"start": 908,
+									"end": 913,
+									"name": "cells"
+								},
+								"right": {
+									"type": "ArrayExpression",
+									"start": 916,
+									"end": 937,
+									"elements": [
+										{
+											"type": "BinaryExpression",
+											"start": 918,
+											"end": 923,
+											"left": {
+												"type": "Identifier",
+												"start": 918,
+												"end": 919,
+												"name": "a"
+											},
+											"operator": "<",
+											"right": {
+												"type": "Identifier",
+												"start": 922,
+												"end": 923,
+												"name": "b"
+											}
+										},
+										{
+											"type": "BinaryExpression",
+											"start": 926,
+											"end": 936,
+											"left": {
+												"type": "Identifier",
+												"start": 926,
+												"end": 927,
+												"name": "c"
+											},
+											"operator": ">",
+											"right": {
+												"type": "SequenceExpression",
+												"start": 931,
+												"end": 935,
+												"expressions": [
+													{
+														"type": "Identifier",
+														"start": 931,
+														"end": 932,
+														"name": "d"
+													},
+													{
+														"type": "Identifier",
+														"start": 934,
+														"end": 935,
+														"name": "e"
+													}
+												]
+											}
+										}
+									]
+								}
+							},
+							"kind": "init"
+						}
+					]
+				},
+				"error": null,
+				"pending": null,
+				"then": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 940,
+							"end": 947,
+							"expression": {
+								"type": "Identifier",
+								"start": 941,
+								"end": 946,
+								"name": "cells"
+							}
+						}
+					]
+				},
+				"catch": null
+			},
+			{
+				"type": "Text",
+				"start": 955,
+				"end": 956,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "AwaitBlock",
+				"start": 956,
+				"end": 1025,
+				"expression": {
+					"type": "Identifier",
+					"start": 964,
+					"end": 971,
+					"name": "promise"
+				},
+				"value": null,
+				"error": {
+					"type": "ArrayPattern",
+					"start": 978,
+					"end": 1009,
+					"elements": [
+						{
+							"type": "AssignmentPattern",
+							"start": 979,
+							"end": 1008,
+							"left": {
+								"type": "Identifier",
+								"start": 979,
+								"end": 984,
+								"name": "cells"
+							},
+							"right": {
+								"type": "ArrayExpression",
+								"start": 987,
+								"end": 1008,
+								"elements": [
+									{
+										"type": "BinaryExpression",
+										"start": 989,
+										"end": 994,
+										"left": {
+											"type": "Identifier",
+											"start": 989,
+											"end": 990,
+											"name": "a"
+										},
+										"operator": "<",
+										"right": {
+											"type": "Identifier",
+											"start": 993,
+											"end": 994,
+											"name": "b"
+										}
+									},
+									{
+										"type": "BinaryExpression",
+										"start": 997,
+										"end": 1007,
+										"left": {
+											"type": "Identifier",
+											"start": 997,
+											"end": 998,
+											"name": "c"
+										},
+										"operator": ">",
+										"right": {
+											"type": "SequenceExpression",
+											"start": 1002,
+											"end": 1006,
+											"expressions": [
+												{
+													"type": "Identifier",
+													"start": 1002,
+													"end": 1003,
+													"name": "d"
+												},
+												{
+													"type": "Identifier",
+													"start": 1005,
+													"end": 1006,
+													"name": "e"
+												}
+											]
+										}
+									}
+								]
+							}
+						}
+					]
+				},
+				"pending": null,
+				"then": null,
+				"catch": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 1010,
+							"end": 1017,
+							"expression": {
+								"type": "Identifier",
+								"start": 1011,
+								"end": 1016,
+								"name": "cells"
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 1025,
+				"end": 1027,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 1027,
+				"end": 1080,
+				"data": " The pair strips where no `>` closes the list "
+			},
+			{
+				"type": "Text",
+				"start": 1080,
+				"end": 1081,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "EachBlock",
+				"start": 1081,
+				"end": 1133,
+				"expression": {
+					"type": "Identifier",
+					"start": 1088,
+					"end": 1092,
+					"name": "rows"
+				},
+				"body": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 1119,
+							"end": 1126,
+							"expression": {
+								"type": "Identifier",
+								"start": 1120,
+								"end": 1125,
+								"name": "cells"
+							}
+						}
+					]
+				},
+				"context": {
+					"type": "ObjectPattern",
+					"start": 1096,
+					"end": 1118,
+					"properties": [
+						{
+							"type": "Property",
+							"start": 1098,
+							"end": 1116,
+							"method": false,
+							"shorthand": true,
+							"computed": false,
+							"key": {
+								"type": "Identifier",
+								"start": 1098,
+								"end": 1103,
+								"name": "cells"
+							},
+							"value": {
+								"type": "AssignmentPattern",
+								"start": 1098,
+								"end": 1116,
+								"left": {
+									"type": "Identifier",
+									"start": 1098,
+									"end": 1103,
+									"name": "cells"
+								},
+								"right": {
+									"type": "ArrayExpression",
+									"start": 1106,
+									"end": 1116,
+									"elements": [
+										{
+											"type": "BinaryExpression",
+											"start": 1107,
+											"end": 1112,
+											"left": {
+												"type": "Identifier",
+												"start": 1107,
+												"end": 1108,
+												"name": "a"
+											},
+											"operator": "<",
+											"right": {
+												"type": "Identifier",
+												"start": 1111,
+												"end": 1112,
+												"name": "b"
+											}
+										},
+										{
+											"type": "Identifier",
+											"start": 1114,
+											"end": 1115,
+											"name": "c"
+										}
+									]
+								}
+							},
+							"kind": "init"
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Block",
+			"value": " k ",
+			"start": 812,
+			"end": 819
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 48,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 39,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 20,
+					"end": 38,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 24,
+							"end": 28,
+							"id": {
+								"type": "Identifier",
+								"start": 24,
+								"end": 28,
+								"name": "rows"
+							},
+							"init": null
+						},
+						{
+							"type": "VariableDeclarator",
+							"start": 30,
+							"end": 37,
+							"id": {
+								"type": "Identifier",
+								"start": 30,
+								"end": 37,
+								"name": "promise"
+							},
+							"init": null
+						}
+					],
+					"kind": "let"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
