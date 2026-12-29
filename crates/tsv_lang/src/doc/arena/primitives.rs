@@ -341,7 +341,7 @@ impl DocArena {
     }
 
     /// [`Self::source_span`] for a **format-ignored verbatim slice** of a
-    /// JavaScript-level construct (the `prettier-ignore` freeze): emits
+    /// JS-level construct (the `prettier-ignore` freeze): emits
     /// [`DocText::VerbatimSpan`] — identical in measurement and render, but
     /// opaque to `will_break` (full rationale on the variant's doc). Use ONLY
     /// for those slices; a frozen Svelte template node and genuine multi-line

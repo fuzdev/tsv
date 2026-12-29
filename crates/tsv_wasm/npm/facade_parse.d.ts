@@ -106,7 +106,7 @@ export declare function parse_svelte(
 ): ParseResult<import('./tsv_ast.js').Root>;
 
 /**
- * Parse TypeScript (or JavaScript) into its ESTree AST — the span-only tree
+ * Parse TypeScript (or JS) into its ESTree AST — the span-only tree
  * (`start`/`end` offsets); `{locations: true}` adds `loc`.
  * @throws TypeError when `source` is not a well-formed UTF-16 string, `options` is not an
  *   object, or `options` carries an unknown key, a non-boolean `locations` or a

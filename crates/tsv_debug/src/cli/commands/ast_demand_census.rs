@@ -52,7 +52,7 @@
 //! # Denominators
 //!
 //! A per-byte column divides by the bytes of the documents that can hold the row: `tsv_ts`
-//! rows by TypeScript and JavaScript files plus Svelte documents, `tsv_css` rows by CSS
+//! rows by TypeScript and JS files plus Svelte documents, `tsv_css` rows by CSS
 //! files plus Svelte documents, `tsv_svelte` rows by Svelte documents alone, anything else
 //! by all of them. A Svelte document's bytes are its whole text, its embedded script and
 //! style included, so the TypeScript and CSS denominators are an upper bound on the bytes

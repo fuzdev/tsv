@@ -20,7 +20,7 @@
 //! every key is a field of it (`EXTRA`), in its field order (`ORDER`); every field the
 //! entry requires on this wire, in this document's dialect, is there and every one it rules out
 //! is not (`PRESENCE` — the dialect is vanilla acorn's in a Svelte component Svelte
-//! reads as JavaScript, `Root::dialect`, but for a `<script>` tsv parses as TypeScript by its own
+//! reads as JS, `Root::dialect`, but for a `<script>` tsv parses as TypeScript by its own
 //! label); every value is
 //! one of the field's kinds — a string, a number, a boolean, an object, a list of them, `null`
 //! only where the field is nullable (`VALUE`); a `loc` carries `character` only where its field

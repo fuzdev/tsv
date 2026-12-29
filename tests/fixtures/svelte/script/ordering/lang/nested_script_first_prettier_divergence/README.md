@@ -3,7 +3,7 @@
 The first `<script … lang=…>` in the source need not be a top-level one: here it is a
 `lang="ts"` script inside `<svelte:head>`, written above an instance script with `lang="js"`. Svelte
 reads the component as TypeScript, and in the canonical order, with the instance script above the
-template, it would be JavaScript.
+template, it would be JS.
 
 tsv: the template stays above the instance script; the `<style>` still prints last
 Prettier: prints the instance script first, and Svelte refuses the output, prettier's own second

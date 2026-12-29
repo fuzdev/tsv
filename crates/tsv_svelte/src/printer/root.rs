@@ -405,7 +405,7 @@ impl<'a> Printer<'a> {
     /// The character to respell as a reference so the template's last text survives the
     /// reorder, as `(byte offset in the source, character)` — or `None`, the common case.
     ///
-    /// Svelte's `parse` trims the END of the document with JavaScript's `trimEnd()`, whose class
+    /// Svelte's `parse` trims the END of the document with JS's `trimEnd()`, whose class
     /// holds characters its compiler renders everywhere else
     /// ([`crate::whitespace::is_end_trimmed_content`]) — U+00A0, U+FEFF, U+2028, the form feed.
     /// At the end of the source they are already gone (the parse dropped them), so a text node

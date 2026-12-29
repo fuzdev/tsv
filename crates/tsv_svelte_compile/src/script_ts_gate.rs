@@ -193,9 +193,9 @@ pub(crate) fn refuse_invalid_script_attributes(
 ///
 /// Without the flag the oracle's parser rejects TypeScript *anywhere* in the
 /// document — every mustache, block pattern, and snippet `<T>` clause included
-/// (see [`Root::dialect`]). tsv's parser reads such a component as JavaScript
+/// (see [`Root::dialect`]). tsv's parser reads such a component as JS
 /// where the two languages read one text apart, and still takes the TypeScript that is no
-/// JavaScript, so the decision has to be made explicitly here or the component is an
+/// JS, so the decision has to be made explicitly here or the component is an
 /// over-acceptance.
 ///
 /// The borrow points ([`EmitEnv::erase`](crate::transform_server::EmitEnv::erase))

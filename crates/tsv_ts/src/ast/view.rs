@@ -164,7 +164,7 @@ impl<'a> AstView<'a> {
     }
 
     /// Whether the document holds a binary the parser flagged `may_close_type_arguments`
-    /// (`BinaryExpression::may_close_type_arguments`), which no JavaScript document does.
+    /// (`BinaryExpression::may_close_type_arguments`), which no JS document does.
     /// Every type-argument region the printer's region rules look for ends at one, so where
     /// this is `false` they find none.
     #[inline]

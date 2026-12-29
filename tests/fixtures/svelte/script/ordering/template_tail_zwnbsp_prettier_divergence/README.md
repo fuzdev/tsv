@@ -4,7 +4,7 @@ Template text that is a single U+FEFF, authored ahead of the `<script>`
 (`unformatted_ours_leading_space.svelte`: ` ﻿<script>let a;</script>`). U+FEFF is not whitespace
 to Svelte's compiler (`clean_nodes` trims only `[ \t\r\n]`), so the text renders. The canonical
 reorder prints the template after the script, where it **ends the document** — and Svelte's
-`parse` trims the end of the document with JavaScript's `trimEnd()`, whose class (ECMAScript
+`parse` trims the end of the document with JS's `trimEnd()`, whose class (ECMAScript
 `WhiteSpace` + `LineTerminator`) includes U+FEFF. Printed raw there, the character is gone on the
 next read.
 
@@ -12,7 +12,7 @@ tsv spells the document's last character as a character reference, `&#xFEFF;`: S
 to the same text (the compiled component is byte-identical), and the `;` now ends the document,
 so `trimEnd()` stops short of it. The form is its own fixed point under both formatters.
 
-Prettier trims the U+FEFF as template whitespace (JavaScript `\s` includes it) and drops the text
+Prettier trims the U+FEFF as template whitespace (JS `\s` includes it) and drops the text
 node, so every BOM-less authoring lands on `variant_text_dropped.svelte` — a render change.
 
 ## Cases

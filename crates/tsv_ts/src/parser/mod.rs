@@ -819,7 +819,7 @@ pub(crate) struct Parser<'a> {
     /// through [`Parser::arrow_return_type_barred`] against the same baseline
     /// rule as `no_in_depth` — a grouping opened *since* the `?` is a fresh
     /// expression frame where tsc passes `true` again, so only the consequent's
-    /// own depth is barred, and in JavaScript a `case` clause's test
+    /// own depth is barred, and in JS a `case` clause's test
     /// ([`Parser::with_case_test_return_type`]) — and lifted by every body
     /// ([`Parser::with_body_frame`]) and, in TypeScript, every `yield` argument, the two
     /// places tsc resets the flag without opening a delimiter, plus the head it commits to a signature outright
@@ -979,7 +979,7 @@ pub(crate) struct Parser<'a> {
     /// tsc reports all of them wherever it reads the file: its parser rejects the two
     /// literal rules (TS1121 / TS1489, TS1487 / TS1488), and its binder reports a strict
     /// `with` (TS1101) among the grammar errors it raises even in an unchecked
-    /// JavaScript file (acorn rejects all of them too):
+    /// JS file (acorn rejects all of them too):
     ///
     /// - the **leading-zero numeric literals** (`010`, `08`), read by
     ///   `parse_number_or_bigint_literal` at the moment the token becomes a node;

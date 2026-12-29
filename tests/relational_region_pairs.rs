@@ -599,9 +599,9 @@ fn a_comment_in_or_around_each_pair_prints_once() {
 
 #[test]
 fn a_plain_script_takes_the_usual_pairs() {
-    // A component with no `lang="ts"` is JavaScript, which has no type arguments: every reader
+    // A component with no `lang="ts"` is JS, which has no type arguments: every reader
     // takes these lines for two comparisons, so no pair is withheld or kept.
-    for (line, in_typescript, in_javascript) in [
+    for (line, in_typescript, in_js) in [
         (
             "fn(a < b, c => c ? d : e, f > (g, h));",
             "fn(a < b, c => c ? d : e, f > (g, h));",
@@ -623,10 +623,7 @@ fn a_plain_script_takes_the_usual_pairs() {
             "check(lo < hi, [(x) => x > (lo + hi) / 2]);",
         ),
     ] {
-        for (tag, printed) in [
-            ("<script lang=\"ts\">", in_typescript),
-            ("<script>", in_javascript),
-        ] {
+        for (tag, printed) in [("<script lang=\"ts\">", in_typescript), ("<script>", in_js)] {
             let output = tsv_svelte::format(&format!("{tag}\n\t{line}\n</script>\n"))
                 .expect("the component formats");
             assert_eq!(output, format!("{tag}\n\t{printed}\n</script>\n"));

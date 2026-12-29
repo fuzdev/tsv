@@ -12,7 +12,7 @@ use super::profile::{is_ts_family, resolve_seed_files_named};
 ///
 /// Walks the given paths (default `tests/fixtures`) through the shared seed
 /// resolution, keeps the TS/JS sources, and reprints each file twice: a JS file through
-/// `canonicalize_js`, which reads JavaScript as compiled output is, and a TS file
+/// `canonicalize_js`, which reads JS as compiled output is, and a TS file
 /// (`.ts` / `.mts` / `.cts`) through a TypeScript parse and the same printer. Buckets:
 ///
 /// - **input-rejected** — the file doesn't parse as a strict module of its own

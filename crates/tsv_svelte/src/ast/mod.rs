@@ -128,7 +128,7 @@ pub struct Root {
     pub(crate) nested_raw_text_nesting: u32,
     /// The language Svelte reads the document's scripts and template expressions in, decided
     /// once for the whole document, off its raw text ([`crate::language`]). A script's own is
-    /// its [`Program::dialect`](tsv_ts::ast::Program::dialect), TypeScript in a JavaScript
+    /// its [`Program::dialect`](tsv_ts::ast::Program::dialect), TypeScript in a JS
     /// document where its label says so. Not on the wire.
     pub dialect: tsv_ts::__private::Dialect,
     /// Whether another spelling of the document could be read in the other language
@@ -1566,7 +1566,7 @@ impl Element {
 /// ⚠️ This is the **formatting** question, and it decodes. Svelte's own "is this component
 /// TypeScript?" (`this.ts`, which picks its parser) is a regex over the RAW template bytes
 /// (`1-parse/index.js`: `lang=(["'])?([^"' >]+)` compared against `ts`), so
-/// `<script lang="&#116;s">` is a TypeScript body to *this* reader and a JavaScript one to
+/// `<script lang="&#116;s">` is a TypeScript body to *this* reader and a JS one to
 /// Svelte's parser. The document's language follows the raw bytes ([`crate::language`]), a
 /// top-level script's own this reader ([`section_script_dialect`]). Pinned by `tests/fixtures/svelte/attributes/lang_entity`.
 fn lang_attribute<'s>(
@@ -1618,7 +1618,7 @@ fn lang_label<'s, 'v>(
 /// The language a component's own `<script>` is parsed in, in a document Svelte reads as
 /// `document`.
 ///
-/// It is the document's, but for a script of a JavaScript document whose own label says
+/// It is the document's, but for a script of a JS document whose own label says
 /// something else: `lang="typescript"`, `type="text/typescript"`, or a `lang="ts"` that isn't
 /// what Svelte reads the document's language off. A preprocessor reads each script's own label,
 /// and hands Svelte the script with its types gone, so the body is the TypeScript its label says.

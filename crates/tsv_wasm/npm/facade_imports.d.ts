@@ -117,7 +117,7 @@ export interface ImportsFailure {
 export type ImportsResult = ImportsSuccess | ImportsFailure;
 
 /**
- * The module requests of TypeScript or JavaScript.
+ * The module requests of TypeScript or JS.
  * @throws TypeError when `source` is not a well-formed UTF-16 string, `options` is not an
  *   object, or `options` carries an unknown key or a `sourceType` other than `'script'` or
  *   `'module'`

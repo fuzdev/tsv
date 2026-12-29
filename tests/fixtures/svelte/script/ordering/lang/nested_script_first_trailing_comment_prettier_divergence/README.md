@@ -8,7 +8,7 @@ above a `<style>` does
 ([trailing_comments_after_style](../../trailing_comments_after_style_prettier_divergence/)).
 
 tsv: template, comment, instance script
-Prettier: prints the instance script first, which makes the component JavaScript
+Prettier: prints the instance script first, which makes the component JS
 
 ## Files
 

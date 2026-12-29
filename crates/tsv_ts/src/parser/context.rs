@@ -154,7 +154,7 @@ impl<'a> Parser<'a> {
         result
     }
 
-    /// Run `f` as a `case` clause's test. In JavaScript the `:` behind a parenthesized head
+    /// Run `f` as a `case` clause's test. In JS the `:` behind a parenthesized head
     /// there is the clause's own, so an arrow's return type is barred as it is in a
     /// conditional's consequent ([`Parser::with_arrow_return_type_barred`]):
     /// `case (a): b => c`. TypeScript reads the annotation and refuses the text.
@@ -169,7 +169,7 @@ impl<'a> Parser<'a> {
     }
 
     /// Run `f` as a `yield` argument, where tsc allows an arrow's return type even in a
-    /// conditional's consequent ([`Parser::with_arrow_return_type_allowed`]). JavaScript keeps
+    /// conditional's consequent ([`Parser::with_arrow_return_type_allowed`]). JS keeps
     /// the consequent's bar: the `:` in `a ? yield (b) : c => d` is the conditional's.
     pub(super) fn with_yield_argument_return_type<T>(
         &mut self,

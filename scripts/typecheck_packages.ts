@@ -633,7 +633,7 @@ const absent_module = (pkg: PackageSpec): string => {
 	return lines.length === 0 ? '' : `\n${lines.join('\n')}\n`;
 };
 
-/** A fenced TypeScript or JavaScript block of a README, with the line its fence opens on. */
+/** A fenced TypeScript or JS block of a README, with the line its fence opens on. */
 export interface ReadmeBlock {
 	line: number;
 	lang: 'ts' | 'js';
@@ -676,7 +676,7 @@ export function readme_blocks(markdown: string, label: string): Array<ReadmeBloc
 			}
 			if (graded_lang(lines[i + 1]) === undefined) {
 				throw new Error(
-					`${label}:${i + 1}: marker not immediately followed by a TypeScript or JavaScript fence`
+					`${label}:${i + 1}: marker not immediately followed by a TypeScript or JS fence`
 				);
 			}
 			continue;
@@ -848,7 +848,7 @@ const compiler_options = (key: ProgramKey, types_root: string): Record<string, u
 	exactOptionalPropertyTypes: true,
 	noUncheckedIndexedAccess: true,
 	skipLibCheck: false,
-	// the README's JavaScript blocks, under the same strictness
+	// the README's JS blocks, under the same strictness
 	allowJs: true,
 	checkJs: true,
 	// a JS reader's catch binding is `any`; no declaration's typing reads this

@@ -4,7 +4,7 @@ Template text ending in U+2028 LINE SEPARATOR, authored ahead of the `<script>`
 (`unformatted_ours_before_script.svelte`). U+2028 is not whitespace to Svelte's compiler
 (`clean_nodes` trims only `[ \t\r\n]`), so it renders. The canonical reorder prints the template
 after the script, where it **ends the document** — and Svelte's `parse` trims the end of the
-document with JavaScript's `trimEnd()`, which removes U+2028 (ECMAScript `LineTerminator`, the
+document with JS's `trimEnd()`, which removes U+2028 (ECMAScript `LineTerminator`, the
 other half of the class beside `WhiteSpace`). Printed raw there, the character is gone on the
 next read.
 

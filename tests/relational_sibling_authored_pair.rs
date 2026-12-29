@@ -552,8 +552,8 @@ fn a_nested_script_takes_its_own_languages_pair() {
 fn a_plain_script_takes_no_pair() {
     // With `lang="ts"` the bare spelling is a generic call, so the author's pair stays, and one
     // is added ahead of an arrow function's block body. A component with no `lang="ts"` is
-    // JavaScript, where the bare spelling is the same two comparisons.
-    for (line, in_typescript, in_javascript) in [
+    // JS, where the bare spelling is the same two comparisons.
+    for (line, in_typescript, in_js) in [
         (
             "fn((a < b), c > (d, e));",
             "fn((a < b), c > (d, e));",
@@ -570,10 +570,7 @@ fn a_plain_script_takes_no_pair() {
             "fn(a < b, c > (1).d);",
         ),
     ] {
-        for (tag, printed) in [
-            ("<script lang=\"ts\">", in_typescript),
-            ("<script>", in_javascript),
-        ] {
+        for (tag, printed) in [("<script lang=\"ts\">", in_typescript), ("<script>", in_js)] {
             let output = tsv_svelte::format(&format!("{tag}\n\t{line}\n</script>\n"))
                 .expect("the component formats");
             assert_eq!(output, format!("{tag}\n\t{printed}\n</script>\n"));

@@ -15,7 +15,7 @@ still stripped (see [bom](../bom_prettier_divergence/README.md)).
 `expected.json` pins Svelte's reading of `input.svelte`: one BOM stripped, then a `Text` node
 holding the U+FEFF.
 
-Prettier trims a leading U+FEFF from the template as whitespace (JavaScript `\s` includes it),
+Prettier trims a leading U+FEFF from the template as whitespace (JS `\s` includes it),
 so it drops the text node: `output_prettier.svelte` keeps only the input's BOM, and the authored
 form lands on the BOM-less `variant_text_dropped.svelte`. Both change the render.
 

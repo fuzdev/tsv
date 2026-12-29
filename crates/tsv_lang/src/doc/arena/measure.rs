@@ -70,7 +70,7 @@ pub(in crate::doc) const LAYOUT_WIDTH_MAX: u32 = u32::MAX - 3;
 /// text node without going through `alloc`, call it too, so the rule below is stated
 /// once.
 ///
-/// ⚠️ **A format-ignored JavaScript-level verbatim slice is layout-opaque, and
+/// ⚠️ **A format-ignored JS-level verbatim slice is layout-opaque, and
 /// that is the opposite verdict from every other newline-bearing text.**
 /// prettier's `printIgnored` string is invisible to `willBreak`, so it reports
 /// [`LAYOUT_BREAKS_SOFT`] — no single-line width, no forced break — where a

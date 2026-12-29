@@ -3,7 +3,7 @@
 `<script lang=ts` with a line break behind the bare value.
 
 Svelte finds a document's language with a regex over its raw text, and a bare value there runs on
-past a line break: it reads `ts⏎`, which is not `ts`, so the document is JavaScript and
+past a line break: it reads `ts⏎`, which is not `ts`, so the document is JS and
 `fn(a < b, c > (a, b))` passes two comparisons. Prettier prints `lang="ts"`, which makes the
 document TypeScript and the same text the generic call `a<b, c>(a, b)`. tsv keeps the tag as written.
 

@@ -678,8 +678,7 @@ export const STRIP_CLI_ROWS: ReadonlyArray<StripCliRow> = [
 		file_name: 'a.js',
 		status: 2,
 		stdout: '',
-		stderr_includes:
-			'a.js: a JavaScript file has no types to strip (tsv strip handles .ts, .mts, .cts)\n'
+		stderr_includes: 'a.js: a JS file has no types to strip (tsv strip handles .ts, .mts, .cts)\n'
 	},
 	{
 		name: 'a .mjs file is refused, not read as TypeScript',
@@ -688,8 +687,7 @@ export const STRIP_CLI_ROWS: ReadonlyArray<StripCliRow> = [
 		file_name: 'a.mjs',
 		status: 2,
 		stdout: '',
-		stderr_includes:
-			'a.mjs: a JavaScript file has no types to strip (tsv strip handles .ts, .mts, .cts)\n'
+		stderr_includes: 'a.mjs: a JS file has no types to strip (tsv strip handles .ts, .mts, .cts)\n'
 	},
 	{
 		name: 'a .cjs file is refused, not read as TypeScript',
@@ -698,18 +696,16 @@ export const STRIP_CLI_ROWS: ReadonlyArray<StripCliRow> = [
 		file_name: 'a.cjs',
 		status: 2,
 		stdout: '',
-		stderr_includes:
-			'a.cjs: a JavaScript file has no types to strip (tsv strip handles .ts, .mts, .cts)\n'
+		stderr_includes: 'a.cjs: a JS file has no types to strip (tsv strip handles .ts, .mts, .cts)\n'
 	},
 	{
-		name: 'a JavaScript extension is read without regard to ASCII case',
+		name: 'a JS extension is read without regard to ASCII case',
 		args: ['strip', 'FILE'],
 		file: 'f(a < b, c > (d));\n',
 		file_name: 'A.MJS',
 		status: 2,
 		stdout: '',
-		stderr_includes:
-			'A.MJS: a JavaScript file has no types to strip (tsv strip handles .ts, .mts, .cts)\n'
+		stderr_includes: 'A.MJS: a JS file has no types to strip (tsv strip handles .ts, .mts, .cts)\n'
 	},
 	{
 		name: 'a .css file is out of scope',

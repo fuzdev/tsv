@@ -355,7 +355,7 @@ pub enum DocText {
     /// [`resolve_text`]; behaves identically to the pooled text it replaces in
     /// every doc transform (a `DocNode::Text` is matched generically).
     SourceSpan(Span, u16),
-    /// A format-ignored **verbatim slice** of a JavaScript-level construct (the
+    /// A format-ignored **verbatim slice** of a JS-level construct (the
     /// `prettier-ignore` freeze of a statement, an expression, a type, a
     /// Svelte braced head's value) — [`SourceSpan`](DocText::SourceSpan) in
     /// every mechanical respect (same eager width policy, same render

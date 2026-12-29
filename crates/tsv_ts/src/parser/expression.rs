@@ -1453,8 +1453,8 @@ impl<'a> Parser<'a> {
         // question is whether enough `<` stand AHEAD of this token for it to close
         // every list they open — one for a `>`, two for a `>>`, three for a `>>>` —
         // and a `<` inside its own right operand does not
-        // (`BinaryExpression::may_close_type_arguments`). JavaScript has no such lists, so
-        // no token of a JavaScript document closes one.
+        // (`BinaryExpression::may_close_type_arguments`). JS has no such lists, so
+        // no token of a JS document closes one.
         let lists_closed = match operator {
             BinaryOperator::GreaterThan => 1,
             BinaryOperator::RightShift => 2,
@@ -3325,7 +3325,7 @@ impl<'a> Parser<'a> {
         // The argument is a fresh expression frame for a parenthesized arrow's return
         // type (tsc's `parseYieldExpression` passes `allowReturnTypeInArrowFunction:
         // true`), so a consequent's bar does not reach `a ? yield (b): c => d : e`. In
-        // JavaScript, which has no return types, it does (`a ? yield (b) : c => d`).
+        // JS, which has no return types, it does (`a ? yield (b) : c => d`).
         let argument_token = self.current_pos().0;
         let (argument, end) = if delegate {
             // yield* requires an argument

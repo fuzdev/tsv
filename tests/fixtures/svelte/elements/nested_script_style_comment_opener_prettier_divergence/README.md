@@ -5,10 +5,10 @@ a nested raw-text element is raw text — Svelte reads it up to the first litera
 `</style>` — so the `<!--` is part of the body, not the start of a comment, and the document
 parses.
 
-Neither body is something tsv formats (`<!--a` is not JavaScript, `<!-- b` is not a style
+Neither body is something tsv formats (`<!--a` is not JS, `<!-- b` is not a style
 sheet), so each is kept exactly as written and the element stays on one line.
 
-Prettier reads the first body as JavaScript (an HTML-like `<!--` comment) and breaks the
+Prettier reads the first body as JS (an HTML-like `<!--` comment) and breaks the
 element open around it, and throws on the second — a `CssSyntaxError` from postcss — so no
 format oracle exists for the document. `prettier_rejects.txt` pins that error.
 

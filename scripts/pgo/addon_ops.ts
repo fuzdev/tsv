@@ -56,7 +56,7 @@ export interface AddonRecord {
 /** The prefix of a record's `thrown` when the answer came back but could not be hashed. */
 export const UNHASHABLE = 'unhashable answer: ';
 
-/** Whether `tsv strip` takes the path (it refuses JavaScript paths). */
+/** Whether `tsv strip` takes the path (it refuses JS paths). */
 export const is_strip_path = (path: string): boolean => /\.(?:c|m)?ts$/i.test(path);
 
 /** The ops that apply to a path: the parse to every path, the strip to TypeScript paths,

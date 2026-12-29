@@ -97,13 +97,13 @@ impl<'a> Parser<'a> {
     /// optimization: it is the rule for those heads, and the lifted flag is the
     /// point of it.
     ///
-    /// **JavaScript** has no return types, so the `:` behind any other barred head is always the
+    /// **JS** has no return types, so the `:` behind any other barred head is always the
     /// enclosing construct's and the head is handed back without a parse
     /// (`x ? (a) ? (b) : c => d : e`, which TypeScript reads as `x ? (a) ? ((b): c => d) : e`
     /// and refuses). A `case` clause's test is barred there too, since its `:` follows the test
     /// (`case (a): b => c`), as is a `yield` argument in a consequent
     /// ([`Parser::with_yield_argument_return_type`]). An annotated head anywhere else, or one
-    /// that commits, is one no JavaScript text holds, and parses as TypeScript.
+    /// that commits, is one no JS text holds, and parses as TypeScript.
     ///
     /// `parse` is a plain `fn` pointer rather than a generic closure so the cold
     /// half below has ONE body across the three head sites; the fast path inlines

@@ -64,7 +64,7 @@
  *   alone, and those three are TypeScript's CommonJS and global-script forms. A file oxc says
  *   `true` and tsv `false` is accepted only when one of the three is among oxc's top-level
  *   statements and nothing else there, nor an `import.meta`, is module syntax.
- * - `javascript_as_typescript`: tsv reads the JS family as TypeScript, so oxc is handed the
+ * - `js_as_typescript`: tsv reads the JS family as TypeScript, so oxc is handed the
  *   matching TypeScript name (`.js` → `.ts`, `.mjs` → `.mts`, `.cjs` → `.cts`).
  *
  * The same rules tsv's collector and the fixtures' ESTree walk share (types are not walked,
@@ -153,7 +153,7 @@ const NORMALIZATIONS = [
 	'import_equals_from_ast',
 	'top_level_await',
 	'typescript_module_forms',
-	'javascript_as_typescript'
+	'js_as_typescript'
 ] as const;
 type Normalization = (typeof NORMALIZATIONS)[number];
 
@@ -239,7 +239,7 @@ const NORMALIZATION_PROBES: ReadonlyArray<{
 		source: "export import y = require('y');\nexport import v = A.B;\n"
 	},
 	{
-		normalization: 'javascript_as_typescript',
+		normalization: 'js_as_typescript',
 		path: 'probe.js',
 		source: "import a from './a.js';\nexport * from './b.js';\n"
 	}
@@ -758,12 +758,12 @@ function has_with_clause(text: string, from: number, to: number): boolean {
 	return false;
 }
 
-/** The TypeScript name oxc is handed for `path` (`javascript_as_typescript`). */
+/** The TypeScript name oxc is handed for `path` (`js_as_typescript`). */
 function typescript_name(path: string, note: Oracle['note']): string {
 	const extension = extname(path);
 	const typescript = { '.js': '.ts', '.mjs': '.mts', '.cjs': '.cts' }[extension];
 	if (typescript === undefined) return path;
-	note('javascript_as_typescript');
+	note('js_as_typescript');
 	return path.slice(0, -extension.length) + typescript;
 }
 

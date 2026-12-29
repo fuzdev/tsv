@@ -273,11 +273,11 @@ the plugin logs the error and echoes the body verbatim, or rethrows it under
 `PRETTIER_DEBUG`, which tsv's own tooling sets. The formats-to-empty half *does* have one —
 prettier opens the tag pair around a blank line — so that half is fixturable; neither case is
 reached by any real corpus file. A fixture holding a body both refuse therefore sees the throw
-— prettier's JavaScript parser on a `<script>` body (`Unexpected token`), postcss on a
+— prettier's JS parser on a `<script>` body (`Unexpected token`), postcss on a
 `<style>` one (`CssSyntaxError`) — and carries a `prettier_rejects.txt` —
 [nested_script_style_comment_opener](../tests/fixtures/svelte/elements/nested_script_style_comment_opener_prettier_divergence/)
 (a body opening on a `<!--` that never closes: raw text to Svelte's parser, so the document
-parses and both bodies stay as written; prettier's JavaScript parser reads the `<script>` one
+parses and both bodies stay as written; prettier's JS parser reads the `<script>` one
 as an HTML-like comment, and postcss throws on the `<style>` one).
 
 ## Svelte: Inline content block-style
@@ -765,7 +765,7 @@ ways:
   where tsv keeps the space. The section changes neither layout. ◆design_choice.
 
 **Template text the reorder leaves at the end of the document**: Svelte's `parse` trims the end
-of the document with JavaScript's `trimEnd()` (ECMAScript `WhiteSpace` + `LineTerminator`), while
+of the document with JS's `trimEnd()` (ECMAScript `WhiteSpace` + `LineTerminator`), while
 its compiler treats only `[ \t\r\n]` as whitespace — so `<VT>`, the form feed, U+00A0, U+FEFF, the
 other `Zs` spaces, U+2028 and U+2029 are text that renders anywhere but at the very end of the
 source. Template text ending in one of them, authored ahead of a section the reorder hoists (or
@@ -792,8 +792,8 @@ component whether it reads TypeScript, from the first `<script … lang=…>` in
 or anything else. The match can be either top-level script, a script nested in the markup, or the
 same text in a string or a CSS comment; only an HTML comment is skipped. Sorting the sections can
 put another match first. With `<script lang="ts">` written above `<script module lang="js">`,
-the canonical order makes the component JavaScript, and Svelte refuses its type annotations; the
-other way round a JavaScript component becomes TypeScript, where `{a < b > (c)}` is a generic
+the canonical order makes the component JS, and Svelte refuses its type annotations; the
+other way round a JS component becomes TypeScript, where `{a < b > (c)}` is a generic
 call. Prettier sorts anyway. tsv keeps the language: **where the canonical order would change it,
 the section that names the language prints first, right after `<svelte:options>`**, and the other
 sections follow in the canonical order. Which section that is, tsv asks of the printed text, not of
@@ -803,7 +803,7 @@ the scripts, and a comment that ends it takes the section blank, as one above a 
 Sections whose `lang` values agree on the language, or where the first match stays first, sort as
 usual: the non-divergence fixtures [lang/both_ts](../tests/fixtures/svelte/script/ordering/lang/both_ts/),
 [lang/both_js](../tests/fixtures/svelte/script/ordering/lang/both_js/) (`js` and `typescript`, which
-Svelte reads as JavaScript alike),
+Svelte reads as JS alike),
 [lang/html_comment](../tests/fixtures/svelte/script/ordering/lang/html_comment/) and
 [lang/nested_script_later](../tests/fixtures/svelte/script/ordering/lang/nested_script_later/), and
 [lang/respelled_string](../tests/fixtures/svelte/script/ordering/lang/respelled_string/), where a
@@ -963,7 +963,7 @@ and both formatters agree there.
 
 ## Svelte: the spelling that decides the document's language
 
-**◆prettier_bug.** Svelte reads a component as TypeScript or as JavaScript by the first
+**◆prettier_bug.** Svelte reads a component as TypeScript or as JS by the first
 `<script … lang=…>` its regex finds in the raw text, wherever that stands. Two spellings of one
 document can so name two languages, and prettier's may be the other one. Where tsv's ordinary print
 would be read in the other language, it keeps the author's spelling of what can decide it: the
@@ -994,12 +994,12 @@ without the author's spelling.
 ## Svelte: comparisons in a `<script>` with no `lang="ts"`
 
 **◆prettier_bug.** Svelte reads a document as TypeScript only where its first `<script>` with a
-`lang` says `ts`, and as JavaScript otherwise. Prettier-plugin-svelte asks the same question for
+`lang` says `ts`, and as JS otherwise. Prettier-plugin-svelte asks the same question for
 the template, and hands every `<script>` body to a TypeScript parser whatever its `lang`. Where the
 two grammars read one text apart, its output is then another program to Svelte, or none:
 `fn(a < b, c > (d, e))` prints as the generic call `fn(a<b, c>(d, e))`, and `x = a < b >⏎c` as
 `x = a<b>;` and a statement `c`. tsv reads the script as Svelte does and prints the comparisons, and
-in the template, where prettier reads JavaScript too, the two agree
+in the template, where prettier reads JS too, the two agree
 ([expressions/no_lang_comparison](../tests/fixtures/svelte/expressions/no_lang_comparison/)).
 
 - Two comparisons in one list, the last operand in a pair it needs — [script/no_lang_comparison](../tests/fixtures/svelte/script/no_lang_comparison_prettier_divergence/)
@@ -1016,7 +1016,7 @@ over-acceptance, cataloged in
 — not a formatting choice; tsv formats the accepted document as a faithful reprint. The
 fixture pins both oracles' failures at once (`expected_svelte.json` = the parse-failure
 marker, `prettier_rejects.txt` = the plugin's throw, live-verified by rule F6) and retires
-with the parser gap: once tsv refuses TypeScript in a JavaScript document it rejects the input too,
+with the parser gap: once tsv refuses TypeScript in a JS document it rejects the input too,
 and the case converts to `input_invalid_*`.
 
 - TypeScript in a component with no `lang="ts"` (script annotations, generic/typed snippet heads, typed block bindings, casts in expression tags) — `Expected token (` — [script/no_lang_typescript](../tests/fixtures/svelte/script/no_lang_typescript_svelte_prettier_divergence/)

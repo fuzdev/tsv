@@ -6,6 +6,6 @@ it hands Svelte the script with its types gone.
 
 **tsv parses that script as TypeScript** (`expected_ours.json`): the same text is a generic call, and
 prints as one, as prettier prints it. The template takes no language from the label. It stays
-JavaScript, as Svelte reads it, so `fn(a < b, c > d)` there passes two comparisons.
+JS, as Svelte reads it, so `fn(a < b, c > d)` there passes two comparisons.
 
 See [conformance_svelte_ts.md §TypeScript-mode gating](../../../../../docs/conformance_svelte_ts.md#typescript-mode-gating-tracked-over-acceptance).

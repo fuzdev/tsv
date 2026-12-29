@@ -1,6 +1,6 @@
 # tsv_ts
 
-TypeScript and JavaScript formatting, type stripping, import records, and parsing to
+TypeScript and JS formatting, type stripping, import records, and parsing to
 acorn-typescript's wire JSON — part of [tsv](https://github.com/fuzdev/tsv)
 ([tsv.fuz.dev](https://tsv.fuz.dev/)).
 

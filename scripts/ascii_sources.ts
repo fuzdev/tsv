@@ -1,5 +1,5 @@
 /**
- * The ASCII rule for the JavaScript tsv's npm packages ship: every `.js` / `.cjs` / `.mjs` a
+ * The ASCII rule for the JS tsv's npm packages ship: every `.js` / `.cjs` / `.mjs` a
  * package loads is ASCII, comments included. V8 keeps a script's source one byte per character
  * only when every character fits in Latin-1; one above U+00FF (an em dash, an ellipsis) makes the
  * whole source two bytes per character, doubling what it holds and slowing the scanner on every

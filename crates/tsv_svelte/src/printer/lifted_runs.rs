@@ -359,7 +359,7 @@ impl Printer<'_> {
     /// Layout: a leading byte-order mark, then the section runs `order` prints above the
     /// template, then the template with every run taken out, then the runs below it. The
     /// document's end reads the way the original's did: what the original parse trimmed from it
-    /// (JavaScript's `trimEnd`, [`tsv_lang::trim_end_js_whitespace`]) stays out, and a character
+    /// (JS's `trimEnd`, [`tsv_lang::trim_end_js_whitespace`]) stays out, and a character
     /// the original rendered that the template now ends on is spelled as a reference. A character
     /// after a glued seam that would complete a reference the text before it left open is
     /// spelled as one too ([`glued_seam_respell`]).

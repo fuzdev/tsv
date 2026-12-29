@@ -1,7 +1,7 @@
 //! The form a component prints in: the order of its root sections and its template, and whether the
 //! text that names its language prints as written.
 //!
-//! Svelte reads a component as TypeScript or as JavaScript by the first `<script … lang=…>` of its
+//! Svelte reads a component as TypeScript or as JS by the first `<script … lang=…>` of its
 //! raw text ([`crate::language`]), so a print can turn a component into one in the other language:
 //! by putting its sections in the canonical order, or by respelling a tag or a string. The
 //! ordinary form ([`Form::ORDINARY`]) is the one a component prints in but for that case. There

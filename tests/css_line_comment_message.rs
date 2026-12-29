@@ -1,5 +1,5 @@
 //! A `//` where CSS expects a rule, a declaration, a selector or a block's `{` is reported
-//! as what it most likely is — a comment from another language (SCSS, Less, JavaScript) —
+//! as what it most likely is — a comment from another language (SCSS, Less, JS) —
 //! at the `//` itself, rather than as whatever the parser meets once it has read past it.
 //!
 //! CSS has one comment syntax, `/* … */` (css-syntax-3 §4.3.2); `//` is two delim tokens.

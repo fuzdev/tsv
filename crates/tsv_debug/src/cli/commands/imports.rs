@@ -37,7 +37,7 @@ pub struct ImportsCommand {
     #[argh(switch)]
     pub stdin: bool,
 
-    /// the TypeScript, JavaScript or Svelte file
+    /// the TypeScript, JS or Svelte file
     #[argh(positional)]
     pub path: Option<PathBuf>,
 }

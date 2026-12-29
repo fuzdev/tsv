@@ -5,7 +5,7 @@ Template text ending in a form feed, authored ahead of the `<script>`
 whitespace, so tsv keeps it wherever it appears in template text
 ([text_form_feed](../../../elements/text_form_feed_prettier_divergence/)). The canonical reorder
 prints the template after the script, where it **ends the document** — and Svelte's `parse` trims
-the end of the document with JavaScript's `trimEnd()`, which removes U+000C (ECMAScript
+the end of the document with JS's `trimEnd()`, which removes U+000C (ECMAScript
 `WhiteSpace`). Printed raw there, the character is gone on the next read.
 
 tsv spells the document's last character as a character reference, `&#xC;`, which Svelte decodes

@@ -848,7 +848,7 @@ errors; tsv enforces three of them in the parser — the `with` statement, the l
 literals and the legacy string escapes, listed below — because tsc reports all three
 wherever it reads the file: its parser rejects the two literal rules (TS1121 / TS1489,
 TS1487 / TS1488), and its binder reports a strict `with` (TS1101) among the grammar errors
-it raises even in an unchecked JavaScript file (acorn rejects all three too; only the
+it raises even in an unchecked JS file (acorn rejects all three too; only the
 informative Annex C restates the literal rules as disallowed productions). The other strict-mode
 early errors still parse, with enforcement deferred to a future diagnostics layer. See [CLAUDE.md §Strictness](../CLAUDE.md#strictness-module-strict-script-by-directive).
 

@@ -7,7 +7,7 @@ the language and prints first. The template then ends the document although the 
 [template_tail_nbsp](../../template_tail_nbsp_prettier_divergence/).
 
 tsv: the `<style>` stays above the script and the template
-Prettier: prints the `<style>` last, which makes the component JavaScript, and empties the script,
+Prettier: prints the `<style>` last, which makes the component JS, and empties the script,
 which it mistakes for a part of the comment's text (`output_prettier.svelte`)
 
 ## Files

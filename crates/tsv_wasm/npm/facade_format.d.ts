@@ -118,7 +118,7 @@ export interface FormatRefusedError extends TsvError {
  */
 export declare function format_svelte(source: string, options?: SvelteFormatOptions): FormatResult;
 /**
- * Format TypeScript (or JavaScript).
+ * Format TypeScript (or JS).
  * @throws TypeError when `source` is not a well-formed UTF-16 string, `options` is not an
  *   object, or `options` carries an unknown key or a `sourceType` other than `'script'` or
  *   `'module'`

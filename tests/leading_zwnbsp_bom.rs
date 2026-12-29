@@ -144,7 +144,7 @@ fn svelte_zwnbsp_not_at_output_start_gets_no_bom() {
 }
 
 /// A document that is ONLY the U+FEFF has no content to keep: the text is also the
-/// document's trailing edge, which Svelte trims as whitespace (JavaScript `\s` holds
+/// document's trailing edge, which Svelte trims as whitespace (JS `\s` holds
 /// U+FEFF), so it renders nothing and the formatter prints nothing. No BOM is written for an
 /// empty output.
 #[test]

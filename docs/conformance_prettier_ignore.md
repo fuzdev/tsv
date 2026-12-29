@@ -89,7 +89,7 @@ and adds its own break, a line inside the `<pre>` per pass (the same fixture).
 **A frozen text the reorder moves to the end of the document keeps its render, not its last
 byte.** When a `<script>` or `<svelte:options>` followed the frozen text in the source and no
 `<style>` follows the template, the canonical reorder makes that text the end of the output, where
-Svelte's `parse` trims a trailing U+00A0, U+FEFF, form feed or other JavaScript-only whitespace
+Svelte's `parse` trims a trailing U+00A0, U+FEFF, form feed or other JS-only whitespace
 character that renders anywhere else. The move is tsv's, not the author's, so tsv completes it
 losslessly: the frozen node's last character is written as a character reference (`&#xA0;`), the
 same respell an unfrozen text gets

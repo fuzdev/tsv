@@ -174,26 +174,26 @@ pub fn unsupported_extension_error(path: &str) -> Option<String> {
 
 /// The extensions `tsv strip` takes: the TypeScript extensions alone (a `.svelte.ts`
 /// rune module and a `.d.ts` are `.ts` by `Path::extension`). The strip reads its input
-/// with the TypeScript grammar, so a JavaScript file is refused rather than read as
+/// with the TypeScript grammar, so a JS file is refused rather than read as
 /// TypeScript: there, `f(a < b, c > (d))` is a generic call whose type arguments the
-/// strip would blank, where JavaScript reads two comparisons.
+/// strip would blank, where JS reads two comparisons.
 pub(crate) const STRIPPABLE_EXTENSIONS: [&str; 3] = ["ts", "mts", "cts"];
 
-/// The JavaScript extensions, which `tsv strip` refuses with a message of their own.
-const JAVASCRIPT_EXTENSIONS: [&str; 3] = ["js", "mjs", "cjs"];
+/// The JS extensions, which `tsv strip` refuses with a message of their own.
+const JS_EXTENSIONS: [&str; 3] = ["js", "mjs", "cjs"];
 
 /// The error for a file named to `tsv strip` whose extension is not `.ts`, `.mts` or `.cts`
 /// (read without regard to ASCII case, as [`is_formattable`]
 /// reads one), or `None` when it is. An argument error, as
 /// [`unsupported_extension_error`] is for `format`: without it a `.svelte` file would
-/// reach the TypeScript parser and fail on its markup, and a JavaScript file would be
-/// read as TypeScript. A JavaScript file's message says why it is refused.
+/// reach the TypeScript parser and fail on its markup, and a JS file would be
+/// read as TypeScript. A JS file's message says why it is refused.
 #[must_use]
 pub fn unstrippable_extension_error(path: &str) -> Option<String> {
     (!has_extension_in(path, &STRIPPABLE_EXTENSIONS)).then(|| {
         let list = extension_list(&STRIPPABLE_EXTENSIONS, ", ");
-        let reason = if has_extension_in(path, &JAVASCRIPT_EXTENSIONS) {
-            "a JavaScript file has no types to strip"
+        let reason = if has_extension_in(path, &JS_EXTENSIONS) {
+            "a JS file has no types to strip"
         } else {
             "unsupported file extension"
         };
@@ -537,13 +537,13 @@ mod tests {
     }
 
     #[test]
-    fn unstrippable_extension_error_refuses_javascript() {
+    fn unstrippable_extension_error_refuses_js() {
         for path in ["a.js", "a.mjs", "a.cjs", "LEGACY.MJS"] {
             assert_eq!(
                 unstrippable_extension_error(path).as_deref(),
                 Some(
                     format!(
-                        "{path}: a JavaScript file has no types to strip (tsv strip handles .ts, .mts, .cts)"
+                        "{path}: a JS file has no types to strip (tsv strip handles .ts, .mts, .cts)"
                     )
                     .as_str()
                 ),

@@ -1,7 +1,7 @@
 # css_boundary_run_line_separator_prettier_divergence
 
 A `prettier-ignore`d CSS rule whose boundary run is a U+2028 LINE SEPARATOR (`<LS>`) or
-U+2029 PARAGRAPH SEPARATOR (`<PS>`). Both are JavaScript line terminators, so `parseCss`
+U+2029 PARAGRAPH SEPARATOR (`<PS>`). Both are JS line terminators, so `parseCss`
 steps over them as boundary whitespace and the rule starts at `a` / `b`. css-syntax-3 reads
 them differently: its whitespace is `<LF>`, tab and space only, so to a browser each is a
 `<delim-token>` in front of the selector. Dropping the character would change the rule the

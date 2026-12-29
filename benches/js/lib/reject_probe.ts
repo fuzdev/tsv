@@ -358,7 +358,7 @@ export function assert_binding_reports_rejection(
 
 /**
  * Assert that a row's JS mode lands: a type annotation parses as TypeScript and is refused
- * as JavaScript. A mode that stops landing is silent otherwise, since most JS parses either
+ * as JS. A mode that stops landing is silent otherwise, since most JS parses either
  * way, and would score the conformance surface's JS files under TypeScript's rules again.
  */
 export function assert_js_mode_swings(

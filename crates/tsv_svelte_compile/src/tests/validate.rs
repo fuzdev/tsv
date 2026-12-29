@@ -566,10 +566,10 @@ fn compile_arguments_inside_a_function_compiles() {
     let _ = compile_js("<script>const x = foo.arguments; x;</script>");
 }
 
-/// What the compiler puts out is JavaScript, whatever the component was written in, so the checks
+/// What the compiler puts out is JS, whatever the component was written in, so the checks
 /// on it read `a < b, c > /…/` as two comparisons and never as a type-argument list.
 #[test]
-fn the_output_is_read_as_javascript() {
+fn the_output_is_read_as_js() {
     for attributes in ["", " lang=\"ts\""] {
         for (written, printed) in [
             ("f(a < b, c > /[)}]/.d)", "f(a < b, c > /[)}]/.d)"),
@@ -582,7 +582,7 @@ fn the_output_is_read_as_javascript() {
                 "<script{attributes}>let {{ a, b, c, d, e, f }} = $props();</script>{{{written}}}"
             );
             let output = compile(&source, &CompileOptions::default()).expect(&source);
-            let canonical = canonicalize_js(&output.js).expect("the output reads as JavaScript");
+            let canonical = canonicalize_js(&output.js).expect("the output reads as JS");
             assert!(
                 canonical.contains(printed),
                 "{source} compiled to {canonical}"

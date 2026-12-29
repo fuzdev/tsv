@@ -263,7 +263,7 @@ impl ImportPhase {
     }
 }
 
-/// Collect the import records of TypeScript or JavaScript `source`.
+/// Collect the import records of TypeScript or JS `source`.
 ///
 /// No goal is named, so the source is read as [`strip()`](crate::strip()) reads it: as a
 /// module, retried as a script only if that fails (see [Goals](crate#goals)).

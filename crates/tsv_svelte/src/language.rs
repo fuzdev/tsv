@@ -1,4 +1,4 @@
-//! Which language Svelte reads a component in: TypeScript or JavaScript, decided once for the
+//! Which language Svelte reads a component in: TypeScript or JS, decided once for the
 //! whole document off its raw text.
 //!
 //! Svelte's parser takes the answer before it parses anything (`Parser.ts`,
@@ -196,7 +196,7 @@ impl<'s> LangScan<'s> {
     }
 
     /// The first script that names a language, the one Svelte reads the whole document's off — or
-    /// `None` when none does, which makes the document JavaScript.
+    /// `None` when none does, which makes the document JS.
     ///
     /// Linear in the text up to the match, however many `<script`s that name nothing stand ahead
     /// of it: every search a tag makes past itself is remembered ([`NextOf`],

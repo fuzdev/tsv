@@ -439,7 +439,7 @@ pub(crate) fn brace_interior_start(source: &str, brace_pos: usize) -> usize {
 
 /// Whether `c` is template **content** that Svelte's `parse` deletes when it ends the document.
 ///
-/// The parser reads `template.trimEnd()`, and JavaScript's trim class is ECMAScript `WhiteSpace`
+/// The parser reads `template.trimEnd()`, and JS's trim class is ECMAScript `WhiteSpace`
 /// plus `LineTerminator` ([`is_svelte_ws`], JS `\s`). The compiler's own whitespace, the one
 /// that decides what renders, is only `[ \t\r\n]`
 /// ([`is_collapsible_ws_char`]) — so the

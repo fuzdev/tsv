@@ -6,7 +6,7 @@ is a non-breaking space. The script prints below it, so the text doesn't end the
 nothing trims the character when the output is read again.
 
 tsv: the template stays above the script, and the character stays as written
-Prettier: prints the instance script first, which makes the component JavaScript and leaves the
+Prettier: prints the instance script first, which makes the component JS and leaves the
 text at the end of the document, where the next read trims the character
 
 [tail_nbsp_style_first](../tail_nbsp_style_first_prettier_divergence/) is the other half: there the

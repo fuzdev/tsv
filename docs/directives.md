@@ -176,7 +176,7 @@ To freeze any construct, put the directive alone on the line above it.
 
 ### On trailing directives
 
-In TypeScript and JavaScript a directive at the end of a statement's line freezes that
+In TypeScript and JS a directive at the end of a statement's line freezes that
 statement — the outermost one of its statement list that ends there, or the whole `case` where
 a `switch` case ends there — in either comment spelling, with other comments beside it or not:
 

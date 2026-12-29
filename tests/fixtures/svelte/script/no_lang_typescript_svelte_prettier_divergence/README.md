@@ -19,8 +19,8 @@ typed snippet head (`{#snippet fn<T>(a: T)}`), a typed `{#each}` binding
 - **prettier** (via prettier-plugin-svelte) inherits that verdict and throws — no format
   oracle exists, which is what `prettier_rejects.txt` pins (`Expected token (`, the plugin
   reaching the snippet head first).
-- **tsv** reads the same flag, and reads the document as JavaScript wherever the two grammars
-  would read one text apart. It doesn't refuse TypeScript that is no JavaScript at all, so it
+- **tsv** reads the same flag, and reads the document as JS wherever the two grammars
+  would read one text apart. It doesn't refuse TypeScript that is no JS at all, so it
   **accepts** — `expected_ours.json` — and formats it as a fixed point.
 
 ## Why this fixture exists
@@ -34,7 +34,7 @@ pins the over-acceptance so it is visible and reviewable, and it fails the day t
 refuses TypeScript in full (Svelte's rejection then matches tsv's, and the fixture converts
 to `input_invalid_*` cases, as the type-argument lists already have in
 [expressions/no_lang_comparison](../../expressions/no_lang_comparison/)). Until then, a plain-`<script>` component's TypeScript is
-accepted-and-formatted rather than refused. Nothing here has a JavaScript reading, so the
+accepted-and-formatted rather than refused. Nothing here has a JS reading, so the
 reprint is of the only program the text can be.
 
 See [conformance_svelte_ts.md §TypeScript-mode gating](../../../../../docs/conformance_svelte_ts.md#typescript-mode-gating-tracked-over-acceptance)

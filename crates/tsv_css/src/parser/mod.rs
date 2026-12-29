@@ -988,7 +988,7 @@ impl<'a> CssParser<'a> {
     ///
     /// CSS has one comment syntax, `/* … */` (css-syntax-3 §4.3.2); `//` is two delim tokens,
     /// and where the grammar expects a rule, a declaration, a selector or a block's `{`, they
-    /// are almost always a comment from another language (SCSS, Less, JavaScript). The sites
+    /// are almost always a comment from another language (SCSS, Less, JS). The sites
     /// that meet one there report [`Self::line_comment_error`] at it
     /// ([`Self::or_line_comment`]), rather than whatever the parser meets once it has read past
     /// it. Two byte reads, asked only on a path that is already failing.

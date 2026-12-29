@@ -3,7 +3,7 @@
 Svelte reads a component's language off the source text: the first `<script … lang=…>` decides
 for every script and every `{…}`. Here that is the instance script's `lang="ts"`, written above
 a `<script module lang="js">`. In the canonical order the module script would come first and make
-the component JavaScript, which has no `let a: number` and no `{a as number}`.
+the component JS, which has no `let a: number` and no `{a as number}`.
 
 tsv: the instance script stays above the module script, each with its comment; the template and
 the `<style>` still take their canonical places

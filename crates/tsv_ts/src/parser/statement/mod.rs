@@ -503,7 +503,7 @@ impl<'a> Parser<'a> {
                 // (`global.x`, `global = …`). declare is false (acorn omits it).
                 // peek_kind() skips comments.
                 //
-                // In JavaScript it is always the identifier, and the block across a line
+                // In JS it is always the identifier, and the block across a line
                 // break the next statement (`global⏎{ a }`).
                 if self.dialect == Dialect::Ts
                     && self.current_is("global")

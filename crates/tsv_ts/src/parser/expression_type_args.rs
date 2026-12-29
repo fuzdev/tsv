@@ -43,7 +43,7 @@ impl<'a> Parser<'a> {
     /// an operator reading to fall back to reads the tail speculatively
     /// (`Parser::parse_type_arguments_or_rewind`).
     ///
-    /// `false` in JavaScript, whatever the bytes say: it has no type arguments, so a `<` behind
+    /// `false` in JS, whatever the bytes say: it has no type arguments, so a `<` behind
     /// an operand is always the operator (`f(a < b, c > (d))` passes two comparisons).
     pub(super) fn is_type_arguments_start(&self) -> bool {
         if self.dialect == Dialect::Js {

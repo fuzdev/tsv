@@ -3,7 +3,7 @@
 Template text ending in a non-breaking space, authored ahead of a hoisted section. U+00A0 is not
 whitespace to Svelte's compiler (`clean_nodes` trims only `[ \t\r\n]`), so it renders. The
 canonical reorder prints `<svelte:options>` and both scripts above the template, so the text
-**ends the document** — and Svelte's `parse` trims the end of the document with JavaScript's
+**ends the document** — and Svelte's `parse` trims the end of the document with JS's
 `trimEnd()`, which removes U+00A0 (ECMAScript `WhiteSpace`). Printed raw there, the character is
 gone on the next read.
 

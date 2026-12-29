@@ -399,9 +399,9 @@ impl<'a> SvelteParser<'a> {
     /// Whether the raw scan for the end of an island the parse read whole finds the same end,
     /// `close`.
     ///
-    /// An island of a JavaScript document may agree by TypeScript's grammar instead where its
+    /// An island of a JS document may agree by TypeScript's grammar instead where its
     /// parse took a type, `types_before` being how many there were ahead of it: it still takes
-    /// some TypeScript (`{x as A<B> / 2}`), and a `>` closes a list there that JavaScript's
+    /// some TypeScript (`{x as A<B> / 2}`), and a `>` closes a list there that JS's
     /// scan reads as an operator.
     #[cfg(debug_assertions)]
     pub(super) fn scan_ends_at(

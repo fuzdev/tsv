@@ -1291,10 +1291,10 @@ value is `ts` — and every reader keys on that flag: a plain `<script>` goes to
 the snippet reader matches `<` only under `parser.ts`, the block readers hand a typed binding to
 plain acorn, and the expression readers refuse `as` / `satisfies` / `!` / `<T>x`. tsv's
 Svelte parser reads the same flag and hands it to every island's parse, which reads a no-`ts`
-document as JavaScript **wherever the two grammars read one text apart**, and takes TypeScript
-where it is no JavaScript at all.
+document as JS **wherever the two grammars read one text apart**, and takes TypeScript
+where it is no JS at all.
 
-**What reads as JavaScript.** A `<` behind an operand is always the operator, so
+**What reads as JS.** A `<` behind an operand is always the operator, so
 `f(a < b, c > (d))` passes two comparisons, `a<b> /x/g` compares with a regex, and a type-argument
 list nothing else can be (`new A<B>`, `a?.<T>(b)`, `(f<T>) / 2`, `class A extends B<C>(d) {}`) is
 refused as Svelte refuses it. The `:` behind a parenthesized head in a conditional's consequent, a
@@ -1305,12 +1305,12 @@ ahead of its parse read by the same grammar (`tsv_ts::__private::acorn_island_gr
 [expressions/no_lang_comparison_regex](../tests/fixtures/svelte/expressions/no_lang_comparison_regex/) and
 [expressions/no_lang_arrow_head_colon](../tests/fixtures/svelte/expressions/no_lang_arrow_head_colon/).
 
-**A script labelled TypeScript in a JavaScript document.** To Svelte, `lang="typescript"` and
+**A script labelled TypeScript in a JS document.** To Svelte, `lang="typescript"` and
 `type="text/typescript"` name no `ts`, and a `lang="ts"` behind another script's `lang="js"` comes
 too late. A preprocessor reads each script's own label, and hands Svelte that script with its types
 gone. So tsv parses the body of a `<script>` labelled this way as TypeScript, where Svelte's parser,
 given the source as written, reads `writable<A | null>(null)` as comparisons. The template around it
-stays JavaScript. Pinned by
+stays JS. Pinned by
 [script/lang_typescript](../tests/fixtures/svelte/script/lang_typescript_svelte_divergence/).
 
 **What is still accepted.** The rest of TypeScript, in **every** island of a no-`ts`
@@ -1320,7 +1320,7 @@ document — annotations in the script itself, `{#snippet}` heads (generics and 
 directives, and a postfix `!` (`{x! / 2}`). Svelte rejects each of them, and prettier
 (prettier-plugin-svelte) inherits that verdict, so the fixture pins both oracles'
 failures at once — [script/no_lang_typescript](../tests/fixtures/svelte/script/no_lang_typescript_svelte_prettier_divergence/).
-⚠️ Such a script still reads its `<` as JavaScript does, so in one that holds annotations and
+⚠️ Such a script still reads its `<` as JS does, so in one that holds annotations and
 no TypeScript label, `writable<A | null>(null)` is comparisons and prints as them.
 
 **Tracked, not sanctioned.** Svelte's verdict is the drop-in target and a document with
@@ -1330,7 +1330,7 @@ to `input_invalid_*` cases. It is the parser-level twin of the over-acceptance
 `tsv_svelte_compile` refuses at the compile level ("TypeScript in a document with no `ts`
 flag"), and one class across every TS-bearing position rather than a snippet bug. Only documents
 Svelte refuses are concerned: one it accepts reads as it reads it. In a refused one, a scan that
-meets a `/` behind a type's own `>` (`(x as A<B> / 2)`) reads a regex there, as JavaScript would,
+meets a `/` behind a type's own `>` (`(x as A<B> / 2)`) reads a regex there, as JS would,
 so an error may point past the text at fault and a comment beside such a list may be placed by the
 wrong `)`. Svelte's own
 suite has no no-`ts` TypeScript input, so

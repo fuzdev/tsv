@@ -412,12 +412,12 @@ fn test_strip_refuses_non_typescript_extensions() {
     }
 }
 
-/// A JavaScript path is refused, not read as TypeScript — where `f(a < b, c > (d))` is a
-/// generic call whose type arguments the strip would blank, JavaScript reads two
+/// A JS path is refused, not read as TypeScript — where `f(a < b, c > (d))` is a
+/// generic call whose type arguments the strip would blank, JS reads two
 /// comparisons. The message says why.
 #[test]
-fn test_strip_refuses_javascript_extensions() {
-    let dir = temp_dir("strip_javascript_extensions");
+fn test_strip_refuses_js_extensions() {
+    let dir = temp_dir("strip_js_extensions");
     for name in ["a.js", "a.mjs", "a.cjs", "A.MJS"] {
         let path = dir.join(name);
         fs::write(&path, "f(a < b, c > (d));\n").unwrap();
@@ -426,7 +426,7 @@ fn test_strip_refuses_javascript_extensions() {
             &tsv(&["strip", path]),
             2,
             &format!(
-                "Error: {path}: a JavaScript file has no types to strip (tsv strip handles .ts, .mts, .cts)\n"
+                "Error: {path}: a JS file has no types to strip (tsv strip handles .ts, .mts, .cts)\n"
             ),
         );
     }

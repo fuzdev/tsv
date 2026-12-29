@@ -840,7 +840,7 @@ impl<'a> Printer<'a> {
     }
 
     /// A doc emitting `span` of the source **verbatim** and **layout-opaque** — the doc-side
-    /// twin of [`Self::write_verbatim_span`] for a freeze of a JavaScript-level value inside a
+    /// twin of [`Self::write_verbatim_span`] for a freeze of a JS-level value inside a
     /// node: a braced head's value ([`Self::build_frozen_node_doc`]) and the `{@debug}`
     /// identifier list.
     ///

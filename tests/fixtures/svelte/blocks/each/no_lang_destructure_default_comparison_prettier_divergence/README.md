@@ -7,7 +7,7 @@ Prettier: throws `unknown node type: BinaryExpression`
 
 ## Reason
 
-JavaScript has no type arguments, so `[a < b, c > (d, e)]` is two comparisons to every reader of the document, with the author's pairs or without them. A pair the author wrote around one strips, none is added ahead of an arrow function's block body, and a number that heads a chain takes its usual pair behind a `>`. In a TypeScript document each of those would tell the list from a generic call ([destructure_default_relational_region](../destructure_default_relational_region_prettier_divergence/)).
+JS has no type arguments, so `[a < b, c > (d, e)]` is two comparisons to every reader of the document, with the author's pairs or without them. A pair the author wrote around one strips, none is added ahead of an arrow function's block body, and a number that heads a chain takes its usual pair behind a `>`. In a TypeScript document each of those would tell the list from a generic call ([destructure_default_relational_region](../destructure_default_relational_region_prettier_divergence/)).
 
 prettier-plugin-svelte's block-pattern printer has no arm for a `BinaryExpression` and throws, so no format oracle exists. `prettier_rejects.txt` pins the error.
 

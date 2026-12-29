@@ -47,7 +47,7 @@ test('a strict-prefix entry is read behind the prefix, sorted by path, goal kept
 	strictEqual(files?.[1].bytes, Buffer.byteLength(STRICT_PREFIX + 'with (x) {}'));
 });
 
-test('a JavaScript entry is marked for the parsers with a JS mode, a TypeScript one is not', async () => {
+test('a JS entry is marked for the parsers with a JS mode, a TypeScript one is not', async () => {
 	for (const name of ['a.js', 'b.mjs', 'c.ts', 'd.mts']) writeFileSync(join(dir, name), 'x');
 	const list = join(dir, 'list.json');
 	const names = ['a.js', 'b.mjs', 'c.ts', 'd.mts'];

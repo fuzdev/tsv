@@ -133,7 +133,7 @@ fn check_loc(
     }
 }
 
-/// Whether a UTF-16 unit is in JavaScript's `\s` class — the whitespace Svelte's reader
+/// Whether a UTF-16 unit is in JS's `\s` class — the whitespace Svelte's reader
 /// stops a name at (Rust's own class differs: it holds U+0085 and lacks U+FEFF).
 fn is_js_whitespace(unit: u16) -> bool {
     matches!(

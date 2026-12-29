@@ -1,6 +1,6 @@
 # template_tail_whitespace_run_prettier_divergence
 
-Template text ending in a **run** of characters Svelte's compiler keeps and JavaScript's
+Template text ending in a **run** of characters Svelte's compiler keeps and JS's
 `trimEnd()` removes — U+3000 IDEOGRAPHIC SPACE, then a non-breaking space — authored ahead of the
 `<script>` (`unformatted_ours_before_script.svelte`). The reorder leaves the text at the end of
 the document (see [template_tail_nbsp](../template_tail_nbsp_prettier_divergence/)).

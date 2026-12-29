@@ -457,7 +457,7 @@ pub(crate) fn next_significant_byte(source: &str, start: u32, end: u32) -> Optio
     None
 }
 
-/// The byte length of the JavaScript whitespace code point at `i` — the lexer's class
+/// The byte length of the JS whitespace code point at `i` — the lexer's class
 /// ([`tsv_lang::is_js_whitespace`]: a no-break space, a byte-order mark, a line or paragraph
 /// separator step over like a space) — or `None` where `i` holds anything else. `i` sits on
 /// a char boundary.

@@ -82,7 +82,7 @@ use tsv_lang::source_scan::{
 /// Asked only for a `/` after a `}`, which real code almost never writes, so the walk's cost
 /// is paid there alone.
 ///
-/// `LISTS` is whether the text has type arguments, as TypeScript's does and JavaScript's
+/// `LISTS` is whether the text has type arguments, as TypeScript's does and JS's
 /// doesn't ([`Walk::lists`]). It is a parameter of each answer this file gives the scans, so
 /// the language comes with the grammar a scan holds.
 // TODO: a template literal's interpolation is a region of its own to the scan, and is
@@ -392,7 +392,7 @@ enum Halt {
 struct Walk<R> {
     lower_bound: usize,
     start: ScanStart,
-    /// Whether the text has type arguments. Where it has none (JavaScript), no `<` opens a list
+    /// Whether the text has type arguments. Where it has none (JS), no `<` opens a list
     /// and the walk records no pair, so every `>` answers as an operator.
     lists: bool,
     /// The next byte to read. Everything before it has been tokenized.

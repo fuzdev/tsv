@@ -366,7 +366,7 @@ impl<'a> Printer<'a> {
         ) && self.dividend_tail_targets.is_marked(expr.span())
     }
 
-    /// The byte before `pos` once whitespace — the lexer's JavaScript class — and comments
+    /// The byte before `pos` once whitespace — the lexer's JS class — and comments
     /// are stepped over backwards: the reverse of [`next_significant_byte`], reading the
     /// comment table rather than the bytes to know where a comment began.
     pub(super) fn prev_significant_byte(&self, pos: u32) -> Option<u8> {

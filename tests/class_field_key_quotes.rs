@@ -12,7 +12,7 @@
 //! with every other key: a numeric key's normalization, and the comment landings around
 //! a kept key, which are those of a quoted key that was never an identifier.
 
-/// Format a standalone TypeScript / JavaScript source, asserting the output is a fixed
+/// Format a standalone TypeScript / JS source, asserting the output is a fixed
 /// point.
 fn format_ts(source: &str) -> String {
     let once = tsv_ts::format(source).expect("format failed");

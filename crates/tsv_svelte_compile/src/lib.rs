@@ -233,7 +233,7 @@ pub fn compile(source: &str, options: &CompileOptions) -> Result<CompileOutput, 
     Ok(output)
 }
 
-/// The self-validation seam: assert `js` reparses as a strict JavaScript module.
+/// The self-validation seam: assert `js` reparses as a strict JS module.
 ///
 /// Split from [`compile`] so the corrupt-output path is unit-testable without
 /// weakening the public API (no test-only hooks on `compile` itself).
@@ -247,7 +247,7 @@ fn validate_output_js(js: &str) -> Result<(), CompileError> {
 /// Reprint JS with newline-derived authoring intent erased — the
 /// canonical form used for parity comparison.
 ///
-/// Parses `source` as a strict JavaScript module, which is what a compiler puts out whatever
+/// Parses `source` as a strict JS module, which is what a compiler puts out whatever
 /// the component was written in, and reprints it via
 /// `tsv_ts`'s canonical formatter, which:
 ///

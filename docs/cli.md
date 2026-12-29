@@ -304,7 +304,7 @@ document whose own bytes do not parse reports that parse error first, exactly as
 spends 1 on a verdict of its own (would change, refused); the usage and read errors are 2
 in all three. A closed stdout changes none of these
 ([§Multi-File Formatting](#multi-file-formatting)). The JS mirror (`npm/cli.js`) answers every row alike,
-and has rows of its own where its engine meets a JavaScript limit the native bin does not: a
+and has rows of its own where its engine meets a JS limit the native bin does not: a
 trap or stack overflow inside the engine is the input's nesting, a failed parse (1), as the
 native depth refusal is; an output past the JS string ceiling (Node's `ERR_STRING_TOO_LONG`
 decoding the engine's wire, or V8's `Invalid string length`), or `--pretty` / `--locations` on
@@ -322,10 +322,10 @@ every line terminator, a leading BOM and a hashbang kept. The file is never writ
 takes no `--parser` (the strip is TypeScript's), and a file path's extension must be one of
 `.ts` `.mts` `.cts` (a `.svelte.ts` rune module and a `.d.ts` are `.ts`) — anything else is
 an argument error naming that list (`tsv_discover::unstrippable_extension_error`), as is
-a directory. A JavaScript path (`.js` `.mjs` `.cjs`) is refused with a reason of its own
-(`a JavaScript file has no types to strip`) rather than read as TypeScript, where
+a directory. A JS path (`.js` `.mjs` `.cjs`) is refused with a reason of its own
+(`a JS file has no types to strip`) rather than read as TypeScript, where
 `f(a < b, c > (d))` is a generic call whose type arguments the strip would blank and
-JavaScript reads two comparisons. The goal is `format`'s
+JS reads two comparisons. The goal is `format`'s
 ([strip.md §The parse goal](./strip.md#the-parse-goal)): unset, a module retried as a
 script; `--source-type script|module` names it exactly for `--content` / `--stdin` (a value
 naming neither is a usage error), and beside a path it is refused in `format`'s words, since

@@ -294,7 +294,7 @@ literals, the legacy string escapes — reject, though the spec words each as a 
 Semantics early error, because tsc reports all of them wherever it reads the file — its
 parser rejects the two literal rules (TS1121 / TS1489, TS1487 / TS1488), and its binder
 reports a strict `with` (TS1101) among the grammar errors it raises even in an unchecked
-JavaScript file; a decorated arrow parameter rejects in every form, the generic
+JS file; a decorated arrow parameter rejects in every form, the generic
 spellings tsc's parser accepts included (TS1206 is its checker's) — a sanctioned
 over-rejection
 ([conformance_svelte_ts.md §TypeScript Corrections](./conformance_svelte_ts.md#typescript-corrections));

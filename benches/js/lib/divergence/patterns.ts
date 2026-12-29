@@ -4740,7 +4740,7 @@ const field_key_quoted: DivergencePattern = {
 		//   optional `?` / `!` — and a method's `(` is not (`abstract 'm'?(): void;`).
 		// - bare arm — a `.js` file or a Svelte template expression, where prettier unquotes
 		//   every field key (`'a' = 1;` → `a = 1;`, `'b';` → `b;`, under `static`). Nothing
-		//   on the line says "class", so the arm takes only the JavaScript field tails (`=`
+		//   on the line says "class", so the arm takes only the JS field tails (`=`
 		//   or a bare `;`) and requires the line to END in `;` — an annotated field of a
 		//   template expression (`'a': T;`) is left unexplained rather than taken on a tail
 		//   an interface or type-literal member shares.

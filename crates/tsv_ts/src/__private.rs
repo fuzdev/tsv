@@ -1899,7 +1899,7 @@ pub const ACORN_ISLAND_GRAMMAR: tsv_lang::source_scan::OperandGrammar =
         ..OPERAND_GRAMMAR
     };
 
-/// [`OPERAND_GRAMMAR`] for text written in JavaScript, which has no type arguments: every `>` is
+/// [`OPERAND_GRAMMAR`] for text written in JS, which has no type arguments: every `>` is
 /// an operator, and the walk that reads a `)`, an `of` and a `}` takes no `<` for a list's.
 const JS_OPERAND_GRAMMAR: tsv_lang::source_scan::OperandGrammar =
     tsv_lang::source_scan::OperandGrammar {
@@ -1909,7 +1909,7 @@ const JS_OPERAND_GRAMMAR: tsv_lang::source_scan::OperandGrammar =
         ..tsv_lang::source_scan::OperandGrammar::BYTES_ONLY
     };
 
-/// [`ACORN_ISLAND_GRAMMAR`] for an island written in JavaScript, as [`JS_OPERAND_GRAMMAR`] is
+/// [`ACORN_ISLAND_GRAMMAR`] for an island written in JS, as [`JS_OPERAND_GRAMMAR`] is
 /// [`OPERAND_GRAMMAR`]'s.
 const JS_ACORN_ISLAND_GRAMMAR: tsv_lang::source_scan::OperandGrammar =
     tsv_lang::source_scan::OperandGrammar {
@@ -1918,7 +1918,7 @@ const JS_ACORN_ISLAND_GRAMMAR: tsv_lang::source_scan::OperandGrammar =
     };
 
 /// The operand grammar of a raw scan over text written in `dialect`, where this crate's parser
-/// is the only reader: [`OPERAND_GRAMMAR`], or its JavaScript form.
+/// is the only reader: [`OPERAND_GRAMMAR`], or its JS form.
 ///
 /// A scan takes the grammar from what holds its text — the parser, or the printer — so the two
 /// read a `/` alike. A scan over type syntax takes [`OPERAND_GRAMMAR`] itself: a type is
@@ -1933,7 +1933,7 @@ pub fn operand_grammar(dialect: Dialect) -> &'static tsv_lang::source_scan::Oper
 }
 
 /// [`operand_grammar`] for a scan that finds where a Svelte island written in `dialect` ends:
-/// [`ACORN_ISLAND_GRAMMAR`], or its JavaScript form.
+/// [`ACORN_ISLAND_GRAMMAR`], or its JS form.
 #[inline]
 #[must_use]
 pub fn acorn_island_grammar(dialect: Dialect) -> &'static tsv_lang::source_scan::OperandGrammar {
@@ -2080,7 +2080,7 @@ pub fn type_count(stores: &AstStores) -> usize {
     stores.tys.len()
 }
 
-/// Parse a JavaScript module as JavaScript ([`Dialect::Js`]) — text no TypeScript is read in, so
+/// Parse a JS module as JS ([`Dialect::Js`]) — text no TypeScript is read in, so
 /// `f(a < b, c > (d))` passes two comparisons, where [`parse_with_goal`] reads a generic call.
 pub fn parse_js_module(source: &str) -> Result<ParsedTs> {
     parsed(source.len(), |stores| parse_js_module_into(source, stores))

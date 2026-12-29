@@ -1,8 +1,8 @@
-//! Which language a text is written in: TypeScript, or plain JavaScript.
+//! Which language a text is written in: TypeScript, or plain JS.
 //!
 //! The two share most of a grammar, and where they part a text can be valid in both and mean
 //! different things: `f(a < b, c > (d))` calls a generic function in TypeScript and passes two
-//! comparisons in JavaScript. The text can't say which it is, so the caller does.
+//! comparisons in JS. The text can't say which it is, so the caller does.
 //!
 //! The dialect is orthogonal to the [`Goal`](crate::Goal): a module or a script is written in
 //! either.
@@ -11,14 +11,14 @@
 ///
 /// Recorded on the parser and on the [`Program`](crate::ast::Program) it builds.
 ///
-/// JavaScript reads as JavaScript wherever the two grammars would read one text apart: a `<`
+/// JS reads as JS wherever the two grammars would read one text apart: a `<`
 /// behind an operand is never a type-argument list's, the `:` behind a parenthesized head in a
 /// conditional or a `case` clause is never a return type's, and `global {` opens no
-/// declaration. **It doesn't yet refuse every TypeScript construct**: one that is no JavaScript
+/// declaration. **It doesn't yet refuse every TypeScript construct**: one that is no JS
 /// at all (`x as T`, `let a: T`, `enum E {}`) still parses under either.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Dialect {
-    /// Plain JavaScript.
+    /// Plain JS.
     Js,
     /// TypeScript, the default: a caller that names no language gets it.
     #[default]
@@ -74,7 +74,7 @@ mod tests {
     }
 
     /// Every raw scan reads the `/` behind a `>` by the language: a division behind a
-    /// type-argument list, and a regex behind JavaScript's operator, in an interpolation too.
+    /// type-argument list, and a regex behind JS's operator, in an interpolation too.
     #[test]
     fn a_raw_scan_reads_a_slash_behind_a_gt_by_the_dialect() {
         for grammar_of in [operand_grammar, acorn_island_grammar] {
@@ -94,7 +94,7 @@ mod tests {
     }
 
     /// The walk that places a `)` and a `}` reads the text ahead of them by the language too: in
-    /// JavaScript the first `/` opens a regex, whose bracket is none of the walk's.
+    /// JS the first `/` opens a regex, whose bracket is none of the walk's.
     #[test]
     fn a_walk_reads_the_text_ahead_by_the_dialect() {
         for grammar_of in [operand_grammar, acorn_island_grammar] {

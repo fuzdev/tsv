@@ -783,7 +783,7 @@ pub struct BinaryExpression {
     /// A deliberate SUPERSET, decided by the parser because only it sees the tokens in
     /// order: which `<` regions are still open is the parser's `LtRegion`, which states
     /// where a region provably ends. `false` on every other operator, and on every operator of
-    /// a JavaScript program (`Program::dialect`): no reader of one takes a `<` for a list, so
+    /// a JS program (`Program::dialect`): no reader of one takes a `<` for a list, so
     /// its comparisons need none of the pairs and breaks above. Free in the struct's existing
     /// padding.
     pub may_close_type_arguments: bool,

@@ -213,9 +213,9 @@ const PARSER_NAMES = new Set(['svelte', 'typescript', 'css']);
  * restated (pinned by the strip CLI rows both bins run). */
 const STRIPPABLE_EXTENSIONS = ['ts', 'mts', 'cts'];
 
-/** The JavaScript extensions, which `tsv strip` refuses with a message of their own rather
+/** The JS extensions, which `tsv strip` refuses with a message of their own rather
  * than read as TypeScript - restated from `tsv_discover`, as above. */
-const JAVASCRIPT_EXTENSIONS = ['js', 'mjs', 'cjs'];
+const JS_EXTENSIONS = ['js', 'mjs', 'cjs'];
 
 /** Whether a WASM engine reinstantiation already failed on this thread - one
  * warning per thread, not one per remaining file (each worker is its own module
@@ -1827,8 +1827,8 @@ function run_strip({ values, positionals }) {
 		// `tsv_discover::unstrippable_extension_error`, restated by hand: the binding
 		// exports no strip policy (the `format` refusal it does export names a different list)
 		if (!STRIPPABLE_EXTENSIONS.some((ext) => has_extension_ignoring_case(path, ext))) {
-			const reason = JAVASCRIPT_EXTENSIONS.some((ext) => has_extension_ignoring_case(path, ext))
-				? 'a JavaScript file has no types to strip'
+			const reason = JS_EXTENSIONS.some((ext) => has_extension_ignoring_case(path, ext))
+				? 'a JS file has no types to strip'
 				: 'unsupported file extension';
 			exit_with_error(
 				2,
