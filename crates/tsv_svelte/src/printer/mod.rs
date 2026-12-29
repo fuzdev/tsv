@@ -405,6 +405,9 @@ pub(crate) struct Printer<'a> {
     pub(crate) indent_level: usize,
     /// Embedding context: the build-time layout axes (`EmbedContext`).
     embed: EmbedContext,
+    /// Whether the text that can name the document's language prints as written
+    /// ([`section_order::Form::keeps_spelling`]).
+    keeps_language_spelling: bool,
     /// Arena allocator for doc nodes (borrowed so a multi-file driver can reuse
     /// one arena across files; see [`DocArena::reset`]).
     pub(crate) arena: &'a DocArena,
@@ -723,6 +726,7 @@ impl<'a> Printer<'a> {
             buffer: OutputBuffer::with_capacity(source.len()),
             indent_level: 0,
             embed,
+            keeps_language_spelling: false,
             arena,
             source,
             comments,
@@ -955,6 +959,7 @@ impl<'a> Printer<'a> {
             line_table: self.line_table(),
             // The document's. A `<script>` prints through its own program's instead.
             dialect: self.dialect,
+            keeps_string_spelling: self.keeps_language_spelling,
             // The document-level owned-comment flag, computed once at construction
             // (never here — this is called per `{expr}`; see the field's doc).
             has_owned_comments: self.has_owned_comments,

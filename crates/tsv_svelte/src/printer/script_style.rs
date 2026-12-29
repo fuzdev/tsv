@@ -6,8 +6,8 @@
 
 use crate::ast;
 use crate::printer::Printer;
-use tsv_lang::TAB_WIDTH;
 use tsv_lang::doc::{self, DocBuf, arena::DocId};
+use tsv_lang::{Span, TAB_WIDTH};
 
 impl<'a> Printer<'a> {
     /// Format a Script tag
@@ -25,6 +25,7 @@ impl<'a> Printer<'a> {
         // Opening tag with doc-based attribute wrapping
         self.write_section_opening_tag(
             "script",
+            Span::new(script.span.start, script.content.span.start),
             self.svelte.attributes(script.attributes),
             had_content,
         );
@@ -64,6 +65,7 @@ impl<'a> Printer<'a> {
             self.source(),
             self.line_table(),
             embed,
+            self.keeps_language_spelling,
         );
 
         // Render with indent
@@ -114,6 +116,7 @@ impl<'a> Printer<'a> {
         // Opening tag with doc-based attribute wrapping
         self.write_section_opening_tag(
             "style",
+            Span::new(style.span.start, style.content_span.start),
             self.svelte.attributes(style.attributes),
             had_content,
         );
@@ -122,7 +125,9 @@ impl<'a> Printer<'a> {
         // two delimiter lines — the same shape the `<script>` and `<template>` freezes give
         // their bodies, and prettier's `preformattedBody`. The shared gate reads the DECODED
         // value (`lang="&#99;ss"` is css) — see `ast::EmbeddedLang`.
-        if ast::EmbeddedLang::Style.is_frozen(self.svelte, style.attributes, self.source) {
+        if ast::EmbeddedLang::Style.is_frozen(self.svelte, style.attributes, self.source)
+            || self.keeps_spelling(style.content_span)
+        {
             return self.write_frozen_section("style", style.content_span);
         }
 
@@ -204,14 +209,25 @@ impl<'a> Printer<'a> {
     /// (e.g., `<script lang="ts"></script>`), so the tag is measured with it. The caller
     /// writes it.
     ///
+    /// `tag` is the opening tag as written, which it prints as where its text can name the
+    /// document's language and the form keeps that ([`Self::keeps_spelling`]).
+    ///
     /// Flat: `<tag attr1 attr2>`
     /// Break: `<tag\n\tattr1\n\tattr2\n>`
     fn write_section_opening_tag(
         &mut self,
         tag_name: &str,
+        tag: Span,
         attributes: &[ast::AttributeNode],
         has_content: bool,
     ) {
+        let past_name = tag.start + 1 + tag_name.len() as u32;
+        if self.keeps_spelling(Span::new(past_name, tag.end)) {
+            let written = tag.text(self.source);
+            self.write(written);
+            return;
+        }
+
         if attributes.is_empty() {
             self.write("<");
             self.write(tag_name);

@@ -8,6 +8,7 @@
 
 use crate::ast::{self, SpecialElementKind, SvelteView};
 use crate::printer::Printer;
+use tsv_lang::Span;
 use tsv_lang::doc::{DocBuf, arena::DocId};
 
 use super::element_doc::{
@@ -345,6 +346,8 @@ impl<'a> Printer<'a> {
             }
             _ => None,
         }
+        // A list kept as written ([`Printer::keeps_spelling`]) holds the binding where it stands.
+        .filter(|_| !self.keeps_spelling(Span::new(element.name_span.end, element.open_tag_end)))
         .map(|(doc, value)| {
             (
                 doc,

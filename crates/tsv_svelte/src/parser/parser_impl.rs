@@ -1,13 +1,16 @@
 // SvelteParser struct and helper methods
 
 use crate::ast::{self, FragmentNode, SvelteOwn, SvelteStores};
+use crate::language::DocumentLanguage;
 use crate::lexer::{Lexer, Token, TokenKind};
 use crate::parser::element::{ParsedElement, tag_name_end};
 use tsv_css::ast::CssStores;
 use tsv_lang::source_scan::OperandGrammar;
 use tsv_lang::store::{ListMark, Run, flush_run};
 use tsv_lang::{Comment, DepthBudget, DepthLimit, Error, ErrorKind, Span};
-use tsv_ts::__private::{Dialect, IslandHost, PartialLevel, TopLevelAs, acorn_island_grammar};
+#[cfg(debug_assertions)]
+use tsv_ts::__private::Dialect;
+use tsv_ts::__private::{IslandHost, PartialLevel, TopLevelAs, acorn_island_grammar};
 use tsv_ts::__private::{is_id_continue, is_id_start};
 use tsv_ts::ast::TSTypeAnnotation;
 use tsv_ts::ast::{AstStores, AstView, ExprId, Expression, ExpressionKind};
@@ -92,7 +95,7 @@ pub(super) struct SvelteParser<'a> {
     pub(super) nested_raw_text_nesting: u32,
     /// The language every island of the document is read in ([`crate::language`]), known before
     /// the first one is.
-    pub(super) dialect: Dialect,
+    pub(super) language: DocumentLanguage,
     /// The document's depth count against `tsv_lang`'s nesting limit ([`DepthBudget`]):
     /// the markup's own nesting, which every embedded TypeScript or CSS parse starts from
     /// ([`Self::island_nesting`]), so the budget is document-wide — markup and islands
@@ -203,10 +206,10 @@ fn id_continue_run_end(s: &str, from: usize) -> usize {
 impl<'a> SvelteParser<'a> {
     pub(super) fn new(
         source: &'a str,
-        dialect: Dialect,
+        language: DocumentLanguage,
         stores: &'a mut SvelteStores,
     ) -> Result<Self, Error> {
-        let mut lexer = Lexer::new(source, dialect);
+        let mut lexer = Lexer::new(source, language.dialect);
         let mut current = Token {
             kind: TokenKind::Eof,
             start: 0,
@@ -231,7 +234,7 @@ impl<'a> SvelteParser<'a> {
             root_only_meta_tags_seen: 0,
             holds_nested_raw_text: false,
             nested_raw_text_nesting: 0,
-            dialect,
+            language,
             depth: DepthBudget::at(0),
         })
     }
@@ -372,7 +375,7 @@ impl<'a> SvelteParser<'a> {
     pub(super) fn island_host(&self) -> IslandHost {
         IslandHost {
             nesting: self.island_nesting(),
-            dialect: self.dialect,
+            dialect: self.language.dialect,
         }
     }
 
@@ -380,7 +383,7 @@ impl<'a> SvelteParser<'a> {
     /// (`tsv_ts::__private::acorn_island_grammar`), that of the document's language.
     #[inline]
     pub(super) fn island_grammar(&self) -> &'static OperandGrammar {
-        acorn_island_grammar(self.dialect)
+        acorn_island_grammar(self.language.dialect)
     }
 
     /// How many types the document's parses hold so far, for [`Self::scan_ends_at`].
@@ -408,7 +411,7 @@ impl<'a> SvelteParser<'a> {
         scan: impl Fn(&'static OperandGrammar) -> Option<usize>,
     ) -> bool {
         scan(self.island_grammar()) == Some(close)
-            || (self.dialect == Dialect::Js
+            || (self.language.dialect == Dialect::Js
                 && self.type_count() > types_before
                 && scan(acorn_island_grammar(Dialect::Ts)) == Some(close))
     }

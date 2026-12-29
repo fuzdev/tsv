@@ -25,15 +25,43 @@ use tsv_lang::FxHashSet;
 use tsv_lang::swar::next_byte_of;
 use tsv_ts::__private::Dialect;
 
-/// The language Svelte reads the whole of `source` in: every script and every template
-/// expression, whatever its own `<script>` says.
-///
-/// Costs one search for `<` up to the first script that names a language, which is most often
-/// the document's first tag; a document that names none is searched to its end.
-pub(crate) fn document_dialect(source: &str) -> Dialect {
-    match LangScan::new(source).first_script_lang() {
-        Some(ScriptLang { ts: true, .. }) => Dialect::Ts,
-        _ => Dialect::Js,
+/// What a document's raw text says about the language it is read in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct DocumentLanguage {
+    /// The language Svelte reads the whole document in: every script and every template
+    /// expression, whatever its own `<script>` says. tsv parses a script by its own label where
+    /// that says TypeScript (`ast::section_script_dialect`).
+    pub(crate) dialect: Dialect,
+    /// Whether a `<script` with attributes stands in the text, so that another spelling of the
+    /// same document could name another language. `false` for nearly every document that names
+    /// none.
+    pub(crate) spelling_decides: bool,
+}
+
+impl DocumentLanguage {
+    /// Read off `source`.
+    ///
+    /// Costs one search for `<` up to the first script that names a language, which is most
+    /// often the document's first tag; a document that names none is searched to its end.
+    pub(crate) fn of(source: &str) -> Self {
+        let mut scan = LangScan::new(source);
+        let first = scan.first_script_lang();
+        Self {
+            dialect: match first {
+                Some(ScriptLang { ts: true, .. }) => Dialect::Ts,
+                _ => Dialect::Js,
+            },
+            spelling_decides: scan.read_attributes,
+        }
+    }
+
+    /// The language of a document already read, for a respelling of it. Its own text was not
+    /// searched, so it may hold anything.
+    pub(crate) fn settled(dialect: Dialect) -> Self {
+        Self {
+            dialect,
+            spelling_decides: true,
+        }
     }
 }
 
@@ -148,6 +176,8 @@ struct LangScan<'s> {
     no_lang_ahead_of: Option<usize>,
     /// The offsets an attribute was read from and led to no `lang`.
     failed: FxHashSet<usize>,
+    /// Whether a `<script` with whitespace behind it was read.
+    read_attributes: bool,
 }
 
 impl<'s> LangScan<'s> {
@@ -161,6 +191,7 @@ impl<'s> LangScan<'s> {
             bare_value: None,
             no_lang_ahead_of: None,
             failed: FxHashSet::default(),
+            read_attributes: false,
         }
     }
 
@@ -202,6 +233,7 @@ impl<'s> LangScan<'s> {
     /// language: the pattern's two ways to a `lang`, in its order.
     fn tag_lang(&mut self, name_end: usize) -> Option<bool> {
         let attributes = name_end + svelte_ws_width_at(self.source, name_end)?;
+        self.read_attributes = true;
         // Every reading needs a `>` behind the value.
         let close = self
             .tag_close
@@ -328,6 +360,16 @@ mod tests {
     const CASES: &[(&str, Option<(usize, bool)>)] = &[
         ("", None),
         ("<p>text</p>", None),
+        // The bare reading of `a` goes on ahead of a value its quoted reading has reached.
+        (
+            "<script z=\">\" a=\"b c=d lang=ts x\" e=f>",
+            Some((0, true)),
+        ),
+        // A comment opens in a stretch of text that holds no `<script`.
+        (
+            "<!--                                                                        <script lang=ts>--><script lang=js>",
+            Some((95, false)),
+        ),
         ("<script>let a;</script>", None),
         ("<script module></script>", None),
         ("<script lang=\"ts\">", Some((0, true))),

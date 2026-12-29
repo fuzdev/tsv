@@ -4,7 +4,9 @@
 use super::nodes::AttrGaps;
 use super::{
     FrozenSections, HoistedComments, HoistedSection, PrintOrder, Printer, RootPart, lifted_runs,
-    nodes, push_char_reference, root_sections, section_order::print_in_its_language, text,
+    nodes, push_char_reference, root_sections,
+    section_order::{Form, print_in_its_language},
+    text,
 };
 #[cfg(feature = "_internal_comment_check")]
 use crate::ast::SvelteView;
@@ -27,7 +29,7 @@ pub(crate) fn format_svelte_in(
     source: &str,
     arena: &DocArena,
 ) -> String {
-    print_in_its_language(parsed.root, |order| {
+    print_in_its_language(parsed.root, |form| {
         let line_breaks = LineBreaks::new(source, arena.take_line_breaks_scratch());
         format_root(
             parsed,
@@ -36,7 +38,7 @@ pub(crate) fn format_svelte_in(
             arena,
             TailRespell::Allow,
             LiftRuns::Allow,
-            Known::order(order),
+            Known::form(form),
         )
     })
 }
@@ -48,7 +50,7 @@ pub(crate) fn format_svelte_folded_in(
     folded: &tsv_lang::printing::FoldedSource<'_>,
     arena: &DocArena,
 ) -> String {
-    print_in_its_language(parsed.root, |order| {
+    print_in_its_language(parsed.root, |form| {
         let line_breaks = LineBreaks::of_folded(folded, arena.take_line_breaks_scratch());
         format_root(
             parsed,
@@ -57,7 +59,7 @@ pub(crate) fn format_svelte_folded_in(
             arena,
             TailRespell::Allow,
             LiftRuns::Allow,
-            Known::order(order),
+            Known::form(form),
         )
     })
 }
@@ -88,8 +90,8 @@ enum LiftRuns {
 
 /// What a caller of [`format_root`] already knows about the document it hands over.
 struct Known {
-    /// The order its parts print in.
-    order: PrintOrder,
+    /// The form it prints in.
+    form: Form,
     /// Its sections' freeze verdicts, which a rewrite carries over from the original: it moves
     /// sections past the comments a directive is read off.
     frozen: Option<FrozenSections>,
@@ -98,17 +100,17 @@ struct Known {
 }
 
 impl Known {
-    fn order(order: PrintOrder) -> Self {
+    fn form(form: Form) -> Self {
         Self {
-            order,
+            form,
             frozen: None,
             sections: None,
         }
     }
 
-    fn rewritten(order: PrintOrder, frozen: FrozenSections) -> Self {
+    fn rewritten(form: Form, frozen: FrozenSections) -> Self {
         Self {
-            order,
+            form,
             frozen: Some(frozen),
             sections: None,
         }
@@ -161,7 +163,11 @@ fn format_root<'a>(
         EmbedContext::default(),
         line_breaks,
     );
-    let order = known.order;
+    let Form {
+        order,
+        keeps_spelling,
+    } = known.form;
+    printer.keeps_language_spelling = keeps_spelling;
     printer
         .nested_raw_text_nesting
         .set(root.nested_raw_text_nesting);
@@ -189,7 +195,7 @@ fn format_root<'a>(
             if let Some(lifted) = printer.lifted_runs_source(root, &sections, order) {
                 drop(printer.into_string()); // parks the line-break scratch
                 let known = Known {
-                    order,
+                    form: known.form,
                     frozen: Some(frozen),
                     sections: Some(sections),
                 };
@@ -213,7 +219,7 @@ fn format_root<'a>(
                     LiftRuns::Declined => LiftRuns::Declined,
                     LiftRuns::Allow | LiftRuns::Lifted => LiftRuns::Lifted,
                 };
-                let known = Known::rewritten(order, frozen);
+                let known = Known::rewritten(known.form, frozen);
                 return format_respelled_tail(parsed, source, at, ch, arena, lift, known);
             }
         }
@@ -310,7 +316,7 @@ fn format_respelled_tail(
 /// the output's order and classifies them as the output's own next pass does; there is nothing
 /// left to check it against. The one thing it cannot carry is a section's freeze: a directive
 /// is read off what stands above the section, which the rewrite changes, so the original's
-/// verdict goes along with it, beside the order the rewrite wrote the runs in. The
+/// verdict goes along with it, beside the form whose order the rewrite wrote the runs in. The
 /// rewrite only moves source text and respells whitespace between two template nodes, so its
 /// parse is expected to fail only on the size limit (`Error`'s `SourceTooLarge`), which the few
 /// added line breaks can cross — nothing proves that. Whatever the failure, the original is then

@@ -67,6 +67,13 @@ pub struct PrinterInputs<'a> {
     /// the printer is over one. The printer's paren scan reads the source by it
     /// ([`operand_grammar`]), so it finds the `)` the parser did.
     pub dialect: Dialect,
+    /// Whether every string prints with its quotes as written. A Svelte document is read in the
+    /// language its first `<script … lang=…>` names, wherever in the text that stands and across
+    /// however many strings, so requoting one can change it (`'<script lang=\'ts\'>'`,
+    /// `'<script ' + 'lang=\'ts\'>'`): the embedder sets this on a print that follows one whose
+    /// output reads as the other language. Asked only of a string whose quotes would swap.
+    /// `false` everywhere else.
+    pub keeps_string_spelling: bool,
     /// Whether any comment in this document is a `format-ignore` directive.
     /// A document-level presence flag that short-circuits every entry of the
     /// format-ignore seam (`printer/ignore.rs`), which otherwise runs a range binary
@@ -120,6 +127,7 @@ impl<'a> PrinterInputs<'a> {
         PrinterInputs {
             source,
             dialect,
+            keeps_string_spelling: false,
             comments,
             view,
             line_table,
@@ -1746,6 +1754,8 @@ pub fn build_type_annotation_doc(
 /// the merge is a function of the source bytes, and an island's comments are a contiguous
 /// run of the host's — the print-once ledger, which the host registers from ITS merge,
 /// grades that agreement on every Svelte fixture.
+///
+/// `keeps_string_spelling` is [`PrinterInputs::keeps_string_spelling`].
 pub fn build_program_doc(
     arena: &DocArena,
     program: &Program,
@@ -1753,8 +1763,10 @@ pub fn build_program_doc(
     source: &str,
     line_table: LineTable<'_>,
     embed: EmbedContext,
+    keeps_string_spelling: bool,
 ) -> DocId {
     with_program_printer(arena, program, view, source, line_table, embed, |printer| {
+        printer.keeps_string_spelling = keeps_string_spelling;
         printer.build_program_doc(program)
     })
 }
@@ -1780,6 +1792,7 @@ pub fn build_program_body_doc(
     source: &str,
     line_table: LineTable<'_>,
     embed: EmbedContext,
+    keeps_string_spelling: bool,
 ) -> Option<DocId> {
     let program = &parsed.program;
     let (body, has_output) = with_program_printer(
@@ -1789,7 +1802,10 @@ pub fn build_program_body_doc(
         source,
         line_table,
         embed,
-        |printer| printer.build_program_body_doc(program),
+        |printer| {
+            printer.keeps_string_spelling = keeps_string_spelling;
+            printer.build_program_body_doc(program)
+        },
     );
     has_output.then_some(body)
 }

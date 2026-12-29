@@ -131,6 +131,9 @@ pub struct Root {
     /// its [`Program::dialect`](tsv_ts::ast::Program::dialect), TypeScript in a JavaScript
     /// document where its label says so. Not on the wire.
     pub dialect: tsv_ts::__private::Dialect,
+    /// Whether another spelling of the document could be read in the other language
+    /// (`DocumentLanguage::spelling_decides`), which is what makes the printer read its output's.
+    pub(crate) spelling_decides_language: bool,
 }
 
 /// A `{#snippet}` head's parameters as Svelte's parse shapes them: acorn's

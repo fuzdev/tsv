@@ -1,13 +1,13 @@
 // Svelte parser - main entry point for parsing .svelte files
 
 use crate::ast::*;
+use crate::language::DocumentLanguage;
 use crate::lexer::TokenKind;
 use crate::parser::element::{ElementParent, RootOnlyMetaTag};
 use crate::whitespace::{is_svelte_ws, skip_svelte_ws, svelte_ws_width_at};
 use tsv_lang::source_scan::{OperandGrammar, TriviaProfile, skip_template_literal, skip_trivia};
 use tsv_lang::store::{Run, flush_run};
 use tsv_lang::{Error, Span};
-use tsv_ts::__private::Dialect;
 
 // Module declarations
 mod attribute;
@@ -40,7 +40,7 @@ pub(crate) use expression_tag::scan_to_matching_brace;
 /// by their own drivers.
 pub(crate) fn parse_svelte(
     source: &str,
-    dialect: Dialect,
+    language: DocumentLanguage,
     stores: &mut SvelteStores,
 ) -> Result<Root, Error> {
     #[cfg(debug_assertions)]
@@ -49,7 +49,7 @@ pub(crate) fn parse_svelte(
         "a parse began over an open list frame"
     );
     let outcome =
-        SvelteParser::new(source, dialect, stores).and_then(|mut parser| parser.parse_root());
+        SvelteParser::new(source, language, stores).and_then(|mut parser| parser.parse_root());
     if outcome.is_err() {
         stores.own.clear_scratch();
     } else {
@@ -230,7 +230,8 @@ impl<'a> SvelteParser<'a> {
             snippet_wire_parameters,
             holds_nested_raw_text: self.holds_nested_raw_text,
             nested_raw_text_nesting: self.nested_raw_text_nesting,
-            dialect: self.dialect,
+            dialect: self.language.dialect,
+            spelling_decides_language: self.language.spelling_decides,
         })
     }
 

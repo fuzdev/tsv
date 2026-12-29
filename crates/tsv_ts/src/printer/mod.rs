@@ -308,6 +308,7 @@ pub(crate) enum ArrowChainContext {
 }
 
 /// Printer state for building output
+#[expect(clippy::struct_excessive_bools)] // independent document-level flags, not a state machine
 pub(crate) struct Printer<'a> {
     /// Output buffer
     buffer: OutputBuffer,
@@ -326,6 +327,9 @@ pub(crate) struct Printer<'a> {
     /// The language the printed nodes were parsed in (`PrinterInputs::dialect`), which the
     /// paren scan reads the source by ([`Self::find_closing_paren`]).
     pub(crate) dialect: crate::dialect::Dialect,
+    /// Whether every string keeps its quotes
+    /// (`PrinterInputs::keeps_string_spelling`).
+    pub(crate) keeps_string_spelling: bool,
     /// Whether any comment in this document is owned by a node (`owned_by_node`).
     /// Document-level presence flag (from `PrinterInputs`), computed once per document
     /// — never here, per that field's doc (the `.svelte` per-`{expr}` trap). Gates the
@@ -1092,6 +1096,7 @@ impl<'a> Printer<'a> {
             comments: inputs.comments,
             view: inputs.view,
             dialect: inputs.dialect,
+            keeps_string_spelling: inputs.keeps_string_spelling,
             has_owned_comments: inputs.has_owned_comments,
             has_format_ignore: inputs.has_format_ignore,
             program_start: 0,

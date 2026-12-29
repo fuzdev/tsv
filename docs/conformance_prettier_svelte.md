@@ -961,6 +961,36 @@ and both formatters agree there.
 
 - `{#each as {}}` empty pattern — [destructure_empty](../tests/fixtures/svelte/blocks/each/destructure_empty_prettier_divergence/)
 
+## Svelte: the spelling that decides the document's language
+
+**◆prettier_bug.** Svelte reads a component as TypeScript or as JavaScript by the first
+`<script … lang=…>` its regex finds in the raw text, wherever that stands. Two spellings of one
+document can so name two languages, and prettier's may be the other one. Where tsv's ordinary print
+would be read in the other language, it keeps the author's spelling of what can decide it: the
+quotes of every string in the scripts and the template, and, whole, each tag's attributes and each
+`<style>` body that hold a `<script` or a `lang`. Every one is kept, not only the one that decides,
+since the match runs on from a `<script ` to the next `>` through whatever strings, attributes and
+sections stand between. In every other document each prints as usual.
+
+tsv asks for the language after it turns every line ending into LF, where Svelte's regex sees the
+CR and the LF of a CRLF as two characters. The two can so read one CRLF document apart: where a tag
+opens on an attribute that starts with `=` right behind the CRLF and holds a `>` in a quoted value
+(`<script⏎=b a=">" lang="ts">`, in a string), Svelte finds the `lang` and tsv does not.
+
+Some documents no such print keeps. The output is then the ordinary one, read in the other
+language, and a second format may move it again. They name the language by text that prints apart
+even so, such as code (`s = '<script ';lang="ts";`), markup text whose line breaks reflow, or a bare
+value in front of a `/>` (`<Comp title="<script " lang=ts/>`); or by a match that runs on from one
+part of the component into another that no order of the sections keeps beside it, as over a `<style>`
+written between two template nodes. A `<!--` in a string or a CSS comment, with no `-->` after it in
+the same one, does it too: it hides the text up to the document's next `-->`, which another order of
+the sections can move. Such a document costs several prints, one for each order tsv tries with and
+without the author's spelling.
+
+- A line break behind a bare value — [script/lang_value_line_break](../tests/fixtures/svelte/script/lang_value_line_break_prettier_divergence/)
+- A `<script lang=…>` in a string — [script/lang_in_string](../tests/fixtures/svelte/script/lang_in_string_prettier_divergence/)
+- One put together from several strings — [script/lang_across_strings](../tests/fixtures/svelte/script/lang_across_strings_prettier_divergence/)
+
 ## Svelte: comparisons in a `<script>` with no `lang="ts"`
 
 **◆prettier_bug.** Svelte reads a document as TypeScript only where its first `<script>` with a

@@ -388,6 +388,7 @@ impl<'a> Printer<'a> {
     pub(in crate::printer) fn build_string_literal_doc(&self, lit: &ast::Literal) -> DocId {
         match string_literal_prints_verbatim(lit, self.source) {
             Some(plain) => self.verbatim_literal_doc(lit.span, plain),
+            None if self.keeps_string_spelling => self.d().source_span(lit.span, self.source),
             None => self
                 .d()
                 .text_pooled(&rebuild_string_literal(lit, self.source)),

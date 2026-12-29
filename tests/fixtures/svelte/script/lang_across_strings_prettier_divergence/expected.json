@@ -1,0 +1,311 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 141,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Text",
+				"start": 109,
+				"end": 111,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "ExpressionTag",
+				"start": 111,
+				"end": 134,
+				"expression": {
+					"type": "CallExpression",
+					"start": 112,
+					"end": 133,
+					"callee": {
+						"type": "Identifier",
+						"start": 112,
+						"end": 114,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "BinaryExpression",
+							"start": 115,
+							"end": 120,
+							"left": {
+								"type": "Identifier",
+								"start": 115,
+								"end": 116,
+								"name": "a"
+							},
+							"operator": "<",
+							"right": {
+								"type": "Identifier",
+								"start": 119,
+								"end": 120,
+								"name": "b"
+							}
+						},
+						{
+							"type": "BinaryExpression",
+							"start": 122,
+							"end": 132,
+							"left": {
+								"type": "Identifier",
+								"start": 122,
+								"end": 123,
+								"name": "c"
+							},
+							"operator": ">",
+							"right": {
+								"type": "SequenceExpression",
+								"start": 127,
+								"end": 131,
+								"expressions": [
+									{
+										"type": "Identifier",
+										"start": 127,
+										"end": 128,
+										"name": "a"
+									},
+									{
+										"type": "Identifier",
+										"start": 130,
+										"end": 131,
+										"name": "b"
+									}
+								]
+							}
+						}
+					],
+					"optional": false
+				}
+			},
+			{
+				"type": "Text",
+				"start": 134,
+				"end": 135,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "ExpressionTag",
+				"start": 135,
+				"end": 140,
+				"expression": {
+					"type": "Identifier",
+					"start": 136,
+					"end": 139,
+					"name": "tag"
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 109,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 100,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 10,
+					"end": 48,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 14,
+							"end": 47,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 14,
+								"end": 36,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 16,
+										"end": 17,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 16,
+											"end": 17,
+											"name": "a"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 16,
+											"end": 17,
+											"name": "a"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 19,
+										"end": 20,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 19,
+											"end": 20,
+											"name": "b"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 19,
+											"end": 20,
+											"name": "b"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 22,
+										"end": 23,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 22,
+											"end": 23,
+											"name": "c"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 22,
+											"end": 23,
+											"name": "c"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 25,
+										"end": 27,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 25,
+											"end": 27,
+											"name": "fn"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 25,
+											"end": 27,
+											"name": "fn"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 29,
+										"end": 34,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 29,
+											"end": 34,
+											"name": "attrs"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 29,
+											"end": 34,
+											"name": "attrs"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 39,
+								"end": 47,
+								"callee": {
+									"type": "Identifier",
+									"start": 39,
+									"end": 45,
+									"name": "$props"
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					],
+					"kind": "let"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 50,
+					"end": 99,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 56,
+							"end": 98,
+							"id": {
+								"type": "Identifier",
+								"start": 56,
+								"end": 59,
+								"name": "tag"
+							},
+							"init": {
+								"type": "BinaryExpression",
+								"start": 62,
+								"end": 98,
+								"left": {
+									"type": "BinaryExpression",
+									"start": 62,
+									"end": 80,
+									"left": {
+										"type": "Literal",
+										"start": 62,
+										"end": 72,
+										"value": "<script ",
+										"raw": "'<script '"
+									},
+									"operator": "+",
+									"right": {
+										"type": "Identifier",
+										"start": 75,
+										"end": 80,
+										"name": "attrs"
+									}
+								},
+								"operator": "+",
+								"right": {
+									"type": "Literal",
+									"start": 83,
+									"end": 98,
+									"value": " lang='ts'>",
+									"raw": "' lang=\\'ts\\'>'"
+								}
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}

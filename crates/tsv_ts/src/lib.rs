@@ -648,13 +648,13 @@ fn with_program_printer<R>(
     source: &str,
     line_table: LineTable<'_>,
     embed: EmbedContext,
-    build: impl FnOnce(&printer::Printer<'_>) -> R,
+    build: impl FnOnce(&mut printer::Printer<'_>) -> R,
 ) -> R {
     let comments = tsv_lang::merge_nestled_block_comments(source, view.comments(program.comments));
     let inputs = PrinterInputs::for_document(source, &comments, view, line_table, program.dialect);
     let mut printer = make_doc_printer(arena, &inputs, embed);
     printer.program_start = program.span.start;
-    build(&printer)
+    build(&mut printer)
 }
 
 /// Printer buffer-population sampling for `tsv_debug buffer_sizes`. Behind the

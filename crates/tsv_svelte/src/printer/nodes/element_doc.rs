@@ -15,7 +15,7 @@ use super::fragment_doc::LeadingEdge;
 use crate::ast::{self, FragmentNode};
 use crate::printer::Printer;
 use crate::printer::classification::element::has_raw_content;
-use crate::whitespace::is_collapsible_ws_char;
+use crate::whitespace::{is_collapsible_ws_char, is_svelte_ws};
 use smallvec::{SmallVec, smallvec};
 use tsv_lang::Span;
 use tsv_lang::doc::{DocBuf, arena::DocId};
@@ -196,7 +196,8 @@ pub(super) struct ElementAttrsDoc {
 /// answers whether the `>` may share the list's last line at all.
 #[derive(Clone, Copy, Default)]
 pub(in crate::printer) struct AttrListEmission {
-    /// Whether the emitted list ends on a `//`, so nothing may share its line.
+    /// Whether nothing may share the emitted list's last line: it ends on a `//`, or, in a list
+    /// printed as written, on an unquoted value the `>` can't stand against.
     pub(in crate::printer) ends_with_line_comment: bool,
 }
 
@@ -1231,6 +1232,7 @@ impl<'a> Printer<'a> {
         if kind
             .lang()
             .is_frozen(self.svelte, element.attributes, self.source)
+            || (matches!(kind, RawTextKind::Style) && self.keeps_spelling(text.raw_span))
         {
             // `raw_span`, not `span`: what rides out is the author's own bytes. The two
             // coincide on a raw-text `Text` (no decode), and naming the raw one says so.
@@ -1383,6 +1385,7 @@ impl<'a> Printer<'a> {
             self.source,
             self.line_table(),
             tsv_lang::EmbedContext::line_owning(),
+            self.keeps_language_spelling,
         )
     }
 
@@ -1526,6 +1529,11 @@ impl<'a> Printer<'a> {
             open_tag_end,
             claimed,
         } = gaps;
+        let window = Span::new(first_range_start, open_tag_end);
+        if self.keeps_spelling(window) {
+            debug_assert!(claimed.is_none(), "a kept list prints its `this` itself");
+            return self.push_written_attrs(docs, window);
+        }
         // The gap probes below all go through this, so the claim is honored once here
         // rather than at each of the sites.
         let gap_comments = |start: u32, end: u32| {
@@ -1578,6 +1586,49 @@ impl<'a> Printer<'a> {
             self.push_attr_comment_docs(docs, gap_comments(gap_start(attrs.len()), open_tag_end));
         AttrListEmission {
             ends_with_line_comment: trailing.ends_with_line_comment,
+        }
+    }
+
+    /// Push the attribute list in `window`, from the tag's name to its `>`, as written, comments
+    /// and all: the print that keeps what names the document's language
+    /// ([`Self::keeps_spelling`]).
+    ///
+    /// The `/` of a self-closing tag is the layout's to print; the one a block comment glued to
+    /// the `>` ends on (`/* c */>`) is the comment's, and one right behind an `=` (`href=/>`) is a
+    /// value. The whitespace before either is the
+    /// layout's own too, but for two facts, and in both the `>` takes a line of its own: an
+    /// unquoted value runs on past any but a space (`lang=ts⏎>` is not `ts`), and one that ends
+    /// on a `/` (`href=/a/ >`) would close the tag with a `>` glued to it.
+    fn push_written_attrs(&self, docs: &mut DocBuf, window: Span) -> AttrListEmission {
+        let d = self.d();
+        let text = window.text(self.source);
+        let comment_ends_at = |end: u32| {
+            self.comments
+                .binary_search_by_key(&end, |comment| comment.span.end)
+                .is_ok()
+        };
+        // A `/` ahead of the `>` closes the tag, but for two: the one a comment ends on, and one
+        // that opens a value (`href=/>` is the value `/`).
+        let list = match text.strip_suffix('/') {
+            Some(list) if !comment_ends_at(window.end) => {
+                let head = list.trim_end_matches(is_svelte_ws);
+                let opens_value =
+                    head.ends_with('=') && !comment_ends_at(window.start + head.len() as u32);
+                if opens_value { text } else { list }
+            }
+            _ => text,
+        };
+        let written = list.trim_end_matches(is_svelte_ws);
+        let end = window.start + written.len() as u32;
+        docs.push(d.source_span(Span::new(window.start, end), self.source));
+        let runs_on = list[written.len()..].contains(|c| c != ' ');
+        let value_ends_on_slash = written.ends_with('/') && !comment_ends_at(end);
+        let own_line = runs_on || value_ends_on_slash;
+        if own_line {
+            docs.push(d.break_parent());
+        }
+        AttrListEmission {
+            ends_with_line_comment: own_line,
         }
     }
 
