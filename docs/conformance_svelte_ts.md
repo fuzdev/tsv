@@ -1290,8 +1290,8 @@ document** — the first `<script>` that names a `lang` sets `parser.ts`, and on
 value is `ts` — and every reader keys on that flag: a plain `<script>` goes to vanilla acorn,
 the snippet reader matches `<` only under `parser.ts`, the block readers hand a typed binding to
 plain acorn, and the expression readers refuse `as` / `satisfies` / `!` / `<T>x`. tsv's
-Svelte parser does not carry the document flag (nor does its wire writer, which emits one
-module shape either way), so it accepts TypeScript in **every** island of a no-`ts`
+Svelte parser reads the same flag and hands it to every island's parse, but no grammar rule
+asks it (nor does the wire writer, which emits one module shape either way), so tsv accepts TypeScript in **every** island of a no-`ts`
 document — the script itself, `{#snippet}` heads (generics and typed params),
 `{#each}` / `{#await}` typed bindings, an `as` / `satisfies` assertion in an `{#each}` or
 `{#await}` head, `{@const}` annotations, casts in expression tags, attribute values and
@@ -1303,7 +1303,7 @@ failures at once — [script/no_lang_typescript](../tests/fixtures/svelte/script
 
 **Tracked, not sanctioned.** Svelte's verdict is the drop-in target and a document with
 no `ts` flag is JS; the fixture is the ledger entry that keeps the over-acceptance
-visible until the parser threads the document flag, at which point it fails and converts
+visible until the grammar reads the document flag, at which point it fails and converts
 to an `input_invalid_*` case. It is the parser-level twin of the over-acceptance
 `tsv_svelte_compile` refuses at the compile level ("TypeScript in a document with no `ts`
 flag"), and one class across every TS-bearing position rather than a snippet bug. On the
@@ -1325,7 +1325,7 @@ way round. Svelte reads an `{#each}` head as one expression and keeps a `Sequenc
 as the iterable only when an `as` follows it, so `{#each a, b as item}` iterates `a, b` in a
 JS document — and in a `ts` one acorn-typescript reads `b as item` as an assertion, no `as`
 is left, the sequence unwinds to `a` with `b` as the index, and the stray `as` is rejected.
-tsv's head reader has no document flag either, so it reads the JS document's head in both;
+tsv's head reader asks no document flag either, so it reads the JS document's head in both;
 the printed form, `{#each (a, b) as item}`, is accepted by Svelte in both and read the same
 way. Prettier rejects the bare `ts` head with Svelte, and a bare head is no format fixed
 point, so no fixture input can carry it: the acceptance and its printed form are pinned in

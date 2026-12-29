@@ -19,8 +19,8 @@
 //! variant's, else the fewest):
 //! every key is a field of it (`EXTRA`), in its field order (`ORDER`); every field the
 //! entry requires on this wire, in this document's dialect, is there and every one it rules out
-//! is not (`PRESENCE` — the dialect is vanilla acorn's in a Svelte component whose first
-//! `lang`-bearing script is not `lang="ts"`, as Svelte's `this.ts` decides it); every value is
+//! is not (`PRESENCE` — the dialect is vanilla acorn's in a Svelte component Svelte
+//! reads as JavaScript, `Root::dialect`); every value is
 //! one of the field's kinds — a string, a number, a boolean, an object, a list of them, `null`
 //! only where the field is nullable (`VALUE`); a `loc` carries `character` only where its field
 //! says it may; a string keeps its class's promise where a position can tell (`STRING`,
@@ -1033,39 +1033,6 @@ fn string_class_problem(
     }
 }
 
-/// Whether a Svelte document's wire is vanilla acorn's: its first top-level script (in source
-/// order) carrying a `lang` decides, and only `lang="ts"` is TypeScript, its RAW text (an entity
-/// spelling decodes to `ts` and still is not) — Svelte's own `this.ts` rule (its parser's choice
-/// of acorn vs acorn-typescript); the writer emits one module shape, so this decides only the
-/// TypeScript-only fields' `vanilla_acorn` claims.
-fn svelte_is_vanilla(root: &Node) -> bool {
-    let mut scripts: Vec<&Node> = ["module", "instance"]
-        .iter()
-        .filter_map(|key| root.field(key))
-        .collect();
-    scripts.sort_by(|a, b| {
-        let start = |n: &Node| match n.field("start") {
-            Some(Node::Num(v)) => *v,
-            _ => f64::INFINITY,
-        };
-        start(a).total_cmp(&start(b))
-    });
-    for script in scripts {
-        let Some(Node::Array(attributes)) = script.field("attributes") else {
-            continue;
-        };
-        let lang = attributes
-            .iter()
-            .find(|a| a.str_field("name") == Some("lang"));
-        if let Some(lang) = lang {
-            let ts = matches!(lang.field("value"), Some(Node::Array(parts))
-                if parts.len() == 1 && parts[0].str_field("raw") == Some("ts"));
-            return !ts;
-        }
-    }
-    true
-}
-
 //
 // The oracle's child-bearing order.
 //
@@ -1369,8 +1336,11 @@ impl SchemaAuditCommand {
                             continue;
                         }
                     };
-                    let vanilla =
-                        matches!(parsed, ParsedInput::Svelte(_)) && svelte_is_vanilla(&node);
+                    // Svelte's own `this.ts` rule, its parser's choice of acorn or
+                    // acorn-typescript. The writer emits one module shape, so this decides only
+                    // the TypeScript-only fields' `vanilla_acorn` claims.
+                    let vanilla = matches!(&parsed, ParsedInput::Svelte(ast)
+                        if ast.root.dialect == tsv_ts::__private::Dialect::Js);
                     let doc = Doc {
                         path: &relative,
                         source: &units,

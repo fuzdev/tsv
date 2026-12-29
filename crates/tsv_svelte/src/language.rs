@@ -23,15 +23,18 @@ use crate::whitespace::{is_svelte_ws, name_run_end, skip_svelte_ws, svelte_ws_wi
 use smallvec::{SmallVec, smallvec};
 use tsv_lang::FxHashSet;
 use tsv_lang::swar::next_byte_of;
+use tsv_ts::__private::Dialect;
 
-/// Whether Svelte reads the whole of `source` as TypeScript: every script and every template
+/// The language Svelte reads the whole of `source` in: every script and every template
 /// expression, whatever its own `<script>` says.
 ///
 /// Costs one search for `<` up to the first script that names a language, which is most often
 /// the document's first tag; a document that names none is searched to its end.
-pub(crate) fn reads_as_typescript(source: &str) -> bool {
-    let first = LangScan::new(source).first_script_lang();
-    first.is_some_and(|lang| lang.ts)
+pub(crate) fn document_dialect(source: &str) -> Dialect {
+    match LangScan::new(source).first_script_lang() {
+        Some(ScriptLang { ts: true, .. }) => Dialect::Ts,
+        _ => Dialect::Js,
+    }
 }
 
 /// The first `<script … lang=…>` of a text ([module docs](self)).
@@ -314,7 +317,7 @@ impl<'s> LangScan<'s> {
 
 #[cfg(test)]
 mod tests {
-    use super::{LangScan, ScriptLang};
+    use super::{Dialect, LangScan, ScriptLang};
 
     fn first_script_lang(source: &str) -> Option<ScriptLang> {
         LangScan::new(source).first_script_lang()
@@ -397,6 +400,38 @@ mod tests {
         ("<script a=\"b c=d>\" lang=ts>", Some((0, true))),
         ("<script a=\"b c=d >\" lang=ts>", Some((0, true))),
     ];
+
+    /// Every parse of a document's TypeScript is handed the document's language, whichever
+    /// script names it.
+    #[test]
+    fn a_documents_scripts_are_parsed_in_its_own_language() {
+        for (source, dialect) in [
+            ("<script>let a;</script>", Dialect::Js),
+            ("<script lang=\"js\">let a;</script>", Dialect::Js),
+            ("<script lang=\"ts\">let a;</script>", Dialect::Ts),
+            (
+                "<script>let a;</script><script module lang=\"ts\">let b;</script>",
+                Dialect::Ts,
+            ),
+            (
+                "<script lang=\"js\">let a;</script><script module lang=\"ts\">let b;</script>",
+                Dialect::Js,
+            ),
+            (
+                "<p><script lang=\"ts\">let c;</script></p><script lang=\"js\">let a;</script>",
+                Dialect::Ts,
+            ),
+        ] {
+            let parsed = crate::__private::parse(source).expect(source);
+            assert_eq!(parsed.root.dialect, dialect, "{source}");
+            for script in [&parsed.root.instance, &parsed.root.module]
+                .into_iter()
+                .flatten()
+            {
+                assert_eq!(script.content.dialect, dialect, "{source}");
+            }
+        }
+    }
 
     #[test]
     fn matches_what_sveltes_pattern_does() {

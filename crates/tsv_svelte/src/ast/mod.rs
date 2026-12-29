@@ -126,6 +126,10 @@ pub struct Root {
     /// parse is held to the same document-wide depth budget as every island the parser
     /// read (`tsv_lang::DepthBudget`). The parser leaves those bodies as raw text.
     pub(crate) nested_raw_text_nesting: u32,
+    /// The language the document's scripts and template expressions were read in. Svelte
+    /// decides it once for the whole document, off its raw text ([`crate::language`]). Not on
+    /// the wire.
+    pub dialect: tsv_ts::__private::Dialect,
 }
 
 /// A `{#snippet}` head's parameters as Svelte's parse shapes them: acorn's
@@ -1592,6 +1596,21 @@ fn lang_attribute<'s>(
         }
     }
     type_value
+}
+
+/// The language a `<script>` nested in the markup is written in, off its own `lang` / `type`.
+///
+/// The document's language is no answer for it: Svelte reads no nested body, only sends it to
+/// the page, so what the document's scripts are written in says nothing about this one.
+pub(crate) fn nested_script_dialect(
+    view: SvelteView<'_>,
+    attributes: Run<AttributeNode>,
+    source: &str,
+) -> tsv_ts::__private::Dialect {
+    match lang_attribute(view, attributes, source).as_deref() {
+        Some("ts" | "typescript") => tsv_ts::__private::Dialect::Ts,
+        _ => tsv_ts::__private::Dialect::Js,
+    }
 }
 
 /// A position that carries an embedded body the printer either formats or freezes — the only

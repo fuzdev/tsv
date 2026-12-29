@@ -2742,9 +2742,9 @@ forms included — `loc_wires`' document set, each at the fixture's goal):
 - **Every object conforms to one of them**: each key a field of the entry (`EXTRA`), in the field
   order (`ORDER`); each field the entry requires on this wire, in this document's dialect,
   present and each it rules out absent (`PRESENCE` — the dialect is vanilla acorn's in a Svelte
-  component whose first `lang`-bearing script is not `lang="ts"` by its raw text, Svelte's own
-  `this.ts` rule, and it decides only the TypeScript-only fields' `vanilla_acorn` claims: the
-  module nodes take one shape in both); each value one of the field's kinds, `null` only where
+  component Svelte reads as JavaScript (`Root::dialect`, its own `this.ts` rule), and it decides
+  only the TypeScript-only fields' `vanilla_acorn` claims: the module nodes take one shape in
+  both); each value one of the field's kinds, `null` only where
   nullable (`VALUE`), a `loc` carrying `character` only where its field says so; a string true
   to its class (`STRING`) — an `own` one the node's own span of the source, a `slice` one a
   range of the source within the nearest positioned object around it, a `keyword` one among its

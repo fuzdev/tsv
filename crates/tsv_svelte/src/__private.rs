@@ -14,6 +14,7 @@ pub use crate::html::{is_mathml_element, is_svg_element, preserves_whitespace};
 /// The Svelte compiler's collapsible-whitespace class and a text's edge run, which
 /// `tsv_debug`'s audits read — the crate's own `whitespace` module.
 pub use crate::whitespace::{is_collapsible_ws_char, text_edge_ws};
+use tsv_ts::__private::Dialect;
 use tsv_ts::ast::AstStores;
 
 /// Parse a document the format path folded (`tsv_lang::printing::normalize_carriage_returns`)
@@ -189,8 +190,25 @@ pub fn parse(source: &str) -> Result<ParsedSvelte> {
 
 /// [`parse`] into a caller's `stores`, for a warm path that keeps them across documents.
 pub fn parse_into(source: &str, stores: &mut SvelteStores) -> Result<Root> {
+    parse_in_dialect_into(source, None, stores)
+}
+
+/// [`parse`] of a document whose language is settled: a respelling of one already parsed, which
+/// the language of the original is handed on to rather than read off its new text.
+pub(crate) fn parse_in_dialect(source: &str, dialect: Dialect) -> Result<ParsedSvelte> {
+    parsed(|stores| parse_in_dialect_into(source, Some(dialect), stores))
+}
+
+/// Parse `source` in `dialect`, or in the one it names where there is none to hand on.
+fn parse_in_dialect_into(
+    source: &str,
+    dialect: Option<Dialect>,
+    stores: &mut SvelteStores,
+) -> Result<Root> {
     Error::ensure_source_fits(source)?;
-    parser::parse_svelte(source, stores).map_err(|e| e.with_context(source, WIRE_COORDINATES))
+    let dialect = dialect.unwrap_or_else(|| language::document_dialect(source));
+    parser::parse_svelte(source, dialect, stores)
+        .map_err(|e| e.with_context(source, WIRE_COORDINATES))
 }
 
 /// [`crate::parse_imports`] into a caller's `stores`, for a warm path that keeps them across

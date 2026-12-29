@@ -89,6 +89,9 @@ pub(super) struct SvelteParser<'a> {
     /// The deepest markup nesting a nested raw-text element was read at — the depth the
     /// printer's own parse of its body starts from ([`ast::Root::nested_raw_text_nesting`]).
     pub(super) nested_raw_text_nesting: u32,
+    /// The language every island of the document is read in ([`crate::language`]), known before
+    /// the first one is.
+    pub(super) dialect: Dialect,
     /// The document's depth count against `tsv_lang`'s nesting limit ([`DepthBudget`]):
     /// the markup's own nesting, which every embedded TypeScript or CSS parse starts from
     /// ([`Self::island_nesting`]), so the budget is document-wide — markup and islands
@@ -197,7 +200,11 @@ fn id_continue_run_end(s: &str, from: usize) -> usize {
 }
 
 impl<'a> SvelteParser<'a> {
-    pub(super) fn new(source: &'a str, stores: &'a mut SvelteStores) -> Result<Self, Error> {
+    pub(super) fn new(
+        source: &'a str,
+        dialect: Dialect,
+        stores: &'a mut SvelteStores,
+    ) -> Result<Self, Error> {
         let mut lexer = Lexer::new(source);
         let mut current = Token {
             kind: TokenKind::Eof,
@@ -223,6 +230,7 @@ impl<'a> SvelteParser<'a> {
             root_only_meta_tags_seen: 0,
             holds_nested_raw_text: false,
             nested_raw_text_nesting: 0,
+            dialect,
             depth: DepthBudget::at(0),
         })
     }
@@ -363,7 +371,7 @@ impl<'a> SvelteParser<'a> {
     pub(super) fn island_host(&self) -> IslandHost {
         IslandHost {
             nesting: self.island_nesting(),
-            dialect: Dialect::Ts,
+            dialect: self.dialect,
         }
     }
 

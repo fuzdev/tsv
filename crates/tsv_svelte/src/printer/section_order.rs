@@ -19,18 +19,16 @@
 
 use super::{HoistedSection, PrintOrder, RootPart};
 use crate::ast;
-use crate::language::reads_as_typescript;
+use crate::language::document_dialect;
 
-/// `root`, read from `source`, printed in the first order that keeps its language, by `print`; in
-/// the canonical one where none does.
+/// `root` printed in the first order that keeps its language, by `print`; in the canonical one
+/// where none does.
 pub(super) fn print_in_its_language(
     root: &ast::Root,
-    source: &str,
     mut print: impl FnMut(PrintOrder) -> String,
 ) -> String {
     let canonical = print(PrintOrder::CANONICAL);
-    let typescript = reads_as_typescript(source);
-    let keeps_language = |printed: &str| reads_as_typescript(printed) == typescript;
+    let keeps_language = |printed: &str| document_dialect(printed) == root.dialect;
     if keeps_language(&canonical) {
         return canonical;
     }

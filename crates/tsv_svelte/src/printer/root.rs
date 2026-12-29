@@ -27,7 +27,7 @@ pub(crate) fn format_svelte_in(
     source: &str,
     arena: &DocArena,
 ) -> String {
-    print_in_its_language(parsed.root, source, |order| {
+    print_in_its_language(parsed.root, |order| {
         let line_breaks = LineBreaks::new(source, arena.take_line_breaks_scratch());
         format_root(
             parsed,
@@ -48,7 +48,7 @@ pub(crate) fn format_svelte_folded_in(
     folded: &tsv_lang::printing::FoldedSource<'_>,
     arena: &DocArena,
 ) -> String {
-    print_in_its_language(parsed.root, folded.text(), |order| {
+    print_in_its_language(parsed.root, |order| {
         let line_breaks = LineBreaks::of_folded(folded, arena.take_line_breaks_scratch());
         format_root(
             parsed,
@@ -274,7 +274,7 @@ fn format_respelled_tail(
     push_char_reference(&mut respelled, ch);
     respelled.push_str(&source[at + ch.len_utf8()..]);
 
-    match crate::__private::parse(&respelled) {
+    match crate::__private::parse_in_dialect(&respelled, parsed.root.dialect) {
         Ok(respelled_root) => {
             let line_breaks = LineBreaks::new(&respelled, arena.take_line_breaks_scratch());
             format_root(
@@ -322,7 +322,7 @@ fn format_lifted_runs(
     tail: TailRespell,
     known: Known,
 ) -> String {
-    match crate::__private::parse(lifted) {
+    match crate::__private::parse_in_dialect(lifted, parsed.root.dialect) {
         Ok(lifted_root) => {
             let line_breaks = LineBreaks::new(lifted, arena.take_line_breaks_scratch());
             format_root(

@@ -19,7 +19,7 @@ use crate::whitespace::is_collapsible_ws_char;
 use smallvec::{SmallVec, smallvec};
 use tsv_lang::Span;
 use tsv_lang::doc::{DocBuf, arena::DocId};
-use tsv_ts::__private::{Dialect, IslandHost};
+use tsv_ts::__private::IslandHost;
 use tsv_ts::ast::{AstStores, ParsedTs};
 
 /// How content relates to an element boundary (opening or closing tag)
@@ -1268,7 +1268,15 @@ impl<'a> Printer<'a> {
         let host_nesting = self.nested_raw_text_nesting.get();
         let body = match kind {
             RawTextKind::Script => {
-                self.parse_nested_script_body_doc(&content, base_offset, host_nesting)
+                let host = IslandHost {
+                    nesting: host_nesting,
+                    dialect: ast::nested_script_dialect(
+                        self.svelte,
+                        element.attributes,
+                        self.source,
+                    ),
+                };
+                self.parse_nested_script_body_doc(&content, base_offset, host)
             }
             RawTextKind::Style => {
                 self.parse_nested_style_body_doc(&content, base_offset, host_nesting)
@@ -1324,7 +1332,7 @@ impl<'a> Printer<'a> {
     }
 
     /// The body doc of a `<script>` nested in markup, from its text: the body parsed at
-    /// `base_offset` under `host_nesting` and handed to
+    /// `base_offset` under `host` and handed to
     /// [`Printer::build_nested_script_body_doc`]. `None` when it does not parse or prints
     /// nothing.
     ///
@@ -1337,12 +1345,8 @@ impl<'a> Printer<'a> {
         &self,
         content: &str,
         base_offset: usize,
-        host_nesting: u32,
+        host: IslandHost,
     ) -> Option<DocId> {
-        let host = IslandHost {
-            nesting: host_nesting,
-            dialect: Dialect::Ts,
-        };
         let mut stores = AstStores::new();
         let program =
             tsv_ts::__private::parse_embedded(content, base_offset, host, &mut stores).ok()?;
