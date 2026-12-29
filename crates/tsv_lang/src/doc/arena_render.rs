@@ -52,7 +52,9 @@ pub(super) struct RenderCtx<'a> {
 /// correct only because that probe CANNOT be laid flat there, so a probe that *fits*
 /// withdraws the state: the fallback layout it would have stolen is the settled form.
 /// A when-fits gate is the converse: the state puts its value on that line, past a
-/// break no fits walk measures beyond, so the probe is the measurement. A
+/// break no fits walk measures beyond, so the probe is the measurement. An own-line gate
+/// ([`GateAdmit::OwnLineOverflows`]) is a never-fits gate whose line sits at the group's own
+/// level, where the fallback closes the part it broke out. A
 /// [`GateAdmit::Never`] state is never admitted (it is a final, measure-only
 /// state — [`fallback_group_state`]).
 ///
@@ -82,8 +84,8 @@ fn admissible_group_state(
         admit,
     } = &nodes[state.index()]
     {
-        let probe_fits = || {
-            let fresh_pos = line_start_column(indent.indented(), ctx.render);
+        let probe_fits = |line: RenderIndent| {
+            let fresh_pos = line_start_column(line, ctx.render);
             arena_fits_with_lookahead(
                 ctx.arena,
                 *probe,
@@ -94,8 +96,9 @@ fn admissible_group_state(
             )
         };
         let admitted = match admit {
-            GateAdmit::ProbeOverflows => !probe_fits(),
-            GateAdmit::ProbeFits => probe_fits(),
+            GateAdmit::ProbeOverflows => !probe_fits(indent.indented()),
+            GateAdmit::OwnLineOverflows => !probe_fits(indent),
+            GateAdmit::ProbeFits => probe_fits(indent.indented()),
             GateAdmit::Never => false,
         };
         if !admitted {

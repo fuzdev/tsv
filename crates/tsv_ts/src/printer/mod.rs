@@ -477,6 +477,11 @@ pub(crate) struct Printer<'a> {
     /// whose span holds the assumed position, which is what keeps the chain share sound under
     /// it ([`Self::chain_share_key`]).
     pub(crate) assumed_break: Cell<Option<AssumedBreak>>,
+    /// Set while the lines a signature's return type is measured on are built
+    /// (`types/return_brace.rs`): a signature inside one is measured flat, so it takes its
+    /// plain layout alone. A doc built under it is never shared
+    /// ([`Self::chain_share_key_of`]).
+    pub(crate) measuring_return_brace: Cell<bool>,
     /// The callback argument (by span start) whose member-chain call must print one of its
     /// `calls::AssumedParamHug` hug states outright, and which one — set by the chain printer
     /// while it builds the chain's own convergence states, and CONSUMED (cleared) by the
@@ -1098,6 +1103,7 @@ impl<'a> Printer<'a> {
             unforced_param_type_literal: Cell::new(None),
             nested_hug_refused: Cell::new(None),
             assumed_break: Cell::new(None),
+            measuring_return_brace: Cell::new(false),
             force_assumed_param_hug: Cell::new(None),
             deferred_paren_runs: Cell::new(0),
             forced_list_elements: RefCell::new(Vec::new()),
@@ -1493,7 +1499,7 @@ impl<'a> Printer<'a> {
         span: Span,
         builder: ShareTag,
     ) -> Option<ShareKey> {
-        if !self.chain_arg_share_active.get() {
+        if !self.chain_arg_share_active.get() || self.measuring_return_brace.get() {
             return None;
         }
         // A doc printed under one of the scoped readings keys out where its span holds the

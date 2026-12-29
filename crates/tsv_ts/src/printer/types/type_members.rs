@@ -435,7 +435,7 @@ impl<'a> Printer<'a> {
     ///
     /// With type parameters the list and the parameters share ONE group, the parameters
     /// ungrouped inside it unless the sole-parameter grouping holds
-    /// (`group_params_if_should`): an overflowing `<…>` breaks one parameter per line and
+    /// ([`Printer::build_signature_core_doc`]): an overflowing `<…>` breaks one parameter per line and
     /// the parameters break with it (`>(⏎\tinput: T⏎): R;`) — prettier's
     /// `printMethodSignature`, the layout tsv's function types already take. A class or
     /// object method keeps its parameters in their own group instead (`printMethodValue`),

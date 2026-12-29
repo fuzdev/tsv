@@ -1,9 +1,7 @@
 // Function declaration printing for TypeScript
 
-use super::super::types::function_types::group_params_if_should;
 use super::Printer;
 use crate::ast;
-use smallvec::smallvec;
 use tsv_lang::doc::DocBuf;
 use tsv_lang::doc::arena::DocId;
 
@@ -76,8 +74,7 @@ impl<'a> Printer<'a> {
         params_start: u32,
         body_start: u32,
     ) -> (DocId, u32) {
-        let d = self.d();
-        let (params_doc, return_type_doc, sig_end) = self.build_signature_params_return(
+        let (sig_doc, sig_end) = self.build_signature_params_return(
             params,
             type_parameters,
             return_type,
@@ -85,12 +82,7 @@ impl<'a> Printer<'a> {
             body_start,
         );
 
-        let mut sig_parts: DocBuf = smallvec![params_doc];
-        if let Some(rt_doc) = return_type_doc {
-            sig_parts.push(rt_doc);
-        }
-
-        (d.group(d.concat(&sig_parts)), sig_end)
+        (self.d().group(sig_doc), sig_end)
     }
 
     /// Build the params + return-type core shared by `build_callable_signature_doc`
@@ -102,9 +94,9 @@ impl<'a> Printer<'a> {
     /// boundary: the params doc (trailing comments bounded at `)` — a comment past it
     /// belongs to the `)`→return gap or the signature→body gap), the combined `)`→`:`
     /// return-type doc (the comment prefix folded into `: T` so the single-param hug sees
-    /// a will-break comment there), the hug itself (`group_params_if_should`), and the
+    /// a will-break comment there), the hug itself ([`Self::build_signature_core_doc`]), and the
     /// signature end (the return type's end, else just past `)`). Returns
-    /// `(params_doc, return_type_doc, sig_end)`.
+    /// `(sig_doc, sig_end)`.
     fn build_signature_params_return(
         &self,
         params: &[ast::Expression],
@@ -112,7 +104,7 @@ impl<'a> Printer<'a> {
         return_type: Option<&ast::TSTypeAnnotation>,
         params_start: u32,
         body_start: u32,
-    ) -> (DocId, Option<DocId>, u32) {
+    ) -> (DocId, u32) {
         let close_paren_after = self.close_paren_after_params(
             params_start,
             params.last().map(|p| p.span().end),
@@ -128,14 +120,13 @@ impl<'a> Printer<'a> {
         let return_type_doc =
             return_type.map(|rt| self.build_function_return_type_doc(close_paren_after, rt));
 
-        let params_doc = group_params_if_should(
-            self.view,
+        let sig_doc = self.build_signature_core_doc(
             params_doc,
+            return_type_doc,
             params,
             type_parameters,
             return_type,
-            return_type_doc,
-            self.d(),
+            type_parameters.map_or(params_start, |tp| tp.span.start),
         );
 
         let sig_end = match return_type {
@@ -143,7 +134,7 @@ impl<'a> Printer<'a> {
             None => close_paren_after.unwrap_or(body_start),
         };
 
-        (params_doc, return_type_doc, sig_end)
+        (sig_doc, sig_end)
     }
 
     /// Emit a function-like head — the opening modifier (`async` / `declare`, when

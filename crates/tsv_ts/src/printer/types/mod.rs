@@ -14,6 +14,7 @@
 // - type_literal.rs: Type literals (`{ a: T }`) and object alignment
 // - function_types.rs: Function types, constructor types, signature params
 // - union_intersection/: Union and intersection types
+// - return_brace.rs: The sole-parameter signature whose return type's brace type breaks
 // - composite.rs: Conditional, mapped, tuple, array types
 // - head_memo.rs: The per-call memo of the leading-edge descent
 // - literal_types.rs: Literal types (string, number, template literal)
@@ -36,6 +37,7 @@ mod leading_edge;
 mod literal_types;
 mod paren_shells;
 mod postfix;
+mod return_brace;
 mod stripped_shells;
 mod transparent;
 mod tuple_elements;

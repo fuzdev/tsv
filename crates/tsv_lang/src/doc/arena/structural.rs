@@ -95,6 +95,13 @@ impl DocArena {
         self.gated_state_admitting(probe, contents, GateAdmit::ProbeOverflows)
     }
 
+    /// Create a conditional-group state admitted only while `probe` cannot fit flat on a
+    /// fresh line at the enclosing conditional group's OWN indent level, completed by the
+    /// group's rest commands — see [`GateAdmit::OwnLineOverflows`].
+    pub fn gated_state_when_own_line_overflows(&self, probe: DocId, contents: DocId) -> DocId {
+        self.gated_state_admitting(probe, contents, GateAdmit::OwnLineOverflows)
+    }
+
     /// A [`DocNode::GatedState`] probe standing for the line `doc` heads
     /// `extra_indents` levels deeper than the state's own fresh line, and ending
     /// where `doc`'s first line does.

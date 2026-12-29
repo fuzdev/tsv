@@ -108,34 +108,6 @@ pub(in crate::printer) fn should_group_function_parameters(
     return_type.is_some_and(|rt| return_type_triggers_grouping(view, rt, rt_doc, d))
 }
 
-/// Wrap `params_doc` in its own group when `should_group_function_parameters` holds,
-/// else return it unchanged. The four signature builders (function declarations /
-/// class methods, function expressions / object methods, type-member / bodyless
-/// signatures, and function/constructor types) share this guard so a single param
-/// hugs (stays flat) while a will-break return type breaks.
-pub(in crate::printer) fn group_params_if_should(
-    view: AstView<'_>,
-    params_doc: DocId,
-    params: &[ast::Expression],
-    type_parameters: Option<&ast::TSTypeParameterDeclaration>,
-    return_type: Option<&ast::TSTypeAnnotation>,
-    return_type_doc: Option<DocId>,
-    d: &DocArena,
-) -> DocId {
-    if should_group_function_parameters(
-        view,
-        params,
-        type_parameters,
-        return_type,
-        return_type_doc,
-        d,
-    ) {
-        d.group(params_doc)
-    } else {
-        params_doc
-    }
-}
-
 impl<'a> Printer<'a> {
     /// Whether a huggable annotation's redundant paren shell holds no comment to emit
     /// AFTER the type it wraps — `(a: ({ … } /* c */))` answers `false`, an
@@ -547,8 +519,7 @@ impl<'a> Printer<'a> {
 
         let paren_search_start = type_parameters.map_or(span_start, |tp| tp.span.end);
 
-        let d = self.d();
-        let sig_parts = self.build_grouped_params_and_return_type(
+        let sig_doc = self.build_grouped_params_and_return_type(
             params,
             paren_search_start,
             return_type,
@@ -559,7 +530,7 @@ impl<'a> Printer<'a> {
             parts,
             self.type_params_paren_gap(type_parameters),
             None,
-            d.concat(&sig_parts),
+            sig_doc,
         );
     }
 
@@ -642,7 +613,7 @@ impl<'a> Printer<'a> {
         paren_search_start: u32,
         return_type: &ast::TSTypeAnnotation,
         type_parameters: Option<&ast::TSTypeParameterDeclaration>,
-    ) -> [DocId; 2] {
+    ) -> DocId {
         let d = self.d();
 
         // Comments between the close paren and `=>` (e.g. `() /* c */ => void`).
@@ -724,17 +695,14 @@ impl<'a> Printer<'a> {
         };
 
         let params_doc = d.concat(&self.build_function_params_doc(params, paren_search_start));
-        let params_doc = group_params_if_should(
-            self.view,
+        self.build_signature_core_doc(
             params_doc,
+            Some(return_type_doc),
             params,
             type_parameters,
             Some(return_type),
-            Some(return_type_doc),
-            d,
-        );
-
-        [params_doc, return_type_doc]
+            type_parameters.map_or(paren_search_start, |tp| tp.span.start),
+        )
     }
 
     //
@@ -889,28 +857,25 @@ impl<'a> Printer<'a> {
         return_type: Option<&ast::TSTypeAnnotation>,
         paren_pos: Option<u32>,
     ) -> DocId {
-        let d = self.d();
         let params_doc = self.build_signature_params_doc(params, paren_pos);
         let return_type_doc =
             return_type.map(|rt| self.build_signature_return_type_doc(paren_pos, rt));
 
-        // shouldGroupFunctionParameters: a single param whose return type is an
-        // object/mapped type (or otherwise will-breaks) hugs — the params stay flat
-        // and the return type breaks, instead of the params breaking.
-        let params_doc = group_params_if_should(
-            self.view,
+        // Without a located `(` the window opens at the parameter, and the gap ahead of it is
+        // the parameter doc's to answer (a comment there that breaks forces the list open).
+        let gaps_start = type_parameters
+            .map(|tp| tp.span.start)
+            .or(paren_pos)
+            .or_else(|| params.first().map(|param| param.span().start))
+            .unwrap_or_default();
+        self.build_signature_core_doc(
             params_doc,
+            return_type_doc,
             params,
             type_parameters,
             return_type,
-            return_type_doc,
-            d,
-        );
-
-        match return_type_doc {
-            Some(rt_doc) => d.concat(&[params_doc, rt_doc]),
-            None => params_doc,
-        }
+            gaps_start,
+        )
     }
 
     /// Build a return type (`: T`) with `)`→`:` comment handling, using the return-type

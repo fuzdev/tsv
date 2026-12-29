@@ -1310,6 +1310,51 @@ mod arena_tests {
     }
 
     #[test]
+    fn test_gated_state_when_own_line_overflows_measures_at_the_groups_level() {
+        // `f(a): P<xxxxxx>;` in an indented block (tab = 2): the fallback breaks the parameters
+        // out and closes them on the group's own line, `): P<xxxxxx>;` — 2 + 13 columns, the
+        // `;` coming from the rest commands. The gate admits the settled state below that width
+        // alone; a gate one level deeper would admit it a tab too soon.
+        fn build(a: &DocArena) -> DocId {
+            let ret = a.concat(&[
+                a.text(": P<"),
+                a.group(a.concat(&[a.softline(), a.text("xxxxxx"), a.softline()])),
+                a.text(">"),
+            ]);
+            let params = a.concat(&[
+                a.text("("),
+                a.indent(a.concat(&[a.softline(), a.text("a")])),
+                a.softline(),
+                a.text(")"),
+            ]);
+            let plain = a.concat(&[params, ret]);
+            let settled = a.group_break(a.concat(&[a.group(params), ret]));
+            let probe = a.concat(&[a.text(")"), ret]);
+            let signature = a.conditional_group(&[
+                plain,
+                a.gated_state_when_own_line_overflows(probe, settled),
+                plain,
+            ]);
+            a.concat(&[
+                a.text("{"),
+                a.indent(a.concat(&[a.hardline(), a.text("f"), signature, a.text(";")])),
+            ])
+        }
+        let a = DocArena::new();
+        let doc = build(&a);
+        assert_eq!(render_pw_tab(&a, doc, 18), "{\n\tf(a): P<xxxxxx>;");
+        assert_eq!(
+            render_pw_tab(&a, doc, 17),
+            "{\n\tf(\n\t\ta\n\t): P<xxxxxx>;"
+        );
+        assert_eq!(
+            render_pw_tab(&a, doc, 15),
+            "{\n\tf(\n\t\ta\n\t): P<xxxxxx>;"
+        );
+        assert_eq!(render_pw_tab(&a, doc, 14), "{\n\tf(a): P<\n\txxxxxx\n\t>;");
+    }
+
+    #[test]
     fn test_measure_only_state_is_read_by_a_look_ahead_but_never_rendered() {
         // `x<…>` whose last state is the unbreakable `x<a>` for an enclosing look-ahead, but
         // whose no-fit render takes the broken state before it.

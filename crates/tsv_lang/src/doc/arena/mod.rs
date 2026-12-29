@@ -330,6 +330,9 @@ pub enum DocNode {
     ///   stands for (the expanded member chain keeping its last argument flat on
     ///   the continuation line) is the settled form, and admitting this state
     ///   would steal it.
+    /// - [`GateAdmit::OwnLineOverflows`] — the same question on a fresh line at the
+    ///   group's OWN level: the line a group's fallback closes its broken-out part on
+    ///   and continues from (a signature's `): Promise<{ … }> {`).
     /// - [`GateAdmit::ProbeFits`] — a state that breaks onto that very line (a
     ///   value hung after an operator), which no fits walk can measure past the
     ///   break: the probe stands in for the line the state puts its value on.
@@ -367,6 +370,9 @@ pub enum DocNode {
 pub enum GateAdmit {
     /// Admitted only while the probe cannot fit on the fresh line.
     ProbeOverflows,
+    /// Admitted only while the probe cannot fit on a fresh line at the group's own
+    /// indent level.
+    OwnLineOverflows,
     /// Admitted only while the probe fits on the fresh line.
     ProbeFits,
     /// Never admitted: a final state for enclosing measurement alone, whose
