@@ -782,8 +782,10 @@ pub struct BinaryExpression {
     ///
     /// A deliberate SUPERSET, decided by the parser because only it sees the tokens in
     /// order: which `<` regions are still open is the parser's `LtRegion`, which states
-    /// where a region provably ends. `false` on every other operator, and free in the
-    /// struct's existing padding.
+    /// where a region provably ends. `false` on every other operator, and on every operator of
+    /// a JavaScript program (`Program::dialect`): no reader of one takes a `<` for a list, so
+    /// its comparisons need none of the pairs and breaks above. Free in the struct's existing
+    /// padding.
     pub may_close_type_arguments: bool,
     /// On a token [`Self::may_close_type_arguments`] holds for: whether a type-cast comment
     /// stands ahead of it in the same module item or template expression, or an open `<<` that

@@ -270,17 +270,17 @@ fn svelte_tree(source: &str) -> Value {
 #[test]
 fn a_function_binding_reads_its_operands_as_one_list() {
     // `bind:value={get, set}` prints its operands bare, so the region reaches across them as
-    // across a sequence's — with no `<script>` and with `lang="ts"`, on a component, beside a
-    // freeze and a comment in each gap, around an operand's own pair, and where the binding
-    // takes more than two operands.
+    // across a sequence's — on an element and a component, beside a freeze and a comment in each
+    // gap, around an operand's own pair, and where the binding takes more than two operands. Each
+    // stands in a component whose `<script lang="ts">` makes the line readable as a list.
     for (source, expected) in [
         (
             "<input bind:value={() => lo < hi, v => v > (lo + hi) / 2 && set(v)} />",
             "<input bind:value={() => lo < hi, v => v > (lo + hi) / 2 && set(v)} />",
         ),
         (
-            "<script lang=\"ts\">\n\tlet a = 0;\n</script>\n\n<input bind:value={a < b, typeof (c) > (d, e)} />",
-            "<script lang=\"ts\">\n\tlet a = 0;\n</script>\n\n<input bind:value={a < b, typeof (c) > (d, e)} />",
+            "<input bind:value={a < b, typeof (c) > (d, e)} />",
+            "<input bind:value={a < b, typeof (c) > (d, e)} />",
         ),
         (
             "<input bind:value={a < b, -(1) > (d, e)} />",
@@ -351,18 +351,23 @@ fn a_function_binding_reads_its_operands_as_one_list() {
             "<input bind:value={() => a < b, (v) => (a = v)} />",
         ),
     ] {
-        let output = tsv_svelte::format(source).expect("the component formats");
+        let source = format!("<script lang=\"ts\"></script>\n\n{source}");
+        let output = tsv_svelte::format(&source).expect("the component formats");
         assert_eq!(
             tsv_svelte::format(&output).expect("the output formats"),
             output,
             "not a fixed point: {source}"
         );
         assert_eq!(
-            svelte_tree(source),
+            svelte_tree(&source),
             svelte_tree(&output),
             "the component changed: {source}"
         );
-        assert_eq!(output.trim_end(), expected, "{source}");
+        assert_eq!(
+            output.trim_end(),
+            format!("<script lang=\"ts\"></script>\n\n{expected}"),
+            "{source}"
+        );
     }
 }
 
@@ -593,18 +598,39 @@ fn a_comment_in_or_around_each_pair_prints_once() {
 }
 
 #[test]
-fn a_plain_script_reads_the_same_lines() {
-    // A `<script>` with no `lang="ts"` parses with the same parser, and the lines are the same
-    // two comparisons there.
-    for line in [
-        "fn(a < b, (c) => c ? d : e, f > (g, h));",
-        "fn(a < b, c = d, e > (f, g));",
-        "fn(a < b, typeof (c) > (d, e));",
-        "check(lo < hi, [x => x > (lo + hi) / 2]);",
+fn a_plain_script_takes_the_usual_pairs() {
+    // A component with no `lang="ts"` is JavaScript, which has no type arguments: every reader
+    // takes these lines for two comparisons, so no pair is withheld or kept.
+    for (line, in_typescript, in_javascript) in [
+        (
+            "fn(a < b, c => c ? d : e, f > (g, h));",
+            "fn(a < b, c => c ? d : e, f > (g, h));",
+            "fn(a < b, (c) => (c ? d : e), f > (g, h));",
+        ),
+        (
+            "fn(a < b, c = d, e > (f, g));",
+            "fn(a < b, c = d, e > (f, g));",
+            "fn(a < b, (c = d), e > (f, g));",
+        ),
+        (
+            "fn(a < b, typeof (c) > (d, e));",
+            "fn(a < b, typeof (c) > (d, e));",
+            "fn(a < b, typeof c > (d, e));",
+        ),
+        (
+            "check(lo < hi, [x => x > (lo + hi) / 2]);",
+            "check(lo < hi, [x => x > (lo + hi) / 2]);",
+            "check(lo < hi, [(x) => x > (lo + hi) / 2]);",
+        ),
     ] {
-        let source = format!("<script>\n\t{line}\n</script>\n");
-        let output = tsv_svelte::format(&source).expect("the component formats");
-        assert_eq!(output, source);
+        for (tag, printed) in [
+            ("<script lang=\"ts\">", in_typescript),
+            ("<script>", in_javascript),
+        ] {
+            let output = tsv_svelte::format(&format!("{tag}\n\t{line}\n</script>\n"))
+                .expect("the component formats");
+            assert_eq!(output, format!("{tag}\n\t{printed}\n</script>\n"));
+        }
     }
 }
 

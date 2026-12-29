@@ -11,6 +11,7 @@ use crate::ast::{
     TaggedTemplateExpression, TemplateLiteral, ThisExpression, UnaryExpression, UnaryOperator,
     UpdateExpression, UpdateOperator, YieldExpression,
 };
+use crate::dialect::Dialect;
 use crate::lexer::{KeywordKind, TokenKind};
 use crate::printer::{CallShape, ParenContext};
 use tsv_lang::printing::visual_width;
@@ -1452,7 +1453,8 @@ impl<'a> Parser<'a> {
         // question is whether enough `<` stand AHEAD of this token for it to close
         // every list they open — one for a `>`, two for a `>>`, three for a `>>>` —
         // and a `<` inside its own right operand does not
-        // (`BinaryExpression::may_close_type_arguments`).
+        // (`BinaryExpression::may_close_type_arguments`). JavaScript has no such lists, so
+        // no token of a JavaScript document closes one.
         let lists_closed = match operator {
             BinaryOperator::GreaterThan => 1,
             BinaryOperator::RightShift => 2,
@@ -1463,8 +1465,9 @@ impl<'a> Parser<'a> {
             }
             _ => 0,
         };
-        let may_close_type_arguments =
-            lists_closed > 0 && self.lt_regions_open_before(expr_start) >= lists_closed;
+        let may_close_type_arguments = lists_closed > 0
+            && self.dialect == Dialect::Ts
+            && self.lt_regions_open_before(expr_start) >= lists_closed;
         let mut behind_shell_refusal = false;
         if may_close_type_arguments {
             self.stores.holds_type_argument_closer = true;

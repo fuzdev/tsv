@@ -529,12 +529,56 @@ fn a_frozen_element_prints_its_pair_once() {
 }
 
 #[test]
-fn a_plain_script_reads_the_same_lines() {
-    // A `<script>` with no `lang="ts"` parses with the same parser, so the bare spelling is
-    // the same generic call there and the pair stays for the same reason.
-    let source = "<script>\n\tfn((a < b), c > (d, e));\n</script>\n";
-    let output = tsv_svelte::format(source).expect("the component formats");
-    assert_eq!(output, source);
+fn a_nested_script_takes_its_own_languages_pair() {
+    // Svelte reads no body of a `<script>` nested in the markup, so its own `lang` says what it
+    // is written in, whichever language the component is.
+    for component in ["<script lang=\"ts\"></script>\n\n", ""] {
+        for (tag, printed) in [
+            ("<script>", "fn(a < b, c > (d, e));"),
+            ("<script lang=\"js\">", "fn(a < b, c > (d, e));"),
+            ("<script lang=\"ts\">", "fn((a < b), c > (d, e));"),
+        ] {
+            let document = |line: &str| {
+                format!("{component}<div>\n\t{tag}\n\t\t{line}\n\t</script>\n</div>\n")
+            };
+            let output = tsv_svelte::format(&document("fn((a < b), c > (d, e));"))
+                .expect("the component formats");
+            assert_eq!(output, document(printed));
+        }
+    }
+}
+
+#[test]
+fn a_plain_script_takes_no_pair() {
+    // With `lang="ts"` the bare spelling is a generic call, so the author's pair stays, and one
+    // is added ahead of an arrow function's block body. A component with no `lang="ts"` is
+    // JavaScript, where the bare spelling is the same two comparisons.
+    for (line, in_typescript, in_javascript) in [
+        (
+            "fn((a < b), c > (d, e));",
+            "fn((a < b), c > (d, e));",
+            "fn(a < b, c > (d, e));",
+        ),
+        (
+            "fn(\n\t\ta < b,\n\t\t() => {\n\t\t\treturn x, y;\n\t\t},\n\t\te > (f, g)\n\t);",
+            "fn(\n\t\t(a < b),\n\t\t() => {\n\t\t\treturn (x, y);\n\t\t},\n\t\te > (f, g)\n\t);",
+            "fn(\n\t\ta < b,\n\t\t() => {\n\t\t\treturn (x, y);\n\t\t},\n\t\te > (f, g)\n\t);",
+        ),
+        (
+            "fn(a < b, c > 1..d);",
+            "fn(a < b, c > 1..d);",
+            "fn(a < b, c > (1).d);",
+        ),
+    ] {
+        for (tag, printed) in [
+            ("<script lang=\"ts\">", in_typescript),
+            ("<script>", in_javascript),
+        ] {
+            let output = tsv_svelte::format(&format!("{tag}\n\t{line}\n</script>\n"))
+                .expect("the component formats");
+            assert_eq!(output, format!("{tag}\n\t{printed}\n</script>\n"));
+        }
+    }
 }
 
 #[test]
@@ -3409,8 +3453,11 @@ fn a_comment_in_a_sequences_kept_pair_prints_once() {
         assert_eq!(output, expected, "{source}");
         assert_eq!(stable(&output), expected, "a third pass: {source}");
     }
-    let expected = "{#if /* k */ (((c).d).e < h.f(), e > (f, g))}x{/if}";
-    let mut source = "{#if ((/* k */ (c).d).e < h.f(), e > (f, g))}x{/if}".to_owned();
+    let expected =
+        "<script lang=\"ts\"></script>\n\n{#if /* k */ (((c).d).e < h.f(), e > (f, g))}x{/if}";
+    let mut source =
+        "<script lang=\"ts\"></script>\n{#if ((/* k */ (c).d).e < h.f(), e > (f, g))}x{/if}"
+            .to_owned();
     for _ in 0..3 {
         source = tsv_svelte::format(&source).expect("the component formats");
         assert_eq!(source.trim_end(), expected);

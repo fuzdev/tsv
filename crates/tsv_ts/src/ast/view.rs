@@ -164,8 +164,9 @@ impl<'a> AstView<'a> {
     }
 
     /// Whether the document holds a binary the parser flagged `may_close_type_arguments`
-    /// (`BinaryExpression::may_close_type_arguments`) — every type-argument region the
-    /// printer's region rules look for ends at one, so where this is `false` they find none.
+    /// (`BinaryExpression::may_close_type_arguments`), which no JavaScript document does.
+    /// Every type-argument region the printer's region rules look for ends at one, so where
+    /// this is `false` they find none.
     #[inline]
     pub(crate) fn holds_type_argument_closer(self) -> bool {
         self.stores.holds_type_argument_closer

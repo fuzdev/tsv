@@ -1,0 +1,279 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 312,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Text",
+				"start": 48,
+				"end": 50,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 50,
+				"end": 62,
+				"data": " 100 "
+			},
+			{
+				"type": "Text",
+				"start": 62,
+				"end": 63,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "ExpressionTag",
+				"start": 63,
+				"end": 178,
+				"expression": {
+					"type": "CallExpression",
+					"start": 64,
+					"end": 177,
+					"callee": {
+						"type": "Identifier",
+						"start": 64,
+						"end": 66,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "BinaryExpression",
+							"start": 69,
+							"end": 74,
+							"left": {
+								"type": "Identifier",
+								"start": 69,
+								"end": 70,
+								"name": "a"
+							},
+							"operator": "<",
+							"right": {
+								"type": "Identifier",
+								"start": 73,
+								"end": 74,
+								"name": "b"
+							}
+						},
+						{
+							"type": "BinaryExpression",
+							"start": 77,
+							"end": 175,
+							"left": {
+								"type": "Literal",
+								"start": 77,
+								"end": 125,
+								"value": "cccccccccccccccccccccccccccccccccccccccccccccc",
+								"raw": "'cccccccccccccccccccccccccccccccccccccccccccccc'"
+							},
+							"operator": ">",
+							"right": {
+								"type": "Literal",
+								"start": 128,
+								"end": 175,
+								"value": "ddddddddddddddddddddddddddddddddddddddddddddd",
+								"raw": "'ddddddddddddddddddddddddddddddddddddddddddddd'"
+							}
+						}
+					],
+					"optional": false
+				}
+			},
+			{
+				"type": "Text",
+				"start": 178,
+				"end": 180,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 180,
+				"end": 192,
+				"data": " 101 "
+			},
+			{
+				"type": "Text",
+				"start": 192,
+				"end": 193,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "ExpressionTag",
+				"start": 193,
+				"end": 311,
+				"expression": {
+					"type": "CallExpression",
+					"start": 194,
+					"end": 310,
+					"callee": {
+						"type": "Identifier",
+						"start": 194,
+						"end": 196,
+						"name": "fn"
+					},
+					"arguments": [
+						{
+							"type": "BinaryExpression",
+							"start": 199,
+							"end": 204,
+							"left": {
+								"type": "Identifier",
+								"start": 199,
+								"end": 200,
+								"name": "a"
+							},
+							"operator": "<",
+							"right": {
+								"type": "Identifier",
+								"start": 203,
+								"end": 204,
+								"name": "b"
+							}
+						},
+						{
+							"type": "BinaryExpression",
+							"start": 207,
+							"end": 308,
+							"left": {
+								"type": "Literal",
+								"start": 207,
+								"end": 255,
+								"value": "cccccccccccccccccccccccccccccccccccccccccccccc",
+								"raw": "'cccccccccccccccccccccccccccccccccccccccccccccc'"
+							},
+							"operator": ">",
+							"right": {
+								"type": "Literal",
+								"start": 260,
+								"end": 308,
+								"value": "dddddddddddddddddddddddddddddddddddddddddddddd",
+								"raw": "'dddddddddddddddddddddddddddddddddddddddddddddd'"
+							}
+						}
+					],
+					"optional": false
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 48,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 39,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 10,
+					"end": 38,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 14,
+							"end": 37,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 14,
+								"end": 26,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 16,
+										"end": 17,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 16,
+											"end": 17,
+											"name": "a"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 16,
+											"end": 17,
+											"name": "a"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 19,
+										"end": 20,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 19,
+											"end": 20,
+											"name": "b"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 19,
+											"end": 20,
+											"name": "b"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 22,
+										"end": 24,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 22,
+											"end": 24,
+											"name": "fn"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 22,
+											"end": 24,
+											"name": "fn"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 29,
+								"end": 37,
+								"callee": {
+									"type": "Identifier",
+									"start": 29,
+									"end": 35,
+									"name": "$props"
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					],
+					"kind": "let"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}
