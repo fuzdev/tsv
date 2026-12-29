@@ -43,7 +43,6 @@
 //! comment position.
 
 use tsv_lang::store::Run;
-use tsv_ts::Goal;
 use tsv_ts::ast::ParsedTs;
 
 /// The outcome of comparing two canonical JS strings.
@@ -76,8 +75,8 @@ pub fn compare_canonical(ours: &str, oracle: &str) -> Parity {
     // Both strings are already canonical, so they parse; a parse failure here is a
     // genuine divergence (a corrupt reprint), not a comment-position difference.
     let (Ok(mut ours_parsed), Ok(mut oracle_parsed)) = (
-        tsv_ts::__private::parse_with_goal(ours, Goal::Module),
-        tsv_ts::__private::parse_with_goal(oracle, Goal::Module),
+        tsv_ts::__private::parse_js_module(ours),
+        tsv_ts::__private::parse_js_module(oracle),
     ) else {
         return Parity::Divergent;
     };

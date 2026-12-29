@@ -7,15 +7,16 @@ use crate::audit::vacuity::check_graded_nonzero;
 
 use super::profile::{is_ts_family, resolve_seed_files_named};
 
-/// Audit `canonicalize_js` at corpus scale: idempotence + output validity +
+/// Audit the canonical reprint at corpus scale: idempotence + output validity +
 /// comment losslessness.
 ///
 /// Walks the given paths (default `tests/fixtures`) through the shared seed
-/// resolution, keeps the TS/JS sources, and runs the canonicalizer twice on each
-/// file. Buckets:
+/// resolution, keeps the TS/JS sources, and reprints each file twice: a JS file through
+/// `canonicalize_js`, which reads JavaScript as compiled output is, and a TS file
+/// (`.ts` / `.mts` / `.cts`) through a TypeScript parse and the same printer. Buckets:
 ///
-/// - **input-rejected** — the file doesn't parse as a strict TS module
-///   (deliberately-invalid fixtures, script-goal JS). Informational skip.
+/// - **input-rejected** — the file doesn't parse as a strict module of its own
+///   language (deliberately-invalid fixtures, script-goal JS). Informational skip.
 /// - **NON-IDEMPOTENT** — canonicalize(canonicalize(x)) != canonicalize(x).
 ///   A canonicalizer bug (failure).
 /// - **CORRUPT-OUTPUT** — the canonical reprint failed to reparse (the
@@ -70,7 +71,7 @@ struct CommentLossEntry {
 
 impl CanonicalizeAuditCommand {
     pub(crate) fn run(self) -> Result<(), CliError> {
-        // The canonicalizer is a JS reprinter, so `.svelte` / `.css` are out of subject
+        // The canonicalizer reprints scripts, so `.svelte` / `.css` are out of subject
         // even though the shared walk finds them. An empty scan must not read as a
         // pass — the headline would print "0 files — 0 clean" and exit 0 — so
         // resolution fails loud on one.
@@ -87,10 +88,11 @@ impl CanonicalizeAuditCommand {
                 report.read_error += 1;
                 continue;
             };
-            match canonicalize_js(&source) {
+            let language = Language::of(file);
+            match language.canonicalize(&source) {
                 Ok(once) => {
                     let mut clean = true;
-                    match canonicalize_js(&once) {
+                    match language.canonicalize(&once) {
                         Ok(twice) if twice == once => {}
                         Ok(_) => {
                             report.non_idempotent.push(display(file));
@@ -105,7 +107,7 @@ impl CanonicalizeAuditCommand {
                         }
                     }
                     // Independent of idempotence: a swallowed comment is idempotent.
-                    if let Some(detail) = comment_loss(&source, &once) {
+                    if let Some(detail) = comment_loss(language, &source, &once) {
                         report.comment_loss.push(CommentLossEntry {
                             path: display(file),
                             detail,
@@ -172,6 +174,39 @@ impl CanonicalizeAuditCommand {
     }
 }
 
+/// The language a file is read in, for its reprint and for its comments alike.
+#[derive(Debug, Clone, Copy)]
+enum Language {
+    Js,
+    Ts,
+}
+
+impl Language {
+    fn of(path: &Path) -> Self {
+        match path.extension().and_then(|e| e.to_str()) {
+            Some("ts" | "mts" | "cts") => Self::Ts,
+            _ => Self::Js,
+        }
+    }
+
+    /// The canonical reprint of `source`: `canonicalize_js`, or for TypeScript, which that one
+    /// doesn't read, the same steps around a TypeScript parse, the closing reparse included.
+    fn canonicalize(self, source: &str) -> Result<String, CanonicalizeError> {
+        match self {
+            Self::Js => canonicalize_js(source),
+            Self::Ts => {
+                let folded = tsv_lang::printing::normalize_carriage_returns(source);
+                let parsed = tsv_ts::__private::parse_folded(&folded, Some(tsv_ts::Goal::Module))?;
+                let output = tsv_ts::__private::format_canonical(&parsed, folded.text());
+                match tsv_ts::__private::parse(&output) {
+                    Ok(_) => Ok(output),
+                    Err(err) => Err(CanonicalizeError::CorruptOutput(err)),
+                }
+            }
+        }
+    }
+}
+
 fn display(path: &Path) -> String {
     path.display().to_string()
 }
@@ -192,10 +227,10 @@ fn display(path: &Path) -> String {
 ///
 /// Returns `None` when the comments survive intact, `Some(detail)` naming the first
 /// divergence otherwise. A parse failure yields `None`: the input was already
-/// accepted by `canonicalize_js`, and a bad output is the CORRUPT-OUTPUT bucket's.
-fn comment_loss(input: &str, output: &str) -> Option<String> {
-    let before = comment_texts(input)?;
-    let after = comment_texts(output)?;
+/// accepted by the canonicalizer, and a bad output is the CORRUPT-OUTPUT bucket's.
+fn comment_loss(language: Language, input: &str, output: &str) -> Option<String> {
+    let before = comment_texts(language, input)?;
+    let after = comment_texts(language, output)?;
     if before == after {
         return None;
     }
@@ -215,8 +250,12 @@ fn comment_loss(input: &str, output: &str) -> Option<String> {
 /// Every comment in `source`, in source order, whitespace-normalized.
 ///
 /// `None` if the source doesn't parse as a strict module.
-fn comment_texts(source: &str) -> Option<Vec<String>> {
-    let program = tsv_ts::__private::parse(source).ok()?;
+fn comment_texts(language: Language, source: &str) -> Option<Vec<String>> {
+    let program = match language {
+        Language::Js => tsv_ts::__private::parse_js_module(source),
+        Language::Ts => tsv_ts::__private::parse(source),
+    }
+    .ok()?;
     Some(
         program
             .view()

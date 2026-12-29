@@ -565,3 +565,32 @@ fn compile_arguments_inside_a_function_compiles() {
     // A non-computed member property is NOT a reference.
     let _ = compile_js("<script>const x = foo.arguments; x;</script>");
 }
+
+/// What the compiler puts out is JavaScript, whatever the component was written in, so the checks
+/// on it read `a < b, c > /…/` as two comparisons and never as a type-argument list.
+#[test]
+fn the_output_is_read_as_javascript() {
+    for attributes in ["", " lang=\"ts\""] {
+        for (written, printed) in [
+            ("f(a < b, c > /[)}]/.d)", "f(a < b, c > /[)}]/.d)"),
+            ("f((a < b), c > (d, e))", "f(a < b, c > (d, e))"),
+        ] {
+            if !attributes.is_empty() && written.contains('[') {
+                continue; // no TypeScript: the list is type arguments there
+            }
+            let source = format!(
+                "<script{attributes}>let {{ a, b, c, d, e, f }} = $props();</script>{{{written}}}"
+            );
+            let output = compile(&source, &CompileOptions::default()).expect(&source);
+            let canonical = canonicalize_js(&output.js).expect("the output reads as JavaScript");
+            assert!(
+                canonical.contains(printed),
+                "{source} compiled to {canonical}"
+            );
+            assert!(
+                compare_canonical(&output.js, &canonical).is_parity(),
+                "{source}"
+            );
+        }
+    }
+}

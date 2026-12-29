@@ -105,8 +105,6 @@ pub use parity::{Parity, compare_canonical};
 pub use refusal::Refusal;
 pub use refusal_census::{refusal_census, refusal_census_buckets};
 
-use tsv_ts::Goal;
-
 /// Which runtime the compiler targets.
 ///
 /// Mirrors Svelte's `generate` option. Defaults to [`Generate::Server`].
@@ -193,7 +191,7 @@ pub enum CompileError {
 /// An error from [`canonicalize_js`].
 #[derive(Debug, thiserror::Error)]
 pub enum CanonicalizeError {
-    /// The input did not parse as a TypeScript/JS module.
+    /// The input did not parse as a JS module.
     #[error("failed to parse JS for canonicalization: {0:#}")]
     Parse(#[from] tsv_lang::Error),
     /// The canonical reprint itself failed to reparse — the canonicalizer
@@ -235,12 +233,12 @@ pub fn compile(source: &str, options: &CompileOptions) -> Result<CompileOutput, 
     Ok(output)
 }
 
-/// The self-validation seam: assert `js` reparses as a strict module.
+/// The self-validation seam: assert `js` reparses as a strict JavaScript module.
 ///
 /// Split from [`compile`] so the corrupt-output path is unit-testable without
 /// weakening the public API (no test-only hooks on `compile` itself).
 fn validate_output_js(js: &str) -> Result<(), CompileError> {
-    match tsv_ts::__private::parse_with_goal(js, Goal::Module) {
+    match tsv_ts::__private::parse_js_module(js) {
         Ok(_) => Ok(()),
         Err(err) => Err(CompileError::CorruptOutput(err)),
     }
@@ -249,7 +247,8 @@ fn validate_output_js(js: &str) -> Result<(), CompileError> {
 /// Reprint JS with newline-derived authoring intent erased — the
 /// canonical form used for parity comparison.
 ///
-/// Parses `source` as a strict module ([`Goal::Module`]) and reprints it via
+/// Parses `source` as a strict JavaScript module, which is what a compiler puts out whatever
+/// the component was written in, and reprints it via
 /// `tsv_ts`'s canonical formatter, which:
 ///
 /// - **drops blank lines** between statements,
@@ -283,9 +282,9 @@ pub fn canonicalize_js(source: &str) -> Result<String, CanonicalizeError> {
     // so it owes the same LF-only output as every other one. A parse error indexes the
     // folded text, so it is mapped back onto the caller's source before it leaves.
     let folded = tsv_lang::printing::normalize_carriage_returns(source);
-    let parsed = tsv_ts::__private::parse_folded(&folded, Some(Goal::Module))?;
+    let parsed = tsv_ts::__private::parse_js_module_folded(&folded)?;
     let output = tsv_ts::__private::format_canonical(&parsed, folded.text());
-    if let Err(err) = tsv_ts::__private::parse_with_goal(&output, Goal::Module) {
+    if let Err(err) = tsv_ts::__private::parse_js_module(&output) {
         return Err(CanonicalizeError::CorruptOutput(err));
     }
     Ok(output)

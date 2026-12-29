@@ -62,7 +62,7 @@ The Svelte compiler's *sidecar-dependent* harnesses — the corpus comparison, t
 | [Divergence coverage](./divergence_detector.md) | `divergence:audit` | a documented prettier divergence no detector pattern covers, or a pattern whose listing names a missing directory | on demand (⚠️ red by design) |
 | [Conformance audit](#conformance-audit-conformanceaudit) | `conformance:audit` | doc/fixture catalog + link integrity | `npm run check` |
 | [Compiler conformance](#compiler-conformance-audit-conformanceauditcompiler) | `conformance:audit:compiler` | compile-fixture divergence catalog + checklist ↔ `Refusal` drift | `npm run check` |
-| [Canonicalizer](#canonicalizer-audit-canonicalizeaudit) | `canonicalize:audit` | `canonicalize_js` non-idempotence / corrupt output / comment loss | `npm run check` |
+| [Canonicalizer](#canonicalizer-audit-canonicalizeaudit) | `canonicalize:audit` | canonical reprint non-idempotence / corrupt output / comment loss | `npm run check` |
 | [Compile fixtures](#compile-fixture-validation-compilefixturesvalidate) | `compile:fixtures:validate` | a stale compile expectation (oracle freshness) · tsv-vs-expected compile parity · expected-file idempotence | parity legs in `npm run check` (`cargo test`); freshness in `npm run conformance` |
 | [Strip fixtures](#strip-fixture-validation-stripfixturesvalidate) | `strip:fixtures:validate` · `strip:fixtures:oracle` | `tsv_ts::strip` departing from a fixture's output or refusal, moving a character's line or UTF-16 column or a line terminator, or not idempotent (a ratchet over known failures) · a committed expectation the oracles no longer derive, or an undeclared oracle disagreement | parity in `npm run check` (`cargo test --test strip_fixtures_tests`); the oracle check on demand (Node + `bench:install`) |
 | [Strip corpus](#strip-corpus-differential-stripcorpus) | `strip:corpus` | `tsv_ts::strip` on real TypeScript panicking, breaking the position contract or idempotence, emitting no JS module, or departing from ts-blank-space's bytes or refusals outside a reviewed list | `npm run conformance` (release) |
@@ -2908,9 +2908,11 @@ cargo run -p tsv_debug canonicalize_audit ../corpora/collections/zzz/src ../corp
 # Also: --json
 ```
 
-canonicalize_js (the compile-parity reprint) at corpus scale: runs the canonicalizer twice per
-TS/JS file (.ts/.js/.mts/.cts/.mjs/.cjs, .svelte.ts included) and buckets — input-rejected
-(informational: invalid fixtures, script-goal files), read-error (informational), NON-IDEMPOTENT
+The canonical reprint (the compile-parity one) at corpus scale: runs it twice per TS/JS file and
+buckets. A .js/.mjs/.cjs file goes through canonicalize_js, which reads JavaScript; a .ts/.mts/.cts
+file (.svelte.ts included) through a TypeScript parse and the same printer. The buckets —
+input-rejected (informational: invalid fixtures, script-goal files), read-error (informational),
+NON-IDEMPOTENT
 (failure), CORRUPT-OUTPUT / unreparseable reprint (failure; the canonicalizer self-validates by
 reparse), COMMENT-LOSS (failure; whitespace-normalized comment text/order before-vs-after — the
 bucket the other two are structurally blind to: a swallowed comment leaves valid, idempotent

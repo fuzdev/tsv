@@ -2080,6 +2080,26 @@ pub fn type_count(stores: &AstStores) -> usize {
     stores.tys.len()
 }
 
+/// Parse a JavaScript module as JavaScript ([`Dialect::Js`]) — text no TypeScript is read in, so
+/// `f(a < b, c > (d))` passes two comparisons, where [`parse_with_goal`] reads a generic call.
+pub fn parse_js_module(source: &str) -> Result<ParsedTs> {
+    parsed(source.len(), |stores| parse_js_module_into(source, stores))
+}
+
+/// [`parse_js_module`] over a document the format path folded, as [`parse_folded`] is
+/// [`parse_with_goal_or_fallback`].
+pub fn parse_js_module_folded(folded: &FoldedSource<'_>) -> Result<ParsedTs> {
+    parsed(folded.text().len(), |stores| {
+        folded.parse_with(|text| parse_js_module_into(text, stores))
+    })
+}
+
+fn parse_js_module_into(source: &str, stores: &mut AstStores) -> Result<Program> {
+    Error::ensure_source_fits(source)?;
+    parser::parse_typescript_with_goal(source, Goal::Module, Dialect::Js, stores)
+        .map_err(|e| e.with_context(source, WIRE_COORDINATES))
+}
+
 /// Parse TypeScript against `goal`, or — when the goal is unset — at `Module`
 /// with a `Script` retry.
 ///
