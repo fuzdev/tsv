@@ -18,7 +18,7 @@
 	fn(a < b, () => (c).d, e > (f, g));
 	// Past an arrow function's block body
 	fn(
-		a < b,
+		(a < b),
 		() => {
 			d(h);
 		},

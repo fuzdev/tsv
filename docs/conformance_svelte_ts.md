@@ -1051,7 +1051,7 @@ refused are those that can be read off where the type grammar stopped:
   member). Outside such a body the printer keeps each arrow's spelling, so
   `useMemo(lo < hi, () => v => v > (lo + hi) / 2)` is two comparisons. So is a line whose body
   passes the arrow to a call (`fn(a < b, () => { g(c => d); }, e > (f, g))`,
-  [relational_sibling_value_tail_arrow_body](../tests/fixtures/typescript/expressions/binary/relational_sibling_value_tail_arrow_body/)):
+  [relational_sibling_arrow_body_pair](../tests/fixtures/typescript/expressions/binary/relational_sibling_arrow_body_pair_prettier_divergence/)):
   it prints `g((c) => d)`, and no parameter list of a type literal's method holds the inner
   `(`. An arrow behind a conditional's `?` (`{ g ? (c) => d : h; }`) is none either: its
   parameters read as an optional method's, and no `=>` follows a signature's.

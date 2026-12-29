@@ -525,7 +525,7 @@ fn a_member_of_a_kept_pair_is_not_refused() {
         // A block body that closed ahead of the shell, whatever it and its trivia hold.
         (
             "fn(a < b, () => { d; }, (c).d, e > (f, g));",
-            "fn(\n\ta < b,\n\t() => {\n\t\td;\n\t},\n\t(c).d,\n\te > (f, g)\n);",
+            "fn(\n\t(a < b),\n\t() => {\n\t\td;\n\t},\n\t(c).d,\n\te > (f, g)\n);",
         ),
         (
             "fn(a < '=> {', (c).d, e > (f, g));",
@@ -735,11 +735,11 @@ fn a_member_of_a_call_in_a_block_body_is_not_refused() {
     for (source, printed) in [
         (
             "fn(a < b, () => { g(h).k(); }, e > (f, g));",
-            "fn(\n\ta < b,\n\t() => {\n\t\tg(h).k();\n\t},\n\te > (f, g)\n);",
+            "fn(\n\t(a < b),\n\t() => {\n\t\tg(h).k();\n\t},\n\te > (f, g)\n);",
         ),
         (
             "fn(a < b, () => { return (h).k(); }, e > (f, g));",
-            "fn(\n\ta < b,\n\t() => {\n\t\treturn h.k();\n\t},\n\te > (f, g)\n);",
+            "fn(\n\t(a < b),\n\t() => {\n\t\treturn h.k();\n\t},\n\te > (f, g)\n);",
         ),
     ] {
         assert_two_comparisons(source, printed);
@@ -783,7 +783,7 @@ fn an_arrow_passed_to_a_call_in_a_block_body_is_not_refused() {
     ] {
         assert_two_comparisons(
             &format!("fn(a < b, () => {{ {body} }}, e > (f, g));"),
-            &format!("fn(\n\ta < b,\n\t() => {{\n\t\t{printed}\n\t}},\n\te > (f, g)\n);"),
+            &format!("fn(\n\t(a < b),\n\t() => {{\n\t\t{printed}\n\t}},\n\te > (f, g)\n);"),
         );
     }
 }
@@ -932,7 +932,7 @@ fn a_pair_the_printer_adds_is_not_read_by_the_refusal() {
     // It never strips, so neither a block body nor a cast comment refuses it.
     assert_two_comparisons(
         "fn(a < b, () => { x: 5..toFixed(); }, e > (f, g));",
-        "fn(\n\ta < b,\n\t() => {\n\t\tx: (5).toFixed();\n\t},\n\te > (f, g)\n);",
+        "fn(\n\t(a < b),\n\t() => {\n\t\tx: (5).toFixed();\n\t},\n\te > (f, g)\n);",
     );
     assert_two_comparisons(
         "fn(a /** @type {T} */ < b, (/* k */ 5).toFixed(), e > (f, g));",

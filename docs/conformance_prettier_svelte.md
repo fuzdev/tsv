@@ -815,9 +815,9 @@ starts the document instead, the byte-0 case is the load-bearing BOM
 
 ## Svelte: operator in a block-pattern array default
 
-**◆prettier_bug.** An array literal as a destructuring default may hold any expression (`{#each rows as { cells = [(a < b), c > (d, e)] }}`), and prettier-plugin-svelte's block-pattern printer throws on an operator there (`unknown node type: BinaryExpression`), so no format oracle exists. tsv prints the literal as it does in a `<script>`, and keeps the author's pair where the list would read as type arguments without it ([conformance_prettier_ts.md §TypeScript](./conformance_prettier_ts.md#typescript), Relational chain type-argument parens).
+**◆prettier_bug.** An array literal as a destructuring default may hold any expression (`{#each rows as { cells = [(a < b), c > (d, e)] }}`), and prettier-plugin-svelte's block-pattern printer throws on an operator there (`unknown node type: BinaryExpression`), so no format oracle exists. tsv prints the literal as it does in a `<script>`, and keeps the author's pair where the list would read as type arguments without it ([conformance_prettier_ts.md §TypeScript](./conformance_prettier_ts.md#typescript), Relational chain type-argument parens). Ahead of an arrow function's block body the comparison takes a pair the author may not have written (`[a < b, () => { … }, c > (d, e)]` → `[(a < b), …]`). A list holding a `<` and a later `>` that may close it breaks as in a `<script>`, one element to a line, even where the `>` closes nothing (`[a < b, () => { … }, c > d]`).
 
-- `{#each as}` / `{#await then}` / `{#await catch}`, plain, nested and beside a comment — [destructure_default_relational_region](../tests/fixtures/svelte/blocks/each/destructure_default_relational_region_prettier_divergence/)
+- `{#each as}` / `{#await then}` / `{#await catch}`, plain, nested, beside a comment and ahead of an arrow function's body — [destructure_default_relational_region](../tests/fixtures/svelte/blocks/each/destructure_default_relational_region_prettier_divergence/)
 
 ## Svelte: destructuring binding-pattern comments
 

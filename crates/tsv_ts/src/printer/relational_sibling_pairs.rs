@@ -345,22 +345,27 @@ fn opens_region(binary: &BinaryExpression) -> bool {
 fn trailing_shift_operand<'e>(view: AstView<'e>, expr: &'e Expression) -> Option<&'e Expression> {
     let mut node = expr;
     loop {
-        node = match &node.kind {
-            ExpressionKind::BinaryExpression(binary) => {
-                let right = view.expr(binary.right);
-                if binary.operator == BinaryOperator::LeftShift {
-                    return Some(right);
-                }
-                right
-            }
-            ExpressionKind::AssignmentExpression(assign) => view.expr(assign.right),
-            ExpressionKind::ConditionalExpression(cond) => view.expr(cond.alternate),
-            &ExpressionKind::ArrowFunctionExpression(arrow) => match &view.arrow_fn(arrow).body {
-                ArrowFunctionBody::Expression(body) => view.expr(*body),
-                ArrowFunctionBody::BlockStatement(_) => return None,
-            },
-            _ => return None,
-        };
+        let trailing = trailing_operand(view, node)?;
+        if let ExpressionKind::BinaryExpression(binary) = &node.kind
+            && binary.operator == BinaryOperator::LeftShift
+        {
+            return Some(trailing);
+        }
+        node = trailing;
+    }
+}
+
+/// The operand `expr` ends on, where it is an operator's or an arrow function's expression body.
+fn trailing_operand<'e>(view: AstView<'e>, expr: &'e Expression) -> Option<&'e Expression> {
+    match &expr.kind {
+        ExpressionKind::BinaryExpression(binary) => Some(view.expr(binary.right)),
+        ExpressionKind::AssignmentExpression(assign) => Some(view.expr(assign.right)),
+        ExpressionKind::ConditionalExpression(cond) => Some(view.expr(cond.alternate)),
+        &ExpressionKind::ArrowFunctionExpression(arrow) => match &view.arrow_fn(arrow).body {
+            ArrowFunctionBody::Expression(body) => Some(view.expr(*body)),
+            ArrowFunctionBody::BlockStatement(_) => None,
+        },
+        _ => None,
     }
 }
 
@@ -402,6 +407,109 @@ fn opens_list_past_its_end(view: AstView<'_>, expr: &Expression) -> bool {
             ExpressionKind::SpreadElement(spread) => nodes.push(view.expr(spread.argument)),
             _ => {}
         }
+    }
+    false
+}
+
+/// The `<` / `<<` that `expr`, a list's element, ends on or in the right operand of, whose list
+/// runs on into the element behind it: the outermost one, so a pair around it closes every list
+/// the element leaves open. One in a left operand is not asked about: an operator behind it, or
+/// the pair that operator gives it, ends its list.
+fn comparison_left_open<'e>(view: AstView<'e>, expr: &'e Expression) -> Option<&'e Expression> {
+    let mut node = expr;
+    loop {
+        node = match &node.kind {
+            ExpressionKind::BinaryExpression(binary) if opens_region(binary) => return Some(node),
+            ExpressionKind::YieldExpression(yielded) => view.opt_expr(yielded.argument)?,
+            // Any other operand of a spread prints in a pair of its own.
+            ExpressionKind::SpreadElement(spread)
+                if matches!(
+                    view.expr(spread.argument).kind,
+                    ExpressionKind::ArrowFunctionExpression(_)
+                ) =>
+            {
+                view.expr(spread.argument)
+            }
+            _ => trailing_operand(view, node)?,
+        };
+    }
+}
+
+/// Whether a type-argument list stands behind the head of `expr`, its operand or callee.
+fn takes_type_arguments(view: AstView<'_>, expr: &Expression) -> bool {
+    match &expr.kind {
+        ExpressionKind::TSInstantiationExpression(_) => true,
+        ExpressionKind::CallExpression(call) => call.type_arguments(view).is_some(),
+        _ => false,
+    }
+}
+
+/// Whether `callee`, a call's or a `new`'s, prints in a pair whose text the type grammar takes
+/// for a parameter list (`(k, l)`, `(k = l)`, `(k ? l : m)`): with no `=>` behind it, tsc's
+/// recovering parse reads the call's arguments as the type the function returns.
+fn callee_reads_as_parameters(view: AstView<'_>, callee: &Expression) -> bool {
+    matches!(
+        strip_non_null_wrappers(view, callee).kind,
+        ExpressionKind::SequenceExpression(_)
+            | ExpressionKind::AssignmentExpression(_)
+            | ExpressionKind::ConditionalExpression(_)
+    )
+}
+
+/// Whether `expr` holds an arrow function with a block body where the type grammar may read
+/// one: a function type returning a type literal. A type ends at a call's `(`, so one passed to
+/// a call is none, nor is one in a function's or a class's body, and one in a parameter's
+/// default is read as the expression it is.
+///
+/// tsc's recovering parse reads on past some of those. In an array it takes a `(…)` and a `{…}`
+/// that no type could be followed by for the next elements, so there the lone argument of a call
+/// (`[h.map(() => {})]`) and a function expression's body count too, unless an operator, an
+/// object or a `.` ends the element first. The lone argument of an `import(…)`, whose own type
+/// this is, and of a call [`callee_reads_as_parameters`] answers for count anywhere.
+fn holds_arrow_block(view: AstView<'_>, expr: &Expression) -> bool {
+    // Each with whether it stands in an array so read.
+    let mut pending: SmallVec<[(&Expression, bool); 16]> = smallvec![(expr, false)];
+    while let Some((expr, in_array)) = pending.pop() {
+        let (in_array, lone_argument) = match &expr.kind {
+            &ExpressionKind::ArrowFunctionExpression(arrow) => {
+                match &view.arrow_fn(arrow).body {
+                    ArrowFunctionBody::Expression(body) => {
+                        pending.push((view.expr(*body), in_array));
+                    }
+                    ArrowFunctionBody::BlockStatement(_) => return true,
+                }
+                continue;
+            }
+            ExpressionKind::FunctionExpression(_) if in_array => return true,
+            ExpressionKind::ArrayExpression(_) => (true, false),
+            ExpressionKind::ImportExpression(import) => (in_array, import.options.is_none()),
+            ExpressionKind::CallExpression(call) => (
+                in_array,
+                view.expr_list(call.arguments).len() == 1
+                    && (in_array || callee_reads_as_parameters(view, view.expr(call.callee))),
+            ),
+            ExpressionKind::NewExpression(new) => (
+                in_array,
+                view.expr_list(new.arguments).len() == 1
+                    && (in_array || callee_reads_as_parameters(view, view.expr(new.callee))),
+            ),
+            ExpressionKind::MemberExpression(member) => (in_array && member.computed, false),
+            ExpressionKind::ObjectExpression(_)
+            | ExpressionKind::BinaryExpression(_)
+            | ExpressionKind::AssignmentExpression(_)
+            | ExpressionKind::ConditionalExpression(_)
+            | ExpressionKind::SequenceExpression(_)
+            | ExpressionKind::TemplateLiteral(_)
+            | ExpressionKind::ClassExpression(_) => (false, false),
+            _ => (in_array, false),
+        };
+        any_expression_child(view, expr, |child, slot| {
+            let is_argument = matches!(slot, ChildSlot::Element { list_end: Some(_) });
+            if lone_argument || !is_argument {
+                pending.push((child, in_array && !is_argument));
+            }
+            false
+        });
     }
     false
 }
@@ -493,10 +601,11 @@ impl<'a> Printer<'a> {
     /// a `<` / `<<` or a possible closer is kept, the element itself included, as is one
     /// around a curried chain or its next head, and none of the printer's style is added.
     ///
-    /// One pair is synthesized: around a `<` whose operand the member chain would fold into a
-    /// type ([`Self::folds_index_onto_type`]). Array holes remain list positions.
-    /// [`comma_list_region`] finds the two ends, and an element an enclosing list's walk already
-    /// covered is not walked again ([`Self::region_walked_elements`]).
+    /// Two pairs are synthesized: around a `<` whose operand the member chain would fold into a
+    /// type ([`Self::folds_index_onto_type`]), and around each one left open ahead of an arrow
+    /// function's block body ([`Self::pair_comparisons_ahead_of_body`]). Array holes remain
+    /// list positions. [`comma_list_region`] finds the two ends, and an element an enclosing
+    /// list's walk already covered is not walked again ([`Self::region_walked_elements`]).
     pub(crate) fn mark_relational_sibling_authored_pairs(
         &self,
         elements: impl Clone
@@ -516,7 +625,10 @@ impl<'a> Printer<'a> {
         // reach here end none and strip as behind any `<<`.
         let mut list_open = false;
         let mut behind_name = false;
-        for expr in elements.skip(opener).take(closer - opener + 1).flatten() {
+        let region = elements.skip(opener).take(closer - opener + 1);
+        // Ahead of the walk, which reads these pairs as it does the author's.
+        self.pair_comparisons_ahead_of_body(region.clone());
+        for expr in region.flatten() {
             if let Some(as_written) = behind_shift {
                 behind_shift = Some(self.mark_pairs_opening_type_parameters(
                     expr,
@@ -539,6 +651,131 @@ impl<'a> Printer<'a> {
         }
     }
 
+    /// Pair each comparison a region leaves open ahead of an arrow function's block body
+    /// (`fn((a < b), () => { return (x, y); }, e > (f, g))`), `region` being its elements. The
+    /// type grammar reads such a body as a type literal, and the statements in it print by
+    /// their own rules, which no mark here reaches: a pair added (`return x, y`, `c => d`) or
+    /// stripped (`((x));`), a `;` dropped or added can each leave a line of members where the
+    /// author's was none. With the `<` in a pair no list runs on to the body, whatever it holds.
+    ///
+    /// Only where a `>` behind the body may commit the list ([`Self::close_may_commit`]). The
+    /// next pass keeps the pair as the author's.
+    #[cold]
+    #[inline(never)]
+    fn pair_comparisons_ahead_of_body<'e>(
+        &self,
+        region: impl Clone + DoubleEndedIterator<Item = Option<&'e Expression>> + ExactSizeIterator,
+    ) where
+        'a: 'e,
+    {
+        let view = self.view;
+        let Some(close) = region
+            .clone()
+            .rposition(|element| element.is_some_and(|expr| self.holds_committing_close(expr)))
+        else {
+            return;
+        };
+        let Some(body) = region
+            .clone()
+            .take(close + 1)
+            .rposition(|element| element.is_some_and(|expr| holds_arrow_block(view, expr)))
+        else {
+            return;
+        };
+        for expr in region.take(body + 1).flatten() {
+            if let Some(comparison) = comparison_left_open(view, expr) {
+                self.mark_relational_sibling_pair(comparison.span());
+            }
+        }
+    }
+
+    /// Whether `expr` holds a `>` that may commit a list open ahead of it
+    /// ([`Self::close_may_commit`]). No type runs on past a call's `(`, so one in a call's
+    /// arguments closes no such list, but for two calls tsc's recovering parse reads on past
+    /// the `(` of: one in an array, an object, a sequence or a `new` callee, whose brackets it
+    /// runs to the end of, and one [`callee_reads_as_parameters`] answers for.
+    fn holds_committing_close(&self, expr: &Expression) -> bool {
+        let view = self.view;
+        let mut pending: SmallVec<[(&Expression, bool); 16]> = smallvec![(expr, false)];
+        while let Some((expr, recovers)) = pending.pop() {
+            if let ExpressionKind::BinaryExpression(binary) = &expr.kind
+                && binary.may_close_type_arguments
+                && self.close_may_commit(binary)
+            {
+                return true;
+            }
+            let callee = match &expr.kind {
+                ExpressionKind::CallExpression(call) => Some(call.callee),
+                ExpressionKind::NewExpression(new) => Some(new.callee),
+                _ => None,
+            };
+            let ends_at_arguments = !recovers
+                && callee.is_some_and(|it| !callee_reads_as_parameters(view, view.expr(it)));
+            let brackets = matches!(
+                expr.kind,
+                ExpressionKind::ArrayExpression(_)
+                    | ExpressionKind::ObjectExpression(_)
+                    | ExpressionKind::SequenceExpression(_)
+                    | ExpressionKind::NewExpression(_)
+            );
+            any_expression_child(view, expr, |child, slot| {
+                if !(ends_at_arguments && matches!(slot, ChildSlot::Element { .. })) {
+                    pending.push((child, recovers || brackets));
+                }
+                false
+            });
+        }
+        false
+    }
+
+    /// Whether what prints behind the `>` of `close` may commit a type-argument list for one of
+    /// the parsers: a `(`, a template, a regex, or a line break, which a comment brings there
+    /// (`ChainOperator::leads_line`) or a decorated class, whose decorators print on a line of
+    /// their own. The region's marks are not set yet, so a pair it keeps is read off the source.
+    ///
+    /// A comment ahead of the first token prints ahead of it, whatever pair it was written in
+    /// (`(/* k */ h).j`). One that spans lines behind it can hold the pair open instead, which
+    /// a pair without one would not be (`(h // k⏎)++`), so an operand the author opened on a
+    /// `(` counts wherever it holds one.
+    fn close_may_commit(&self, close: &BinaryExpression) -> bool {
+        let view = self.view;
+        let in_for_init = self.in_for_init.get();
+        let right = view.expr(close.right);
+        let gap_start = view.expr(close.left).span().end;
+        if self.opens_on_a_paren(right)
+            && self.has_line_spanning_comments_to_emit_between(right.span().start, right.span().end)
+        {
+            return true;
+        }
+        let mut commits = false;
+        !any_node_opening_close_operand(
+            view,
+            close,
+            in_for_init,
+            |operand| self.source_holds_pair_around(operand),
+            |operand| {
+                self.source_holds_pair_around(operand)
+                    && expression_holds_binary(view, operand, bounds_region)
+            },
+            |node, parent| {
+                commits |= match node.kind {
+                    // Its pair ahead of a second list, which the spine's step leaves out.
+                    ExpressionKind::TSInstantiationExpression(_) => {
+                        parent.is_some_and(|parent| takes_type_arguments(view, parent))
+                    }
+                    ExpressionKind::TemplateLiteral(_) | ExpressionKind::RegexLiteral(_) => true,
+                    ExpressionKind::ClassExpression(class) => {
+                        class_expr_has_decorators(view, view.class_expr(class))
+                    }
+                    _ => false,
+                };
+                !commits
+                    && printed_left_spine_step(view, node, in_for_init).is_none()
+                    && !self.has_comments_on_page_between(gap_start, node.span().start)
+            },
+        )
+    }
+
     /// The pairs `expr` opens on where tsc's recovering type-argument parse reads a function
     /// type around it: behind a region's `<<` (its right operand, and each element behind the
     /// one it ends), whose second `<` opens type parameters, a name each, and behind the `>` of
@@ -551,11 +788,11 @@ impl<'a> Printer<'a> {
     /// the region would keep opens the parameter list the author's two did not.
     ///
     /// Each pair reads as the author's line does only while those ahead of it do, so past one
-    /// that strips, or one the printer adds around a number (`1!.d`,
-    /// [`Self::opens_on_paired_number`]), `as_written` is `false` and every pair here strips,
-    /// the line's own bare spelling. A comparison the printer pairs itself
-    /// ([`Self::comparison_owes_region_pair`]) counts as one the author did. So does one a
-    /// type-cast comment would print in front of ([`Self::cast_would_bind_pair`]). Answers
+    /// that strips, `as_written` is `false` and every pair here strips, the line's own bare
+    /// spelling. One the printer adds counts as written, as the next pass finds it so: around a
+    /// number (`1!.d`), a sealed optional chain, and a comparison the printer pairs itself
+    /// ([`Self::comparison_owes_region_pair`], [`Self::pair_comparisons_ahead_of_body`]). So does
+    /// one a type-cast comment would print in front of ([`Self::cast_would_bind_pair`]). Answers
     /// whether the pairs `expr` opens on print as written too.
     ///
     /// `strips` is `false` where a plain `<` has opened a list of its own behind the `<<`
@@ -568,9 +805,9 @@ impl<'a> Printer<'a> {
         as_written: bool,
         strips: bool,
     ) -> bool {
-        let as_written = as_written && !self.opens_on_paired_number(expr);
-        let in_pair =
-            self.holds_authored_pair(expr, None) || self.comparison_owes_region_pair(expr);
+        let in_pair = self.holds_authored_pair(expr, None)
+            || self.comparison_owes_region_pair(expr)
+            || self.region_adds_pair(expr);
         if as_written
             && in_pair
             && matches!(
@@ -643,28 +880,6 @@ impl<'a> Printer<'a> {
             return as_written;
         }
         self.mark_pairs_opening_type_parameters(operand, as_written, true)
-    }
-
-    /// Whether `expr` opens on a number a `!` follows ahead of a member (`1!.d`), which prints in
-    /// a pair (`(1)!.d`) whether the author wrote one or not.
-    fn opens_on_paired_number(&self, expr: &Expression) -> bool {
-        let mut node = expr;
-        while let Some((child, false)) =
-            printed_left_spine_step(self.view, node, self.in_for_init.get())
-        {
-            if matches!(node.kind, ExpressionKind::MemberExpression(_))
-                && matches!(child.kind, ExpressionKind::TSNonNullExpression(_))
-                && matches!(
-                    &strip_non_null_wrappers(self.view, child).kind,
-                    ExpressionKind::Literal(literal)
-                        if matches!(literal.value, LiteralValue::Number(_))
-                )
-            {
-                return true;
-            }
-            node = child;
-        }
-        false
     }
 
     /// Whether the two tokens ahead of `expr` are both a `(`.

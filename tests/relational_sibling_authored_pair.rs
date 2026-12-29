@@ -98,7 +98,7 @@ fn the_pair_and_its_closer_stand_anywhere_in_the_list() {
 }
 
 #[test]
-fn a_pair_is_kept_never_added_and_only_ahead_of_a_flagged_closer() {
+fn a_pair_is_kept_and_only_ahead_of_a_flagged_closer() {
     for (source, expected) in [
         // A doubled pair prints once; a redundant pair inside the closer still strips.
         ("fn(((a < b)), c > d);", "fn((a < b), c > d);"),
@@ -118,8 +118,8 @@ fn a_pair_is_kept_never_added_and_only_ahead_of_a_flagged_closer() {
         // decides, not the byte behind the element.
         ("fn((a < b),);", "fn(a < b);"),
         ("fn((a < b), c > (d, e),);", "fn((a < b), c > (d, e));"),
-        // Nothing is synthesized where the author wrote no pair, and a generic call written
-        // as one stays one.
+        // With no arrow function's body ahead of the closer nothing is synthesized, and a
+        // generic call written as one stays one.
         ("fn(a < b + 1, c > (d, e));", "fn(a < b + 1, c > (d, e));"),
         ("fn(a<b, c>(d, e));", "fn(a<b, c>(d, e));"),
     ] {
@@ -183,6 +183,291 @@ fn a_body_ends_the_walk_for_a_closer() {
         ),
     ] {
         assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+/// The type grammar reads an arrow function's block body as a type literal, and no region rule
+/// reaches the statements in it, so the comparison ahead of it takes a pair.
+#[test]
+fn a_comparison_ahead_of_an_arrow_body_takes_a_pair() {
+    for (body, printed) in [
+        // A pair the printer adds, one it strips, a `;` it drops and one it breaks the line at.
+        ("return x, y;", "return (x, y);"),
+        ("throw x, y;", "throw (x, y);"),
+        ("return x = y;", "return (x = y);"),
+        ("return c => d;", "return (c) => d;"),
+        ("((c) => d);", "(c) => d;"),
+        ("async c => d;", "async (c) => d;"),
+        ("g ? ((c): T => d) : h;", "g ? (c): T => d : h;"),
+        ("((x));", "x;"),
+        ("if (h) return x, y;", "if (h) return (x, y);"),
+        // A body the type grammar reads no line of takes the same pair.
+        ("const u = x;", "const u = x;"),
+    ] {
+        for (open, paired) in [
+            ("a < b", "(a < b)"),
+            ("a << 1", "(a << 1)"),
+            ("k || a < b", "k || (a < b)"),
+            ("k = a < b", "k = (a < b)"),
+            ("a < b, c < d", "(a < b),\n\t(c < d)"),
+        ] {
+            assert_eq!(
+                stable(&format!("fn({open}, () => {{ {body} }}, e > (f, g));")),
+                format!("fn(\n\t{paired},\n\t() => {{\n\t\t{printed}\n\t}},\n\te > (f, g)\n);"),
+            );
+        }
+    }
+    // An empty statement goes, so the tree is not the source's.
+    let output = tsv_ts::format("fn(a < b, () => { ;x; }, e > (f, g));").expect("formats");
+    assert_eq!(
+        stable(&output),
+        "fn(\n\t(a < b),\n\t() => {\n\t\tx;\n\t},\n\te > (f, g)\n);"
+    );
+    for (source, printed) in [
+        // No list commits ahead of a name, and a call's arguments are no type.
+        (
+            "fn(a < b, () => { return x, y; }, e > h + 1);",
+            "fn(\n\ta < b,\n\t() => {\n\t\treturn (x, y);\n\t},\n\te > h + 1\n);",
+        ),
+        (
+            "fn(a < b, h(() => { return x, y; }), e > (f, g));",
+            "fn(\n\ta < b,\n\th(() => {\n\t\treturn (x, y);\n\t}),\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(a < b, function () { return x, y; }, e > (f, g));",
+            "fn(\n\ta < b,\n\tfunction () {\n\t\treturn (x, y);\n\t},\n\te > (f, g)\n);",
+        ),
+    ] {
+        assert_eq!(stable(source), printed, "{source}");
+    }
+}
+
+/// The pair stands only ahead of a body the type grammar may read, with a `>` behind it that
+/// may commit the list.
+#[test]
+fn the_pair_ahead_of_an_arrow_body_follows_what_commits_the_list() {
+    let paired = |rest: &str| stable(&format!("fn(a < b, {rest});")).contains("(a < b)");
+    for close in [
+        "e > (f, g)",
+        "e > `t`",
+        "e > /r/",
+        "e > (h + 1) * 2",
+        "e > (f, g).h",
+        "e > (5).d()",
+        "e > // k\nh",
+        "e > /* k */ h",
+        "k || e > (f, g)",
+        "{ k: e > (f, g) }",
+        // In a call's arguments, where tsc's recovery reads on past the call's `(`.
+        "[h(e > (f, g))]",
+        "{ k: h(e > (f, g)) }",
+        "(k, h(e > (f, g)))",
+        "new (h(e > (f, g)))()",
+        "h[e > (f, g)]",
+        "e > (h < i)",
+        // A pair the region keeps.
+        "e > (h << i)",
+        "e > (f, g), i",
+        // The last that commits, ahead of one that doesn't.
+        "e > (f, g), k > h",
+        // A pair the operand opens on: around an optional chain it ends, whatever follows, and
+        // around a number a `!` follows ahead of a member or a call.
+        "e > (h?.i).j",
+        "e > (h?.i)()",
+        "e > (h?.i)[0]",
+        "e > (h?.i)!.j",
+        "e > (h?.i)!?.j",
+        "e > (h?.i!).j",
+        "e > (h?.i)<T>()",
+        "e > (h?.i)!`t`",
+        "e > (h?.i).j + 1",
+        "e > 1!.d",
+        "e > 1!()",
+        "e > 1!.d + 1",
+        // And around an instantiation ahead of a second type-argument list.
+        "e > (h<T>)<U>",
+        "e > (h<T>)<U>()",
+        "e > (h<T>)<U>`t`",
+        // A comment out of a pair that strips, and one that holds the pair open.
+        "e > (/* k */ h).j",
+        "e > (h // k\n)++",
+        "e > (h /* k\n */)++",
+        // A decorator prints on a line of its own.
+        "e > @d class {}",
+        "e > (@d class {}).i",
+        // Behind a callee tsc's recovery reads as a parameter list.
+        "(k, l)(e > (f, g))",
+        "(k, l)!(m, e > (f, g))",
+        "new (k, l)(e > (f, g))",
+        "(k = l)(e > (f, g))",
+        "(k ? l : m)([e > (f, g)])",
+    ] {
+        assert!(
+            paired(&format!("() => {{ const d = 1; }}, {close}")),
+            "{close}"
+        );
+    }
+    for close in [
+        "e > h",
+        "e > h.k()",
+        "e > 1",
+        "e > 's'",
+        "e > this",
+        "e > (h)",
+        "e > !h",
+        "e > [h]",
+        "e >= (f, g)",
+        "h(e > (f, g))",
+        "k | h.i(e > (f, g))",
+        "new H(e > (f, g))",
+        "h({ k: e > (f, g) })",
+        // The pair stands behind a `+`, which closes no list.
+        "k + (f, g), e > h",
+        // An optional chain and a number that print in no pair, and one that strips.
+        "e > (h?.i)",
+        "e > h?.i.j",
+        "e > 1!",
+        "e > 1!`t`",
+        "e > (h /* k */).i",
+        "e > 1()",
+        "e > h<T> * 2",
+        // A comment that spans lines past the first token, in no pair the operand opens on.
+        "e > h(/* k\n */ i)",
+        "e > h(// k\ni)",
+        "e > h[/* k\n */ 0]",
+        "e > class {}",
+        "(k || l)(e > (f, g))",
+        "(k, l).m(e > (f, g))",
+        "(k, l)(h(e > (f, g)))",
+    ] {
+        assert!(
+            !paired(&format!("() => {{ const d = 1; }}, {close}")),
+            "{close}"
+        );
+    }
+    for body in [
+        "(p) => { const d = 1; }",
+        "(p) => (q) => { const d = 1; }",
+        "{ k: () => { const d = 1; } }",
+        "[() => { const d = 1; }]",
+        "h | (() => { const d = 1; })",
+        "h[() => { const d = 1; }]",
+        "(() => { const d = 1; }) as T",
+        "`${() => { const d = 1; }}`",
+        "m, () => { const d = 1; }, n",
+        // A call's lone argument and a function expression, in an array.
+        "[h(() => { const d = 1; })]",
+        "[h.i(() => { const d = 1; })]",
+        "[new H(() => { const d = 1; })]",
+        "[h<T>(() => { const d = 1; })]",
+        "[k, ...h(() => { const d = 1; })]",
+        "[h(() => { const d = 1; })[0]]",
+        "[h([() => { const d = 1; }])]",
+        "[() => h(() => { const d = 1; })]",
+        "[k, !h(() => { const d = 1; })]",
+        "{ k: [h(() => { const d = 1; })] }",
+        "[function () { const d = 1; }]",
+        "[() => function () { const d = 1; }]",
+        // An import type, and a callee tsc's recovery reads as a parameter list.
+        "import(() => { const d = 1; })",
+        "import(() => { const d = 1; }).i",
+        "(k, l)(() => { const d = 1; })",
+        "(k = l)([() => { const d = 1; }])",
+        "new (k ? l : m)(() => { const d = 1; })",
+    ] {
+        assert!(paired(&format!("{body}, e > (f, g)")), "{body}");
+    }
+    for body in [
+        "() => d",
+        "h(() => { const d = 1; })",
+        "new H(() => { const d = 1; })",
+        "function () { const d = 1; }",
+        "class { m() { const d = 1; } }",
+        "{ m() { const d = 1; } }",
+        // A parameter's default is read as an expression.
+        "(p = () => { const d = 1; }) => q",
+        // In an array, one of two arguments, and a call or a function that something else in the
+        // element ends the type ahead of.
+        "[h(k, () => { const d = 1; })]",
+        "[h(() => { const d = 1; }, k)]",
+        "[h(() => { const d = 1; }).i]",
+        "[h(k(() => { const d = 1; }))]",
+        "[k || h(() => { const d = 1; })]",
+        "[new H(k, () => { const d = 1; })]",
+        "[k = h(() => { const d = 1; })]",
+        "[k ? h(() => { const d = 1; }) : l]",
+        "[(k, h(() => { const d = 1; }))]",
+        "[`${h(() => { const d = 1; })}`]",
+        "[class extends h(() => { const d = 1; }) {}]",
+        "[{ k: h(() => { const d = 1; }) }]",
+        "[h(function () { const d = 1; })]",
+        "[{ k: function () { const d = 1; } }]",
+        "import(h(() => { const d = 1; }))",
+        "import(function () { const d = 1; })",
+        "(k, l)(m, () => { const d = 1; })",
+        "(k || l)(() => { const d = 1; })",
+        "(k, l).m(() => { const d = 1; })",
+    ] {
+        assert!(!paired(&format!("{body}, e > (f, g)")), "{body}");
+    }
+    // The operand an element ends on.
+    for (open, printed) in [
+        ("k ? h : a < b", "k ? h : (a < b)"),
+        ("(p) => a < b", "(p) => (a < b)"),
+        // A spread pairs any operand but an arrow function itself.
+        ("...k || a < b", "...(k || a < b)"),
+        ("...(p) => a < b", "...(p) => (a < b)"),
+        ("yield a < b", "yield (a < b)"),
+        ("/* k */ a < b /* m */", "(/* k */ a < b) /* m */"),
+        // The author's own pair is the one that prints.
+        ("(a < b)", "(a < b)"),
+        // A left operand's list ends at the operator behind it.
+        ("a < b == k", "a < b == k"),
+    ] {
+        let output = stable(&format!(
+            "function* q() {{ fn({open}, () => {{ const d = 1; }}, e > (f, g)); }}"
+        ));
+        assert!(output.contains(&format!("\n\t\t{printed},\n")), "{output}");
+    }
+    // A body in the element that holds the closer, and one between two closers, the first of
+    // which commits.
+    assert!(paired("{ k: () => { const d = 1; }, m: e > (f, g) }"));
+    assert!(!paired("c + d > (f, g), () => { const d = 1; }, e > h"));
+    // Two bodies, and one in the comparison itself.
+    assert_eq!(
+        stable("fn(a < b, () => { const d = 1; }, k < h, () => { const d = 1; }, e > (f, g));"),
+        "fn(\n\t(a < b),\n\t() => {\n\t\tconst d = 1;\n\t},\n\t(k < h),\n\t() => {\n\t\tconst d = 1;\n\t},\n\te > (f, g)\n);",
+    );
+    assert_eq!(
+        stable("fn(a << { k: () => { return x, y; } }, e > (f, g));"),
+        "fn(\n\t(a <<\n\t\t{\n\t\t\tk: () => {\n\t\t\t\treturn (x, y);\n\t\t\t}\n\t\t}),\n\te > (f, g)\n);",
+    );
+    // A body behind the last `>` is in no list, nor is a comparison behind the last body.
+    assert_eq!(
+        stable("fn(a < b, c + d > (f, g), () => { const d = 1; });"),
+        "fn(a < b, c + d > (f, g), () => {\n\tconst d = 1;\n});",
+    );
+    assert_eq!(
+        stable("fn(a < b, () => { const d = 1; }, k < h, c + d > (f, g));"),
+        "fn(\n\t(a < b),\n\t() => {\n\t\tconst d = 1;\n\t},\n\tk < h,\n\tc + d > (f, g)\n);",
+    );
+}
+
+/// The pairs a region keeps behind a `<<` are decided with the pair ahead of the body counted,
+/// as the next pass reads it.
+#[test]
+fn the_pair_ahead_of_an_arrow_body_counts_behind_a_shift() {
+    for (source, printed) in [
+        (
+            "fn(a << 1, b < c, (d), () => { g(c => d); }, h > `t`);",
+            "fn(\n\t(a << 1),\n\t(b < c),\n\td,\n\t() => {\n\t\tg((c) => d);\n\t},\n\th > `t`\n);",
+        ),
+        (
+            "fn(a << 1, (b).z < c, () => { const d = 1; }, h > `t`);",
+            "fn(\n\t(a << 1),\n\t(b.z < c),\n\t() => {\n\t\tconst d = 1;\n\t},\n\th > `t`\n);",
+        ),
+    ] {
+        assert_eq!(stable(source), printed, "{source}");
     }
 }
 
@@ -2893,7 +3178,7 @@ fn a_member_shell_ahead_of_a_bracket_holds_the_comment_behind_its_object() {
         ),
         (
             "fn(a << ((c?.[0] /* k */)['s']), (h)[d], e > (f, g));",
-            "fn(a << (c?.[0] /* k */)['s'], h[d], e > (f, g));",
+            "fn(a << ((c?.[0] /* k */)['s']), (h)[d], e > (f, g));",
         ),
         (
             "fn(a < b, (c, d /* k */)[d + 1], e > (f, g));",
@@ -3059,6 +3344,28 @@ fn a_comment_in_a_kept_member_shell_makes_no_cast() {
 }
 
 #[test]
+fn an_optional_link_runs_on_into_the_chain_ahead_of_an_arrow_body() {
+    // The author's pair strips, so nothing behind the `>` commits the list.
+    let output = tsv_ts::format("fn(a < b, () => { const d = 1; }, e > (h?.i)?.j);")
+        .expect("the case formats");
+    assert!(output.contains("\ta < b,"), "{output}");
+    assert!(output.contains("e > h?.i?.j"), "{output}");
+}
+
+#[test]
+fn a_comment_ahead_of_a_sequences_first_comparison_stays_in_the_added_pair() {
+    // The next pass reads one ahead of the pair as the whole sequence's.
+    for head in ["a << 1", "a < b"] {
+        assert_eq!(
+            stable(&format!(
+                "/* k\n */ {head}, () => {{ const d = 1; }}, e > (f, g);"
+            )),
+            format!("((/* k\n */ {head}),\n\t() => {{\n\t\tconst d = 1;\n\t}},\n\te > (f, g));")
+        );
+    }
+}
+
+#[test]
 fn a_comment_in_a_sequences_kept_pair_prints_once() {
     // Ahead of the sequence's own pair, claimed there or further out, and nowhere else.
     for (source, expected) in [
@@ -3104,10 +3411,19 @@ fn a_comment_in_a_sequences_kept_pair_prints_once() {
 fn a_pair_the_printer_adds_counts_as_written() {
     for (source, expected) in [
         // Around a number a `!` follows.
-        ("fn(a << (1!.d), e > f);", "fn(a << (1)!.d, e > f);"),
+        ("fn(a << (1!.d), e > f);", "fn(a << ((1)!.d), e > f);"),
         (
             "fn(a << 1!.d, (c).d, e > (f, g));",
-            "fn(a << (1)!.d, c.d, e > (f, g));",
+            "fn(a << (1)!.d, (c).d, e > (f, g));",
+        ),
+        (
+            "fn(a << 1!(), (e).i > (f, g));",
+            "fn(a << (1)!(), (e).i > (f, g));",
+        ),
+        // Around an optional chain it ends.
+        (
+            "fn(a << (c?.d).e, (e).i > (f, g));",
+            "fn(a << (c?.d).e, (e).i > (f, g));",
         ),
         // Around the comparison whose right operand is an assertion.
         ("fn(a << b, (c).d > <T>e);", "fn(a << b, (c.d > <T>e));"),

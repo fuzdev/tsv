@@ -9,7 +9,9 @@ Prettier: throws `unknown node type: BinaryExpression`
 
 **Semantic preservation.** Under `<script lang="ts">` Svelte reads the pattern with acorn-typescript, which, like tsc, reads past a `<` as a type-argument list wherever it can complete one. With the author's pair stripped, `[a < b, c > (d, e)]` holds one generic call where the author wrote two comparisons. So does the list with a pair the printer would add (`v => v` as `(v) => v`, a function type) or strip (`typeof (c)` as `typeof c`, a type query).
 
-A block pattern's own delimiters are the Svelte printer's, which builds each element on its own. A list these rules cover is printed whole by the TypeScript printer instead, as it is in a `<script>`.
+A block pattern's own delimiters are the Svelte printer's, which builds each element on its own. A list these rules cover is printed whole by the TypeScript printer instead, as it is in a `<script>`, one element to a line where it breaks. That holds for a list whose `>` closes nothing (`[a < b, () => { … }, c > d]`) too.
+
+One pair is added that the author may not have written: around a comparison ahead of an arrow function's block body (`[a < b, () => { return x, y; }, c > (d, e)]`), which the type grammar reads as a type literal ([relational_sibling_arrow_body_pair](../../../../typescript/expressions/binary/relational_sibling_arrow_body_pair_prettier_divergence/)).
 
 prettier-plugin-svelte's block-pattern printer has no arm for a `BinaryExpression` and throws, so no format oracle exists. `prettier_rejects.txt` pins the error.
 

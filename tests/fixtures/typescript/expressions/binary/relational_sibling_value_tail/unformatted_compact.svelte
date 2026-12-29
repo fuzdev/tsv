@@ -35,10 +35,6 @@
 	// a paren pair the printer keeps, ahead of a token no type continues with
 	fn(a<b,(c&d)!==0&&e>(f,g));
 
-	// a call's `)` ahead of a `.` in an arrow function's block body, a method signature there
-	fn(a<b,()=>{g(h).k();},e>(f,g));
-	fn(a<b,(h)=>{return g(h).k;},e>(f,g));
-
 	// the `<` side may hold any operand a type could spell, and a sibling may stand between
 	fn(a.b<c,d+e>(f,g));
 	fn(a<1,b+c>(d,e));

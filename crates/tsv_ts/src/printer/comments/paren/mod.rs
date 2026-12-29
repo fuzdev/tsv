@@ -25,11 +25,11 @@ use super::Printer;
 use crate::ast;
 use crate::ast::AstView;
 use crate::printer::ParenContext;
-use crate::printer::chain::chain_mid_chain_paren_gaps;
+use crate::printer::chain::{chain_mid_chain_paren_gaps, child_stops_optional_chain};
 use crate::printer::class_expr_has_decorators;
 use crate::printer::expressions::conditional::ternary_test_needs_parens;
 use crate::printer::expressions::operators::SeqLeadingEdge;
-use crate::printer::needs_parens::needs_parens;
+use crate::printer::needs_parens::{is_numeric_literal, needs_parens};
 use smallvec::SmallVec;
 use tsv_lang::Span;
 use tsv_lang::doc::DocBuf;
@@ -281,7 +281,8 @@ fn printed_leftmost<'e>(
 /// builder's own pair question for it ([`left_side_child_is_parenthesized`]; for a cast, an
 /// instantiation and a postfix update, whose left side [`left_side_child`] leaves out, the
 /// context their builders pass). `None` where `node` prints a token of its own first, or
-/// has no children.
+/// has no children. A pair printed around a head past the child is answered for with that
+/// head ([`chain_head_in_own_pair`]).
 ///
 /// An instantiation is asked as if its operand's pair were not the author's: a pair it
 /// keeps anyway only makes an asker's own wrap redundant, never wrong.
@@ -295,6 +296,9 @@ pub(in crate::printer) fn printed_left_spine_step<'e>(
     in_for_init: bool,
 ) -> Option<(&'e ast::Expression, bool)> {
     use ast::ExpressionKind;
+    if let Some(head) = chain_head_in_own_pair(view, node) {
+        return Some((head, true));
+    }
     Some(match &node.kind {
         ExpressionKind::TSAsExpression(cast) => (
             view.expr(cast.expression),
@@ -340,6 +344,42 @@ pub(in crate::printer) fn printed_left_spine_step<'e>(
             )
         }
     })
+}
+
+/// The head `node` opens on in a pair its position alone does not tell
+/// ([`left_side_child_is_parenthesized`]), a `!` or more between the two or none:
+///
+/// - an optional chain an authored pair ends, whatever `node` puts behind it (`(a?.b).c`,
+///   `(a?.b)()`, `(a?.b)!.c`, `(a?.b)<T>`) but an optional link, which the chain runs on into;
+/// - a number a `!` follows ahead of a member or a call, the base of that chain (`(1)!.d`).
+fn chain_head_in_own_pair<'e>(
+    view: AstView<'e>,
+    node: &'e ast::Expression,
+) -> Option<&'e ast::Expression> {
+    use ast::ExpressionKind;
+    let (child, optional, is_link) = match &node.kind {
+        ExpressionKind::MemberExpression(member) => (member.object, member.optional, true),
+        ExpressionKind::CallExpression(call) => (call.callee, call.optional, true),
+        &ExpressionKind::TaggedTemplateExpression(tagged) => {
+            (view.tagged_tpl(tagged).tag, false, false)
+        }
+        ExpressionKind::TSInstantiationExpression(inst) => (inst.expression, false, false),
+        _ => return None,
+    };
+    let mut head = view.expr(child);
+    if child_stops_optional_chain(view, node.span().start, optional, head) {
+        return Some(head);
+    }
+    let mut behind_non_null = false;
+    while let ExpressionKind::TSNonNullExpression(non_null) = &head.kind {
+        let operand = view.expr(non_null.expression);
+        if non_null.seals_optional_chain(view, head.span()) {
+            return Some(operand);
+        }
+        head = operand;
+        behind_non_null = true;
+    }
+    (is_link && behind_non_null && is_numeric_literal(head)).then_some(head)
 }
 
 /// Where a `SequenceExpression`'s OPERANDS stop — its last operand's end, which its span

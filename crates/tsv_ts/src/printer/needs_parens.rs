@@ -1036,7 +1036,7 @@ pub(crate) fn ends_with_instantiation_close(
 
 /// Numeric literal - needs parens in chain base context because `0.toString()` is invalid.
 /// Prettier normalizes `0..toString()` to `(0).toString()`.
-fn is_numeric_literal(expr: &Expression) -> bool {
+pub(in crate::printer) fn is_numeric_literal(expr: &Expression) -> bool {
     matches!(
         &expr.kind,
         ExpressionKind::Literal(lit) if matches!(lit.value, LiteralValue::Number(_))
