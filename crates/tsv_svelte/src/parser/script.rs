@@ -47,7 +47,7 @@ impl<'a> SvelteParser<'a> {
         // Parse content with TypeScript parser (base offset); the embedded
         // program shares this document's TypeScript stores.
         let program = self.with_island_stores(|this, stores| {
-            tsv_ts::__private::parse_embedded(content, content_start, this.island_nesting(), stores)
+            tsv_ts::__private::parse_embedded(content, content_start, this.island_host(), stores)
         })?;
 
         // Reposition the lexer to the closing `</script>` tag (resumes at `<`) and

@@ -6,7 +6,7 @@ use crate::parser::element::{ParsedElement, tag_name_end};
 use tsv_css::ast::CssStores;
 use tsv_lang::store::{ListMark, Run, flush_run};
 use tsv_lang::{Comment, DepthBudget, DepthLimit, Error, ErrorKind, Span};
-use tsv_ts::__private::{PartialLevel, TopLevelAs};
+use tsv_ts::__private::{Dialect, IslandHost, PartialLevel, TopLevelAs};
 use tsv_ts::__private::{is_id_continue, is_id_start};
 use tsv_ts::ast::TSTypeAnnotation;
 use tsv_ts::ast::{AstStores, AstView, ExprId, Expression, ExpressionKind};
@@ -355,6 +355,16 @@ impl<'a> SvelteParser<'a> {
     #[inline]
     pub(super) fn island_nesting(&self) -> u32 {
         self.depth.nesting() + ISLAND_LEVELS
+    }
+
+    /// What an embedded TypeScript parse takes from the document: the nesting it starts from
+    /// ([`Self::island_nesting`]) and the language it reads its text in.
+    #[inline]
+    pub(super) fn island_host(&self) -> IslandHost {
+        IslandHost {
+            nesting: self.island_nesting(),
+            dialect: Dialect::Ts,
+        }
     }
 
     /// The depth-limit error at the current token.
@@ -826,11 +836,11 @@ impl<'a> SvelteParser<'a> {
         // The common island, one plain name or a `.`-path of them, is pushed without a parse.
         // Only the unchecked entry takes it: a host check judges the parsed expression, which
         // this skips.
-        let nesting = self.island_nesting();
+        let host = self.island_host();
         if let Some(expr) = tsv_ts::__private::parse_bare_name_expression(
             source,
             base_offset,
-            nesting,
+            host,
             self.stores_mut(),
         ) {
             return Ok(expr);
@@ -859,7 +869,7 @@ impl<'a> SvelteParser<'a> {
             tsv_ts::__private::parse_expression(
                 source,
                 base_offset,
-                this.island_nesting(),
+                this.island_host(),
                 stores,
                 end,
                 |view, expr| host_check(this, view, expr),
@@ -899,7 +909,7 @@ impl<'a> SvelteParser<'a> {
             tsv_ts::__private::parse_expression_partial(
                 source,
                 base_offset,
-                this.island_nesting(),
+                this.island_host(),
                 stores,
                 top_level_as,
                 level,
@@ -1010,7 +1020,7 @@ impl<'a> SvelteParser<'a> {
             tsv_ts::__private::parse_type_annotation_partial(
                 source,
                 base_offset,
-                this.island_nesting(),
+                this.island_host(),
                 stores,
             )
         })?;
@@ -1033,7 +1043,7 @@ impl<'a> SvelteParser<'a> {
         base_offset: usize,
     ) -> Result<ExprId, Error> {
         let (pattern, comments) = self.with_island_stores(|this, stores| {
-            tsv_ts::__private::parse_pattern(source, base_offset, this.island_nesting(), stores)
+            tsv_ts::__private::parse_pattern(source, base_offset, this.island_host(), stores)
         })?;
         debug_assert!(
             tsv_ts::__private::pattern_type_annotation(
@@ -1091,7 +1101,7 @@ impl<'a> SvelteParser<'a> {
             tsv_ts::__private::parse_statement(
                 source,
                 base_offset,
-                this.island_nesting(),
+                this.island_host(),
                 stores,
                 |view, stmt| host_check(this, view, stmt),
             )

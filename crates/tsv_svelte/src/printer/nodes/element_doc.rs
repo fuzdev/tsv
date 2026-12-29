@@ -19,6 +19,7 @@ use crate::whitespace::is_collapsible_ws_char;
 use smallvec::{SmallVec, smallvec};
 use tsv_lang::Span;
 use tsv_lang::doc::{DocBuf, arena::DocId};
+use tsv_ts::__private::{Dialect, IslandHost};
 use tsv_ts::ast::{AstStores, ParsedTs};
 
 /// How content relates to an element boundary (opening or closing tag)
@@ -1338,10 +1339,13 @@ impl<'a> Printer<'a> {
         base_offset: usize,
         host_nesting: u32,
     ) -> Option<DocId> {
+        let host = IslandHost {
+            nesting: host_nesting,
+            dialect: Dialect::Ts,
+        };
         let mut stores = AstStores::new();
         let program =
-            tsv_ts::__private::parse_embedded(content, base_offset, host_nesting, &mut stores)
-                .ok()?;
+            tsv_ts::__private::parse_embedded(content, base_offset, host, &mut stores).ok()?;
         self.build_nested_script_body_doc(&ParsedTs { program, stores })
     }
 

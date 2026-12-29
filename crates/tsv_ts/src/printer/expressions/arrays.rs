@@ -1492,11 +1492,15 @@ mod tests {
         f: impl for<'a> FnOnce(AstView<'a>, &'a ast::ArrayExpression) -> R,
     ) -> R {
         let mut stores = ast::AstStores::new();
-        let (id, _) =
-            crate::__private::parse_expression(src, 0, 0, &mut stores, "end of input", |_, _| {
-                Ok(())
-            })
-            .expect("expression should parse");
+        let (id, _) = crate::__private::parse_expression(
+            src,
+            0,
+            crate::__private::IslandHost::default(),
+            &mut stores,
+            "end of input",
+            |_, _| Ok(()),
+        )
+        .expect("expression should parse");
         let view = stores.view();
         match view.expr(id) {
             Expression {

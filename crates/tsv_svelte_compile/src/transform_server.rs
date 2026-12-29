@@ -1214,6 +1214,7 @@ pub(crate) fn compile_server(
         comments: Run::EMPTY,
         span: program_span,
         goal: tsv_ts::Goal::Module,
+        dialect: tsv_ts::__private::Dialect::Js,
     };
 
     // Hoistable top-level snippets print as their own comment-free program,
@@ -1227,6 +1228,7 @@ pub(crate) fn compile_server(
             comments: Run::EMPTY,
             span: program_span,
             goal: tsv_ts::Goal::Module,
+            dialect: tsv_ts::__private::Dialect::Js,
         })
     };
 
@@ -1249,6 +1251,7 @@ pub(crate) fn compile_server(
             comments: comment_run(&mut env.b, &module_comments),
             span: program_span,
             goal: tsv_ts::Goal::Module,
+            dialect: tsv_ts::__private::Dialect::Js,
         })
     };
 
@@ -1257,6 +1260,7 @@ pub(crate) fn compile_server(
         comments: comment_run(&mut env.b, &script_comments),
         span: program_span,
         goal: tsv_ts::Goal::Module,
+        dialect: tsv_ts::__private::Dialect::Js,
     };
 
     // 8b. The mandatory type-erasure self-check, run on the FINISHED program.

@@ -147,13 +147,13 @@ impl<'a> SvelteParser<'a> {
 
         // The common island, a name path glued to its `}` (`{count}`, `{user.name}`, `{f()}`),
         // is pushed without finding the brace first: the byte after the path is the close.
-        let nesting = self.island_nesting();
+        let host = self.island_host();
         if let Some((expression, close)) = tsv_ts::__private::parse_bare_name_closed(
             self.source,
             expr_start,
             b'}',
             BareIsland::Any,
-            nesting,
+            host,
             self.stores_mut(),
         ) {
             return Ok(ExpressionTag {
@@ -172,7 +172,7 @@ impl<'a> SvelteParser<'a> {
             tsv_ts::__private::parse_expression_to_brace(
                 this.source,
                 expr_start,
-                this.island_nesting(),
+                this.island_host(),
                 stores,
             )
         }) {
@@ -273,13 +273,13 @@ impl<'a> SvelteParser<'a> {
         shape: BareIsland,
         accept: impl Fn(&Self, AstView<'_>, ExprId) -> bool,
     ) -> Result<Option<(ExprId, usize)>, Error> {
-        let nesting = self.island_nesting();
+        let host = self.island_host();
         if let Some((expression, close)) = tsv_ts::__private::parse_bare_name_closed(
             self.source,
             expr_start,
             b'}',
             shape,
-            nesting,
+            host,
             self.stores_mut(),
         ) {
             let end = close + 1;
@@ -290,7 +290,7 @@ impl<'a> SvelteParser<'a> {
             tsv_ts::__private::parse_expression_to_brace(
                 this.source,
                 expr_start,
-                this.island_nesting(),
+                this.island_host(),
                 stores,
             )
         }) else {

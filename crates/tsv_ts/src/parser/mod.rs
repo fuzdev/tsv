@@ -2,6 +2,7 @@
 
 use crate::Goal;
 use crate::ast::*;
+use crate::dialect::Dialect;
 use crate::lexer::{Lexer, LexerCheckpoint, Token, TokenKind, is_es_line_terminator};
 use std::ops::ControlFlow;
 use tsv_lang::store::{IdRet, ListMark, PoolText, push_row};
@@ -937,6 +938,10 @@ pub(crate) struct Parser<'a> {
     /// Fixed for the whole parse — embedders (Svelte) and the standalone
     /// `parse`/`format` default to `Module`; `parse_with_goal` overrides it.
     goal: Goal,
+    /// The language this parse reads its text in. Set once, at construction, so no
+    /// speculation's checkpoint holds it. Nothing but the [`Program`] built here
+    /// reads it.
+    dialect: Dialect,
     /// The `[Await]` grammar context. `true` (`[+Await]`) inside an async
     /// function/arrow/method/generator's params or body, a class static
     /// initialization block, a `for await` head, and — by default — module top
@@ -1315,7 +1320,7 @@ impl<'a> Parser<'a> {
         push_row(&mut self.stores.payloads.type_args, type_arguments)
     }
 
-    /// Create a parser of `source` at `base_offset` against `goal`, not yet
+    /// Create a parser of `source`, written in `dialect`, at `base_offset` against `goal`, not yet
     /// [primed](Parser::prime) — the one constructor, which every parse reaches through
     /// [`parse_retrying_acorn_followers`]. `base_offset` is where `source` sits in the
     /// document it was cut from (a Svelte `<script>` or template expression; `0`
@@ -1336,7 +1341,13 @@ impl<'a> Parser<'a> {
     /// into — one per parse entry point, each calling it twice — carries its own copy of
     /// those stores.
     #[inline(never)]
-    fn new(source: &'a str, base_offset: usize, goal: Goal, stores: &'a mut AstStores) -> Self {
+    fn new(
+        source: &'a str,
+        base_offset: usize,
+        goal: Goal,
+        dialect: Dialect,
+        stores: &'a mut AstStores,
+    ) -> Self {
         let comment_mark = stores.comment_scratch.mark();
         Self {
             stores,
@@ -1399,6 +1410,7 @@ impl<'a> Parser<'a> {
             abandoned_type_arguments_error: None,
             decorated_parameter_properties: Vec::new(), // No property read yet
             goal,
+            dialect,
             // Module top level is `[+Await]` (`ModuleItem[+Await]`); Script top
             // level is `[~Await]` (`ScriptBody[~Await]`).
             in_await: matches!(goal, Goal::Module),

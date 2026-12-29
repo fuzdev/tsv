@@ -1029,7 +1029,7 @@ fn an_embedded_parse_reports_the_further_error_too() {
     let error = tsv_ts::__private::parse_expression(
         source,
         100,
-        0,
+        tsv_ts::__private::IslandHost::default(),
         &mut tsv_ts::ast::AstStores::new(),
         "end of input",
         |_, _| Ok(()),

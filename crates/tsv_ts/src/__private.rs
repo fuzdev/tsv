@@ -20,6 +20,7 @@ pub use crate::ast::{
     WarmStores, park_stores, park_stores_capped, parked_stores_capacity, take_stores,
     take_stores_sized, with_stores,
 };
+pub use crate::dialect::{Dialect, IslandHost};
 pub use crate::imports::{collect_imports, parse_imports_into};
 #[cfg(feature = "json")]
 pub use crate::imports::{write_imports_json, write_imports_json_string};
@@ -250,10 +251,8 @@ pub fn format_canonical_in<'a>(
 ///
 /// * `source` - The TypeScript source code to parse
 /// * `base_offset` - Offset in the full source file
-/// * `host_nesting` - The nesting the host document has spent around the island, in
-///   wire levels (`0` for a top-level island). The parse counts its own on top of it
-///   against `tsv_lang::NESTING_LIMIT`, so the document's depth budget is shared with the
-///   markup that holds the island. Every embedded entry point here takes it.
+/// * `host` - What the host document gives the island: the nesting it has spent around it and
+///   the language it is read in ([`IslandHost`]). Every embedded entry point here takes it.
 /// * `stores` - The host document's stores, one instance across its islands, which every
 ///   embedded entry point here appends to
 ///
@@ -282,13 +281,13 @@ pub fn format_canonical_in<'a>(
 pub fn parse_embedded(
     source: &str,
     base_offset: usize,
-    host_nesting: u32,
+    host: IslandHost,
     stores: &mut AstStores,
 ) -> Result<Program> {
     with_embedding_parser(
         source,
         base_offset,
-        host_nesting,
+        host,
         stores,
         |parser| parser.parse(),
         |_, _| Ok(()),
@@ -320,13 +319,13 @@ pub fn parse_embedded(
 pub fn parse_embedded_preserve_parens(
     source: &str,
     base_offset: usize,
-    host_nesting: u32,
+    host: IslandHost,
     stores: &mut AstStores,
 ) -> Result<(Program, bool)> {
     with_embedding_parser(
         source,
         base_offset,
-        host_nesting,
+        host,
         stores,
         |parser| {
             parser.preserve_parens = true;
@@ -361,7 +360,7 @@ pub fn parse_embedded_preserve_parens(
 pub fn parse_expression(
     source: &str,
     base_offset: usize,
-    host_nesting: u32,
+    host: IslandHost,
     stores: &mut AstStores,
     end: &str,
     host_check: impl Fn(AstView<'_>, ExprId) -> Result<()>,
@@ -369,7 +368,7 @@ pub fn parse_expression(
     with_embedding_parser(
         source,
         base_offset,
-        host_nesting,
+        host,
         stores,
         |parser| parser.parse_expression_with_comments(end),
         |view, &(expr, _)| host_check(view, expr),
@@ -438,13 +437,13 @@ pub struct ClosedIsland {
 pub fn parse_expression_to_brace(
     source: &str,
     start: usize,
-    host_nesting: u32,
+    host: IslandHost,
     stores: &mut AstStores,
 ) -> Option<ClosedIsland> {
     let (expr, close, slash_unlike_scans, comments) = with_embedding_parser(
         &source[start..],
         start,
-        host_nesting,
+        host,
         stores,
         |parser| parser.parse_expression_to_brace(),
         |_, _| Ok(()),
@@ -454,15 +453,7 @@ pub fn parse_expression_to_brace(
         return None;
     }
     #[cfg(all(debug_assertions, feature = "json"))]
-    assert_slice_parse_builds_island(
-        source,
-        start,
-        close,
-        host_nesting,
-        stores.view(),
-        expr,
-        comments,
-    );
+    assert_slice_parse_builds_island(source, start, close, host, stores.view(), expr, comments);
     Some(ClosedIsland {
         expr,
         close,
@@ -479,7 +470,7 @@ fn assert_slice_parse_builds_island(
     source: &str,
     start: usize,
     close: usize,
-    host_nesting: u32,
+    host: IslandHost,
     view: AstView<'_>,
     expr: ExprId,
     comments: Run<ast::Comment>,
@@ -503,7 +494,7 @@ fn assert_slice_parse_builds_island(
     let (parsed, parsed_comments) = parse_expression(
         &source[start..close],
         start,
-        host_nesting,
+        host,
         &mut scratch,
         "'}'",
         |_, _| Ok(()),
@@ -549,11 +540,11 @@ fn assert_slice_parse_builds_island(
 pub fn parse_bare_name_expression(
     source: &str,
     base_offset: usize,
-    host_nesting: u32,
+    host: IslandHost,
     stores: &mut AstStores,
 ) -> Option<ExprId> {
     let bytes = source.as_bytes();
-    if bytes.len() > usize::from(u16::MAX) || !bare_name_fits_nesting(host_nesting) {
+    if bytes.len() > usize::from(u16::MAX) || !bare_name_fits_nesting(host.nesting) {
         return None;
     }
     let path_end = bare_name_path_end(bytes, 0)?;
@@ -567,7 +558,7 @@ pub fn parse_bare_name_expression(
     };
     let expr = push_bare_island(bytes, base_offset, path_end, call, stores);
     #[cfg(debug_assertions)]
-    assert_parse_builds_tree(source, base_offset, host_nesting, stores.view(), expr);
+    assert_parse_builds_tree(source, base_offset, host, stores.view(), expr);
     Some(expr)
 }
 
@@ -591,11 +582,11 @@ pub fn parse_bare_name_closed(
     start: usize,
     close: u8,
     shape: BareIsland,
-    host_nesting: u32,
+    host: IslandHost,
     stores: &mut AstStores,
 ) -> Option<(ExprId, usize)> {
     let bytes = source.as_bytes();
-    if !bare_name_fits_nesting(host_nesting) {
+    if !bare_name_fits_nesting(host.nesting) {
         return None;
     }
     let path_end = bare_name_path_end(bytes, start)?;
@@ -612,13 +603,7 @@ pub fn parse_bare_name_closed(
     let island = &bytes[start..end];
     let expr = push_bare_island(island, start, path_end - start, call, stores);
     #[cfg(debug_assertions)]
-    assert_parse_builds_tree(
-        &source[start..end],
-        start,
-        host_nesting,
-        stores.view(),
-        expr,
-    );
+    assert_parse_builds_tree(&source[start..end], start, host, stores.view(), expr);
     Some((expr, end))
 }
 
@@ -641,11 +626,11 @@ pub fn parse_bare_name_closed(
 pub fn parse_bare_pattern_name(
     name: &str,
     base_offset: usize,
-    host_nesting: u32,
+    host: IslandHost,
     stores: &mut AstStores,
 ) -> Option<ExprId> {
     let bytes = name.as_bytes();
-    if !bare_name_fits_nesting(host_nesting)
+    if !bare_name_fits_nesting(host.nesting)
         || bytes.len() > usize::from(u16::MAX)
         || !bytes.first().is_some_and(|&b| lexer::is_ascii_id_start(b))
         || lexer::ascii_id_run_end(bytes, 0) != bytes.len()
@@ -655,7 +640,7 @@ pub fn parse_bare_pattern_name(
     }
     let expr = push_bare_name(bytes, base_offset, stores);
     #[cfg(debug_assertions)]
-    assert_pattern_parse_builds_tree(name, base_offset, host_nesting, stores.view(), expr);
+    assert_pattern_parse_builds_tree(name, base_offset, host, stores.view(), expr);
     Some(expr)
 }
 
@@ -811,7 +796,7 @@ fn bare_tree(view: AstView<'_>, id: ExprId) -> String {
 fn assert_parse_builds_tree(
     source: &str,
     base_offset: usize,
-    host_nesting: u32,
+    host: IslandHost,
     view: AstView<'_>,
     expr: ExprId,
 ) {
@@ -821,7 +806,7 @@ fn assert_parse_builds_tree(
     let (parsed, _) = parse_expression(
         source,
         base_offset,
-        host_nesting,
+        host,
         &mut scratch,
         "end of input",
         |_, _| Ok(()),
@@ -841,15 +826,15 @@ fn assert_parse_builds_tree(
 fn assert_pattern_parse_builds_tree(
     name: &str,
     base_offset: usize,
-    host_nesting: u32,
+    host: IslandHost,
     view: AstView<'_>,
     expr: ExprId,
 ) {
     #[cfg(feature = "_internal_ast_census")]
     let _ast_census_uncounted = tsv_lang::ast_census_probe::Uncounted::new();
     let mut scratch = AstStores::default();
-    let (parsed, comments) = parse_pattern(name, base_offset, host_nesting, &mut scratch)
-        .expect("a bare pattern name parses");
+    let (parsed, comments) =
+        parse_pattern(name, base_offset, host, &mut scratch).expect("a bare pattern name parses");
     assert!(
         comments.is_empty(),
         "a bare pattern name holds no comment: {name:?}"
@@ -896,13 +881,13 @@ fn assert_pattern_parse_builds_tree(
 pub fn parse_pattern(
     source: &str,
     base_offset: usize,
-    host_nesting: u32,
+    host: IslandHost,
     stores: &mut AstStores,
 ) -> Result<(ExprId, Run<ast::Comment>)> {
     with_embedding_parser(
         source,
         base_offset,
-        host_nesting,
+        host,
         stores,
         |parser| {
             let expr = parser.parse_expression_unbounded()?;
@@ -1121,13 +1106,13 @@ pub fn pattern_binding_end(view: AstView<'_>, pattern: &Expression) -> u32 {
 pub fn parse_type_annotation_partial(
     source: &str,
     base_offset: usize,
-    host_nesting: u32,
+    host: IslandHost,
     stores: &mut AstStores,
 ) -> Result<(TSTypeAnnotation, Run<ast::Comment>)> {
     with_embedding_parser(
         source,
         base_offset,
-        host_nesting,
+        host,
         stores,
         |parser| {
             let ta = parser.parse_type_annotation()?;
@@ -1163,7 +1148,7 @@ pub fn parse_type_annotation_partial(
 pub fn parse_expression_partial(
     source: &str,
     base_offset: usize,
-    host_nesting: u32,
+    host: IslandHost,
     stores: &mut AstStores,
     top_level_as: TopLevelAs,
     level: PartialLevel,
@@ -1172,7 +1157,7 @@ pub fn parse_expression_partial(
     with_embedding_parser(
         source,
         base_offset,
-        host_nesting,
+        host,
         stores,
         |parser| {
             let (expr, end_pos) = parser.parse_expression_partial(top_level_as, level)?;
@@ -1204,7 +1189,7 @@ pub fn parse_expression_partial(
 pub fn parse_expression_extent(
     source: &str,
     base_offset: usize,
-    host_nesting: u32,
+    host: IslandHost,
     stores: &mut AstStores,
     host_as_from: usize,
 ) -> Result<(usize, usize)> {
@@ -1214,7 +1199,7 @@ pub fn parse_expression_extent(
     with_embedding_parser(
         source,
         base_offset,
-        host_nesting,
+        host,
         stores,
         |parser| parser.expression_extent(host_as_from),
         |_, _| Ok(()),
@@ -1244,7 +1229,7 @@ pub fn parse_expression_extent(
 pub fn parse_type_extent(
     source: &str,
     base_offset: usize,
-    host_nesting: u32,
+    host: IslandHost,
     stores: &mut AstStores,
 ) -> Result<usize> {
     // the parse exists for its end offset: every row it builds is discarded
@@ -1253,7 +1238,7 @@ pub fn parse_type_extent(
     with_embedding_parser(
         source,
         base_offset,
-        host_nesting,
+        host,
         stores,
         |parser| parser.type_extent(),
         |_, _| Ok(()),
@@ -1279,14 +1264,14 @@ pub fn parse_type_extent(
 pub fn parse_statement(
     source: &str,
     base_offset: usize,
-    host_nesting: u32,
+    host: IslandHost,
     stores: &mut AstStores,
     host_check: impl Fn(AstView<'_>, &Statement) -> Result<()>,
 ) -> Result<(Statement, Run<ast::Comment>)> {
     with_embedding_parser(
         source,
         base_offset,
-        host_nesting,
+        host,
         stores,
         |parser| {
             let stmt = parser.parse_statement()?;
@@ -1993,7 +1978,8 @@ pub fn parse(source: &str) -> Result<ParsedTs> {
 /// [`parse`] into a caller's `stores`, for a warm path that keeps them across documents.
 pub fn parse_into(source: &str, stores: &mut AstStores) -> Result<Program> {
     Error::ensure_source_fits(source)?;
-    parser::parse_typescript(source, stores).map_err(|e| e.with_context(source, WIRE_COORDINATES))
+    parser::parse_typescript(source, Dialect::Ts, stores)
+        .map_err(|e| e.with_context(source, WIRE_COORDINATES))
 }
 
 /// Parse TypeScript source against an explicit [`Goal`] (`Script` vs `Module`).
@@ -2018,7 +2004,7 @@ pub fn parse_with_goal(source: &str, goal: Goal) -> Result<ParsedTs> {
 /// [`parse_with_goal`] into a caller's `stores`.
 pub fn parse_with_goal_into(source: &str, goal: Goal, stores: &mut AstStores) -> Result<Program> {
     Error::ensure_source_fits(source)?;
-    parser::parse_typescript_with_goal(source, goal, stores)
+    parser::parse_typescript_with_goal(source, goal, Dialect::Ts, stores)
         .map_err(|e| e.with_context(source, WIRE_COORDINATES))
 }
 
@@ -2170,7 +2156,7 @@ pub fn convert_ast_json_string<'a>(parsed: impl Into<ParsedTsRef<'a>>, source: &
 pub fn parse_preserve_parens(source: &str) -> Result<ParsedTs> {
     parsed(source.len(), |stores| {
         Error::ensure_source_fits(source)?;
-        parser::parse_typescript_preserve_parens(source, stores)
+        parser::parse_typescript_preserve_parens(source, Dialect::Ts, stores)
             .map_err(|e| e.with_context(source, WIRE_COORDINATES))
     })
 }

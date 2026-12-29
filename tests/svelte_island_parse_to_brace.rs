@@ -302,8 +302,13 @@ fn a_template_inside_a_type_argument_answer_reads_the_same_whatever_follows() {
 
 /// Whether the island at byte 1 of `source` (past its `{`) is answered by its own parse.
 fn closed_by_parse(source: &str) -> bool {
-    tsv_ts::__private::parse_expression_to_brace(source, 1, 0, &mut tsv_ts::ast::AstStores::new())
-        .is_some()
+    tsv_ts::__private::parse_expression_to_brace(
+        source,
+        1,
+        tsv_ts::__private::IslandHost::default(),
+        &mut tsv_ts::ast::AstStores::new(),
+    )
+    .is_some()
 }
 
 #[test]

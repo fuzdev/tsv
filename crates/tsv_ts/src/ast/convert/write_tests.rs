@@ -159,7 +159,7 @@ fn plain_identifier_under_a_comment_attach_emits_its_comments() {
     let (expression, comments) = crate::__private::parse_expression(
         source,
         0,
-        0,
+        crate::__private::IslandHost::default(),
         &mut stores,
         "end of input",
         |_, _| Ok(()),

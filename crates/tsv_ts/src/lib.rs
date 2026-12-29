@@ -173,6 +173,7 @@ pub mod __private;
 // all in the `json` writer.
 #[cfg_attr(feature = "json", expect(rustdoc::private_intra_doc_links))]
 pub mod ast;
+mod dialect;
 mod formatter;
 mod goal;
 mod imports;
@@ -613,7 +614,7 @@ fn wire_string(bytes: Vec<u8>) -> String {
 fn with_embedding_parser<T>(
     source: &str,
     base_offset: usize,
-    host_nesting: u32,
+    host: __private::IslandHost,
     stores: &mut AstStores,
     f: impl Fn(&mut parser::Parser<'_>) -> std::result::Result<T, Error>,
     host_check: impl Fn(AstView<'_>, &T) -> std::result::Result<(), Error>,
@@ -621,7 +622,7 @@ fn with_embedding_parser<T>(
     parser::parse_retrying_acorn_followers(
         source,
         base_offset,
-        host_nesting,
+        host,
         Goal::Module,
         stores,
         true,

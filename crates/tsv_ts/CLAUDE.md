@@ -37,7 +37,7 @@ What the names in `src/lib.rs` and `src/__private.rs` don't say:
 
 For a host that embeds TypeScript:
 
-- Every embedded parse takes the host document's `&mut AstStores`, one instance across the document's islands, and `host_nesting`, the wire levels the host markup has spent around the island, so a Svelte document's nesting budget is document-wide. A host that builds a list on a scratch stack itself flushes it before the next parse.
+- Every embedded parse takes the host document's `&mut AstStores`, one instance across the document's islands, and an `IslandHost`: the wire levels the host markup has spent around the island, so a Svelte document's nesting budget is document-wide, and the language the document is read in. A host that builds a list on a scratch stack itself flushes it before the next parse.
 - **What the host's grammar refuses in a parsed island goes in as `host_check`, not as a check after the call**, so a head that refuses tsc's reading of a type-argument follower is re-read as acorn's rather than rejected.
 - Every gap scan after a binding anchors at `pattern_binding_end`, or it starts inside the annotation and double-claims its comment.
 - `TopLevelAs` is about `as` **alone**: `satisfies` is a type assertion too, but no host separator is spelled that way, so it is consumable under both policies. Don't gate the pair together.

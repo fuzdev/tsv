@@ -9,7 +9,7 @@ use crate::whitespace::is_svelte_ws;
 use tsv_lang::source_scan::{TriviaProfile, skip_trivia_run};
 use tsv_lang::store::{PoolText, Run};
 use tsv_lang::{Error, ErrorKind, Span};
-use tsv_ts::__private::{BareIsland, TopLevelAs, first_function_declaration};
+use tsv_ts::__private::{BareIsland, IslandHost, TopLevelAs, first_function_declaration};
 use tsv_ts::ast::ExprId;
 use tsv_ts::ast::{AstStores, Expression, ExpressionKind};
 
@@ -204,11 +204,11 @@ struct EachRun {
 /// The probe is read-only: it collects no comments and keeps no node (see
 /// `tsv_ts::__private::parse_type_extent`) — the caller re-reads both regions with the real
 /// iterable and binding parses, so a probe that registered anything would double it.
-/// Its type parses start at `host_nesting`, as the real ones do.
+/// Its type parses take the document's `host`, as the real ones do.
 fn each_binding_separator(
     s: &str,
     s_offset: usize,
-    host_nesting: u32,
+    host: IslandHost,
     stores: &mut AstStores,
 ) -> EachRun {
     // Every position the walk names is a subslice of `s`, so one rule converts them all
@@ -235,9 +235,7 @@ fn each_binding_separator(
         // No type here ⇒ this item is the binding, and the keyword before it is the
         // separator — the one recorded below, or the head's first `as` when none is.
         let item_at = offset_of(item);
-        let Ok(type_end) =
-            tsv_ts::__private::parse_type_extent(item, item_at, host_nesting, stores)
-        else {
+        let Ok(type_end) = tsv_ts::__private::parse_type_extent(item, item_at, host, stores) else {
             break;
         };
         let after_type = skip_ws_and_comments(&item[type_end - item_at..]);
@@ -575,7 +573,7 @@ impl<'a> SvelteParser<'a> {
         loop {
             let binding_offset = offset_of(binding_str);
             let EachRun { split, run_end } = self.with_island_stores(|this, stores| {
-                each_binding_separator(binding_str, binding_offset, this.island_nesting(), stores)
+                each_binding_separator(binding_str, binding_offset, this.island_host(), stores)
             });
             let split = match (split, later_as) {
                 (EachHeadSplit::FirstAs, Some((separator, binding))) => {
@@ -594,7 +592,7 @@ impl<'a> SvelteParser<'a> {
                 tsv_ts::__private::parse_expression_extent(
                     expr_str,
                     expr_offset,
-                    this.island_nesting(),
+                    this.island_host(),
                     stores,
                     run_end,
                 )
@@ -936,11 +934,11 @@ impl<'a> SvelteParser<'a> {
                         adjusted,
                     ));
                 };
-                let nesting = self.island_nesting();
+                let host = self.island_host();
                 let bare = tsv_ts::__private::parse_bare_pattern_name(
                     name,
                     adjusted,
-                    nesting,
+                    host,
                     self.stores_mut(),
                 );
                 (name.len(), bare)
@@ -1736,7 +1734,7 @@ impl<'a> SvelteParser<'a> {
                 tsv_ts::__private::parse_embedded_preserve_parens(
                     &wrapper,
                     base,
-                    this.island_nesting(),
+                    this.island_host(),
                     stores,
                 )
             })?;
@@ -1771,7 +1769,7 @@ impl<'a> SvelteParser<'a> {
                 // than as a silent fallback to the wire tree (which prints a pair's
                 // contents bare).
                 let plain = self.with_island_stores(|this, stores| {
-                    tsv_ts::__private::parse_embedded(&wrapper, base, this.island_nesting(), stores)
+                    tsv_ts::__private::parse_embedded(&wrapper, base, this.island_host(), stores)
                 })?;
                 #[cfg(feature = "_internal_ast_census")]
                 tsv_lang::ast_census_probe::dead::<tsv_ts::ast::Statement>(
@@ -2016,6 +2014,7 @@ fn snippet_params_close(bytes: &[u8], open: usize) -> Option<usize> {
 #[cfg(test)]
 mod tests {
     use super::{EachHeadSplit, each_binding_separator, is_svelte_ws, strip_head_keyword};
+    use tsv_ts::__private::IslandHost;
     use tsv_ts::ast::AstStores;
 
     /// A head whose parens the bytewise close-scan counts past the parser's own, with a `//`
@@ -2124,7 +2123,8 @@ mod tests {
             let EachHeadSplit::LaterAs {
                 separator,
                 binding: start,
-            } = each_binding_separator(input, 0, 0, &mut AstStores::new()).split
+            } = each_binding_separator(input, 0, IslandHost::default(), &mut AstStores::new())
+                .split
             else {
                 panic!("expected a later `as` in {input:?}");
             };
@@ -2157,7 +2157,8 @@ mod tests {
             "A satisfies { a = 1 }",
         ] {
             assert_eq!(
-                each_binding_separator(input, 0, 0, &mut AstStores::new()).split,
+                each_binding_separator(input, 0, IslandHost::default(), &mut AstStores::new())
+                    .split,
                 EachHeadSplit::FirstAs,
                 "{input:?}"
             );
@@ -2179,7 +2180,8 @@ mod tests {
             ("A satisfies B, i (i)", "A satisfies B"),
         ] {
             assert_eq!(
-                each_binding_separator(input, 0, 0, &mut AstStores::new()).split,
+                each_binding_separator(input, 0, IslandHost::default(), &mut AstStores::new())
+                    .split,
                 EachHeadSplit::NoBinding { run_end: run.len() },
                 "{input:?}"
             );

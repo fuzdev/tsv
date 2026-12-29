@@ -1470,9 +1470,13 @@ type U = V | W;
     #[test]
     fn a_parse_that_never_takes_its_comments_leaves_none() {
         let mut stores = AstStores::new();
-        let end =
-            crate::__private::parse_type_extent("/* a */ A | /* b */ B // c", 0, 0, &mut stores)
-                .expect("a type");
+        let end = crate::__private::parse_type_extent(
+            "/* a */ A | /* b */ B // c",
+            0,
+            crate::__private::IslandHost::default(),
+            &mut stores,
+        )
+        .expect("a type");
         assert!(end > 0);
         assert_scratch_empty(&stores);
         assert_eq!(stores.comments.len(), 0, "no comment became a row");

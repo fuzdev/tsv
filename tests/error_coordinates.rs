@@ -504,9 +504,13 @@ fn escape_errors_point_at_their_backslash() {
 /// fills the context over the whole document).
 #[test]
 fn an_embedded_parse_error_has_no_point_until_its_host_fills_it() {
-    let error =
-        tsv_ts::__private::parse_embedded("let = ;", 5, 0, &mut tsv_ts::ast::AstStores::new())
-            .expect_err("a syntax error");
+    let error = tsv_ts::__private::parse_embedded(
+        "let = ;",
+        5,
+        tsv_ts::__private::IslandHost::default(),
+        &mut tsv_ts::ast::AstStores::new(),
+    )
+    .expect_err("a syntax error");
     assert!(error.position().is_some());
     assert!(error.wire_point().is_none());
     let error =

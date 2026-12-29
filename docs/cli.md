@@ -492,7 +492,7 @@ the second parse.
 
 **The count runs document-wide.** A Svelte template expression, a `<script>` or a
 `<style>` starts its own count at the depth of the markup around it (the embedded entry
-points take that depth, `host_nesting`), so an expression deep in the markup has what the
+points take that depth, `IslandHost::nesting`), so an expression deep in the markup has what the
 markup left of the 256 levels, not all of them. A `<script>` or `<style>` nested inside the markup is raw text to the parser and
 is parsed by the printer, from the depth of the deepest one; a body past the budget keeps
 its author's bytes.

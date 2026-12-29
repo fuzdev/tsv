@@ -4,6 +4,7 @@ use super::{BraceIsland, PartialLevel, TopLevelAs, expression_assignable, scan, 
 use super::{Parser, PeekSlot};
 use crate::Goal;
 use crate::ast::*;
+use crate::dialect::{Dialect, IslandHost};
 use crate::lexer::TokenKind;
 use tsv_lang::DepthBudget;
 use tsv_lang::{Error, Span};
@@ -59,6 +60,7 @@ impl<'a> Parser<'a> {
             comments: self.take_comments(),
             span: Span::new(start as u32, end as u32),
             goal: self.goal,
+            dialect: self.dialect,
         })
     }
 
@@ -275,8 +277,12 @@ impl<'a> Parser<'a> {
 }
 
 /// Parse TypeScript source code into an AST in `stores`.
-pub(crate) fn parse_typescript(source: &str, stores: &mut AstStores) -> Result<Program, Error> {
-    parse_typescript_with_goal(source, Goal::Module, stores)
+pub(crate) fn parse_typescript(
+    source: &str,
+    dialect: Dialect,
+    stores: &mut AstStores,
+) -> Result<Program, Error> {
+    parse_typescript_with_goal(source, Goal::Module, dialect, stores)
 }
 
 /// Build a parser of `source` at `base_offset` against `goal`, prime it and run `f` — the
@@ -329,9 +335,10 @@ pub(crate) fn parse_typescript(source: &str, stores: &mut AstStores) -> Result<P
 /// one it is given, so where each failed inside the parse itself the first parse's error
 /// is reported (`a ? f<T, U><V>(x) : ;` stops at tsc's `,`).
 ///
-/// `host_nesting` is the nesting the host document has spent where the text sits (`0`
+/// `host` holds the nesting the host document has spent where the text sits (`0`
 /// standalone): both parses start their depth count there ([`DepthBudget::at`]), so an
-/// island deep in Svelte markup has only what the markup left of the document's budget.
+/// island deep in Svelte markup has only what the markup left of the document's budget. Its
+/// dialect is the one both parses read the text in.
 ///
 /// **The depth count's two tiers.** Every parse counts its spine in the cheap tier
 /// (`Parser::depth_exact`), which never counts below the exact one, so a parse that
@@ -345,7 +352,7 @@ pub(crate) fn parse_typescript(source: &str, stores: &mut AstStores) -> Result<P
 pub(crate) fn parse_retrying_acorn_followers<T>(
     source: &str,
     base_offset: usize,
-    host_nesting: u32,
+    host: IslandHost,
     goal: Goal,
     stores: &mut AstStores,
     embedded: bool,
@@ -357,7 +364,7 @@ pub(crate) fn parse_retrying_acorn_followers<T>(
     let (outcome, refused) = parse_in_tier(
         source,
         base_offset,
-        host_nesting,
+        host,
         goal,
         stores,
         embedded,
@@ -373,7 +380,7 @@ pub(crate) fn parse_retrying_acorn_followers<T>(
     parse_in_tier(
         source,
         base_offset,
-        host_nesting,
+        host,
         goal,
         stores,
         embedded,
@@ -390,7 +397,7 @@ pub(crate) fn parse_retrying_acorn_followers<T>(
 fn parse_in_tier<T>(
     source: &str,
     base_offset: usize,
-    host_nesting: u32,
+    host: IslandHost,
     goal: Goal,
     stores: &mut AstStores,
     embedded: bool,
@@ -414,8 +421,8 @@ fn parse_in_tier<T>(
     );
     #[cfg(feature = "_internal_ast_census")]
     let ast_census_mark = tsv_lang::ast_census_probe::mark();
-    let mut parser = Parser::new(source, base_offset, goal, stores);
-    parser.depth = DepthBudget::at(host_nesting);
+    let mut parser = Parser::new(source, base_offset, goal, host.dialect, stores);
+    parser.depth = DepthBudget::at(host.nesting);
     if exact {
         parser.count_depth_exactly();
     }
@@ -447,8 +454,8 @@ fn parse_in_tier<T>(
     let ast_census_retry_mark = tsv_lang::ast_census_probe::mark();
     // No rewind of the stores between the two parses: the first's rows stay valid, since
     // its result is kept when the second one fails.
-    let mut retry = Parser::new(source, base_offset, goal, stores);
-    retry.depth = DepthBudget::at(host_nesting);
+    let mut retry = Parser::new(source, base_offset, goal, host.dialect, stores);
+    retry.depth = DepthBudget::at(host.nesting);
     if exact {
         retry.count_depth_exactly();
     }
@@ -511,12 +518,13 @@ fn finish_driver_parse<T>(stores: &mut AstStores, outcome: Result<T, Error>) -> 
 pub(crate) fn parse_typescript_with_goal(
     source: &str,
     goal: Goal,
+    dialect: Dialect,
     stores: &mut AstStores,
 ) -> Result<Program, Error> {
     parse_retrying_acorn_followers(
         source,
         0,
-        0,
+        IslandHost::standalone(dialect),
         goal,
         stores,
         false,
@@ -532,12 +540,13 @@ pub(crate) fn parse_typescript_with_goal(
 /// structure a glued comment binds to is visible in the wire JSON.
 pub(crate) fn parse_typescript_preserve_parens(
     source: &str,
+    dialect: Dialect,
     stores: &mut AstStores,
 ) -> Result<Program, Error> {
     parse_retrying_acorn_followers(
         source,
         0,
-        0,
+        IslandHost::standalone(dialect),
         Goal::Module,
         stores,
         false,

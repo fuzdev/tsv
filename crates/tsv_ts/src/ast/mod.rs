@@ -292,6 +292,9 @@ pub struct Program {
     /// The goal symbol this program was parsed against. Drives the public AST's
     /// `sourceType` and (eventually) the goal-specific grammar gates.
     pub goal: crate::Goal,
+    /// The language this program was parsed in, or, for a program a host built itself, the one
+    /// it is written in.
+    pub dialect: crate::dialect::Dialect,
 }
 
 /// Decorator: `@expression` applied to classes and class members
