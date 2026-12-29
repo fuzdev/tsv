@@ -856,8 +856,10 @@ impl<'a> Printer<'a> {
 
     /// The operand a run builder's claim over a multi-line owned block takes that block from
     /// ([`Printer::build_doc_with_outermost_owned_comment_at`]): the first, or none where that
-    /// operand prints a held run ahead of its text ([`SeqParens::held`]). The block comes after
-    /// the run, so printed outside the operand it would trade places with it.
+    /// operand prints a held run ahead of its text ([`SeqParens::held`]), or in a pair the
+    /// printer adds ([`Self::sequence_operand_takes_pair`]). Printed outside the operand, the
+    /// block would trade places with the run, which it comes after, and would stand ahead of the
+    /// pair, where the next pass reads it as the whole sequence's.
     fn sequence_owned_claim_child(
         &self,
         seq: ast::SequenceExpression,
@@ -866,6 +868,7 @@ impl<'a> Printer<'a> {
         let first = self.view.expr_list(seq.expressions).first().copied();
         self.view
             .opt_expr(first.filter(|_| parens.held().is_none()))
+            .filter(|first| !self.sequence_operand_takes_pair(first))
     }
 
     /// The comma-joined operand RUN a sequence's block-comment path builds — the layout's

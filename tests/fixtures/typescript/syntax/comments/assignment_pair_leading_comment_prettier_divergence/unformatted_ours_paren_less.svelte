@@ -51,4 +51,11 @@
 		d */ a = b) {
 		fn();
 	}
+
+	// a sequence's first operand
+	/* c */ a = b, d;
+	/* c
+		d */ a = b, d;
+	s3 = (/* c
+		d */ a = b, d);
 </script>

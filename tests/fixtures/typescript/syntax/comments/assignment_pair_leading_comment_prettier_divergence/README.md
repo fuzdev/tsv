@@ -10,8 +10,9 @@ it in front of the `(`.
 - The same at every position that parenthesizes an assignment: a declarator, a class
   field, an object property, a parameter or destructuring default, an arrow body, a
   `for`-of iterable, a call / array / `new` argument, a template literal expression, a
-  computed key, a computed index, a statement test, a ternary branch and a `yield`
-  argument. `export default` and `export =` answer the same way. An enum member's cell is
+  computed key, a computed index, a statement test, a ternary branch, a `yield`
+  argument and a sequence's first operand, where prettier's comment stands in front of the
+  sequence's own pair. `export default` and `export =` answer the same way. An enum member's cell is
   [member_init_assignment_pair_leading_comment](../../../declarations/enum/member_init_assignment_pair_leading_comment_prettier_divergence/),
   kept apart because Svelte's compiler rejects `enum`
 - Multi-line blocks likewise, and the value stays flat. Where the comment's break forces

@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 1158,
+	"end": 1278,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -183,17 +183,41 @@
 			"value": " c\nd ",
 			"start": 1113,
 			"end": 1124
+		},
+		{
+			"type": "Line",
+			"value": " a sequence's first operand",
+			"start": 1150,
+			"end": 1179
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 1183,
+			"end": 1190
+		},
+		{
+			"type": "Block",
+			"value": " c\n\td ",
+			"start": 1206,
+			"end": 1217
+		},
+		{
+			"type": "Block",
+			"value": " c\nd ",
+			"start": 1242,
+			"end": 1253
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 1157,
+		"end": 1277,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 1148,
+			"end": 1268,
 			"body": [
 				{
 					"type": "VariableDeclaration",
@@ -1663,6 +1687,158 @@
 						]
 					},
 					"alternate": null
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1181,
+					"end": 1202,
+					"expression": {
+						"type": "SequenceExpression",
+						"start": 1182,
+						"end": 1200,
+						"expressions": [
+							{
+								"type": "AssignmentExpression",
+								"start": 1191,
+								"end": 1196,
+								"operator": "=",
+								"left": {
+									"type": "Identifier",
+									"start": 1191,
+									"end": 1192,
+									"name": "a"
+								},
+								"right": {
+									"type": "Identifier",
+									"start": 1195,
+									"end": 1196,
+									"name": "b"
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c ",
+										"start": 1183,
+										"end": 1190
+									}
+								]
+							},
+							{
+								"type": "Identifier",
+								"start": 1199,
+								"end": 1200,
+								"name": "d"
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a sequence's first operand",
+							"start": 1150,
+							"end": 1179
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1204,
+					"end": 1231,
+					"expression": {
+						"type": "SequenceExpression",
+						"start": 1205,
+						"end": 1229,
+						"expressions": [
+							{
+								"type": "AssignmentExpression",
+								"start": 1218,
+								"end": 1223,
+								"operator": "=",
+								"left": {
+									"type": "Identifier",
+									"start": 1218,
+									"end": 1219,
+									"name": "a"
+								},
+								"right": {
+									"type": "Identifier",
+									"start": 1222,
+									"end": 1223,
+									"name": "b"
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c\n\td ",
+										"start": 1206,
+										"end": 1217
+									}
+								]
+							},
+							{
+								"type": "Identifier",
+								"start": 1228,
+								"end": 1229,
+								"name": "d"
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1233,
+					"end": 1267,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 1233,
+						"end": 1266,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 1233,
+							"end": 1235,
+							"name": "s3"
+						},
+						"right": {
+							"type": "SequenceExpression",
+							"start": 1241,
+							"end": 1265,
+							"expressions": [
+								{
+									"type": "AssignmentExpression",
+									"start": 1254,
+									"end": 1259,
+									"operator": "=",
+									"left": {
+										"type": "Identifier",
+										"start": 1254,
+										"end": 1255,
+										"name": "a"
+									},
+									"right": {
+										"type": "Identifier",
+										"start": 1258,
+										"end": 1259,
+										"name": "b"
+									},
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c\nd ",
+											"start": 1242,
+											"end": 1253
+										}
+									]
+								},
+								{
+									"type": "Identifier",
+									"start": 1264,
+									"end": 1265,
+									"name": "d"
+								}
+							]
+						}
+					}
 				}
 			],
 			"sourceType": "module"
