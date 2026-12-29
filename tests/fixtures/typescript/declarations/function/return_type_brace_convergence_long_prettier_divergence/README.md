@@ -22,7 +22,8 @@ normalizes in one pass; prettier's first pass is pinned by `prettier_intermediat
 The window is exact, and the fixture pins its boundary for each kind of line an object type
 stands on: the return type's own line up to the body's `{`, a hugged object pattern's from its
 `}`, a type argument's or a tuple element's through its comma, and a union member's from its `|`
-(the last member of a bare union through the body's `{`). At 100 the object type fits flat below
+(the last member of a bare union through the body's `{`). A reference in a union that hugs
+(`Promise<{ … }> | null`) takes the same lines. At 100 the object type fits flat below
 the broken-out parameter, which is the shared stable form; one char wider and the parameter stays.
 
 Controls, each prettier's first pass and settled form alike, the parameter broken out where there

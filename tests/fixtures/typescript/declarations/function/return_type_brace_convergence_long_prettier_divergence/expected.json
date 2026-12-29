@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 9179,
+	"end": 10287,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -66,32 +66,44 @@
 		},
 		{
 			"type": "Line",
-			"value": " Controls: two parameters, none, a constrained type parameter, a destructured parameter",
+			"value": " A reference holding the object type, in a union that hugs: the reference's line through the",
 			"start": 7711,
-			"end": 7800
+			"end": 7805
+		},
+		{
+			"type": "Line",
+			"value": " union's end, or the element's own",
+			"start": 7807,
+			"end": 7843
+		},
+		{
+			"type": "Line",
+			"value": " Controls: two parameters, none, a constrained type parameter, a destructured parameter",
+			"start": 8819,
+			"end": 8908
 		},
 		{
 			"type": "Line",
 			"value": " whose own object type hugs, a default written open, an index that breaks, and a union that",
-			"start": 7802,
-			"end": 7895
+			"start": 8910,
+			"end": 9003
 		},
 		{
 			"type": "Line",
 			"value": " takes the next line whole",
-			"start": 7897,
-			"end": 7925
+			"start": 9005,
+			"end": 9033
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 9178,
+		"end": 10286,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 9169,
+			"end": 10277,
 			"body": [
 				{
 					"type": "FunctionDeclaration",
@@ -6361,12 +6373,857 @@
 				},
 				{
 					"type": "FunctionDeclaration",
-					"start": 7927,
-					"end": 8100,
+					"start": 7845,
+					"end": 7988,
 					"id": {
 						"type": "Identifier",
-						"start": 7936,
-						"end": 7938,
+						"start": 7854,
+						"end": 7859,
+						"name": "u4100"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 7863,
+							"end": 7873,
+							"name": "id",
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 7865,
+								"end": 7873,
+								"typeAnnotation": {
+									"type": "TSStringKeyword",
+									"start": 7867,
+									"end": 7873
+								}
+							}
+						}
+					],
+					"returnType": {
+						"type": "TSTypeAnnotation",
+						"start": 7876,
+						"end": 7971,
+						"typeAnnotation": {
+							"type": "TSUnionType",
+							"start": 7878,
+							"end": 7971,
+							"types": [
+								{
+									"type": "TSTypeReference",
+									"start": 7878,
+									"end": 7964,
+									"typeName": {
+										"type": "Identifier",
+										"start": 7878,
+										"end": 7885,
+										"name": "Promise"
+									},
+									"typeArguments": {
+										"type": "TSTypeParameterInstantiation",
+										"start": 7885,
+										"end": 7964,
+										"params": [
+											{
+												"type": "TSTypeLiteral",
+												"start": 7886,
+												"end": 7963,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 7888,
+														"end": 7951,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 7888,
+															"end": 7942,
+															"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 7942,
+															"end": 7950,
+															"typeAnnotation": {
+																"type": "TSStringKeyword",
+																"start": 7944,
+																"end": 7950
+															}
+														}
+													},
+													{
+														"type": "TSPropertySignature",
+														"start": 7952,
+														"end": 7961,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 7952,
+															"end": 7953,
+															"name": "b"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 7953,
+															"end": 7961,
+															"typeAnnotation": {
+																"type": "TSNumberKeyword",
+																"start": 7955,
+																"end": 7961
+															}
+														}
+													}
+												]
+											}
+										]
+									}
+								},
+								{
+									"type": "TSNullKeyword",
+									"start": 7967,
+									"end": 7971
+								}
+							]
+						}
+					},
+					"body": {
+						"type": "BlockStatement",
+						"start": 7972,
+						"end": 7988,
+						"body": [
+							{
+								"type": "ReturnStatement",
+								"start": 7976,
+								"end": 7985,
+								"argument": {
+									"type": "Identifier",
+									"start": 7983,
+									"end": 7984,
+									"name": "a"
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A reference holding the object type, in a union that hugs: the reference's line through the",
+							"start": 7711,
+							"end": 7805
+						},
+						{
+							"type": "Line",
+							"value": " union's end, or the element's own",
+							"start": 7807,
+							"end": 7843
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 7991,
+					"end": 8136,
+					"id": {
+						"type": "Identifier",
+						"start": 8000,
+						"end": 8005,
+						"name": "u4101"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 8006,
+							"end": 8016,
+							"name": "id",
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 8008,
+								"end": 8016,
+								"typeAnnotation": {
+									"type": "TSStringKeyword",
+									"start": 8010,
+									"end": 8016
+								}
+							}
+						}
+					],
+					"returnType": {
+						"type": "TSTypeAnnotation",
+						"start": 8017,
+						"end": 8119,
+						"typeAnnotation": {
+							"type": "TSUnionType",
+							"start": 8019,
+							"end": 8119,
+							"types": [
+								{
+									"type": "TSTypeReference",
+									"start": 8019,
+									"end": 8112,
+									"typeName": {
+										"type": "Identifier",
+										"start": 8019,
+										"end": 8026,
+										"name": "Promise"
+									},
+									"typeArguments": {
+										"type": "TSTypeParameterInstantiation",
+										"start": 8026,
+										"end": 8112,
+										"params": [
+											{
+												"type": "TSTypeLiteral",
+												"start": 8027,
+												"end": 8111,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 8031,
+														"end": 8095,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 8031,
+															"end": 8086,
+															"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 8086,
+															"end": 8094,
+															"typeAnnotation": {
+																"type": "TSStringKeyword",
+																"start": 8088,
+																"end": 8094
+															}
+														}
+													},
+													{
+														"type": "TSPropertySignature",
+														"start": 8098,
+														"end": 8108,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 8098,
+															"end": 8099,
+															"name": "b"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 8099,
+															"end": 8107,
+															"typeAnnotation": {
+																"type": "TSNumberKeyword",
+																"start": 8101,
+																"end": 8107
+															}
+														}
+													}
+												]
+											}
+										]
+									}
+								},
+								{
+									"type": "TSNullKeyword",
+									"start": 8115,
+									"end": 8119
+								}
+							]
+						}
+					},
+					"body": {
+						"type": "BlockStatement",
+						"start": 8120,
+						"end": 8136,
+						"body": [
+							{
+								"type": "ReturnStatement",
+								"start": 8124,
+								"end": 8133,
+								"argument": {
+									"type": "Identifier",
+									"start": 8131,
+									"end": 8132,
+									"name": "a"
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 8139,
+					"end": 8284,
+					"id": {
+						"type": "Identifier",
+						"start": 8148,
+						"end": 8153,
+						"name": "u5101"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 8154,
+							"end": 8164,
+							"name": "id",
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 8156,
+								"end": 8164,
+								"typeAnnotation": {
+									"type": "TSStringKeyword",
+									"start": 8158,
+									"end": 8164
+								}
+							}
+						}
+					],
+					"returnType": {
+						"type": "TSTypeAnnotation",
+						"start": 8165,
+						"end": 8267,
+						"typeAnnotation": {
+							"type": "TSUnionType",
+							"start": 8167,
+							"end": 8267,
+							"types": [
+								{
+									"type": "TSNullKeyword",
+									"start": 8167,
+									"end": 8171
+								},
+								{
+									"type": "TSTypeReference",
+									"start": 8174,
+									"end": 8267,
+									"typeName": {
+										"type": "Identifier",
+										"start": 8174,
+										"end": 8181,
+										"name": "Promise"
+									},
+									"typeArguments": {
+										"type": "TSTypeParameterInstantiation",
+										"start": 8181,
+										"end": 8267,
+										"params": [
+											{
+												"type": "TSTypeLiteral",
+												"start": 8182,
+												"end": 8266,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 8186,
+														"end": 8250,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 8186,
+															"end": 8241,
+															"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 8241,
+															"end": 8249,
+															"typeAnnotation": {
+																"type": "TSStringKeyword",
+																"start": 8243,
+																"end": 8249
+															}
+														}
+													},
+													{
+														"type": "TSPropertySignature",
+														"start": 8253,
+														"end": 8263,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 8253,
+															"end": 8254,
+															"name": "b"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 8254,
+															"end": 8262,
+															"typeAnnotation": {
+																"type": "TSNumberKeyword",
+																"start": 8256,
+																"end": 8262
+															}
+														}
+													}
+												]
+											}
+										]
+									}
+								}
+							]
+						}
+					},
+					"body": {
+						"type": "BlockStatement",
+						"start": 8268,
+						"end": 8284,
+						"body": [
+							{
+								"type": "ReturnStatement",
+								"start": 8272,
+								"end": 8281,
+								"argument": {
+									"type": "Identifier",
+									"start": 8279,
+									"end": 8280,
+									"name": "a"
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 8287,
+					"end": 8460,
+					"id": {
+						"type": "Identifier",
+						"start": 8296,
+						"end": 8301,
+						"name": "u6100"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 8305,
+							"end": 8315,
+							"name": "id",
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 8307,
+								"end": 8315,
+								"typeAnnotation": {
+									"type": "TSStringKeyword",
+									"start": 8309,
+									"end": 8315
+								}
+							}
+						}
+					],
+					"returnType": {
+						"type": "TSTypeAnnotation",
+						"start": 8318,
+						"end": 8443,
+						"typeAnnotation": {
+							"type": "TSUnionType",
+							"start": 8320,
+							"end": 8443,
+							"types": [
+								{
+									"type": "TSNullKeyword",
+									"start": 8320,
+									"end": 8324
+								},
+								{
+									"type": "TSTypeReference",
+									"start": 8327,
+									"end": 8443,
+									"typeName": {
+										"type": "Identifier",
+										"start": 8327,
+										"end": 8330,
+										"name": "Map"
+									},
+									"typeArguments": {
+										"type": "TSTypeParameterInstantiation",
+										"start": 8330,
+										"end": 8443,
+										"params": [
+											{
+												"type": "TSTypeLiteral",
+												"start": 8334,
+												"end": 8429,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 8336,
+														"end": 8417,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 8336,
+															"end": 8408,
+															"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 8408,
+															"end": 8416,
+															"typeAnnotation": {
+																"type": "TSStringKeyword",
+																"start": 8410,
+																"end": 8416
+															}
+														}
+													},
+													{
+														"type": "TSPropertySignature",
+														"start": 8418,
+														"end": 8427,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 8418,
+															"end": 8419,
+															"name": "b"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 8419,
+															"end": 8427,
+															"typeAnnotation": {
+																"type": "TSNumberKeyword",
+																"start": 8421,
+																"end": 8427
+															}
+														}
+													}
+												]
+											},
+											{
+												"type": "TSUnknownKeyword",
+												"start": 8433,
+												"end": 8440
+											}
+										]
+									}
+								}
+							]
+						}
+					},
+					"body": {
+						"type": "BlockStatement",
+						"start": 8444,
+						"end": 8460,
+						"body": [
+							{
+								"type": "ReturnStatement",
+								"start": 8448,
+								"end": 8457,
+								"argument": {
+									"type": "Identifier",
+									"start": 8455,
+									"end": 8456,
+									"name": "a"
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 8463,
+					"end": 8641,
+					"id": {
+						"type": "Identifier",
+						"start": 8472,
+						"end": 8477,
+						"name": "u6101"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 8478,
+							"end": 8488,
+							"name": "id",
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 8480,
+								"end": 8488,
+								"typeAnnotation": {
+									"type": "TSStringKeyword",
+									"start": 8482,
+									"end": 8488
+								}
+							}
+						}
+					],
+					"returnType": {
+						"type": "TSTypeAnnotation",
+						"start": 8489,
+						"end": 8624,
+						"typeAnnotation": {
+							"type": "TSUnionType",
+							"start": 8491,
+							"end": 8624,
+							"types": [
+								{
+									"type": "TSNullKeyword",
+									"start": 8491,
+									"end": 8495
+								},
+								{
+									"type": "TSTypeReference",
+									"start": 8498,
+									"end": 8624,
+									"typeName": {
+										"type": "Identifier",
+										"start": 8498,
+										"end": 8501,
+										"name": "Map"
+									},
+									"typeArguments": {
+										"type": "TSTypeParameterInstantiation",
+										"start": 8501,
+										"end": 8624,
+										"params": [
+											{
+												"type": "TSTypeLiteral",
+												"start": 8505,
+												"end": 8610,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 8510,
+														"end": 8592,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 8510,
+															"end": 8583,
+															"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 8583,
+															"end": 8591,
+															"typeAnnotation": {
+																"type": "TSStringKeyword",
+																"start": 8585,
+																"end": 8591
+															}
+														}
+													},
+													{
+														"type": "TSPropertySignature",
+														"start": 8596,
+														"end": 8606,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 8596,
+															"end": 8597,
+															"name": "b"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 8597,
+															"end": 8605,
+															"typeAnnotation": {
+																"type": "TSNumberKeyword",
+																"start": 8599,
+																"end": 8605
+															}
+														}
+													}
+												]
+											},
+											{
+												"type": "TSUnknownKeyword",
+												"start": 8614,
+												"end": 8621
+											}
+										]
+									}
+								}
+							]
+						}
+					},
+					"body": {
+						"type": "BlockStatement",
+						"start": 8625,
+						"end": 8641,
+						"body": [
+							{
+								"type": "ReturnStatement",
+								"start": 8629,
+								"end": 8638,
+								"argument": {
+									"type": "Identifier",
+									"start": 8636,
+									"end": 8637,
+									"name": "a"
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 8644,
+					"end": 8816,
+					"id": {
+						"type": "Identifier",
+						"start": 8653,
+						"end": 8658,
+						"name": "u7101"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 8659,
+							"end": 8669,
+							"name": "id",
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 8661,
+								"end": 8669,
+								"typeAnnotation": {
+									"type": "TSStringKeyword",
+									"start": 8663,
+									"end": 8669
+								}
+							}
+						}
+					],
+					"returnType": {
+						"type": "TSTypeAnnotation",
+						"start": 8670,
+						"end": 8799,
+						"typeAnnotation": {
+							"type": "TSUnionType",
+							"start": 8672,
+							"end": 8799,
+							"types": [
+								{
+									"type": "TSTypeReference",
+									"start": 8672,
+									"end": 8792,
+									"typeName": {
+										"type": "Identifier",
+										"start": 8672,
+										"end": 8679,
+										"name": "Promise"
+									},
+									"typeArguments": {
+										"type": "TSTypeParameterInstantiation",
+										"start": 8679,
+										"end": 8792,
+										"params": [
+											{
+												"type": "TSArrayType",
+												"start": 8683,
+												"end": 8789,
+												"elementType": {
+													"type": "TSTypeLiteral",
+													"start": 8683,
+													"end": 8787,
+													"members": [
+														{
+															"type": "TSPropertySignature",
+															"start": 8688,
+															"end": 8769,
+															"computed": false,
+															"key": {
+																"type": "Identifier",
+																"start": 8688,
+																"end": 8760,
+																"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+															},
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 8760,
+																"end": 8768,
+																"typeAnnotation": {
+																	"type": "TSStringKeyword",
+																	"start": 8762,
+																	"end": 8768
+																}
+															}
+														},
+														{
+															"type": "TSPropertySignature",
+															"start": 8773,
+															"end": 8783,
+															"computed": false,
+															"key": {
+																"type": "Identifier",
+																"start": 8773,
+																"end": 8774,
+																"name": "b"
+															},
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 8774,
+																"end": 8782,
+																"typeAnnotation": {
+																	"type": "TSNumberKeyword",
+																	"start": 8776,
+																	"end": 8782
+																}
+															}
+														}
+													]
+												}
+											}
+										]
+									}
+								},
+								{
+									"type": "TSNullKeyword",
+									"start": 8795,
+									"end": 8799
+								}
+							]
+						}
+					},
+					"body": {
+						"type": "BlockStatement",
+						"start": 8800,
+						"end": 8816,
+						"body": [
+							{
+								"type": "ReturnStatement",
+								"start": 8804,
+								"end": 8813,
+								"argument": {
+									"type": "Identifier",
+									"start": 8811,
+									"end": 8812,
+									"name": "a"
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 9035,
+					"end": 9208,
+					"id": {
+						"type": "Identifier",
+						"start": 9044,
+						"end": 9046,
 						"name": "c1"
 					},
 					"expression": false,
@@ -6375,37 +7232,37 @@
 					"params": [
 						{
 							"type": "Identifier",
-							"start": 7942,
-							"end": 7952,
+							"start": 9050,
+							"end": 9060,
 							"name": "id",
 							"typeAnnotation": {
 								"type": "TSTypeAnnotation",
-								"start": 7944,
-								"end": 7952,
+								"start": 9052,
+								"end": 9060,
 								"typeAnnotation": {
 									"type": "TSStringKeyword",
-									"start": 7946,
-									"end": 7952
+									"start": 9054,
+									"end": 9060
 								}
 							}
 						},
 						{
 							"type": "Identifier",
-							"start": 7956,
-							"end": 7960,
+							"start": 9064,
+							"end": 9068,
 							"name": "b",
 							"typeAnnotation": {
 								"type": "TSTypeAnnotation",
-								"start": 7957,
-								"end": 7960,
+								"start": 9065,
+								"end": 9068,
 								"typeAnnotation": {
 									"type": "TSTypeReference",
-									"start": 7959,
-									"end": 7960,
+									"start": 9067,
+									"end": 9068,
 									"typeName": {
 										"type": "Identifier",
-										"start": 7959,
-										"end": 7960,
+										"start": 9067,
+										"end": 9068,
 										"name": "B"
 									}
 								}
@@ -6414,69 +7271,69 @@
 					],
 					"returnType": {
 						"type": "TSTypeAnnotation",
-						"start": 7963,
-						"end": 8083,
+						"start": 9071,
+						"end": 9191,
 						"typeAnnotation": {
 							"type": "TSTypeReference",
-							"start": 7965,
-							"end": 8083,
+							"start": 9073,
+							"end": 9191,
 							"typeName": {
 								"type": "Identifier",
-								"start": 7965,
-								"end": 7972,
+								"start": 9073,
+								"end": 9080,
 								"name": "Promise"
 							},
 							"typeArguments": {
 								"type": "TSTypeParameterInstantiation",
-								"start": 7972,
-								"end": 8083,
+								"start": 9080,
+								"end": 9191,
 								"params": [
 									{
 										"type": "TSTypeLiteral",
-										"start": 7973,
-										"end": 8082,
+										"start": 9081,
+										"end": 9190,
 										"members": [
 											{
 												"type": "TSPropertySignature",
-												"start": 7977,
-												"end": 8066,
+												"start": 9085,
+												"end": 9174,
 												"computed": false,
 												"key": {
 													"type": "Identifier",
-													"start": 7977,
-													"end": 8057,
+													"start": 9085,
+													"end": 9165,
 													"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 												},
 												"typeAnnotation": {
 													"type": "TSTypeAnnotation",
-													"start": 8057,
-													"end": 8065,
+													"start": 9165,
+													"end": 9173,
 													"typeAnnotation": {
 														"type": "TSStringKeyword",
-														"start": 8059,
-														"end": 8065
+														"start": 9167,
+														"end": 9173
 													}
 												}
 											},
 											{
 												"type": "TSPropertySignature",
-												"start": 8069,
-												"end": 8079,
+												"start": 9177,
+												"end": 9187,
 												"computed": false,
 												"key": {
 													"type": "Identifier",
-													"start": 8069,
-													"end": 8070,
+													"start": 9177,
+													"end": 9178,
 													"name": "b"
 												},
 												"typeAnnotation": {
 													"type": "TSTypeAnnotation",
-													"start": 8070,
-													"end": 8078,
+													"start": 9178,
+													"end": 9186,
 													"typeAnnotation": {
 														"type": "TSNumberKeyword",
-														"start": 8072,
-														"end": 8078
+														"start": 9180,
+														"end": 9186
 													}
 												}
 											}
@@ -6488,17 +7345,17 @@
 					},
 					"body": {
 						"type": "BlockStatement",
-						"start": 8084,
-						"end": 8100,
+						"start": 9192,
+						"end": 9208,
 						"body": [
 							{
 								"type": "ReturnStatement",
-								"start": 8088,
-								"end": 8097,
+								"start": 9196,
+								"end": 9205,
 								"argument": {
 									"type": "Identifier",
-									"start": 8095,
-									"end": 8096,
+									"start": 9203,
+									"end": 9204,
 									"name": "a"
 								}
 							}
@@ -6508,31 +7365,31 @@
 						{
 							"type": "Line",
 							"value": " Controls: two parameters, none, a constrained type parameter, a destructured parameter",
-							"start": 7711,
-							"end": 7800
+							"start": 8819,
+							"end": 8908
 						},
 						{
 							"type": "Line",
 							"value": " whose own object type hugs, a default written open, an index that breaks, and a union that",
-							"start": 7802,
-							"end": 7895
+							"start": 8910,
+							"end": 9003
 						},
 						{
 							"type": "Line",
 							"value": " takes the next line whole",
-							"start": 7897,
-							"end": 7925
+							"start": 9005,
+							"end": 9033
 						}
 					]
 				},
 				{
 					"type": "FunctionDeclaration",
-					"start": 8103,
-					"end": 8253,
+					"start": 9211,
+					"end": 9361,
 					"id": {
 						"type": "Identifier",
-						"start": 8112,
-						"end": 8114,
+						"start": 9220,
+						"end": 9222,
 						"name": "c2"
 					},
 					"expression": false,
@@ -6541,69 +7398,69 @@
 					"params": [],
 					"returnType": {
 						"type": "TSTypeAnnotation",
-						"start": 8116,
-						"end": 8236,
+						"start": 9224,
+						"end": 9344,
 						"typeAnnotation": {
 							"type": "TSTypeReference",
-							"start": 8118,
-							"end": 8236,
+							"start": 9226,
+							"end": 9344,
 							"typeName": {
 								"type": "Identifier",
-								"start": 8118,
-								"end": 8125,
+								"start": 9226,
+								"end": 9233,
 								"name": "Promise"
 							},
 							"typeArguments": {
 								"type": "TSTypeParameterInstantiation",
-								"start": 8125,
-								"end": 8236,
+								"start": 9233,
+								"end": 9344,
 								"params": [
 									{
 										"type": "TSTypeLiteral",
-										"start": 8126,
-										"end": 8235,
+										"start": 9234,
+										"end": 9343,
 										"members": [
 											{
 												"type": "TSPropertySignature",
-												"start": 8130,
-												"end": 8219,
+												"start": 9238,
+												"end": 9327,
 												"computed": false,
 												"key": {
 													"type": "Identifier",
-													"start": 8130,
-													"end": 8210,
+													"start": 9238,
+													"end": 9318,
 													"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 												},
 												"typeAnnotation": {
 													"type": "TSTypeAnnotation",
-													"start": 8210,
-													"end": 8218,
+													"start": 9318,
+													"end": 9326,
 													"typeAnnotation": {
 														"type": "TSStringKeyword",
-														"start": 8212,
-														"end": 8218
+														"start": 9320,
+														"end": 9326
 													}
 												}
 											},
 											{
 												"type": "TSPropertySignature",
-												"start": 8222,
-												"end": 8232,
+												"start": 9330,
+												"end": 9340,
 												"computed": false,
 												"key": {
 													"type": "Identifier",
-													"start": 8222,
-													"end": 8223,
+													"start": 9330,
+													"end": 9331,
 													"name": "b"
 												},
 												"typeAnnotation": {
 													"type": "TSTypeAnnotation",
-													"start": 8223,
-													"end": 8231,
+													"start": 9331,
+													"end": 9339,
 													"typeAnnotation": {
 														"type": "TSNumberKeyword",
-														"start": 8225,
-														"end": 8231
+														"start": 9333,
+														"end": 9339
 													}
 												}
 											}
@@ -6615,17 +7472,17 @@
 					},
 					"body": {
 						"type": "BlockStatement",
-						"start": 8237,
-						"end": 8253,
+						"start": 9345,
+						"end": 9361,
 						"body": [
 							{
 								"type": "ReturnStatement",
-								"start": 8241,
-								"end": 8250,
+								"start": 9349,
+								"end": 9358,
 								"argument": {
 									"type": "Identifier",
-									"start": 8248,
-									"end": 8249,
+									"start": 9356,
+									"end": 9357,
 									"name": "a"
 								}
 							}
@@ -6634,12 +7491,12 @@
 				},
 				{
 					"type": "FunctionDeclaration",
-					"start": 8256,
-					"end": 8434,
+					"start": 9364,
+					"end": 9542,
 					"id": {
 						"type": "Identifier",
-						"start": 8265,
-						"end": 8267,
+						"start": 9373,
+						"end": 9375,
 						"name": "c3"
 					},
 					"expression": false,
@@ -6647,22 +7504,22 @@
 					"async": false,
 					"typeParameters": {
 						"type": "TSTypeParameterDeclaration",
-						"start": 8267,
-						"end": 8280,
+						"start": 9375,
+						"end": 9388,
 						"params": [
 							{
 								"type": "TSTypeParameter",
-								"start": 8268,
-								"end": 8279,
+								"start": 9376,
+								"end": 9387,
 								"name": "T",
 								"constraint": {
 									"type": "TSTypeReference",
-									"start": 8278,
-									"end": 8279,
+									"start": 9386,
+									"end": 9387,
 									"typeName": {
 										"type": "Identifier",
-										"start": 8278,
-										"end": 8279,
+										"start": 9386,
+										"end": 9387,
 										"name": "B"
 									}
 								}
@@ -6672,86 +7529,86 @@
 					"params": [
 						{
 							"type": "Identifier",
-							"start": 8284,
-							"end": 8294,
+							"start": 9392,
+							"end": 9402,
 							"name": "id",
 							"typeAnnotation": {
 								"type": "TSTypeAnnotation",
-								"start": 8286,
-								"end": 8294,
+								"start": 9394,
+								"end": 9402,
 								"typeAnnotation": {
 									"type": "TSStringKeyword",
-									"start": 8288,
-									"end": 8294
+									"start": 9396,
+									"end": 9402
 								}
 							}
 						}
 					],
 					"returnType": {
 						"type": "TSTypeAnnotation",
-						"start": 8297,
-						"end": 8417,
+						"start": 9405,
+						"end": 9525,
 						"typeAnnotation": {
 							"type": "TSTypeReference",
-							"start": 8299,
-							"end": 8417,
+							"start": 9407,
+							"end": 9525,
 							"typeName": {
 								"type": "Identifier",
-								"start": 8299,
-								"end": 8306,
+								"start": 9407,
+								"end": 9414,
 								"name": "Promise"
 							},
 							"typeArguments": {
 								"type": "TSTypeParameterInstantiation",
-								"start": 8306,
-								"end": 8417,
+								"start": 9414,
+								"end": 9525,
 								"params": [
 									{
 										"type": "TSTypeLiteral",
-										"start": 8307,
-										"end": 8416,
+										"start": 9415,
+										"end": 9524,
 										"members": [
 											{
 												"type": "TSPropertySignature",
-												"start": 8311,
-												"end": 8400,
+												"start": 9419,
+												"end": 9508,
 												"computed": false,
 												"key": {
 													"type": "Identifier",
-													"start": 8311,
-													"end": 8391,
+													"start": 9419,
+													"end": 9499,
 													"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 												},
 												"typeAnnotation": {
 													"type": "TSTypeAnnotation",
-													"start": 8391,
-													"end": 8399,
+													"start": 9499,
+													"end": 9507,
 													"typeAnnotation": {
 														"type": "TSStringKeyword",
-														"start": 8393,
-														"end": 8399
+														"start": 9501,
+														"end": 9507
 													}
 												}
 											},
 											{
 												"type": "TSPropertySignature",
-												"start": 8403,
-												"end": 8413,
+												"start": 9511,
+												"end": 9521,
 												"computed": false,
 												"key": {
 													"type": "Identifier",
-													"start": 8403,
-													"end": 8404,
+													"start": 9511,
+													"end": 9512,
 													"name": "b"
 												},
 												"typeAnnotation": {
 													"type": "TSTypeAnnotation",
-													"start": 8404,
-													"end": 8412,
+													"start": 9512,
+													"end": 9520,
 													"typeAnnotation": {
 														"type": "TSNumberKeyword",
-														"start": 8406,
-														"end": 8412
+														"start": 9514,
+														"end": 9520
 													}
 												}
 											}
@@ -6763,17 +7620,17 @@
 					},
 					"body": {
 						"type": "BlockStatement",
-						"start": 8418,
-						"end": 8434,
+						"start": 9526,
+						"end": 9542,
 						"body": [
 							{
 								"type": "ReturnStatement",
-								"start": 8422,
-								"end": 8431,
+								"start": 9530,
+								"end": 9539,
 								"argument": {
 									"type": "Identifier",
-									"start": 8429,
-									"end": 8430,
+									"start": 9537,
+									"end": 9538,
 									"name": "a"
 								}
 							}
@@ -6782,12 +7639,12 @@
 				},
 				{
 					"type": "FunctionDeclaration",
-					"start": 8437,
-					"end": 8615,
+					"start": 9545,
+					"end": 9723,
 					"id": {
 						"type": "Identifier",
-						"start": 8446,
-						"end": 8448,
+						"start": 9554,
+						"end": 9556,
 						"name": "c4"
 					},
 					"expression": false,
@@ -6795,22 +7652,22 @@
 					"async": false,
 					"typeParameters": {
 						"type": "TSTypeParameterDeclaration",
-						"start": 8448,
-						"end": 8461,
+						"start": 9556,
+						"end": 9569,
 						"params": [
 							{
 								"type": "TSTypeParameter",
-								"start": 8449,
-								"end": 8460,
+								"start": 9557,
+								"end": 9568,
 								"name": "T",
 								"constraint": {
 									"type": "TSTypeReference",
-									"start": 8459,
-									"end": 8460,
+									"start": 9567,
+									"end": 9568,
 									"typeName": {
 										"type": "Identifier",
-										"start": 8459,
-										"end": 8460,
+										"start": 9567,
+										"end": 9568,
 										"name": "B"
 									}
 								}
@@ -6820,86 +7677,86 @@
 					"params": [
 						{
 							"type": "Identifier",
-							"start": 8465,
-							"end": 8475,
+							"start": 9573,
+							"end": 9583,
 							"name": "id",
 							"typeAnnotation": {
 								"type": "TSTypeAnnotation",
-								"start": 8467,
-								"end": 8475,
+								"start": 9575,
+								"end": 9583,
 								"typeAnnotation": {
 									"type": "TSStringKeyword",
-									"start": 8469,
-									"end": 8475
+									"start": 9577,
+									"end": 9583
 								}
 							}
 						}
 					],
 					"returnType": {
 						"type": "TSTypeAnnotation",
-						"start": 8478,
-						"end": 8598,
+						"start": 9586,
+						"end": 9706,
 						"typeAnnotation": {
 							"type": "TSTypeReference",
-							"start": 8480,
-							"end": 8598,
+							"start": 9588,
+							"end": 9706,
 							"typeName": {
 								"type": "Identifier",
-								"start": 8480,
-								"end": 8487,
+								"start": 9588,
+								"end": 9595,
 								"name": "Promise"
 							},
 							"typeArguments": {
 								"type": "TSTypeParameterInstantiation",
-								"start": 8487,
-								"end": 8598,
+								"start": 9595,
+								"end": 9706,
 								"params": [
 									{
 										"type": "TSTypeLiteral",
-										"start": 8488,
-										"end": 8597,
+										"start": 9596,
+										"end": 9705,
 										"members": [
 											{
 												"type": "TSPropertySignature",
-												"start": 8492,
-												"end": 8581,
+												"start": 9600,
+												"end": 9689,
 												"computed": false,
 												"key": {
 													"type": "Identifier",
-													"start": 8492,
-													"end": 8572,
+													"start": 9600,
+													"end": 9680,
 													"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 												},
 												"typeAnnotation": {
 													"type": "TSTypeAnnotation",
-													"start": 8572,
-													"end": 8580,
+													"start": 9680,
+													"end": 9688,
 													"typeAnnotation": {
 														"type": "TSStringKeyword",
-														"start": 8574,
-														"end": 8580
+														"start": 9682,
+														"end": 9688
 													}
 												}
 											},
 											{
 												"type": "TSPropertySignature",
-												"start": 8584,
-												"end": 8594,
+												"start": 9692,
+												"end": 9702,
 												"computed": false,
 												"key": {
 													"type": "Identifier",
-													"start": 8584,
-													"end": 8585,
+													"start": 9692,
+													"end": 9693,
 													"name": "b"
 												},
 												"typeAnnotation": {
 													"type": "TSTypeAnnotation",
-													"start": 8585,
-													"end": 8593,
+													"start": 9693,
+													"end": 9701,
 													"typeAnnotation": {
 														"type": "TSNumberKeyword",
-														"start": 8587,
-														"end": 8593
+														"start": 9695,
+														"end": 9701
 													}
 												}
 											}
@@ -6911,17 +7768,17 @@
 					},
 					"body": {
 						"type": "BlockStatement",
-						"start": 8599,
-						"end": 8615,
+						"start": 9707,
+						"end": 9723,
 						"body": [
 							{
 								"type": "ReturnStatement",
-								"start": 8603,
-								"end": 8612,
+								"start": 9711,
+								"end": 9720,
 								"argument": {
 									"type": "Identifier",
-									"start": 8610,
-									"end": 8611,
+									"start": 9718,
+									"end": 9719,
 									"name": "a"
 								}
 							}
@@ -6930,12 +7787,12 @@
 				},
 				{
 					"type": "FunctionDeclaration",
-					"start": 8618,
-					"end": 8777,
+					"start": 9726,
+					"end": 9885,
 					"id": {
 						"type": "Identifier",
-						"start": 8627,
-						"end": 8629,
+						"start": 9735,
+						"end": 9737,
 						"name": "c5"
 					},
 					"expression": false,
@@ -6944,47 +7801,47 @@
 					"params": [
 						{
 							"type": "ObjectPattern",
-							"start": 8630,
-							"end": 8665,
+							"start": 9738,
+							"end": 9773,
 							"properties": [
 								{
 									"type": "Property",
-									"start": 8634,
-									"end": 8635,
+									"start": 9742,
+									"end": 9743,
 									"method": false,
 									"shorthand": true,
 									"computed": false,
 									"key": {
 										"type": "Identifier",
-										"start": 8634,
-										"end": 8635,
+										"start": 9742,
+										"end": 9743,
 										"name": "c"
 									},
 									"value": {
 										"type": "Identifier",
-										"start": 8634,
-										"end": 8635,
+										"start": 9742,
+										"end": 9743,
 										"name": "c"
 									},
 									"kind": "init"
 								},
 								{
 									"type": "Property",
-									"start": 8639,
-									"end": 8640,
+									"start": 9747,
+									"end": 9748,
 									"method": false,
 									"shorthand": true,
 									"computed": false,
 									"key": {
 										"type": "Identifier",
-										"start": 8639,
-										"end": 8640,
+										"start": 9747,
+										"end": 9748,
 										"name": "d"
 									},
 									"value": {
 										"type": "Identifier",
-										"start": 8639,
-										"end": 8640,
+										"start": 9747,
+										"end": 9748,
 										"name": "d"
 									},
 									"kind": "init"
@@ -6992,36 +7849,36 @@
 							],
 							"typeAnnotation": {
 								"type": "TSTypeAnnotation",
-								"start": 8643,
-								"end": 8665,
+								"start": 9751,
+								"end": 9773,
 								"typeAnnotation": {
 									"type": "TSTypeLiteral",
-									"start": 8645,
-									"end": 8665,
+									"start": 9753,
+									"end": 9773,
 									"members": [
 										{
 											"type": "TSPropertySignature",
-											"start": 8649,
-											"end": 8654,
+											"start": 9757,
+											"end": 9762,
 											"computed": false,
 											"key": {
 												"type": "Identifier",
-												"start": 8649,
-												"end": 8650,
+												"start": 9757,
+												"end": 9758,
 												"name": "c"
 											},
 											"typeAnnotation": {
 												"type": "TSTypeAnnotation",
-												"start": 8650,
-												"end": 8653,
+												"start": 9758,
+												"end": 9761,
 												"typeAnnotation": {
 													"type": "TSTypeReference",
-													"start": 8652,
-													"end": 8653,
+													"start": 9760,
+													"end": 9761,
 													"typeName": {
 														"type": "Identifier",
-														"start": 8652,
-														"end": 8653,
+														"start": 9760,
+														"end": 9761,
 														"name": "C"
 													}
 												}
@@ -7029,27 +7886,27 @@
 										},
 										{
 											"type": "TSPropertySignature",
-											"start": 8657,
-											"end": 8662,
+											"start": 9765,
+											"end": 9770,
 											"computed": false,
 											"key": {
 												"type": "Identifier",
-												"start": 8657,
-												"end": 8658,
+												"start": 9765,
+												"end": 9766,
 												"name": "d"
 											},
 											"typeAnnotation": {
 												"type": "TSTypeAnnotation",
-												"start": 8658,
-												"end": 8661,
+												"start": 9766,
+												"end": 9769,
 												"typeAnnotation": {
 													"type": "TSTypeReference",
-													"start": 8660,
-													"end": 8661,
+													"start": 9768,
+													"end": 9769,
 													"typeName": {
 														"type": "Identifier",
-														"start": 8660,
-														"end": 8661,
+														"start": 9768,
+														"end": 9769,
 														"name": "D"
 													}
 												}
@@ -7062,69 +7919,69 @@
 					],
 					"returnType": {
 						"type": "TSTypeAnnotation",
-						"start": 8666,
-						"end": 8760,
+						"start": 9774,
+						"end": 9868,
 						"typeAnnotation": {
 							"type": "TSTypeReference",
-							"start": 8668,
-							"end": 8760,
+							"start": 9776,
+							"end": 9868,
 							"typeName": {
 								"type": "Identifier",
-								"start": 8668,
-								"end": 8675,
+								"start": 9776,
+								"end": 9783,
 								"name": "Promise"
 							},
 							"typeArguments": {
 								"type": "TSTypeParameterInstantiation",
-								"start": 8675,
-								"end": 8760,
+								"start": 9783,
+								"end": 9868,
 								"params": [
 									{
 										"type": "TSTypeLiteral",
-										"start": 8676,
-										"end": 8759,
+										"start": 9784,
+										"end": 9867,
 										"members": [
 											{
 												"type": "TSPropertySignature",
-												"start": 8678,
-												"end": 8747,
+												"start": 9786,
+												"end": 9855,
 												"computed": false,
 												"key": {
 													"type": "Identifier",
-													"start": 8678,
-													"end": 8738,
+													"start": 9786,
+													"end": 9846,
 													"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 												},
 												"typeAnnotation": {
 													"type": "TSTypeAnnotation",
-													"start": 8738,
-													"end": 8746,
+													"start": 9846,
+													"end": 9854,
 													"typeAnnotation": {
 														"type": "TSStringKeyword",
-														"start": 8740,
-														"end": 8746
+														"start": 9848,
+														"end": 9854
 													}
 												}
 											},
 											{
 												"type": "TSPropertySignature",
-												"start": 8748,
-												"end": 8757,
+												"start": 9856,
+												"end": 9865,
 												"computed": false,
 												"key": {
 													"type": "Identifier",
-													"start": 8748,
-													"end": 8749,
+													"start": 9856,
+													"end": 9857,
 													"name": "b"
 												},
 												"typeAnnotation": {
 													"type": "TSTypeAnnotation",
-													"start": 8749,
-													"end": 8757,
+													"start": 9857,
+													"end": 9865,
 													"typeAnnotation": {
 														"type": "TSNumberKeyword",
-														"start": 8751,
-														"end": 8757
+														"start": 9859,
+														"end": 9865
 													}
 												}
 											}
@@ -7136,17 +7993,17 @@
 					},
 					"body": {
 						"type": "BlockStatement",
-						"start": 8761,
-						"end": 8777,
+						"start": 9869,
+						"end": 9885,
 						"body": [
 							{
 								"type": "ReturnStatement",
-								"start": 8765,
-								"end": 8774,
+								"start": 9873,
+								"end": 9882,
 								"argument": {
 									"type": "Identifier",
-									"start": 8772,
-									"end": 8773,
+									"start": 9880,
+									"end": 9881,
 									"name": "a"
 								}
 							}
@@ -7155,12 +8012,12 @@
 				},
 				{
 					"type": "FunctionDeclaration",
-					"start": 8780,
-					"end": 8868,
+					"start": 9888,
+					"end": 9976,
 					"id": {
 						"type": "Identifier",
-						"start": 8789,
-						"end": 8791,
+						"start": 9897,
+						"end": 9899,
 						"name": "c6"
 					},
 					"expression": false,
@@ -7169,36 +8026,36 @@
 					"params": [
 						{
 							"type": "AssignmentPattern",
-							"start": 8795,
-							"end": 8813,
+							"start": 9903,
+							"end": 9921,
 							"left": {
 								"type": "Identifier",
-								"start": 8795,
-								"end": 8797,
+								"start": 9903,
+								"end": 9905,
 								"name": "id"
 							},
 							"right": {
 								"type": "ObjectExpression",
-								"start": 8800,
-								"end": 8813,
+								"start": 9908,
+								"end": 9921,
 								"properties": [
 									{
 										"type": "Property",
-										"start": 8805,
-										"end": 8809,
+										"start": 9913,
+										"end": 9917,
 										"method": false,
 										"shorthand": false,
 										"computed": false,
 										"key": {
 											"type": "Identifier",
-											"start": 8805,
-											"end": 8806,
+											"start": 9913,
+											"end": 9914,
 											"name": "a"
 										},
 										"value": {
 											"type": "Literal",
-											"start": 8808,
-											"end": 8809,
+											"start": 9916,
+											"end": 9917,
 											"value": 1,
 											"raw": "1"
 										},
@@ -7210,69 +8067,69 @@
 					],
 					"returnType": {
 						"type": "TSTypeAnnotation",
-						"start": 8816,
-						"end": 8851,
+						"start": 9924,
+						"end": 9959,
 						"typeAnnotation": {
 							"type": "TSTypeReference",
-							"start": 8818,
-							"end": 8851,
+							"start": 9926,
+							"end": 9959,
 							"typeName": {
 								"type": "Identifier",
-								"start": 8818,
-								"end": 8825,
+								"start": 9926,
+								"end": 9933,
 								"name": "Promise"
 							},
 							"typeArguments": {
 								"type": "TSTypeParameterInstantiation",
-								"start": 8825,
-								"end": 8851,
+								"start": 9933,
+								"end": 9959,
 								"params": [
 									{
 										"type": "TSTypeLiteral",
-										"start": 8826,
-										"end": 8850,
+										"start": 9934,
+										"end": 9958,
 										"members": [
 											{
 												"type": "TSPropertySignature",
-												"start": 8828,
-												"end": 8838,
+												"start": 9936,
+												"end": 9946,
 												"computed": false,
 												"key": {
 													"type": "Identifier",
-													"start": 8828,
-													"end": 8829,
+													"start": 9936,
+													"end": 9937,
 													"name": "a"
 												},
 												"typeAnnotation": {
 													"type": "TSTypeAnnotation",
-													"start": 8829,
-													"end": 8837,
+													"start": 9937,
+													"end": 9945,
 													"typeAnnotation": {
 														"type": "TSStringKeyword",
-														"start": 8831,
-														"end": 8837
+														"start": 9939,
+														"end": 9945
 													}
 												}
 											},
 											{
 												"type": "TSPropertySignature",
-												"start": 8839,
-												"end": 8848,
+												"start": 9947,
+												"end": 9956,
 												"computed": false,
 												"key": {
 													"type": "Identifier",
-													"start": 8839,
-													"end": 8840,
+													"start": 9947,
+													"end": 9948,
 													"name": "b"
 												},
 												"typeAnnotation": {
 													"type": "TSTypeAnnotation",
-													"start": 8840,
-													"end": 8848,
+													"start": 9948,
+													"end": 9956,
 													"typeAnnotation": {
 														"type": "TSNumberKeyword",
-														"start": 8842,
-														"end": 8848
+														"start": 9950,
+														"end": 9956
 													}
 												}
 											}
@@ -7284,17 +8141,17 @@
 					},
 					"body": {
 						"type": "BlockStatement",
-						"start": 8852,
-						"end": 8868,
+						"start": 9960,
+						"end": 9976,
 						"body": [
 							{
 								"type": "ReturnStatement",
-								"start": 8856,
-								"end": 8865,
+								"start": 9964,
+								"end": 9973,
 								"argument": {
 									"type": "Identifier",
-									"start": 8863,
-									"end": 8864,
+									"start": 9971,
+									"end": 9972,
 									"name": "a"
 								}
 							}
@@ -7303,12 +8160,12 @@
 				},
 				{
 					"type": "FunctionDeclaration",
-					"start": 8871,
-					"end": 9019,
+					"start": 9979,
+					"end": 10127,
 					"id": {
 						"type": "Identifier",
-						"start": 8880,
-						"end": 8882,
+						"start": 9988,
+						"end": 9990,
 						"name": "c7"
 					},
 					"expression": false,
@@ -7317,57 +8174,57 @@
 					"params": [
 						{
 							"type": "Identifier",
-							"start": 8886,
-							"end": 8896,
+							"start": 9994,
+							"end": 10004,
 							"name": "id",
 							"typeAnnotation": {
 								"type": "TSTypeAnnotation",
-								"start": 8888,
-								"end": 8896,
+								"start": 9996,
+								"end": 10004,
 								"typeAnnotation": {
 									"type": "TSStringKeyword",
-									"start": 8890,
-									"end": 8896
+									"start": 9998,
+									"end": 10004
 								}
 							}
 						}
 					],
 					"returnType": {
 						"type": "TSTypeAnnotation",
-						"start": 8899,
-						"end": 9002,
+						"start": 10007,
+						"end": 10110,
 						"typeAnnotation": {
 							"type": "TSIndexedAccessType",
-							"start": 8901,
-							"end": 9002,
+							"start": 10009,
+							"end": 10110,
 							"objectType": {
 								"type": "TSTypeLiteral",
-								"start": 8901,
-								"end": 8909,
+								"start": 10009,
+								"end": 10017,
 								"members": [
 									{
 										"type": "TSPropertySignature",
-										"start": 8903,
-										"end": 8907,
+										"start": 10011,
+										"end": 10015,
 										"computed": false,
 										"key": {
 											"type": "Identifier",
-											"start": 8903,
-											"end": 8904,
+											"start": 10011,
+											"end": 10012,
 											"name": "c"
 										},
 										"typeAnnotation": {
 											"type": "TSTypeAnnotation",
-											"start": 8904,
-											"end": 8907,
+											"start": 10012,
+											"end": 10015,
 											"typeAnnotation": {
 												"type": "TSTypeReference",
-												"start": 8906,
-												"end": 8907,
+												"start": 10014,
+												"end": 10015,
 												"typeName": {
 													"type": "Identifier",
-													"start": 8906,
-													"end": 8907,
+													"start": 10014,
+													"end": 10015,
 													"name": "C"
 												}
 											}
@@ -7377,38 +8234,38 @@
 							},
 							"indexType": {
 								"type": "TSTypeReference",
-								"start": 8910,
-								"end": 9001,
+								"start": 10018,
+								"end": 10109,
 								"typeName": {
 									"type": "Identifier",
-									"start": 8910,
-									"end": 8913,
+									"start": 10018,
+									"end": 10021,
 									"name": "Map"
 								},
 								"typeArguments": {
 									"type": "TSTypeParameterInstantiation",
-									"start": 8913,
-									"end": 9001,
+									"start": 10021,
+									"end": 10109,
 									"params": [
 										{
 											"type": "TSTypeReference",
-											"start": 8917,
-											"end": 8993,
+											"start": 10025,
+											"end": 10101,
 											"typeName": {
 												"type": "Identifier",
-												"start": 8917,
-												"end": 8993,
+												"start": 10025,
+												"end": 10101,
 												"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 											}
 										},
 										{
 											"type": "TSTypeReference",
-											"start": 8997,
-											"end": 8998,
+											"start": 10105,
+											"end": 10106,
 											"typeName": {
 												"type": "Identifier",
-												"start": 8997,
-												"end": 8998,
+												"start": 10105,
+												"end": 10106,
 												"name": "B"
 											}
 										}
@@ -7419,17 +8276,17 @@
 					},
 					"body": {
 						"type": "BlockStatement",
-						"start": 9003,
-						"end": 9019,
+						"start": 10111,
+						"end": 10127,
 						"body": [
 							{
 								"type": "ReturnStatement",
-								"start": 9007,
-								"end": 9016,
+								"start": 10115,
+								"end": 10124,
 								"argument": {
 									"type": "Identifier",
-									"start": 9014,
-									"end": 9015,
+									"start": 10122,
+									"end": 10123,
 									"name": "a"
 								}
 							}
@@ -7438,12 +8295,12 @@
 				},
 				{
 					"type": "FunctionDeclaration",
-					"start": 9022,
-					"end": 9168,
+					"start": 10130,
+					"end": 10276,
 					"id": {
 						"type": "Identifier",
-						"start": 9031,
-						"end": 9033,
+						"start": 10139,
+						"end": 10141,
 						"name": "c8"
 					},
 					"expression": false,
@@ -7452,107 +8309,107 @@
 					"params": [
 						{
 							"type": "Identifier",
-							"start": 9037,
-							"end": 9047,
+							"start": 10145,
+							"end": 10155,
 							"name": "id",
 							"typeAnnotation": {
 								"type": "TSTypeAnnotation",
-								"start": 9039,
-								"end": 9047,
+								"start": 10147,
+								"end": 10155,
 								"typeAnnotation": {
 									"type": "TSStringKeyword",
-									"start": 9041,
-									"end": 9047
+									"start": 10149,
+									"end": 10155
 								}
 							}
 						}
 					],
 					"returnType": {
 						"type": "TSTypeAnnotation",
-						"start": 9050,
-						"end": 9151,
+						"start": 10158,
+						"end": 10259,
 						"typeAnnotation": {
 							"type": "TSFunctionType",
-							"start": 9052,
-							"end": 9151,
+							"start": 10160,
+							"end": 10259,
 							"parameters": [],
 							"typeAnnotation": {
 								"type": "TSTypeAnnotation",
-								"start": 9055,
-								"end": 9151,
+								"start": 10163,
+								"end": 10259,
 								"typeAnnotation": {
 									"type": "TSUnionType",
-									"start": 9060,
-									"end": 9151,
+									"start": 10168,
+									"end": 10259,
 									"types": [
 										{
 											"type": "TSTypeReference",
-											"start": 9060,
-											"end": 9061,
+											"start": 10168,
+											"end": 10169,
 											"typeName": {
 												"type": "Identifier",
-												"start": 9060,
-												"end": 9061,
+												"start": 10168,
+												"end": 10169,
 												"name": "C"
 											}
 										},
 										{
 											"type": "TSTypeReference",
-											"start": 9064,
-											"end": 9065,
+											"start": 10172,
+											"end": 10173,
 											"typeName": {
 												"type": "Identifier",
-												"start": 9064,
-												"end": 9065,
+												"start": 10172,
+												"end": 10173,
 												"name": "D"
 											}
 										},
 										{
 											"type": "TSTypeLiteral",
-											"start": 9068,
-											"end": 9151,
+											"start": 10176,
+											"end": 10259,
 											"members": [
 												{
 													"type": "TSPropertySignature",
-													"start": 9070,
-													"end": 9139,
+													"start": 10178,
+													"end": 10247,
 													"computed": false,
 													"key": {
 														"type": "Identifier",
-														"start": 9070,
-														"end": 9130,
+														"start": 10178,
+														"end": 10238,
 														"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 													},
 													"typeAnnotation": {
 														"type": "TSTypeAnnotation",
-														"start": 9130,
-														"end": 9138,
+														"start": 10238,
+														"end": 10246,
 														"typeAnnotation": {
 															"type": "TSStringKeyword",
-															"start": 9132,
-															"end": 9138
+															"start": 10240,
+															"end": 10246
 														}
 													}
 												},
 												{
 													"type": "TSPropertySignature",
-													"start": 9140,
-													"end": 9149,
+													"start": 10248,
+													"end": 10257,
 													"computed": false,
 													"key": {
 														"type": "Identifier",
-														"start": 9140,
-														"end": 9141,
+														"start": 10248,
+														"end": 10249,
 														"name": "b"
 													},
 													"typeAnnotation": {
 														"type": "TSTypeAnnotation",
-														"start": 9141,
-														"end": 9149,
+														"start": 10249,
+														"end": 10257,
 														"typeAnnotation": {
 															"type": "TSNumberKeyword",
-															"start": 9143,
-															"end": 9149
+															"start": 10251,
+															"end": 10257
 														}
 													}
 												}
@@ -7565,17 +8422,17 @@
 					},
 					"body": {
 						"type": "BlockStatement",
-						"start": 9152,
-						"end": 9168,
+						"start": 10260,
+						"end": 10276,
 						"body": [
 							{
 								"type": "ReturnStatement",
-								"start": 9156,
-								"end": 9165,
+								"start": 10264,
+								"end": 10273,
 								"argument": {
 									"type": "Identifier",
-									"start": 9163,
-									"end": 9164,
+									"start": 10271,
+									"end": 10272,
 									"name": "a"
 								}
 							}

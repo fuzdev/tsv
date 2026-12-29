@@ -194,6 +194,32 @@
 		return a;
 	}
 
+	// A reference holding the object type, in a union that hugs: the reference's line through the
+	// union's end, or the element's own
+	function u4100(id: string): Promise<{ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: string; b: number }> | null {
+		return a;
+	}
+
+	function u4101(id: string): Promise<{ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: string; b: number }> | null {
+		return a;
+	}
+
+	function u5101(id: string): null | Promise<{ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: string; b: number }> {
+		return a;
+	}
+
+	function u6100(id: string): null | Map<{ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: string; b: number }, unknown> {
+		return a;
+	}
+
+	function u6101(id: string): null | Map<{ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: string; b: number }, unknown> {
+		return a;
+	}
+
+	function u7101(id: string): Promise<{ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: string; b: number }[]> | null {
+		return a;
+	}
+
 	// Controls: two parameters, none, a constrained type parameter, a destructured parameter
 	// whose own object type hugs, a default written open, an index that breaks, and a union that
 	// takes the next line whole

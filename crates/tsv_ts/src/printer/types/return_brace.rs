@@ -182,15 +182,15 @@ impl<'a> Printer<'a> {
     ///
     /// The brace type itself, and what holds one without a break of its own around it: an array
     /// or a type operator over it, an indexed access into it, a type predicate, a hugged union
-    /// (`{ … } | null`), an intersection with one simple member, the return of a parameterless
-    /// function type (or one whose return *is* the brace type), and the `<…>` that hugs it
-    /// ([`Self::sole_type_arg_hug_break`]). A `<…>` that does not hug, and a tuple, break their
-    /// elements onto lines of their own.
+    /// (`{ … } | null`, `Promise<{ … }> | null`), an intersection with one simple member, the
+    /// return of a parameterless function type (or one whose return *is* the brace type), and
+    /// the `<…>` that hugs it ([`Self::sole_type_arg_hug_break`]). A `<…>` that does not hug,
+    /// and a tuple, break their elements onto lines of their own.
     ///
     /// Anything else answers `false`, which leaves the signature its parameter break: say an
     /// intersection of two brace types (which of them breaks changes once the parameter is
-    /// back on the line), a longer one, a conditional type, a reference in a hugged union, an
-    /// operand in a pair its position requires.
+    /// back on the line), a longer one, a conditional type, an operand in a pair its position
+    /// requires.
     fn return_brace_on_own_line(&self, ty: &TSType, depth: usize, lines: &mut BraceLines) -> bool {
         // An operand whose required pair the operator prints is not read.
         let operand = |id: TyId| {
@@ -223,10 +223,12 @@ impl<'a> Printer<'a> {
             TSType::Union(union) => {
                 self.union_prints_hugged(union)
                     && self.view.ty_list(union.types).iter().any(|&member| {
-                        matches!(
-                            self.unwrap_redundant_parens(self.view.ty(member)),
-                            TSType::TypeLiteral(literal) if !literal.members.is_empty()
-                        )
+                        match self.unwrap_redundant_parens(self.view.ty(member)) {
+                            ty @ (TSType::TypeLiteral(_) | TSType::TypeReference(_)) => {
+                                self.return_brace_on_own_line(ty, depth, lines)
+                            }
+                            _ => false,
+                        }
                     })
             }
             TSType::Intersection(intersection) => match self.view.ty_list(intersection.types) {
