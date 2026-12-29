@@ -1,0 +1,240 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 117,
+		"end": 157,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 126,
+					"end": 129,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 126,
+							"end": 129,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "div",
+											"start": 126,
+											"end": 129
+										}
+									],
+									"start": 126,
+									"end": 129
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 130,
+					"end": 148,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 134,
+							"end": 144,
+							"property": "color",
+							"value": "red"
+						}
+					]
+				},
+				"start": 126,
+				"end": 148
+			}
+		],
+		"comments": [],
+		"content": {
+			"start": 124,
+			"end": 149,
+			"styles": "\n\tdiv {\n\t\tcolor: red;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 158,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Text",
+				"start": 57,
+				"end": 59,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Text",
+				"start": 99,
+				"end": 101,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 101,
+				"end": 115,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 106,
+							"end": 109,
+							"expression": {
+								"type": "Identifier",
+								"start": 107,
+								"end": 108,
+								"name": "a"
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 115,
+				"end": 117,
+				"raw": "\n\n",
+				"data": "\n\n"
+			}
+		]
+	},
+	"options": null,
+	"comments": [],
+	"module": {
+		"type": "Script",
+		"start": 0,
+		"end": 57,
+		"context": "module",
+		"content": {
+			"type": "Program",
+			"start": 33,
+			"end": 48,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 35,
+					"end": 47,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 41,
+							"end": 46,
+							"id": {
+								"type": "Identifier",
+								"start": 41,
+								"end": 42,
+								"name": "b"
+							},
+							"init": {
+								"type": "Literal",
+								"start": 45,
+								"end": 46,
+								"value": 2,
+								"raw": "2"
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 14,
+				"name": "module",
+				"value": true
+			},
+			{
+				"type": "Attribute",
+				"start": 15,
+				"end": 32,
+				"name": "lang",
+				"value": [
+					{
+						"start": 21,
+						"end": 31,
+						"type": "Text",
+						"raw": "typescript",
+						"data": "typescript"
+					}
+				]
+			}
+		]
+	},
+	"instance": {
+		"type": "Script",
+		"start": 59,
+		"end": 99,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 77,
+			"end": 90,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 79,
+					"end": 89,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 83,
+							"end": 88,
+							"id": {
+								"type": "Identifier",
+								"start": 83,
+								"end": 84,
+								"name": "a"
+							},
+							"init": {
+								"type": "Literal",
+								"start": 87,
+								"end": 88,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					],
+					"kind": "let"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 67,
+				"end": 76,
+				"name": "lang",
+				"value": [
+					{
+						"start": 73,
+						"end": 75,
+						"type": "Text",
+						"raw": "js",
+						"data": "js"
+					}
+				]
+			}
+		]
+	}
+}

@@ -50,7 +50,7 @@
 //! still sort (`CHILD-ORDER`). The fields the table marks `ts_only` — the keys Svelte's
 //! `remove_typescript_nodes` deletes before anything walks them — are exempt: their position is
 //! tsv's to choose. An oracle type whose own child-bearing keys take two orders is reported
-//! (`ORACLE`), never silently exempted.
+//! (`ORACLE`), never silently exempted; the one named exemption is `SOURCE_ORDERED`.
 //!
 //! **Documents** are `loc_wires`' (every parseable source file in each fixture directory, at the
 //! fixture's goal): inputs and variants, prettier-side forms included. A document tsv rejects is
@@ -1143,6 +1143,30 @@ impl Oracle {
     }
 }
 
+/// A type's two child-bearing keys that the canonical parser adds in the order the source holds
+/// them, so that no one order is its own: Svelte's `Root` takes `module` and `instance` as it
+/// meets each script. The wire writes every document's in the table's order, given here.
+///
+/// Lets through one thing: an oracle sequence in which the two stand side by side in the other
+/// order is read as if in this one. Everything else about the type is still checked: where the pair
+/// stands among the other keys, those keys' own order, a pair with a key between its two, and that
+/// tsv's wire follows the table for these two as for every key.
+const SOURCE_ORDERED: [(&str, [&str; 2]); 1] = [("Root", ["module", "instance"])];
+
+/// `sequence`, a node type's keys as one oracle file orders them, with a [`SOURCE_ORDERED`] pair
+/// that stands together in the table's order.
+fn with_table_order(label: &str, mut sequence: Vec<String>) -> Vec<String> {
+    for (_, [first, second]) in SOURCE_ORDERED.iter().filter(|(l, _)| *l == label) {
+        if let Some(at) = sequence
+            .windows(2)
+            .position(|pair| pair[0] == *second && pair[1] == *first)
+        {
+            sequence.swap(at, at + 1);
+        }
+    }
+    sequence
+}
+
 /// The one total order every sequence embeds in, or a cycle among the keys.
 fn total_order<'a>(
     sequences: impl IntoIterator<Item = &'a [String]>,
@@ -1540,7 +1564,7 @@ impl SchemaAuditCommand {
             let theirs: Vec<(Vec<String>, &str)> =
                 oracle.sequences.get(label).map_or_default(|s| {
                     s.iter()
-                        .map(|(seq, file)| (cut(seq), file.as_str()))
+                        .map(|(seq, file)| (with_table_order(label, cut(seq)), file.as_str()))
                         .collect()
                 });
             if let Err(cycle) = total_order(theirs.iter().map(|(k, _)| k.as_slice())) {

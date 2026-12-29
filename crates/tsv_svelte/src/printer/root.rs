@@ -3,8 +3,8 @@
 
 use super::nodes::AttrGaps;
 use super::{
-    FrozenSections, HoistedComments, HoistedSection, Printer, lifted_runs, nodes,
-    push_char_reference, root_sections, text,
+    FrozenSections, HoistedComments, HoistedSection, PrintOrder, Printer, RootPart, lifted_runs,
+    nodes, push_char_reference, root_sections, section_order::print_in_its_language, text,
 };
 #[cfg(feature = "_internal_comment_check")]
 use crate::ast::SvelteView;
@@ -27,16 +27,18 @@ pub(crate) fn format_svelte_in(
     source: &str,
     arena: &DocArena,
 ) -> String {
-    let line_breaks = LineBreaks::new(source, arena.take_line_breaks_scratch());
-    format_root(
-        parsed,
-        source,
-        line_breaks,
-        arena,
-        TailRespell::Allow,
-        LiftRuns::Allow,
-        Known::default(),
-    )
+    print_in_its_language(parsed.root, source, |order| {
+        let line_breaks = LineBreaks::new(source, arena.take_line_breaks_scratch());
+        format_root(
+            parsed,
+            source,
+            line_breaks,
+            arena,
+            TailRespell::Allow,
+            LiftRuns::Allow,
+            Known::order(order),
+        )
+    })
 }
 
 /// [`format_svelte_in`] over a document the caller folded ahead of the parse: the line
@@ -46,16 +48,18 @@ pub(crate) fn format_svelte_folded_in(
     folded: &tsv_lang::printing::FoldedSource<'_>,
     arena: &DocArena,
 ) -> String {
-    let line_breaks = LineBreaks::of_folded(folded, arena.take_line_breaks_scratch());
-    format_root(
-        parsed,
-        folded.text(),
-        line_breaks,
-        arena,
-        TailRespell::Allow,
-        LiftRuns::Allow,
-        Known::default(),
-    )
+    print_in_its_language(parsed.root, folded.text(), |order| {
+        let line_breaks = LineBreaks::of_folded(folded, arena.take_line_breaks_scratch());
+        format_root(
+            parsed,
+            folded.text(),
+            line_breaks,
+            arena,
+            TailRespell::Allow,
+            LiftRuns::Allow,
+            Known::order(order),
+        )
+    })
 }
 
 /// Whether [`format_root`] may respell the template tail ([`format_respelled_tail`]).
@@ -82,21 +86,31 @@ enum LiftRuns {
     Declined,
 }
 
-/// What a caller of [`format_root`] already knows about the document it hands over: its
-/// comment classification ([`Printer::hoisted_comments`]) and its sections' freeze verdicts
-/// ([`FrozenSections`]). A rewrite carries the original's freeze verdicts, since it moves
-/// sections past the comments a directive is read off.
-#[derive(Default)]
+/// What a caller of [`format_root`] already knows about the document it hands over.
 struct Known {
-    sections: Option<HoistedComments>,
+    /// The order its parts print in.
+    order: PrintOrder,
+    /// Its sections' freeze verdicts, which a rewrite carries over from the original: it moves
+    /// sections past the comments a directive is read off.
     frozen: Option<FrozenSections>,
+    /// Its comment classification ([`Printer::hoisted_comments`]).
+    sections: Option<HoistedComments>,
 }
 
 impl Known {
-    fn frozen(frozen: FrozenSections) -> Self {
+    fn order(order: PrintOrder) -> Self {
         Self {
+            order,
+            frozen: None,
             sections: None,
+        }
+    }
+
+    fn rewritten(order: PrintOrder, frozen: FrozenSections) -> Self {
+        Self {
+            order,
             frozen: Some(frozen),
+            sections: None,
         }
     }
 }
@@ -138,7 +152,7 @@ fn format_root<'a>(
     // recipes rebase on two different bases (`..self.embed` for the heads, a fresh
     // `EmbedContext::default()` in `build_unprefixed_value_doc`), and only both being false
     // makes them agree. `<script>` claims ownership by name instead (`script_style.rs`).
-    let printer = Printer::with_line_breaks(
+    let mut printer = Printer::with_line_breaks(
         arena,
         source,
         &comments,
@@ -146,6 +160,7 @@ fn format_root<'a>(
         EmbedContext::default(),
         line_breaks,
     );
+    let order = known.order;
     printer
         .nested_raw_text_nesting
         .set(root.nested_raw_text_nesting);
@@ -170,13 +185,18 @@ fn format_root<'a>(
     // lifted run between template nodes is formatted from the rewritten source instead.
     match lift {
         LiftRuns::Allow => {
-            if let Some(lifted) = printer.lifted_runs_source(root, &sections) {
+            if let Some(lifted) = printer.lifted_runs_source(root, &sections, order) {
                 drop(printer.into_string()); // parks the line-break scratch
-                return format_lifted_runs(parsed, source, &lifted, arena, tail, sections, frozen);
+                let known = Known {
+                    order,
+                    frozen: Some(frozen),
+                    sections: Some(sections),
+                };
+                return format_lifted_runs(parsed, source, &lifted, arena, tail, known);
             }
         }
         LiftRuns::Lifted => debug_assert!(
-            printer.lifted_runs_source(root, &sections).is_none(),
+            printer.lifted_runs_source(root, &sections, order).is_none(),
             "a lifted source must not ask to be lifted again"
         ),
         LiftRuns::Declined => {}
@@ -186,17 +206,20 @@ fn format_root<'a>(
     // instead.
     match tail {
         TailRespell::Allow => {
-            if let Some((at, ch)) = printer.template_tail_respell(root, &sections) {
+            if let Some((at, ch)) = printer.template_tail_respell(root, &sections, order) {
                 drop(printer.into_string()); // parks the line-break scratch
                 let lift = match lift {
                     LiftRuns::Declined => LiftRuns::Declined,
                     LiftRuns::Allow | LiftRuns::Lifted => LiftRuns::Lifted,
                 };
-                return format_respelled_tail(parsed, source, at, ch, arena, lift, frozen);
+                let known = Known::rewritten(order, frozen);
+                return format_respelled_tail(parsed, source, at, ch, arena, lift, known);
             }
         }
         TailRespell::Respelled => debug_assert!(
-            printer.template_tail_respell(root, &sections).is_none(),
+            printer
+                .template_tail_respell(root, &sections, order)
+                .is_none(),
             "a respelled template tail must not ask to be respelled again"
         ),
         TailRespell::Declined => {}
@@ -217,18 +240,7 @@ fn format_root<'a>(
         tsv_lang::comment_ledger::register_parsed_spans(source, html_comment_spans);
     }
 
-    print_document(printer, root, &sections, frozen)
-}
-
-/// Print `root` through `printer` and write a BOM ahead of a leading content U+FEFF
-/// (`tsv_lang::printing::encode_leading_zwnbsp`).
-fn print_document(
-    mut printer: Printer<'_>,
-    root: &ast::Root,
-    sections: &HoistedComments,
-    frozen: FrozenSections,
-) -> String {
-    printer.print_root(root, sections, frozen);
+    printer.print_root(root, &sections, frozen, order);
     // A content U+FEFF at output byte 0 needs a BOM ahead of it, or the next read strips it.
     tsv_lang::printing::encode_leading_zwnbsp(printer.into_string())
 }
@@ -255,7 +267,7 @@ fn format_respelled_tail(
     ch: char,
     arena: &DocArena,
     lift: LiftRuns,
-    frozen: FrozenSections,
+    known: Known,
 ) -> String {
     let mut respelled = String::with_capacity(source.len() + 10);
     respelled.push_str(&source[..at]);
@@ -272,7 +284,7 @@ fn format_respelled_tail(
                 arena,
                 TailRespell::Respelled,
                 lift,
-                Known::frozen(frozen),
+                known,
             )
         }
         Err(_) => {
@@ -284,7 +296,7 @@ fn format_respelled_tail(
                 arena,
                 TailRespell::Declined,
                 lift,
-                Known::frozen(frozen),
+                known,
             )
         }
     }
@@ -297,19 +309,18 @@ fn format_respelled_tail(
 /// the output's order and classifies them as the output's own next pass does; there is nothing
 /// left to check it against. The one thing it cannot carry is a section's freeze: a directive
 /// is read off what stands above the section, which the rewrite changes, so the original's
-/// verdict (`frozen`) goes along with it. The rewrite only moves source text and respells
-/// whitespace between two template nodes, so its parse is expected to fail only on the size
-/// limit (`Error`'s `SourceTooLarge`), which the few added line breaks can cross — nothing
-/// proves that. Whatever the failure, the original is then printed with its runs where they
-/// stand (`sections` is its classification).
+/// verdict goes along with it, beside the order the rewrite wrote the runs in. The
+/// rewrite only moves source text and respells whitespace between two template nodes, so its
+/// parse is expected to fail only on the size limit (`Error`'s `SourceTooLarge`), which the few
+/// added line breaks can cross — nothing proves that. Whatever the failure, the original is then
+/// printed with its runs where they stand, by the classification of its comments in `known`.
 fn format_lifted_runs(
     parsed: ast::ParsedSvelteRef<'_>,
     source: &str,
     lifted: &str,
     arena: &DocArena,
     tail: TailRespell,
-    sections: HoistedComments,
-    frozen: FrozenSections,
+    known: Known,
 ) -> String {
     match crate::__private::parse(lifted) {
         Ok(lifted_root) => {
@@ -321,7 +332,10 @@ fn format_lifted_runs(
                 arena,
                 tail,
                 LiftRuns::Lifted,
-                Known::frozen(frozen),
+                Known {
+                    sections: None,
+                    ..known
+                },
             )
         }
         Err(_) => {
@@ -333,10 +347,7 @@ fn format_lifted_runs(
                 arena,
                 tail,
                 LiftRuns::Declined,
-                Known {
-                    sections: Some(sections),
-                    frozen: Some(frozen),
-                },
+                known,
             )
         }
     }
@@ -392,8 +403,8 @@ impl<'a> Printer<'a> {
     /// ([`crate::whitespace::is_end_trimmed_content`]) — U+00A0, U+FEFF, U+2028, the form feed.
     /// At the end of the source they are already gone (the parse dropped them), so a text node
     /// ending in one was followed by something. When that something is a hoisted section (or a
-    /// comment travelling with one) and no `<style>` prints after the template, the canonical
-    /// reorder makes the text the document's end, and the next read would delete its last
+    /// comment travelling with one) and no section prints below the template, the reorder
+    /// makes the text the document's end, and the next read would delete its last
     /// character — a render change. Spelled as a character reference it decodes to the same text,
     /// and its `;` is what the trim stops at.
     ///
@@ -404,8 +415,9 @@ impl<'a> Printer<'a> {
         &self,
         root: &ast::Root,
         sections: &HoistedComments,
+        order: PrintOrder,
     ) -> Option<(usize, char)> {
-        if root.css.is_some() {
+        if order.below_template(root).is_some() {
             return None;
         }
         let nodes = self.svelte.nodes(root.fragment.nodes);
@@ -450,11 +462,18 @@ impl<'a> Printer<'a> {
     /// 3. Template: The HTML/Svelte template
     /// 4. Style: `<style>`
     ///
-    /// Sections are ordered canonically and separated by blank lines.
+    /// Sections are separated by blank lines, in the canonical order above but where that would
+    /// change the language Svelte reads the component in ([`super::section_order`]).
     /// Comments travel with the section they immediately precede in source order — and a
     /// `#endregion` marker directly after a section travels below it
     /// ([`Self::region_end_trails`]).
-    fn print_root(&mut self, root: &ast::Root, sections: &HoistedComments, frozen: FrozenSections) {
+    fn print_root(
+        &mut self,
+        root: &ast::Root,
+        sections: &HoistedComments,
+        frozen: FrozenSections,
+        order: PrintOrder,
+    ) {
         // Sections are lifted off the fragment and printed at canonical positions, but a
         // `format-ignore` range's verbatim slice is raw source and would re-emit any that sits
         // inside it — see `build_ignore_range_doc`.
@@ -470,91 +489,98 @@ impl<'a> Printer<'a> {
             printed_comment_indices.extend(section.trail);
         }
 
-        // The comment run that ends the fragment prints as the style's leading run
-        // (`Self::style_trailing_comments`).
-        let style_trailing = self.style_trailing_comments(root, sections);
-        printed_comment_indices.extend(&style_trailing);
+        // The comment run that ends the fragment prints as the leading run of the section
+        // below the template (`Self::template_trailing_comments`).
+        let template_trailing = self.template_trailing_comments(root, sections, order);
+        printed_comment_indices.extend(&template_trailing);
+        let below_template = order.below_template(root);
 
-        let mut has_previous_section = false;
-
-        // Format svelte:options (if present) - always first
-        if let Some(options) = &root.options {
-            let comments = &sections[HoistedSection::Options];
-            self.print_section_comments(&comments.leading, root.fragment, options.span.start);
-            self.print_svelte_options(options);
-            self.print_region_end_trail(comments.trail, root.fragment, options.span.end);
-            has_previous_section = true;
-        }
-
-        // Format scripts (module then instance)
-        for (script, section) in [
-            (root.module.as_ref(), HoistedSection::ModuleScript),
-            (root.instance.as_ref(), HoistedSection::InstanceScript),
-        ] {
-            let comments = &sections[section];
-            if let Some(script) = script {
-                if has_previous_section {
-                    self.write("\n"); // Blank line between sections
+        let mut has_previous_part = false;
+        for part in order.0 {
+            match part {
+                RootPart::Section(section) => {
+                    let Some(span) = section.span_in(root) else {
+                        continue;
+                    };
+                    if has_previous_part {
+                        self.write("\n"); // Blank line between sections
+                    }
+                    if below_template == Some(section)
+                        && self
+                            .print_comment_run(&template_trailing, root.fragment)
+                            .is_some()
+                    {
+                        // The run stands off the section's own leading run (or the tag) by a
+                        // blank line — the section blank it earned as template content, which is
+                        // also where the second pass would put it.
+                        self.write("\n");
+                    }
+                    let comments = &sections[section];
+                    self.print_section_comments(&comments.leading, root.fragment, span.start);
+                    if frozen[section.slot()] {
+                        self.write_verbatim_span(span);
+                        self.write("\n");
+                    } else {
+                        self.print_section(root, section);
+                    }
+                    self.print_region_end_trail(comments.trail, root.fragment, span.end);
                 }
-                self.print_section_comments(&comments.leading, root.fragment, script.span.start);
-                if frozen[section.slot()] {
-                    self.write_verbatim_span(script.span);
-                    self.write("\n");
-                } else {
+                RootPart::Template => {
+                    if !self.has_template_content(root.fragment, &printed_comment_indices) {
+                        continue;
+                    }
+                    if has_previous_part {
+                        self.write("\n"); // Blank line between sections
+                    }
+                    self.print_root_fragment(root.fragment, &printed_comment_indices, &hoisted);
+                    self.write("\n"); // Template needs explicit newline
+                }
+            }
+            has_previous_part = true;
+        }
+    }
+
+    /// Print one hoisted section's own element, the comments around it aside.
+    fn print_section(&mut self, root: &ast::Root, section: HoistedSection) {
+        match section {
+            HoistedSection::Options => {
+                if let Some(options) = &root.options {
+                    self.print_svelte_options(options);
+                }
+            }
+            HoistedSection::ModuleScript => {
+                if let Some(script) = &root.module {
                     self.print_script(script);
                 }
-                self.print_region_end_trail(comments.trail, root.fragment, script.span.end);
-                has_previous_section = true;
+            }
+            HoistedSection::InstanceScript => {
+                if let Some(script) = &root.instance {
+                    self.print_script(script);
+                }
+            }
+            HoistedSection::Style => {
+                if let Some(style) = &root.css {
+                    self.print_style(style);
+                }
             }
         }
+    }
 
-        // Format template fragment (if not empty)
-        let has_content = self
-            .svelte
-            .nodes(root.fragment.nodes)
+    /// Whether the fragment holds anything to print once the comments printed with a section
+    /// (`printed_comment_indices`) are taken out of it.
+    fn has_template_content(
+        &self,
+        fragment: ast::Fragment,
+        printed_comment_indices: &[usize],
+    ) -> bool {
+        self.svelte
+            .nodes(fragment.nodes)
             .iter()
             .enumerate()
             .any(|(i, node)| {
-                if printed_comment_indices.contains(&i) {
-                    return false;
-                }
-                !matches!(node, FragmentNode::Text(text) if text.is_collapsible_ws_only)
-            });
-
-        if has_content {
-            if has_previous_section {
-                self.write("\n"); // Blank line between sections
-            }
-            self.print_root_fragment(root.fragment, &printed_comment_indices, &hoisted);
-            self.write("\n"); // Template needs explicit newline
-            has_previous_section = true;
-        }
-
-        // Format style (if present)
-        if let Some(style) = &root.css {
-            let ignore_style = frozen[HoistedSection::Style.slot()];
-            if has_previous_section {
-                self.write("\n"); // Blank line between sections
-            }
-            if self
-                .print_comment_run(&style_trailing, root.fragment)
-                .is_some()
-            {
-                // The run stands off the style's own leading run (or the tag) by a blank line —
-                // the section blank it earned as template content, which is also where the
-                // second pass would put it.
-                self.write("\n");
-            }
-            let comments = &sections[HoistedSection::Style];
-            self.print_section_comments(&comments.leading, root.fragment, style.span.start);
-            if ignore_style {
-                self.write_verbatim_span(style.span);
-                self.write("\n");
-            } else {
-                self.print_style(style);
-            }
-            self.print_region_end_trail(comments.trail, root.fragment, style.span.end);
-        }
+                !printed_comment_indices.contains(&i)
+                    && !matches!(node, FragmentNode::Text(text) if text.is_collapsible_ws_only)
+            })
     }
 
     /// Format the `<svelte:options ... />` tag, always in the self-closing form.

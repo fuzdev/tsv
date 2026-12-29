@@ -123,6 +123,7 @@ pub mod __private;
 pub mod ast;
 mod formatter;
 mod html;
+mod language;
 mod lexer;
 mod parser;
 mod printer;

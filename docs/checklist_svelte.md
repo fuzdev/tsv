@@ -676,7 +676,7 @@ All Svelte 5.x template syntax features are supported, as enumerated below; pars
 
 **Placement**:
 
-- Canonical section order (`<svelte:options>`, module script, instance script, template, `<style>`), each section with the comments that travel with it
+- Canonical section order (`<svelte:options>`, module script, instance script, template, `<style>`), each section with the comments that travel with it — except where that order would change the language Svelte reads the component in, when the section that names the language prints first below `<svelte:options>` (see `script/ordering/lang/`)
 - A section written **between** two template nodes: the neighbours join as if the section and its travelling comments were absent — no whitespace keeps them glued, any whitespace is a space, any newline a line break, and a blank line only when it sits before or after the run (a blank inside the run travels with it)
 
 **Nested in markup** (`<script>` / `<style>` inside an element or a block):

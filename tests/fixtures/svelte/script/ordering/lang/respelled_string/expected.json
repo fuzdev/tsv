@@ -1,0 +1,173 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 122,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Text",
+				"start": 60,
+				"end": 62,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Text",
+				"start": 110,
+				"end": 112,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "ExpressionTag",
+				"start": 112,
+				"end": 115,
+				"expression": {
+					"type": "Identifier",
+					"start": 113,
+					"end": 114,
+					"name": "a"
+				}
+			},
+			{
+				"type": "Text",
+				"start": 115,
+				"end": 116,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "ExpressionTag",
+				"start": 116,
+				"end": 121,
+				"expression": {
+					"type": "Identifier",
+					"start": 117,
+					"end": 120,
+					"name": "tag"
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [],
+	"module": {
+		"type": "Script",
+		"start": 0,
+		"end": 60,
+		"context": "module",
+		"content": {
+			"type": "Program",
+			"start": 15,
+			"end": 51,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 17,
+					"end": 50,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 23,
+							"end": 49,
+							"id": {
+								"type": "Identifier",
+								"start": 23,
+								"end": 26,
+								"name": "tag"
+							},
+							"init": {
+								"type": "Literal",
+								"start": 29,
+								"end": 49,
+								"value": "<script lang=\"ts\">",
+								"raw": "'<script lang=\"ts\">'"
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 14,
+				"name": "module",
+				"value": true
+			}
+		]
+	},
+	"instance": {
+		"type": "Script",
+		"start": 62,
+		"end": 110,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 80,
+			"end": 101,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 82,
+					"end": 100,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 86,
+							"end": 99,
+							"id": {
+								"type": "Identifier",
+								"start": 86,
+								"end": 95,
+								"name": "a",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 87,
+									"end": 95,
+									"typeAnnotation": {
+										"type": "TSNumberKeyword",
+										"start": 89,
+										"end": 95
+									}
+								}
+							},
+							"init": {
+								"type": "Literal",
+								"start": 98,
+								"end": 99,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					],
+					"kind": "let"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 70,
+				"end": 79,
+				"name": "lang",
+				"value": [
+					{
+						"start": 76,
+						"end": 78,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

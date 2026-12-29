@@ -1,0 +1,158 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 135,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "SvelteHead",
+				"start": 0,
+				"end": 74,
+				"name": "svelte:head",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 13,
+							"end": 15,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "RegularElement",
+							"start": 15,
+							"end": 59,
+							"name": "script",
+							"attributes": [
+								{
+									"type": "Attribute",
+									"start": 23,
+									"end": 32,
+									"name": "lang",
+									"value": [
+										{
+											"start": 29,
+											"end": 31,
+											"type": "Text",
+											"raw": "ts",
+											"data": "ts"
+										}
+									]
+								}
+							],
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"start": 33,
+										"end": 50,
+										"type": "Text",
+										"data": "\n\t\tconst c = 3;\n\t",
+										"raw": "\n\t\tconst c = 3;\n\t"
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 59,
+							"end": 60,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 74,
+				"end": 76,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 76,
+				"end": 92,
+				"data": " comment "
+			},
+			{
+				"type": "Text",
+				"start": 92,
+				"end": 94,
+				"raw": "\n\n",
+				"data": "\n\n"
+			}
+		]
+	},
+	"options": null,
+	"comments": [],
+	"instance": {
+		"type": "Script",
+		"start": 94,
+		"end": 134,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 112,
+			"end": 125,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 114,
+					"end": 124,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 118,
+							"end": 123,
+							"id": {
+								"type": "Identifier",
+								"start": 118,
+								"end": 119,
+								"name": "a"
+							},
+							"init": {
+								"type": "Literal",
+								"start": 122,
+								"end": 123,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					],
+					"kind": "let"
+				}
+			],
+			"sourceType": "module",
+			"leadingComments": [
+				{
+					"type": "Line",
+					"value": " comment "
+				}
+			]
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 102,
+				"end": 111,
+				"name": "lang",
+				"value": [
+					{
+						"start": 108,
+						"end": 110,
+						"type": "Text",
+						"raw": "js",
+						"data": "js"
+					}
+				]
+			}
+		]
+	}
+}

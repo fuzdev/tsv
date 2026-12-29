@@ -1,0 +1,328 @@
+{
+	"css": {
+		"type": "StyleSheet",
+		"start": 179,
+		"end": 219,
+		"attributes": [],
+		"children": [
+			{
+				"type": "Rule",
+				"prelude": {
+					"type": "SelectorList",
+					"start": 188,
+					"end": 191,
+					"children": [
+						{
+							"type": "ComplexSelector",
+							"start": 188,
+							"end": 191,
+							"children": [
+								{
+									"type": "RelativeSelector",
+									"combinator": null,
+									"selectors": [
+										{
+											"type": "TypeSelector",
+											"name": "div",
+											"start": 188,
+											"end": 191
+										}
+									],
+									"start": 188,
+									"end": 191
+								}
+							]
+						}
+					]
+				},
+				"block": {
+					"type": "Block",
+					"start": 192,
+					"end": 210,
+					"children": [
+						{
+							"type": "Declaration",
+							"start": 196,
+							"end": 206,
+							"property": "color",
+							"value": "red"
+						}
+					]
+				},
+				"start": 188,
+				"end": 210
+			}
+		],
+		"comments": [],
+		"content": {
+			"start": 186,
+			"end": 211,
+			"styles": "\n\tdiv {\n\t\tcolor: red;\n\t}\n",
+			"comment": null
+		}
+	},
+	"js": [],
+	"start": 0,
+	"end": 220,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 17,
+				"data": " comment1 "
+			},
+			{
+				"type": "Text",
+				"start": 17,
+				"end": 18,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "Text",
+				"start": 66,
+				"end": 68,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 68,
+				"end": 85,
+				"data": " comment2 "
+			},
+			{
+				"type": "Text",
+				"start": 85,
+				"end": 86,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "Text",
+				"start": 135,
+				"end": 137,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 137,
+				"end": 161,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 142,
+							"end": 155,
+							"expression": {
+								"type": "TSAsExpression",
+								"start": 143,
+								"end": 154,
+								"expression": {
+									"type": "Identifier",
+									"start": 143,
+									"end": 144,
+									"name": "a"
+								},
+								"typeAnnotation": {
+									"type": "TSNumberKeyword",
+									"start": 148,
+									"end": 154
+								}
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 161,
+				"end": 163,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 163,
+				"end": 177,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 168,
+							"end": 171,
+							"expression": {
+								"type": "Identifier",
+								"start": 169,
+								"end": 170,
+								"name": "b"
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 177,
+				"end": 179,
+				"raw": "\n\n",
+				"data": "\n\n"
+			}
+		]
+	},
+	"options": null,
+	"comments": [],
+	"instance": {
+		"type": "Script",
+		"start": 18,
+		"end": 66,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 36,
+			"end": 57,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 38,
+					"end": 56,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 42,
+							"end": 55,
+							"id": {
+								"type": "Identifier",
+								"start": 42,
+								"end": 51,
+								"name": "a",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 43,
+									"end": 51,
+									"typeAnnotation": {
+										"type": "TSNumberKeyword",
+										"start": 45,
+										"end": 51
+									}
+								}
+							},
+							"init": {
+								"type": "Literal",
+								"start": 54,
+								"end": 55,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					],
+					"kind": "let"
+				}
+			],
+			"sourceType": "module",
+			"leadingComments": [
+				{
+					"type": "Line",
+					"value": " comment1 "
+				}
+			]
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 26,
+				"end": 35,
+				"name": "lang",
+				"value": [
+					{
+						"start": 32,
+						"end": 34,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	},
+	"module": {
+		"type": "Script",
+		"start": 86,
+		"end": 135,
+		"context": "module",
+		"content": {
+			"type": "Program",
+			"start": 111,
+			"end": 126,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 113,
+					"end": 125,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 119,
+							"end": 124,
+							"id": {
+								"type": "Identifier",
+								"start": 119,
+								"end": 120,
+								"name": "b"
+							},
+							"init": {
+								"type": "Literal",
+								"start": 123,
+								"end": 124,
+								"value": 2,
+								"raw": "2"
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module",
+			"leadingComments": [
+				{
+					"type": "Line",
+					"value": " comment2 "
+				}
+			]
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 94,
+				"end": 100,
+				"name": "module",
+				"value": true
+			},
+			{
+				"type": "Attribute",
+				"start": 101,
+				"end": 110,
+				"name": "lang",
+				"value": [
+					{
+						"start": 107,
+						"end": 109,
+						"type": "Text",
+						"raw": "js",
+						"data": "js"
+					}
+				]
+			}
+		]
+	}
+}

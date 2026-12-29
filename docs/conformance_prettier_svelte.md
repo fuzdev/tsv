@@ -672,6 +672,7 @@ The places the two formatters part:
 - Comment run above `<svelte:options>` — ◆comment_preservation — [options_leading_comment_run](../tests/fixtures/svelte/script/ordering/options_leading_comment_run_prettier_divergence/)
 - Template text the reorder leaves at the end of the document — ◆content_preservation — [template_tail_zwnbsp](../tests/fixtures/svelte/script/ordering/template_tail_zwnbsp_prettier_divergence/), [template_tail_nbsp](../tests/fixtures/svelte/script/ordering/template_tail_nbsp_prettier_divergence/), [template_tail_whitespace_run](../tests/fixtures/svelte/script/ordering/template_tail_whitespace_run_prettier_divergence/), [template_tail_line_separator](../tests/fixtures/svelte/script/ordering/template_tail_line_separator_prettier_divergence/), [template_tail_vertical_tab](../tests/fixtures/svelte/script/ordering/template_tail_vertical_tab_prettier_divergence/), [template_tail_form_feed](../tests/fixtures/svelte/script/ordering/template_tail_form_feed_prettier_divergence/), [template_tail_comment_carried](../tests/fixtures/svelte/script/ordering/template_tail_comment_carried_prettier_divergence/), [template_tail_ignore](../tests/fixtures/svelte/script/ordering/template_tail_ignore_prettier_divergence/), [template_tail_nbsp_long/fits](../tests/fixtures/svelte/script/ordering/template_tail_nbsp_long/fits_prettier_divergence/), [template_tail_nbsp_long/breaks](../tests/fixtures/svelte/script/ordering/template_tail_nbsp_long/breaks_prettier_divergence/), [lifted_run_edge_tail/script](../tests/fixtures/svelte/script/ordering/lifted_run_edge_tail/script_prettier_divergence/)
 - Template nodes on either side of a hoisted section — ◆content_preservation, ◆prettier_bug, ◆stable_quirk, ◆design_choice — [lifted_run_text_whitespace](../tests/fixtures/svelte/script/ordering/lifted_run_text_whitespace_prettier_divergence/), [lifted_run_space_join](../tests/fixtures/svelte/script/ordering/lifted_run_space_join_prettier_divergence/), [lifted_run_comment_whitespace](../tests/fixtures/svelte/script/ordering/lifted_run_comment_whitespace_prettier_divergence/), [lifted_run_blank_inside](../tests/fixtures/svelte/script/ordering/lifted_run_blank_inside_prettier_divergence/), [lifted_run_blank_before](../tests/fixtures/svelte/script/ordering/lifted_run_blank_before_prettier_divergence/), [lifted_run_space_layout](../tests/fixtures/svelte/script/ordering/lifted_run_space_layout_prettier_divergence/), [lifted_run_glued_long/breaks](../tests/fixtures/svelte/script/ordering/lifted_run_glued_long/breaks_prettier_divergence/), [lifted_run_region_trails](../tests/fixtures/svelte/script/ordering/lifted_run_region_trails_prettier_divergence/), [lifted_run_glued_entity](../tests/fixtures/svelte/script/ordering/lifted_run_glued_entity_prettier_divergence/), [lifted_run_glued_entity_long](../tests/fixtures/svelte/script/ordering/lifted_run_glued_entity_long_prettier_divergence/), [lifted_run_glued_entity_zero_code](../tests/fixtures/svelte/script/ordering/lifted_run_glued_entity_zero_code_svelte_prettier_divergence/)
+- Sections whose canonical order would change the component's language — ◆prettier_bug ◆parser_compat — [lang/ts_instance_first](../tests/fixtures/svelte/script/ordering/lang/ts_instance_first_prettier_divergence/), [lang/js_instance_first](../tests/fixtures/svelte/script/ordering/lang/js_instance_first_prettier_divergence/), [lang/nested_script_first](../tests/fixtures/svelte/script/ordering/lang/nested_script_first_prettier_divergence/), [lang/nested_script_first_trailing_comment](../tests/fixtures/svelte/script/ordering/lang/nested_script_first_trailing_comment_prettier_divergence/), [lang/script_text_first](../tests/fixtures/svelte/script/ordering/lang/script_text_first_prettier_divergence/), [lang/tail_nbsp_nested_first](../tests/fixtures/svelte/script/ordering/lang/tail_nbsp_nested_first_prettier_divergence/), [lang/tail_nbsp_style_first](../tests/fixtures/svelte/script/ordering/lang/tail_nbsp_style_first_prettier_divergence/)
 
 **Trailing comments after the last `<style>`**: a comment written after the `<style>` that ends
 the source is hoisted to the template's end by the reorder, where it stands directly above the
@@ -786,6 +787,28 @@ the template's last node (the first loss under [template nodes on either side of
 section](#svelte-root-section-ordering)). Where the text
 starts the document instead, the byte-0 case is the load-bearing BOM
 ([conformance_prettier.md §Whitespace: BOM Handling](./conformance_prettier.md#whitespace-bom-handling)).
+
+**Sections whose canonical order would change the component's language**: Svelte decides once per
+component whether it reads TypeScript, from the first `<script … lang=…>` in the raw source, `ts`
+or anything else. The match can be either top-level script, a script nested in the markup, or the
+same text in a string or a CSS comment; only an HTML comment is skipped. Sorting the sections can
+put another match first. With `<script lang="ts">` written above `<script module lang="js">`,
+the canonical order makes the component JavaScript, and Svelte refuses its type annotations; the
+other way round a JavaScript component becomes TypeScript, where `{a < b > (c)}` is a generic
+call. Prettier sorts anyway. tsv keeps the language: **where the canonical order would change it,
+the section that names the language prints first, right after `<svelte:options>`**, and the other
+sections follow in the canonical order. Which section that is, tsv asks of the printed text, not of
+the source: it is the first of the instance script, the template and the `<style>` with which in
+front the output is read in the component's language. When it is the template, it prints whole above
+the scripts, and a comment that ends it takes the section blank, as one above a `<style>` does.
+Sections whose `lang` values agree on the language, or where the first match stays first, sort as
+usual: the non-divergence fixtures [lang/both_ts](../tests/fixtures/svelte/script/ordering/lang/both_ts/),
+[lang/both_js](../tests/fixtures/svelte/script/ordering/lang/both_js/) (`js` and `typescript`, which
+Svelte reads as JavaScript alike),
+[lang/html_comment](../tests/fixtures/svelte/script/ordering/lang/html_comment/) and
+[lang/nested_script_later](../tests/fixtures/svelte/script/ordering/lang/nested_script_later/), and
+[lang/respelled_string](../tests/fixtures/svelte/script/ordering/lang/respelled_string/), where a
+string in a script names the language only once its quotes are swapped.
 
 ## Svelte: destructuring literal normalization
 

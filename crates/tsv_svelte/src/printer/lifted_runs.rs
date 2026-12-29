@@ -9,9 +9,10 @@
 //! glue tests, blank-line reads, the fill, the global-element glue — and every one of those
 //! readers asks it positionally, off source bytes and node spans that still have the run in
 //! between. So it is answered once, ahead of the parse the layout reads: the document is
-//! rewritten in the OUTPUT's own layout — every section run in canonical order, the template
-//! with each such run's neighbours joined, the `<style>` run last — and the rewritten document
-//! is what gets formatted, the same shape as the template-tail respell (`format_respelled_tail`).
+//! rewritten in the OUTPUT's own layout — every section run where the print order puts it
+//! ([`PrintOrder`]), the template with each such run's neighbours joined — and the rewritten
+//! document is what gets formatted, the same shape as the template-tail respell
+//! (`format_respelled_tail`).
 //!
 //! Writing every run where the output prints it, rather than only the runs that sat between
 //! template nodes, is what keeps the comments where they were: the rewritten document holds its
@@ -47,7 +48,10 @@
 //! A document with no run between template nodes (≈ every component) is not rewritten at all.
 
 use super::text::has_authored_blank_line;
-use super::{HoistedComments, HoistedSection, Printer, push_char_reference, root_sections};
+use super::{
+    HoistedComments, HoistedSection, PrintOrder, Printer, RootPart, push_char_reference,
+    root_sections,
+};
 use crate::ast::{self, FragmentNode};
 use smallvec::SmallVec;
 use tsv_lang::Span;
@@ -352,8 +356,8 @@ impl Printer<'_> {
     /// The document rewritten in the output's layout ([module docs](self)) — or `None` when no
     /// section run sits between template nodes.
     ///
-    /// Layout: a leading byte-order mark, then the `<svelte:options>`, module and instance runs
-    /// in that order, then the template with every run taken out, then the `<style>` run. The
+    /// Layout: a leading byte-order mark, then the section runs `order` prints above the
+    /// template, then the template with every run taken out, then the runs below it. The
     /// document's end reads the way the original's did: what the original parse trimmed from it
     /// (JavaScript's `trimEnd`, [`tsv_lang::trim_end_js_whitespace`]) stays out, and a character
     /// the original rendered that the template now ends on is spelled as a reference. A character
@@ -363,6 +367,7 @@ impl Printer<'_> {
         &self,
         root: &ast::Root,
         sections: &HoistedComments,
+        order: PrintOrder,
     ) -> Option<String> {
         let mut runs = self.section_runs(root, sections);
         if !runs.iter().any(|run| run.between) {
@@ -385,6 +390,16 @@ impl Printer<'_> {
             return None;
         }
         runs.sort_unstable_by_key(|run| run.extent.start);
+        let runs_of = |parts: &[RootPart]| -> SmallVec<[&LiftedRun; 4]> {
+            parts
+                .iter()
+                .filter_map(|&part| {
+                    runs.iter()
+                        .find(|run| part == RootPart::Section(run.section))
+                })
+                .collect()
+        };
+        let (above, below) = order.around_template();
 
         let source = self.source;
         let bom_len = if source.starts_with('\u{feff}') {
@@ -394,12 +409,7 @@ impl Printer<'_> {
         };
         let mut out = String::with_capacity(source.len() + runs.len() * 2 + 2);
         out.push_str(&source[..bom_len]);
-        let mut heads: SmallVec<[&LiftedRun; 4]> = runs
-            .iter()
-            .filter(|run| run.section != HoistedSection::Style)
-            .collect();
-        heads.sort_by_key(|run| run.section.slot());
-        for run in heads {
+        for run in runs_of(above) {
             out.push_str(run.extent.text(source));
             out.push_str("\n\n");
         }
@@ -478,29 +488,29 @@ impl Printer<'_> {
         let kept_end = tsv_lang::trim_end_js_whitespace(source).len();
         template.push_str(&source[cursor..kept_end.max(cursor)]);
 
-        match runs.iter().find(|run| run.section == HoistedSection::Style) {
-            Some(style) => {
-                out.push_str(&template);
-                out.push_str("\n\n");
-                out.push_str(style.extent.text(source));
-                out.push('\n');
-            }
-            None => {
-                // The template now ends the document, and a character the original rendered —
-                // it stood before a run the rewrite moved away — would be trimmed there by the
-                // next parse. Spelled as a reference it survives, as the template-tail respell
-                // spells it (`Printer::template_tail_respell`).
-                let content = crate::whitespace::trim_end_collapsible_ws(&template);
-                match content.chars().next_back() {
-                    Some(ch) if crate::whitespace::is_end_trimmed_content(ch) => {
-                        let at = content.len() - ch.len_utf8();
-                        out.push_str(&template[..at]);
-                        push_char_reference(&mut out, ch);
-                        out.push_str(&template[at + ch.len_utf8()..]);
-                    }
-                    _ => out.push_str(&template),
+        let tail = runs_of(below);
+        if tail.is_empty() {
+            // The template now ends the document, and a character the original rendered — it
+            // stood before a run the rewrite moved away — would be trimmed there by the next
+            // parse. Spelled as a reference it survives, as the template-tail respell spells it
+            // (`Printer::template_tail_respell`).
+            let content = crate::whitespace::trim_end_collapsible_ws(&template);
+            match content.chars().next_back() {
+                Some(ch) if crate::whitespace::is_end_trimmed_content(ch) => {
+                    let at = content.len() - ch.len_utf8();
+                    out.push_str(&template[..at]);
+                    push_char_reference(&mut out, ch);
+                    out.push_str(&template[at + ch.len_utf8()..]);
                 }
+                _ => out.push_str(&template),
             }
+        } else {
+            out.push_str(&template);
+            for run in tail {
+                out.push_str("\n\n");
+                out.push_str(run.extent.text(source));
+            }
+            out.push('\n');
         }
         Some(out)
     }

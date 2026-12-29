@@ -1,0 +1,156 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 117,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Text",
+				"start": 49,
+				"end": 51,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Text",
+				"start": 100,
+				"end": 102,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 102,
+				"end": 116,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "ExpressionTag",
+							"start": 107,
+							"end": 110,
+							"expression": {
+								"type": "Identifier",
+								"start": 108,
+								"end": 109,
+								"name": "a"
+							}
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 49,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 40,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 10,
+					"end": 39,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 14,
+							"end": 38,
+							"id": {
+								"type": "Identifier",
+								"start": 14,
+								"end": 15,
+								"name": "a"
+							},
+							"init": {
+								"type": "Literal",
+								"start": 18,
+								"end": 38,
+								"value": "<script lang=\"ts\">",
+								"raw": "'<script lang=\"ts\">'"
+							}
+						}
+					],
+					"kind": "let"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	},
+	"module": {
+		"type": "Script",
+		"start": 51,
+		"end": 100,
+		"context": "module",
+		"content": {
+			"type": "Program",
+			"start": 76,
+			"end": 91,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 78,
+					"end": 90,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 84,
+							"end": 89,
+							"id": {
+								"type": "Identifier",
+								"start": 84,
+								"end": 85,
+								"name": "b"
+							},
+							"init": {
+								"type": "Literal",
+								"start": 88,
+								"end": 89,
+								"value": 2,
+								"raw": "2"
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 59,
+				"end": 65,
+				"name": "module",
+				"value": true
+			},
+			{
+				"type": "Attribute",
+				"start": 66,
+				"end": 75,
+				"name": "lang",
+				"value": [
+					{
+						"start": 72,
+						"end": 74,
+						"type": "Text",
+						"raw": "js",
+						"data": "js"
+					}
+				]
+			}
+		]
+	}
+}

@@ -3,8 +3,8 @@
 
 use super::node_slice::NodeSliceAddr;
 use super::{
-    CommentScan, FrozenSections, HoistedComments, HoistedSection, IgnoreRanges, Printer,
-    range_marker, root_sections, text,
+    CommentScan, FrozenSections, HoistedComments, HoistedSection, IgnoreRanges, PrintOrder,
+    Printer, range_marker, root_sections, text,
 };
 use crate::ast::{self, FragmentNode, SvelteView};
 use smallvec::SmallVec;
@@ -380,23 +380,25 @@ impl<'a> Printer<'a> {
     }
 
     /// The comment run that ENDS the fragment — comments after the last real template node,
-    /// with nothing but whitespace between them and the end — when a `<style>` prints after
-    /// the template, as fragment indices in source order. Printed as the style's leading run
+    /// with nothing but whitespace between them and the end — when a section prints below
+    /// the template (the `<style>`, or a script in a [`PrintOrder`] led by the template), as
+    /// fragment indices in source order. Printed as that section's leading run
     /// rather than as template content, for one fixed point: printed at the template's end,
-    /// that run sits directly above the `<style>` in the OUTPUT, so the next pass reads it as
-    /// the style's leading comments (that is what a comment above a section is) and inserts the
+    /// that run sits directly above the section in the OUTPUT, so the next pass reads it as
+    /// the section's leading comments (that is what a comment above a section is) and inserts the
     /// section blank above it — a second pass that differs from the first.
     /// prettier-plugin-svelte converges on that second form too, so it is the one pass prints.
     /// A region-end trail is stepped over (it is the section's own, already placed); a range
     /// marker or a comment inside a frozen range ends the run, since moving either would move
     /// the freeze.
-    pub(super) fn style_trailing_comments(
+    pub(super) fn template_trailing_comments(
         &self,
         root: &ast::Root,
         sections: &HoistedComments,
+        order: PrintOrder,
     ) -> Vec<usize> {
         let mut run: Vec<usize> = Vec::new();
-        if root.css.is_none() {
+        if order.below_template(root).is_none() {
             return run;
         }
         let nodes = self.svelte.nodes(root.fragment.nodes);

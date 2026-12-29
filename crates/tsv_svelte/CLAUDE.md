@@ -18,7 +18,7 @@
 - **Changing how an element lays out**: read `ElementParts` in `src/printer/nodes/element_doc.rs`, `special_doc.rs` beside it for `svelte:*` elements, and `element_ws_sensitive_doc.rs` for `<pre>`, `<textarea>` and what sits inside them. For siblings, `fragment_doc.rs`.
 - **Changing how an attribute or a directive prints**: read `src/printer/attributes.rs` for one attribute and its value, and `push_attrs_with_comments` in `src/printer/nodes/element_doc.rs` for the list, its wrapping and the comments between attributes.
 - **Changing a braced head, or a comment beside a braced value**: read `src/printer/head.rs`, and [comments.md](../../docs/comments.md) first.
-- **Changing where a root section prints**: read `src/printer/root.rs`, `lifted_runs.rs` and `root_comments.rs` beside it, and [conformance_prettier_svelte.md §Svelte: Root section ordering](../../docs/conformance_prettier_svelte.md#svelte-root-section-ordering).
+- **Changing where a root section prints**: read `src/printer/root.rs`, `section_order.rs`, `lifted_runs.rs` and `root_comments.rs` beside it, and [conformance_prettier_svelte.md §Svelte: Root section ordering](../../docs/conformance_prettier_svelte.md#svelte-root-section-ordering).
 - **Adding a whitespace test**: read the module doc of `src/whitespace.rs` first.
 - **Adding a question about a tag name**: read `src/html/mod.rs` for the pure answers, and `TagFacts` in `src/ast/mod.rs` for where an element keeps them.
 

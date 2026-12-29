@@ -45,10 +45,10 @@
 //!   never a finding**: surfaced (as [`CommentFinding::skip_sites`]) only on a comment that
 //!   ends the format DROPPED, naming the builder whose gate broke the line-comment routing
 //!   promise; a skip whose comment another emitter prints stays invisible.
-//! - [`SuppressEmits`] — a guard under which the three recorders above record nothing, for
-//!   a printer that formats a region a second time only to MEASURE it (`tsv_svelte`'s nested
-//!   `<style>`, placed by comparing two formats of one body): the output is discarded, so the
-//!   comments it prints there were not printed at all.
+//! - [`SuppressEmits`] — a guard under which the three recorders above record nothing and
+//!   nothing is registered, for a printer that formats a text again: a region only to MEASURE it
+//!   (`tsv_svelte`'s nested `<style>`, placed by comparing two formats of one body), or a whole
+//!   document in another form, where the comments counted are the first print's.
 //! - [`take_comment_ledger`] — finalize: compute the findings, drain, clear.
 //!
 //! ## Scope
@@ -96,9 +96,9 @@ thread_local! {
     static SUPPRESSED: Cell<u32> = const { Cell::new(0) };
 }
 
-/// While alive, this thread's emits record nothing — for a printer that formats a region a
-/// second time only to MEASURE it (the output is discarded), so the comments it prints there
-/// are not printed at all. Nest freely.
+/// While alive, this thread's emits record nothing and its registrations declare nothing — for a
+/// printer that formats a text another time, whose print of it that counts is made outside the
+/// guard. Such a format may print a rewritten source, which no other one registers. Nest freely.
 pub struct SuppressEmits(());
 
 impl SuppressEmits {
@@ -242,7 +242,7 @@ pub fn register_parsed(source: &str, comments: &[Comment]) {
 /// Idempotent per span, exactly like [`register_parsed`]: a span already registered (by
 /// another list or a second call) does not double the expectation.
 pub fn register_parsed_spans(source: &str, spans: impl IntoIterator<Item = Span>) {
-    if !comment_check_enabled() {
+    if !comment_check_enabled() || emits_suppressed() {
         return;
     }
     DOCS.with(|docs| {

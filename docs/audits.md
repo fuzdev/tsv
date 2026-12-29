@@ -2774,7 +2774,9 @@ forms included — `loc_wires`' document set, each at the fixture's goal):
   child-bearing keys, and requires the edges together to still sort — `CHILD-ORDER` when they
   don't. This is the order Svelte's `add_comments` and its compiler's visitors walk. An oracle
   type whose child-bearing keys take more than one order on their own fails the run (`ORACLE`)
-  rather than being exempted silently.
+  rather than being exempted silently; the one exemption, named in the source
+  (`SOURCE_ORDERED`), is `Root`'s `module` and `instance`, which Svelte adds as it meets each
+  script and tsv writes in the table's order.
 - **No duplicate key** in any object on either side (`DUPLICATE`), which a `Value` read or a
   `JSON.parse` would collapse to its last occurrence — why this check lives here; the table's own
   duplicates are `check:ast-schema`'s.

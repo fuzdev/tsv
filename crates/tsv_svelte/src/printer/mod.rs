@@ -9,6 +9,7 @@
 //   the fused head-value arm)
 // - **root.rs**: The format entry points, the root driver (lifted-run and tail-respell rewrites)
 //   and root-fragment printing
+// - **section_order.rs**: The order the root's sections and its template print in
 // - **root_comments.rs**: Format-ignore directive tests, section freeze verdicts, the
 //   ignore-range pairing, and hoisted-comment classification and printing
 // - **nodes/**: Node-specific printing (elements, expressions, control flow, etc.)
@@ -37,6 +38,7 @@ mod nodes;
 mod root;
 mod root_comments;
 mod script_style;
+mod section_order;
 mod text;
 
 pub(in crate::printer) use head::{HeadExpr, HeadLayout};
@@ -69,7 +71,7 @@ pub(in crate::printer) type CommentRun<'a> = SmallVec<[&'a Comment; 8]>;
 /// A root section the printer lifts out of the fragment and prints at its canonical position.
 /// A fragment comment travels with the nearest one that follows it in source order
 /// ([`Printer::classify_fragment_comment`]), or stays in the template (`None` there).
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum HoistedSection {
     Options,
     ModuleScript,
@@ -191,6 +193,64 @@ fn push_char_reference(out: &mut String, ch: char) {
 /// ([`Printer::section_is_frozen`]), in [`HoistedSection::ALL`] order. `<svelte:options>` is
 /// never frozen.
 type FrozenSections = [bool; 4];
+
+/// What the component's root prints, one part after another: its hoisted sections and its
+/// template.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum RootPart {
+    Section(HoistedSection),
+    /// The fragment, every hoisted section taken out of it.
+    Template,
+}
+
+/// The order the root's parts print in ([`section_order`]).
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct PrintOrder([RootPart; 5]);
+
+impl PrintOrder {
+    /// The canonical order: [`HoistedSection::ALL`], the template ahead of the `<style>`.
+    const CANONICAL: Self = Self([
+        RootPart::Section(HoistedSection::Options),
+        RootPart::Section(HoistedSection::ModuleScript),
+        RootPart::Section(HoistedSection::InstanceScript),
+        RootPart::Template,
+        RootPart::Section(HoistedSection::Style),
+    ]);
+
+    /// The canonical order with `part` moved up to right below `<svelte:options>`, which
+    /// prints first in every order.
+    fn led_by(part: RootPart) -> Self {
+        let mut order = Self::CANONICAL.0;
+        if let Some(at) = order.iter().position(|&p| p == part)
+            && at > 0
+        {
+            order[1..=at].rotate_right(1);
+        }
+        Self(order)
+    }
+
+    /// The parts printed above the template and the parts printed below it.
+    fn around_template(&self) -> (&[RootPart], &[RootPart]) {
+        let at = self
+            .0
+            .iter()
+            .position(|&part| part == RootPart::Template)
+            .unwrap_or(self.0.len());
+        (&self.0[..at], self.0.get(at + 1..).unwrap_or(&[]))
+    }
+
+    /// The section `root` prints right below its template, `None` where the template ends the
+    /// document.
+    fn below_template(self, root: &ast::Root) -> Option<HoistedSection> {
+        self.around_template()
+            .1
+            .iter()
+            .find_map(|&part| match part {
+                RootPart::Section(section) => section.span_in(root).map(|_| section),
+                RootPart::Template => None,
+            })
+    }
+}
 
 /// The four root sections in canonical print order ([`HoistedSection::ALL`]), each with its
 /// span when the component has it.
