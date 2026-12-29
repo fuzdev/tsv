@@ -2728,6 +2728,143 @@ const short_expr_100: DivergencePattern = {
 	}
 };
 
+/** A head line of a block tag that takes an expression. */
+const BLOCK_EXPRESSION_HEAD = /\{(?:#(?:if|each|await|key)|:else if)\s/;
+/** An array or object literal written whole on a line of its own, as an array's element. */
+const INLINE_LITERAL_ELEMENT = /^(?:\[.*\]|\{.*\})$/;
+
+/**
+ * The offsets in `text` that sit outside strings, with the bracket depth each stands at: a
+ * closing bracket reads the depth it returns to.
+ */
+function* bracket_depths(text: string): Generator<{ index: number; depth: number }> {
+	let depth = 0;
+	let quote: string | null = null;
+	for (let index = 0; index < text.length; index++) {
+		const char = text[index];
+		if (quote !== null) {
+			if (char === '\\') index++;
+			else if (char === quote) quote = null;
+			continue;
+		}
+		if (char === "'" || char === '"' || char === '`') {
+			quote = char;
+			continue;
+		}
+		if (char === ')' || char === ']' || char === '}') depth--;
+		yield { index, depth };
+		if (char === '(' || char === '[' || char === '{') depth++;
+	}
+}
+
+/** Whether an inline array or object literal holds two or more entries. */
+const literal_has_entries = (literal: string): boolean =>
+	[...bracket_depths(literal)].some(({ index, depth }) => depth === 1 && literal[index] === ',');
+
+/** Whether `line` ends inside a block head it opens, one that takes an expression. */
+const ends_inside_block_head = (line: string): boolean => {
+	const start = line.search(BLOCK_EXPRESSION_HEAD);
+	if (start === -1) return false;
+	const head = line.slice(start);
+	return [...bracket_depths(head)].every(({ index, depth }) => index === 0 || depth > 0);
+};
+
+/**
+ * Reads the array whose `[` ends the line before `lines[start]`, broken one element per line at
+ * `indent`, back to the text it has on one line. `null` when it is laid out any other way, or
+ * breaks for no reason: an array breaks for two or more elements of one kind with two or more
+ * entries each, or around an element that breaks.
+ */
+const flatten_broken_array = (
+	lines: ReadonlyArray<string>,
+	start: number,
+	indent: string
+): { flat: string; closer: number } | null => {
+	const elements: Array<string> = [];
+	let holds_broken = false;
+	let i = start;
+	while (true) {
+		const line = lines[i];
+		if (line === undefined) return null;
+		if (line.startsWith(`${indent}]`)) break;
+		if (elements.length > 0) {
+			if (!elements[elements.length - 1].endsWith(',')) return null;
+		}
+		if (!line.startsWith(`${indent}\t`)) return null;
+		const content = line.slice(indent.length + 1);
+		if (content === '[') {
+			const inner = flatten_broken_array(lines, i + 1, `${indent}\t`);
+			if (inner === null) return null;
+			const tail = lines[inner.closer].slice(indent.length + 2);
+			if (tail !== '' && tail !== ',') return null;
+			elements.push(`[${inner.flat}]${tail}`);
+			holds_broken = true;
+			i = inner.closer + 1;
+		} else {
+			if (!INLINE_LITERAL_ELEMENT.test(content.replace(/,$/, ''))) return null;
+			elements.push(content);
+			i++;
+		}
+	}
+	if (elements.length === 0 || elements[elements.length - 1].endsWith(',')) return null;
+	const is_matrix =
+		elements.length > 1 &&
+		elements.every((e) => e[0] === elements[0][0] && literal_has_entries(e.replace(/,$/, '')));
+	return holds_broken || is_matrix ? { flat: elements.join(' '), closer: i } : null;
+};
+
+/** The one line `lines` stand for when every break in them is a {@link flatten_broken_array}'s. */
+const flatten_broken_arrays = (lines: ReadonlyArray<string>): string | null => {
+	const indent = /^\t*/.exec(lines[0])![0];
+	let flat = lines[0];
+	let i = 0;
+	while (i < lines.length - 1) {
+		if (!flat.endsWith('[')) return null;
+		const array = flatten_broken_array(lines, i + 1, indent);
+		if (array === null) return null;
+		flat += array.flat + lines[array.closer].slice(indent.length);
+		i = array.closer;
+	}
+	return flat;
+};
+
+/**
+ * An array of two or more arrays or objects in a block head, which tsv breaks one element per
+ * line at any width, as both formatters do outside a block head, and prettier keeps flat.
+ *
+ * Claimed only where ours, with each such array put back on one line, is prettier's line to the
+ * byte: whitespace changed anywhere else, a clause or closer moved off the array's last line, an
+ * element off its indent, or an array broken that stays flat is not this divergence.
+ */
+const block_head_nested_array: DivergencePattern = {
+	id: 'block_head_nested_array',
+	description: 'Array of arrays or objects in a block head breaks one element per line',
+	languages: ['svelte'],
+	conformance_sections: ['Svelte: Blocks'],
+	fixtures: ['svelte/blocks/head_nested_array_break_prettier_divergence'],
+	detect(ctx) {
+		if (ctx.language !== 'svelte') return null;
+
+		const hunk_indices = find_matching_hunks(ctx.hunks, ({ removed_lines, added_lines }) => {
+			if (removed_lines.length !== 1 || added_lines.length < 2) return false;
+			return (
+				ends_inside_block_head(added_lines[0]) &&
+				flatten_broken_arrays(added_lines) === removed_lines[0]
+			);
+		});
+
+		if (hunk_indices.length > 0) {
+			return {
+				pattern: 'block_head_nested_array',
+				confidence: 'likely',
+				hunk_indices,
+				reason: 'Array of arrays or objects in a block head breaks one element per line'
+			};
+		}
+		return null;
+	}
+};
+
 /**
  * Which §Uniform Forced-Continuation Indent site a re-indent sits under, or null.
  *
@@ -5279,6 +5416,7 @@ export const PATTERNS: DivergencePattern[] = [
 	jest_each_table,
 	field_key_quoted,
 	block_expression_logical,
+	block_head_nested_array,
 	member_expression_call,
 	member_chain_hug_convergence,
 	nullable_union_type_argument,

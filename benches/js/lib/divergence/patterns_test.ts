@@ -1588,6 +1588,112 @@ test('short_expr_100: negative - not svelte', () => {
 	assertEquals(match, null);
 });
 
+// ─── block_head_nested_array ────────────────────────────────────────────────
+
+test('block_head_nested_array: positive - arrays, objects, and an array one level in', () => {
+	for (const [prettier, ours] of [
+		['{#each [[0, 0], [6, 0]] as [a, b]}', '{#each [\n\t[0, 0],\n\t[6, 0]\n] as [a, b]}'],
+		[
+			'{:else if [{ a: 1, b: 2 }, { a: 3, b: 4 }]}',
+			'{:else if [\n\t{ a: 1, b: 2 },\n\t{ a: 3, b: 4 }\n]}'
+		],
+		['{#key [[[0, 0], [6, 0]]]}', '{#key [\n\t[\n\t\t[0, 0],\n\t\t[6, 0]\n\t]\n]}'],
+		[
+			'\t{#if [[0, 0], [6, 0]] === [[a, b], [c, d]]}',
+			'\t{#if [\n\t\t[0, 0],\n\t\t[6, 0]\n\t] === [\n\t\t[a, b],\n\t\t[c, d]\n\t]}'
+		],
+		['{#if [[0, 0], [6, 0]] /* c */ && b}', '{#if [\n\t[0, 0],\n\t[6, 0]\n] /* c */ && b}'],
+		[
+			'<pre>{#each [[0, 0], [6, 0]] as x}x{/each}</pre>',
+			'<pre>{#each [\n\t[0, 0],\n\t[6, 0]\n] as x}x{/each}</pre>'
+		],
+		[
+			"{#if [[0, 0], [6, 0]]}<p>don't  a b</p>{/if}",
+			"{#if [\n\t[0, 0],\n\t[6, 0]\n]}<p>don't  a b</p>{/if}"
+		]
+	]) {
+		const ctx = make_context(ours, prettier, 'svelte');
+		assertNotEquals(run_pattern('block_head_nested_array', ctx), null, prettier);
+	}
+});
+
+test('block_head_nested_array: negative - an element lost, or its content changed', () => {
+	const prettier = '{#each [[0, 0], [6, 0], [7, 0]] as [a, b]}';
+	for (const ours of [
+		'{#each [\n\t[0, 0],\n\t[6, 0]\n] as [a, b]}',
+		'{#each [\n\t[0, 0],\n\t[6, 1],\n\t[7, 0]\n] as [a, b]}'
+	]) {
+		const ctx = make_context(ours, prettier, 'svelte');
+		assertEquals(run_pattern('block_head_nested_array', ctx), null, ours);
+	}
+});
+
+test("block_head_nested_array: negative - the clause or closer off the array's last line", () => {
+	for (const [prettier, ours] of [
+		['{#each [[0, 0], [6, 0]] as x}', '{#each [\n\t[0, 0],\n\t[6, 0]\n]\nas x}'],
+		['{#if [[0, 0], [6, 0]]}', '{#if [\n\t[0, 0],\n\t[6, 0]\n]\n}'],
+		['{#if fn([[0, 0], [6, 0]], a)}', '{#if fn(\n\t[\n\t\t[0, 0],\n\t\t[6, 0]\n\t],\n\ta\n)}']
+	]) {
+		const ctx = make_context(ours, prettier, 'svelte');
+		assertEquals(run_pattern('block_head_nested_array', ctx), null, ours);
+	}
+});
+
+test('block_head_nested_array: negative - an element off its indent, or a blank line', () => {
+	const prettier = '{#each [[0, 0], [6, 0]] as x}';
+	for (const ours of [
+		'{#each [\n\t\t\t[0, 0],\n\t\t\t[6, 0]\n\t] as x}',
+		'{#each [\n\t[0, 0],\n\t\t\t[6, 0]\n] as x}',
+		'{#each [\n\t[0, 0],\n\t[6, 0]\n\n\n] as x}',
+		'{#each [\n\t[0, 0],\n\n\t[6, 0]\n] as x}'
+	]) {
+		const ctx = make_context(ours, prettier, 'svelte');
+		assertEquals(run_pattern('block_head_nested_array', ctx), null, ours);
+	}
+});
+
+test('block_head_nested_array: negative - whitespace changed beside the array or in it', () => {
+	for (const [prettier, ours] of [
+		[
+			'{#if [[0, 0], [6, 0]]}<p>a b</p>{/if}',
+			'{#if [\n\t[0, 0],\n\t[6, 0]\n]}\n\t<p>ab</p>\n{/if}'
+		],
+		['{#if [[0, 0], [6, 0]]}<p>a b</p>{/if}', '{#if [\n\t[0, 0],\n\t[6, 0]\n]}<p>ab</p>{/if}'],
+		['a b {#if [[0, 0], [6, 0]]}x{/if}', 'a b{#if [\n\t[0, 0],\n\t[6, 0]\n]}x{/if}'],
+		['<b>a</b>{#if [[0, 0], [6, 0]]}x{/if}', '<b>a</b> {#if [\n\t[0, 0],\n\t[6, 0]\n]}x{/if}'],
+		['{#if [[/a b/, 0], [6, 0]]}', '{#if [\n\t[/ab/, 0],\n\t[6, 0]\n]}']
+	]) {
+		const ctx = make_context(ours, prettier, 'svelte');
+		assertEquals(run_pattern('block_head_nested_array', ctx), null, ours);
+	}
+});
+
+test('block_head_nested_array: negative - an array that stays flat', () => {
+	for (const [prettier, ours] of [
+		['{#each [[0], [6]] as x}', '{#each [\n\t[0],\n\t[6]\n] as x}'],
+		["{#each [['a, b'], ['c, d']] as x}", "{#each [\n\t['a, b'],\n\t['c, d']\n] as x}"],
+		['{#each [[0, 0], [6]] as x}', '{#each [\n\t[0, 0],\n\t[6]\n] as x}'],
+		['{#each [[0, 0], { a: 1, b: 2 }] as x}', '{#each [\n\t[0, 0],\n\t{ a: 1, b: 2 }\n] as x}'],
+		['{#each [[0, 0]] as x}', '{#each [\n\t[0, 0]\n] as x}']
+	]) {
+		const ctx = make_context(ours, prettier, 'svelte');
+		assertEquals(run_pattern('block_head_nested_array', ctx), null, ours);
+	}
+});
+
+test('block_head_nested_array: negative - scalar elements, and an array outside a head', () => {
+	const scalars = make_context('{#each [\n\ta,\n\tb\n] as x}', '{#each [a, b] as x}', 'svelte');
+	assertEquals(run_pattern('block_head_nested_array', scalars), null);
+	const tag = make_context('{[\n\t[0, 0],\n\t[6, 0]\n]}', '{[[0, 0], [6, 0]]}', 'svelte');
+	assertEquals(run_pattern('block_head_nested_array', tag), null);
+	const behind = make_context(
+		'{#if a}{[\n\t[0, 0],\n\t[6, 0]\n]}{/if}',
+		'{#if a}{[[0, 0], [6, 0]]}{/if}',
+		'svelte'
+	);
+	assertEquals(run_pattern('block_head_nested_array', behind), null);
+});
+
 // ─── css_unit_serialize_case ────────────────────────────────────────────────
 
 test('css_unit_serialize_case: positive - Hz/kHz/Q lowercased in .css', () => {
