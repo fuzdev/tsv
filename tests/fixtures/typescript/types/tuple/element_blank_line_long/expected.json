@@ -1,0 +1,340 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 837,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " The author's blank line between two elements is kept when the tuple breaks on width",
+			"start": 20,
+			"end": 106
+		},
+		{
+			"type": "Line",
+			"value": " Behind a comment before the comma, and ahead of one leading the next element",
+			"start": 257,
+			"end": 336
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 402,
+			"end": 409
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 538,
+			"end": 545
+		},
+		{
+			"type": "Line",
+			"value": " A blank line ahead of the comma isn't",
+			"start": 603,
+			"end": 643
+		},
+		{
+			"type": "Line",
+			"value": " A tuple that fits prints on one line",
+			"start": 769,
+			"end": 808
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 836,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 827,
+			"body": [
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 108,
+					"end": 254,
+					"id": {
+						"type": "Identifier",
+						"start": 113,
+						"end": 114,
+						"name": "A"
+					},
+					"typeAnnotation": {
+						"type": "TSTupleType",
+						"start": 117,
+						"end": 253,
+						"elementTypes": [
+							{
+								"type": "TSTypeReference",
+								"start": 121,
+								"end": 171,
+								"typeName": {
+									"type": "Identifier",
+									"start": 121,
+									"end": 171,
+									"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								}
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 176,
+								"end": 226,
+								"typeName": {
+									"type": "Identifier",
+									"start": 176,
+									"end": 226,
+									"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+								}
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 230,
+								"end": 250,
+								"typeName": {
+									"type": "Identifier",
+									"start": 230,
+									"end": 250,
+									"name": "cccccccccccccccccccc"
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The author's blank line between two elements is kept when the tuple breaks on width",
+							"start": 20,
+							"end": 106
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 338,
+					"end": 468,
+					"id": {
+						"type": "Identifier",
+						"start": 343,
+						"end": 344,
+						"name": "B"
+					},
+					"typeAnnotation": {
+						"type": "TSTupleType",
+						"start": 347,
+						"end": 467,
+						"elementTypes": [
+							{
+								"type": "TSTypeReference",
+								"start": 351,
+								"end": 401,
+								"typeName": {
+									"type": "Identifier",
+									"start": 351,
+									"end": 401,
+									"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								},
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c ",
+										"start": 402,
+										"end": 409
+									}
+								]
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 414,
+								"end": 464,
+								"typeName": {
+									"type": "Identifier",
+									"start": 414,
+									"end": 464,
+									"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Behind a comment before the comma, and ahead of one leading the next element",
+							"start": 257,
+							"end": 336
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 470,
+					"end": 600,
+					"id": {
+						"type": "Identifier",
+						"start": 475,
+						"end": 476,
+						"name": "C"
+					},
+					"typeAnnotation": {
+						"type": "TSTupleType",
+						"start": 479,
+						"end": 599,
+						"elementTypes": [
+							{
+								"type": "TSTypeReference",
+								"start": 483,
+								"end": 533,
+								"typeName": {
+									"type": "Identifier",
+									"start": 483,
+									"end": 533,
+									"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								}
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 546,
+								"end": 596,
+								"typeName": {
+									"type": "Identifier",
+									"start": 546,
+									"end": 596,
+									"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c ",
+										"start": 538,
+										"end": 545
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 645,
+					"end": 766,
+					"id": {
+						"type": "Identifier",
+						"start": 650,
+						"end": 651,
+						"name": "D"
+					},
+					"typeAnnotation": {
+						"type": "TSTupleType",
+						"start": 654,
+						"end": 765,
+						"elementTypes": [
+							{
+								"type": "TSTypeReference",
+								"start": 658,
+								"end": 708,
+								"typeName": {
+									"type": "Identifier",
+									"start": 658,
+									"end": 708,
+									"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								}
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 712,
+								"end": 762,
+								"typeName": {
+									"type": "Identifier",
+									"start": 712,
+									"end": 762,
+									"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A blank line ahead of the comma isn't",
+							"start": 603,
+							"end": 643
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 810,
+					"end": 826,
+					"id": {
+						"type": "Identifier",
+						"start": 815,
+						"end": 816,
+						"name": "E"
+					},
+					"typeAnnotation": {
+						"type": "TSTupleType",
+						"start": 819,
+						"end": 825,
+						"elementTypes": [
+							{
+								"type": "TSTypeReference",
+								"start": 820,
+								"end": 821,
+								"typeName": {
+									"type": "Identifier",
+									"start": 820,
+									"end": 821,
+									"name": "A"
+								}
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 823,
+								"end": 824,
+								"typeName": {
+									"type": "Identifier",
+									"start": 823,
+									"end": 824,
+									"name": "B"
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A tuple that fits prints on one line",
+							"start": 769,
+							"end": 808
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

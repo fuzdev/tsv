@@ -2204,6 +2204,16 @@ impl<'a> Printer<'a> {
         unwrap_parenthesized(self.view, ty)
     }
 
+    /// Whether the author left a blank line below the comma in `[from, next_start)`, the gap
+    /// between two tuple elements. Measured past the comma, as in an array: a blank ahead of
+    /// it is dropped.
+    fn tuple_comma_has_blank_below(&self, from: u32, next_start: u32) -> bool {
+        self.spans_two_newlines(from, next_start)
+            && self
+                .find_comma_in_range(from, next_start)
+                .is_some_and(|comma| self.item_gap_has_blank_line(comma + 1, next_start))
+    }
+
     /// Build a Doc for a tuple type: `[A, B, C]`
     ///
     /// Uses width-aware breaking: inline if fits, one element per line if not.
@@ -2238,8 +2248,10 @@ impl<'a> Printer<'a> {
             for (i, &elem) in element_types.iter().enumerate() {
                 let elem = self.view.ty(elem);
                 if i > 0 {
+                    let prev_end = self.view.ty(element_types[i - 1]).span().end;
+                    let blank = self.tuple_comma_has_blank_below(prev_end, elem.span().start);
                     parts.push(d.text(","));
-                    parts.push(d.line());
+                    parts.push(self.bracket_list_separator(blank));
                 }
                 parts.push(self.build_tuple_element_doc(elem, multi_element));
             }
@@ -2325,8 +2337,10 @@ impl<'a> Printer<'a> {
         for (i, &elem) in element_types.iter().enumerate() {
             let elem = self.view.ty(elem);
             if i > 0 {
+                // `prev_end` stands past the run ahead of the comma.
+                let blank = self.tuple_comma_has_blank_below(prev_end, elem.span().start);
                 parts.push(d.text(","));
-                parts.push(d.line());
+                parts.push(self.bracket_list_separator(blank));
             }
 
             // Rule A: an alone-on-line directive in this element's gap freezes it

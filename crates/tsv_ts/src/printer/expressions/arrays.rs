@@ -840,6 +840,19 @@ impl<'a> Printer<'a> {
         matches!(&expr.kind, ExpressionKind::ArrayExpression(arr) if self.is_concisely_printed_array(arr))
     }
 
+    /// The break behind an element's comma in a bracketed list that prints one element per line
+    /// once broken — an array's or a tuple type's. An author blank line there is kept when the
+    /// list breaks (an empty line, then the indented one), and a list that fits prints on one
+    /// line whether or not it holds one.
+    pub(in crate::printer) fn bracket_list_separator(&self, blank: bool) -> DocId {
+        let d = self.d();
+        if blank {
+            d.if_break(d.concat(&[d.literalline(), d.hardline()]), d.text(" "))
+        } else {
+            d.line()
+        }
+    }
+
     /// Build fill doc for numbers-only arrays (greedy packing)
     ///
     /// Includes inline block comments between elements.
@@ -1006,15 +1019,7 @@ impl<'a> Printer<'a> {
 
                 // Separator comma between elements
                 parts.push(d.text(","));
-
-                if has_blank_after {
-                    // Blank line preservation: empty line (no indent) then content line (with indent)
-                    // Flat mode: just a space (blank line collapses)
-                    // Break mode: literalline (empty) + hardline (indented)
-                    parts.push(d.if_break(d.concat(&[d.literalline(), d.hardline()]), d.text(" ")));
-                } else {
-                    parts.push(d.line());
-                }
+                parts.push(self.bracket_list_separator(has_blank_after));
             } else if has_trailing_elision {
                 // Trailing comma for elision - MUST be preserved (semantically significant)
                 parts.push(d.text(","));
