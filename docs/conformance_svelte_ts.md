@@ -1048,9 +1048,15 @@ refused are those that can be read off where the type grammar stopped:
   grammar read as a function type returning a type literal, and where the printer pairs a
   lone parameter or a conditional body as its style decides
   (`fn(a < b, () => { x: y => y }, f > (g, h))` would print `x: (y) => y`, a type literal's
-  member). The test is a `=>` anywhere in the source from the `<` on, so it also refuses an
-  expression-body arrow earlier in the tail (`fn(a < b, (c) => c, d => d > (e, f))`) and a
-  `=>` inside a string or a comment (`fn(a < '=>', c => c > (d, e))`);
+  member). Outside such a body the printer keeps each arrow's spelling, so
+  `useMemo(lo < hi, () => v => v > (lo + hi) / 2)` is two comparisons. So is a line whose body
+  passes the arrow to a call (`fn(a < b, () => { g(c => d); }, e > (f, g))`,
+  [relational_sibling_value_tail_arrow_body](../tests/fixtures/typescript/expressions/binary/relational_sibling_value_tail_arrow_body/)):
+  it prints `g((c) => d)`, and no parameter list of a type literal's method holds the inner
+  `(`. An arrow behind a conditional's `?` (`{ g ? (c) => d : h; }`) is none either: its
+  parameters read as an optional method's, and no `=>` follows a signature's.
+  Behind a keyword the pair is a grouping, which strips, so `return (c => d)` in a body is still
+  refused;
 - **at a `<` right behind a `)`** — a paren shell the printer strips, where the name left
   bare takes the list behind it (`(c) < d >> (e, f)` prints as a nested list closed with the
   outer one). With the `.` below, that is all a name continues with where a parenthesized

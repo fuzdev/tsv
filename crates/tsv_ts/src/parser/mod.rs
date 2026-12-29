@@ -543,6 +543,8 @@ impl PeekSlot {
 ///   abandoned parse read are the ones its re-read reads.
 /// - `type_shell` — the pair of the parenthesized type read last. Its one reader asks about
 ///   the token just consumed, which the same reading consumed.
+/// - `call_arguments_stop` — the token a method signature's parameter list last stopped at.
+///   Its one reader asks about the token the reading that set it stopped at.
 /// - `module_item_start` — where the module item being read began, which no speculation
 ///   leaves.
 /// - `cast_comments`, `unowned_cast_comments` — the first type-cast comment of that item
@@ -896,6 +898,11 @@ pub(crate) struct Parser<'a> {
     /// none, the type grammar reading it as a method signature's
     /// (`Parser::printed_tail_could_complete_type_arguments`).
     type_shell: Span,
+    /// The raw start of the token the parameter list of a method signature opening on a name
+    /// last failed at, inside a call's arguments where the tokens are a block body's, or the
+    /// `=>` directly behind one that parsed, an arrow function's in a conditional
+    /// (`Parser::printed_tail_could_complete_type_arguments`).
+    call_arguments_stop: u32,
     /// Where the module item being read begins, or `0` in a parse of an expression alone.
     /// No statement around the current token begins ahead of it, a namespace's own aside.
     module_item_start: u32,
@@ -1384,6 +1391,7 @@ impl<'a> Parser<'a> {
             gave_up_list_to_tsc_follower: false, // Nothing given up yet
             kept_list_past_tsc_follower: false, // Nor kept
             type_shell: Span::new(0, 0),       // No parenthesized type read yet
+            call_arguments_stop: 0,            // Nor a signature's parameters
             module_item_start: 0,              // No module item begun yet
             cast_comments: CastCommentScan::default(), // Nor its comments read
             unowned_cast_comments: CastCommentScan::default(),

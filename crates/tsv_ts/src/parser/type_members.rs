@@ -220,6 +220,11 @@ impl<'a> Parser<'a> {
             None
         };
 
+        // Whether the member opens on a name a call could, where the tokens are a block
+        // body's: a keyword's `(` groups an operand (`return (c => d)`).
+        let names_a_call =
+            !readonly && accessor_kind.is_none() && *self.current_kind() == TokenKind::Identifier;
+
         // Parse property/method name
         // Property key: identifier, keyword, string literal, number literal, or computed [expr]
         // Keywords are valid property names in type literals: { class: string }
@@ -270,7 +275,13 @@ impl<'a> Parser<'a> {
                 return Err(self.error_msg("An accessor cannot have type parameters"));
             }
 
-            let params = self.parse_signature_parameter_list()?;
+            let params = self.parse_signature_parameter_list();
+            // A `=>` behind the list is an arrow function's in a conditional
+            // (`g ? (c) => d : h`), and no signature's.
+            if names_a_call && (params.is_err() || self.check(&TokenKind::Arrow)) {
+                self.call_arguments_stop = self.current.start;
+            }
+            let params = params?;
             // Every signature param must be a plain binding (no default / parameter
             // property) — acorn's `tsParseBindingListForSignature`.
             self.check_signature_params(params)?;

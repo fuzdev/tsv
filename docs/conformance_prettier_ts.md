@@ -404,9 +404,8 @@ or closes a `>>` as two `>`s, and the stripped line is one tsc rejects. Elsewher
 pair stays because the author wrote it. An arrow that is another arrow's body keeps its pair as
 well (`fn(() => (c => c < d), e > (f, g))`), where the curried chain would print it bare and the
 line read as the generic call. Around a curried chain, or around its next head, an authored pair
-stays whatever the head holds (`useMemo(lo < hi, () => (v => v > (lo + hi) / 2))`): printed
-bare, a head's `=>` follows another inside the region, a line tsv's own parse can refuse
-(`useMemo(lo < hi, () => v => v > (lo + hi) / 2)` does). A plain call whose sole argument is the
+stays whatever the head holds (`useMemo(lo < hi, () => (v => v > (lo + hi) / 2))`), and the
+chain written bare (`useMemo(lo < hi, () => v => v > (lo + hi) / 2)`) prints bare. A plain call whose sole argument is the
 chain (`g((c => d => e))`) is the exception: its own bracket bounds the chain, so the pair
 strips and the line still reads as written. A kept pair ends the chain, so a typed or generic
 head inside it (`fn(() => ((c): boolean => c < d), e > (f, g))`) prints as an ordinary arrow

@@ -24,6 +24,14 @@
 	fn(a < b, [y, c => c > (d, e)]);
 	fn(a < b, [c => (d) => d > (e, f)]);
 	fn(a < b, [async c => c > (d, e)]);
+	// Behind another arrow function, whose `=>` the type grammar reads
+	useMemo(lo < hi, () => v => v > (lo + hi) / 2);
+	fn(
+		a < b,
+		() => c,
+		d => d > (e, f)
+	);
+	fn(a < b, { q: () => c, r: d => d > (e, f) });
 	// The follower is not read
 	fn(a < b, [c => c > (d - e) * 2]);
 	fn(a < b, [c => c > `t`]);

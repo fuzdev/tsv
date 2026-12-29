@@ -2833,10 +2833,14 @@ impl<'a> Parser<'a> {
     ///   body inside an arrow function's block body: the type grammar read the earlier
     ///   `=>` as a function type's and the braces as a type literal, and inside a body
     ///   the printer's region rules do not reach, its style pairs both (`(c) => c` is a
-    ///   function type, `return (c)` a method signature). Any `=>` byte from the `<` on
-    ///   refuses, which over-approximates that: an expression-body arrow earlier in the
-    ///   tail (`fn(a < b, (c) => c, d => d > (e, f))`) and a `=>` in a string or a comment
-    ///   refuse too;
+    ///   function type, `return (c)` a method signature). So only a stop inside such a body
+    ///   refuses ([`Parser::arrow_block_open_since`]): outside one the printer keeps each
+    ///   arrow's spelling. Nor does an arrow passed to a call there (`{ g(c => d); }`): the
+    ///   type grammar read the arguments as a method signature's parameters, and the pair the
+    ///   printer adds puts a `(` where a parameter stands, which ends that list too
+    ///   ([`Parser::call_arguments_stop`]). Nor does one behind a conditional's `?`
+    ///   (`{ g ? (c) => d : h; }`): the type grammar read its parameters as an optional
+    ///   method's, which no `=>` follows;
     /// - **at a `<` right behind a `)`** — a paren shell, which the printer strips where it
     ///   is redundant, leaving a name that takes the list the parenthesized type could not:
     ///   `(c) < d >> (e)` prints as a nested list closed with the outer one. With the `.`
@@ -2887,11 +2891,9 @@ impl<'a> Parser<'a> {
                 == Some(&b')')
         };
         match self.current_kind() {
-            TokenKind::Arrow => self
-                .source
-                .as_bytes()
-                .get(lt as usize..self.current.start as usize)
-                .is_some_and(|tail| tail.windows(2).any(|pair| pair == b"=>")),
+            TokenKind::Arrow => {
+                self.call_arguments_stop != self.current.start && self.arrow_block_open_since(lt)
+            }
             TokenKind::BracketOpen => self.had_line_terminator,
             TokenKind::LessThan => self.had_line_terminator || behind_paren(),
             TokenKind::LeftShift => {

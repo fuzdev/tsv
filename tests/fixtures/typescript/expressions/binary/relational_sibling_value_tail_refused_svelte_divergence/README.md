@@ -16,7 +16,9 @@ list**, which is read off where the type grammar stopped:
 - **at a `=>` past another** — inside an arrow function's block body, which the type
   grammar read as a function type returning a type literal, and where the printer pairs a
   lone parameter as its style decides: `fn(a < b, () => { x: y => y }, f > (g, h))` would
-  print `x: (y) => y`, a type literal's member (pinned in the test, not here);
+  print `x: (y) => y`, a type literal's member (pinned in the test, not here). An arrow
+  function passed to a call there is no refusal
+  ([relational_sibling_value_tail_arrow_body](../relational_sibling_value_tail_arrow_body/));
 - **at a `<` right behind a `)`** — a paren shell the printer strips, where the name left
   bare takes the list behind it: `(c) < d >> (e, f)` prints as `c < d >> (e, f)`, a nested
   list closed with the outer one. A pair ahead of any other token is no refusal

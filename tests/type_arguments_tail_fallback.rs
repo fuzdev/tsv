@@ -433,6 +433,12 @@ fn a_tail_the_printer_would_complete_stays_rejected() {
         // decides.
         "fn(a < b, () => { x: y => y }, f > (g, h));",
         "fn(a < b, () => { return (c) => c ? d : e }, f > (g, h));",
+        "fn(a < b, () => { return (c => d); }, e > (f, g));",
+        "fn(a < b, () => { throw (c => d); }, e > (f, g));",
+        "fn(a < b, () => { x: () => { y: c => d; }; }, e > (f, g));",
+        "fn(a < b, () => { g(h); x: c => d; }, e > (f, g));",
+        // (a signature's return type, which the pair would make a function type)
+        "fn(a < b, () => { g ? (c) : d => e; }, e > (f, g));",
         // The list stopped at a `<` right behind a `)`: the shell is stripped, and the name
         // it leaves takes the list behind it.
         "fn(a < b, (c) < d >> (e, f));",
@@ -737,6 +743,48 @@ fn a_member_of_a_call_in_a_block_body_is_not_refused() {
         ),
     ] {
         assert_two_comparisons(source, printed);
+    }
+}
+
+/// Outside a block body the printer keeps an arrow function's spelling between the two
+/// comparisons, so a second `=>` ends the list in the output as it did in the source.
+#[test]
+fn a_second_arrow_outside_a_body_is_not_refused() {
+    for source in [
+        "useMemo(lo < hi, () => v => v > (hi, lo));",
+        "fn(\n\ta < b,\n\t(c) => c,\n\td => d > (e, f)\n);",
+        "fn(\n\ta < b,\n\t() => c,\n\td => e,\n\tf > (g, h)\n);",
+        "fn(a < b, { k: () => c, m: d => e }, f > (g, h));",
+        "fn(a < '=>', c => c > (d, e));",
+        "fn(a < b /* => */, c => c > (d, e));",
+    ] {
+        assert_two_comparisons(source, source);
+    }
+}
+
+/// An arrow function passed to a call in a block body takes its pair there, which puts a
+/// `(` where the parameter of a signature stands, and ends the list there too.
+#[test]
+fn an_arrow_passed_to_a_call_in_a_block_body_is_not_refused() {
+    for (body, printed) in [
+        ("g(c => d);", "g((c) => d);"),
+        ("g(h, c => d);", "g(h, (c) => d);"),
+        ("g(c => d).k();", "g((c) => d).k();"),
+        ("g(c => c ? d : h);", "g((c) => (c ? d : h));"),
+        ("u(v); g(c => d);", "u(v);\n\t\tg((c) => d);"),
+        // Behind a conditional's `?` the type grammar reads the parameters as an optional
+        // method's, and no signature goes on with a `=>`.
+        ("g ? () => d : h;", "g ? () => d : h;"),
+        ("g ? (c) => d : h;", "g ? (c) => d : h;"),
+        ("g ? c => d : h;", "g ? (c) => d : h;"),
+        ("g ? (c => d) : h;", "g ? (c) => d : h;"),
+        ("g ? ((c) => d) : h;", "g ? (c) => d : h;"),
+        ("g ? ({ c }) => d : h;", "g ? ({ c }) => d : h;"),
+    ] {
+        assert_two_comparisons(
+            &format!("fn(a < b, () => {{ {body} }}, e > (f, g));"),
+            &format!("fn(\n\ta < b,\n\t() => {{\n\t\t{printed}\n\t}},\n\te > (f, g)\n);"),
+        );
     }
 }
 

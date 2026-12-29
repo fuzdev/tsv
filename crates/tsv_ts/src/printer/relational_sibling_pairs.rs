@@ -1041,9 +1041,8 @@ impl<'a> Printer<'a> {
     /// function type — and a pair it strips there leaves a type behind (`typeof c`, `-1`,
     /// `c.d`) or a comparison whose operands run on past the element's comma, into a nested
     /// list or a `>>` read as two `>`s (`x => c < d`, `c << d < e`), so between the `<` and the
-    /// `>` a line the author wrote as two comparisons would read as one generic call; a curried
-    /// chain stripped of its pair puts a head's `=>` past another, a line tsv's own parse can
-    /// refuse. Following the source keeps the tokens that told each parser the two apart, so it
+    /// `>` a line the author wrote as two comparisons would read as one generic call. Following
+    /// the source keeps the tokens that told each parser the two apart, so it
     /// reads the output as it read the input, unless the printer adds or strips the ones it
     /// told them by elsewhere in the list (`() => { (d)(h) }`, whose body prints as the `{
     /// d(h); }` of a type literal). The tree decides what is marked and the source only whether
@@ -1217,10 +1216,9 @@ impl<'a> Printer<'a> {
                         {
                             self.mark_region_bare(self.view.expr(*body).span());
                         }
-                        // A curried chain: printed bare, a head's `=>` follows another
-                        // inside the region, a line tsv's own parse can refuse
-                        // (`fn(a < b, () => c => c > (d, e))`), so a pair the author wrote
-                        // around the chain or around its next head stays.
+                        // A curried chain: a pair the author wrote around the chain or
+                        // around its next head stays, whatever the head holds, and the
+                        // chain written bare prints bare.
                         ExpressionKind::ArrowFunctionExpression(_) => {
                             if self.holds_authored_pair(expr, list_end) {
                                 self.mark_relational_sibling_pair(expr.span());
