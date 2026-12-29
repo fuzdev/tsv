@@ -11,6 +11,11 @@ fn compile_refuses_unrecognized_lang() {
         "<script lang=\"typescript\">let x = 5;</script>\n<p>text</p>",
         "lang=\"typescript\" script",
     );
+    // An empty `lang` ahead of it names none, so this one decides.
+    assert_unsupported(
+        "<script module lang=\"\"></script>\n<script lang=\"typescript\">let x = 5;</script>\n<p>text</p>",
+        "lang=\"typescript\" script",
+    );
     // `generics` is an open type-parameter binding, not annotation erasure.
     assert_unsupported(
         "<script generics=\"T\">let x = 5;</script>\n<p>text</p>",

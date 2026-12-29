@@ -75,7 +75,7 @@ use crate::script_decls::{identifier_binding_name, plain_identifier_name};
 use crate::script_props::BindableEntry;
 use crate::script_rewrite::rewrite_script_statement;
 use crate::script_ts_gate::{
-    document_ts_flag, refuse_template_typescript, self_check_no_typescript,
+    refuse_template_typescript, refuse_unhandled_script_language, self_check_no_typescript,
 };
 use crate::snippet::{SnippetAnalysis, analyze_snippets};
 use crate::{CompileError, CompileOutput, Refusal, erase, store_rewrite};
@@ -412,9 +412,10 @@ fn analyze(
     // `needs_context`) and before the codegen loop. `instance_body` is the
     // type-free statement list from here on; NOTHING below may read
     // `root.instance.content.body` (the un-erased tree still carries TS). The
-    // document `ts` flag is decided from the first lang-bearing script in source
-    // order — the module can set it (`document_ts_flag`).
-    let ts_document = document_ts_flag(root, sv, source)?;
+    // document's language is the parser's answer, read off the raw source as the
+    // oracle reads it — the module can set it.
+    refuse_unhandled_script_language(root, sv, source)?;
+    let ts_document = root.dialect == tsv_ts::__private::Dialect::Ts;
     // The oracle's parse-time `<script>` attribute-value rules (one source-order
     // loop, first-error-wins): a `context` attribute that isn't `context="module"`
     // (`script_invalid_context`) and a valued `module` attribute

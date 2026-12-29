@@ -237,6 +237,25 @@ fn compile_module_sets_document_ts_flag() {
     );
 }
 
+/// The document's language is the first `<script … lang=…>` with a value in the raw source,
+/// wherever it stands and however it is spelled.
+#[test]
+fn compile_reads_the_document_language_off_the_raw_source() {
+    // An empty `lang` names no language, so the script behind it decides.
+    let js = compile_js(
+        "<script module lang=\"\"></script>\n<script lang=\"ts\">\n\tlet a: number = 1;\n</script>\n<p>{a}</p>",
+    );
+    assert!(!js.contains(": number"), "{js}");
+    for source in [
+        // A script nested in the markup decides for the top-level one behind it.
+        "<div><script lang=\"js\"></script></div>\n<script lang=\"ts\">\n\tlet a: number = 1;\n</script>\n<p>{a}</p>",
+        // The bare value runs on past the line break, and is not `ts`.
+        "<script lang=ts\n>\n\tlet a: number = 1;\n</script>\n<p>{a}</p>",
+    ] {
+        assert_unsupported(source, "TypeScript syntax without lang=\"ts\"");
+    }
+}
+
 #[test]
 fn compile_module_refuses_name_collision_with_instance() {
     // A name declared in BOTH scripts: the oracle resolves `{K}` to the instance

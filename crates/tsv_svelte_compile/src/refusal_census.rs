@@ -94,7 +94,7 @@ use crate::script_bindings::{analyze_script, refuse_runes_invalid_import};
 use crate::script_comments::collect_script_comments;
 use crate::script_decls::plain_identifier_name;
 use crate::script_rewrite::rewrite_script_statement;
-use crate::script_ts_gate::{document_ts_flag, refuse_template_typescript};
+use crate::script_ts_gate::{refuse_template_typescript, refuse_unhandled_script_language};
 use crate::snippet::analyze_snippets;
 use crate::special_element_kind::{SPECIAL_ELEMENT_REFUSAL_KINDS, special_element_refusal_kind};
 use crate::{CompileError, CompileOptions, Generate, Refusal, erase, refusal};
@@ -291,10 +291,10 @@ fn collect(
         found.push(Refusal::SvelteOptions);
     }
 
-    // Document `lang="ts"` gate (reused verbatim). On refusal, treat the document
+    // Document language gate (reused verbatim). On refusal, treat the document
     // as non-TS for the rest of the pass (conservative).
-    let ts_document = match document_ts_flag(root, sv, source) {
-        Ok(flag) => flag,
+    let ts_document = match refuse_unhandled_script_language(root, sv, source) {
+        Ok(()) => root.dialect == tsv_ts::__private::Dialect::Ts,
         Err(err) => {
             push_unsupported(found, err);
             false

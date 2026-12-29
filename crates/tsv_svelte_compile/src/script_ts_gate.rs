@@ -52,75 +52,52 @@ pub(crate) fn self_check_no_typescript(
     Ok(())
 }
 
-/// The oracle's **document-wide** TypeScript flag.
+/// Refuse a component whose `<script>` states something about its language this compiler
+/// doesn't handle: `generics` on *either* script (an open type-parameter *binding*, not
+/// annotation erasure), or a `lang` other than `ts`/`js` on the script that decides.
 ///
-/// Svelte's parser regexes the raw source for the *first* `<script>` carrying a
-/// `lang` attribute and tests its value `=== 'ts'` **exactly** — case-sensitive,
-/// so `lang="typescript"` and `lang="TS"` are NOT TypeScript (they become
-/// plain-JS parse errors). That one flag then selects the TypeScript grammar for
-/// **every** `<script>` *and* every template mustache, block pattern, and snippet
-/// `<T>` clause. So the decision belongs to the document, not to a `<script>` tag.
-///
-/// **Both** top-level scripts are considered, in source order (a `<script
-/// module>` can set the flag exactly as an instance script does), mirroring
-/// Svelte's single component-wide `this.ts` decision. The FIRST lang-bearing
-/// script decides — a later one's `lang` is ignored, so an expression-valued
-/// `lang` on it does not refuse. `generics` on *either* script is refused
-/// outright (an open type-parameter *binding*, not annotation erasure), as is a
-/// deciding `lang` other than `ts`/`js`/empty.
-pub(crate) fn document_ts_flag(
+/// Which language the document IS in is not asked here: the parser read it off the raw source
+/// as the oracle does, ahead of every script and every template expression, and
+/// [`Root::dialect`] is that answer. `lang` is refused in source order, on the first top-level
+/// script that names one, and a later script's is ignored as the oracle's first match ignores
+/// it.
+pub(crate) fn refuse_unhandled_script_language(
     root: &Root,
     sv: SvelteView<'_>,
     source: &str,
-) -> Result<bool, CompileError> {
-    // Both scripts in source order — the first lang-bearing one decides.
+) -> Result<(), CompileError> {
     let mut scripts = [root.module.as_ref(), root.instance.as_ref()];
     scripts.sort_by_key(|s| s.map_or(u32::MAX, |script| script.span.start));
-    let mut ts = false;
     let mut decided = false;
     for script in scripts.into_iter().flatten() {
         for attr_node in sv.attributes(script.attributes) {
             let AttributeNode::Attribute(attr) = attr_node else {
                 continue;
             };
-            let name = attr.name(source).to_string();
-            match name.as_str() {
-                "lang" => {
-                    // Only the first lang-bearing script decides; a later `lang`
-                    // (including an unclassifiable expression-valued one) is
-                    // ignored exactly as Svelte's first-match regex ignores it.
-                    if decided {
-                        continue;
-                    }
-                    match sv.opt_attribute_values(attr.value) {
-                        // A bare `lang` (no value) never matches the oracle's
-                        // regex — plain JS, like no attribute at all, and it does
-                        // NOT count as the deciding script.
-                        Some([]) | None => {}
-                        Some([AttributeValue::Text(text)]) => {
-                            let lang = text.data(source);
-                            match lang.as_ref() {
-                                "ts" => {
-                                    ts = true;
-                                    decided = true;
-                                }
-                                "js" | "" => decided = true,
-                                _ => {
-                                    return Err(unsupported(Refusal::LangInstanceScript {
-                                        lang: lang.into_owned(),
-                                    }));
-                                }
+            match attr.name(source) {
+                "lang" if !decided => match sv.opt_attribute_values(attr.value) {
+                    // A `lang` with no value, or an empty one, never matches the oracle's
+                    // regex: it names no language and decides nothing.
+                    Some([]) | None => {}
+                    Some([AttributeValue::Text(text)]) => {
+                        let lang = text.data(source);
+                        match lang.as_ref() {
+                            "" => {}
+                            "ts" | "js" => decided = true,
+                            _ => {
+                                return Err(unsupported(Refusal::LangInstanceScript {
+                                    lang: lang.into_owned(),
+                                }));
                             }
                         }
-                        // An expression-valued `lang` on the deciding script can't
-                        // be classified.
-                        _ => {
-                            return Err(unsupported(Refusal::LangInstanceScript {
-                                lang: String::new(),
-                            }));
-                        }
                     }
-                }
+                    // An expression-valued `lang` on the deciding script can't be classified.
+                    _ => {
+                        return Err(unsupported(Refusal::LangInstanceScript {
+                            lang: String::new(),
+                        }));
+                    }
+                },
                 "generics" => {
                     return Err(unsupported(Refusal::GenericsAttribute));
                 }
@@ -128,7 +105,7 @@ pub(crate) fn document_ts_flag(
             }
         }
     }
-    Ok(ts)
+    Ok(())
 }
 
 /// The oracle's parse-time `<script>` attribute rules, all raised in one
@@ -216,8 +193,9 @@ pub(crate) fn refuse_invalid_script_attributes(
 ///
 /// Without the flag the oracle's parser rejects TypeScript *anywhere* in the
 /// document — every mustache, block pattern, and snippet `<T>` clause included
-/// (see [`document_ts_flag`]). tsv's parser is TypeScript-permissive everywhere,
-/// so the decision has to be made explicitly here or the component is an
+/// (see [`Root::dialect`]). tsv's parser reads such a component as JavaScript
+/// where the two languages read one text apart, and still takes the TypeScript that is no
+/// JavaScript, so the decision has to be made explicitly here or the component is an
 /// over-acceptance.
 ///
 /// The borrow points ([`EmitEnv::erase`](crate::transform_server::EmitEnv::erase))
