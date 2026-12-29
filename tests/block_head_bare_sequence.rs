@@ -179,11 +179,12 @@ fn a_head_the_assignment_read_takes_keeps_its_reading() {
             "CallExpression",
             "f<T, U><V>(x)",
         ),
+        // a document with no `lang="ts"` has no lists, so the same comma is an operator
         (
-            "{#each f<T, U><V>(x) as item}x{/each}\n".to_owned(),
+            "{#each f<T, U>(x) as item}x{/each}\n".to_owned(),
             "EachBlock",
-            "CallExpression",
-            "f<T, U><V>(x)",
+            "SequenceExpression",
+            "f<T, U>(x)",
         ),
     ] {
         assert_eq!(

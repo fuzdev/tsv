@@ -20,7 +20,8 @@
 //! every key is a field of it (`EXTRA`), in its field order (`ORDER`); every field the
 //! entry requires on this wire, in this document's dialect, is there and every one it rules out
 //! is not (`PRESENCE` — the dialect is vanilla acorn's in a Svelte component Svelte
-//! reads as JavaScript, `Root::dialect`); every value is
+//! reads as JavaScript, `Root::dialect`, but for a `<script>` tsv parses as TypeScript by its own
+//! label); every value is
 //! one of the field's kinds — a string, a number, a boolean, an object, a list of them, `null`
 //! only where the field is nullable (`VALUE`); a `loc` carries `character` only where its field
 //! says it may; a string keeps its class's promise where a position can tell (`STRING`,
@@ -537,6 +538,8 @@ struct Doc<'a> {
     source: &'a [u16],
     /// Vanilla acorn's dialect (a Svelte component whose scripts are not TypeScript).
     vanilla: bool,
+    /// The `Root` keys of the scripts parsed as TypeScript, whatever the document's dialect.
+    typescript_scripts: [Option<&'a str>; 2],
     /// The `loc`-bearing wire.
     locations: bool,
 }
@@ -905,6 +908,12 @@ impl Grader<'_> {
                     }
                     // A Svelte `<style>`'s attributes are template nodes, not CSS.
                     let child_css = css && !(ty == Some("StyleSheet") && key == "attributes");
+                    let own_language =
+                        label == "Root" && doc.typescript_scripts.contains(&Some(key.as_str()));
+                    let doc = Doc {
+                        vanilla: doc.vanilla && !own_language,
+                        ..doc
+                    };
                     self.grade(
                         value,
                         child_css,
@@ -1341,10 +1350,24 @@ impl SchemaAuditCommand {
                     // the TypeScript-only fields' `vanilla_acorn` claims.
                     let vanilla = matches!(&parsed, ParsedInput::Svelte(ast)
                         if ast.root.dialect == tsv_ts::__private::Dialect::Js);
+                    let typescript_scripts = match &parsed {
+                        ParsedInput::Svelte(ast) => {
+                            let root = &ast.root;
+                            [("instance", &root.instance), ("module", &root.module)].map(
+                                |(key, script)| {
+                                    let script = script.as_ref()?;
+                                    (script.content.dialect == tsv_ts::__private::Dialect::Ts)
+                                        .then_some(key)
+                                },
+                            )
+                        }
+                        _ => [None; 2],
+                    };
                     let doc = Doc {
                         path: &relative,
                         source: &units,
                         vanilla,
+                        typescript_scripts,
                         locations,
                     };
                     grader.grade(&node, css, None, "root", None, doc);

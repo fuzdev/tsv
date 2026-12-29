@@ -4,8 +4,7 @@ A component whose only `<script>` carries **no** `lang` attribute, using TypeScr
 in every island: type annotations in the script itself (`let x: number`), a generic and
 typed snippet head (`{#snippet fn<T>(a: T)}`), a typed `{#each}` binding
 (`as item: string`), a type assertion in an `{#await}` head (`p as Promise<string>`),
-`satisfies` / `as` casts in expression tags, and a division after an instantiation's `>` or a
-postfix `!` (`{f<T> / 2}`, `{x! / 2}`).
+`satisfies` / `as` casts in expression tags, and a division after a postfix `!` (`{x! / 2}`).
 
 ## What each side does
 
@@ -20,23 +19,23 @@ postfix `!` (`{f<T> / 2}`, `{x! / 2}`).
 - **prettier** (via prettier-plugin-svelte) inherits that verdict and throws — no format
   oracle exists, which is what `prettier_rejects.txt` pins (`Expected token (`, the plugin
   reaching the snippet head first).
-- **tsv** parses the whole document with its TypeScript-capable parser regardless of the
-  flag, so it **accepts** — `expected_ours.json` — and formats it as a fixed point.
+- **tsv** reads the same flag, and reads the document as JavaScript wherever the two grammars
+  would read one text apart. It doesn't refuse TypeScript that is no JavaScript at all, so it
+  **accepts** — `expected_ours.json` — and formats it as a fixed point.
 
 ## Why this fixture exists
 
 This is **not** a sanctioned correction: Svelte's verdict is the drop-in target, and a
-document with no `ts` flag is JS. tsv's Svelte parser simply does not carry the
-document's TypeScript flag today (no layer reads it: the wire writer emits one module shape
-either way), which makes this **one class across
+document with no `ts` flag is JS. tsv's grammar refuses only what the flag decides the reading
+of so far, which makes this **one class across
 every TS-bearing island**, not a snippet bug — the parser-level twin of the over-acceptance
 `tsv_svelte_compile` refuses at the compile level. The fixture is the **ledger entry**: it
 pins the over-acceptance so it is visible and reviewable, and it fails the day the parser
-starts honoring the flag (Svelte's rejection then matches tsv's, and the fixture converts
-to an `input_invalid_*` case). Until then, a plain-`<script>` component's TypeScript is
-accepted-and-formatted rather than refused. The output is a faithful reprint of this
-fixture's TypeScript, but not of every plain-JavaScript document: see the catalog entry for
-the shapes whose reprint is a different program.
+refuses TypeScript in full (Svelte's rejection then matches tsv's, and the fixture converts
+to `input_invalid_*` cases, as the type-argument lists already have in
+[expressions/no_lang_comparison](../../expressions/no_lang_comparison/)). Until then, a plain-`<script>` component's TypeScript is
+accepted-and-formatted rather than refused. Nothing here has a JavaScript reading, so the
+reprint is of the only program the text can be.
 
 See [conformance_svelte_ts.md §TypeScript-mode gating](../../../../../docs/conformance_svelte_ts.md#typescript-mode-gating-tracked-over-acceptance)
 and [conformance_prettier_svelte.md §Svelte: prettier inherits Svelte's parse verdict](../../../../../docs/conformance_prettier_svelte.md#svelte-prettier-inherits-sveltes-parse-verdict).

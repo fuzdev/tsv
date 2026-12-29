@@ -693,8 +693,10 @@ fn a_reparse_that_fails_leaves_no_list_frame_open() {
 #[test]
 fn an_island_reparse_that_fails_leaves_no_list_frame_open() {
     assert_eq!(
-        tsv_svelte::format("<p>{g(1, x<T,U><T>\nax) + (f<T><U>)}</p>")
-            .expect("the first reading parses"),
-        "<p>{g(1, x < T, (U > <T>ax)) + ((f<T>)<U>)}</p>\n"
+        tsv_svelte::format(
+            "<script lang=\"ts\"></script>\n<p>{g(1, x<T,U><T>\nax) + (f<T><U>)}</p>"
+        )
+        .expect("the first reading parses"),
+        "<script lang=\"ts\"></script>\n\n<p>{g(1, x < T, (U > <T>ax)) + ((f<T>)<U>)}</p>\n"
     );
 }

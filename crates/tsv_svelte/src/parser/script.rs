@@ -4,6 +4,7 @@ use crate::ast::*;
 use crate::lexer::TokenKind;
 use tsv_lang::store::Run;
 use tsv_lang::{Error, Span};
+use tsv_ts::__private::IslandHost;
 
 use super::find_raw_text_close;
 use super::parser_impl::SvelteParser;
@@ -46,8 +47,19 @@ impl<'a> SvelteParser<'a> {
 
         // Parse content with TypeScript parser (base offset); the embedded
         // program shares this document's TypeScript stores.
-        let program = self.with_island_stores(|this, stores| {
-            tsv_ts::__private::parse_embedded(content, content_start, this.island_host(), stores)
+        let runs = &self.own.runs;
+        let document = self.island_host();
+        let host = IslandHost {
+            dialect: section_script_dialect(
+                document.dialect,
+                runs.attributes.slice(attributes),
+                |values| runs.attribute_values.slice(values),
+                self.source,
+            ),
+            ..document
+        };
+        let program = self.with_island_stores(|_, stores| {
+            tsv_ts::__private::parse_embedded(content, content_start, host, stores)
         })?;
 
         // Reposition the lexer to the closing `</script>` tag (resumes at `<`) and

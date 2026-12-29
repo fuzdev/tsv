@@ -5,6 +5,7 @@
 use crate::ast::{
     ArrowFunctionBody, ArrowFunctionExpression, Expression, ExpressionKind, Identifier, Run,
 };
+use crate::dialect::Dialect;
 use crate::lexer::TokenKind;
 use tsv_lang::source_scan::OperandGrammar;
 use tsv_lang::store::push_row;
@@ -96,6 +97,14 @@ impl<'a> Parser<'a> {
     /// optimization: it is the rule for those heads, and the lifted flag is the
     /// point of it.
     ///
+    /// **JavaScript** has no return types, so the `:` behind any other barred head is always the
+    /// enclosing construct's and the head is handed back without a parse
+    /// (`x ? (a) ? (b) : c => d : e`, which TypeScript reads as `x ? (a) ? ((b): c => d) : e`
+    /// and refuses). A `case` clause's test is barred there too, since its `:` follows the test
+    /// (`case (a): b => c`), as is a `yield` argument in a consequent
+    /// ([`Parser::with_yield_argument_return_type`]). An annotated head anywhere else, or one
+    /// that commits, is one no JavaScript text holds, and parses as TypeScript.
+    ///
     /// `parse` is a plain `fn` pointer rather than a generic closure so the cold
     /// half below has ONE body across the three head sites; the fast path inlines
     /// here, where the pointer is a constant and the call stays direct.
@@ -123,6 +132,9 @@ impl<'a> Parser<'a> {
     ) -> Result<Option<ExprRet>, Error> {
         if head.commits_to_signature(self.source.as_bytes()) {
             return self.with_arrow_return_type_allowed(parse).map(Some);
+        }
+        if self.dialect == Dialect::Js {
+            return Ok(None);
         }
         let checkpoint = self.checkpoint();
         let parsed = parse(self);

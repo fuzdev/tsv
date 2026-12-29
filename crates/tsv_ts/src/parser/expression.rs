@@ -3321,13 +3321,14 @@ impl<'a> Parser<'a> {
         //
         // The argument is a fresh expression frame for a parenthesized arrow's return
         // type (tsc's `parseYieldExpression` passes `allowReturnTypeInArrowFunction:
-        // true`), so a consequent's bar does not reach `a ? yield (b): c => d : e`.
+        // true`), so a consequent's bar does not reach `a ? yield (b): c => d : e`. In
+        // JavaScript, which has no return types, it does (`a ? yield (b) : c => d`).
         let argument_token = self.current_pos().0;
         let (argument, end) = if delegate {
             // yield* requires an argument
             let parsed = self
                 .nested(1, |p| {
-                    p.with_arrow_return_type_allowed(|p| p.parse_expression_bp(BP_YIELD))
+                    p.with_yield_argument_return_type(|p| p.parse_expression_bp(BP_YIELD))
                 })?
                 .id();
             let end = self.prev_token_end() as u32;
@@ -3341,7 +3342,7 @@ impl<'a> Parser<'a> {
             // Parse the argument
             let parsed = self
                 .nested(1, |p| {
-                    p.with_arrow_return_type_allowed(|p| p.parse_expression_bp(BP_YIELD))
+                    p.with_yield_argument_return_type(|p| p.parse_expression_bp(BP_YIELD))
                 })?
                 .id();
             let end = self.prev_token_end() as u32;

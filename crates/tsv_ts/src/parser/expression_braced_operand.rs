@@ -81,6 +81,10 @@ use tsv_lang::source_scan::{
 ///
 /// Asked only for a `/` after a `}`, which real code almost never writes, so the walk's cost
 /// is paid there alone.
+///
+/// `LISTS` is whether the text has type arguments, as TypeScript's does and JavaScript's
+/// doesn't ([`Walk::lists`]). It is a parameter of each answer this file gives the scans, so
+/// the language comes with the grammar a scan holds.
 // TODO: a template literal's interpolation is a region of its own to the scan, and is
 // tokenized again in line by each region around it, so nesting costs its depth.
 // `parse_expression_to_brace` reads most islands without this walk, which answers for the
@@ -103,14 +107,14 @@ use tsv_lang::source_scan::{
 //   ends, and the parse that follows reads the grammar's division; and acorn-typescript's
 //   own misread of an empty object type (`x as {} / 2`, `function (a: {}) {} / 2`), which
 //   this walk does not model.
-pub(crate) fn closes_braced_operand(
+pub(crate) fn closes_braced_operand<const LISTS: bool>(
     bytes: &[u8],
     rbrace: usize,
     lower_bound: usize,
     start: ScanStart,
     resume: &mut ScanWalk,
 ) -> Option<bool> {
-    match with_walk::<TokenContexts, _>(resume, lower_bound, start, |walk, scan| {
+    match with_walk::<TokenContexts, _>(resume, lower_bound, start, LISTS, |walk, scan| {
         walk.brace(bytes, rbrace, scan)
     }) {
         // acorn's tokenizer always answers: a `}` the walk does not meet ends no operand.
@@ -145,18 +149,24 @@ struct ScanWalkers {
 }
 
 /// Run `ask` on the `R` walk `slot` keeps for the region beginning at `lower_bound` as
-/// `start` says — begun now when there is none, or the one kept is of another region.
+/// `start` says, whose text has type arguments where `lists` is set — begun now when there is
+/// none, or the one kept is of another region.
 fn with_walk<R: Reading, T>(
     slot: &mut ScanWalk,
     lower_bound: usize,
     start: ScanStart,
+    lists: bool,
     ask: impl FnOnce(&mut Walk<R>, &ScanWalk) -> T,
 ) -> T {
     let mut walkers = slot.take::<ScanWalkers>().unwrap_or_default();
     let kept = R::kept(&mut walkers);
     let walk = match kept {
-        Some(walk) if walk.lower_bound == lower_bound && walk.start == start => walk,
-        _ => kept.insert(Box::new(Walk::new(lower_bound, start))),
+        Some(walk)
+            if walk.lower_bound == lower_bound && walk.start == start && walk.lists == lists =>
+        {
+            walk
+        }
+        _ => kept.insert(Box::new(Walk::new(lower_bound, start, lists))),
     };
     let answer = ask(walk, slot);
     slot.put(walkers);
@@ -201,7 +211,7 @@ pub(crate) fn closes_type_arguments(
     start: ScanStart,
     walk: &mut ScanWalk,
 ) -> Option<bool> {
-    with_walk::<GrammarContexts, _>(walk, lower_bound, start, |walk, scan| {
+    with_walk::<GrammarContexts, _>(walk, lower_bound, start, true, |walk, scan| {
         walk.type_arguments(bytes, gt, scan)
     })
 }
@@ -216,14 +226,14 @@ pub(crate) fn closes_type_arguments(
 ///
 /// Read off the same walk as [`closes_type_arguments`] ([`StatementHeaders`]), from
 /// `lower_bound` to `at`; `None` as there.
-pub(crate) fn precedes_operand(
+pub(crate) fn precedes_operand<const LISTS: bool>(
     bytes: &[u8],
     at: usize,
     lower_bound: usize,
     start: ScanStart,
     walk: &mut ScanWalk,
 ) -> Option<bool> {
-    with_walk::<GrammarContexts, _>(walk, lower_bound, start, |walk, scan| {
+    with_walk::<GrammarContexts, _>(walk, lower_bound, start, LISTS, |walk, scan| {
         walk.precedes_operand(bytes, at, scan)
     })
 }
@@ -382,6 +392,9 @@ enum Halt {
 struct Walk<R> {
     lower_bound: usize,
     start: ScanStart,
+    /// Whether the text has type arguments. Where it has none (JavaScript), no `<` opens a list
+    /// and the walk records no pair, so every `>` answers as an operator.
+    lists: bool,
     /// The next byte to read. Everything before it has been tokenized.
     at: usize,
     /// The region `at` is in: the walk's whole range, or the interpolation it is inside.
@@ -404,10 +417,11 @@ struct Walk<R> {
 }
 
 impl<R: Reading> Walk<R> {
-    fn new(lower_bound: usize, start: ScanStart) -> Self {
+    fn new(lower_bound: usize, start: ScanStart, lists: bool) -> Self {
         Self {
             lower_bound,
             start,
+            lists,
             at: lower_bound,
             region: Region::new(lower_bound, start),
             outer: Vec::new(),
@@ -679,8 +693,12 @@ impl<R: Reading> Walk<R> {
     /// Keep the record of `<`…`>` pairs over the punctuator byte at `at` — the delimiters a
     /// list is matched by, as `expression_lookahead::matching_angle_close` matches them:
     /// a `<` opens one level deeper and a `>` closes the innermost open `<` in the same
-    /// `(…)`, `[…]` or `{…}`, whose closer, or a `;`, ends the `<`s still open in it.
+    /// `(…)`, `[…]` or `{…}`, whose closer, or a `;`, ends the `<`s still open in it. Text with
+    /// no type arguments has none to keep ([`Self::lists`]).
     fn read_angle(&mut self, bytes: &[u8], at: usize) {
+        if !self.lists {
+            return;
+        }
         match bytes[at] {
             b'<' if !is_less_equal_op(bytes, at) => {
                 let role = if self.region.headers.after_header_close()
@@ -1660,14 +1678,14 @@ impl Reading for TokenContexts {
 // type-argument and statement-header answers come from the walk that reads its braces by
 // this grammar.
 // Recording a `type` alias's `=` would settle the one real-looking member.
-pub(crate) fn closes_braced_operand_in_grammar(
+pub(crate) fn closes_braced_operand_in_grammar<const LISTS: bool>(
     bytes: &[u8],
     rbrace: usize,
     lower_bound: usize,
     start: ScanStart,
     resume: &mut ScanWalk,
 ) -> Option<bool> {
-    match with_walk::<GrammarContexts, _>(resume, lower_bound, start, |walk, scan| {
+    match with_walk::<GrammarContexts, _>(resume, lower_bound, start, LISTS, |walk, scan| {
         walk.brace(bytes, rbrace, scan)
     }) {
         Reached::Brace(ends_operand) => ends_operand,
@@ -2125,7 +2143,7 @@ mod tests {
         start: ScanStart,
         walk: &mut ScanWalk,
     ) -> bool {
-        super::closes_braced_operand(bytes, rbrace, lower_bound, start, walk)
+        super::closes_braced_operand::<true>(bytes, rbrace, lower_bound, start, walk)
             .expect("acorn's tokenizer always answers")
     }
 
@@ -2691,7 +2709,7 @@ mod tests {
         let rbrace = braces_before_a_slash(src)
             .next()
             .expect("a `}` before a `/` to ask about");
-        super::closes_braced_operand_in_grammar(
+        super::closes_braced_operand_in_grammar::<true>(
             src.as_bytes(),
             rbrace,
             0,

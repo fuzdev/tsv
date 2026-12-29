@@ -1,6 +1,7 @@
 // Statement parsing - main dispatcher
 
 use crate::ast::*;
+use crate::dialect::Dialect;
 use crate::lexer::KeywordKind;
 use crate::lexer::TokenKind;
 use tsv_lang::store::ListMark;
@@ -501,7 +502,13 @@ impl<'a> Parser<'a> {
                 // the `{` disambiguates it from `global` as an identifier
                 // (`global.x`, `global = …`). declare is false (acorn omits it).
                 // peek_kind() skips comments.
-                if self.current_is("global") && self.peek_kind() == TokenKind::BraceOpen {
+                //
+                // In JavaScript it is always the identifier, and the block across a line
+                // break the next statement (`global⏎{ a }`).
+                if self.dialect == Dialect::Ts
+                    && self.current_is("global")
+                    && self.peek_kind() == TokenKind::BraceOpen
+                {
                     let start = self.current_pos().0;
                     return self.parse_global_declaration(start, false);
                 }

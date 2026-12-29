@@ -126,9 +126,10 @@ pub struct Root {
     /// parse is held to the same document-wide depth budget as every island the parser
     /// read (`tsv_lang::DepthBudget`). The parser leaves those bodies as raw text.
     pub(crate) nested_raw_text_nesting: u32,
-    /// The language the document's scripts and template expressions were read in. Svelte
-    /// decides it once for the whole document, off its raw text ([`crate::language`]). Not on
-    /// the wire.
+    /// The language Svelte reads the document's scripts and template expressions in, decided
+    /// once for the whole document, off its raw text ([`crate::language`]). A script's own is
+    /// its [`Program::dialect`](tsv_ts::ast::Program::dialect), TypeScript in a JavaScript
+    /// document where its label says so. Not on the wire.
     pub dialect: tsv_ts::__private::Dialect,
 }
 
@@ -1563,22 +1564,35 @@ impl Element {
 /// TypeScript?" (`this.ts`, which picks its parser) is a regex over the RAW template bytes
 /// (`1-parse/index.js`: `lang=(["'])?([^"' >]+)` compared against `ts`), so
 /// `<script lang="&#116;s">` is a TypeScript body to *this* reader and a JavaScript one to
-/// Svelte's parser. tsv's wire is one module shape either way; the fixture tooling's dialect
-/// reading follows the raw bytes. Pinned by `tests/fixtures/svelte/attributes/lang_entity`.
+/// Svelte's parser. The document's language follows the raw bytes ([`crate::language`]), a
+/// top-level script's own this reader ([`section_script_dialect`]). Pinned by `tests/fixtures/svelte/attributes/lang_entity`.
 fn lang_attribute<'s>(
     view: SvelteView<'_>,
     attributes: Run<AttributeNode>,
     source: &'s str,
 ) -> Option<Cow<'s, str>> {
+    lang_label(
+        view.attributes(attributes),
+        |values| view.attribute_values(values),
+        source,
+    )
+}
+
+/// [`lang_attribute`], for a caller that has no view of the document yet.
+fn lang_label<'s, 'v>(
+    attributes: &[AttributeNode],
+    values: impl Fn(Run<AttributeValue>) -> &'v [AttributeValue],
+    source: &'s str,
+) -> Option<Cow<'s, str>> {
     let mut type_value = None;
-    for attr_node in view.attributes(attributes) {
+    for attr_node in attributes {
         if let AttributeNode::Attribute(attr) = attr_node {
             let name = attr.name(source);
             let is_lang = name == "lang";
             if (is_lang || name == "type")
-                && let Some(value_parts) = view.opt_attribute_values(attr.value)
+                && let Some(value) = attr.value
             {
-                for part in value_parts {
+                for part in values(value) {
                     if let AttributeValue::Text(text) = part {
                         let value = narrow_lang_value(text.data(source));
                         if !value.is_empty() {
@@ -1596,6 +1610,33 @@ fn lang_attribute<'s>(
         }
     }
     type_value
+}
+
+/// The language a component's own `<script>` is parsed in, in a document Svelte reads as
+/// `document`.
+///
+/// It is the document's, but for a script of a JavaScript document whose own label says
+/// something else: `lang="typescript"`, `type="text/typescript"`, or a `lang="ts"` that isn't
+/// what Svelte reads the document's language off. A preprocessor reads each script's own label,
+/// and hands Svelte the script with its types gone, so the body is the TypeScript its label says.
+/// A name tsv formats nothing under takes that reading too, which matters only to what is
+/// refused, since such a body prints as written.
+pub(crate) fn section_script_dialect<'v>(
+    document: tsv_ts::__private::Dialect,
+    attributes: &[AttributeNode],
+    values: impl Fn(Run<AttributeValue>) -> &'v [AttributeValue],
+    source: &str,
+) -> tsv_ts::__private::Dialect {
+    use tsv_ts::__private::Dialect;
+    if document == Dialect::Ts {
+        return Dialect::Ts;
+    }
+    match lang_label(attributes, values, source).as_deref() {
+        None => Dialect::Js,
+        Some("ts" | "typescript") => Dialect::Ts,
+        Some(name) if EmbeddedLang::Script.formattable_langs().contains(&name) => Dialect::Js,
+        Some(_) => Dialect::Ts,
+    }
 }
 
 /// The language a `<script>` nested in the markup is written in, off its own `lang` / `type`.
@@ -1643,8 +1684,7 @@ impl EmbeddedLang {
     ///   `@color : red;`, no longer a less variable declaration).
     /// - **`Script`** — the JS/TS family, under the bare names and the living JavaScript MIME
     ///   essences. The line is where tsv's **printer** stops, not where Svelte's *parser*
-    ///   switches grammars (`this.ts` recognizes the single raw value `ts`): tsv parses every
-    ///   body under the TS grammar whatever the tag says. `module` is here because on a
+    ///   switches grammars (`this.ts` recognizes the single raw value `ts`). `module` is here because on a
     ///   `<script>` `type` is a loading and MIME attribute, so its value need not be a
     ///   language at all. Out: `coffee`, the `json` / `importmap` family, every unknown name,
     ///   and the **dead** MIME essences mimesniff still lists (`text/jscript`,

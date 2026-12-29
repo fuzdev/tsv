@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 285,
+	"end": 272,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -277,81 +277,27 @@
 			{
 				"type": "ExpressionTag",
 				"start": 263,
-				"end": 275,
+				"end": 271,
 				"expression": {
 					"type": "BinaryExpression",
 					"start": 264,
-					"end": 274,
-					"left": {
-						"type": "TSInstantiationExpression",
-						"start": 265,
-						"end": 269,
-						"expression": {
-							"type": "Identifier",
-							"start": 265,
-							"end": 266,
-							"name": "f"
-						},
-						"typeArguments": {
-							"type": "TSTypeParameterInstantiation",
-							"start": 266,
-							"end": 269,
-							"params": [
-								{
-									"type": "TSTypeReference",
-									"start": 267,
-									"end": 268,
-									"typeName": {
-										"type": "Identifier",
-										"start": 267,
-										"end": 268,
-										"name": "T"
-									}
-								}
-							]
-						}
-					},
-					"operator": "/",
-					"right": {
-						"type": "Literal",
-						"start": 273,
-						"end": 274,
-						"value": 2,
-						"raw": "2"
-					}
-				}
-			},
-			{
-				"type": "Text",
-				"start": 275,
-				"end": 276,
-				"raw": "\n",
-				"data": "\n"
-			},
-			{
-				"type": "ExpressionTag",
-				"start": 276,
-				"end": 284,
-				"expression": {
-					"type": "BinaryExpression",
-					"start": 277,
-					"end": 283,
+					"end": 270,
 					"left": {
 						"type": "TSNonNullExpression",
-						"start": 277,
-						"end": 279,
+						"start": 264,
+						"end": 266,
 						"expression": {
 							"type": "Identifier",
-							"start": 277,
-							"end": 278,
+							"start": 264,
+							"end": 265,
 							"name": "x"
 						}
 					},
 					"operator": "/",
 					"right": {
 						"type": "Literal",
-						"start": 282,
-						"end": 283,
+						"start": 269,
+						"end": 270,
 						"value": 2,
 						"raw": "2"
 					}

@@ -1859,8 +1859,8 @@ pub fn leading_regex_start(view: AstView<'_>, expression: &Expression) -> Option
 pub const OPERAND_GRAMMAR: tsv_lang::source_scan::OperandGrammar =
     tsv_lang::source_scan::OperandGrammar {
         closes_type_arguments: parser::closes_type_arguments,
-        precedes_operand: parser::precedes_operand,
-        closes_braced_operand: parser::closes_braced_operand_in_grammar,
+        precedes_operand: parser::precedes_operand::<true>,
+        closes_braced_operand: parser::closes_braced_operand_in_grammar::<true>,
         start: tsv_lang::source_scan::ScanStart::Expression,
     };
 
@@ -1878,29 +1878,53 @@ pub const OPERAND_GRAMMAR: tsv_lang::source_scan::OperandGrammar =
 /// kind by the scan itself.
 pub const ACORN_ISLAND_GRAMMAR: tsv_lang::source_scan::OperandGrammar =
     tsv_lang::source_scan::OperandGrammar {
-        closes_braced_operand: parser::closes_braced_operand,
+        closes_braced_operand: parser::closes_braced_operand::<true>,
         start: tsv_lang::source_scan::ScanStart::Expression,
         ..OPERAND_GRAMMAR
     };
 
+/// [`OPERAND_GRAMMAR`] for text written in JavaScript, which has no type arguments: every `>` is
+/// an operator, and the walk that reads a `)`, an `of` and a `}` takes no `<` for a list's.
+const JS_OPERAND_GRAMMAR: tsv_lang::source_scan::OperandGrammar =
+    tsv_lang::source_scan::OperandGrammar {
+        precedes_operand: parser::precedes_operand::<false>,
+        closes_braced_operand: parser::closes_braced_operand_in_grammar::<false>,
+        start: tsv_lang::source_scan::ScanStart::Expression,
+        ..tsv_lang::source_scan::OperandGrammar::BYTES_ONLY
+    };
+
+/// [`ACORN_ISLAND_GRAMMAR`] for an island written in JavaScript, as [`JS_OPERAND_GRAMMAR`] is
+/// [`OPERAND_GRAMMAR`]'s.
+const JS_ACORN_ISLAND_GRAMMAR: tsv_lang::source_scan::OperandGrammar =
+    tsv_lang::source_scan::OperandGrammar {
+        closes_braced_operand: parser::closes_braced_operand::<false>,
+        ..JS_OPERAND_GRAMMAR
+    };
+
 /// The operand grammar of a raw scan over text written in `dialect`, where this crate's parser
-/// is the only reader: [`OPERAND_GRAMMAR`].
+/// is the only reader: [`OPERAND_GRAMMAR`], or its JavaScript form.
 ///
 /// A scan takes the grammar from what holds its text — the parser, or the printer — so the two
 /// read a `/` alike. A scan over type syntax takes [`OPERAND_GRAMMAR`] itself: a type is
 /// TypeScript wherever one is read.
 #[inline]
 #[must_use]
-pub fn operand_grammar(_dialect: Dialect) -> &'static tsv_lang::source_scan::OperandGrammar {
-    &OPERAND_GRAMMAR
+pub fn operand_grammar(dialect: Dialect) -> &'static tsv_lang::source_scan::OperandGrammar {
+    match dialect {
+        Dialect::Js => &JS_OPERAND_GRAMMAR,
+        Dialect::Ts => &OPERAND_GRAMMAR,
+    }
 }
 
 /// [`operand_grammar`] for a scan that finds where a Svelte island written in `dialect` ends:
-/// [`ACORN_ISLAND_GRAMMAR`].
+/// [`ACORN_ISLAND_GRAMMAR`], or its JavaScript form.
 #[inline]
 #[must_use]
-pub fn acorn_island_grammar(_dialect: Dialect) -> &'static tsv_lang::source_scan::OperandGrammar {
-    &ACORN_ISLAND_GRAMMAR
+pub fn acorn_island_grammar(dialect: Dialect) -> &'static tsv_lang::source_scan::OperandGrammar {
+    match dialect {
+        Dialect::Js => &JS_ACORN_ISLAND_GRAMMAR,
+        Dialect::Ts => &ACORN_ISLAND_GRAMMAR,
+    }
 }
 
 // The ECMAScript identifier grammar, for embedders that read an identifier out of
@@ -2032,6 +2056,12 @@ pub fn parse_with_goal_into(source: &str, goal: Goal, stores: &mut AstStores) ->
     Error::ensure_source_fits(source)?;
     parser::parse_typescript_with_goal(source, goal, Dialect::Ts, stores)
         .map_err(|e| e.with_context(source, WIRE_COORDINATES))
+}
+
+/// How many type nodes `stores` holds, for a debug check to ask whether a parse added any.
+#[cfg(debug_assertions)]
+pub fn type_count(stores: &AstStores) -> usize {
+    stores.tys.len()
 }
 
 /// Parse TypeScript against `goal`, or — when the goal is unset — at `Module`

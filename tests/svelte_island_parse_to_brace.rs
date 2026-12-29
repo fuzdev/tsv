@@ -197,8 +197,9 @@ fn a_lookahead_past_the_close_changes_nothing() {
             "<p>{(a)}</p> => b",
             r#""type":"ExpressionTag","start":3,"end":8"#,
         ),
+        // the script stands behind the tag, where it names the language and moves no offset
         (
-            "<p>{f<T>}</p><b>(x)</b>",
+            "<p>{f<T>}</p><b>(x)</b><script lang=\"ts\"></script>",
             r#""type":"ExpressionTag","start":3,"end":9"#,
         ),
         (
@@ -219,8 +220,8 @@ fn a_lookahead_past_the_close_changes_nothing() {
 #[test]
 fn a_backtick_inside_an_interpolation_reads_the_same_whatever_follows() {
     for source in [
-        "<p>{f<A, `${\"`\"}`>(c)}</p>",
-        "<p>{f<A, `${\"`\"}`>(c)}\"></p>",
+        "<p>{f<A, `${\"`\"}`>(c)}</p><script lang=\"ts\"></script>",
+        "<p>{f<A, `${\"`\"}`>(c)}\"></p><script lang=\"ts\"></script>",
     ] {
         let json = wire(source);
         let needle = r#""type":"ExpressionTag","start":3,"end":22,"expression":{"type":"CallExpression","start":4,"end":21"#;

@@ -1,0 +1,749 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 381,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Text",
+				"start": 57,
+				"end": 59,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "ExpressionTag",
+				"start": 59,
+				"end": 88,
+				"expression": {
+					"type": "ConditionalExpression",
+					"start": 60,
+					"end": 87,
+					"test": {
+						"type": "Identifier",
+						"start": 60,
+						"end": 61,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ConditionalExpression",
+						"start": 65,
+						"end": 81,
+						"test": {
+							"type": "Identifier",
+							"start": 65,
+							"end": 66,
+							"name": "b"
+						},
+						"consequent": {
+							"type": "Identifier",
+							"start": 69,
+							"end": 70,
+							"name": "c"
+						},
+						"alternate": {
+							"type": "ArrowFunctionExpression",
+							"start": 73,
+							"end": 81,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "Identifier",
+									"start": 74,
+									"end": 75,
+									"name": "d"
+								}
+							],
+							"body": {
+								"type": "Identifier",
+								"start": 80,
+								"end": 81,
+								"name": "e"
+							}
+						}
+					},
+					"alternate": {
+						"type": "Identifier",
+						"start": 85,
+						"end": 87,
+						"name": "fn"
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 88,
+				"end": 89,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "ExpressionTag",
+				"start": 89,
+				"end": 112,
+				"expression": {
+					"type": "ConditionalExpression",
+					"start": 90,
+					"end": 111,
+					"test": {
+						"type": "Identifier",
+						"start": 90,
+						"end": 91,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "SequenceExpression",
+						"start": 95,
+						"end": 99,
+						"expressions": [
+							{
+								"type": "Identifier",
+								"start": 95,
+								"end": 96,
+								"name": "b"
+							},
+							{
+								"type": "Identifier",
+								"start": 98,
+								"end": 99,
+								"name": "c"
+							}
+						]
+					},
+					"alternate": {
+						"type": "ArrowFunctionExpression",
+						"start": 103,
+						"end": 111,
+						"id": null,
+						"expression": true,
+						"generator": false,
+						"async": false,
+						"params": [
+							{
+								"type": "Identifier",
+								"start": 104,
+								"end": 105,
+								"name": "d"
+							}
+						],
+						"body": {
+							"type": "Identifier",
+							"start": 110,
+							"end": 111,
+							"name": "e"
+						}
+					}
+				}
+			},
+			{
+				"type": "Text",
+				"start": 112,
+				"end": 114,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 114,
+				"end": 380,
+				"name": "button",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 123,
+						"end": 281,
+						"name": "onclick",
+						"value": {
+							"type": "ExpressionTag",
+							"start": 131,
+							"end": 281,
+							"expression": {
+								"type": "ArrowFunctionExpression",
+								"start": 132,
+								"end": 280,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 138,
+									"end": 280,
+									"body": [
+										{
+											"type": "SwitchStatement",
+											"start": 142,
+											"end": 277,
+											"discriminant": {
+												"type": "Identifier",
+												"start": 150,
+												"end": 151,
+												"name": "a"
+											},
+											"cases": [
+												{
+													"type": "SwitchCase",
+													"start": 158,
+													"end": 179,
+													"consequent": [
+														{
+															"type": "ExpressionStatement",
+															"start": 170,
+															"end": 179,
+															"expression": {
+																"type": "ArrowFunctionExpression",
+																"start": 170,
+																"end": 178,
+																"id": null,
+																"expression": true,
+																"generator": false,
+																"async": false,
+																"params": [
+																	{
+																		"type": "Identifier",
+																		"start": 171,
+																		"end": 172,
+																		"name": "c"
+																	}
+																],
+																"body": {
+																	"type": "Identifier",
+																	"start": 177,
+																	"end": 178,
+																	"name": "d"
+																}
+															}
+														}
+													],
+													"test": {
+														"type": "Identifier",
+														"start": 163,
+														"end": 164,
+														"name": "b"
+													}
+												},
+												{
+													"type": "SwitchCase",
+													"start": 183,
+													"end": 201,
+													"consequent": [],
+													"test": {
+														"type": "CallExpression",
+														"start": 188,
+														"end": 200,
+														"callee": {
+															"type": "Identifier",
+															"start": 188,
+															"end": 190,
+															"name": "fn"
+														},
+														"arguments": [
+															{
+																"type": "CallExpression",
+																"start": 191,
+																"end": 199,
+																"callee": {
+																	"type": "Identifier",
+																	"start": 191,
+																	"end": 196,
+																	"name": "async"
+																},
+																"arguments": [
+																	{
+																		"type": "Identifier",
+																		"start": 197,
+																		"end": 198,
+																		"name": "b"
+																	}
+																],
+																"optional": false
+															}
+														],
+														"optional": false
+													}
+												},
+												{
+													"type": "SwitchCase",
+													"start": 205,
+													"end": 233,
+													"consequent": [
+														{
+															"type": "ExpressionStatement",
+															"start": 224,
+															"end": 233,
+															"expression": {
+																"type": "ArrowFunctionExpression",
+																"start": 224,
+																"end": 232,
+																"id": null,
+																"expression": true,
+																"generator": false,
+																"async": false,
+																"params": [
+																	{
+																		"type": "Identifier",
+																		"start": 225,
+																		"end": 226,
+																		"name": "c"
+																	}
+																],
+																"body": {
+																	"type": "Identifier",
+																	"start": 231,
+																	"end": 232,
+																	"name": "d"
+																}
+															}
+														}
+													],
+													"test": {
+														"type": "CallExpression",
+														"start": 210,
+														"end": 218,
+														"callee": {
+															"type": "Identifier",
+															"start": 210,
+															"end": 215,
+															"name": "async"
+														},
+														"arguments": [
+															{
+																"type": "Identifier",
+																"start": 216,
+																"end": 217,
+																"name": "b"
+															}
+														],
+														"optional": false
+													}
+												},
+												{
+													"type": "SwitchCase",
+													"start": 237,
+													"end": 273,
+													"consequent": [
+														{
+															"type": "ExpressionStatement",
+															"start": 264,
+															"end": 273,
+															"expression": {
+																"type": "ArrowFunctionExpression",
+																"start": 264,
+																"end": 272,
+																"id": null,
+																"expression": true,
+																"generator": false,
+																"async": false,
+																"params": [
+																	{
+																		"type": "Identifier",
+																		"start": 265,
+																		"end": 266,
+																		"name": "d"
+																	}
+																],
+																"body": {
+																	"type": "Identifier",
+																	"start": 271,
+																	"end": 272,
+																	"name": "e"
+																}
+															}
+														}
+													],
+													"test": {
+														"type": "ConditionalExpression",
+														"start": 242,
+														"end": 258,
+														"test": {
+															"type": "Identifier",
+															"start": 242,
+															"end": 243,
+															"name": "b"
+														},
+														"consequent": {
+															"type": "Identifier",
+															"start": 246,
+															"end": 247,
+															"name": "c"
+														},
+														"alternate": {
+															"type": "ArrowFunctionExpression",
+															"start": 250,
+															"end": 258,
+															"id": null,
+															"expression": true,
+															"generator": false,
+															"async": false,
+															"params": [
+																{
+																	"type": "Identifier",
+																	"start": 251,
+																	"end": 252,
+																	"name": "d"
+																}
+															],
+															"body": {
+																"type": "Identifier",
+																"start": 257,
+																"end": 258,
+																"name": "e"
+															}
+														}
+													}
+												}
+											]
+										}
+									]
+								}
+							}
+						}
+					},
+					{
+						"type": "Attribute",
+						"start": 283,
+						"end": 363,
+						"name": "onfocus",
+						"value": {
+							"type": "ExpressionTag",
+							"start": 291,
+							"end": 363,
+							"expression": {
+								"type": "FunctionExpression",
+								"start": 292,
+								"end": 362,
+								"id": null,
+								"expression": false,
+								"generator": true,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 305,
+									"end": 362,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 309,
+											"end": 332,
+											"expression": {
+												"type": "ConditionalExpression",
+												"start": 309,
+												"end": 331,
+												"test": {
+													"type": "Identifier",
+													"start": 309,
+													"end": 310,
+													"name": "a"
+												},
+												"consequent": {
+													"type": "YieldExpression",
+													"start": 313,
+													"end": 320,
+													"delegate": false,
+													"argument": {
+														"type": "Identifier",
+														"start": 319,
+														"end": 320,
+														"name": "b"
+													}
+												},
+												"alternate": {
+													"type": "ArrowFunctionExpression",
+													"start": 323,
+													"end": 331,
+													"id": null,
+													"expression": true,
+													"generator": false,
+													"async": false,
+													"params": [
+														{
+															"type": "Identifier",
+															"start": 324,
+															"end": 325,
+															"name": "c"
+														}
+													],
+													"body": {
+														"type": "Identifier",
+														"start": 330,
+														"end": 331,
+														"name": "d"
+													}
+												}
+											}
+										},
+										{
+											"type": "ExpressionStatement",
+											"start": 335,
+											"end": 359,
+											"expression": {
+												"type": "ConditionalExpression",
+												"start": 335,
+												"end": 358,
+												"test": {
+													"type": "Identifier",
+													"start": 335,
+													"end": 336,
+													"name": "a"
+												},
+												"consequent": {
+													"type": "YieldExpression",
+													"start": 339,
+													"end": 347,
+													"delegate": true,
+													"argument": {
+														"type": "Identifier",
+														"start": 346,
+														"end": 347,
+														"name": "b"
+													}
+												},
+												"alternate": {
+													"type": "ArrowFunctionExpression",
+													"start": 350,
+													"end": 358,
+													"id": null,
+													"expression": true,
+													"generator": false,
+													"async": false,
+													"params": [
+														{
+															"type": "Identifier",
+															"start": 351,
+															"end": 352,
+															"name": "c"
+														}
+													],
+													"body": {
+														"type": "Identifier",
+														"start": 357,
+														"end": 358,
+														"name": "d"
+													}
+												}
+											}
+										}
+									]
+								}
+							}
+						}
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 365,
+							"end": 367,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 367,
+							"end": 370,
+							"expression": {
+								"type": "Identifier",
+								"start": 368,
+								"end": 369,
+								"name": "a"
+							}
+						},
+						{
+							"type": "Text",
+							"start": 370,
+							"end": 371,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 57,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 48,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 10,
+					"end": 47,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 14,
+							"end": 46,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 14,
+								"end": 35,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 16,
+										"end": 17,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 16,
+											"end": 17,
+											"name": "a"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 16,
+											"end": 17,
+											"name": "a"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 19,
+										"end": 20,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 19,
+											"end": 20,
+											"name": "b"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 19,
+											"end": 20,
+											"name": "b"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 22,
+										"end": 23,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 22,
+											"end": 23,
+											"name": "c"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 22,
+											"end": 23,
+											"name": "c"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 25,
+										"end": 26,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 25,
+											"end": 26,
+											"name": "d"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 25,
+											"end": 26,
+											"name": "d"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 28,
+										"end": 29,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 28,
+											"end": 29,
+											"name": "e"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 28,
+											"end": 29,
+											"name": "e"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 31,
+										"end": 33,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 31,
+											"end": 33,
+											"name": "fn"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 31,
+											"end": 33,
+											"name": "fn"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"init": {
+								"type": "CallExpression",
+								"start": 38,
+								"end": 46,
+								"callee": {
+									"type": "Identifier",
+									"start": 38,
+									"end": 44,
+									"name": "$props"
+								},
+								"arguments": [],
+								"optional": false
+							}
+						}
+					],
+					"kind": "let"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}

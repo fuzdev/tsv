@@ -137,8 +137,7 @@ exactly that.
 switches grammars.** Those are different lines: Svelte's `this.ts`
 (`1-parse/index.js`) recognizes the single raw value `ts` and answers "should acorn accept
 TypeScript syntax here?", while this rule asks "can tsv print this body?" — and tsv's printer
-takes the whole family, since it parses every body under the TS grammar regardless of the name
-on the tag. `module` is in the set because `type="module"` names JS: on a `<script>`,
+takes the whole family. `module` is in the set because `type="module"` names JS: on a `<script>`,
 `type` is a loading and MIME attribute, so the value it carries need not be a language at all
 — and for the same reason the set takes the **living JavaScript MIME essences** beside the
 bare names, since `text/javascript` and `application/javascript` name one language and the
@@ -961,6 +960,21 @@ and both formatters agree there.
 
 - `{#each as {}}` empty pattern — [destructure_empty](../tests/fixtures/svelte/blocks/each/destructure_empty_prettier_divergence/)
 
+## Svelte: comparisons in a `<script>` with no `lang="ts"`
+
+**◆prettier_bug.** Svelte reads a document as TypeScript only where its first `<script>` with a
+`lang` says `ts`, and as JavaScript otherwise. Prettier-plugin-svelte asks the same question for
+the template, and hands every `<script>` body to a TypeScript parser whatever its `lang`. Where the
+two grammars read one text apart, its output is then another program to Svelte, or none:
+`fn(a < b, c > (d, e))` prints as the generic call `fn(a<b, c>(d, e))`, and `x = a < b >⏎c` as
+`x = a<b>;` and a statement `c`. tsv reads the script as Svelte does and prints the comparisons, and
+in the template, where prettier reads JavaScript too, the two agree
+([expressions/no_lang_comparison](../tests/fixtures/svelte/expressions/no_lang_comparison/)).
+
+- Two comparisons in one list, the last operand in a pair it needs — [script/no_lang_comparison](../tests/fixtures/svelte/script/no_lang_comparison_prettier_divergence/)
+- The same with a pair nothing needs, which tsv drops — [script/no_lang_comparison_parens](../tests/fixtures/svelte/script/no_lang_comparison_parens_prettier_divergence/)
+- A line break behind a comparison's `>`, and one between `global` and a block — [script/no_lang_line_break](../tests/fixtures/svelte/script/no_lang_line_break_prettier_divergence/)
+
 ## Svelte: prettier inherits Svelte's parse verdict
 
 **◆design_choice** — and a divergence only by inheritance. prettier-plugin-svelte parses
@@ -971,7 +985,7 @@ over-acceptance, cataloged in
 — not a formatting choice; tsv formats the accepted document as a faithful reprint. The
 fixture pins both oracles' failures at once (`expected_svelte.json` = the parse-failure
 marker, `prettier_rejects.txt` = the plugin's throw, live-verified by rule F6) and retires
-with the parser gap: once tsv honors the document's TypeScript flag it rejects the input too,
+with the parser gap: once tsv refuses TypeScript in a JavaScript document it rejects the input too,
 and the case converts to `input_invalid_*`.
 
 - TypeScript in a component with no `lang="ts"` (script annotations, generic/typed snippet heads, typed block bindings, casts in expression tags) — `Expected token (` — [script/no_lang_typescript](../tests/fixtures/svelte/script/no_lang_typescript_svelte_prettier_divergence/)

@@ -571,7 +571,8 @@ The writer emits one module shape in every document; the canonical parsers' two 
 compare time, never stated in the table ([../../docs/conformance_svelte.md §Module dialect](../../docs/conformance_svelte.md#module-dialect)).
 A field's `vanilla_acorn` states its presence in every vanilla component the canonical parser
 accepts: `absent` for a TypeScript-only field or a decorator list, `always` for the `optional` of
-a call or a member. tsv's permissive parser accepts some components that break it.
+a call or a member. tsv's permissive parser accepts some components that break it. So does a script
+labelled TypeScript in such a component, which tsv parses by its label.
 
 ## The CLI (`npm/cli.js`)
 

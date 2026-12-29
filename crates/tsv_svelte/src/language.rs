@@ -401,8 +401,8 @@ mod tests {
         ("<script a=\"b c=d >\" lang=ts>", Some((0, true))),
     ];
 
-    /// Every parse of a document's TypeScript is handed the document's language, whichever
-    /// script names it.
+    /// A document's scripts are handed the document's language, whichever script names it, but
+    /// for one whose own label says TypeScript.
     #[test]
     fn a_documents_scripts_are_parsed_in_its_own_language() {
         for (source, dialect) in [
@@ -428,7 +428,10 @@ mod tests {
                 .into_iter()
                 .flatten()
             {
-                assert_eq!(script.content.dialect, dialect, "{source}");
+                let tag = script.span.start as usize..script.content.span.start as usize;
+                let labelled = source[tag].contains("lang=\"ts\"");
+                let expected = if labelled { Dialect::Ts } else { dialect };
+                assert_eq!(script.content.dialect, expected, "{source}");
             }
         }
     }

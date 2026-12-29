@@ -13,6 +13,7 @@ use super::scan::{
     skip_template_in_grammar, skip_trivia_in_grammar, skip_whitespace,
     skip_whitespace_and_comments,
 };
+use crate::dialect::Dialect;
 use crate::lexer::{KeywordKind, keyword_at};
 use smallvec::SmallVec;
 use tsv_lang::NESTING_LIMIT;
@@ -41,7 +42,13 @@ impl<'a> Parser<'a> {
     /// with a committing follower exists — what stands there is ungraded — so a caller with
     /// an operator reading to fall back to reads the tail speculatively
     /// (`Parser::parse_type_arguments_or_rewind`).
+    ///
+    /// `false` in JavaScript, whatever the bytes say: it has no type arguments, so a `<` behind
+    /// an operand is always the operator (`f(a < b, c > (d))` passes two comparisons).
     pub(super) fn is_type_arguments_start(&self) -> bool {
+        if self.dialect == Dialect::Js {
+            return false;
+        }
         let bytes = self.source.as_bytes();
         let lt_start = self.current.start as usize;
 
@@ -2982,7 +2989,7 @@ mod tests {
     /// Whether an operand may follow the token whose last byte is at `at`, walking from
     /// byte 0.
     fn precedes_operand_at(src: &str, at: usize) -> bool {
-        precedes_operand(
+        precedes_operand::<true>(
             src.as_bytes(),
             at,
             0,

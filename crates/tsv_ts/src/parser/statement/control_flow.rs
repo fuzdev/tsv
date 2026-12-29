@@ -624,7 +624,10 @@ impl<'a> Parser<'a> {
         // Check for 'case' or 'default'
         let test = if matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::Case)) {
             self.advance();
-            Some(self.parse_expression()?.id())
+            Some(
+                self.with_case_test_return_type(Self::parse_expression)?
+                    .id(),
+            )
         } else if matches!(
             self.current_kind(),
             TokenKind::Keyword(KeywordKind::Default)

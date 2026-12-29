@@ -383,6 +383,36 @@ impl<'a> SvelteParser<'a> {
         acorn_island_grammar(self.dialect)
     }
 
+    /// How many types the document's parses hold so far, for [`Self::scan_ends_at`].
+    #[cfg(debug_assertions)]
+    #[expect(clippy::expect_used)]
+    pub(super) fn type_count(&self) -> usize {
+        let stores = self.stores.as_deref();
+        tsv_ts::__private::type_count(
+            stores.expect("the island stores are out only while a `&Self` is held"),
+        )
+    }
+
+    /// Whether the raw scan for the end of an island the parse read whole finds the same end,
+    /// `close`.
+    ///
+    /// An island of a JavaScript document may agree by TypeScript's grammar instead where its
+    /// parse took a type, `types_before` being how many there were ahead of it: it still takes
+    /// some TypeScript (`{x as A<B> / 2}`), and a `>` closes a list there that JavaScript's
+    /// scan reads as an operator.
+    #[cfg(debug_assertions)]
+    pub(super) fn scan_ends_at(
+        &self,
+        close: usize,
+        types_before: usize,
+        scan: impl Fn(&'static OperandGrammar) -> Option<usize>,
+    ) -> bool {
+        scan(self.island_grammar()) == Some(close)
+            || (self.dialect == Dialect::Js
+                && self.type_count() > types_before
+                && scan(acorn_island_grammar(Dialect::Ts)) == Some(close))
+    }
+
     /// The depth-limit error at the current token.
     #[cold]
     #[inline(never)]

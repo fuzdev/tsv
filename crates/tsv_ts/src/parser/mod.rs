@@ -819,9 +819,10 @@ pub(crate) struct Parser<'a> {
     /// through [`Parser::arrow_return_type_barred`] against the same baseline
     /// rule as `no_in_depth` — a grouping opened *since* the `?` is a fresh
     /// expression frame where tsc passes `true` again, so only the consequent's
-    /// own depth is barred — and lifted by every body ([`Parser::with_body_frame`])
-    /// and every `yield` argument, the two places tsc resets the flag without
-    /// opening a delimiter, plus the head it commits to a signature outright
+    /// own depth is barred, and in JavaScript a `case` clause's test
+    /// ([`Parser::with_case_test_return_type`]) — and lifted by every body
+    /// ([`Parser::with_body_frame`]) and, in TypeScript, every `yield` argument, the two
+    /// places tsc resets the flag without opening a delimiter, plus the head it commits to a signature outright
     /// (`Parser::parse_arrow_or_rewind`). It survives into an arrow's concise
     /// body, the conditional's alternate and an assignment's right side, which
     /// inherit it exactly as tsc threads the parameter through those three.

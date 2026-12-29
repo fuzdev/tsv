@@ -1,0 +1,3 @@
+<script>
+	global { a }
+</script>

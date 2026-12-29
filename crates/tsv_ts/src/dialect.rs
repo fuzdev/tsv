@@ -9,8 +9,13 @@
 
 /// The language a parse reads its text in.
 ///
-/// Recorded on the parser and on the [`Program`](crate::ast::Program) it builds. **No grammar
-/// rule reads it yet**: a text parses as TypeScript under either one.
+/// Recorded on the parser and on the [`Program`](crate::ast::Program) it builds.
+///
+/// JavaScript reads as JavaScript wherever the two grammars would read one text apart: a `<`
+/// behind an operand is never a type-argument list's, the `:` behind a parenthesized head in a
+/// conditional or a `case` clause is never a return type's, and `global {` opens no
+/// declaration. **It doesn't yet refuse every TypeScript construct**: one that is no JavaScript
+/// at all (`x as T`, `let a: T`, `enum E {}`) still parses under either.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Dialect {
     /// Plain JavaScript.
@@ -47,6 +52,7 @@ impl IslandHost {
 #[cfg(test)]
 mod tests {
     use super::{Dialect, IslandHost};
+    use crate::__private::{acorn_island_grammar, operand_grammar};
     use crate::ast::AstStores;
 
     /// The program records the language its host named, whichever parse the driver keeps: the
@@ -63,6 +69,46 @@ mod tests {
                 let program =
                     crate::__private::parse_embedded(source, 0, host, &mut stores).expect(source);
                 assert_eq!(program.dialect, dialect, "{source}");
+            }
+        }
+    }
+
+    /// Every raw scan reads the `/` behind a `>` by the language: a division behind a
+    /// type-argument list, and a regex behind JavaScript's operator, in an interpolation too.
+    #[test]
+    fn a_raw_scan_reads_a_slash_behind_a_gt_by_the_dialect() {
+        for grammar_of in [operand_grammar, acorn_island_grammar] {
+            for (text, js, ts) in [("a<b> /}/g}", 9, 6), ("`${a<b> /}`/g}`}", 15, 13)] {
+                let close = |dialect| {
+                    tsv_lang::source_scan::scan_to_matching_brace(
+                        text.as_bytes(),
+                        0,
+                        text.len(),
+                        *grammar_of(dialect),
+                    )
+                };
+                assert_eq!(close(Dialect::Js), Some(js), "{text}");
+                assert_eq!(close(Dialect::Ts), Some(ts), "{text}");
+            }
+        }
+    }
+
+    /// The walk that places a `)` and a `}` reads the text ahead of them by the language too: in
+    /// JavaScript the first `/` opens a regex, whose bracket is none of the walk's.
+    #[test]
+    fn a_walk_reads_the_text_ahead_by_the_dialect() {
+        for grammar_of in [operand_grammar, acorn_island_grammar] {
+            for text in [
+                "a<b> /(/g, () => { if (c) /}/ }}",
+                "a<b> /(/g, {} / 2, /}/}",
+            ] {
+                let close = tsv_lang::source_scan::scan_to_matching_brace(
+                    text.as_bytes(),
+                    0,
+                    text.len(),
+                    *grammar_of(Dialect::Js),
+                );
+                assert_eq!(close, Some(text.len() - 1), "{text}");
             }
         }
     }

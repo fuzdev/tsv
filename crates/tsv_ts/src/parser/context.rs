@@ -2,6 +2,7 @@
 
 use super::Parser;
 use super::{Checkpoint, LtRegion};
+use crate::dialect::Dialect;
 use tsv_lang::DepthLimit;
 use tsv_lang::Error;
 
@@ -139,9 +140,9 @@ impl<'a> Parser<'a> {
     /// Run `f` as a fresh expression frame where a parenthesized arrow's return
     /// type is always allowed — where tsc passes `allowReturnTypeInArrowFunction =
     /// true`: a body ([`Parser::with_body_frame`], which pairs this with `[+In]`),
-    /// a `yield` argument, and the arrow head tsc commits to a signature outright
-    /// (`Parser::parse_arrow_or_rewind`, whose commit exists FOR this lift —
-    /// tsc's `true` reaches the arrow's body). Restored afterward, on success and
+    /// a `yield` argument ([`Parser::with_yield_argument_return_type`]), and the arrow head
+    /// tsc commits to a signature outright (`Parser::parse_arrow_or_rewind`, whose commit
+    /// exists FOR this lift — tsc's `true` reaches the arrow's body). Restored afterward, on success and
     /// error alike.
     pub(super) fn with_arrow_return_type_allowed<T>(
         &mut self,
@@ -151,6 +152,33 @@ impl<'a> Parser<'a> {
         let result = f(self);
         self.arrow_return_type_barred_at = saved;
         result
+    }
+
+    /// Run `f` as a `case` clause's test. In JavaScript the `:` behind a parenthesized head
+    /// there is the clause's own, so an arrow's return type is barred as it is in a
+    /// conditional's consequent ([`Parser::with_arrow_return_type_barred`]):
+    /// `case (a): b => c`. TypeScript reads the annotation and refuses the text.
+    pub(super) fn with_case_test_return_type<T>(
+        &mut self,
+        f: impl FnOnce(&mut Self) -> Result<T, Error>,
+    ) -> Result<T, Error> {
+        match self.dialect {
+            Dialect::Js => self.with_arrow_return_type_barred(f),
+            Dialect::Ts => f(self),
+        }
+    }
+
+    /// Run `f` as a `yield` argument, where tsc allows an arrow's return type even in a
+    /// conditional's consequent ([`Parser::with_arrow_return_type_allowed`]). JavaScript keeps
+    /// the consequent's bar: the `:` in `a ? yield (b) : c => d` is the conditional's.
+    pub(super) fn with_yield_argument_return_type<T>(
+        &mut self,
+        f: impl FnOnce(&mut Self) -> Result<T, Error>,
+    ) -> Result<T, Error> {
+        match self.dialect {
+            Dialect::Js => f(self),
+            Dialect::Ts => self.with_arrow_return_type_allowed(f),
+        }
     }
 
     /// Whether a parenthesized arrow parsed at the current token must be followed

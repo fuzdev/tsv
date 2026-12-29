@@ -169,6 +169,8 @@ impl<'a> SvelteParser<'a> {
         // Every other island is parsed to the `}` it stops at, which the brace scan then need
         // not find — unless the parse refuses it (an island holding a `/` the scan may read
         // apart from the parse among them).
+        #[cfg(debug_assertions)]
+        let types_before = self.type_count();
         if let Some(island) = self.with_island_stores(|this, stores| {
             tsv_ts::__private::parse_expression_to_brace(
                 this.source,
@@ -179,13 +181,16 @@ impl<'a> SvelteParser<'a> {
         }) {
             #[cfg(debug_assertions)]
             {
-                assert_eq!(
-                    scan_to_matching_brace(
-                        self.source.as_bytes(),
-                        expr_start,
-                        self.island_grammar()
+                assert!(
+                    self.scan_ends_at(
+                        island.close,
+                        types_before,
+                        |grammar| scan_to_matching_brace(
+                            self.source.as_bytes(),
+                            expr_start,
+                            grammar
+                        )
                     ),
-                    Some(island.close),
                     "an island parsed to its `}}` ends where the brace scan does not: {:?}",
                     &self.source[expr_start..island.close]
                 );
@@ -247,17 +252,22 @@ impl<'a> SvelteParser<'a> {
         else {
             return Ok(None);
         };
+        #[cfg(debug_assertions)]
+        let types_before = self.type_count();
         let parsed = self.parse_head_to_brace(expr_start, shape, accept)?;
         // The head ends where the bounded path's scan, which starts past the keyword, ends it.
         #[cfg(debug_assertions)]
         if let Some((_, end)) = parsed {
-            assert_eq!(
-                scan_head_to_matching_brace(
-                    self.source.as_bytes(),
-                    head_start,
-                    self.island_grammar()
+            assert!(
+                self.scan_ends_at(
+                    end - 1,
+                    types_before,
+                    |grammar| scan_head_to_matching_brace(
+                        self.source.as_bytes(),
+                        head_start,
+                        grammar
+                    )
                 ),
-                Some(end - 1),
                 "a head parsed to its `}}` ends where the head scan does not: {:?}",
                 &self.source[head_start..end]
             );
@@ -297,6 +307,8 @@ impl<'a> SvelteParser<'a> {
             self.advance_to_position(end)?;
             return Ok(Some((expression, end)));
         }
+        #[cfg(debug_assertions)]
+        let types_before = self.type_count();
         let Some(island) = self.with_island_stores(|this, stores| {
             tsv_ts::__private::parse_expression_to_brace(
                 this.source,
@@ -309,9 +321,12 @@ impl<'a> SvelteParser<'a> {
         };
         #[cfg(debug_assertions)]
         {
-            assert_eq!(
-                scan_to_matching_brace(self.source.as_bytes(), expr_start, self.island_grammar()),
-                Some(island.close),
+            assert!(
+                self.scan_ends_at(
+                    island.close,
+                    types_before,
+                    |grammar| scan_to_matching_brace(self.source.as_bytes(), expr_start, grammar)
+                ),
                 "a head parsed to its `}}` ends where the brace scan does not: {:?}",
                 &self.source[expr_start..island.close]
             );
