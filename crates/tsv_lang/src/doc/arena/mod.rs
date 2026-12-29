@@ -77,9 +77,11 @@ impl DocId {
 /// node's own [`DocId`], so two groups built by the same printer arm are two ids, and a
 /// reader keyed on one can never read the other's mode.
 ///
-/// Minted only by [`DocArena::group_with_id`] / [`DocArena::group_with_id_break`], which
-/// allocate the group it names; [`Self::doc`] is the node to place in the tree, and the
-/// readers ([`DocArena::if_break_with_id`], [`DocArena::indent_if_break`]) take the id.
+/// Minted by [`DocArena::group_with_id`] / [`DocArena::group_with_id_break`], which
+/// allocate the group it names, and by the two builders of an answer that is no group's
+/// ([`DocArena::embed_end`], and [`DocArena::closer_line_probe`], which returns the doc to place
+/// beside the id). [`Self::doc`] is otherwise the node to place in the tree, and the readers
+/// ([`DocArena::if_break_with_id`], [`DocArena::indent_if_break`]) take the id.
 /// Held as the bare index — node 0 is the prelude's empty text (`seed_prelude`), never a
 /// group — so `Option<GroupId>` is four bytes (a guarantee, through `#[repr(transparent)]`
 /// over a `NonZeroU32`) and a keyed `IfBreak` stays within [`DocNode`]'s size.
@@ -307,7 +309,9 @@ pub enum DocNode {
     /// [`DocContext::flow_break_probe`], and when it pops the arena records whether that
     /// subtree's output contained a newline — the answer
     /// [`DocContext::hold_line_after_broken_flow`] reads at the immediately following
-    /// fill. Zero-width and skipped by every measurement walk; invisible to `will_break`.
+    /// fill. Behind a [`DocArena::closer_line_probe`] it records that probe's answer under
+    /// the probe's key instead. Zero-width and skipped by every measurement walk; invisible
+    /// to `will_break`.
     FlowProbeEnd,
 
     /// A conditional-group state guarded by a probe line.
@@ -695,8 +699,10 @@ pub struct DocArena {
 /// takes no `RefCell` borrow).
 #[derive(Default)]
 struct FlowProbeState {
-    /// Output-length snapshots of the probes currently open, innermost last.
-    starts: SmallVec<[usize; 4]>,
+    /// The probes currently open, innermost last: the output length at the probed subtree's
+    /// start and, for a [`DocArena::closer_line_probe`], the node its answer is recorded
+    /// under.
+    open: SmallVec<[(usize, Option<DocId>); 4]>,
 }
 
 /// One `static_cache` slot: a static string's identity (`ptr`+`len`)

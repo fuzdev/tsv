@@ -410,24 +410,74 @@ impl DocArena {
     }
 
     /// The [`DocNode::FlowProbeEnd`] sentinel, a prelude singleton — pushed only by the render loop
-    /// behind a [`DocContext::flow_break_probe`]-flagged subtree, never by a printer.
+    /// behind a [`DocContext::flow_break_probe`]-flagged subtree or a
+    /// [`Self::closer_line_probe`], never by a printer.
     pub(in crate::doc) fn flow_probe_end_node(&self) -> DocId {
         DocId(PRELUDE_FLOW_PROBE_END)
     }
 
-    /// Open a flow probe: snapshot the output length at the probed subtree's start.
-    pub(in crate::doc) fn flow_probe_begin(&self, output_len: usize) {
-        self.flow_probe.borrow_mut().starts.push(output_len);
+    /// Wrap `doc` so that the render records whether it broke onto a last line whose first
+    /// character is a closing delimiter (`)`, `]`, `}`) at this node's own indent.
+    ///
+    /// The probe reads the line's text and not what printed it, so a `)` that opens the last
+    /// line of a template literal or of a comment answers yes as a call's own does. A caller
+    /// that wants the closer to be the doc's wraps a doc that ends on one.
+    ///
+    /// Returns the doc to place and the id its answer is recorded under: an
+    /// [`Self::if_break_with_id`] on the id, placed after the doc, takes its break arm exactly
+    /// when the answer is yes. The question is asked of the rendered line because no static reading of
+    /// `doc` answers it: a member chain's last `)` sits at the base indent while the chain
+    /// keeps its calls on one line, and one level in once each call takes its own.
+    ///
+    /// Measurement walks through the wrapper and reads the conditional as flat, so the probe
+    /// moves no layout decision of `doc`'s.
+    ///
+    /// The id names a node between the probe and `doc`, allocated for it alone, since `doc` may
+    /// be a keyed group that records a mode of its own. It isn't the probe's node because the
+    /// render loop would have to keep that node's id live to open the probe, which costs every
+    /// document instructions, the ones without a probe included.
+    pub fn closer_line_probe(&self, doc: DocId) -> (DocId, GroupId) {
+        let key = self.with_context(doc, DocContext::default());
+        let probe = self.with_context(key, DocContext::default().with_closer_line_probe(true));
+        (probe, GroupId::of(key))
     }
 
-    /// Close the innermost flow probe, recording whether its subtree emitted a newline.
-    pub(in crate::doc) fn flow_probe_finish(&self, output: &str) {
-        if let Some(start) = self.flow_probe.borrow_mut().starts.pop() {
-            self.flow_probe_broke
-                .set(output.as_bytes()[start.min(output.len())..].contains(&b'\n'));
-            #[cfg(debug_assertions)]
-            self.flow_probe_fresh.set(true);
+    /// Open a flow probe: snapshot the output length at the probed subtree's start. `key` is
+    /// the node a [`Self::closer_line_probe`] answers under, `None` for a
+    /// [`DocContext::flow_break_probe`].
+    pub(in crate::doc) fn flow_probe_begin(&self, output_len: usize, key: Option<DocId>) {
+        self.flow_probe.borrow_mut().open.push((output_len, key));
+    }
+
+    /// Whether the innermost open probe is a [`Self::closer_line_probe`].
+    pub(in crate::doc) fn flow_probe_is_keyed(&self) -> bool {
+        matches!(self.flow_probe.borrow().open.last(), Some((_, Some(_))))
+    }
+
+    /// Close the innermost flow probe, recording whether its subtree emitted a newline — for a
+    /// [`Self::closer_line_probe`], under its key, whether it did and `closer_led` holds of
+    /// the output's last line.
+    pub(in crate::doc) fn flow_probe_finish(
+        &self,
+        output: &str,
+        closer_led: impl FnOnce() -> bool,
+    ) {
+        let Some((start, key)) = self.flow_probe.borrow_mut().open.pop() else {
+            return;
+        };
+        let broke = output.as_bytes()[start.min(output.len())..].contains(&b'\n');
+        if let Some(node) = key {
+            let mode = if broke && closer_led() {
+                Mode::Break
+            } else {
+                Mode::Flat
+            };
+            self.record_keyed_group(node, mode);
+            return;
         }
+        self.flow_probe_broke.set(broke);
+        #[cfg(debug_assertions)]
+        self.flow_probe_fresh.set(true);
     }
 
     /// The most recently completed flow probe's answer, consumed by the paired

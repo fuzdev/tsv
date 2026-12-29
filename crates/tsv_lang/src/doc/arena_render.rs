@@ -1125,6 +1125,15 @@ fn shed_host_separator<P: RenderPolicy>(
                     None => return,
                 }
             }
+            // The end of the head expression a closer-line probe watches: its answer is due
+            // before the conditional behind it is resolved.
+            DocNode::FlowProbeEnd if arena.flow_probe_is_keyed() => {
+                close_flow_probe(arena, output, next.indent(), ctx.render);
+                match commands.pop() {
+                    Some(n) => next = n,
+                    None => return,
+                }
+            }
             // The host's own break: the embed end already made it.
             DocNode::Line(_) => return,
             DocNode::Text(t) => {
@@ -1549,15 +1558,18 @@ fn render_doc_core<P: RenderPolicy>(
             DocNode::WithContext { doc, context } => {
                 let inner_doc = *doc;
 
-                if context.flow_break_probe() && policy.tracking_suffix() {
+                let keyed_probe = context.closer_line_probe();
+                if (keyed_probe || context.flow_break_probe()) && policy.tracking_suffix() {
                     // Open a flow probe around this subtree: the sentinel pushed BELOW the
                     // inner doc pops after the whole subtree has rendered and records
                     // whether it emitted a newline — the answer the immediately following
                     // `hold_line_after_broken_flow` fill reads. Suffix-flush renders skip
                     // probes entirely (no flagged doc renders there, and state written
-                    // out of order would go stale).
+                    // out of order would go stale). A closer-line probe records its answer
+                    // under the node it wraps: reading `cmd.doc` here would keep it live
+                    // through the loop.
                     commands.push(cmd.with_doc(arena.flow_probe_end_node()));
-                    arena.flow_probe_begin(output.len());
+                    arena.flow_probe_begin(output.len(), keyed_probe.then_some(inner_doc));
                 }
 
                 // A hold-flagged LINE — the leading boundary of the held inline-sibling wrap
@@ -1682,7 +1694,7 @@ fn render_doc_core<P: RenderPolicy>(
             DocNode::FlowProbeEnd => {
                 // Close the innermost flow probe: record whether the probed subtree —
                 // whose commands all popped before this sentinel — emitted a newline.
-                arena.flow_probe_finish(output);
+                close_flow_probe(arena, output, cmd.indent(), ctx.render);
             }
 
             DocNode::GatedState { contents, .. } => {
@@ -1796,6 +1808,30 @@ pub(super) fn render_single_doc_inner(
 /// reaches is one slice of it (the deepest over four app corpora is 14 levels).
 /// Deeper runs chunk through it rather than falling back to a per-level push.
 const INDENT_RUN: &str = "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t";
+
+/// Close the innermost flow probe at the end of its subtree, whose command had `indent`.
+///
+/// ⚠️ **Outlined for the render loop, which calls it once per probe.** Inlined there, the closer
+/// check's string work costs every document instructions, the ones with no probe included. That
+/// win shows only while the loop also keeps no `cmd.doc` live to open a probe
+/// ([`DocArena::closer_line_probe`]'s key): either one alone measures as no change.
+#[cold]
+#[inline(never)]
+fn close_flow_probe(arena: &DocArena, output: &str, indent: RenderIndent, render: &RenderConfig) {
+    arena.flow_probe_finish(output, || {
+        last_line_opens_with_closer(output, indent, render)
+    });
+}
+
+/// Whether `output`'s last line is indented to exactly `indent` and opens with a closing
+/// delimiter there — a [`DocArena::closer_line_probe`]'s question.
+fn last_line_opens_with_closer(output: &str, indent: RenderIndent, render: &RenderConfig) -> bool {
+    let line = output.rsplit('\n').next().unwrap_or(output);
+    let mut lead = String::new();
+    write_indentation(&mut lead, indent, render);
+    line.strip_prefix(lead.as_str())
+        .is_some_and(|rest| rest.starts_with([')', ']', '}']))
+}
 
 pub(super) fn write_indentation(output: &mut String, indent: RenderIndent, render: &RenderConfig) {
     let levels = indent.tabs();
@@ -2123,6 +2159,103 @@ mod column_arithmetic_tests {
                 assert_indent_agrees(RenderIndent::level(level).aligned(align), &tab);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod closer_line_probe_tests {
+    use super::arena_print_doc;
+    use crate::doc::arena::{DocArena, DocId};
+
+    /// `{value as x}`, the clause on the value's last line where the probe says it opens with
+    /// a closer, else on a line of its own once the value broke.
+    fn head(d: &DocArena, value: DocId) -> DocId {
+        let (probed, probe) = d.closer_line_probe(value);
+        let group = d.group_with_id(probed);
+        let hug = d.text(" as x");
+        let own_line = d.concat(&[d.hardline(), d.text("as x")]);
+        let broken = d.if_break_with_id(hug, own_line, probe);
+        d.concat(&[
+            d.text("{"),
+            group.doc(),
+            d.if_break_with_id(broken, hug, group),
+            d.text("}"),
+        ])
+    }
+
+    /// `open⏎\tx⏎close`.
+    fn broken_list(d: &DocArena, open: &'static str, close: &'static str) -> DocId {
+        d.concat(&[
+            d.text(open),
+            d.indent(d.concat(&[d.hardline(), d.text("x")])),
+            d.hardline(),
+            d.text(close),
+        ])
+    }
+
+    #[test]
+    fn a_last_line_opening_with_a_closer_at_the_nodes_indent_is_continued() {
+        let d = DocArena::new();
+        assert_eq!(
+            arena_print_doc(&d, head(&d, broken_list(&d, "a(", ")"))),
+            "{a(\n\tx\n) as x}"
+        );
+        assert_eq!(
+            arena_print_doc(&d, head(&d, broken_list(&d, "a([", "], 1)"))),
+            "{a([\n\tx\n], 1) as x}"
+        );
+        let nested = d.concat(&[
+            d.text("b"),
+            d.indent(d.concat(&[d.hardline(), head(&d, broken_list(&d, "a(", ")"))])),
+        ]);
+        assert_eq!(arena_print_doc(&d, nested), "b\n\t{a(\n\t\tx\n\t) as x}");
+    }
+
+    #[test]
+    fn any_other_last_line_is_not() {
+        let d = DocArena::new();
+        // A closer one indent in, as a chain broken one call per line leaves it.
+        let chain = d.concat(&[
+            d.text("a"),
+            d.indent(d.concat(&[d.hardline(), broken_list(&d, ".b(", ")")])),
+        ]);
+        assert_eq!(
+            arena_print_doc(&d, head(&d, chain)),
+            "{a\n\t.b(\n\t\tx\n\t)\nas x}"
+        );
+        // Content at the node's indent.
+        let content = d.concat(&[d.text("a"), d.hardline(), d.text("b)")]);
+        assert_eq!(arena_print_doc(&d, head(&d, content)), "{a\nb)\nas x}");
+        // A closer that opens its line, in content that broke no line of its own.
+        let (probed, probe) = d.closer_line_probe(d.text(")"));
+        let answer = d.if_break_with_id(d.text(" yes"), d.text(" no"), probe);
+        let unbroken = d.concat(&[d.text("a"), d.hardline(), probed, answer]);
+        assert_eq!(arena_print_doc(&d, unbroken), "a\n) no");
+        // No break at all: the group's flat arm answers.
+        assert_eq!(arena_print_doc(&d, head(&d, d.text(")"))), "{) as x}");
+    }
+
+    #[test]
+    fn a_probed_groups_own_mode_is_kept_apart() {
+        let d = DocArena::new();
+        // The group breaks, and its last line opens with content: the group reads as broken
+        // and the probe answers no.
+        let content = d.concat(&[d.text("a"), d.hardline(), d.text("b")]);
+        let group = d.group_with_id(content);
+        let (probed, probe) = d.closer_line_probe(group.doc());
+        let of_group = d.if_break_with_id(d.text(" broke"), d.text(" flat"), group);
+        let of_probe = d.if_break_with_id(d.text(" yes"), d.text(" no"), probe);
+        let doc = d.concat(&[probed, of_group, of_probe]);
+        assert_eq!(arena_print_doc(&d, doc), "a\nb broke no");
+    }
+
+    #[test]
+    fn each_probe_answers_for_its_own_node() {
+        let d = DocArena::new();
+        let first = head(&d, broken_list(&d, "a(", ")"));
+        let content = d.concat(&[d.text("a"), d.hardline(), d.text("b")]);
+        let both = d.concat(&[first, head(&d, content)]);
+        assert_eq!(arena_print_doc(&d, both), "{a(\n\tx\n) as x}{a\nb\nas x}");
     }
 }
 

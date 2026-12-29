@@ -110,7 +110,8 @@
 //!   already holds text, where the renderer needs an empty one: nothing here reaches
 //!   backwards.
 //! - **Keyed groups and flow probes.** The renderer clears the arena's keyed-group map
-//!   on entry and records keyed groups and embed ends into it; the map is read only
+//!   on entry and records keyed groups, embed ends and closer-line probes into it; the map is
+//!   read only
 //!   while a render is running — by `IfBreak`, `IndentIfBreak`, the embed-end shed and
 //!   the line-suffix flush's edge classifier — and the next render clears it first. The
 //!   walk refuses every writer and every node those readers start from (the classifier
@@ -717,6 +718,7 @@ mod tests {
             DocContext::default().with_glued_atom(true),
             DocContext::default().with_flow_break_probe(true),
             DocContext::default().with_hold_line_after_broken_flow(true),
+            DocContext::default().with_closer_line_probe(true),
         ];
         let mut refused = vec![
             ("newline text", a.text_pooled("a\nb")),

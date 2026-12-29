@@ -88,18 +88,25 @@ pub(super) struct AwaitPieces {
 /// content. Every yes arm has that hole and it long predates the list; it is left alone
 /// rather than papered over, since `hug` cannot tell "my delimiter broke" from "my group was
 /// broken for me" (the head group is the same group either way).
-/// TODO: a per-kind static verdict cannot separate those; distinguishing them needs the
-/// expression's own delimiter break to carry its own group, at which point the arms below
-/// become an `if_break` on it. No fixture pins the hole on purpose — `input.svelte` must be
-/// idempotent, so one could only bake the hugged form in as canonical.
+/// TODO: a per-kind static verdict cannot separate those. The rendered last line can, and a head
+/// that ends on a call this answers no for is already asked that way
+/// ([`DocArena::closer_line_probe`](tsv_lang::doc::arena::DocArena::closer_line_probe)): a line
+/// ending `*/ fn(aa)` opens with no closer. Asking it of the yes arms too would close the hole
+/// for the heads [`Printer::build_block_head`] builds, at the cost of moving their hugged forms;
+/// the `{#each}` key asks this verdict with no probe around it. No fixture pins the hole on
+/// purpose — `input.svelte` must be idempotent, so one could only bake the hugged form in as
+/// canonical.
 /// `CommentBoundPair` is deliberately **absent** for that reason and no other: its parens are
 /// unconditional, but the flat-cast-under-a-multi-line-comment shape is the one this
 /// codebase already pins (`svelte/blocks/head_jsdoc_cast_multiline_comment_prettier_divergence`),
 /// so adding it would move a committed shape to fix a rarer one.
 ///
-/// False for a binary/logical chain (ends on an operand), a multi-segment member chain (a
-/// `.method(...)` segment, not a bare `)`), a sequence (its `)` is glued to the last operand
-/// one indent in, not at base), and an `as` / `satisfies` cast (ends on the type).
+/// False for a binary/logical chain (ends on an operand), a sequence (its `)` is glued to the
+/// last operand one indent in, not at base), and an `as` / `satisfies` cast (ends on the type).
+///
+/// False too for a call whose callee holds a call: its `)` is at base while the chain keeps its
+/// calls on one line, and one indent in once each call takes its own, which only the render
+/// knows. A block head asks the rendered line instead ([`ends_on_a_call`]).
 fn ends_at_base_closer(view: AstView<'_>, expr: &tsv_ts::ast::Expression) -> bool {
     use tsv_ts::ast::ArrowFunctionBody;
     use tsv_ts::ast::ExpressionKind as E;
@@ -141,6 +148,29 @@ fn ends_at_base_closer(view: AstView<'_>, expr: &tsv_ts::ast::Expression) -> boo
         E::TSTypeAssertion(t) => ends_at_base_closer(view, view.expr(t.expression)),
         E::TSNonNullExpression(t) => ends_at_base_closer(view, view.expr(t.expression)),
         _ => false,
+    }
+}
+
+/// Whether the last token of `expr` is a call's or `new`'s, read through the wrappers
+/// [`ends_at_base_closer`] is transparent to: where that answers no, the head's last line is
+/// its own closer at base when the call's arguments broke and its chain did not
+/// (`a.b().map((x) => {⏎…⏎}) as y`). The rendered line answers which
+/// ([`DocArena::closer_line_probe`](tsv_lang::doc::arena::DocArena::closer_line_probe)), by its
+/// first character alone: the last line of a template literal or a comment that opens with a
+/// closer at the tag's indent is continued too.
+fn ends_on_a_call(view: AstView<'_>, expr: &tsv_ts::ast::Expression) -> bool {
+    use tsv_ts::ast::ExpressionKind as E;
+    let mut e = expr;
+    // A loop down the spine, not a recursion, as `ends_at_base_closer`'s.
+    loop {
+        e = match &e.kind {
+            E::CallExpression(_) | E::NewExpression(_) => return true,
+            E::UnaryExpression(u) => view.expr(u.argument),
+            E::AwaitExpression(a) => view.expr(a.argument),
+            E::TSTypeAssertion(t) => view.expr(t.expression),
+            E::TSNonNullExpression(t) => view.expr(t.expression),
+            _ => return false,
+        };
     }
 }
 
@@ -390,8 +420,8 @@ impl<'a> Printer<'a> {
 
     /// The shared head tail: wrap a head so its closing `}`, with the optional ` as …` /
     /// ` then …` / ` catch …` `clause` ahead of it, dangles on its own line at the tag's base
-    /// indent when the head wraps — unless the content's last line already ends there on its own
-    /// closer.
+    /// indent when the head wraps — unless the content's last line already starts there with its
+    /// own closer, which the clause and `}` then continue (`}) as item}`).
     ///
     /// **This is where the head expression and the clause are ordered.** The expression's group
     /// is measured with the clause behind it, as far as the clause's first possible break, so an
@@ -406,8 +436,9 @@ impl<'a> Printer<'a> {
     /// already-built expression doc (the `{#each}` degenerate index/key form passes a concat of
     /// the expression plus its tail, so `head.doc` and `expr` are distinct) plus the freeze and
     /// trailing-line-comment verdicts; `expr` is the head expression, used only for
-    /// the [`ends_at_base_closer`] classification. `can_wrap` stays caller-computed — its sources
-    /// differ across builders and several reuse it afterward for the body-drop.
+    /// the [`ends_at_base_closer`] and [`ends_on_a_call`] classifications. `can_wrap` stays
+    /// caller-computed — its sources differ across builders and several reuse it afterward for
+    /// the body-drop.
     ///
     /// When `can_wrap` is set (the same condition under which the expression is allowed to
     /// break), the head is grouped so the trailing break — and thus `}` — drops to its own line
@@ -495,23 +526,35 @@ impl<'a> Printer<'a> {
                     None => d.concat(&[open_doc, d.group(expr_doc), close]),
                 }
             } else {
-                // Binary chain / member chain / etc.: the clause + closer drop to their
-                // own line at the tag's base indent when the head wraps (`expr⏎as item}`,
-                // `expr⏎}`); when it fits they hug inline (`expr as item}`).
+                // Binary chain / member chain broken one call per line / etc.: the clause +
+                // closer drop to their own line at the tag's base indent when the head wraps
+                // (`expr⏎as item}`, `expr⏎}`); when it fits they hug inline (`expr as item}`).
                 //
                 // The dangle keys on the expression's own group. That group's `fits()`
                 // counts the trailing clause + closer (they sit in rest-commands / resolve
                 // flat during the fits test) as far as the clause can break, so the head breaks
                 // at the right boundary.
-                let head_group = d.group_with_id(expr_doc);
+                //
+                // A chain of calls that broke inside its last arguments ends on their closer
+                // at base, and the clause + closer continue that line as they do the hug's. The
+                // probe reads the rendered line, so any text that opens it with a closer counts
+                // ([`ends_on_a_call`]).
+                // The probe is the head's content, so its answer is in before the tail reads it.
+                let closer_probe = (!layout.opens_own_line() && ends_on_a_call(self.view, expr))
+                    .then(|| d.closer_line_probe(expr_doc));
+                let head_group =
+                    d.group_with_id(closer_probe.map_or(expr_doc, |(probed, _)| probed));
                 let hardline = d.hardline();
-                let (break_tail, flat_tail) = match clause {
+                let (own_line_tail, flat_tail) = match clause {
                     Some(c) => {
                         let space = d.text(" ");
                         (d.concat(&[hardline, c]), d.concat(&[space, c]))
                     }
                     None => (hardline, d.empty()),
                 };
+                let break_tail = closer_probe.map_or(own_line_tail, |(_, probe)| {
+                    d.if_break_with_id(flat_tail, own_line_tail, probe)
+                });
                 let dangle = d.if_break_with_id(break_tail, flat_tail, head_group);
                 d.concat(&[open_doc, head_group.doc(), dangle, close])
             }

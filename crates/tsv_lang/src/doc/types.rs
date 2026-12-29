@@ -28,7 +28,7 @@ pub struct DocContext {
 //
 // This pins the cost **here**, natively, where a field would be added. `WithContext`'s payload is
 // `DocId` + this struct = 6 B, comfortably under wasm32's 16 B budget with room for the enum tag.
-// The layout flags are one packed `u16` (11 bits free), so a new flag is size-free until the
+// The layout flags are one packed `u16` (10 bits free), so a new flag is size-free until the
 // seventeenth; only a new *field* can move this number, and it has ~10 B of slack before the
 // wasm32 `DocNode` assert blows.
 //
@@ -46,6 +46,7 @@ impl DocContext {
     const GLUED_ATOM: u16 = 1 << 2;
     const FLOW_BREAK_PROBE: u16 = 1 << 3;
     const HOLD_LINE_AFTER_BROKEN_FLOW: u16 = 1 << 4;
+    const CLOSER_LINE_PROBE: u16 = 1 << 5;
 
     /// Whether any layout flag is set — a context for which this is `false` does nothing.
     #[inline]
@@ -256,6 +257,24 @@ impl DocContext {
     #[must_use]
     pub const fn with_hold_line_after_broken_flow(self, on: bool) -> Self {
         self.with_flag(Self::HOLD_LINE_AFTER_BROKEN_FLOW, on)
+    }
+
+    /// When set, rendering this node records, under the node's own id, whether its subtree
+    /// broke onto a last line whose text opens with a closing delimiter at the node's own indent —
+    /// what [`super::arena::DocArena::closer_line_probe`], the one builder that sets it,
+    /// hands its reader. It shares [`Self::flow_break_probe`]'s sentinel and, like it, is
+    /// invisible to measurement.
+    #[inline]
+    #[must_use]
+    pub(super) const fn closer_line_probe(&self) -> bool {
+        self.flag(Self::CLOSER_LINE_PROBE)
+    }
+
+    /// Returns `self` with [`Self::closer_line_probe`] set to `on`.
+    #[inline]
+    #[must_use]
+    pub(super) const fn with_closer_line_probe(self, on: bool) -> Self {
+        self.with_flag(Self::CLOSER_LINE_PROBE, on)
     }
 }
 
