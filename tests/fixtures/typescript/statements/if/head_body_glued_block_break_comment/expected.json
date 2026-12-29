@@ -1,0 +1,1058 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 844,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A block glued to the body below the `)` keeps the break",
+			"start": 10,
+			"end": 68
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 79,
+			"end": 86
+		},
+		{
+			"type": "Line",
+			"value": " Consequent, else-if and alternate",
+			"start": 95,
+			"end": 131
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 142,
+			"end": 149
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 171,
+			"end": 178
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 193,
+			"end": 200
+		},
+		{
+			"type": "Line",
+			"value": " Alternate after a block",
+			"start": 209,
+			"end": 235
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 264,
+			"end": 271
+		},
+		{
+			"type": "Line",
+			"value": " Alternate below a comment ahead of `else`",
+			"start": 280,
+			"end": 324
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 347,
+			"end": 352
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 361,
+			"end": 369
+		},
+		{
+			"type": "Line",
+			"value": " JSDoc cast",
+			"start": 378,
+			"end": 391
+		},
+		{
+			"type": "Block",
+			"value": "* @type {T} ",
+			"start": 402,
+			"end": 418
+		},
+		{
+			"type": "Block",
+			"value": "* @type {T} ",
+			"start": 436,
+			"end": 452
+		},
+		{
+			"type": "Line",
+			"value": " The body's own kinds",
+			"start": 466,
+			"end": 489
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 500,
+			"end": 507
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 525,
+			"end": 532
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 561,
+			"end": 568
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 583,
+			"end": 590
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 611,
+			"end": 618
+		},
+		{
+			"type": "Line",
+			"value": " Nested",
+			"start": 647,
+			"end": 656
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 677,
+			"end": 684
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 715,
+			"end": 722
+		},
+		{
+			"type": "Line",
+			"value": " Control - on the header's line the block stays there",
+			"start": 736,
+			"end": 791
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 800,
+			"end": 807
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 820,
+			"end": 827
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 843,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 834,
+			"body": [
+				{
+					"type": "IfStatement",
+					"start": 70,
+					"end": 92,
+					"test": {
+						"type": "Identifier",
+						"start": 74,
+						"end": 75,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 87,
+						"end": 92,
+						"expression": {
+							"type": "CallExpression",
+							"start": 87,
+							"end": 91,
+							"callee": {
+								"type": "Identifier",
+								"start": 87,
+								"end": 89,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 79,
+								"end": 86
+							}
+						]
+					},
+					"alternate": null,
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A block glued to the body below the `)` keeps the break",
+							"start": 10,
+							"end": 68
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 133,
+					"end": 206,
+					"test": {
+						"type": "Identifier",
+						"start": 137,
+						"end": 138,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 150,
+						"end": 155,
+						"expression": {
+							"type": "CallExpression",
+							"start": 150,
+							"end": 154,
+							"callee": {
+								"type": "Identifier",
+								"start": 150,
+								"end": 152,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 142,
+								"end": 149
+							}
+						]
+					},
+					"alternate": {
+						"type": "IfStatement",
+						"start": 162,
+						"end": 206,
+						"test": {
+							"type": "Identifier",
+							"start": 166,
+							"end": 167,
+							"name": "b"
+						},
+						"consequent": {
+							"type": "ExpressionStatement",
+							"start": 179,
+							"end": 184,
+							"expression": {
+								"type": "CallExpression",
+								"start": 179,
+								"end": 183,
+								"callee": {
+									"type": "Identifier",
+									"start": 179,
+									"end": 181,
+									"name": "fn"
+								},
+								"arguments": [],
+								"optional": false
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c ",
+									"start": 171,
+									"end": 178
+								}
+							]
+						},
+						"alternate": {
+							"type": "ExpressionStatement",
+							"start": 201,
+							"end": 206,
+							"expression": {
+								"type": "CallExpression",
+								"start": 201,
+								"end": 205,
+								"callee": {
+									"type": "Identifier",
+									"start": 201,
+									"end": 203,
+									"name": "fn"
+								},
+								"arguments": [],
+								"optional": false
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c ",
+									"start": 193,
+									"end": 200
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Consequent, else-if and alternate",
+							"start": 95,
+							"end": 131
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 237,
+					"end": 277,
+					"test": {
+						"type": "Identifier",
+						"start": 241,
+						"end": 242,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "BlockStatement",
+						"start": 244,
+						"end": 256,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 248,
+								"end": 253,
+								"expression": {
+									"type": "CallExpression",
+									"start": 248,
+									"end": 252,
+									"callee": {
+										"type": "Identifier",
+										"start": 248,
+										"end": 250,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"alternate": {
+						"type": "ExpressionStatement",
+						"start": 272,
+						"end": 277,
+						"expression": {
+							"type": "CallExpression",
+							"start": 272,
+							"end": 276,
+							"callee": {
+								"type": "Identifier",
+								"start": 272,
+								"end": 274,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 264,
+								"end": 271
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Alternate after a block",
+							"start": 209,
+							"end": 235
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 326,
+					"end": 375,
+					"test": {
+						"type": "Identifier",
+						"start": 330,
+						"end": 331,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "BlockStatement",
+						"start": 333,
+						"end": 345,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 337,
+								"end": 342,
+								"expression": {
+									"type": "CallExpression",
+									"start": 337,
+									"end": 341,
+									"callee": {
+										"type": "Identifier",
+										"start": 337,
+										"end": 339,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"alternate": {
+						"type": "ExpressionStatement",
+						"start": 370,
+						"end": 375,
+						"expression": {
+							"type": "CallExpression",
+							"start": 370,
+							"end": 374,
+							"callee": {
+								"type": "Identifier",
+								"start": 370,
+								"end": 372,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Line",
+								"value": " c1",
+								"start": 347,
+								"end": 352
+							},
+							{
+								"type": "Block",
+								"value": " c2 ",
+								"start": 361,
+								"end": 369
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Alternate below a comment ahead of `else`",
+							"start": 280,
+							"end": 324
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 393,
+					"end": 463,
+					"test": {
+						"type": "Identifier",
+						"start": 397,
+						"end": 398,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 419,
+						"end": 427,
+						"expression": {
+							"type": "CallExpression",
+							"start": 419,
+							"end": 426,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 419,
+								"end": 424,
+								"object": {
+									"type": "Identifier",
+									"start": 420,
+									"end": 421,
+									"name": "b"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 423,
+									"end": 424,
+									"name": "c"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": "* @type {T} ",
+								"start": 402,
+								"end": 418
+							}
+						]
+					},
+					"alternate": {
+						"type": "ExpressionStatement",
+						"start": 453,
+						"end": 463,
+						"expression": {
+							"type": "AssignmentExpression",
+							"start": 453,
+							"end": 462,
+							"operator": "=",
+							"left": {
+								"type": "MemberExpression",
+								"start": 453,
+								"end": 458,
+								"object": {
+									"type": "Identifier",
+									"start": 454,
+									"end": 455,
+									"name": "b"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 457,
+									"end": 458,
+									"name": "c"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"right": {
+								"type": "Literal",
+								"start": 461,
+								"end": 462,
+								"value": 1,
+								"raw": "1"
+							}
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": "* @type {T} ",
+								"start": 436,
+								"end": 452
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " JSDoc cast",
+							"start": 378,
+							"end": 391
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 491,
+					"end": 514,
+					"test": {
+						"type": "Identifier",
+						"start": 495,
+						"end": 496,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 508,
+						"end": 514,
+						"expression": {
+							"type": "AssignmentExpression",
+							"start": 508,
+							"end": 513,
+							"operator": "=",
+							"left": {
+								"type": "Identifier",
+								"start": 508,
+								"end": 509,
+								"name": "b"
+							},
+							"right": {
+								"type": "Literal",
+								"start": 512,
+								"end": 513,
+								"value": 1,
+								"raw": "1"
+							}
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 500,
+								"end": 507
+							}
+						]
+					},
+					"alternate": null,
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The body's own kinds",
+							"start": 466,
+							"end": 489
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 516,
+					"end": 550,
+					"test": {
+						"type": "Identifier",
+						"start": 520,
+						"end": 521,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 533,
+						"end": 550,
+						"expression": {
+							"type": "ConditionalExpression",
+							"start": 533,
+							"end": 549,
+							"test": {
+								"type": "Identifier",
+								"start": 533,
+								"end": 534,
+								"name": "b"
+							},
+							"consequent": {
+								"type": "CallExpression",
+								"start": 537,
+								"end": 541,
+								"callee": {
+									"type": "Identifier",
+									"start": 537,
+									"end": 539,
+									"name": "fn"
+								},
+								"arguments": [],
+								"optional": false
+							},
+							"alternate": {
+								"type": "CallExpression",
+								"start": 544,
+								"end": 549,
+								"callee": {
+									"type": "Identifier",
+									"start": 544,
+									"end": 547,
+									"name": "fn2"
+								},
+								"arguments": [],
+								"optional": false
+							}
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 525,
+								"end": 532
+							}
+						]
+					},
+					"alternate": null
+				},
+				{
+					"type": "IfStatement",
+					"start": 552,
+					"end": 572,
+					"test": {
+						"type": "Identifier",
+						"start": 556,
+						"end": 557,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 569,
+						"end": 572,
+						"expression": {
+							"type": "UnaryExpression",
+							"start": 569,
+							"end": 571,
+							"operator": "!",
+							"prefix": true,
+							"argument": {
+								"type": "Identifier",
+								"start": 570,
+								"end": 571,
+								"name": "b"
+							}
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 561,
+								"end": 568
+							}
+						]
+					},
+					"alternate": null
+				},
+				{
+					"type": "IfStatement",
+					"start": 574,
+					"end": 600,
+					"test": {
+						"type": "Identifier",
+						"start": 578,
+						"end": 579,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 591,
+						"end": 600,
+						"expression": {
+							"type": "ArrowFunctionExpression",
+							"start": 591,
+							"end": 599,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "Identifier",
+									"start": 592,
+									"end": 593,
+									"name": "b"
+								}
+							],
+							"body": {
+								"type": "Identifier",
+								"start": 598,
+								"end": 599,
+								"name": "b"
+							}
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 583,
+								"end": 590
+							}
+						]
+					},
+					"alternate": null
+				},
+				{
+					"type": "IfStatement",
+					"start": 602,
+					"end": 644,
+					"test": {
+						"type": "Identifier",
+						"start": 606,
+						"end": 607,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 619,
+						"end": 644,
+						"expression": {
+							"type": "CallExpression",
+							"start": 619,
+							"end": 643,
+							"callee": {
+								"type": "ArrowFunctionExpression",
+								"start": 620,
+								"end": 640,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 626,
+									"end": 640,
+									"body": [
+										{
+											"type": "ExpressionStatement",
+											"start": 631,
+											"end": 636,
+											"expression": {
+												"type": "CallExpression",
+												"start": 631,
+												"end": 635,
+												"callee": {
+													"type": "Identifier",
+													"start": 631,
+													"end": 633,
+													"name": "fn"
+												},
+												"arguments": [],
+												"optional": false
+											}
+										}
+									]
+								}
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 611,
+								"end": 618
+							}
+						]
+					},
+					"alternate": null
+				},
+				{
+					"type": "IfStatement",
+					"start": 658,
+					"end": 690,
+					"test": {
+						"type": "Identifier",
+						"start": 662,
+						"end": 663,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "IfStatement",
+						"start": 667,
+						"end": 690,
+						"test": {
+							"type": "Identifier",
+							"start": 671,
+							"end": 672,
+							"name": "b"
+						},
+						"consequent": {
+							"type": "ExpressionStatement",
+							"start": 685,
+							"end": 690,
+							"expression": {
+								"type": "CallExpression",
+								"start": 685,
+								"end": 689,
+								"callee": {
+									"type": "Identifier",
+									"start": 685,
+									"end": 687,
+									"name": "fn"
+								},
+								"arguments": [],
+								"optional": false
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c ",
+									"start": 677,
+									"end": 684
+								}
+							]
+						},
+						"alternate": null
+					},
+					"alternate": null,
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Nested",
+							"start": 647,
+							"end": 656
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 692,
+					"end": 733,
+					"expression": {
+						"type": "CallExpression",
+						"start": 692,
+						"end": 732,
+						"callee": {
+							"type": "Identifier",
+							"start": 692,
+							"end": 694,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "ArrowFunctionExpression",
+								"start": 695,
+								"end": 731,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 701,
+									"end": 731,
+									"body": [
+										{
+											"type": "IfStatement",
+											"start": 705,
+											"end": 728,
+											"test": {
+												"type": "Identifier",
+												"start": 709,
+												"end": 710,
+												"name": "a"
+											},
+											"consequent": {
+												"type": "ExpressionStatement",
+												"start": 723,
+												"end": 728,
+												"expression": {
+													"type": "CallExpression",
+													"start": 723,
+													"end": 727,
+													"callee": {
+														"type": "Identifier",
+														"start": 723,
+														"end": 725,
+														"name": "fn"
+													},
+													"arguments": [],
+													"optional": false
+												},
+												"leadingComments": [
+													{
+														"type": "Block",
+														"value": " c ",
+														"start": 715,
+														"end": 722
+													}
+												]
+											},
+											"alternate": null
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "IfStatement",
+					"start": 793,
+					"end": 833,
+					"test": {
+						"type": "Identifier",
+						"start": 797,
+						"end": 798,
+						"name": "a",
+						"trailingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 800,
+								"end": 807
+							}
+						]
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 808,
+						"end": 813,
+						"expression": {
+							"type": "CallExpression",
+							"start": 808,
+							"end": 812,
+							"callee": {
+								"type": "Identifier",
+								"start": 808,
+								"end": 810,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						}
+					},
+					"alternate": {
+						"type": "ExpressionStatement",
+						"start": 828,
+						"end": 833,
+						"expression": {
+							"type": "CallExpression",
+							"start": 828,
+							"end": 832,
+							"callee": {
+								"type": "Identifier",
+								"start": 828,
+								"end": 830,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 820,
+								"end": 827
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Control - on the header's line the block stays there",
+							"start": 736,
+							"end": 791
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}

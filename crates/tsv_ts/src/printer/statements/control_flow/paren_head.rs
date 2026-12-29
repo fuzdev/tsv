@@ -201,7 +201,8 @@ impl<'a> Printer<'a> {
             // A non-block body takes `adjustClause` (`group(indent([line, clause]))`), as
             // an `if` consequent and an `else` alternate do: on the `do`'s line when it
             // fits flat, dropped below it and indented when it breaks.
-            smallvec![d.text("do"), d.group(d.indent_line(body_doc))]
+            let clause = self.indented_clause_doc(do_end, body_start, body_doc);
+            smallvec![d.text("do"), d.group(clause)]
         } else {
             smallvec![d.text("do "), body_doc]
         };

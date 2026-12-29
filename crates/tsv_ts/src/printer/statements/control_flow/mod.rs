@@ -1110,8 +1110,45 @@ impl<'a> Printer<'a> {
         } else {
             let mut parts: DocBuf = SmallVec::from_slice(head_parts);
             parts.push(d.text(")"));
-            parts.push(d.indent_line(body_doc));
+            parts.push(self.indented_clause_doc(paren_end, body_start, body_doc));
             d.group(d.concat(&parts))
+        }
+    }
+
+    /// A **non-block** body behind its anchor (`)`, `do`, `else`), for a gap with no comment
+    /// of its own to emit: prettier's `adjustClause`, `indent([line, clause])`. The caller
+    /// supplies the enclosing group, and the `line` is a space when that group fits.
+    ///
+    /// "No comment to emit" is not "no comment on the page". A block the author glued to the
+    /// body is OWNED: the body's own doc prints it, so every gap query on the **to emit**
+    /// axis reports the gap empty, [`Self::header_to_body_gap_breaks`] included. Below the
+    /// anchor it still keeps the author's break, as an un-owned one does
+    /// (`if (a)⏎↹/* c */ b();`), so the `line` becomes a hardline there — prettier's
+    /// `shouldPrintLeadingHardline`, which asks about the body's first leading comment. A
+    /// JSDoc cast is the everyday spelling (`if (a)⏎↹/** @type {T} */ (b).c();`). On the
+    /// anchor's line the `line` collapses, whatever break the author left behind the comment.
+    ///
+    /// ⚠️ Read off the doc, not off the source alone: the break is kept only where the
+    /// comment is the first thing the body PRINTS. Its owner is the innermost node its token
+    /// begins, so a pair a node above that one adds opens ahead of the comment
+    /// (`/* c */ b, d` → `(/* c */ b, d)`), and the comment is then inside the body on the
+    /// next pass, with no break to keep. A multi-line block needs no hardline of its own: its
+    /// interior breaks the group.
+    fn indented_clause_doc(&self, gap_start: u32, body_start: u32, body_doc: DocId) -> DocId {
+        let d = self.d();
+        let own_line_comment = self
+            .comments_on_page_between(gap_start, body_start)
+            .next()
+            .filter(|c| !self.is_same_line(gap_start, c.span.start));
+        let Some(comment) = own_line_comment else {
+            return d.indent_line(body_doc);
+        };
+        let opens_on_comment =
+            d.leading_comment_break(body_doc, self.source).first_comment == Some(comment.span);
+        if opens_on_comment {
+            d.indent(d.concat(&[d.hardline(), body_doc]))
+        } else {
+            d.indent_line(body_doc)
         }
     }
 

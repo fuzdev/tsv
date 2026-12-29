@@ -1,0 +1,758 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 588,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " For - a block glued to the body below the `)` keeps the break",
+			"start": 10,
+			"end": 74
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 87,
+			"end": 94
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 132,
+			"end": 139
+		},
+		{
+			"type": "Line",
+			"value": " For - JSDoc cast",
+			"start": 148,
+			"end": 167
+		},
+		{
+			"type": "Block",
+			"value": "* @type {T} ",
+			"start": 180,
+			"end": 196
+		},
+		{
+			"type": "Line",
+			"value": " For-in",
+			"start": 208,
+			"end": 217
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 240,
+			"end": 247
+		},
+		{
+			"type": "Line",
+			"value": " For-of",
+			"start": 256,
+			"end": 265
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 288,
+			"end": 295
+		},
+		{
+			"type": "Block",
+			"value": "* @type {T} ",
+			"start": 324,
+			"end": 340
+		},
+		{
+			"type": "Line",
+			"value": " For-await",
+			"start": 352,
+			"end": 364
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 410,
+			"end": 417
+		},
+		{
+			"type": "Line",
+			"value": " Control - on the header's line the block stays there",
+			"start": 430,
+			"end": 485
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 496,
+			"end": 503
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 530,
+			"end": 537
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 564,
+			"end": 571
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 587,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 578,
+			"body": [
+				{
+					"type": "ForStatement",
+					"start": 76,
+					"end": 100,
+					"init": null,
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 95,
+						"end": 100,
+						"expression": {
+							"type": "CallExpression",
+							"start": 95,
+							"end": 99,
+							"callee": {
+								"type": "Identifier",
+								"start": 95,
+								"end": 97,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 87,
+								"end": 94
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " For - a block glued to the body below the `)` keeps the break",
+							"start": 10,
+							"end": 74
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 102,
+					"end": 145,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 107,
+						"end": 116,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 111,
+								"end": 116,
+								"id": {
+									"type": "Identifier",
+									"start": 111,
+									"end": 112,
+									"name": "i"
+								},
+								"init": {
+									"type": "Literal",
+									"start": 115,
+									"end": 116,
+									"value": 0,
+									"raw": "0"
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": {
+						"type": "BinaryExpression",
+						"start": 118,
+						"end": 123,
+						"left": {
+							"type": "Identifier",
+							"start": 118,
+							"end": 119,
+							"name": "i"
+						},
+						"operator": "<",
+						"right": {
+							"type": "Literal",
+							"start": 122,
+							"end": 123,
+							"value": 2,
+							"raw": "2"
+						}
+					},
+					"update": {
+						"type": "UpdateExpression",
+						"start": 125,
+						"end": 128,
+						"operator": "++",
+						"prefix": false,
+						"argument": {
+							"type": "Identifier",
+							"start": 125,
+							"end": 126,
+							"name": "i"
+						}
+					},
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 140,
+						"end": 145,
+						"expression": {
+							"type": "CallExpression",
+							"start": 140,
+							"end": 144,
+							"callee": {
+								"type": "Identifier",
+								"start": 140,
+								"end": 142,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 132,
+								"end": 139
+							}
+						]
+					}
+				},
+				{
+					"type": "ForStatement",
+					"start": 169,
+					"end": 205,
+					"init": null,
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 197,
+						"end": 205,
+						"expression": {
+							"type": "CallExpression",
+							"start": 197,
+							"end": 204,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 197,
+								"end": 202,
+								"object": {
+									"type": "Identifier",
+									"start": 198,
+									"end": 199,
+									"name": "b"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 201,
+									"end": 202,
+									"name": "c"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": "* @type {T} ",
+								"start": 180,
+								"end": 196
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " For - JSDoc cast",
+							"start": 148,
+							"end": 167
+						}
+					]
+				},
+				{
+					"type": "ForInStatement",
+					"start": 219,
+					"end": 253,
+					"left": {
+						"type": "VariableDeclaration",
+						"start": 224,
+						"end": 231,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 230,
+								"end": 231,
+								"id": {
+									"type": "Identifier",
+									"start": 230,
+									"end": 231,
+									"name": "k"
+								},
+								"init": null
+							}
+						],
+						"kind": "const"
+					},
+					"right": {
+						"type": "Identifier",
+						"start": 235,
+						"end": 236,
+						"name": "o"
+					},
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 248,
+						"end": 253,
+						"expression": {
+							"type": "CallExpression",
+							"start": 248,
+							"end": 252,
+							"callee": {
+								"type": "Identifier",
+								"start": 248,
+								"end": 250,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 240,
+								"end": 247
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " For-in",
+							"start": 208,
+							"end": 217
+						}
+					]
+				},
+				{
+					"type": "ForOfStatement",
+					"start": 267,
+					"end": 301,
+					"await": false,
+					"left": {
+						"type": "VariableDeclaration",
+						"start": 272,
+						"end": 279,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 278,
+								"end": 279,
+								"id": {
+									"type": "Identifier",
+									"start": 278,
+									"end": 279,
+									"name": "k"
+								},
+								"init": null
+							}
+						],
+						"kind": "const"
+					},
+					"right": {
+						"type": "Identifier",
+						"start": 283,
+						"end": 284,
+						"name": "o"
+					},
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 296,
+						"end": 301,
+						"expression": {
+							"type": "CallExpression",
+							"start": 296,
+							"end": 300,
+							"callee": {
+								"type": "Identifier",
+								"start": 296,
+								"end": 298,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 288,
+								"end": 295
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " For-of",
+							"start": 256,
+							"end": 265
+						}
+					]
+				},
+				{
+					"type": "ForOfStatement",
+					"start": 303,
+					"end": 349,
+					"await": false,
+					"left": {
+						"type": "VariableDeclaration",
+						"start": 308,
+						"end": 315,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 314,
+								"end": 315,
+								"id": {
+									"type": "Identifier",
+									"start": 314,
+									"end": 315,
+									"name": "k"
+								},
+								"init": null
+							}
+						],
+						"kind": "const"
+					},
+					"right": {
+						"type": "Identifier",
+						"start": 319,
+						"end": 320,
+						"name": "o"
+					},
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 341,
+						"end": 349,
+						"expression": {
+							"type": "CallExpression",
+							"start": 341,
+							"end": 348,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 341,
+								"end": 346,
+								"object": {
+									"type": "Identifier",
+									"start": 342,
+									"end": 343,
+									"name": "b"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 345,
+									"end": 346,
+									"name": "c"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": "* @type {T} ",
+								"start": 324,
+								"end": 340
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 366,
+					"end": 427,
+					"expression": {
+						"type": "ArrowFunctionExpression",
+						"start": 366,
+						"end": 426,
+						"id": null,
+						"expression": false,
+						"generator": false,
+						"async": true,
+						"params": [],
+						"body": {
+							"type": "BlockStatement",
+							"start": 378,
+							"end": 426,
+							"body": [
+								{
+									"type": "ForOfStatement",
+									"start": 382,
+									"end": 423,
+									"await": true,
+									"left": {
+										"type": "VariableDeclaration",
+										"start": 393,
+										"end": 400,
+										"declarations": [
+											{
+												"type": "VariableDeclarator",
+												"start": 399,
+												"end": 400,
+												"id": {
+													"type": "Identifier",
+													"start": 399,
+													"end": 400,
+													"name": "k"
+												},
+												"init": null
+											}
+										],
+										"kind": "const"
+									},
+									"right": {
+										"type": "Identifier",
+										"start": 404,
+										"end": 405,
+										"name": "o"
+									},
+									"body": {
+										"type": "ExpressionStatement",
+										"start": 418,
+										"end": 423,
+										"expression": {
+											"type": "CallExpression",
+											"start": 418,
+											"end": 422,
+											"callee": {
+												"type": "Identifier",
+												"start": 418,
+												"end": 420,
+												"name": "fn"
+											},
+											"arguments": [],
+											"optional": false
+										},
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 410,
+												"end": 417
+											}
+										]
+									}
+								}
+							]
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " For-await",
+							"start": 352,
+							"end": 364
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 487,
+					"end": 509,
+					"init": null,
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 504,
+						"end": 509,
+						"expression": {
+							"type": "CallExpression",
+							"start": 504,
+							"end": 508,
+							"callee": {
+								"type": "Identifier",
+								"start": 504,
+								"end": 506,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 496,
+								"end": 503
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Control - on the header's line the block stays there",
+							"start": 430,
+							"end": 485
+						}
+					]
+				},
+				{
+					"type": "ForInStatement",
+					"start": 511,
+					"end": 543,
+					"left": {
+						"type": "VariableDeclaration",
+						"start": 516,
+						"end": 523,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 522,
+								"end": 523,
+								"id": {
+									"type": "Identifier",
+									"start": 522,
+									"end": 523,
+									"name": "k"
+								},
+								"init": null
+							}
+						],
+						"kind": "const"
+					},
+					"right": {
+						"type": "Identifier",
+						"start": 527,
+						"end": 528,
+						"name": "o",
+						"trailingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 530,
+								"end": 537
+							}
+						]
+					},
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 538,
+						"end": 543,
+						"expression": {
+							"type": "CallExpression",
+							"start": 538,
+							"end": 542,
+							"callee": {
+								"type": "Identifier",
+								"start": 538,
+								"end": 540,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						}
+					}
+				},
+				{
+					"type": "ForOfStatement",
+					"start": 545,
+					"end": 577,
+					"await": false,
+					"left": {
+						"type": "VariableDeclaration",
+						"start": 550,
+						"end": 557,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 556,
+								"end": 557,
+								"id": {
+									"type": "Identifier",
+									"start": 556,
+									"end": 557,
+									"name": "k"
+								},
+								"init": null
+							}
+						],
+						"kind": "const"
+					},
+					"right": {
+						"type": "Identifier",
+						"start": 561,
+						"end": 562,
+						"name": "o",
+						"trailingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 564,
+								"end": 571
+							}
+						]
+					},
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 572,
+						"end": 577,
+						"expression": {
+							"type": "CallExpression",
+							"start": 572,
+							"end": 576,
+							"callee": {
+								"type": "Identifier",
+								"start": 572,
+								"end": 574,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						}
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}

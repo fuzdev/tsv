@@ -1,0 +1,383 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 393,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " While - a block glued to the body below the `)` keeps the break",
+			"start": 10,
+			"end": 76
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 90,
+			"end": 97
+		},
+		{
+			"type": "Line",
+			"value": " While - JSDoc cast",
+			"start": 106,
+			"end": 127
+		},
+		{
+			"type": "Block",
+			"value": "* @type {T} ",
+			"start": 141,
+			"end": 157
+		},
+		{
+			"type": "Line",
+			"value": " Do",
+			"start": 169,
+			"end": 174
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 181,
+			"end": 188
+		},
+		{
+			"type": "Line",
+			"value": " Do - JSDoc cast",
+			"start": 209,
+			"end": 227
+		},
+		{
+			"type": "Block",
+			"value": "* @type {T} ",
+			"start": 234,
+			"end": 250
+		},
+		{
+			"type": "Line",
+			"value": " Control - on the head's line the block stays there",
+			"start": 274,
+			"end": 327
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 339,
+			"end": 346
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 357,
+			"end": 364
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 392,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 383,
+			"body": [
+				{
+					"type": "WhileStatement",
+					"start": 78,
+					"end": 103,
+					"test": {
+						"type": "Identifier",
+						"start": 85,
+						"end": 86,
+						"name": "a"
+					},
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 98,
+						"end": 103,
+						"expression": {
+							"type": "CallExpression",
+							"start": 98,
+							"end": 102,
+							"callee": {
+								"type": "Identifier",
+								"start": 98,
+								"end": 100,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 90,
+								"end": 97
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " While - a block glued to the body below the `)` keeps the break",
+							"start": 10,
+							"end": 76
+						}
+					]
+				},
+				{
+					"type": "WhileStatement",
+					"start": 129,
+					"end": 166,
+					"test": {
+						"type": "Identifier",
+						"start": 136,
+						"end": 137,
+						"name": "a"
+					},
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 158,
+						"end": 166,
+						"expression": {
+							"type": "CallExpression",
+							"start": 158,
+							"end": 165,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 158,
+								"end": 163,
+								"object": {
+									"type": "Identifier",
+									"start": 159,
+									"end": 160,
+									"name": "b"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 162,
+									"end": 163,
+									"name": "c"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": "* @type {T} ",
+								"start": 141,
+								"end": 157
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " While - JSDoc cast",
+							"start": 106,
+							"end": 127
+						}
+					]
+				},
+				{
+					"type": "DoWhileStatement",
+					"start": 176,
+					"end": 206,
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 189,
+						"end": 194,
+						"expression": {
+							"type": "CallExpression",
+							"start": 189,
+							"end": 193,
+							"callee": {
+								"type": "Identifier",
+								"start": 189,
+								"end": 191,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 181,
+								"end": 188
+							}
+						]
+					},
+					"test": {
+						"type": "Identifier",
+						"start": 203,
+						"end": 204,
+						"name": "a"
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Do",
+							"start": 169,
+							"end": 174
+						}
+					]
+				},
+				{
+					"type": "DoWhileStatement",
+					"start": 229,
+					"end": 271,
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 251,
+						"end": 259,
+						"expression": {
+							"type": "CallExpression",
+							"start": 251,
+							"end": 258,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 251,
+								"end": 256,
+								"object": {
+									"type": "Identifier",
+									"start": 252,
+									"end": 253,
+									"name": "b"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 255,
+									"end": 256,
+									"name": "c"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": "* @type {T} ",
+								"start": 234,
+								"end": 250
+							}
+						]
+					},
+					"test": {
+						"type": "Identifier",
+						"start": 268,
+						"end": 269,
+						"name": "a"
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Do - JSDoc cast",
+							"start": 209,
+							"end": 227
+						}
+					]
+				},
+				{
+					"type": "WhileStatement",
+					"start": 329,
+					"end": 352,
+					"test": {
+						"type": "Identifier",
+						"start": 336,
+						"end": 337,
+						"name": "a",
+						"trailingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 339,
+								"end": 346
+							}
+						]
+					},
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 347,
+						"end": 352,
+						"expression": {
+							"type": "CallExpression",
+							"start": 347,
+							"end": 351,
+							"callee": {
+								"type": "Identifier",
+								"start": 347,
+								"end": 349,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Control - on the head's line the block stays there",
+							"start": 274,
+							"end": 327
+						}
+					]
+				},
+				{
+					"type": "DoWhileStatement",
+					"start": 354,
+					"end": 382,
+					"body": {
+						"type": "ExpressionStatement",
+						"start": 365,
+						"end": 370,
+						"expression": {
+							"type": "CallExpression",
+							"start": 365,
+							"end": 369,
+							"callee": {
+								"type": "Identifier",
+								"start": 365,
+								"end": 367,
+								"name": "fn"
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c ",
+								"start": 357,
+								"end": 364
+							}
+						]
+					},
+					"test": {
+						"type": "Identifier",
+						"start": 379,
+						"end": 380,
+						"name": "a"
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}

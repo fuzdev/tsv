@@ -1,0 +1,225 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 205,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " The body's first operand takes a pair: the comment stays inside it, on the header's line",
+			"start": 10,
+			"end": 101
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 111,
+			"end": 118
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 135,
+			"end": 142
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 175,
+			"end": 182
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 204,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 195,
+			"body": [
+				{
+					"type": "IfStatement",
+					"start": 103,
+					"end": 125,
+					"test": {
+						"type": "Identifier",
+						"start": 107,
+						"end": 108,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 110,
+						"end": 125,
+						"expression": {
+							"type": "SequenceExpression",
+							"start": 119,
+							"end": 123,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 119,
+									"end": 120,
+									"name": "b"
+								},
+								{
+									"type": "Identifier",
+									"start": 122,
+									"end": 123,
+									"name": "d"
+								}
+							],
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c ",
+									"start": 111,
+									"end": 118
+								}
+							]
+						}
+					},
+					"alternate": null,
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The body's first operand takes a pair: the comment stays inside it, on the header's line",
+							"start": 10,
+							"end": 101
+						}
+					]
+				},
+				{
+					"type": "IfStatement",
+					"start": 127,
+					"end": 156,
+					"test": {
+						"type": "Identifier",
+						"start": 131,
+						"end": 132,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 134,
+						"end": 156,
+						"expression": {
+							"type": "LogicalExpression",
+							"start": 134,
+							"end": 155,
+							"left": {
+								"type": "LogicalExpression",
+								"start": 143,
+								"end": 149,
+								"left": {
+									"type": "Identifier",
+									"start": 143,
+									"end": 144,
+									"name": "b"
+								},
+								"operator": "&&",
+								"right": {
+									"type": "Identifier",
+									"start": 148,
+									"end": 149,
+									"name": "d"
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c ",
+										"start": 135,
+										"end": 142
+									}
+								]
+							},
+							"operator": "||",
+							"right": {
+								"type": "Identifier",
+								"start": 154,
+								"end": 155,
+								"name": "e"
+							}
+						}
+					},
+					"alternate": null
+				},
+				{
+					"type": "IfStatement",
+					"start": 158,
+					"end": 194,
+					"test": {
+						"type": "Identifier",
+						"start": 162,
+						"end": 163,
+						"name": "a"
+					},
+					"consequent": {
+						"type": "ExpressionStatement",
+						"start": 165,
+						"end": 167,
+						"expression": {
+							"type": "Identifier",
+							"start": 165,
+							"end": 166,
+							"name": "b"
+						}
+					},
+					"alternate": {
+						"type": "ExpressionStatement",
+						"start": 174,
+						"end": 194,
+						"expression": {
+							"type": "BinaryExpression",
+							"start": 174,
+							"end": 193,
+							"left": {
+								"type": "BinaryExpression",
+								"start": 183,
+								"end": 188,
+								"left": {
+									"type": "Identifier",
+									"start": 183,
+									"end": 184,
+									"name": "d"
+								},
+								"operator": "%",
+								"right": {
+									"type": "Identifier",
+									"start": 187,
+									"end": 188,
+									"name": "e"
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c ",
+										"start": 175,
+										"end": 182
+									}
+								]
+							},
+							"operator": "*",
+							"right": {
+								"type": "Identifier",
+								"start": 192,
+								"end": 193,
+								"name": "f"
+							}
+						}
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}

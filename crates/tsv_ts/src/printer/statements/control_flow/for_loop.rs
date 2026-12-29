@@ -183,7 +183,7 @@ impl<'a> Printer<'a> {
                 // enclosing for-in/for-of group (see `build_for_in_of_statement_with_body_doc`)
                 // breaks on overflow, dropping the body to its own indented line;
                 // when it fits, `line` is a space → `for (x of y) stmt;`.
-                parts.push(d.indent_line(body_doc));
+                parts.push(self.indented_clause_doc(paren_end, body_start, body_doc));
             }
             return;
         }
@@ -258,13 +258,12 @@ impl<'a> Printer<'a> {
             // the outer group breaks and the body drops to its own indented line;
             // the inner header group still decides its own flat/break, so a
             // width-only overflow keeps the header flat (matching Prettier).
-            let body_doc = self.build_statement_head_doc(
-                self.get_for_header_end(stmt, span, parens),
-                body,
-                body_ctx,
-                || self.build_statement_doc(body, body_ctx),
-            );
-            d.group(d.concat(&[header_doc, d.indent_line(body_doc)]))
+            let header_end = self.get_for_header_end(stmt, span, parens);
+            let body_doc = self.build_statement_head_doc(header_end, body, body_ctx, || {
+                self.build_statement_doc(body, body_ctx)
+            });
+            let clause = self.indented_clause_doc(header_end, body.span().start, body_doc);
+            d.group(d.concat(&[header_doc, clause]))
         }
     }
 
@@ -1981,7 +1980,10 @@ impl<'a> Printer<'a> {
             } else if is_block_body {
                 (d.concat(&[d.text(" "), body_doc]), false)
             } else {
-                (d.indent_line(body_doc), true)
+                (
+                    self.indented_clause_doc(header_end, body_start, body_doc),
+                    true,
+                )
             };
 
             parts.push(tail);

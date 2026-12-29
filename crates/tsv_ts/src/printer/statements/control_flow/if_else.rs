@@ -28,12 +28,19 @@ impl<'a> Printer<'a> {
     /// when it fits and breaks to `else⏎↹g(…);` when it doesn't — the same soft-line layout the
     /// consequent uses (see `build_adjust_clause_with_comments`), never a bare hardline. The
     /// caller emits the bare `else` (no trailing space); the leading `line` supplies the
-    /// separator when flat.
-    fn build_else_adjust_clause(&self, alternate: &Statement, ctx: StatementContext) -> DocId {
-        let d = self.d();
+    /// separator when flat, and a block glued to the clause below the `else` keeps its break
+    /// ([`Self::indented_clause_doc`], which reads the gap from `else_end`).
+    fn build_else_adjust_clause(
+        &self,
+        alternate: &Statement,
+        else_end: u32,
+        ctx: StatementContext,
+    ) -> DocId {
         // One indent wrap; nothing continues after the alternate, so its tail falls
         // through to whatever flushes the if's own position.
-        d.group(d.indent_line(self.build_statement_doc(alternate, ctx.clause_body(false, true))))
+        let clause = self.build_statement_doc(alternate, ctx.clause_body(false, true));
+        self.d()
+            .group(self.indented_clause_doc(else_end, alternate.span().start, clause))
     }
 
     /// The doc for one BRANCH of an `if` — a consequent or an alternate. A block body expands
@@ -135,11 +142,13 @@ impl<'a> Printer<'a> {
     /// `else⏎↹clause` otherwise. `leading_space` prefixes
     /// ` else` — set when `else` abuts a preceding `}` on the same line (`} else …`), cleared
     /// when it starts its own line after a `hardline`. (EmptyStatement and comment-bearing
-    /// alternates are handled by the callers, not here.)
+    /// alternates are handled by the callers, not here.) `else_end` is the keyword's end, or
+    /// the alternate's own start where no keyword was located.
     fn append_else_keyword_body(
         &self,
         parts: &mut DocBuf,
         alternate: &Statement,
+        else_end: u32,
         leading_space: bool,
         ctx: StatementContext,
     ) {
@@ -150,7 +159,7 @@ impl<'a> Printer<'a> {
             parts.push(self.build_branch_statement_doc(alternate, ctx.clause_body(false, false)));
         } else {
             parts.push(d.text(if leading_space { " else" } else { "else" }));
-            parts.push(self.build_else_adjust_clause(alternate, ctx));
+            parts.push(self.build_else_adjust_clause(alternate, else_end, ctx));
         }
     }
 
@@ -197,7 +206,8 @@ impl<'a> Printer<'a> {
         {
             self.append_else_gap_and_body(parts, alternate, else_end, leading_space, ctx);
         } else {
-            self.append_else_keyword_body(parts, alternate, leading_space, ctx);
+            let else_end = else_end.unwrap_or(alt_start);
+            self.append_else_keyword_body(parts, alternate, else_end, leading_space, ctx);
         }
     }
 
