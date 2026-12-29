@@ -1,0 +1,584 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 658,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A comment in a stripped shell below a parenthesized sequence's last operand prints once,",
+			"start": 20,
+			"end": 111
+		},
+		{
+			"type": "Line",
+			"value": " inside the pair that sequence keeps: an assignment clause, the shell ending a binary chain.",
+			"start": 113,
+			"end": 207
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 239,
+			"end": 244
+		},
+		{
+			"type": "Line",
+			"value": " A declarator.",
+			"start": 273,
+			"end": 289
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 325,
+			"end": 330
+		},
+		{
+			"type": "Line",
+			"value": " A sequence clause's operand.",
+			"start": 359,
+			"end": 390
+		},
+		{
+			"type": "Line",
+			"value": " c3",
+			"start": 421,
+			"end": 426
+		},
+		{
+			"type": "Line",
+			"value": " At the end of a deeper sequence.",
+			"start": 455,
+			"end": 490
+		},
+		{
+			"type": "Line",
+			"value": " c4",
+			"start": 522,
+			"end": 527
+		},
+		{
+			"type": "Line",
+			"value": " An own-line block.",
+			"start": 556,
+			"end": 577
+		},
+		{
+			"type": "Block",
+			"value": " c5 ",
+			"start": 613,
+			"end": 621
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 657,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 648,
+			"body": [
+				{
+					"type": "ForStatement",
+					"start": 209,
+					"end": 270,
+					"init": {
+						"type": "AssignmentExpression",
+						"start": 217,
+						"end": 249,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 217,
+							"end": 218,
+							"name": "k"
+						},
+						"right": {
+							"type": "SequenceExpression",
+							"start": 230,
+							"end": 238,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 230,
+									"end": 231,
+									"name": "b"
+								},
+								{
+									"type": "BinaryExpression",
+									"start": 233,
+									"end": 238,
+									"left": {
+										"type": "Identifier",
+										"start": 233,
+										"end": 234,
+										"name": "x"
+									},
+									"operator": "+",
+									"right": {
+										"type": "Identifier",
+										"start": 237,
+										"end": 238,
+										"name": "a"
+									}
+								}
+							],
+							"trailingComments": [
+								{
+									"type": "Line",
+									"value": " c1",
+									"start": 239,
+									"end": 244
+								}
+							]
+						}
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 258,
+						"end": 270,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 262,
+								"end": 267,
+								"expression": {
+									"type": "CallExpression",
+									"start": 262,
+									"end": 266,
+									"callee": {
+										"type": "Identifier",
+										"start": 262,
+										"end": 264,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A comment in a stripped shell below a parenthesized sequence's last operand prints once,",
+							"start": 20,
+							"end": 111
+						},
+						{
+							"type": "Line",
+							"value": " inside the pair that sequence keeps: an assignment clause, the shell ending a binary chain.",
+							"start": 113,
+							"end": 207
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 291,
+					"end": 356,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 299,
+						"end": 335,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 303,
+								"end": 335,
+								"id": {
+									"type": "Identifier",
+									"start": 303,
+									"end": 304,
+									"name": "k"
+								},
+								"init": {
+									"type": "SequenceExpression",
+									"start": 316,
+									"end": 324,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 316,
+											"end": 317,
+											"name": "b"
+										},
+										{
+											"type": "BinaryExpression",
+											"start": 319,
+											"end": 324,
+											"left": {
+												"type": "Identifier",
+												"start": 319,
+												"end": 320,
+												"name": "x"
+											},
+											"operator": "+",
+											"right": {
+												"type": "Identifier",
+												"start": 323,
+												"end": 324,
+												"name": "a"
+											}
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c2",
+											"start": 325,
+											"end": 330
+										}
+									]
+								}
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 344,
+						"end": 356,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 348,
+								"end": 353,
+								"expression": {
+									"type": "CallExpression",
+									"start": 348,
+									"end": 352,
+									"callee": {
+										"type": "Identifier",
+										"start": 348,
+										"end": 350,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A declarator.",
+							"start": 273,
+							"end": 289
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 392,
+					"end": 452,
+					"init": {
+						"type": "SequenceExpression",
+						"start": 400,
+						"end": 431,
+						"expressions": [
+							{
+								"type": "Identifier",
+								"start": 400,
+								"end": 401,
+								"name": "a"
+							},
+							{
+								"type": "SequenceExpression",
+								"start": 412,
+								"end": 420,
+								"expressions": [
+									{
+										"type": "Identifier",
+										"start": 412,
+										"end": 413,
+										"name": "b"
+									},
+									{
+										"type": "BinaryExpression",
+										"start": 415,
+										"end": 420,
+										"left": {
+											"type": "Identifier",
+											"start": 415,
+											"end": 416,
+											"name": "x"
+										},
+										"operator": "+",
+										"right": {
+											"type": "Identifier",
+											"start": 419,
+											"end": 420,
+											"name": "c"
+										}
+									}
+								],
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c3",
+										"start": 421,
+										"end": 426
+									}
+								]
+							}
+						]
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 440,
+						"end": 452,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 444,
+								"end": 449,
+								"expression": {
+									"type": "CallExpression",
+									"start": 444,
+									"end": 448,
+									"callee": {
+										"type": "Identifier",
+										"start": 444,
+										"end": 446,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A sequence clause's operand.",
+							"start": 359,
+							"end": 390
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 492,
+					"end": 553,
+					"init": {
+						"type": "SequenceExpression",
+						"start": 500,
+						"end": 532,
+						"expressions": [
+							{
+								"type": "Identifier",
+								"start": 500,
+								"end": 501,
+								"name": "a"
+							},
+							{
+								"type": "SequenceExpression",
+								"start": 512,
+								"end": 521,
+								"expressions": [
+									{
+										"type": "Identifier",
+										"start": 512,
+										"end": 513,
+										"name": "b"
+									},
+									{
+										"type": "SequenceExpression",
+										"start": 516,
+										"end": 520,
+										"expressions": [
+											{
+												"type": "Identifier",
+												"start": 516,
+												"end": 517,
+												"name": "d"
+											},
+											{
+												"type": "Identifier",
+												"start": 519,
+												"end": 520,
+												"name": "c"
+											}
+										],
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c4",
+												"start": 522,
+												"end": 527
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 541,
+						"end": 553,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 545,
+								"end": 550,
+								"expression": {
+									"type": "CallExpression",
+									"start": 545,
+									"end": 549,
+									"callee": {
+										"type": "Identifier",
+										"start": 545,
+										"end": 547,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " At the end of a deeper sequence.",
+							"start": 455,
+							"end": 490
+						}
+					]
+				},
+				{
+					"type": "ForStatement",
+					"start": 579,
+					"end": 647,
+					"init": {
+						"type": "SequenceExpression",
+						"start": 587,
+						"end": 626,
+						"expressions": [
+							{
+								"type": "Identifier",
+								"start": 587,
+								"end": 588,
+								"name": "a"
+							},
+							{
+								"type": "SequenceExpression",
+								"start": 599,
+								"end": 608,
+								"expressions": [
+									{
+										"type": "Identifier",
+										"start": 599,
+										"end": 600,
+										"name": "b"
+									},
+									{
+										"type": "SequenceExpression",
+										"start": 603,
+										"end": 607,
+										"expressions": [
+											{
+												"type": "Identifier",
+												"start": 603,
+												"end": 604,
+												"name": "d"
+											},
+											{
+												"type": "Identifier",
+												"start": 606,
+												"end": 607,
+												"name": "c"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 635,
+						"end": 647,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 639,
+								"end": 644,
+								"expression": {
+									"type": "CallExpression",
+									"start": 639,
+									"end": 643,
+									"callee": {
+										"type": "Identifier",
+										"start": 639,
+										"end": 641,
+										"name": "fn"
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						],
+						"leadingComments": [
+							{
+								"type": "Block",
+								"value": " c5 ",
+								"start": 613,
+								"end": 621
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An own-line block.",
+							"start": 556,
+							"end": 577
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

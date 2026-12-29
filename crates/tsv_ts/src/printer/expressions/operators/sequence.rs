@@ -103,7 +103,9 @@ impl<'a> Printer<'a> {
     /// prints it BELOW them, on the shell's own line, hands the position its own gap opens
     /// at, so a `//` it will print itself does not also split the run
     /// ([`Printer::build_kept_paren_shell_doc`] — the operands settle flat on the second
-    /// pass either way, so counting it here costs the first pass its fixed point).
+    /// pass either way, so counting it here costs the first pass its fixed point). A position
+    /// ahead of the last operand's end is where the caller's gap opens: the shells from there on
+    /// are its to print, and the operands' own emitters decline them.
     pub(in crate::printer) fn build_sequence_doc_bare(
         &self,
         seq: ast::SequenceExpression,
@@ -576,9 +578,14 @@ impl<'a> Printer<'a> {
             .then(|| self.sequence_inside_run(printed_end, last_operand_end))
             .flatten();
         let last_operand_end = inside_run.map_or(last_operand_end, |run| run.start);
+        // A sequence printed bare emits nothing past its operands: from `trailing_end` on, its
+        // caller's gap prints those shells, so the operands' own emitters decline them too.
+        let caller_run = (matches!(parens, SeqParens::Bare(_)) && trailing_end < last_operand_end)
+            .then(|| Span::new(trailing_end, last_operand_end));
         let outer_claim = float_run
             .map(SeqEnvelopeRun::span)
             .or(inside_run)
+            .or(caller_run)
             .map(|run| self.claimed_right_spine_run.replace(Some(run)));
         let doc = if self
             .comments_to_emit_between(scan_start, scan_end)
