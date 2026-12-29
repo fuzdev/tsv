@@ -433,19 +433,50 @@ fn a_tail_the_printer_would_complete_stays_rejected() {
         // decides.
         "fn(a < b, () => { x: y => y }, f > (g, h));",
         "fn(a < b, () => { return (c) => c ? d : e }, f > (g, h));",
-        // The list stopped at a `.` or a `<` right behind a `)`: the shell is stripped,
-        // and the name it leaves takes the member or the list behind it. (A pair ahead of a
-        // `.` stays outside a body, so there the refusal is wider than the hazard.)
-        "fn(a < b, (c).d > (e, f));",
-        "fn(a < b, ((c)).d > (e, f));",
-        "fn(a < b, (c)\n\t.d > (e, f));",
+        // The list stopped at a `<` right behind a `)`: the shell is stripped, and the name
+        // it leaves takes the list behind it.
         "fn(a < b, (c) < d >> (e, f));",
         "fn(a < b, (c) << d, e >>> (f, g));",
         // (stripped, its `&` in a bracket)
         "fn(a < b, (c[d & e]) << f, g >>> (h, i));",
         "fn(a < b, c\n\t<< d, e >>> (f, g));",
-        // (wider than the hazard: the printer keeps this pair)
-        "fn(a < b, (c | d).e > (f, g));",
+        // The list stopped at a `.` right behind a shell, inside a block body, where the
+        // printer strips the pair it keeps elsewhere: the label's `c.d` is a type.
+        "fn(a < b, () => { x: (c).d; }, e > (f, g));",
+        "fn(a < b, () => /* k */ { x: (c.d).e; }, f > (g, h));",
+        "fn(a < b, () => { x: [(c).d]; }, e > (f, g));",
+        "fn(a < b, () => { x: `${(c).d}`; }, e > (f, g));",
+        "fn(a < b, () => { x: g[(c).d]; }, e > (f, g));",
+        "fn(a < b, () => { x: h | (c).d; }, e > (f, g));",
+        "fn(a < b, () => { x: () => (c).d; }, e > (f, g));",
+        "fn(a < b, () => { x: () => { y: (c).d; }; }, e > (f, g));",
+        "fn(a < b, () => `${() => { x: (c).d; }}`, e > (f, g));",
+        // (wider than the hazard: a pair the printer keeps)
+        "fn(a < b, () => { x: (c | d).e; }, f > (g, h));",
+        // (and one the printer moves onto the number, `(5)[0].d`)
+        "fn(a < b, () => { x: (5[0]).d; }, e > (f, g));",
+        // The list stopped at a `.` right behind a shell a type-cast comment stands ahead of,
+        // which the printer strips where the comment would print in front of it.
+        "fn(a < b, (h /** @type {T} */), (c).d, e > (f, g));",
+        "fn(a < b, h // k\n/** @type {T} */\n, (c).d, e > (f, g));",
+        "class A { /** @type {T} */ p = 1; q = fn(a < b, (c).d, e > (f, g)); }",
+        "namespace N { x = [y /** @satisfies {T} */, fn(a < b, (c).d, e > (f, g))]; }",
+        // (another comment between the cast's and the shell, so the pair is no cast)
+        "fn(a < b, /** @type {T} */ /* k */ (c).d, e > (f, g));",
+        // The list stopped at a `.` right behind a shell, behind a `<<` that leads a name alone,
+        // which tsc reads as a type parameter: some of these print as a line it rejects.
+        "fn(a << b, b < (c), (e).f > (f, g));",
+        "fn(a << b, (b()) < c, (d), (e).f > (f, g));",
+        "fn(y || a << b, (b) < c, (e).f, h > `t`);",
+        "x = [a << 1, (b) << c, (b) < c, ((e)).f > (f, g)];",
+        // (wider than the hazard: this one would print as tsc reads it)
+        "fn(1 << s, (i + 1) < n, (item).size > (limit - 1) * 2);",
+        "fn((a << b), (b) < c, (e).f > (f, g));",
+        "fn((a << b), g(h < k), (b) < c, (e).f > (f, g));",
+        // (the list the name itself opens)
+        "fn(a << b < c, (d), ((e)).f, h > `t`);",
+        "fn(a << b, () => { h; }, (b) < c, (e).f > (f, g));",
+        "fn(a << b, g((b) < c, (e).f > (f, g)));",
         // The list stopped at a `[` or a `<` past a line break, which the printer folds.
         "fn(a < b, c\n\t[d] > (e, f));",
         "fn(a < b, c\n\t<d>, e > (f, g));",
@@ -456,9 +487,257 @@ fn a_tail_the_printer_would_complete_stays_rejected() {
     }
     // The fixture's first line, with the message its `tsv_rejects.txt` pins.
     assert_eq!(
-        error("fn(a < b, (c).d > (e, f));"),
-        ("Expected '>', found '.'".to_owned(), "1:14".to_owned())
+        error("fn(a < b, (c) < d >> (e, f));"),
+        ("Expected '>', found '<'".to_owned(), "1:15".to_owned())
     );
+}
+
+/// The printer keeps the pair around a member's object between the two comparisons, so a list
+/// that stopped at the `.` behind one is comparisons in the source and in the output.
+#[test]
+fn a_member_of_a_kept_pair_is_not_refused() {
+    for (source, printed) in [
+        ("fn(a < b, (c).d > (e, f));", "fn(a < b, (c).d > (e, f));"),
+        ("fn(a < b, ((c)).d > (e, f));", "fn(a < b, (c).d > (e, f));"),
+        (
+            "fn(a < b, (c)\n\t.d > (e, f));",
+            "fn(a < b, (c).d > (e, f));",
+        ),
+        (
+            "fn(a < b, (c | d).e > (f, g));",
+            "fn(a < b, (c | d).e > (f, g));",
+        ),
+        (
+            "fn(a < b, () => (c).d, e > (f, g));",
+            "fn(a < b, () => (c).d, e > (f, g));",
+        ),
+        // An object that is no name ends the type bare too.
+        (
+            "fn(a < b, (this).d, e > (f, g));",
+            "fn(a < b, this.d, e > (f, g));",
+        ),
+        // A block body that closed ahead of the shell, whatever it and its trivia hold.
+        (
+            "fn(a < b, () => { d; }, (c).d, e > (f, g));",
+            "fn(\n\ta < b,\n\t() => {\n\t\td;\n\t},\n\t(c).d,\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(a < '=> {', (c).d, e > (f, g));",
+            "fn(a < '=> {', (c).d, e > (f, g));",
+        ),
+        (
+            "fn(a < b /* => { */, (c).d, e > (f, g));",
+            "fn(a < b /* => { */, (c).d, e > (f, g));",
+        ),
+        // The pair the printer adds around a comparison keeps the pairs it opens on.
+        (
+            "fn(a < b, (k).z < (c).d > (f, g));",
+            "fn(a < b, ((k).z < (c).d) > (f, g));",
+        ),
+    ] {
+        assert_two_comparisons(source, printed);
+    }
+}
+
+/// A type-cast comment refuses only where it could cost the shell its pair: one directly
+/// ahead makes the pair a cast, which prints as written, and one a token owns, in an earlier
+/// statement or behind the shell is not read.
+#[test]
+fn a_cast_comment_that_leaves_the_pair_is_not_refused() {
+    for source in [
+        "check(lo < hi, /** @type {any} */ (x).y, max > (hi, lo));",
+        "fn(/** @type {T} */ a < b, (c).d, e > (f, g));",
+        "fn(/** @type {T} */ (h), a < b, (c).d, e > (f, g));",
+        "/** @type {T} */\nlet x;\nfn(a < b, (c).d, e > (f, g));",
+        "fn(a < b, (c).d, e > (f, g)); /** @type {T} */",
+        "fn(z(), a < b, (c).d, e > (f, g));\n/** @type {T} */\nlet x;\nfn(a < b, (c).d, e > (f, g));",
+        "fn(a < b, /** k */ (c).d, e > (f, g));",
+    ] {
+        assert_two_comparisons(source, source);
+    }
+}
+
+/// Behind a `<<` the printer leaves out a pair around a member's object once an earlier pair
+/// strips, but not where a plain `<` between the two opened a list of its own: the pair ends
+/// that list, and a bare `e.f` would run it on to the `>`.
+#[test]
+fn a_member_shell_behind_a_shift_ends_a_later_list() {
+    for (source, printed) in [
+        (
+            "fn(a << 1, (b) < c, (e).f > (f, g));",
+            "fn(a << 1, b < c, (e).f > (f, g));",
+        ),
+        (
+            "fn(1 << 4, (i + 1) < n, (item).size > (limit - 1) * 2);",
+            "fn(1 << 4, i + 1 < n, (item).size > (limit - 1) * 2);",
+        ),
+        (
+            "fn(a << 1, b < c, ((e)).f > (f, g));",
+            "fn(a << 1, b < c, (e).f > (f, g));",
+        ),
+        (
+            "fn(a << 1, (b * 2), b < c, ((e)).f > (f, g));",
+            "fn(a << 1, b * 2, b < c, (e).f > (f, g));",
+        ),
+        (
+            "fn(a << 1, (b) < c, (e).f, h > (f, g));",
+            "fn(a << 1, b < c, (e).f, h > (f, g));",
+        ),
+        (
+            "fn(a << 1, (this).z < k, (e).f > (f, g));",
+            "fn(a << 1, this.z < k, (e).f > (f, g));",
+        ),
+        (
+            "fn(a << 1, x = (b) < c, (e).f > (f, g));",
+            "fn(a << 1, x = b < c, (e).f > (f, g));",
+        ),
+        (
+            "fn(a << 1, (x) => (b) < c, ((e)).f > (f, g));",
+            "fn(a << 1, (x) => b < c, (e).f > (f, g));",
+        ),
+        (
+            "fn(a << 1, x ? y : (b) < c, ((e)).f > (f, g));",
+            "fn(a << 1, x ? y : b < c, (e).f > (f, g));",
+        ),
+        (
+            "fn(a << 1, ...(b) < c, ((e)).f > (f, g));",
+            "fn(a << 1, ...(b < c), (e).f > (f, g));",
+        ),
+        (
+            "function* k() { fn(a << 1, yield (b) < c, ((e)).f > (f, g)); }",
+            "function* k() {\n\tfn(a << 1, yield b < c, (e).f > (f, g));\n}",
+        ),
+        // Behind a `<<` that leads a name alone, where no list ends on such a pair, each strips.
+        (
+            "fn(a << b, (b()) < c, x = (e).f > (f, g));",
+            "fn(a << b, b() < c, x = e.f > (f, g));",
+        ),
+        (
+            "fn(a << b, (k).z < h, (k).z < (x).d > (f, g), c.d > f);",
+            "fn(a << b, (k).z < h, (k.z < x.d) > (f, g), c.d > f);",
+        ),
+        // A second `<<` closes the list the first one's `<` opened.
+        (
+            "fn(a << 1, (b) < c, d << 2, (k).z < h, (e).f > (f, g));",
+            "fn(a << 1, b < c, d << 2, k.z < h, (e).f > (f, g));",
+        ),
+        // A `<<` whose name is paired, or one closed by its own bracket.
+        (
+            "fn(a << (s), (b) < c, (e).f > (f, g));",
+            "fn(a << (s), b < c, (e).f > (f, g));",
+        ),
+        (
+            "fn([a << s], (b) < c, (e).f > (f, g));",
+            "fn([a << s], b < c, (e).f > (f, g));",
+        ),
+        // A `<<` that leads more than a name.
+        (
+            "fn(a << b.c, (b) < c, (e).f > (f, g));",
+            "fn(a << b.c, b < c, (e).f > (f, g));",
+        ),
+        (
+            "fn(a << b(), (b) < c, ((e)).f > (f, g));",
+            "fn(a << b(), b < c, (e).f > (f, g));",
+        ),
+        // A `<<` in brackets of its own leads nothing behind them.
+        (
+            "fn(a < b, [a << b], (e).f > (f, g));",
+            "fn(a < b, [a << b], (e).f > (f, g));",
+        ),
+        // Nor does one in an earlier statement of the same function.
+        (
+            "() => { q(a << b); a << b; fn(a < b, (e).f > (f, g)); };",
+            "() => {\n\tq(a << b);\n\ta << b;\n\tfn(a < b, (e).f > (f, g));\n};",
+        ),
+    ] {
+        assert_eq!(stable(source), printed);
+        assert!(!has_type_arguments(printed), "{printed}");
+    }
+    let source = "if ((a << 1, (b) < c, (e).f > (f, g))) z;";
+    assert!(!has_type_arguments(&stable(source)), "{source}");
+}
+
+/// Past a type-cast comment the pair the printer adds around a comparison opens on no pair of
+/// the author's, which the refusal above would read in the output.
+#[test]
+fn a_list_that_begins_the_source_stands_behind_no_shift() {
+    // The start of the source is no operand of a `<<`: the line reads there as it does
+    // behind another statement.
+    let source = "b < c, (e).f > (f, g);";
+    assert_eq!(
+        stable(&format!("x;\n{source}")),
+        format!("x;\n{}", stable(source))
+    );
+    assert!(!has_type_arguments(source));
+}
+
+#[test]
+fn a_cast_comment_is_found_whatever_was_asked_before_it() {
+    // The field `d` keeps its member pair or not by the comments ahead of it alone. The list
+    // in `c` asks about a stretch behind the cast comment first, and used to answer for the
+    // comments ahead of that stretch as well.
+    let class = |body: &str| {
+        format!(
+            "class A {{ b = h /** @type {{T}} */; c() {{ {body} }} \
+             d = fn(p < q, v + 1, (k).m, r > (s, t)); }}"
+        )
+    };
+    let field = |body: &str| {
+        let printed = stable(&class(body));
+        let at = printed.find("\td = ").expect("the field prints");
+        printed[at..].to_owned()
+    };
+    assert_eq!(
+        field("fn(a < b, /* k */ z + 1, (c).d, e > (f, g));"),
+        field("fn(a, /* k */ z + 1, (c).d, e);")
+    );
+}
+
+#[test]
+fn a_comparison_the_printer_pairs_past_a_cast_comment_is_read_again() {
+    for (source, printed) in [
+        (
+            "fn(/** @type {T} */ a < b, (k).z < (c).d > (f, g));",
+            "fn(/** @type {T} */ a < b, (k.z < c.d) > (f, g));",
+        ),
+        (
+            "fn(a /** @type {T} */ < b, (k).z < (c).d > (f, g));",
+            "fn(a /** @type {T} */ < b, (k.z < c.d) > (f, g));",
+        ),
+        (
+            "fn(a < b, (k).z < (c).d > (f, g)); /** @type {T} */",
+            "fn(a < b, ((k).z < (c).d) > (f, g)); /** @type {T} */",
+        ),
+        // One in an earlier module item changes nothing.
+        (
+            "/** @type {T} */\nlet z;\nfn(a < b, (k).z < (c).d > (f, g));",
+            "/** @type {T} */\nlet z;\nfn(a < b, ((k).z < (c).d) > (f, g));",
+        ),
+        (
+            "z = /** @type {T} */ (y);\nfn(a < b, (k).z < (c).d > (f, g));",
+            "z = /** @type {T} */ (y);\nfn(a < b, ((k).z < (c).d) > (f, g));",
+        ),
+    ] {
+        assert_two_comparisons(source, printed);
+    }
+}
+
+/// A `)` that closes a call in an arrow function's block body, which the type grammar reads
+/// as a method signature's, is no shell, and a `.` behind it is not refused.
+#[test]
+fn a_member_of_a_call_in_a_block_body_is_not_refused() {
+    for (source, printed) in [
+        (
+            "fn(a < b, () => { g(h).k(); }, e > (f, g));",
+            "fn(\n\ta < b,\n\t() => {\n\t\tg(h).k();\n\t},\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(a < b, () => { return (h).k(); }, e > (f, g));",
+            "fn(\n\ta < b,\n\t() => {\n\t\treturn h.k();\n\t},\n\te > (f, g)\n);",
+        ),
+    ] {
+        assert_two_comparisons(source, printed);
+    }
 }
 
 /// A `<<` behind a pair the printer keeps ahead of it opens no list in the source or in the
@@ -597,11 +876,20 @@ fn a_shell_behind_a_prefix_operator_is_kept_not_refused() {
 fn a_pair_the_printer_adds_is_not_read_by_the_refusal() {
     // The refusal reads the source's tokens; this pair is the printer's own.
     //
-    // A number's member access prints in a pair, which is then a shell ahead of a `.`:
-    // the comparisons parse, and their output is rejected on a second pass.
-    let output = tsv_ts::format("fn(a < b, 5..toFixed() > (c, d));").expect("the case parses");
-    assert_eq!(output, "fn(a < b, (5).toFixed() > (c, d));\n");
-    assert!(rejects(&output), "{output:?}");
+    // A number's member access prints in a pair, which keeps the list from being read.
+    assert_two_comparisons(
+        "fn(a < b, 5..toFixed() > (c, d));",
+        "fn(a < b, (5).toFixed() > (c, d));",
+    );
+    // It never strips, so neither a block body nor a cast comment refuses it.
+    assert_two_comparisons(
+        "fn(a < b, () => { x: 5..toFixed(); }, e > (f, g));",
+        "fn(\n\ta < b,\n\t() => {\n\t\tx: (5).toFixed();\n\t},\n\te > (f, g)\n);",
+    );
+    assert_two_comparisons(
+        "fn(a /** @type {T} */ < b, (/* k */ 5).toFixed(), e > (f, g));",
+        "fn(a /** @type {T} */ < b, (/* k */ 5).toFixed(), e > (f, g));",
+    );
     // The pairs the printer would add around an assignment or an arrow function's
     // conditional body are left out between the two comparisons
     // (`tests/relational_region_pairs.rs`), so both lines print as written.
@@ -673,9 +961,9 @@ fn when_both_readings_fail_the_error_that_reached_further_is_reported() {
         ("fn(a < b, c : d > (e));", "Expected '>', found ':'", "1:13"),
         // A refused fallback reports the list's error where the list stopped.
         (
-            "fn(a < b, (c).d > (e, f));",
-            "Expected '>', found '.'",
-            "1:14",
+            "fn(a < b, (c) < d >> (e, f));",
+            "Expected '>', found '<'",
+            "1:15",
         ),
     ] {
         assert_eq!(

@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 778,
+	"end": 893,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -39,17 +39,23 @@
 			"value": " Behind an assertion's `>` a pair around a member that opens on such a pair stays",
 			"start": 638,
 			"end": 721
+		},
+		{
+			"type": "Line",
+			"value": " In a comparison another chains onto, whose own pair opens on it",
+			"start": 769,
+			"end": 835
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 777,
+		"end": 892,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 768,
+			"end": 883,
 			"body": [
 				{
 					"type": "VariableDeclaration",
@@ -825,6 +831,127 @@
 							"value": " Behind an assertion's `>` a pair around a member that opens on such a pair stays",
 							"start": 638,
 							"end": 721
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 837,
+					"end": 882,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 843,
+							"end": 881,
+							"id": {
+								"type": "Identifier",
+								"start": 843,
+								"end": 845,
+								"name": "x8"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 848,
+								"end": 881,
+								"elements": [
+									{
+										"type": "BinaryExpression",
+										"start": 849,
+										"end": 854,
+										"left": {
+											"type": "Identifier",
+											"start": 849,
+											"end": 850,
+											"name": "a"
+										},
+										"operator": "<",
+										"right": {
+											"type": "Identifier",
+											"start": 853,
+											"end": 854,
+											"name": "b"
+										}
+									},
+									{
+										"type": "BinaryExpression",
+										"start": 856,
+										"end": 880,
+										"left": {
+											"type": "BinaryExpression",
+											"start": 857,
+											"end": 870,
+											"left": {
+												"type": "MemberExpression",
+												"start": 857,
+												"end": 862,
+												"object": {
+													"type": "Identifier",
+													"start": 858,
+													"end": 859,
+													"name": "k"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 861,
+													"end": 862,
+													"name": "z"
+												},
+												"computed": false,
+												"optional": false
+											},
+											"operator": "<",
+											"right": {
+												"type": "MemberExpression",
+												"start": 865,
+												"end": 870,
+												"object": {
+													"type": "Identifier",
+													"start": 866,
+													"end": 867,
+													"name": "c"
+												},
+												"property": {
+													"type": "Identifier",
+													"start": 869,
+													"end": 870,
+													"name": "d"
+												},
+												"computed": false,
+												"optional": false
+											}
+										},
+										"operator": ">",
+										"right": {
+											"type": "SequenceExpression",
+											"start": 875,
+											"end": 879,
+											"expressions": [
+												{
+													"type": "Identifier",
+													"start": 875,
+													"end": 876,
+													"name": "f"
+												},
+												{
+													"type": "Identifier",
+													"start": 878,
+													"end": 879,
+													"name": "g"
+												}
+											]
+										}
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " In a comparison another chains onto, whose own pair opens on it",
+							"start": 769,
+							"end": 835
 						}
 					]
 				}

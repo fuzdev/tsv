@@ -313,6 +313,48 @@ fn trailing_shift_operand<'e>(view: AstView<'e>, expr: &'e Expression) -> Option
     }
 }
 
+/// The last comment to emit in a stretch of the source
+/// ([`Printer::last_comment_ahead_is_cast`]).
+#[derive(Clone, Copy, Default)]
+pub(in crate::printer) struct LastComment {
+    start: u32,
+    end: u32,
+    /// Where it begins, and whether it is a type-cast comment.
+    last: Option<(u32, bool)>,
+}
+
+/// Whether `expr`, a list's element, holds a plain `<` whose type-argument list could run on
+/// into the element behind it: one no bracket of `expr`'s own closes. A pair around the `<` or
+/// an operator behind it that ends the list (`(b < c)`, `b < c && d`) is not asked about, so
+/// this answers `true` for some that cannot.
+fn opens_list_past_its_end(view: AstView<'_>, expr: &Expression) -> bool {
+    let mut nodes: SmallVec<[&Expression; 8]> = smallvec![expr];
+    while let Some(node) = nodes.pop() {
+        match &node.kind {
+            ExpressionKind::BinaryExpression(binary) => {
+                if binary.operator == BinaryOperator::LessThan {
+                    return true;
+                }
+                nodes.push(view.expr(binary.left));
+                nodes.push(view.expr(binary.right));
+            }
+            ExpressionKind::AssignmentExpression(assign) => nodes.push(view.expr(assign.right)),
+            ExpressionKind::ConditionalExpression(cond) => nodes.push(view.expr(cond.alternate)),
+            &ExpressionKind::ArrowFunctionExpression(arrow) => {
+                if let ArrowFunctionBody::Expression(body) = &view.arrow_fn(arrow).body {
+                    nodes.push(view.expr(*body));
+                }
+            }
+            ExpressionKind::YieldExpression(yielded) => {
+                nodes.extend(view.opt_expr(yielded.argument));
+            }
+            ExpressionKind::SpreadElement(spread) => nodes.push(view.expr(spread.argument)),
+            _ => {}
+        }
+    }
+    false
+}
+
 /// Whether `binary` is one of the two ends a type-argument region can have: a `<` / `<<`
 /// ([`opens_region`]), or an operator the parser flagged as one that may close it
 /// (`BinaryExpression::may_close_type_arguments`).
@@ -460,9 +502,20 @@ impl<'a> Printer<'a> {
         };
         // Behind a `<<`, whether every pair ahead prints as the author wrote it.
         let mut behind_shift: Option<bool> = None;
+        // Whether a plain `<` behind that `<<` has opened a list that may still run, and
+        // whether a `<<` ahead leads a name alone. Behind one, the parser refuses each list a
+        // pair around a member's object ends (`Parser::behind_named_shift`), so the pairs that
+        // reach here end none and strip as behind any `<<`.
+        let mut list_open = false;
+        let mut behind_name = false;
         for expr in elements.skip(opener).take(closer - opener + 1).flatten() {
             if let Some(as_written) = behind_shift {
-                behind_shift = Some(self.mark_pairs_opening_type_parameters(expr, as_written));
+                behind_shift = Some(self.mark_pairs_opening_type_parameters(
+                    expr,
+                    as_written,
+                    !list_open || behind_name,
+                ));
+                list_open = list_open || opens_list_past_its_end(view, expr);
             }
             if !self.region_walked_elements.is_marked(expr.span()) {
                 self.mark_region_source_pairs(expr, ChildSlot::Element { list_end: None });
@@ -470,6 +523,10 @@ impl<'a> Printer<'a> {
             if let Some(operand) = trailing_shift_operand(view, expr) {
                 behind_shift =
                     Some(self.mark_shift_operand_pairs(operand, behind_shift.unwrap_or(true)));
+                // No list runs on past a `<<` and one operand.
+                list_open = false;
+                behind_name |= matches!(operand.kind, ExpressionKind::Identifier(_))
+                    && !self.source_holds_pair_around(operand);
             }
         }
     }
@@ -492,7 +549,17 @@ impl<'a> Printer<'a> {
     /// ([`Self::comparison_owes_region_pair`]) counts as one the author did. So does one a
     /// type-cast comment would print in front of ([`Self::cast_would_bind_pair`]). Answers
     /// whether the pairs `expr` opens on print as written too.
-    fn mark_pairs_opening_type_parameters(&self, expr: &Expression, as_written: bool) -> bool {
+    ///
+    /// `strips` is `false` where a plain `<` has opened a list of its own behind the `<<`
+    /// (`a << 1, b < c, (e).f > (f, g)`). There the pair around a member's object ends that
+    /// list, so none is left out here and [`Self::member_shell_is_kept`] decides each: a bare
+    /// `e.f` runs the list on to the closer.
+    fn mark_pairs_opening_type_parameters(
+        &self,
+        expr: &Expression,
+        as_written: bool,
+        strips: bool,
+    ) -> bool {
         let as_written = as_written && !self.opens_on_paired_number(expr);
         let in_pair =
             self.holds_authored_pair(expr, None) || self.comparison_owes_region_pair(expr);
@@ -516,8 +583,11 @@ impl<'a> Printer<'a> {
         if let ExpressionKind::AssignmentExpression(assign) = &expr.kind
             && assign.operator == AssignmentOperator::Assign
         {
-            return self
-                .mark_pairs_opening_type_parameters(self.view.expr(assign.right), as_written);
+            return self.mark_pairs_opening_type_parameters(
+                self.view.expr(assign.right),
+                as_written,
+                strips,
+            );
         }
         let mut node = expr;
         loop {
@@ -532,7 +602,9 @@ impl<'a> Printer<'a> {
                 if as_written {
                     return true;
                 }
-                self.mark_region_bare(child.span());
+                if strips {
+                    self.mark_region_bare(child.span());
+                }
             }
             node = child;
         }
@@ -562,7 +634,7 @@ impl<'a> Printer<'a> {
         if needs_parens(self.view, operand, position, self.in_for_init.get()) {
             return as_written;
         }
-        self.mark_pairs_opening_type_parameters(operand, as_written)
+        self.mark_pairs_opening_type_parameters(operand, as_written, true)
     }
 
     /// Whether `expr` opens on a number a `!` follows ahead of a member (`1!.d`), which prints in
@@ -717,7 +789,7 @@ impl<'a> Printer<'a> {
             .enclosing_statement
             .get()
             .map_or(0, |statement| statement.start);
-        if self.last_comment_to_emit_between(statement, open).is_none() {
+        if !self.has_comments_on_page_between(statement, open) {
             return true;
         }
         let byte_at = |at: u32| self.source.as_bytes()[at as usize];
@@ -757,7 +829,31 @@ impl<'a> Printer<'a> {
             return true;
         }
         // Outside a statement, in a template, only the gap itself is asked.
-        self.enclosing_statement.get().is_none() || !last_is_cast(statement, comma)
+        self.enclosing_statement.get().is_none()
+            || !self.last_comment_ahead_is_cast(statement, comma)
+    }
+
+    /// Whether the last comment to emit in `start..end` is a type-cast one. A walk back from
+    /// `end` steps over every comment a token owns, so what the last such walk found is kept,
+    /// and one that ends further on reads only the comments between. A walk that starts past
+    /// the kept stretch replaces it: the comments between the two were never read.
+    fn last_comment_ahead_is_cast(&self, start: u32, end: u32) -> bool {
+        let known = self.region_last_comment.get();
+        let reaches = known.start <= start && start <= known.end && known.end <= end;
+        let from = if reaches { known.end } else { start };
+        let last = self
+            .last_comment_to_emit_between(from, end)
+            .map(|c| {
+                let is_cast = c.is_block && is_jsdoc_type_cast_comment(c.content(self.source));
+                (c.span.start, is_cast)
+            })
+            .or_else(|| known.last.filter(|_| reaches));
+        self.region_last_comment.set(LastComment {
+            start: if reaches { known.start } else { start },
+            end,
+            last,
+        });
+        last.is_some_and(|(at, is_cast)| is_cast && at >= start)
     }
 
     /// Whether the comment spanning `span` is one [`Self::hold_cast_off_pair`] binds to the
@@ -933,7 +1029,7 @@ impl<'a> Printer<'a> {
     ///   (`(c) = d`), and the pair around a member's object (`(c).d`,
     ///   [`Self::member_shell_is_kept`]) ([`Self::region_keeps_shell`]), but for one directly
     ///   behind the closer ([`Self::withhold_member_shells_behind_close`]), one a comparison
-    ///   opens on that the printer pairs itself
+    ///   opens on that the printer pairs itself past a type-cast comment
     ///   ([`Self::withhold_member_shells_in_added_pair`]) and one a comment would turn into a
     ///   cast ([`Self::hold_cast_off_pair`]);
     /// - the pair around a superclass whose own text opens on a `(` (`extends ((c).d)`), and
@@ -1147,7 +1243,7 @@ impl<'a> Printer<'a> {
             ExpressionKind::TSTypeAssertion(assertion) => {
                 let operand = self.view.expr(assertion.expression);
                 if !matches!(operand.kind, ExpressionKind::Identifier(_)) {
-                    self.mark_pairs_opening_type_parameters(operand, true);
+                    self.mark_pairs_opening_type_parameters(operand, true, true);
                 }
             }
             // Nothing down a `new` callee's spine is the region's, the printer pairing the
@@ -1324,8 +1420,10 @@ impl<'a> Printer<'a> {
 
     /// Leave out the pairs around the members' objects each operand of the `<` that `close`
     /// chains onto opens on (`(k).z < (c).d > (f, g)`), where the printer adds the pair around
-    /// that `<`: `((k).z < (c).d) > (f, g)` opens the list on a `(` the source did not, and
-    /// tsv's own parse refuses a type in it that a `.` runs on from past its `)`. Bare, both
+    /// that `<` and a type-cast comment or a `<<` that leads a name alone stands ahead
+    /// (`BinaryExpression::behind_shell_refusal`): `((k).z < (c).d) > (f, g)` opens the list
+    /// on a `(` the source did not, and past such a comment tsv's own parse refuses a type in it
+    /// that a `.` runs on from past its `)` (`Parser::cast_comment_may_strip_shell`). Bare, both
     /// passes print `(k.z < c.d) > (f, g)`.
     fn withhold_member_shells_in_added_pair(&self, close: &BinaryExpression) {
         let mut node = self.view.expr(close.left);
@@ -1333,6 +1431,7 @@ impl<'a> Printer<'a> {
         if !matches!(&node.kind, ExpressionKind::BinaryExpression(binary)
             if binary.operator == BinaryOperator::LessThan)
             || self.source_holds_pair_around(node)
+            || !close.behind_shell_refusal
         {
             return;
         }

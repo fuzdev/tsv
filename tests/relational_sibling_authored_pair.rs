@@ -3111,14 +3111,14 @@ fn a_pair_the_printer_adds_counts_as_written() {
         ),
         // Around the comparison whose right operand is an assertion.
         ("fn(a << b, (c).d > <T>e);", "fn(a << b, (c.d > <T>e));"),
-        // Around the comparison the closer chains onto, which opens on no pair of the author's.
+        // Around the comparison the closer chains onto, which keeps the pairs it opens on.
         (
             "fn(1 < a, (k).z < (c).d > (f, g));",
-            "fn(1 < a, (k.z < c.d) > (f, g));",
+            "fn(1 < a, ((k).z < (c).d) > (f, g));",
         ),
         (
             "fn(1 < a, (k).z < (b).e < (c).d > (f, g));",
-            "fn(1 < a, (k.z < b.e < c.d) > (f, g));",
+            "fn(1 < a, ((k).z < (b).e < (c).d) > (f, g));",
         ),
         (
             "fn(1 << a, ((k).z < (c).d) > (f, g));",

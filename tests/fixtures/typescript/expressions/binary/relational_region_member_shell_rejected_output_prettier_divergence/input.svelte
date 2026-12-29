@@ -11,4 +11,6 @@
 	const x6 = [y || a << (b), (h), (c).d, e > (f, g)];
 	// Behind an assertion's `>` a pair around a member that opens on such a pair stays
 	const x7 = [a << b, <T>((c).d), e > (f, g)];
+	// In a comparison another chains onto, whose own pair opens on it
+	const x8 = [a < b, ((k).z < (c).d) > (f, g)];
 </script>

@@ -20,16 +20,16 @@ use tsv_lang::{Error, Span, TAB_WIDTH};
 
 use super::expression_lookahead::{
     has_line_terminator_between, is_greater_equal_op, matching_angle_close,
-    type_args_follower_refused_by_tsc_alone, type_args_follower_refuses,
+    matching_delimiter_close, type_args_follower_refused_by_tsc_alone, type_args_follower_refuses,
 };
 use super::expression_type_args::shell_is_kept_ahead_of_shift;
 use super::scan::{
-    LeadingZeroLiteral, classify_leading_zero, parse_number_literal, skip_whitespace,
-    skip_whitespace_and_comments,
+    LeadingZeroLiteral, classify_leading_zero, parse_number_literal, skip_trivia_in_grammar,
+    skip_whitespace, skip_whitespace_and_comments,
 };
 use super::{
-    Checkpoint, ExprRet, GroupingParen, LINK_ASSERTION, LINK_NON_NULL, LINK_OPERATOR, LINK_REENTRY,
-    LINK_SUBSCRIPT, LINK_TAG, Parser, RootEnd,
+    CastCommentScan, Checkpoint, ExprRet, GroupingParen, LINK_ASSERTION, LINK_NON_NULL,
+    LINK_OPERATOR, LINK_REENTRY, LINK_SUBSCRIPT, LINK_TAG, Parser, RootEnd,
 };
 
 //
@@ -1465,8 +1465,13 @@ impl<'a> Parser<'a> {
         };
         let may_close_type_arguments =
             lists_closed > 0 && self.lt_regions_open_before(expr_start) >= lists_closed;
+        let mut behind_shell_refusal = false;
         if may_close_type_arguments {
             self.stores.holds_type_argument_closer = true;
+            let before = self.current_pos().0 as u32;
+            self.cast_comments = self.read_cast_comments(self.cast_comments, before, |_| true);
+            behind_shell_refusal =
+                self.lt_regions.named_shift != 0 || self.cast_comments.first.is_some();
         }
         // Span coordinates, as `expr_start` is — the two are only ever compared.
         let operator_pos = self.current_pos().0;
@@ -1480,7 +1485,10 @@ impl<'a> Parser<'a> {
         // next list's.
         match operator {
             BinaryOperator::LessThan => self.open_lt_regions(operator_pos, 1),
-            BinaryOperator::LeftShift => self.open_lt_regions(operator_pos, 2),
+            BinaryOperator::LeftShift => {
+                self.open_lt_regions(operator_pos, 2);
+                self.shift_operand = self.current.start;
+            }
             _ => {}
         }
 
@@ -1491,6 +1499,15 @@ impl<'a> Parser<'a> {
         let right = self.nested(1, |p| p.parse_expression_bp(right_bp))?.id();
         if let Some(chain) = chain {
             self.spine.fold(chain);
+        }
+
+        // a name whose own end is the last token read stands in no pair
+        if operator == BinaryOperator::LeftShift
+            && self.lt_regions.named_shift == 0
+            && matches!(self.expr(right).kind, ExpressionKind::Identifier(_))
+            && self.expr(right).span().end as usize == self.prev_token_end()
+        {
+            self.lt_regions.named_shift = self.grouping_depth + 1;
         }
 
         // The pairs the printer adds around the operands where the source wrote none
@@ -1519,6 +1536,7 @@ impl<'a> Parser<'a> {
                 operator,
                 right,
                 may_close_type_arguments,
+                behind_shell_refusal,
             }),
         }))
     }
@@ -2819,27 +2837,38 @@ impl<'a> Parser<'a> {
     ///   refuses, which over-approximates that: an expression-body arrow earlier in the
     ///   tail (`fn(a < b, (c) => c, d => d > (e, f))`) and a `=>` in a string or a comment
     ///   refuse too;
-    /// - **at a `.` or a `<` right behind a `)`** — a paren shell, which the printer
-    ///   strips where it is redundant, leaving a name that takes what the parenthesized
-    ///   type could not: `(c) < d >> (e)` prints as a nested list closed with the outer
-    ///   one, and `x: (c).d` in an arrow function's block body as a type literal's member
-    ///   (outside a body the printer keeps a name's pair ahead of a `.` between the two
-    ///   comparisons, so refusing one there is wider than the hazard). Those two tokens
-    ///   are all a name continues with where a parenthesized type stops, so behind a
-    ///   `)` the fallback is taken at every other (`(c & d) !== 0 && e > (f, g)`,
-    ///   `(c)(d) > (e, f)`), and at a `<<` behind a shell the printer keeps ahead of one
+    /// - **at a `<` right behind a `)`** — a paren shell, which the printer strips where it
+    ///   is redundant, leaving a name that takes the list the parenthesized type could not:
+    ///   `(c) < d >> (e)` prints as a nested list closed with the outer one. With the `.`
+    ///   below, that is all a name continues with where a parenthesized type stops, so
+    ///   behind a `)` the fallback is taken at every other token
+    ///   (`(c & d) !== 0 && e > (f, g)`, `(c)(d) > (e, f)`), and at a `<<` behind a shell
+    ///   the printer keeps ahead of one
     ///   (`(c & 255) << 8, d >>> (e, f)`), past a line break too. That shell has to be the row
     ///   the type parser pushed last and hold no pair of its own, so one behind a `|` or a `&`
     ///   and a doubled one are still refused;
+    /// - **at a `.` right behind a paren shell** where the printer may strip it. Between the
+    ///   two comparisons it keeps the pair around a member's object that leads a type's name
+    ///   (`Printer::mark_region_source_pairs`), which ends the printed list where the
+    ///   source's ended, but for three places. Its walk stops at a function's body, and an
+    ///   arrow function's block is one the type grammar enters, as a type literal: a
+    ///   labelled `x: (c).d` there prints as the member `x: c.d`
+    ///   ([`Parser::arrow_block_open_since`]). And a pair a type-cast comment would print in
+    ///   front of strips ([`Parser::cast_comment_may_strip_shell`]). And behind a `<<` that
+    ///   leads a name alone (`fn(a << b, c < d, (e).f > (g, h))`) tsc reads the name, and
+    ///   those behind it, as the type parameters of a function type, so a pair the printer
+    ///   strips on the way there can cost the line its reading in tsc
+    ///   ([`Parser::behind_named_shift`]). A `)` the type grammar read as a method signature's
+    ///   closes a call (`g(h).k()`), which is no shell;
     /// - **at a `[` or a `<` past a line break** — the break ends a type, and the
     ///   printer folds it: `c⏎[d]` prints as the indexed access `c[d]`, `c⏎<d>` as the
     ///   reference `c<d>` with its own argument list.
     ///
     /// It asks where the list stopped, and never whether the rewritten tokens would
-    /// reach the `>` or, that `<<` aside, whether the printer strips the pair, so it also refuses
-    /// tails no rewrite completes (`fn(a < b, (c | d).e > (f, g))`). That errs toward the
-    /// loud answer: a rejection the author can write around, against a second program
-    /// printed in silence.
+    /// reach the `>` or, that `<<` aside, whether the printer strips this pair, so it also
+    /// refuses tails no rewrite completes (`fn(a < b, () => { x: (c | d).e; }, f > (g, h))`).
+    /// That errs toward the loud answer: a rejection the author can write around, against a
+    /// second program printed in silence.
     ///
     /// Two rewrites the printer leaves out between the two comparisons are not read
     /// here, so the lists they would complete parse as comparisons: a shell behind a
@@ -2849,7 +2878,7 @@ impl<'a> Parser<'a> {
     /// type's spelling (`fn(a < b, c => c > (d, e))`, which stops at its first `=>`).
     /// Inside the region the printer keeps both as the author wrote them
     /// (`Printer::mark_region_source_pairs`). `lt` is the list's `<`.
-    fn printed_tail_could_complete_type_arguments(&self, lt: u32) -> bool {
+    fn printed_tail_could_complete_type_arguments(&mut self, lt: u32) -> bool {
         // whether the token before the one the list stopped at is a `)`
         let behind_paren = || {
             self.prev_end
@@ -2869,9 +2898,149 @@ impl<'a> Parser<'a> {
                 (self.had_line_terminator || behind_paren())
                     && !self.behind_shell_kept_ahead_of_shift()
             }
-            TokenKind::Dot => behind_paren(),
+            TokenKind::Dot => {
+                self.type_shell.end as usize == self.prev_token_end()
+                    && !self.type_shell_holds_number()
+                    && (self.behind_named_shift(lt)
+                        || self.arrow_block_open_since(lt)
+                        || self.cast_comment_may_strip_shell(lt))
+            }
             _ => false,
         }
+    }
+
+    /// Whether the list opening at `lt` stands behind a `<<` that leads a name alone: an earlier
+    /// one still open (`LtRegions::named_shift`), or the one whose name the list itself
+    /// follows (`a << b < c, (e).f > (g, h)`), asked about before that operand is read.
+    fn behind_named_shift(&self, lt: u32) -> bool {
+        let bytes = self.source.as_bytes();
+        let name = self.shift_operand as usize;
+        let past_name = bytes[name..]
+            .iter()
+            .position(|b| !(b.is_ascii_alphanumeric() || matches!(b, b'_' | b'$' | 0x80..)))
+            .map_or(bytes.len(), |length| name + length);
+        self.lt_regions.named_shift != 0
+            || name != 0
+                && past_name > name
+                && skip_whitespace_and_comments(bytes, past_name) == lt as usize
+    }
+
+    /// Whether the current token stands in the block body of an arrow function whose `=>` is
+    /// past the `<` at `lt` — asked where the type grammar has read everything between, so no
+    /// regex stands there and every `{` behind a `=>` opened a type literal for it. A template
+    /// left open at the token answers `true` for any `=>` in it, its text's included.
+    fn arrow_block_open_since(&self, lt: u32) -> bool {
+        let end = self.current.start as usize;
+        let bytes = &self.source.as_bytes()[..end];
+        let mut pos = lt as usize;
+        while pos < end {
+            if let Some(past) = skip_trivia_in_grammar(bytes, pos, end) {
+                if past >= end && bytes[pos] == b'`' {
+                    return bytes[pos..].windows(2).any(|pair| pair == b"=>");
+                }
+                pos = past;
+            } else if bytes[pos..].starts_with(b"=>") {
+                pos = skip_whitespace_and_comments(bytes, pos + 2);
+                if bytes.get(pos) == Some(&b'{') {
+                    // a body closed ahead of the token is stepped over whole
+                    let Some(close) = matching_delimiter_close(bytes, pos) else {
+                        return true;
+                    };
+                    pos = close + 1;
+                }
+            } else {
+                pos += 1;
+            }
+        }
+        false
+    }
+
+    /// Whether the paren shell the type grammar read last ([`Parser::type_shell`]) holds a
+    /// number alone: the pair the printer puts around a member's object there (`5..d` prints
+    /// as `(5).d`) and never strips.
+    fn type_shell_holds_number(&self) -> bool {
+        let bytes = self.source.as_bytes();
+        let close = self.type_shell.end as usize - self.base_offset - 1;
+        let open = self.type_shell.start as usize - self.base_offset;
+        let start = skip_whitespace_and_comments(bytes, open + 1);
+        let length = bytes[start..close]
+            .iter()
+            .take_while(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_'))
+            .count();
+        bytes[start].is_ascii_digit()
+            && skip_whitespace_and_comments(bytes, start + length) == close
+    }
+
+    /// Whether the printer may strip the paren shell the type grammar read last
+    /// ([`Parser::type_shell`]) because a type-cast comment ahead of it would print in front of
+    /// the kept pair and make it a cast (`Printer::hold_cast_off_pair`). That rule reads back to
+    /// the start of the enclosing statement and past the comments a token owns. This one refuses
+    /// at any such comment since the module item began that no token owns yet, so it is wider.
+    /// One directly ahead of the shell already makes the pair a cast, which prints as written.
+    ///
+    /// The comments ahead of the list's `<`, at `lt`, are read once for the whole item: the
+    /// tokens there are read as an expression's, so each that will be owned is. Those behind it
+    /// are not, the type grammar owning none, and are read again for each list.
+    fn cast_comment_may_strip_shell(&mut self, lt: u32) -> bool {
+        let open = self.type_shell.start;
+        if self.jsdoc_cast_comment_index(open as usize).is_some() {
+            return false;
+        }
+        let lt = lt + self.base_offset as u32;
+        let unowned = |comment: &tsv_lang::Comment| !comment.owned_by_node;
+        self.unowned_cast_comments =
+            self.read_cast_comments(self.unowned_cast_comments, lt, unowned);
+        self.unowned_cast_comments
+            .first
+            .is_some_and(|first| first < lt)
+            || self.first_cast_comment(lt, open, unowned).is_some()
+    }
+
+    /// `scan` read on to `before`, or begun again where it ended ahead of the module item being
+    /// read: each comment is asked about once an item, however many ask.
+    fn read_cast_comments(
+        &self,
+        scan: CastCommentScan,
+        before: u32,
+        counts: impl Fn(&tsv_lang::Comment) -> bool,
+    ) -> CastCommentScan {
+        let scan = if scan.end < self.module_item_start {
+            CastCommentScan {
+                end: self.module_item_start,
+                first: None,
+            }
+        } else {
+            scan
+        };
+        if before <= scan.end {
+            return scan;
+        }
+        CastCommentScan {
+            end: before,
+            first: scan
+                .first
+                .or_else(|| self.first_cast_comment(scan.end, before, counts)),
+        }
+    }
+
+    /// Where the first type-cast comment that `counts` begins in `start..end`, `end` at or
+    /// ahead of the current token.
+    fn first_cast_comment(
+        &self,
+        start: u32,
+        end: u32,
+        counts: impl Fn(&tsv_lang::Comment) -> bool,
+    ) -> Option<u32> {
+        self.comments()
+            .iter()
+            .rev()
+            .skip_while(|c| c.span.start >= end)
+            .take_while(|c| c.span.start >= start)
+            .filter(|c| {
+                c.is_block && counts(c) && is_jsdoc_type_cast_comment(self.comment_content(c))
+            })
+            .last()
+            .map(|c| c.span.start)
     }
 
     /// Whether the token just consumed closes a paren shell the printer keeps ahead of a

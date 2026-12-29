@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 565,
+	"end": 799,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -36,102 +36,119 @@
 		},
 		{
 			"type": "Line",
-			"value": " a paren shell the printer strips, leaving a name that takes a member or a list",
+			"value": " a paren shell the printer strips, leaving a name that takes a list, or in an arrow",
 			"start": 303,
-			"end": 384
+			"end": 388
+		},
+		{
+			"type": "Line",
+			"value": " function's block body a member",
+			"start": 390,
+			"end": 423
+		},
+		{
+			"type": "Line",
+			"value": " a paren shell behind a `<<` that leads a name alone, which tsc reads as a type",
+			"start": 502,
+			"end": 583
+		},
+		{
+			"type": "Line",
+			"value": " parameter: the printed line is one tsc can reject",
+			"start": 585,
+			"end": 637
 		},
 		{
 			"type": "Line",
 			"value": " a line break ahead of a `[`, which the printer folds into an indexed access",
-			"start": 446,
-			"end": 524
+			"start": 680,
+			"end": 758
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 564,
+		"end": 798,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 555,
+			"end": 789,
 			"body": [
 				{
 					"type": "ExpressionStatement",
-					"start": 386,
-					"end": 412,
+					"start": 425,
+					"end": 454,
 					"expression": {
 						"type": "CallExpression",
-						"start": 386,
-						"end": 411,
+						"start": 425,
+						"end": 453,
 						"callee": {
 							"type": "Identifier",
-							"start": 386,
-							"end": 388,
+							"start": 425,
+							"end": 427,
 							"name": "fn"
 						},
 						"arguments": [
 							{
 								"type": "BinaryExpression",
-								"start": 389,
-								"end": 394,
+								"start": 428,
+								"end": 433,
 								"left": {
 									"type": "Identifier",
-									"start": 389,
-									"end": 390,
+									"start": 428,
+									"end": 429,
 									"name": "a"
 								},
 								"operator": "<",
 								"right": {
 									"type": "Identifier",
-									"start": 393,
-									"end": 394,
+									"start": 432,
+									"end": 433,
 									"name": "b"
 								}
 							},
 							{
 								"type": "BinaryExpression",
-								"start": 396,
-								"end": 410,
+								"start": 435,
+								"end": 452,
 								"left": {
-									"type": "MemberExpression",
-									"start": 396,
-									"end": 401,
-									"object": {
+									"type": "Identifier",
+									"start": 436,
+									"end": 437,
+									"name": "c"
+								},
+								"operator": "<",
+								"right": {
+									"type": "BinaryExpression",
+									"start": 441,
+									"end": 452,
+									"left": {
 										"type": "Identifier",
-										"start": 397,
-										"end": 398,
-										"name": "c"
-									},
-									"property": {
-										"type": "Identifier",
-										"start": 400,
-										"end": 401,
+										"start": 441,
+										"end": 442,
 										"name": "d"
 									},
-									"computed": false,
-									"optional": false
-								},
-								"operator": ">",
-								"right": {
-									"type": "SequenceExpression",
-									"start": 405,
-									"end": 409,
-									"expressions": [
-										{
-											"type": "Identifier",
-											"start": 405,
-											"end": 406,
-											"name": "e"
-										},
-										{
-											"type": "Identifier",
-											"start": 408,
-											"end": 409,
-											"name": "f"
-										}
-									]
+									"operator": ">>",
+									"right": {
+										"type": "SequenceExpression",
+										"start": 447,
+										"end": 451,
+										"expressions": [
+											{
+												"type": "Identifier",
+												"start": 447,
+												"end": 448,
+												"name": "e"
+											},
+											{
+												"type": "Identifier",
+												"start": 450,
+												"end": 451,
+												"name": "f"
+											}
+										]
+									}
 								}
 							}
 						],
@@ -164,86 +181,132 @@
 						},
 						{
 							"type": "Line",
-							"value": " a paren shell the printer strips, leaving a name that takes a member or a list",
+							"value": " a paren shell the printer strips, leaving a name that takes a list, or in an arrow",
 							"start": 303,
-							"end": 384
+							"end": 388
+						},
+						{
+							"type": "Line",
+							"value": " function's block body a member",
+							"start": 390,
+							"end": 423
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 414,
-					"end": 443,
+					"start": 456,
+					"end": 499,
 					"expression": {
 						"type": "CallExpression",
-						"start": 414,
-						"end": 442,
+						"start": 456,
+						"end": 498,
 						"callee": {
 							"type": "Identifier",
-							"start": 414,
-							"end": 416,
+							"start": 456,
+							"end": 458,
 							"name": "fn"
 						},
 						"arguments": [
 							{
 								"type": "BinaryExpression",
-								"start": 417,
-								"end": 422,
+								"start": 459,
+								"end": 464,
 								"left": {
 									"type": "Identifier",
-									"start": 417,
-									"end": 418,
+									"start": 459,
+									"end": 460,
 									"name": "a"
 								},
 								"operator": "<",
 								"right": {
 									"type": "Identifier",
-									"start": 421,
-									"end": 422,
+									"start": 463,
+									"end": 464,
 									"name": "b"
 								}
 							},
 							{
+								"type": "ArrowFunctionExpression",
+								"start": 466,
+								"end": 485,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 472,
+									"end": 485,
+									"body": [
+										{
+											"type": "LabeledStatement",
+											"start": 474,
+											"end": 483,
+											"body": {
+												"type": "ExpressionStatement",
+												"start": 477,
+												"end": 483,
+												"expression": {
+													"type": "MemberExpression",
+													"start": 477,
+													"end": 482,
+													"object": {
+														"type": "Identifier",
+														"start": 478,
+														"end": 479,
+														"name": "c"
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 481,
+														"end": 482,
+														"name": "d"
+													},
+													"computed": false,
+													"optional": false
+												}
+											},
+											"label": {
+												"type": "Identifier",
+												"start": 474,
+												"end": 475,
+												"name": "x"
+											}
+										}
+									]
+								}
+							},
+							{
 								"type": "BinaryExpression",
-								"start": 424,
-								"end": 441,
+								"start": 487,
+								"end": 497,
 								"left": {
 									"type": "Identifier",
-									"start": 425,
-									"end": 426,
-									"name": "c"
+									"start": 487,
+									"end": 488,
+									"name": "e"
 								},
-								"operator": "<",
+								"operator": ">",
 								"right": {
-									"type": "BinaryExpression",
-									"start": 430,
-									"end": 441,
-									"left": {
-										"type": "Identifier",
-										"start": 430,
-										"end": 431,
-										"name": "d"
-									},
-									"operator": ">>",
-									"right": {
-										"type": "SequenceExpression",
-										"start": 436,
-										"end": 440,
-										"expressions": [
-											{
-												"type": "Identifier",
-												"start": 436,
-												"end": 437,
-												"name": "e"
-											},
-											{
-												"type": "Identifier",
-												"start": 439,
-												"end": 440,
-												"name": "f"
-											}
-										]
-									}
+									"type": "SequenceExpression",
+									"start": 492,
+									"end": 496,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 492,
+											"end": 493,
+											"name": "f"
+										},
+										{
+											"type": "Identifier",
+											"start": 495,
+											"end": 496,
+											"name": "g"
+										}
+									]
 								}
 							}
 						],
@@ -252,55 +315,175 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 526,
-					"end": 554,
+					"start": 639,
+					"end": 677,
 					"expression": {
 						"type": "CallExpression",
-						"start": 526,
-						"end": 553,
+						"start": 639,
+						"end": 676,
 						"callee": {
 							"type": "Identifier",
-							"start": 526,
-							"end": 528,
+							"start": 639,
+							"end": 641,
 							"name": "fn"
 						},
 						"arguments": [
 							{
 								"type": "BinaryExpression",
-								"start": 529,
-								"end": 534,
+								"start": 642,
+								"end": 648,
 								"left": {
 									"type": "Identifier",
-									"start": 529,
-									"end": 530,
+									"start": 642,
+									"end": 643,
 									"name": "a"
 								},
-								"operator": "<",
+								"operator": "<<",
 								"right": {
 									"type": "Identifier",
-									"start": 533,
-									"end": 534,
+									"start": 647,
+									"end": 648,
 									"name": "b"
 								}
 							},
 							{
 								"type": "BinaryExpression",
-								"start": 536,
-								"end": 552,
+								"start": 650,
+								"end": 659,
+								"left": {
+									"type": "CallExpression",
+									"start": 651,
+									"end": 654,
+									"callee": {
+										"type": "Identifier",
+										"start": 651,
+										"end": 652,
+										"name": "b"
+									},
+									"arguments": [],
+									"optional": false
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 658,
+									"end": 659,
+									"name": "c"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 661,
+								"end": 675,
 								"left": {
 									"type": "MemberExpression",
-									"start": 536,
-									"end": 543,
+									"start": 661,
+									"end": 666,
 									"object": {
 										"type": "Identifier",
-										"start": 536,
-										"end": 537,
+										"start": 662,
+										"end": 663,
+										"name": "e"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 665,
+										"end": 666,
+										"name": "f"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"operator": ">",
+								"right": {
+									"type": "SequenceExpression",
+									"start": 670,
+									"end": 674,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 670,
+											"end": 671,
+											"name": "f"
+										},
+										{
+											"type": "Identifier",
+											"start": 673,
+											"end": 674,
+											"name": "g"
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a paren shell behind a `<<` that leads a name alone, which tsc reads as a type",
+							"start": 502,
+							"end": 583
+						},
+						{
+							"type": "Line",
+							"value": " parameter: the printed line is one tsc can reject",
+							"start": 585,
+							"end": 637
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 760,
+					"end": 788,
+					"expression": {
+						"type": "CallExpression",
+						"start": 760,
+						"end": 787,
+						"callee": {
+							"type": "Identifier",
+							"start": 760,
+							"end": 762,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 763,
+								"end": 768,
+								"left": {
+									"type": "Identifier",
+									"start": 763,
+									"end": 764,
+									"name": "a"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 767,
+									"end": 768,
+									"name": "b"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 770,
+								"end": 786,
+								"left": {
+									"type": "MemberExpression",
+									"start": 770,
+									"end": 777,
+									"object": {
+										"type": "Identifier",
+										"start": 770,
+										"end": 771,
 										"name": "c"
 									},
 									"property": {
 										"type": "Identifier",
-										"start": 541,
-										"end": 542,
+										"start": 775,
+										"end": 776,
 										"name": "d"
 									},
 									"computed": true,
@@ -309,19 +492,19 @@
 								"operator": ">",
 								"right": {
 									"type": "SequenceExpression",
-									"start": 547,
-									"end": 551,
+									"start": 781,
+									"end": 785,
 									"expressions": [
 										{
 											"type": "Identifier",
-											"start": 547,
-											"end": 548,
+											"start": 781,
+											"end": 782,
 											"name": "e"
 										},
 										{
 											"type": "Identifier",
-											"start": 550,
-											"end": 551,
+											"start": 784,
+											"end": 785,
 											"name": "f"
 										}
 									]
@@ -334,8 +517,8 @@
 						{
 							"type": "Line",
 							"value": " a line break ahead of a `[`, which the printer folds into an indexed access",
-							"start": 446,
-							"end": 524
+							"start": 680,
+							"end": 758
 						}
 					]
 				}

@@ -13,6 +13,8 @@ A superclass that opens on a `(` keeps two pairs, the one around the whole and t
 
 tsc reads what a `<<` leads as a function type's type parameters, a name each, and a `(` among them as that type's parameter list, so a shell alone does not end the list there: the pair around the whole member stays with it (`x4`), as does one around a name (`x5`), wherever in its element the `<<` stands (`x6`). An angle-bracket assertion's `>` closes such type parameters, so the pair behind it stays too (`x7`).
 
+The pair a comparison takes under another opens on the pairs around its operands' objects, and those stay in it, written with the outer pair (`x8`) or without (`(k.z < c.d) > (f, g)` is the line tsc rejects).
+
 Prettier throws on its own output, so its chain stops at `output_prettier.svelte` and no `audit_signature.txt` can follow it — the erroring pass F4b tolerates.
 
 See [conformance_prettier.md](../../../../../../docs/conformance_prettier.md) §Prettier bug index and [conformance_prettier_ts.md](../../../../../../docs/conformance_prettier_ts.md) §TypeScript (Relational chain type-argument parens, "An authored pair around a member's object").

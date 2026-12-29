@@ -212,6 +212,12 @@ struct LtRegion {
 struct LtRegions {
     len: u8,
     open: [LtRegion; Self::CAP],
+    /// One more than the [`LtRegion::floor`] of the first open region of a `<<` whose right
+    /// operand is a name alone (`a << b`), `0` where none is open. tsc's recovering parse reads
+    /// that name as a type parameter and goes on past the element
+    /// (`Parser::behind_named_shift`). No later one outlives it. Read off the tracked
+    /// regions, one opened past [`Self::CAP`] may outlive its own bracket, the sound direction.
+    named_shift: u32,
 }
 
 impl LtRegions {
@@ -233,6 +239,9 @@ impl LtRegions {
     fn close_above(&mut self, depth: u32) {
         while self.len > 0 && self.open[usize::from(self.len) - 1].floor > depth {
             self.len -= 1;
+            if self.named_shift > depth + 1 {
+                self.named_shift = 0;
+            }
         }
     }
 
@@ -242,6 +251,7 @@ impl LtRegions {
     fn reanchor_above(&mut self, depth: u32) {
         for region in &mut self.open[..usize::from(self.len)] {
             region.floor = region.floor.min(depth);
+            self.named_shift = self.named_shift.min(depth + 1);
         }
     }
 
@@ -439,6 +449,17 @@ struct SpineMemo {
     call_units: u32,
 }
 
+/// The first type-cast comment of a module item and how far the item's comments were read for
+/// it, so that a list or a `>` that asks what stands ahead of it reads on from the last one
+/// that asked (`Parser::read_cast_comments`). Span coordinates.
+#[derive(Clone, Copy, Default)]
+struct CastCommentScan {
+    /// Where the reading stopped. One ahead of [`Parser::module_item_start`] is another item's.
+    end: u32,
+    /// Where the first such comment begins.
+    first: Option<u32>,
+}
+
 /// One step of [`Parser::call_link_units`]' walk down a call link's operand: through a `!`'s
 /// operand or an instantiation's expression, or the walk's end — [`LINK_REENTRY`] at a call
 /// or a tagged template, else [`LINK_SUBSCRIPT`]. The one statement of the call rule, which
@@ -520,6 +541,15 @@ impl PeekSlot {
 /// - `await_name_operand` — where a name `await` stood at this goal. It is read once,
 ///   against the position of the error the whole parse ends on, and the tokens an
 ///   abandoned parse read are the ones its re-read reads.
+/// - `type_shell` — the pair of the parenthesized type read last. Its one reader asks about
+///   the token just consumed, which the same reading consumed.
+/// - `module_item_start` — where the module item being read began, which no speculation
+///   leaves.
+/// - `cast_comments`, `unowned_cast_comments` — the first type-cast comment of that item
+///   and how far it was looked for ([`CastCommentScan`]): facts about the comments, which a
+///   re-read finds again.
+/// - `shift_operand` — where the operand of the `<<` read last begins. Its one reader asks
+///   about the `<` behind that operand, which the same reading reads next.
 /// - `preserved_a_paren` — set by a pair an abandoned parse wrapped; it may over-report,
 ///   which costs its one reader a second parse.
 /// - `decorated_parameter_properties` — which decorator runs belong to a parameter
@@ -861,6 +891,23 @@ pub(crate) struct Parser<'a> {
     /// Neither flag is rewound: they are facts about the tokens, as the sets are, and one
     /// set inside an abandoned speculation can only over-report.
     kept_list_past_tsc_follower: bool,
+    /// The span of the parenthesized type read last, pair included: a paren shell where the
+    /// tokens are an expression's. The `)` of a call in an arrow function's block body closes
+    /// none, the type grammar reading it as a method signature's
+    /// (`Parser::printed_tail_could_complete_type_arguments`).
+    type_shell: Span,
+    /// Where the module item being read begins, or `0` in a parse of an expression alone.
+    /// No statement around the current token begins ahead of it, a namespace's own aside.
+    module_item_start: u32,
+    /// The module item's type-cast comments, read up to a `>` that may close a list
+    /// (`BinaryExpression::behind_shell_refusal`).
+    cast_comments: CastCommentScan,
+    /// Those no token owned when read, up to a list's `<`
+    /// (`Parser::cast_comment_may_strip_shell`).
+    unowned_cast_comments: CastCommentScan,
+    /// The raw start of the token behind the `<<` read last (`Parser::behind_named_shift`), or
+    /// `0` before the first: no operand of a `<<` begins the source.
+    shift_operand: u32,
     /// The error of the abandoned type-argument list that reached furthest into the
     /// source, kept for the case where the operator reading fails too: the parse then
     /// reports whichever error reached further
@@ -1336,6 +1383,11 @@ impl<'a> Parser<'a> {
             tsc_followers: true,               // tsc's reading, until a failure retries
             gave_up_list_to_tsc_follower: false, // Nothing given up yet
             kept_list_past_tsc_follower: false, // Nor kept
+            type_shell: Span::new(0, 0),       // No parenthesized type read yet
+            module_item_start: 0,              // No module item begun yet
+            cast_comments: CastCommentScan::default(), // Nor its comments read
+            unowned_cast_comments: CastCommentScan::default(),
+            shift_operand: 0, // No `<<` read yet
             abandoned_type_arguments_error: None,
             decorated_parameter_properties: Vec::new(), // No property read yet
             goal,

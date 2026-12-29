@@ -618,6 +618,7 @@ impl<'a> Builder<'a> {
                 // Minted code, not source the printer will re-lex: the builder emits its own
                 // spelling, and no shape it mints opens a type-argument region.
                 may_close_type_arguments: false,
+                behind_shell_refusal: false,
             }),
         }
     }

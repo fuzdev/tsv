@@ -17,16 +17,22 @@ list**, which is read off where the type grammar stopped:
   grammar read as a function type returning a type literal, and where the printer pairs a
   lone parameter as its style decides: `fn(a < b, () => { x: y => y }, f > (g, h))` would
   print `x: (y) => y`, a type literal's member (pinned in the test, not here);
-- **at a `.` or a `<` right behind a `)`** — a paren shell the printer strips, where the
-  name left bare takes the member or the list behind it: `(c) < d >> (e, f)` prints as
-  `c < d >> (e, f)`, a nested list closed with the outer one, and `x: (c).d` in an arrow
-  function's block body as `x: c.d`, a type literal's member. Outside a body the printer
-  keeps a name's pair ahead of a `.`, so refusing one there is wider than the hazard. A pair ahead
-  of any other token is no refusal
+- **at a `<` right behind a `)`** — a paren shell the printer strips, where the name left
+  bare takes the list behind it: `(c) < d >> (e, f)` prints as `c < d >> (e, f)`, a nested
+  list closed with the outer one. A pair ahead of any other token is no refusal
   (`fn(a < b, (c & d) !== 0 && e > (f, g))` is two comparisons), nor is one the printer
   keeps ahead of a `<<`, where it is the operand's whole text so far
   ([relational_sibling_kept_pair_shift](../relational_sibling_kept_pair_shift/)); behind a `|`
   or a `&`, or doubled, it is still refused;
+- **at a `.` right behind a paren shell** that the printer may strip — between the two
+  comparisons it keeps the pair around a member's object
+  ([relational_sibling_value_tail_member_shell](../relational_sibling_value_tail_member_shell_prettier_divergence/)),
+  but not in an arrow function's block body, where `x: (c).d` prints as `x: c.d`, a type
+  literal's member, nor where a type-cast comment ahead of it would make the pair a cast. And
+  behind a `<<` with a name alone for its right operand (`fn(a << b, (c) < d, (e).f > (g, h))`)
+  the printed line can be one tsc rejects. A
+  `)` that closes a call is no shell (`fn(a < b, () => { g(h).k(); }, e > (f, g))` is two
+  comparisons);
 - **at a `[` or a `<` past a line break** — the break ends a type, and the printer folds
   it: `c⏎[d]` prints as `c[d]`, an indexed access type, and `c⏎<d>` as `c<d>`, a
   reference with its own argument list.
@@ -34,16 +40,17 @@ list**, which is read off where the type grammar stopped:
 Each rewritten line is one every parser reads as another program, so the rejection is
 loud where the alternative is silent. It is also wider than the hazard: it asks where
 the list stopped, and never whether the rewritten tokens would in fact reach the `>` or,
-that `<<` aside, whether the printer strips the pair, so `fn(a < b, (c | d).e > (f, g))` is
-rejected with the rest. A list that stops at the first `=>` it meets is no refusal: between
-the two comparisons the printer keeps an arrow function's lone parameter written bare, so
+that `<<` aside, whether the printer strips this pair, so
+`fn(a < b, () => { x: (c | d).e; }, f > (g, h))` is rejected with the rest. A list that stops
+at the first `=>` it meets is no refusal: between the two comparisons the printer keeps an
+arrow function's lone parameter written bare, so
 `fn(a < b, c => c > (d - e) * 2)` prints as written
 ([relational_region_arrow_param_pair](../relational_region_arrow_param_pair_prettier_divergence/)).
 
 **Authoring around it.** Nothing between the two tokens has to change: write the first
-comparison from the other side (`fn(b > a, (c).d > (e, f))`), or hoist either comparison
-into a variable (`const lt = a < b; fn(lt, (c).d > (e, f))`). A pair around the first
-comparison (`fn((a < b), (c).d > (e, f))`) is retained by the comma-list owner and keeps
+comparison from the other side (`fn(b > a, (c) < d >> (e, f))`), or hoist either comparison
+into a variable (`const lt = a < b; fn(lt, (c) < d >> (e, f))`). A pair around the first
+comparison (`fn((a < b), (c) < d >> (e, f))`) is retained by the comma-list owner and keeps
 the two comparisons apart.
 
 `tsv_rejects.txt` pins tsv's own error on the first line, and every line is pinned on its

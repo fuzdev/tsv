@@ -785,6 +785,13 @@ pub struct BinaryExpression {
     /// where a region provably ends. `false` on every other operator, and free in the
     /// struct's existing padding.
     pub may_close_type_arguments: bool,
+    /// On a token [`Self::may_close_type_arguments`] holds for: whether a type-cast comment
+    /// stands ahead of it in the same module item or template expression, or an open `<<` that
+    /// leads a name alone does. Past either, tsv's own parse refuses a list the pair around a
+    /// member's object ends (`Parser::cast_comment_may_strip_shell`,
+    /// `Parser::behind_named_shift`), so the printer leaves such a pair out of one it adds.
+    /// `false` everywhere else.
+    pub behind_shell_refusal: bool,
 }
 
 impl BinaryExpression {

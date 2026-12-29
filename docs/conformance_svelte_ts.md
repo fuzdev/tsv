@@ -1051,19 +1051,39 @@ refused are those that can be read off where the type grammar stopped:
   member). The test is a `=>` anywhere in the source from the `<` on, so it also refuses an
   expression-body arrow earlier in the tail (`fn(a < b, (c) => c, d => d > (e, f))`) and a
   `=>` inside a string or a comment (`fn(a < '=>', c => c > (d, e))`);
-- **at a `.` or a `<` right behind a `)`** — a paren shell the printer strips, where the
-  name left bare takes the member or the list behind it (`(c) < d >> (e, f)` prints as a
-  nested list closed with the outer one, and `x: (c).d` in an arrow function's block body as
-  a type literal's member). Outside a body the printer keeps a name's pair ahead of a `.`, so
-  refusing one (`fn(a < b, (c).d > (e, f))`) is wider than the hazard. Those two
-  tokens are all a name continues with where a parenthesized type stops, so a pair ahead
-  of any other token is no refusal: `fn(a < b, (c & d) !== 0 && e > (f, g))` and
-  `fn(a < b, (c)(d) > (e, f))` are two comparisons. Nor is one the printer keeps ahead of a
+- **at a `<` right behind a `)`** — a paren shell the printer strips, where the name left
+  bare takes the list behind it (`(c) < d >> (e, f)` prints as a nested list closed with the
+  outer one). With the `.` below, that is all a name continues with where a parenthesized
+  type stops, so a pair ahead of any other token is no refusal:
+  `fn(a < b, (c & d) !== 0 && e > (f, g))` and `fn(a < b, (c)(d) > (e, f))` are two
+  comparisons. Nor is one the printer keeps ahead of a
   `<<`, past a line break too, where it is the operand's whole text so far: the shells of
   *names alone behind a `<<`* above (`fn(i < n, (b & 255) << 8, h >>> (32 - r))`,
   [relational_sibling_kept_pair_shift](../tests/fixtures/typescript/expressions/binary/relational_sibling_kept_pair_shift/)).
   Behind a `|` or a `&`, or doubled, such a pair is still refused
   (`fn(a < b, e | (c & d) << 8, f >>> (g - 1))`);
+- **at a `.` right behind a paren shell the printer may strip** — between the two comparisons
+  it keeps the pair around a member's object
+  (`check(lo < hi, (x).y, max > (lo + hi) / 2)` prints as written,
+  [relational_sibling_value_tail_member_shell](../tests/fixtures/typescript/expressions/binary/relational_sibling_value_tail_member_shell_prettier_divergence/)),
+  with three exceptions. Its walk stops at a function's body, so inside an arrow function's
+  block, which the type grammar reads as a type literal, the pair strips:
+  `fn(a < b, () => { x: (c).d; }, e > (f, g))` would print the member `x: c.d`. And a pair a
+  type-cast comment would print in front of strips, so one is refused behind any such comment
+  in the same module item (`fn(a < b, (h /** @type {T} */), (c).d, e > (f, g))`), unless the
+  comment is directly ahead of the pair and makes it a cast, or the expression it leads was
+  read ahead of the list and owns it (`fn(/** @type {T} */ a < b, (c).d, e > (f, g))`). And
+  behind a `<<` with a name alone for its right operand
+  (`fn(a << b, (c) < d, (e).f > (g, h))`), tsc's recovering parse reads that name and those
+  behind it as the type parameters of a function type, so a pair that strips on the way there can
+  leave a line tsc rejects. Where the list's own `<` follows that operand, a number or `this`
+  is refused as a name is (`fn(a << 1 < c, (e).f > (g, h))`). Behind any other `<<` a later
+  `<` opens a list of its own, and the pair around the object ends it
+  (`fn(a << 1, (b) < c, (e).f > (f, g))` prints as `fn(a << 1, b < c, (e).f > (f, g))`). One
+  line there is accepted that tsc rejects: a paired name that leads the `<` itself
+  (`fn(a << (b) < c, (e).f > (f, g))`). A `)`
+  that closes a call is no shell, so `setTimeout(a < b, () => { el(x).focus(); }, e > (f, g))`
+  is two comparisons;
 - **at a `[` or a `<` past a line break** — the break ends a type and the printer folds
   it (`c⏎[d]` prints as the indexed access `c[d]`, `c⏎<d>` as the reference `c<d>` with
   its own argument list).
@@ -1072,9 +1092,9 @@ Each would print two comparisons as a line every parser reads as a call, so the 
 error stands instead —
 [relational_sibling_value_tail_refused](../tests/fixtures/typescript/expressions/binary/relational_sibling_value_tail_refused_svelte_divergence/).
 The refusal asks where the list stopped, and never whether the rewritten tokens would
-reach the `>` or, that `<<` aside, whether the printer strips the pair, so it is wider than the
-hazard (`fn(a < b, (c | d).e > (f, g))` is refused with the rest), and narrower in one
-place: a shell behind a PREFIX operator stops the list AT its `(`, which reads there as a
+reach the `>` or, that `<<` aside, whether the printer strips this pair, so it is wider than
+the hazard (`fn(a < b, () => { x: (c | d).e; }, f > (g, h))` is refused with the rest), and
+narrower in one place: a shell behind a PREFIX operator stops the list AT its `(`, which reads there as a
 call's. Wherever such a shell stands in the tail
 — `fn(a < b, typeof (c) > (d, e))`, `fn(a < b, -(1) > (d, e))`, the operator glued to it
 (`typeof(c)`), in a sibling between the two comparisons, behind an arrow, inside an
@@ -1093,17 +1113,17 @@ between the two comparisons the owner adds none of its style's own — around an
 (`fn(a < b, c = d, e > (f, g))`), an arrow function's conditional body or its lone
 parameter — and keeps each the author wrote
 ([conformance_prettier_ts.md §Relational chain type-argument parens](./conformance_prettier_ts.md)).
-One pair it still adds is a **known gap**: a number's member access prints in one
-(`5..toFixed()` as `(5).toFixed()`), which is then a shell ahead of a `.`, so that output
-is rejected on a second pass.
+One pair it still adds, around a number's member access (`5..toFixed()` prints as
+`(5).toFixed()`), ends the list as the author's own does. It never strips, so a pair that holds
+a number alone is refused nowhere (`fn(a < b, () => { x: (5).toFixed(); }, e > (f, g))`).
 One oracle split runs the other way from the non-null type's: a negative number behind a
 postfix (`fn(a < b, -1(c) > (d, e))`, `-5..x`) is a literal type to acorn-typescript
 alone, which reads a generic call where tsv reads the compiler's comparisons.
 The refused comparisons need no token changed to be written: the first from its other
-side (`fn(b > a, (c).d > (e, f))`), or either one hoisted into a variable. A pair around
+side (`fn(b > a, (c) < d >> (e, f))`), or either one hoisted into a variable. A pair around
 the first comparison is another escape, which its comma-list owner retains: around the
-list element itself (`fn((a < b), (c).d > (e, f))`), or around the comparison anywhere
-inside an earlier element (`fn(c => (c < d), (e).f > (g, h))`).
+list element itself (`fn((a < b), (c) < d >> (e, f))`), or around the comparison anywhere
+inside an earlier element (`fn(c => (c < d), (e) < f >> (g, h))`).
 `a_tail_the_printer_would_complete_stays_rejected` and
 its neighbors in
 [type_arguments_tail_fallback.rs](../tests/type_arguments_tail_fallback.rs) pin both

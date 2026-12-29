@@ -75,6 +75,7 @@ impl<'a> Parser<'a> {
         // without reaching `parse_statement_at`, which is where every other statement
         // ends the `<` regions of the one before it (`Parser::lt_regions_statement_base`).
         self.reset_lt_region_for_statement();
+        self.module_item_start = self.current_pos().0 as u32;
 
         if matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::Export)) {
             // one wire level: the declaration under its export (the depth limit's count —

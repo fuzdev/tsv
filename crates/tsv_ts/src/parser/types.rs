@@ -1091,11 +1091,12 @@ impl<'a> Parser<'a> {
             // one wire level: the `TSParenthesizedType` (the depth limit's count)
             let inner_type = self.nested(1, Self::parse_type)?.id();
             self.expect(&TokenKind::ParenClose)?;
-            let end = self.prev_token_end();
+            let span = Span::new(start as u32, self.prev_token_end() as u32);
+            self.type_shell = span;
 
             return Ok(self.push_ty_ret(TSType::Parenthesized(TSParenthesizedType {
                 type_annotation: inner_type,
-                span: Span::new(start as u32, end as u32),
+                span,
             })));
         }
 

@@ -1008,6 +1008,9 @@ pub(crate) struct Printer<'a> {
     /// so a nested list's owner, or the same owner re-entered by another layout
     /// candidate, skips an element already walked instead of walking its subtree again.
     pub(crate) region_walked_elements: SpanMarks,
+    /// The comments a region's walk last read back over
+    /// (`Printer::last_comment_ahead_is_cast`).
+    region_last_comment: Cell<relational_sibling_pairs::LastComment>,
     /// The comparison-chain links a region walk has already covered, subtree and all: the
     /// link that walked ([`Self::mark_relational_chain_region`]) and every `<` a walk
     /// visited ([`Self::mark_region_source_pairs`]), so neither the same chain re-entered by
@@ -1146,6 +1149,7 @@ impl<'a> Printer<'a> {
             region_kept_shell_targets: SpanMarks::default(),
             has_region_source_marks: Cell::new(false),
             region_walked_elements: SpanMarks::default(),
+            region_last_comment: Cell::default(),
             relational_chain_walked_links: SpanMarks::default(),
             has_relational_chain_walks: Cell::new(false),
             comment_free_gap,
