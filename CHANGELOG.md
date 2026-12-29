@@ -11,15 +11,22 @@ Each `## Unreleased` section must be non-empty and carry a
 `## Unreleased` (reset to `bump: patch`) for the next cycle.
 
 ## Unreleased
-<!-- bump: patch -->
+<!-- bump: minor -->
 
+- **breaking** fix: a Svelte component with no `lang="ts"` is read as JS wherever JS and TypeScript
+  read the same text differently, as in Svelte: `f(a < b, c > (d))` passes two comparisons, which
+  formatting could rewrite into something else. Type arguments that JS has no reading for
+  (`new Map<string, number>;`) now reject there. A `<script>` whose own `lang` or `type` says
+  TypeScript is still read as TypeScript
+- fix: formatting a Svelte component no longer changes which language Svelte reads it in, by
+  reordering its sections or requoting a string that holds a `<script lang=…>`
 - fix: formatting keeps parentheses that carry meaning in more places, such as around a
   function that starts a statement (`(function () {}).call(this)`), a `>` operand behind an
   open `<`, and an optional chain under a called `!`
 - fix: formatter output matches Prettier in more call, assignment and member chain layouts,
   and comments and `format-ignore` directives keep their place in more positions
 - fix: the parser accepts more valid TypeScript comparisons and shifts it misread as type
-  arguments
+  arguments, and more arrow functions
 - fix: in CSS, an unquoted `url()` reads as one token, so a `)` or `/*` beside one no longer
   rewrites the url or drops what follows it; an `@supports` prelude that leaves a group open
   behind a url with parentheses of its own is rejected, as it was behind a plain url, and so are
