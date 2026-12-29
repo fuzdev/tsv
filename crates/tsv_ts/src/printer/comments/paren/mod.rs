@@ -351,7 +351,9 @@ pub(in crate::printer) fn printed_left_spine_step<'e>(
 ///
 /// - an optional chain an authored pair ends, whatever `node` puts behind it (`(a?.b).c`,
 ///   `(a?.b)()`, `(a?.b)!.c`, `(a?.b)<T>`) but an optional link, which the chain runs on into;
-/// - a number a `!` follows ahead of a member or a call, the base of that chain (`(1)!.d`).
+/// - a number a `!` follows ahead of a member or a call, the base of that chain (`(1)!.d`),
+///   whether or not a comma-list region leaves the pair out
+///   (`Printer::withheld_clarity_pair_targets`).
 fn chain_head_in_own_pair<'e>(
     view: AstView<'e>,
     node: &'e ast::Expression,

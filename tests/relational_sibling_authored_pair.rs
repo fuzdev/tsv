@@ -26,6 +26,10 @@ fn tree(source: &str) -> Value {
                 for key in ["start", "end", "loc", "name_loc"] {
                     map.remove(key);
                 }
+                // A number's `raw` is its spelling (`1`, `1.`).
+                if map.get("value").is_some_and(Value::is_number) {
+                    map.remove("raw");
+                }
                 map.values_mut().for_each(strip);
             }
             Value::Array(items) => items.iter_mut().for_each(strip),
@@ -271,7 +275,7 @@ fn the_pair_ahead_of_an_arrow_body_follows_what_commits_the_list() {
         // The last that commits, ahead of one that doesn't.
         "e > (f, g), k > h",
         // A pair the operand opens on: around an optional chain it ends, whatever follows, and
-        // around a number a `!` follows ahead of a member or a call.
+        // the author's around a number.
         "e > (h?.i).j",
         "e > (h?.i)()",
         "e > (h?.i)[0]",
@@ -281,9 +285,9 @@ fn the_pair_ahead_of_an_arrow_body_follows_what_commits_the_list() {
         "e > (h?.i)<T>()",
         "e > (h?.i)!`t`",
         "e > (h?.i).j + 1",
-        "e > 1!.d",
-        "e > 1!()",
-        "e > 1!.d + 1",
+        "e > (1)!.d",
+        "e > (1).d",
+        "e > (1)!()",
         // And around an instantiation ahead of a second type-argument list.
         "e > (h<T>)<U>",
         "e > (h<T>)<U>()",
@@ -323,11 +327,17 @@ fn the_pair_ahead_of_an_arrow_body_follows_what_commits_the_list() {
         "h({ k: e > (f, g) })",
         // The pair stands behind a `+`, which closes no list.
         "k + (f, g), e > h",
-        // An optional chain and a number that print in no pair, and one that strips.
+        // An optional chain and numbers that print in no pair, and one that strips.
         "e > (h?.i)",
         "e > h?.i.j",
         "e > 1!",
         "e > 1!`t`",
+        "e > (1)!`t`",
+        "e > (1)()",
+        "e > 1!.d",
+        "e > 1..d",
+        "e > 1!()",
+        "e > 1!.d + 1",
         "e > (h /* k */).i",
         "e > 1()",
         "e > h<T> * 2",
@@ -3408,18 +3418,64 @@ fn a_comment_in_a_sequences_kept_pair_prints_once() {
 }
 
 #[test]
-fn a_pair_the_printer_adds_counts_as_written() {
+fn a_number_heading_a_chain_behind_a_shift_prints_bare() {
     for (source, expected) in [
-        // Around a number a `!` follows.
-        ("fn(a << (1!.d), e > f);", "fn(a << ((1)!.d), e > f);"),
+        // The operand of the `<<`, and in a pair of the author's.
+        (
+            "fn(a << 1 .d, (k << l), e > (f, g));",
+            "fn(a << 1..d, (k << l), e > (f, g));",
+        ),
+        ("fn(a << (1!.d), e > f);", "fn(a << (1!.d), e > f);"),
         (
             "fn(a << 1!.d, (c).d, e > (f, g));",
-            "fn(a << (1)!.d, (c).d, e > (f, g));",
+            "fn(a << 1!.d, (c).d, e > (f, g));",
         ),
         (
             "fn(a << 1!(), (e).i > (f, g));",
-            "fn(a << (1)!(), (e).i > (f, g));",
+            "fn(a << 1!(), (e).i > (f, g));",
         ),
+        // The elements behind it, the closer's own included.
+        (
+            "fn(a << b, 1!.d, (h)[d], e > (f, g));",
+            "fn(a << b, 1!.d, (h)[d], e > (f, g));",
+        ),
+        (
+            "fn(a << b, k, 1.5.d, e > (f, g));",
+            "fn(a << b, k, 1.5.d, e > (f, g));",
+        ),
+        ("fn(a << b, 1 .d > (f, g));", "fn(a << b, 1..d > (f, g));"),
+        // A `<<` past the one that opens the region.
+        (
+            "fn(a < b, c << 1 .d, e > (f, g));",
+            "fn(a < b, c << 1..d, e > (f, g));",
+        ),
+        // Behind an assertion's `>`.
+        (
+            "fn(a < b, <T>1 .d, e > (f, g));",
+            "fn(a < b, <T>1..d, e > (f, g));",
+        ),
+        // The author's pair stays.
+        ("fn(a << (1).d, e > f);", "fn(a << (1).d, e > f);"),
+        ("fn(a << b, (1)!.d, e > f);", "fn(a << b, (1)!.d, e > f);"),
+        // No other head's pair is left out.
+        (
+            "fn(a << function () {}(), e > f);",
+            "fn(a << (function () {})(), e > f);",
+        ),
+        // Behind a `<` alone, and in no region, the pair prints.
+        (
+            "fn(a < b, 1 .d, e > (f, g));",
+            "fn(a < b, (1).d, e > (f, g));",
+        ),
+        ("fn(a << 1 .d, e);", "fn(a << (1).d, e);"),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+    }
+}
+
+#[test]
+fn a_pair_the_printer_adds_counts_as_written() {
+    for (source, expected) in [
         // Around an optional chain it ends.
         (
             "fn(a << (c?.d).e, (e).i > (f, g));",

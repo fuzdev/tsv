@@ -2,55 +2,55 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 2789,
+	"end": 2788,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
 		"nodes": [
 			{
 				"type": "Text",
-				"start": 2727,
-				"end": 2729,
+				"start": 2726,
+				"end": 2728,
 				"raw": "\n\n",
 				"data": "\n\n"
 			},
 			{
 				"type": "ExpressionTag",
-				"start": 2729,
-				"end": 2788,
+				"start": 2728,
+				"end": 2787,
 				"expression": {
 					"type": "CallExpression",
-					"start": 2730,
-					"end": 2787,
+					"start": 2729,
+					"end": 2786,
 					"callee": {
 						"type": "Identifier",
-						"start": 2730,
-						"end": 2732,
+						"start": 2729,
+						"end": 2731,
 						"name": "fn"
 					},
 					"arguments": [
 						{
 							"type": "BinaryExpression",
-							"start": 2736,
-							"end": 2741,
+							"start": 2735,
+							"end": 2740,
 							"left": {
 								"type": "Identifier",
-								"start": 2736,
-								"end": 2737,
+								"start": 2735,
+								"end": 2736,
 								"name": "a"
 							},
 							"operator": "<",
 							"right": {
 								"type": "Identifier",
-								"start": 2740,
-								"end": 2741,
+								"start": 2739,
+								"end": 2740,
 								"name": "b"
 							}
 						},
 						{
 							"type": "ArrowFunctionExpression",
-							"start": 2745,
-							"end": 2772,
+							"start": 2744,
+							"end": 2771,
 							"id": null,
 							"expression": false,
 							"generator": false,
@@ -58,28 +58,28 @@
 							"params": [],
 							"body": {
 								"type": "BlockStatement",
-								"start": 2751,
-								"end": 2772,
+								"start": 2750,
+								"end": 2771,
 								"body": [
 									{
 										"type": "ReturnStatement",
-										"start": 2755,
-										"end": 2769,
+										"start": 2754,
+										"end": 2768,
 										"argument": {
 											"type": "SequenceExpression",
-											"start": 2763,
-											"end": 2767,
+											"start": 2762,
+											"end": 2766,
 											"expressions": [
 												{
 													"type": "Identifier",
-													"start": 2763,
-													"end": 2764,
+													"start": 2762,
+													"end": 2763,
 													"name": "x"
 												},
 												{
 													"type": "Identifier",
-													"start": 2766,
-													"end": 2767,
+													"start": 2765,
+													"end": 2766,
 													"name": "y"
 												}
 											]
@@ -90,30 +90,30 @@
 						},
 						{
 							"type": "BinaryExpression",
-							"start": 2775,
-							"end": 2785,
+							"start": 2774,
+							"end": 2784,
 							"left": {
 								"type": "Identifier",
-								"start": 2775,
-								"end": 2776,
+								"start": 2774,
+								"end": 2775,
 								"name": "e"
 							},
 							"operator": ">",
 							"right": {
 								"type": "SequenceExpression",
-								"start": 2780,
-								"end": 2784,
+								"start": 2779,
+								"end": 2783,
 								"expressions": [
 									{
 										"type": "Identifier",
-										"start": 2780,
-										"end": 2781,
+										"start": 2779,
+										"end": 2780,
 										"name": "f"
 									},
 									{
 										"type": "Identifier",
-										"start": 2783,
-										"end": 2784,
+										"start": 2782,
+										"end": 2783,
 										"name": "g"
 									}
 								]
@@ -183,26 +183,26 @@
 		},
 		{
 			"type": "Line",
-			"value": " Ahead of the pair that ends an optional chain, and the one a number takes ahead of a `!`",
+			"value": " Ahead of the pair that ends an optional chain, and one the author wrote around a number",
 			"start": 2146,
-			"end": 2237
+			"end": 2236
 		},
 		{
 			"type": "Line",
 			"value": " Bare where no list commits: ahead of a name, and at a call's arguments",
-			"start": 2451,
-			"end": 2524
+			"start": 2450,
+			"end": 2523
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 2727,
+		"end": 2726,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 2718,
+			"end": 2717,
 			"body": [
 				{
 					"type": "ExpressionStatement",
@@ -3099,41 +3099,41 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 2239,
-					"end": 2315,
+					"start": 2238,
+					"end": 2314,
 					"expression": {
 						"type": "CallExpression",
-						"start": 2239,
-						"end": 2314,
+						"start": 2238,
+						"end": 2313,
 						"callee": {
 							"type": "Identifier",
-							"start": 2239,
-							"end": 2241,
+							"start": 2238,
+							"end": 2240,
 							"name": "fn"
 						},
 						"arguments": [
 							{
 								"type": "BinaryExpression",
-								"start": 2246,
-								"end": 2251,
+								"start": 2245,
+								"end": 2250,
 								"left": {
 									"type": "Identifier",
-									"start": 2246,
-									"end": 2247,
+									"start": 2245,
+									"end": 2246,
 									"name": "a"
 								},
 								"operator": "<",
 								"right": {
 									"type": "Identifier",
-									"start": 2250,
-									"end": 2251,
+									"start": 2249,
+									"end": 2250,
 									"name": "b"
 								}
 							},
 							{
 								"type": "ArrowFunctionExpression",
-								"start": 2256,
-								"end": 2285,
+								"start": 2255,
+								"end": 2284,
 								"id": null,
 								"expression": false,
 								"generator": false,
@@ -3141,28 +3141,28 @@
 								"params": [],
 								"body": {
 									"type": "BlockStatement",
-									"start": 2262,
-									"end": 2285,
+									"start": 2261,
+									"end": 2284,
 									"body": [
 										{
 											"type": "ReturnStatement",
-											"start": 2267,
-											"end": 2281,
+											"start": 2266,
+											"end": 2280,
 											"argument": {
 												"type": "SequenceExpression",
-												"start": 2275,
-												"end": 2279,
+												"start": 2274,
+												"end": 2278,
 												"expressions": [
 													{
 														"type": "Identifier",
-														"start": 2275,
-														"end": 2276,
+														"start": 2274,
+														"end": 2275,
 														"name": "x"
 													},
 													{
 														"type": "Identifier",
-														"start": 2278,
-														"end": 2279,
+														"start": 2277,
+														"end": 2278,
 														"name": "y"
 													}
 												]
@@ -3173,41 +3173,41 @@
 							},
 							{
 								"type": "BinaryExpression",
-								"start": 2289,
-								"end": 2311,
+								"start": 2288,
+								"end": 2310,
 								"left": {
 									"type": "Identifier",
-									"start": 2289,
-									"end": 2290,
+									"start": 2288,
+									"end": 2289,
 									"name": "e"
 								},
 								"operator": ">",
 								"right": {
 									"type": "MemberExpression",
-									"start": 2293,
-									"end": 2311,
+									"start": 2292,
+									"end": 2310,
 									"object": {
 										"type": "ChainExpression",
-										"start": 2294,
-										"end": 2303,
+										"start": 2293,
+										"end": 2302,
 										"expression": {
 											"type": "CallExpression",
-											"start": 2294,
-											"end": 2303,
+											"start": 2293,
+											"end": 2302,
 											"callee": {
 												"type": "MemberExpression",
-												"start": 2294,
-												"end": 2300,
+												"start": 2293,
+												"end": 2299,
 												"object": {
 													"type": "Identifier",
-													"start": 2294,
-													"end": 2295,
+													"start": 2293,
+													"end": 2294,
 													"name": "h"
 												},
 												"property": {
 													"type": "Identifier",
-													"start": 2297,
-													"end": 2300,
+													"start": 2296,
+													"end": 2299,
 													"name": "map"
 												},
 												"computed": false,
@@ -3216,8 +3216,8 @@
 											"arguments": [
 												{
 													"type": "Identifier",
-													"start": 2301,
-													"end": 2302,
+													"start": 2300,
+													"end": 2301,
 													"name": "l"
 												}
 											],
@@ -3226,8 +3226,8 @@
 									},
 									"property": {
 										"type": "Identifier",
-										"start": 2305,
-										"end": 2311,
+										"start": 2304,
+										"end": 2310,
 										"name": "length"
 									},
 									"computed": false,
@@ -3240,49 +3240,49 @@
 					"leadingComments": [
 						{
 							"type": "Line",
-							"value": " Ahead of the pair that ends an optional chain, and the one a number takes ahead of a `!`",
+							"value": " Ahead of the pair that ends an optional chain, and one the author wrote around a number",
 							"start": 2146,
-							"end": 2237
+							"end": 2236
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 2317,
-					"end": 2383,
+					"start": 2316,
+					"end": 2382,
 					"expression": {
 						"type": "CallExpression",
-						"start": 2317,
-						"end": 2382,
+						"start": 2316,
+						"end": 2381,
 						"callee": {
 							"type": "Identifier",
-							"start": 2317,
-							"end": 2319,
+							"start": 2316,
+							"end": 2318,
 							"name": "fn"
 						},
 						"arguments": [
 							{
 								"type": "BinaryExpression",
-								"start": 2324,
-								"end": 2329,
+								"start": 2323,
+								"end": 2328,
 								"left": {
 									"type": "Identifier",
-									"start": 2324,
-									"end": 2325,
+									"start": 2323,
+									"end": 2324,
 									"name": "a"
 								},
 								"operator": "<",
 								"right": {
 									"type": "Identifier",
-									"start": 2328,
-									"end": 2329,
+									"start": 2327,
+									"end": 2328,
 									"name": "b"
 								}
 							},
 							{
 								"type": "ArrowFunctionExpression",
-								"start": 2334,
-								"end": 2363,
+								"start": 2333,
+								"end": 2362,
 								"id": null,
 								"expression": false,
 								"generator": false,
@@ -3290,28 +3290,28 @@
 								"params": [],
 								"body": {
 									"type": "BlockStatement",
-									"start": 2340,
-									"end": 2363,
+									"start": 2339,
+									"end": 2362,
 									"body": [
 										{
 											"type": "ReturnStatement",
-											"start": 2345,
-											"end": 2359,
+											"start": 2344,
+											"end": 2358,
 											"argument": {
 												"type": "SequenceExpression",
-												"start": 2353,
-												"end": 2357,
+												"start": 2352,
+												"end": 2356,
 												"expressions": [
 													{
 														"type": "Identifier",
-														"start": 2353,
-														"end": 2354,
+														"start": 2352,
+														"end": 2353,
 														"name": "x"
 													},
 													{
 														"type": "Identifier",
-														"start": 2356,
-														"end": 2357,
+														"start": 2355,
+														"end": 2356,
 														"name": "y"
 													}
 												]
@@ -3322,37 +3322,37 @@
 							},
 							{
 								"type": "BinaryExpression",
-								"start": 2367,
-								"end": 2379,
+								"start": 2366,
+								"end": 2378,
 								"left": {
 									"type": "Identifier",
-									"start": 2367,
-									"end": 2368,
+									"start": 2366,
+									"end": 2367,
 									"name": "e"
 								},
 								"operator": ">",
 								"right": {
 									"type": "CallExpression",
-									"start": 2371,
-									"end": 2379,
+									"start": 2370,
+									"end": 2378,
 									"callee": {
 										"type": "ChainExpression",
-										"start": 2372,
-										"end": 2376,
+										"start": 2371,
+										"end": 2375,
 										"expression": {
 											"type": "MemberExpression",
-											"start": 2372,
-											"end": 2376,
+											"start": 2371,
+											"end": 2375,
 											"object": {
 												"type": "Identifier",
-												"start": 2372,
-												"end": 2373,
+												"start": 2371,
+												"end": 2372,
 												"name": "h"
 											},
 											"property": {
 												"type": "Identifier",
-												"start": 2375,
-												"end": 2376,
+												"start": 2374,
+												"end": 2375,
 												"name": "i"
 											},
 											"computed": false,
@@ -3369,41 +3369,41 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 2385,
-					"end": 2449,
+					"start": 2384,
+					"end": 2448,
 					"expression": {
 						"type": "CallExpression",
-						"start": 2385,
-						"end": 2448,
+						"start": 2384,
+						"end": 2447,
 						"callee": {
 							"type": "Identifier",
-							"start": 2385,
-							"end": 2387,
+							"start": 2384,
+							"end": 2386,
 							"name": "fn"
 						},
 						"arguments": [
 							{
 								"type": "BinaryExpression",
-								"start": 2392,
-								"end": 2397,
+								"start": 2391,
+								"end": 2396,
 								"left": {
 									"type": "Identifier",
-									"start": 2392,
-									"end": 2393,
+									"start": 2391,
+									"end": 2392,
 									"name": "a"
 								},
 								"operator": "<",
 								"right": {
 									"type": "Identifier",
-									"start": 2396,
-									"end": 2397,
+									"start": 2395,
+									"end": 2396,
 									"name": "b"
 								}
 							},
 							{
 								"type": "ArrowFunctionExpression",
-								"start": 2402,
-								"end": 2431,
+								"start": 2401,
+								"end": 2430,
 								"id": null,
 								"expression": false,
 								"generator": false,
@@ -3411,28 +3411,28 @@
 								"params": [],
 								"body": {
 									"type": "BlockStatement",
-									"start": 2408,
-									"end": 2431,
+									"start": 2407,
+									"end": 2430,
 									"body": [
 										{
 											"type": "ReturnStatement",
-											"start": 2413,
-											"end": 2427,
+											"start": 2412,
+											"end": 2426,
 											"argument": {
 												"type": "SequenceExpression",
-												"start": 2421,
-												"end": 2425,
+												"start": 2420,
+												"end": 2424,
 												"expressions": [
 													{
 														"type": "Identifier",
-														"start": 2421,
-														"end": 2422,
+														"start": 2420,
+														"end": 2421,
 														"name": "x"
 													},
 													{
 														"type": "Identifier",
-														"start": 2424,
-														"end": 2425,
+														"start": 2423,
+														"end": 2424,
 														"name": "y"
 													}
 												]
@@ -3443,35 +3443,35 @@
 							},
 							{
 								"type": "BinaryExpression",
-								"start": 2435,
-								"end": 2445,
+								"start": 2434,
+								"end": 2444,
 								"left": {
 									"type": "Identifier",
-									"start": 2435,
-									"end": 2436,
+									"start": 2434,
+									"end": 2435,
 									"name": "e"
 								},
 								"operator": ">",
 								"right": {
 									"type": "MemberExpression",
-									"start": 2439,
-									"end": 2445,
+									"start": 2438,
+									"end": 2444,
 									"object": {
 										"type": "TSNonNullExpression",
-										"start": 2439,
-										"end": 2443,
+										"start": 2438,
+										"end": 2442,
 										"expression": {
 											"type": "Literal",
-											"start": 2440,
-											"end": 2441,
+											"start": 2439,
+											"end": 2440,
 											"value": 1,
 											"raw": "1"
 										}
 									},
 									"property": {
 										"type": "Identifier",
-										"start": 2444,
-										"end": 2445,
+										"start": 2443,
+										"end": 2444,
 										"name": "d"
 									},
 									"computed": false,
@@ -3484,41 +3484,41 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 2526,
-					"end": 2583,
+					"start": 2525,
+					"end": 2582,
 					"expression": {
 						"type": "CallExpression",
-						"start": 2526,
-						"end": 2582,
+						"start": 2525,
+						"end": 2581,
 						"callee": {
 							"type": "Identifier",
-							"start": 2526,
-							"end": 2528,
+							"start": 2525,
+							"end": 2527,
 							"name": "fn"
 						},
 						"arguments": [
 							{
 								"type": "BinaryExpression",
-								"start": 2532,
-								"end": 2537,
+								"start": 2531,
+								"end": 2536,
 								"left": {
 									"type": "Identifier",
-									"start": 2532,
-									"end": 2533,
+									"start": 2531,
+									"end": 2532,
 									"name": "a"
 								},
 								"operator": "<",
 								"right": {
 									"type": "Identifier",
-									"start": 2536,
-									"end": 2537,
+									"start": 2535,
+									"end": 2536,
 									"name": "b"
 								}
 							},
 							{
 								"type": "ArrowFunctionExpression",
-								"start": 2541,
-								"end": 2570,
+								"start": 2540,
+								"end": 2569,
 								"id": null,
 								"expression": false,
 								"generator": false,
@@ -3526,28 +3526,28 @@
 								"params": [],
 								"body": {
 									"type": "BlockStatement",
-									"start": 2547,
-									"end": 2570,
+									"start": 2546,
+									"end": 2569,
 									"body": [
 										{
 											"type": "ReturnStatement",
-											"start": 2552,
-											"end": 2566,
+											"start": 2551,
+											"end": 2565,
 											"argument": {
 												"type": "SequenceExpression",
-												"start": 2560,
-												"end": 2564,
+												"start": 2559,
+												"end": 2563,
 												"expressions": [
 													{
 														"type": "Identifier",
-														"start": 2560,
-														"end": 2561,
+														"start": 2559,
+														"end": 2560,
 														"name": "x"
 													},
 													{
 														"type": "Identifier",
-														"start": 2563,
-														"end": 2564,
+														"start": 2562,
+														"end": 2563,
 														"name": "y"
 													}
 												]
@@ -3558,19 +3558,19 @@
 							},
 							{
 								"type": "BinaryExpression",
-								"start": 2574,
-								"end": 2579,
+								"start": 2573,
+								"end": 2578,
 								"left": {
 									"type": "Identifier",
-									"start": 2574,
-									"end": 2575,
+									"start": 2573,
+									"end": 2574,
 									"name": "e"
 								},
 								"operator": ">",
 								"right": {
 									"type": "Identifier",
-									"start": 2578,
-									"end": 2579,
+									"start": 2577,
+									"end": 2578,
 									"name": "h"
 								}
 							}
@@ -3581,59 +3581,59 @@
 						{
 							"type": "Line",
 							"value": " Bare where no list commits: ahead of a name, and at a call's arguments",
-							"start": 2451,
-							"end": 2524
+							"start": 2450,
+							"end": 2523
 						}
 					]
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 2585,
-					"end": 2650,
+					"start": 2584,
+					"end": 2649,
 					"expression": {
 						"type": "CallExpression",
-						"start": 2585,
-						"end": 2649,
+						"start": 2584,
+						"end": 2648,
 						"callee": {
 							"type": "Identifier",
-							"start": 2585,
-							"end": 2587,
+							"start": 2584,
+							"end": 2586,
 							"name": "fn"
 						},
 						"arguments": [
 							{
 								"type": "BinaryExpression",
-								"start": 2591,
-								"end": 2596,
+								"start": 2590,
+								"end": 2595,
 								"left": {
 									"type": "Identifier",
-									"start": 2591,
-									"end": 2592,
+									"start": 2590,
+									"end": 2591,
 									"name": "a"
 								},
 								"operator": "<",
 								"right": {
 									"type": "Identifier",
-									"start": 2595,
-									"end": 2596,
+									"start": 2594,
+									"end": 2595,
 									"name": "b"
 								}
 							},
 							{
 								"type": "CallExpression",
-								"start": 2600,
-								"end": 2632,
+								"start": 2599,
+								"end": 2631,
 								"callee": {
 									"type": "Identifier",
-									"start": 2600,
-									"end": 2601,
+									"start": 2599,
+									"end": 2600,
 									"name": "h"
 								},
 								"arguments": [
 									{
 										"type": "ArrowFunctionExpression",
-										"start": 2602,
-										"end": 2631,
+										"start": 2601,
+										"end": 2630,
 										"id": null,
 										"expression": false,
 										"generator": false,
@@ -3641,28 +3641,28 @@
 										"params": [],
 										"body": {
 											"type": "BlockStatement",
-											"start": 2608,
-											"end": 2631,
+											"start": 2607,
+											"end": 2630,
 											"body": [
 												{
 													"type": "ReturnStatement",
-													"start": 2613,
-													"end": 2627,
+													"start": 2612,
+													"end": 2626,
 													"argument": {
 														"type": "SequenceExpression",
-														"start": 2621,
-														"end": 2625,
+														"start": 2620,
+														"end": 2624,
 														"expressions": [
 															{
 																"type": "Identifier",
-																"start": 2621,
-																"end": 2622,
+																"start": 2620,
+																"end": 2621,
 																"name": "x"
 															},
 															{
 																"type": "Identifier",
-																"start": 2624,
-																"end": 2625,
+																"start": 2623,
+																"end": 2624,
 																"name": "y"
 															}
 														]
@@ -3676,30 +3676,30 @@
 							},
 							{
 								"type": "BinaryExpression",
-								"start": 2636,
-								"end": 2646,
+								"start": 2635,
+								"end": 2645,
 								"left": {
 									"type": "Identifier",
-									"start": 2636,
-									"end": 2637,
+									"start": 2635,
+									"end": 2636,
 									"name": "e"
 								},
 								"operator": ">",
 								"right": {
 									"type": "SequenceExpression",
-									"start": 2641,
-									"end": 2645,
+									"start": 2640,
+									"end": 2644,
 									"expressions": [
 										{
 											"type": "Identifier",
-											"start": 2641,
-											"end": 2642,
+											"start": 2640,
+											"end": 2641,
 											"name": "f"
 										},
 										{
 											"type": "Identifier",
-											"start": 2644,
-											"end": 2645,
+											"start": 2643,
+											"end": 2644,
 											"name": "g"
 										}
 									]
@@ -3711,41 +3711,41 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 2652,
-					"end": 2717,
+					"start": 2651,
+					"end": 2716,
 					"expression": {
 						"type": "CallExpression",
-						"start": 2652,
-						"end": 2716,
+						"start": 2651,
+						"end": 2715,
 						"callee": {
 							"type": "Identifier",
-							"start": 2652,
-							"end": 2654,
+							"start": 2651,
+							"end": 2653,
 							"name": "fn"
 						},
 						"arguments": [
 							{
 								"type": "BinaryExpression",
-								"start": 2658,
-								"end": 2663,
+								"start": 2657,
+								"end": 2662,
 								"left": {
 									"type": "Identifier",
-									"start": 2658,
-									"end": 2659,
+									"start": 2657,
+									"end": 2658,
 									"name": "a"
 								},
 								"operator": "<",
 								"right": {
 									"type": "Identifier",
-									"start": 2662,
-									"end": 2663,
+									"start": 2661,
+									"end": 2662,
 									"name": "b"
 								}
 							},
 							{
 								"type": "ArrowFunctionExpression",
-								"start": 2667,
-								"end": 2696,
+								"start": 2666,
+								"end": 2695,
 								"id": null,
 								"expression": false,
 								"generator": false,
@@ -3753,28 +3753,28 @@
 								"params": [],
 								"body": {
 									"type": "BlockStatement",
-									"start": 2673,
-									"end": 2696,
+									"start": 2672,
+									"end": 2695,
 									"body": [
 										{
 											"type": "ReturnStatement",
-											"start": 2678,
-											"end": 2692,
+											"start": 2677,
+											"end": 2691,
 											"argument": {
 												"type": "SequenceExpression",
-												"start": 2686,
-												"end": 2690,
+												"start": 2685,
+												"end": 2689,
 												"expressions": [
 													{
 														"type": "Identifier",
-														"start": 2686,
-														"end": 2687,
+														"start": 2685,
+														"end": 2686,
 														"name": "x"
 													},
 													{
 														"type": "Identifier",
-														"start": 2689,
-														"end": 2690,
+														"start": 2688,
+														"end": 2689,
 														"name": "y"
 													}
 												]
@@ -3785,41 +3785,41 @@
 							},
 							{
 								"type": "CallExpression",
-								"start": 2700,
-								"end": 2713,
+								"start": 2699,
+								"end": 2712,
 								"callee": {
 									"type": "Identifier",
-									"start": 2700,
-									"end": 2701,
+									"start": 2699,
+									"end": 2700,
 									"name": "h"
 								},
 								"arguments": [
 									{
 										"type": "BinaryExpression",
-										"start": 2702,
-										"end": 2712,
+										"start": 2701,
+										"end": 2711,
 										"left": {
 											"type": "Identifier",
-											"start": 2702,
-											"end": 2703,
+											"start": 2701,
+											"end": 2702,
 											"name": "e"
 										},
 										"operator": ">",
 										"right": {
 											"type": "SequenceExpression",
-											"start": 2707,
-											"end": 2711,
+											"start": 2706,
+											"end": 2710,
 											"expressions": [
 												{
 													"type": "Identifier",
-													"start": 2707,
-													"end": 2708,
+													"start": 2706,
+													"end": 2707,
 													"name": "f"
 												},
 												{
 													"type": "Identifier",
-													"start": 2710,
-													"end": 2711,
+													"start": 2709,
+													"end": 2710,
 													"name": "g"
 												}
 											]

@@ -217,8 +217,9 @@ pub(super) fn is_numeric_index(expr: &ast::Expression) -> bool {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::printer) enum BaseParent {
     /// A non-computed member access (`.prop`, `?.prop`, `.#p`): the one parent a ternary
-    /// base drops its `)` onto its own line for.
-    Member,
+    /// base drops its `)` onto its own line for. A plain one's `.` a bare number would take
+    /// for its own.
+    Member { optional: bool },
     /// A call: the base is its callee.
     Call,
     /// Anything else: a `[k]`, a `!`, a tagged template, or no next node.

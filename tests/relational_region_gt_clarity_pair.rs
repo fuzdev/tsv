@@ -33,6 +33,10 @@ fn tree(source: &str) -> serde_json::Value {
                 for key in ["start", "end", "loc", "name_loc"] {
                     map.remove(key);
                 }
+                // A number's `raw` is its spelling (`1`, `1.`).
+                if map.get("value").is_some_and(serde_json::Value::is_number) {
+                    map.remove("raw");
+                }
                 map.values_mut().for_each(strip);
             }
             serde_json::Value::Array(items) => items.iter_mut().for_each(strip),
@@ -94,6 +98,64 @@ fn every_clarity_pair_between_the_close_and_the_first_token_is_withheld() {
     ] {
         assert_eq!(stable(source), expected, "{source}");
     }
+}
+
+#[test]
+fn a_number_heading_a_chain_prints_bare_behind_the_close() {
+    for (source, expected) in [
+        // An integer takes a point of its own ahead of a plain `.`, however it was written.
+        ("fn(a < b, c > 0..e());", "fn(a < b, c > 0..e());"),
+        ("fn(a < b, c > 1 .d);", "fn(a < b, c > 1..d);"),
+        ("fn(a < b, c > 1.e0.d);", "fn(a < b, c > 1..d);"),
+        ("fn(a < b, c > 1_000 .d);", "fn(a < b, c > 1_000..d);"),
+        ("fn(a < b, c > 1..#d);", "fn(a < b, c > 1..#d);"),
+        // A number complete ahead of it does not.
+        ("fn(a < b, c > 1.50.d);", "fn(a < b, c > 1.5.d);"),
+        ("fn(a < b, c > .5.d);", "fn(a < b, c > 0.5.d);"),
+        ("fn(a < b, c > 1E+3.d);", "fn(a < b, c > 1e3.d);"),
+        ("fn(a < b, c > 0XF.d);", "fn(a < b, c > 0xf.d);"),
+        // Nor does any behind another token.
+        ("fn(a < b, c > 1!.d);", "fn(a < b, c > 1!.d);"),
+        ("fn(a < b, c > 1.!!.d);", "fn(a < b, c > 1!!.d);"),
+        ("fn(a < b, c > 1!());", "fn(a < b, c > 1!());"),
+        ("fn(a < b, c > 1?.d);", "fn(a < b, c > 1?.d);"),
+        ("fn(a < b, c > 1.?.[0]);", "fn(a < b, c > 1?.[0]);"),
+        ("fn(a < b, c > 1[0].d);", "fn(a < b, c > 1[0].d);"),
+        // Leading a longer operand, whose clarity pair goes with it.
+        (
+            "fn(a < b, c > 1 .d % e + f);",
+            "fn(a < b, c > 1..d % e + f);",
+        ),
+        (
+            "fn(a < b < c, d >> 1 .e * f);",
+            "fn(a < b < c, d >> 1..e * f);",
+        ),
+        // Inside a pair, and in an array.
+        ("fn(a < b, (c > 1 .d));", "fn(a < b, (c > 1..d));"),
+        ("fn(a < b, [c > 1 .d]);", "fn(a < b, [c > 1..d]);"),
+        // A comment between the two.
+        (
+            "fn(a < b, c > 1 /* k */ .d);",
+            "fn(a < b, c > 1. /* k */.d);",
+        ),
+        // The author's pair stays, with the pairs above it.
+        ("x = a < b && c > (1).d;", "x = a < b && c > (1).d;"),
+        (
+            "x = a < b && c > (1).d % e + f;",
+            "x = a < b && c > ((1).d % e) + f;",
+        ),
+        ("x = a < b && c > 1 .d;", "x = a < b && c > 1..d;"),
+        // Everywhere else the pair prints.
+        ("fn(a, c > 1..d);", "fn(a, c > (1).d);"),
+        ("fn(a < b, c >> 1..d);", "fn(a < b, c >> (1).d);"),
+        ("fn(a < b, c > d + 1..e);", "fn(a < b, c > d + (1).e);"),
+        ("fn(a < b, 5..e > (f, g));", "fn(a < b, (5).e > (f, g));"),
+    ] {
+        assert_eq!(stable(source), expected, "{source}");
+        assert_eq!(tree(source), tree(expected), "{source}");
+    }
+    // A legacy octal takes no point: a script's number, which the module goal refuses.
+    assert_eq!(stable("fn(a < b, c > 010.d);"), "fn(a < b, c > 010.d);");
 }
 
 #[test]
@@ -293,6 +355,11 @@ fn a_pair_the_tree_owes_ends_the_walk_with_nothing_withheld() {
             "x = a < b && c > (d % e + f, g);",
             "x = a < b && c > ((d % e) + f, g);",
         ),
+        // … and so does an instantiation's ahead of a `?.`, which the author need not write.
+        (
+            "x = a < b && c > f<T>?.() % d + f;",
+            "x = a < b && c > ((f<T>)?.() % d) + f;",
+        ),
         // … and so do a member object's pair and a sequence's own, one level down.
         (
             "x = a < b && c > (await d).e % f + g;",
@@ -333,9 +400,6 @@ fn a_pair_whose_close_keeps_two_tokens_apart_is_not_withheld() {
             "fn(a < b, c > await function () {} % 2 + f);",
             "c > ((await function () {}) % 2) + f",
         ),
-        // A numeric literal's pair as a member object is the printer's own too, and its
-        // bare spelling is one the number printer does not emit.
-        ("fn(a < b, c > 0..e());", "c > (0).e()"),
     ] {
         let output = tsv_ts::format(source).expect("the case parses");
         assert!(output.contains(kept), "{source} printed {output}");

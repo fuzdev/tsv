@@ -277,6 +277,17 @@ fn strip_trailing_dot(s: Cow<'_, str>) -> Cow<'_, str> {
     s
 }
 
+/// Whether a `.` directly behind `number`, a number as it prints, would be read as its decimal
+/// point: a plain decimal integer (`1.d`), where one with a fraction, an exponent or a radix is
+/// complete (`1.5.d`, `1e3.d`, `0x1.d`). A legacy octal takes no point either (`010.d`).
+fn takes_dot_as_decimal_point(number: &str) -> bool {
+    let digits = number.as_bytes();
+    let legacy_octal = digits.len() > 1
+        && digits.starts_with(b"0")
+        && digits.iter().all(|b| matches!(b, b'0'..=b'7'));
+    !legacy_octal && digits.iter().all(|b| matches!(b, b'0'..=b'9' | b'_'))
+}
+
 /// Sort regex flags alphabetically to match Prettier's output format.
 ///
 /// Prettier normalizes regex flags to alphabetical order (dgimsvy).
@@ -318,6 +329,27 @@ impl<'a> Printer<'a> {
             Cow::Borrowed(_) => self.verbatim_literal_doc(lit.span, true),
             Cow::Owned(s) => self.d().text_pooled(&s),
         }
+    }
+
+    /// Build a Doc for a number that is a chain's bare base, ahead of the `.` of its first
+    /// member. It is bare there only where its pair is withheld
+    /// ([`Self::withheld_clarity_pair_targets`]), and one that would take the `.` for its
+    /// decimal point prints a point of its own (`1..toFixed()`), however the author kept the
+    /// two apart (`1 .toFixed()`).
+    #[cold]
+    #[inline(never)]
+    pub(in crate::printer) fn build_number_ahead_of_dot_doc(
+        &self,
+        base: &ast::Expression,
+    ) -> DocId {
+        let doc = self.build_expression_doc(base);
+        if let ast::ExpressionKind::Literal(literal) = &base.kind
+            && takes_dot_as_decimal_point(&normalize_number_literal(literal.span.text(self.source)))
+        {
+            let d = self.d();
+            return d.concat(&[doc, d.text(".")]);
+        }
+        doc
     }
 
     /// Emit a literal that prints as its own source slice — the doc-side width seam
@@ -722,6 +754,19 @@ mod tests {
         assert_eq!(norm("100n"), "100n");
         assert_eq!(norm("0xFFn"), "0xffn");
         assert_eq!(norm("0x1Fn"), "0x1fn");
+    }
+
+    #[test]
+    fn a_dot_is_read_as_the_decimal_point_of_a_plain_integer_alone() {
+        use super::takes_dot_as_decimal_point as takes;
+        for number in ["0", "1", "42", "1_000", "08", "09"] {
+            assert!(takes(number), "{number}");
+        }
+        for number in [
+            "1.0", "0.5", "1e3", "1e-3", "0x1f", "0b1", "0o7", "1n", "010", "1_0.0_5",
+        ] {
+            assert!(!takes(number), "{number}");
+        }
     }
 
     #[test]

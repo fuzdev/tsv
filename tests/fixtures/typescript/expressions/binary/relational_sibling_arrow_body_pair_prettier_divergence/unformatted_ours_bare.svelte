@@ -175,10 +175,10 @@
 			}),
 		e > (f, g)
 	);
-	// Ahead of the pair that ends an optional chain, and the one a number takes ahead of a `!`
+	// Ahead of the pair that ends an optional chain, and one the author wrote around a number
 	fn(a < b, () => { return x, y; }, e > (h?.map(l)).length);
 	fn(a < b, () => { return x, y; }, e > (h?.i)());
-	fn(a < b, () => { return x, y; }, e > 1!.d);
+	fn(a < b, () => { return x, y; }, e > (1)!.d);
 	// Bare where no list commits: ahead of a name, and at a call's arguments
 	fn(
 		a < b,

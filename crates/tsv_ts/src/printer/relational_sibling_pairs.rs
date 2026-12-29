@@ -8,7 +8,7 @@ use super::chain::{
 };
 use super::comments::printed_left_spine_step;
 use super::expressions::functions::has_leftmost_arrow_body_parens;
-use super::needs_parens::strip_non_null_wrappers;
+use super::needs_parens::{is_numeric_literal, strip_non_null_wrappers};
 use super::{
     ParenContext, Printer, any_node_opening_close_operand, class_expr_has_decorators, needs_parens,
 };
@@ -789,8 +789,9 @@ impl<'a> Printer<'a> {
     ///
     /// Each pair reads as the author's line does only while those ahead of it do, so past one
     /// that strips, `as_written` is `false` and every pair here strips, the line's own bare
-    /// spelling. One the printer adds counts as written, as the next pass finds it so: around a
-    /// number (`1!.d`), a sealed optional chain, and a comparison the printer pairs itself
+    /// spelling. A number written bare ahead of a member or a call prints bare
+    /// ([`Self::withhold_number_pair`]). A pair the printer adds counts as written, as the next
+    /// pass finds it so: around a sealed optional chain, and a comparison the printer pairs itself
     /// ([`Self::comparison_owes_region_pair`], [`Self::pair_comparisons_ahead_of_body`]). So does
     /// one a type-cast comment would print in front of ([`Self::cast_would_bind_pair`]). Answers
     /// whether the pairs `expr` opens on print as written too.
@@ -805,6 +806,7 @@ impl<'a> Printer<'a> {
         as_written: bool,
         strips: bool,
     ) -> bool {
+        self.withhold_number_pair(expr);
         let in_pair = self.holds_authored_pair(expr, None)
             || self.comparison_owes_region_pair(expr)
             || self.region_adds_pair(expr);
@@ -850,6 +852,25 @@ impl<'a> Printer<'a> {
                 if strips {
                     self.mark_region_bare(child.span());
                 }
+            }
+            node = child;
+        }
+    }
+
+    /// Leave out the pair the printer would put around the number `expr` opens on (`(1).d`,
+    /// `(1)!.d`), where the author wrote none: the number has a bare spelling
+    /// ([`Self::build_number_ahead_of_dot_doc`]), and a `(` there opens a parameter list the
+    /// author's line did not.
+    fn withhold_number_pair(&self, expr: &Expression) {
+        let mut node = expr;
+        while let Some((child, parenthesized)) =
+            printed_left_spine_step(self.view, node, self.in_for_init.get())
+        {
+            if parenthesized {
+                if is_numeric_literal(child) && !self.source_holds_pair_around(child) {
+                    self.withheld_clarity_pair_targets.mark(child.span());
+                }
+                return;
             }
             node = child;
         }

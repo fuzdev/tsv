@@ -14,6 +14,7 @@ use crate::ast::AstView;
 use crate::ast::{self, Expression, ExpressionKind, IdentName};
 use crate::printer::calls::{call_paren_open, is_memberish, sole_template_on_its_own_line};
 use crate::printer::comments::{paren_pair_keeps_leading_run, paren_shell_close_after};
+use crate::printer::needs_parens::is_numeric_literal;
 use crate::printer::{
     ParenContext, Printer, SecondTypeArgs, SpanMarks, instantiates_optional_chain,
     instantiation_keeps_pair_before_type_args, is_called_function,
@@ -29,9 +30,9 @@ use tsv_lang::{Comment, Span, TAB_WIDTH, has_line_spanning_comments_to_emit_in_r
 
 /// What the linearizer reads beyond the AST it walks: the printer — its source (to locate the
 /// `)` of a pair a base owns), its comment table (for the gates asking whether a gap holds a
-/// `//`), its withheld clarity pairs (for a base that is a called function expression, whose
-/// pair is one — `Printer::withheld_clarity_pair_targets`), and where a member's gap opens
-/// ([`Printer::member_gap_start`]) — and the heads that keep an authored shell behind
+/// `//`), its withheld clarity pairs (for a base that is a called function expression or a
+/// number, whose pair is one — `Printer::withheld_clarity_pair_targets`), and where a member's
+/// gap opens ([`Printer::member_gap_start`]) — and the heads that keep an authored shell behind
 /// `typeof` or a unary `-` in a comma-list region (`Printer::region_kept_shell_targets`): a
 /// base, a member object, a callee or a non-null operand, each printed as one parenthesized
 /// base.
@@ -465,7 +466,11 @@ fn template_preempts_chain_redirect(
 fn mark_base_parent(nodes: &mut [ChainNode<'_>]) {
     if let [ChainNode::Base { parent, .. }, next, ..] = nodes {
         *parent = match next {
-            ChainNode::Member { .. } | ChainNode::PrivateMember { .. } => BaseParent::Member,
+            ChainNode::Member { optional, .. } | ChainNode::PrivateMember { optional, .. } => {
+                BaseParent::Member {
+                    optional: *optional,
+                }
+            }
             ChainNode::Call { .. } => BaseParent::Call,
             _ => BaseParent::Other,
         };
@@ -954,6 +959,11 @@ fn push_chain_base<'a>(
     // ChainBase always parenthesizes a binary base for precedence, so
     // the for-init `in` rule never changes the verdict here — pass `false`.
     let needs_parens = needs_parens(view, expr, ParenContext::ChainBase, false)
+        && !(is_numeric_literal(expr)
+            && input
+                .printer
+                .withheld_clarity_pair_targets
+                .is_marked(expr.span()))
         || input
             .region_kept_shells
             .is_some_and(|marks| marks.is_marked(expr.span()));

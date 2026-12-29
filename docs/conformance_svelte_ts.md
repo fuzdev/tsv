@@ -1119,9 +1119,10 @@ between the two comparisons the owner adds none of its style's own — around an
 (`fn(a < b, c = d, e > (f, g))`), an arrow function's conditional body or its lone
 parameter — and keeps each the author wrote
 ([conformance_prettier_ts.md §Relational chain type-argument parens](./conformance_prettier_ts.md)).
-One pair it still adds, around a number's member access (`5..toFixed()` prints as
-`(5).toFixed()`), ends the list as the author's own does. It never strips, so a pair that holds
-a number alone is refused nowhere (`fn(a < b, () => { x: (5).toFixed(); }, e > (f, g))`).
+One pair it still adds behind a `<`, around the number in a member access (`5..toFixed()` prints as
+`(5).toFixed()`), ends the list as the author's own does; behind a `<<` the number prints bare
+(`fn(a << b, 5..x, e > (f, g))`). An author's pair around such a number never strips, so one that
+holds a number alone is refused nowhere (`fn(a < b, () => { x: (5).toFixed(); }, e > (f, g))`).
 One oracle split runs the other way from the non-null type's: a negative number behind a
 postfix (`fn(a < b, -1(c) > (d, e))`, `-5..x`) is a literal type to acorn-typescript
 alone, which reads a generic call where tsv reads the compiler's comparisons.

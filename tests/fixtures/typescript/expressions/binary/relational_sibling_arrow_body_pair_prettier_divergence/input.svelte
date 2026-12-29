@@ -175,7 +175,7 @@
 			}),
 		e > (f, g)
 	);
-	// Ahead of the pair that ends an optional chain, and the one a number takes ahead of a `!`
+	// Ahead of the pair that ends an optional chain, and one the author wrote around a number
 	fn(
 		(a < b),
 		() => {

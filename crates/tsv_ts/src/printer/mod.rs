@@ -973,12 +973,14 @@ pub(crate) struct Printer<'a> {
     /// type-argument region, where that `(` commits the list
     /// ([`Self::withhold_clarity_pairs_behind_region_close`]). Recorded by the binary
     /// chain collectors ahead of the operand's build, read by [`Self::needs_parens`] at a
-    /// binary operand's position, a callee's and a tag's, and by the chain linearizer for
-    /// a callee that is a chain's base ([`Self::linearize_input`]). Keyed by span and
-    /// never consumed, like [`Self::dividend_tail_targets`]. Sound because a recorded
-    /// span only ever removes a pair the tree does not need, and only the node's own
-    /// position asks about it — one built inside the comparison the collector records
-    /// ahead of; an operand and the node it leads share a start, never a span.
+    /// binary operand's position, a callee's and a tag's, and by the chain linearizer for a
+    /// callee that is a chain's base ([`Self::linearize_input`]). A number that heads a chain
+    /// is recorded too, there and behind a region's `<<` ([`Self::withhold_number_pair`]).
+    /// Keyed by span and never consumed, like [`Self::dividend_tail_targets`]. Sound because a
+    /// recorded span only ever removes a pair the tree does not need, and only the node's own
+    /// position asks about it — one built inside the comparison the collector records ahead of,
+    /// or the list the region's marks are set ahead of; an operand and the node it leads share
+    /// a start, never a span.
     pub(crate) withheld_clarity_pair_targets: SpanMarks,
     /// Authored pairs around a node holding a `<` / `<<` or a possible closer inside a
     /// comma-list region ([`Self::mark_region_source_pairs`]), marked ahead of the element

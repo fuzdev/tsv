@@ -1035,7 +1035,9 @@ pub(crate) fn ends_with_instantiation_close(
 }
 
 /// Numeric literal - needs parens in chain base context because `0.toString()` is invalid.
-/// Prettier normalizes `0..toString()` to `(0).toString()`.
+/// Prettier normalizes `0..toString()` to `(0).toString()`. In a comma-list region, where that
+/// pair could be read as type arguments' `(`, the number prints bare instead
+/// (`Printer::withheld_clarity_pair_targets`).
 pub(in crate::printer) fn is_numeric_literal(expr: &Expression) -> bool {
     matches!(
         &expr.kind,
@@ -1802,11 +1804,13 @@ fn binary_child_pair(
 /// The walk runs from the right operand down its printed left spine, since the `(` in
 /// question is whichever one prints first: `c > ((await d) % e) + f` opens on the `%`
 /// operand's pair and then on the `await`'s, and both are withheld. One pair on that
-/// spine is no binary operand's and is a clarity pair all the same: the one around a
-/// function expression that is called or used as a tag (`(function () {})()`,
-/// `` (function () {})`t` ``), which a statement's first token needs and no other
-/// position does — behind an operator `function () {}()` is the same call to every
-/// parser. The walk ends at the first token that is no clarity pair of the printer's own:
+/// spine is no binary operand's and is a clarity pair all the same: the one around a function
+/// expression that is called or used as a tag (`(function () {})()`, `` (function () {})`t`
+/// ``), which a statement's first token needs and no other position does — behind an operator
+/// `function () {}()` is the same call to every parser. So is the one around a number at the
+/// head of a chain (`(1).d`, `(1)!.d`), which the number's bare spelling stands in for (`1..d`,
+/// `1!.d` — `Printer::build_number_ahead_of_dot_doc`). The walk ends at the first token that is
+/// no clarity pair of the printer's own:
 ///
 /// - **a pair the AUTHOR wrote** (`source_holds_pair`) stays, with everything inside it.
 ///   Behind a region that reads as a list that `(` is no pair at all but the generic
@@ -1845,12 +1849,10 @@ fn binary_child_pair(
 // token and commit the list — a function or class dividend's
 // (`fn(a < b, c > function () {} / 2)` prints `c > (function () {}) / 2`), an
 // instantiation's ahead of a token that would re-lex its `>` (`c > g<T>⏎+ 1` prints
-// `c > (g<T>) + 1`), a numeric literal's as a member object (`c > 0..toString()` prints
-// `c > (0).toString()`), and the clarity pair around an operand that ends on one of the
-// first two. Each is a pair the printed tokens need as they stand (the dividend rule asks
-// no position, the instantiation's bare spelling is a line break, and the literal's is
-// one the number printer does not emit), so the answer there is a pair on the `<` side,
-// or around the comparison, synthesized where no authored pair is present: a comma-list
+// `c > (g<T>) + 1`), and the clarity pair around an operand that ends on one of the two. Each
+// is a pair the printed tokens need as they stand (the dividend rule asks no position, and the
+// instantiation's bare spelling is a line break), so the answer there is a pair on the `<`
+// side, or around the comparison, synthesized where no authored pair is present: a comma-list
 // owner keeps the author's (`Printer::relational_sibling_pair_is_kept`), and invents none.
 pub(in crate::printer) fn clarity_pairs_behind_region_close(
     view: AstView<'_>,
@@ -1896,6 +1898,10 @@ pub(in crate::printer) fn clarity_pairs_behind_region_close(
             ExpressionKind::CallExpression(_) | ExpressionKind::TaggedTemplateExpression(_)
                 if is_called_function(child) =>
             {
+                (OperandPair::Clarity, false)
+            }
+            // A number's as the head of a chain, which has a bare spelling.
+            _ if is_numeric_literal(child) && !source_holds_pair(child) => {
                 (OperandPair::Clarity, false)
             }
             // A pair some other position asks for — a callee's, a member object's.

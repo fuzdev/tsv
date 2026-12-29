@@ -1,0 +1,1456 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 952,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " To tsc a `<<` opens type parameters, and a `(` that opens an element behind it is a",
+			"start": 20,
+			"end": 106
+		},
+		{
+			"type": "Line",
+			"value": " parameter list with no name in it: tsc rejects `fn(a << (1).d, e > (f, g))`. So a number",
+			"start": 108,
+			"end": 199
+		},
+		{
+			"type": "Line",
+			"value": " that heads a chain there prints bare, as one behind the `>` does.",
+			"start": 201,
+			"end": 269
+		},
+		{
+			"type": "Line",
+			"value": " The right operand of the `<<`, alone and ahead of another element.",
+			"start": 272,
+			"end": 341
+		},
+		{
+			"type": "Line",
+			"value": " The elements behind it, the one that holds the `>` included.",
+			"start": 474,
+			"end": 537
+		},
+		{
+			"type": "Line",
+			"value": " Behind the `>` of an assertion.",
+			"start": 672,
+			"end": 706
+		},
+		{
+			"type": "Line",
+			"value": " Behind the `>` or the `>>` itself.",
+			"start": 742,
+			"end": 779
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 951,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 942,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 343,
+					"end": 369,
+					"expression": {
+						"type": "CallExpression",
+						"start": 343,
+						"end": 368,
+						"callee": {
+							"type": "Identifier",
+							"start": 343,
+							"end": 345,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 346,
+								"end": 355,
+								"left": {
+									"type": "Identifier",
+									"start": 346,
+									"end": 347,
+									"name": "a"
+								},
+								"operator": "<<",
+								"right": {
+									"type": "MemberExpression",
+									"start": 351,
+									"end": 355,
+									"object": {
+										"type": "Literal",
+										"start": 351,
+										"end": 353,
+										"value": 1,
+										"raw": "1."
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 354,
+										"end": 355,
+										"name": "d"
+									},
+									"computed": false,
+									"optional": false
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 357,
+								"end": 367,
+								"left": {
+									"type": "Identifier",
+									"start": 357,
+									"end": 358,
+									"name": "e"
+								},
+								"operator": ">",
+								"right": {
+									"type": "SequenceExpression",
+									"start": 362,
+									"end": 366,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 362,
+											"end": 363,
+											"name": "f"
+										},
+										{
+											"type": "Identifier",
+											"start": 365,
+											"end": 366,
+											"name": "g"
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " To tsc a `<<` opens type parameters, and a `(` that opens an element behind it is a",
+							"start": 20,
+							"end": 106
+						},
+						{
+							"type": "Line",
+							"value": " parameter list with no name in it: tsc rejects `fn(a << (1).d, e > (f, g))`. So a number",
+							"start": 108,
+							"end": 199
+						},
+						{
+							"type": "Line",
+							"value": " that heads a chain there prints bare, as one behind the `>` does.",
+							"start": 201,
+							"end": 269
+						},
+						{
+							"type": "Line",
+							"value": " The right operand of the `<<`, alone and ahead of another element.",
+							"start": 272,
+							"end": 341
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 371,
+					"end": 397,
+					"expression": {
+						"type": "CallExpression",
+						"start": 371,
+						"end": 396,
+						"callee": {
+							"type": "Identifier",
+							"start": 371,
+							"end": 373,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 374,
+								"end": 383,
+								"left": {
+									"type": "Identifier",
+									"start": 374,
+									"end": 375,
+									"name": "a"
+								},
+								"operator": "<<",
+								"right": {
+									"type": "MemberExpression",
+									"start": 379,
+									"end": 383,
+									"object": {
+										"type": "TSNonNullExpression",
+										"start": 379,
+										"end": 381,
+										"expression": {
+											"type": "Literal",
+											"start": 379,
+											"end": 380,
+											"value": 1,
+											"raw": "1"
+										}
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 382,
+										"end": 383,
+										"name": "d"
+									},
+									"computed": false,
+									"optional": false
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 385,
+								"end": 395,
+								"left": {
+									"type": "Identifier",
+									"start": 385,
+									"end": 386,
+									"name": "e"
+								},
+								"operator": ">",
+								"right": {
+									"type": "SequenceExpression",
+									"start": 390,
+									"end": 394,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 390,
+											"end": 391,
+											"name": "f"
+										},
+										{
+											"type": "Identifier",
+											"start": 393,
+											"end": 394,
+											"name": "g"
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 399,
+					"end": 436,
+					"expression": {
+						"type": "CallExpression",
+						"start": 399,
+						"end": 435,
+						"callee": {
+							"type": "Identifier",
+							"start": 399,
+							"end": 401,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 402,
+								"end": 412,
+								"left": {
+									"type": "Identifier",
+									"start": 402,
+									"end": 403,
+									"name": "a"
+								},
+								"operator": "<<",
+								"right": {
+									"type": "MemberExpression",
+									"start": 407,
+									"end": 412,
+									"object": {
+										"type": "Literal",
+										"start": 407,
+										"end": 410,
+										"value": 1.5,
+										"raw": "1.5"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 411,
+										"end": 412,
+										"name": "d"
+									},
+									"computed": false,
+									"optional": false
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 415,
+								"end": 421,
+								"left": {
+									"type": "Identifier",
+									"start": 415,
+									"end": 416,
+									"name": "k"
+								},
+								"operator": "<<",
+								"right": {
+									"type": "Identifier",
+									"start": 420,
+									"end": 421,
+									"name": "l"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 424,
+								"end": 434,
+								"left": {
+									"type": "Identifier",
+									"start": 424,
+									"end": 425,
+									"name": "e"
+								},
+								"operator": ">",
+								"right": {
+									"type": "SequenceExpression",
+									"start": 429,
+									"end": 433,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 429,
+											"end": 430,
+											"name": "f"
+										},
+										{
+											"type": "Identifier",
+											"start": 432,
+											"end": 433,
+											"name": "g"
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 438,
+					"end": 471,
+					"expression": {
+						"type": "CallExpression",
+						"start": 438,
+						"end": 470,
+						"callee": {
+							"type": "Identifier",
+							"start": 438,
+							"end": 440,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 441,
+								"end": 446,
+								"left": {
+									"type": "Identifier",
+									"start": 441,
+									"end": 442,
+									"name": "a"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 445,
+									"end": 446,
+									"name": "b"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 448,
+								"end": 457,
+								"left": {
+									"type": "Identifier",
+									"start": 448,
+									"end": 449,
+									"name": "c"
+								},
+								"operator": "<<",
+								"right": {
+									"type": "MemberExpression",
+									"start": 453,
+									"end": 457,
+									"object": {
+										"type": "Literal",
+										"start": 453,
+										"end": 455,
+										"value": 1,
+										"raw": "1."
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 456,
+										"end": 457,
+										"name": "d"
+									},
+									"computed": false,
+									"optional": false
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 459,
+								"end": 469,
+								"left": {
+									"type": "Identifier",
+									"start": 459,
+									"end": 460,
+									"name": "e"
+								},
+								"operator": ">",
+								"right": {
+									"type": "SequenceExpression",
+									"start": 464,
+									"end": 468,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 464,
+											"end": 465,
+											"name": "f"
+										},
+										{
+											"type": "Identifier",
+											"start": 467,
+											"end": 468,
+											"name": "g"
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 539,
+					"end": 568,
+					"expression": {
+						"type": "CallExpression",
+						"start": 539,
+						"end": 567,
+						"callee": {
+							"type": "Identifier",
+							"start": 539,
+							"end": 541,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 542,
+								"end": 548,
+								"left": {
+									"type": "Identifier",
+									"start": 542,
+									"end": 543,
+									"name": "a"
+								},
+								"operator": "<<",
+								"right": {
+									"type": "Identifier",
+									"start": 547,
+									"end": 548,
+									"name": "b"
+								}
+							},
+							{
+								"type": "MemberExpression",
+								"start": 550,
+								"end": 554,
+								"object": {
+									"type": "Literal",
+									"start": 550,
+									"end": 552,
+									"value": 1,
+									"raw": "1."
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 553,
+									"end": 554,
+									"name": "d"
+								},
+								"computed": false,
+								"optional": false
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 556,
+								"end": 566,
+								"left": {
+									"type": "Identifier",
+									"start": 556,
+									"end": 557,
+									"name": "e"
+								},
+								"operator": ">",
+								"right": {
+									"type": "SequenceExpression",
+									"start": 561,
+									"end": 565,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 561,
+											"end": 562,
+											"name": "f"
+										},
+										{
+											"type": "Identifier",
+											"start": 564,
+											"end": 565,
+											"name": "g"
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The elements behind it, the one that holds the `>` included.",
+							"start": 474,
+							"end": 537
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 570,
+					"end": 607,
+					"expression": {
+						"type": "CallExpression",
+						"start": 570,
+						"end": 606,
+						"callee": {
+							"type": "Identifier",
+							"start": 570,
+							"end": 572,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 573,
+								"end": 579,
+								"left": {
+									"type": "Identifier",
+									"start": 573,
+									"end": 574,
+									"name": "a"
+								},
+								"operator": "<<",
+								"right": {
+									"type": "Identifier",
+									"start": 578,
+									"end": 579,
+									"name": "b"
+								}
+							},
+							{
+								"type": "MemberExpression",
+								"start": 581,
+								"end": 585,
+								"object": {
+									"type": "TSNonNullExpression",
+									"start": 581,
+									"end": 583,
+									"expression": {
+										"type": "Literal",
+										"start": 581,
+										"end": 582,
+										"value": 1,
+										"raw": "1"
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 584,
+									"end": 585,
+									"name": "d"
+								},
+								"computed": false,
+								"optional": false
+							},
+							{
+								"type": "MemberExpression",
+								"start": 587,
+								"end": 593,
+								"object": {
+									"type": "Identifier",
+									"start": 588,
+									"end": 589,
+									"name": "h"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 591,
+									"end": 592,
+									"name": "d"
+								},
+								"computed": true,
+								"optional": false
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 595,
+								"end": 605,
+								"left": {
+									"type": "Identifier",
+									"start": 595,
+									"end": 596,
+									"name": "e"
+								},
+								"operator": ">",
+								"right": {
+									"type": "SequenceExpression",
+									"start": 600,
+									"end": 604,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 600,
+											"end": 601,
+											"name": "f"
+										},
+										{
+											"type": "Identifier",
+											"start": 603,
+											"end": 604,
+											"name": "g"
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 609,
+					"end": 641,
+					"expression": {
+						"type": "CallExpression",
+						"start": 609,
+						"end": 640,
+						"callee": {
+							"type": "Identifier",
+							"start": 609,
+							"end": 611,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 612,
+								"end": 618,
+								"left": {
+									"type": "Identifier",
+									"start": 612,
+									"end": 613,
+									"name": "a"
+								},
+								"operator": "<<",
+								"right": {
+									"type": "Identifier",
+									"start": 617,
+									"end": 618,
+									"name": "b"
+								}
+							},
+							{
+								"type": "Identifier",
+								"start": 620,
+								"end": 621,
+								"name": "k"
+							},
+							{
+								"type": "MemberExpression",
+								"start": 623,
+								"end": 627,
+								"object": {
+									"type": "Literal",
+									"start": 623,
+									"end": 625,
+									"value": 1,
+									"raw": "1."
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 626,
+									"end": 627,
+									"name": "d"
+								},
+								"computed": false,
+								"optional": false
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 629,
+								"end": 639,
+								"left": {
+									"type": "Identifier",
+									"start": 629,
+									"end": 630,
+									"name": "e"
+								},
+								"operator": ">",
+								"right": {
+									"type": "SequenceExpression",
+									"start": 634,
+									"end": 638,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 634,
+											"end": 635,
+											"name": "f"
+										},
+										{
+											"type": "Identifier",
+											"start": 637,
+											"end": 638,
+											"name": "g"
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 643,
+					"end": 669,
+					"expression": {
+						"type": "CallExpression",
+						"start": 643,
+						"end": 668,
+						"callee": {
+							"type": "Identifier",
+							"start": 643,
+							"end": 645,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 646,
+								"end": 652,
+								"left": {
+									"type": "Identifier",
+									"start": 646,
+									"end": 647,
+									"name": "a"
+								},
+								"operator": "<<",
+								"right": {
+									"type": "Identifier",
+									"start": 651,
+									"end": 652,
+									"name": "b"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 654,
+								"end": 667,
+								"left": {
+									"type": "MemberExpression",
+									"start": 654,
+									"end": 658,
+									"object": {
+										"type": "Literal",
+										"start": 654,
+										"end": 656,
+										"value": 1,
+										"raw": "1."
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 657,
+										"end": 658,
+										"name": "d"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"operator": ">",
+								"right": {
+									"type": "SequenceExpression",
+									"start": 662,
+									"end": 666,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 662,
+											"end": 663,
+											"name": "f"
+										},
+										{
+											"type": "Identifier",
+											"start": 665,
+											"end": 666,
+											"name": "g"
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 708,
+					"end": 739,
+					"expression": {
+						"type": "CallExpression",
+						"start": 708,
+						"end": 738,
+						"callee": {
+							"type": "Identifier",
+							"start": 708,
+							"end": 710,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 711,
+								"end": 716,
+								"left": {
+									"type": "Identifier",
+									"start": 711,
+									"end": 712,
+									"name": "a"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 715,
+									"end": 716,
+									"name": "b"
+								}
+							},
+							{
+								"type": "TSTypeAssertion",
+								"start": 718,
+								"end": 725,
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 719,
+									"end": 720,
+									"typeName": {
+										"type": "Identifier",
+										"start": 719,
+										"end": 720,
+										"name": "T"
+									}
+								},
+								"expression": {
+									"type": "MemberExpression",
+									"start": 721,
+									"end": 725,
+									"object": {
+										"type": "Literal",
+										"start": 721,
+										"end": 723,
+										"value": 1,
+										"raw": "1."
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 724,
+										"end": 725,
+										"name": "d"
+									},
+									"computed": false,
+									"optional": false
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 727,
+								"end": 737,
+								"left": {
+									"type": "Identifier",
+									"start": 727,
+									"end": 728,
+									"name": "e"
+								},
+								"operator": ">",
+								"right": {
+									"type": "SequenceExpression",
+									"start": 732,
+									"end": 736,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 732,
+											"end": 733,
+											"name": "f"
+										},
+										{
+											"type": "Identifier",
+											"start": 735,
+											"end": 736,
+											"name": "g"
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Behind the `>` of an assertion.",
+							"start": 672,
+							"end": 706
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 781,
+					"end": 804,
+					"expression": {
+						"type": "CallExpression",
+						"start": 781,
+						"end": 803,
+						"callee": {
+							"type": "Identifier",
+							"start": 781,
+							"end": 783,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 784,
+								"end": 790,
+								"left": {
+									"type": "Identifier",
+									"start": 784,
+									"end": 785,
+									"name": "a"
+								},
+								"operator": "<<",
+								"right": {
+									"type": "Identifier",
+									"start": 789,
+									"end": 790,
+									"name": "b"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 792,
+								"end": 802,
+								"left": {
+									"type": "MemberExpression",
+									"start": 792,
+									"end": 795,
+									"object": {
+										"type": "Identifier",
+										"start": 792,
+										"end": 793,
+										"name": "c"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 794,
+										"end": 795,
+										"name": "d"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"operator": ">",
+								"right": {
+									"type": "MemberExpression",
+									"start": 798,
+									"end": 802,
+									"object": {
+										"type": "Literal",
+										"start": 798,
+										"end": 800,
+										"value": 1,
+										"raw": "1."
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 801,
+										"end": 802,
+										"name": "d"
+									},
+									"computed": false,
+									"optional": false
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Behind the `>` or the `>>` itself.",
+							"start": 742,
+							"end": 779
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 806,
+					"end": 828,
+					"expression": {
+						"type": "CallExpression",
+						"start": 806,
+						"end": 827,
+						"callee": {
+							"type": "Identifier",
+							"start": 806,
+							"end": 808,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 809,
+								"end": 815,
+								"left": {
+									"type": "Identifier",
+									"start": 809,
+									"end": 810,
+									"name": "a"
+								},
+								"operator": "<<",
+								"right": {
+									"type": "Identifier",
+									"start": 814,
+									"end": 815,
+									"name": "b"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 817,
+								"end": 826,
+								"left": {
+									"type": "Identifier",
+									"start": 817,
+									"end": 818,
+									"name": "c"
+								},
+								"operator": ">>",
+								"right": {
+									"type": "MemberExpression",
+									"start": 822,
+									"end": 826,
+									"object": {
+										"type": "Literal",
+										"start": 822,
+										"end": 824,
+										"value": 1,
+										"raw": "1."
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 825,
+										"end": 826,
+										"name": "d"
+									},
+									"computed": false,
+									"optional": false
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 830,
+					"end": 856,
+					"expression": {
+						"type": "CallExpression",
+						"start": 830,
+						"end": 855,
+						"callee": {
+							"type": "Identifier",
+							"start": 830,
+							"end": 832,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 833,
+								"end": 839,
+								"left": {
+									"type": "Identifier",
+									"start": 833,
+									"end": 834,
+									"name": "a"
+								},
+								"operator": "<<",
+								"right": {
+									"type": "Identifier",
+									"start": 838,
+									"end": 839,
+									"name": "b"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 841,
+								"end": 854,
+								"left": {
+									"type": "Identifier",
+									"start": 841,
+									"end": 842,
+									"name": "c"
+								},
+								"operator": ">>",
+								"right": {
+									"type": "BinaryExpression",
+									"start": 846,
+									"end": 854,
+									"left": {
+										"type": "MemberExpression",
+										"start": 846,
+										"end": 850,
+										"object": {
+											"type": "Literal",
+											"start": 846,
+											"end": 848,
+											"value": 1,
+											"raw": "1."
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 849,
+											"end": 850,
+											"name": "d"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"operator": "*",
+									"right": {
+										"type": "Literal",
+										"start": 853,
+										"end": 854,
+										"value": 2,
+										"raw": "2"
+									}
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 858,
+					"end": 885,
+					"expression": {
+						"type": "CallExpression",
+						"start": 858,
+						"end": 884,
+						"callee": {
+							"type": "Identifier",
+							"start": 858,
+							"end": 860,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 861,
+								"end": 866,
+								"left": {
+									"type": "Identifier",
+									"start": 861,
+									"end": 862,
+									"name": "a"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 865,
+									"end": 866,
+									"name": "b"
+								}
+							},
+							{
+								"type": "TSAsExpression",
+								"start": 868,
+								"end": 883,
+								"expression": {
+									"type": "BinaryExpression",
+									"start": 869,
+									"end": 877,
+									"left": {
+										"type": "Identifier",
+										"start": 869,
+										"end": 870,
+										"name": "c"
+									},
+									"operator": ">",
+									"right": {
+										"type": "MemberExpression",
+										"start": 873,
+										"end": 877,
+										"object": {
+											"type": "Literal",
+											"start": 873,
+											"end": 875,
+											"value": 1,
+											"raw": "1."
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 876,
+											"end": 877,
+											"name": "d"
+										},
+										"computed": false,
+										"optional": false
+									}
+								},
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 882,
+									"end": 883,
+									"typeName": {
+										"type": "Identifier",
+										"start": 882,
+										"end": 883,
+										"name": "T"
+									}
+								}
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 887,
+					"end": 909,
+					"expression": {
+						"type": "CallExpression",
+						"start": 887,
+						"end": 908,
+						"callee": {
+							"type": "Identifier",
+							"start": 887,
+							"end": 889,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 890,
+								"end": 895,
+								"left": {
+									"type": "Identifier",
+									"start": 890,
+									"end": 891,
+									"name": "a"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 894,
+									"end": 895,
+									"name": "b"
+								}
+							},
+							{
+								"type": "ArrayExpression",
+								"start": 897,
+								"end": 907,
+								"elements": [
+									{
+										"type": "BinaryExpression",
+										"start": 898,
+										"end": 906,
+										"left": {
+											"type": "Identifier",
+											"start": 898,
+											"end": 899,
+											"name": "c"
+										},
+										"operator": ">",
+										"right": {
+											"type": "MemberExpression",
+											"start": 902,
+											"end": 906,
+											"object": {
+												"type": "Literal",
+												"start": 902,
+												"end": 904,
+												"value": 1,
+												"raw": "1."
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 905,
+												"end": 906,
+												"name": "d"
+											},
+											"computed": false,
+											"optional": false
+										}
+									}
+								]
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 911,
+					"end": 941,
+					"expression": {
+						"type": "CallExpression",
+						"start": 911,
+						"end": 940,
+						"callee": {
+							"type": "Identifier",
+							"start": 911,
+							"end": 913,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "BinaryExpression",
+								"start": 914,
+								"end": 919,
+								"left": {
+									"type": "Identifier",
+									"start": 914,
+									"end": 915,
+									"name": "a"
+								},
+								"operator": "<",
+								"right": {
+									"type": "Identifier",
+									"start": 918,
+									"end": 919,
+									"name": "b"
+								}
+							},
+							{
+								"type": "BinaryExpression",
+								"start": 922,
+								"end": 938,
+								"left": {
+									"type": "Identifier",
+									"start": 922,
+									"end": 923,
+									"name": "c"
+								},
+								"operator": ">",
+								"right": {
+									"type": "CallExpression",
+									"start": 926,
+									"end": 938,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 926,
+										"end": 936,
+										"object": {
+											"type": "Literal",
+											"start": 926,
+											"end": 928,
+											"value": 0,
+											"raw": "0."
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 929,
+											"end": 936,
+											"name": "toFixed"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": [],
+									"optional": false
+								}
+							}
+						],
+						"optional": false
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

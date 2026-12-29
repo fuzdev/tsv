@@ -8,6 +8,7 @@ use super::types::{BaseParent, ChainGroup, ChainNode, NonNullGap, is_numeric_ind
 use crate::ast::{self, Expression, ExpressionKind};
 use crate::printer::expressions::ChainBaseTernary;
 use crate::printer::ignore::FrozenOperandPair;
+use crate::printer::needs_parens::is_numeric_literal;
 use crate::printer::{
     ArrowChainContext, LeadingGlue, ParenContext, Printer, ShareTag, is_curried_arrow_chain,
     needs_parens,
@@ -57,7 +58,7 @@ impl BaseShape {
             // does the `)` additionally drop to its own line (prettier's `breakClosingParen`,
             // `!parent.computed`); a `!` in between is the parent instead, and a call or a
             // `[k]` after the base takes none, so there the `)` stays welded to the last arm.
-            return if ternary.direct && parent == BaseParent::Member {
+            return if ternary.direct && matches!(parent, BaseParent::Member { .. }) {
                 Self::TernaryDirect
             } else {
                 Self::Hug
@@ -404,6 +405,10 @@ pub(super) fn print_node_inner<'a>(
                         printer.with_tight_follower_operand(expr.span(), || {
                             printer.build_expression_doc(expr)
                         })
+                    } else if is_numeric_literal(expr)
+                        && *parent == (BaseParent::Member { optional: false })
+                    {
+                        printer.build_number_ahead_of_dot_doc(expr)
                     } else {
                         printer.build_expression_doc(expr)
                     }
