@@ -4,7 +4,7 @@ use crate::ast::*;
 use crate::lexer::TokenKind;
 use crate::parser::element::{ElementParent, RootOnlyMetaTag};
 use crate::whitespace::{is_svelte_ws, skip_svelte_ws, svelte_ws_width_at};
-use tsv_lang::source_scan::{TriviaProfile, skip_template_literal, skip_trivia};
+use tsv_lang::source_scan::{OperandGrammar, TriviaProfile, skip_template_literal, skip_trivia};
 use tsv_lang::store::{Run, flush_run};
 use tsv_lang::{Error, Span};
 use tsv_ts::__private::Dialect;
@@ -515,7 +515,8 @@ pub(crate) fn find_top_level_delim(
 /// the cursor's escape-correct string handling fixes the former `ends_with('\\')`
 /// escape bug. Template literals (in a pattern default like `{ a = `…` }`) are
 /// intercepted and skipped interpolation-aware via `skip_template_literal`, since
-/// `skip_trivia`'s opaque `` ` ``-to-`` ` `` scan mis-pairs across a nested template.
+/// `skip_trivia`'s opaque `` ` ``-to-`` ` `` scan mis-pairs across a nested template. Those
+/// interpolations are read by `grammar`, the document's (`SvelteParser::island_grammar`).
 fn match_bracket(
     bytes: &[u8],
     open_pos: usize,
@@ -523,6 +524,7 @@ fn match_bracket(
     open: u8,
     close: u8,
     profile: TriviaProfile,
+    grammar: &'static OperandGrammar,
 ) -> Option<usize> {
     debug_assert_eq!(
         bytes.get(open_pos),
@@ -539,7 +541,7 @@ fn match_bracket(
         // JS binding-pattern callers), matching where `skip_trivia` treats `` ` ``
         // as a string. An interpolation is acorn's to parse, like every island.
         if profile.strings && bytes[i] == b'`' {
-            i = skip_template_literal(bytes, i, end, tsv_ts::__private::ACORN_ISLAND_GRAMMAR);
+            i = skip_template_literal(bytes, i, end, *grammar);
             continue;
         }
         if let Some(past) = skip_trivia(bytes, i, end, profile) {

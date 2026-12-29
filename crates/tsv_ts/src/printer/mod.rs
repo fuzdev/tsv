@@ -323,6 +323,9 @@ pub(crate) struct Printer<'a> {
     pub(crate) comments: &'a [ast::Comment],
     /// Resolves the tree's ids, runs and pool text.
     pub(crate) view: ast::AstView<'a>,
+    /// The language the printed nodes were parsed in (`PrinterInputs::dialect`), which the
+    /// paren scan reads the source by ([`Self::find_closing_paren`]).
+    pub(crate) dialect: crate::dialect::Dialect,
     /// Whether any comment in this document is owned by a node (`owned_by_node`).
     /// Document-level presence flag (from `PrinterInputs`), computed once per document
     /// — never here, per that field's doc (the `.svelte` per-`{expr}` trap). Gates the
@@ -1088,6 +1091,7 @@ impl<'a> Printer<'a> {
             source: inputs.source,
             comments: inputs.comments,
             view: inputs.view,
+            dialect: inputs.dialect,
             has_owned_comments: inputs.has_owned_comments,
             has_format_ignore: inputs.has_format_ignore,
             program_start: 0,

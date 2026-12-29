@@ -417,6 +417,9 @@ pub(crate) struct Printer<'a> {
     /// Resolves the ids, runs and pool text of the document's TypeScript (its scripts and
     /// template expressions).
     pub(crate) view: AstView<'a>,
+    /// The language the document's islands were parsed in ([`ast::Root::dialect`]), handed to
+    /// `tsv_ts` via `ts_inputs()`.
+    dialect: tsv_ts::__private::Dialect,
     /// Reads the stores of the top-level `<style>`'s stylesheet, for its format.
     pub(crate) css_view: CssView<'a>,
     /// Whether any of `comments` is owned by a node (`owned_by_node`). Computed once
@@ -676,6 +679,7 @@ impl<'a> Printer<'a> {
             source,
             comments,
             stores.view(),
+            tsv_ts::__private::Dialect::Ts,
             EmbedContext::default(),
             line_breaks,
         )
@@ -696,6 +700,7 @@ impl<'a> Printer<'a> {
         source: &'a str,
         comments: &'a [Comment],
         svelte: SvelteView<'a>,
+        dialect: tsv_ts::__private::Dialect,
         embed: EmbedContext,
         line_breaks: LineBreaks<'a>,
     ) -> Self {
@@ -711,8 +716,10 @@ impl<'a> Printer<'a> {
             comments,
             view,
             line_breaks.table(),
+            dialect,
         );
         Self {
+            dialect,
             buffer: OutputBuffer::with_capacity(source.len()),
             indent_level: 0,
             embed,
@@ -946,6 +953,8 @@ impl<'a> Printer<'a> {
             comments: self.comments,
             view: self.view,
             line_table: self.line_table(),
+            // The document's. A `<script>` prints through its own program's instead.
+            dialect: self.dialect,
             // The document-level owned-comment flag, computed once at construction
             // (never here — this is called per `{expr}`; see the field's doc).
             has_owned_comments: self.has_owned_comments,

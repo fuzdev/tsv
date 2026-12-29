@@ -1,5 +1,7 @@
 use std::fmt;
 use tsv_lang::Error;
+use tsv_lang::source_scan::OperandGrammar;
+use tsv_ts::__private::{Dialect, acorn_island_grammar};
 
 use crate::parser::scan_to_matching_brace;
 use crate::whitespace::{brace_interior_start, char_at, is_svelte_ws, skip_svelte_ws};
@@ -271,7 +273,12 @@ fn name_run_end_from_non_ascii(source: &str, mut i: usize) -> usize {
 /// test would otherwise set up their state on every value the lexer walks.
 #[cold]
 #[inline(never)]
-fn quoted_value_end_from_brace(source: &str, brace: usize, quote: u8) -> Option<usize> {
+fn quoted_value_end_from_brace(
+    source: &str,
+    brace: usize,
+    quote: u8,
+    grammar: &'static OperandGrammar,
+) -> Option<usize> {
     let bytes = source.as_bytes();
     let mut i = brace;
     let mut sequence_is_invalid = false;
@@ -285,7 +292,7 @@ fn quoted_value_end_from_brace(source: &str, brace: usize, quote: u8) -> Option<
                 sequence_is_invalid = true;
             } else {
                 // `None` — an unterminated `{` — and the value can't close.
-                i = scan_to_matching_brace(bytes, i + 1)? + '}'.len_utf8();
+                i = scan_to_matching_brace(bytes, i + 1, grammar)? + '}'.len_utf8();
                 continue;
             }
         }
@@ -317,6 +324,9 @@ pub(crate) struct Lexer<'a> {
     /// String replaces it; an asker whose String is not the last brace-free one lexed simply
     /// misses.
     plain_string_start: u32,
+    /// The grammar the brace scan reads an expression in a quoted value by
+    /// ([`quoted_value_end_from_brace`]), that of the language the document is written in.
+    island_grammar: &'static OperandGrammar,
 }
 
 /// The `#` or `@` that makes a brace a `{#…}` block or a `{@…}` tag rather than an
@@ -402,8 +412,8 @@ impl BlockOrTagMarker {
 
 impl<'a> Lexer<'a> {
     /// A lexer over the whole document `source`, its cursor past a leading byte-order mark
-    /// ([`tsv_lang::leading_bom_len`]).
-    pub(crate) fn new(source: &'a str) -> Self {
+    /// ([`tsv_lang::leading_bom_len`]). `dialect` is the language its expressions are in.
+    pub(crate) fn new(source: &'a str, dialect: Dialect) -> Self {
         // Skip UTF-8 BOM (U+FEFF) at start of file if present.
         // BOM is a legacy artifact; we strip it (like deno fmt, VS Code).
         // Position starts after BOM so token spans reflect actual file bytes; the WIRE
@@ -414,6 +424,7 @@ impl<'a> Lexer<'a> {
             position: tsv_lang::leading_bom_len(source),
             inside_tag: false,
             plain_string_start: u32::MAX,
+            island_grammar: acorn_island_grammar(dialect),
         }
     }
 
@@ -751,7 +762,9 @@ impl<'a> Lexer<'a> {
             tsv_lang::swar::next_byte_of(bytes, from, [b'\'', b'{'])
         };
         let end = match bytes.get(stop) {
-            Some(b'{') => quoted_value_end_from_brace(self.source, stop, quote),
+            Some(b'{') => {
+                quoted_value_end_from_brace(self.source, stop, quote, self.island_grammar)
+            }
             // The closing quote, and a value with no `{` in it.
             Some(_) => {
                 self.plain_string_start = start as u32;
@@ -956,7 +969,7 @@ impl<'a> Lexer<'a> {
 #[cfg(test)]
 mod tests {
     use super::{
-        Error, Lexer, Token, TokenKind, char_at, html_comment_end, is_svelte_ws,
+        Dialect, Error, Lexer, Token, TokenKind, char_at, html_comment_end, is_svelte_ws,
         special_byte_at_or_after,
     };
 
@@ -966,7 +979,7 @@ mod tests {
     #[test]
     fn string_holds_no_brace_names_the_last_brace_free_string() {
         let source = r#"<a b="x" c="{y}" d='z' e="">"#;
-        let mut lexer = Lexer::new(source);
+        let mut lexer = Lexer::new(source, Dialect::Ts);
         let mut token = Token {
             kind: TokenKind::Eof,
             start: 0,
@@ -996,7 +1009,7 @@ mod tests {
     /// Lex `source` to its end (or its first error) through the front or through the dispatch
     /// alone, one step a token, recording each token with the lexer state the step leaves.
     fn lex_all(source: &str, front: bool) -> Vec<Result<Step, Error>> {
-        let mut lexer = Lexer::new(source);
+        let mut lexer = Lexer::new(source, Dialect::Ts);
         let mut token = Token {
             kind: TokenKind::Eof,
             start: 0,
@@ -1125,7 +1138,7 @@ mod tests {
     }
 
     fn scan_from(source: &str, start: usize) -> usize {
-        let mut lexer = Lexer::new(source);
+        let mut lexer = Lexer::new(source, Dialect::Ts);
         lexer.seek(start);
         lexer.scan_name_run();
         lexer.position

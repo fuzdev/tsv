@@ -157,6 +157,7 @@ fn format_root<'a>(
         source,
         &comments,
         parsed.view,
+        root.dialect,
         EmbedContext::default(),
         line_breaks,
     );

@@ -45,7 +45,7 @@ pub(crate) use expression_braced_operand::{
     closes_braced_operand, closes_braced_operand_in_grammar, closes_type_arguments,
     precedes_operand,
 };
-pub(crate) use scan::skip_trivia_in_grammar;
+pub(crate) use scan::skip_trivia_under;
 
 /// Who owns a top-level `as` in a partial expression parse — TypeScript, or the host
 /// grammar the expression is embedded in.
@@ -939,8 +939,8 @@ pub(crate) struct Parser<'a> {
     /// `parse`/`format` default to `Module`; `parse_with_goal` overrides it.
     goal: Goal,
     /// The language this parse reads its text in. Set once, at construction, so no
-    /// speculation's checkpoint holds it. Nothing but the [`Program`] built here
-    /// reads it.
+    /// speculation's checkpoint holds it. The [`Program`] built here records it, and the
+    /// raw scans ahead of the parse read the source by it ([`Parser::operand_grammar`]).
     dialect: Dialect,
     /// The `[Await]` grammar context. `true` (`[+Await]`) inside an async
     /// function/arrow/method/generator's params or body, a class static

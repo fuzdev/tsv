@@ -10,12 +10,13 @@
 
 use super::scan::{
     identifier_starts_at, is_word_at, skip_identifier, skip_numeric_literal,
-    skip_trivia_in_grammar, skip_whitespace_and_comments,
+    skip_trivia_in_grammar, skip_trivia_under, skip_whitespace_and_comments,
 };
+use crate::__private::OPERAND_GRAMMAR;
 use crate::lexer::{KeywordKind, is_es_line_terminator_at, keyword_at};
 use std::cell::{Cell, RefCell};
 use tsv_lang::source_scan::{
-    OperandAnchor, PAREN_HOP_NEEDLES, ScanWalk, is_hop_needle, skip_regex_literal,
+    OperandAnchor, OperandGrammar, PAREN_HOP_NEEDLES, ScanWalk, is_hop_needle, skip_regex_literal,
 };
 
 /// `<` at `pos` is `<=` comparison operator, not an angle bracket open
@@ -60,9 +61,14 @@ pub(super) struct ArrowHead {
 
 impl ArrowHead {
     /// The head opening at the `(` at `paren` — a plain `(a) =>` head, or the
-    /// `(` an `async` precedes, which tsc classifies by the same rules.
-    pub(super) fn at_paren(bytes: &[u8], paren: usize) -> Option<Self> {
-        scan_arrow_head_close(bytes, paren).map(|close| Self {
+    /// `(` an `async` precedes, which tsc classifies by the same rules. `grammar` is the
+    /// parser's ([`super::Parser::operand_grammar`]).
+    pub(super) fn at_paren(
+        bytes: &[u8],
+        paren: usize,
+        grammar: &'static OperandGrammar,
+    ) -> Option<Self> {
+        scan_arrow_head_close(bytes, paren, grammar).map(|close| Self {
             paren: Some(paren),
             close,
         })
@@ -70,11 +76,15 @@ impl ArrowHead {
 
     /// The head whose type parameters open at the `<` at `lt` — a plain `<T>(a) =>` head,
     /// or the `<` an `async` precedes. Never commits — see [`ArrowHead::paren`].
-    pub(super) fn at_type_parameters(bytes: &[u8], lt: usize) -> Option<Self> {
+    pub(super) fn at_type_parameters(
+        bytes: &[u8],
+        lt: usize,
+        grammar: &'static OperandGrammar,
+    ) -> Option<Self> {
         let close = type_parameters_close(bytes, lt + 1)?;
         // `(...) =>` stands behind the `>` (comments allowed: `<T> /* comment */ () =>`)
         let paren = skip_whitespace_and_comments(bytes, close + 1);
-        scan_arrow_head_close(bytes, paren).map(|close| Self { paren: None, close })
+        scan_arrow_head_close(bytes, paren, grammar).map(|close| Self { paren: None, close })
     }
 
     /// Whether the head carries a return-type annotation — a `:` right after its
@@ -194,8 +204,13 @@ fn paren_head_commits_to_signature(bytes: &[u8], paren: usize) -> bool {
 /// `(` or `)` can hide inside ([`matching_paren_close`]), and an optional
 /// return-type annotation after the `)` (so both `(...) =>` and `(...): type =>`
 /// match).
-pub(super) fn scan_arrow_head_close(bytes: &[u8], start: usize) -> Option<usize> {
-    matching_paren_close(bytes, start).filter(|&close| check_arrow_after_paren(bytes, close + 1))
+fn scan_arrow_head_close(
+    bytes: &[u8],
+    start: usize,
+    grammar: &'static OperandGrammar,
+) -> Option<usize> {
+    matching_paren_close(bytes, start, grammar)
+        .filter(|&close| check_arrow_after_paren(bytes, close + 1))
 }
 
 /// Find the `)` closing the `(` at `start`, stepping over every literal a `(` or `)`
@@ -208,7 +223,14 @@ pub(super) fn scan_arrow_head_close(bytes: &[u8], start: usize) -> Option<usize>
 /// filter behind it to refuse a false one — must use this walk, because a false close
 /// picks up whatever byte follows it as if it were the group's own
 /// ([`paren_list_arrow_end`]'s `=>`).
-pub(super) fn matching_paren_close(bytes: &[u8], start: usize) -> Option<usize> {
+///
+/// `grammar` is that of the text the parens hold: the parser's for an arrow function's head
+/// ([`ArrowHead`]), and TypeScript's for a function type's ([`paren_list_arrow_end`]).
+fn matching_paren_close(
+    bytes: &[u8],
+    start: usize,
+    grammar: &'static OperandGrammar,
+) -> Option<usize> {
     if start >= bytes.len() || bytes[start] != b'(' {
         return None;
     }
@@ -248,18 +270,11 @@ pub(super) fn matching_paren_close(bytes: &[u8], start: usize) -> Option<usize> 
         // Strings, templates, and comments are opaque — a `(`/`)` inside one is
         // not a real delimiter. The shared cursor skips all three in one place
         // (including backtick templates, which this scan historically missed).
-        if let Some(past) = skip_trivia_in_grammar(bytes, pos, end) {
+        if let Some(past) = skip_trivia_under(bytes, pos, end, grammar) {
             if bytes[pos] == b'`' && past < end {
                 walk.skipped_template(pos, past);
             }
-            anchor.skipped_trivia(
-                bytes,
-                pos,
-                past,
-                start,
-                crate::__private::OPERAND_GRAMMAR,
-                &mut walk,
-            );
+            anchor.skipped_trivia(bytes, pos, past, start, *grammar, &mut walk);
             pos = past;
             continue;
         }
@@ -269,13 +284,7 @@ pub(super) fn matching_paren_close(bytes: &[u8], start: usize) -> Option<usize> 
         // the grammar cannot read (after a `}` it cannot place) ends the scan, as the end
         // of the input does, so no answer depends on what follows the group.
         if bytes[pos] == b'/' {
-            let regex = anchor.starts_regex(
-                bytes,
-                pos,
-                start,
-                crate::__private::OPERAND_GRAMMAR,
-                &mut walk,
-            )?;
+            let regex = anchor.starts_regex(bytes, pos, start, *grammar, &mut walk)?;
             if regex && let Some(past) = skip_regex_literal(bytes, pos, end) {
                 pos = past;
                 anchor.skipped_operand(pos);
@@ -895,7 +904,7 @@ impl PassedRegexes {
     /// grammar cannot read is taken for a division.
     #[cold]
     fn cover(&mut self, bytes: &[u8], at: usize) -> bool {
-        let grammar = crate::__private::OPERAND_GRAMMAR;
+        let grammar = OPERAND_GRAMMAR;
         let end = bytes.len();
         while self.pos < at {
             let pos = self.pos;
@@ -1107,7 +1116,7 @@ pub(super) fn generic_function_type_arrow_end(bytes: &[u8], pos: usize) -> Optio
 /// text.
 #[inline]
 pub(super) fn paren_list_arrow_end(bytes: &[u8], paren: usize) -> Option<usize> {
-    let paren_close = matching_paren_close(bytes, paren)?;
+    let paren_close = matching_paren_close(bytes, paren, &OPERAND_GRAMMAR)?;
     let after_params = skip_whitespace_and_comments(bytes, paren_close + 1);
     (bytes.get(after_params) == Some(&b'=') && bytes.get(after_params + 1) == Some(&b'>'))
         .then_some(after_params + 2)

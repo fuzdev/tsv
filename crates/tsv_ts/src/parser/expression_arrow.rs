@@ -6,6 +6,7 @@ use crate::ast::{
     ArrowFunctionBody, ArrowFunctionExpression, Expression, ExpressionKind, Identifier, Run,
 };
 use crate::lexer::TokenKind;
+use tsv_lang::source_scan::OperandGrammar;
 use tsv_lang::store::push_row;
 use tsv_lang::{Error, Span};
 
@@ -141,13 +142,24 @@ impl<'a> Parser<'a> {
         }
     }
 
+    /// The grammar the raw scans ahead of the parse read its text by
+    /// (`crate::__private::operand_grammar`).
+    #[inline]
+    pub(super) fn operand_grammar(&self) -> &'static OperandGrammar {
+        crate::__private::operand_grammar(self.dialect)
+    }
+
     /// Check if current position starts an arrow function
     ///
     /// Scans ahead looking for pattern: `(` ... `)` `=>`. Returns the head
     /// (slice-relative, like `self.current.start`) when it is one — what
     /// `parse_arrow_or_rewind` asks its two byte questions of.
     pub(super) fn paren_arrow_function_start(&self) -> Option<ArrowHead> {
-        ArrowHead::at_paren(self.source.as_bytes(), self.current.start as usize)
+        ArrowHead::at_paren(
+            self.source.as_bytes(),
+            self.current.start as usize,
+            self.operand_grammar(),
+        )
     }
 
     /// Check if current position starts a single-param arrow function: `x =>`
@@ -180,7 +192,11 @@ impl<'a> Parser<'a> {
     /// Returns the head (slice-relative, like `self.current.start`) when it is one
     /// — what `parse_arrow_or_rewind` asks its two byte questions of.
     pub(super) fn generic_arrow_function_start(&self) -> Option<ArrowHead> {
-        ArrowHead::at_type_parameters(self.source.as_bytes(), self.current.start as usize)
+        ArrowHead::at_type_parameters(
+            self.source.as_bytes(),
+            self.current.start as usize,
+            self.operand_grammar(),
+        )
     }
 
     /// Check if the peeked token, a `(` or a `<` behind an `async` on its line, starts an
@@ -191,9 +207,10 @@ impl<'a> Parser<'a> {
         let peek = self.peek_kind();
         let start = self.peek_start();
         let bytes = self.source.as_bytes();
+        let grammar = self.operand_grammar();
         match peek {
-            TokenKind::ParenOpen => ArrowHead::at_paren(bytes, start),
-            TokenKind::LessThan => ArrowHead::at_type_parameters(bytes, start),
+            TokenKind::ParenOpen => ArrowHead::at_paren(bytes, start, grammar),
+            TokenKind::LessThan => ArrowHead::at_type_parameters(bytes, start, grammar),
             _ => None,
         }
     }

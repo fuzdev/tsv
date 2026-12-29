@@ -2,6 +2,7 @@
 
 use crate::ast::*;
 use crate::lexer::{BlockOrTagMarker, TokenKind};
+use tsv_lang::source_scan::OperandGrammar;
 use tsv_lang::{Error, Span};
 use tsv_ts::__private::BareIsland;
 use tsv_ts::ast::{AstView, ExprId};
@@ -179,7 +180,11 @@ impl<'a> SvelteParser<'a> {
             #[cfg(debug_assertions)]
             {
                 assert_eq!(
-                    scan_to_matching_brace(self.source.as_bytes(), expr_start),
+                    scan_to_matching_brace(
+                        self.source.as_bytes(),
+                        expr_start,
+                        self.island_grammar()
+                    ),
                     Some(island.close),
                     "an island parsed to its `}}` ends where the brace scan does not: {:?}",
                     &self.source[expr_start..island.close]
@@ -197,7 +202,9 @@ impl<'a> SvelteParser<'a> {
 
         // The island's parse refused it: find the matching closing `}` — the one robust
         // brace matcher — and parse the slice, which owns every error.
-        let Some(expr_end) = scan_to_matching_brace(self.source.as_bytes(), expr_start) else {
+        let Some(expr_end) =
+            scan_to_matching_brace(self.source.as_bytes(), expr_start, self.island_grammar())
+        else {
             return Err(self.error_unclosed_at("expression tag", start));
         };
 
@@ -245,7 +252,11 @@ impl<'a> SvelteParser<'a> {
         #[cfg(debug_assertions)]
         if let Some((_, end)) = parsed {
             assert_eq!(
-                scan_head_to_matching_brace(self.source.as_bytes(), head_start),
+                scan_head_to_matching_brace(
+                    self.source.as_bytes(),
+                    head_start,
+                    self.island_grammar()
+                ),
                 Some(end - 1),
                 "a head parsed to its `}}` ends where the head scan does not: {:?}",
                 &self.source[head_start..end]
@@ -299,7 +310,7 @@ impl<'a> SvelteParser<'a> {
         #[cfg(debug_assertions)]
         {
             assert_eq!(
-                scan_to_matching_brace(self.source.as_bytes(), expr_start),
+                scan_to_matching_brace(self.source.as_bytes(), expr_start, self.island_grammar()),
                 Some(island.close),
                 "a head parsed to its `}}` ends where the brace scan does not: {:?}",
                 &self.source[expr_start..island.close]
@@ -346,10 +357,10 @@ fn head_expression_start(bytes: &[u8], mut at: usize, keywords: &[&[u8]]) -> Opt
 ///
 /// A thin wrapper over `tsv_lang::source_scan::scan_to_matching_brace` (the shared
 /// expression-context balanced-brace scanner, which the `${…}` template-interpolation
-/// skip also uses) with `end = bytes.len()` and the answers to the operand ends bytes
-/// cannot settle (`tsv_ts::__private::ACORN_ISLAND_GRAMMAR`), so the scan does not misread a `/`
-/// and run past the island's `}`. Whether a `>` closes a type-argument list and whether a `)`
-/// or an `of` precedes an operand (a statement header's, a `for` header's) are answered as
+/// skip also uses) with `end = bytes.len()` and `grammar`, the answers to the operand ends
+/// bytes cannot settle in the document's language (`SvelteParser::island_grammar`), so the scan
+/// does not misread a `/` and run past the island's `}`. Whether a `>` closes a type-argument
+/// list and whether a `)` or an `of` precedes an operand (a statement header's, a `for` header's) are answered as
 /// `tsv_ts`, which parses the island, reads them (`f<T> / 2`, `if (c) /re/`,
 /// `for (x of /re/)`). Whether a `}` closes a braced operand (`{} / 2`) is answered as
 /// acorn's tokenizer reads it, since Svelte hands every island's expression to acorn as a parse of
@@ -357,26 +368,24 @@ fn head_expression_start(bytes: &[u8], mut at: usize, keywords: &[&[u8]]) -> Opt
 /// keyword, so `{function () {} / 2}` reads the `/` as a regex. The lexer's quoted-attribute arm
 /// takes it too, so no brace scan in the crate can be handed a different rule.
 #[inline]
-pub(crate) fn scan_to_matching_brace(bytes: &[u8], scan_start: usize) -> Option<usize> {
-    tsv_lang::source_scan::scan_to_matching_brace(
-        bytes,
-        scan_start,
-        bytes.len(),
-        tsv_ts::__private::ACORN_ISLAND_GRAMMAR,
-    )
+pub(crate) fn scan_to_matching_brace(
+    bytes: &[u8],
+    scan_start: usize,
+    grammar: &'static OperandGrammar,
+) -> Option<usize> {
+    tsv_lang::source_scan::scan_to_matching_brace(bytes, scan_start, bytes.len(), *grammar)
 }
 
 /// [`scan_to_matching_brace`]'s paren twin, `tsv_lang::source_scan::scan_to_matching_paren`
 /// with the same grammar — for a paren that delimits an EXPRESSION, which may hold a regex
 /// literal (`{#each xs as item (/[)]/.test(s))}`), unlike a binding pattern's brackets
 /// (`match_bracket`). `scan_start` is the first byte inside the `(`.
-pub(super) fn scan_to_matching_paren(bytes: &[u8], scan_start: usize) -> Option<usize> {
-    tsv_lang::source_scan::scan_to_matching_paren(
-        bytes,
-        scan_start,
-        bytes.len(),
-        tsv_ts::__private::ACORN_ISLAND_GRAMMAR,
-    )
+pub(super) fn scan_to_matching_paren(
+    bytes: &[u8],
+    scan_start: usize,
+    grammar: &'static OperandGrammar,
+) -> Option<usize> {
+    tsv_lang::source_scan::scan_to_matching_paren(bytes, scan_start, bytes.len(), *grammar)
 }
 
 /// [`scan_to_matching_brace`] for a block or tag HEAD — `{#if …}`, `{:else if …}`,
@@ -389,11 +398,15 @@ pub(super) fn scan_to_matching_paren(bytes: &[u8], scan_start: usize) -> Option<
 /// assertion for a type-argument list, each ending the head at a `}` inside the regex.
 /// Started past the keyword, the head's first `/` stands where an expression begins,
 /// which is what it is to the parser that reads the head.
-pub(super) fn scan_head_to_matching_brace(bytes: &[u8], scan_start: usize) -> Option<usize> {
+pub(super) fn scan_head_to_matching_brace(
+    bytes: &[u8],
+    scan_start: usize,
+    grammar: &'static OperandGrammar,
+) -> Option<usize> {
     let Some(from) = head_keyword_end(bytes, scan_start, ascii_head_ws_end) else {
-        return scan_wide_head_to_matching_brace(bytes, scan_start);
+        return scan_wide_head_to_matching_brace(bytes, scan_start, grammar);
     };
-    scan_from_keyword_end(bytes, from)
+    scan_from_keyword_end(bytes, from, grammar)
 }
 
 /// [`scan_head_to_matching_brace`] for a head whose whitespace holds a non-ASCII character
@@ -401,20 +414,28 @@ pub(super) fn scan_head_to_matching_brace(bytes: &[u8], scan_start: usize) -> Op
 /// Out of line and called last, so the common head's scan saves nothing for it.
 #[cold]
 #[inline(never)]
-fn scan_wide_head_to_matching_brace(bytes: &[u8], scan_start: usize) -> Option<usize> {
+fn scan_wide_head_to_matching_brace(
+    bytes: &[u8],
+    scan_start: usize,
+    grammar: &'static OperandGrammar,
+) -> Option<usize> {
     let from = head_keyword_end(bytes, scan_start, |bytes, i| Some(skip_head_ws(bytes, i)))?;
-    scan_from_keyword_end(bytes, from)
+    scan_from_keyword_end(bytes, from, grammar)
 }
 
 /// The head scan past its keyword, from `from` ([`head_keyword_end`]).
 #[inline]
-fn scan_from_keyword_end(bytes: &[u8], from: usize) -> Option<usize> {
+fn scan_from_keyword_end(
+    bytes: &[u8],
+    from: usize,
+    grammar: &'static OperandGrammar,
+) -> Option<usize> {
     // A head that is its keyword alone (`{/if}`, `{:else}`) closes right there — the
     // scan's own first answer, taken without entering it.
     if bytes.get(from) == Some(&b'}') {
         return Some(from);
     }
-    scan_to_matching_brace(bytes, from)
+    scan_to_matching_brace(bytes, from, grammar)
 }
 
 /// Svelte's whitespace ASCII members — TAB, LF, VT, FF, CR and SPACE, the bytes `is_whitespace`

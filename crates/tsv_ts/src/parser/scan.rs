@@ -6,7 +6,7 @@
 use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
 
-use tsv_lang::source_scan::{TriviaProfile, skip_template_literal, skip_trivia};
+use tsv_lang::source_scan::{OperandGrammar, TriviaProfile, skip_template_literal, skip_trivia};
 
 use crate::lexer::{
     is_es_line_terminator, is_es_line_terminator_at, is_es_whitespace, unicode_escape_len_at,
@@ -171,8 +171,24 @@ pub(super) fn skip_block_comment(bytes: &[u8], mut pos: usize) -> usize {
 /// template whose interpolation holds a `/` the grammar cannot read, or one nested past the
 /// scans' bound, which stops the scan as the end of its input would. Callers must ensure
 /// `i < end <= bytes.len()`.
+///
+/// Interpolations are read as TypeScript, for the scans over type syntax and the lookaheads
+/// that part a type-argument list from a comparison. A scan over an expression in either
+/// language names its own grammar ([`skip_trivia_under`]).
 #[inline]
-pub(crate) fn skip_trivia_in_grammar(bytes: &[u8], i: usize, end: usize) -> Option<usize> {
+pub(super) fn skip_trivia_in_grammar(bytes: &[u8], i: usize, end: usize) -> Option<usize> {
+    skip_trivia_under(bytes, i, end, &crate::__private::OPERAND_GRAMMAR)
+}
+
+/// [`skip_trivia_in_grammar`] with a template literal's interpolations read under `grammar`
+/// (`crate::__private::operand_grammar`).
+#[inline]
+pub(crate) fn skip_trivia_under(
+    bytes: &[u8],
+    i: usize,
+    end: usize,
+    grammar: &'static OperandGrammar,
+) -> Option<usize> {
     // The hot test `skip_trivia` leads with: almost every byte opens no trivia. Each path
     // counts the one scan step `skip_trivia` would.
     let b = bytes[i];
@@ -180,15 +196,21 @@ pub(crate) fn skip_trivia_in_grammar(bytes: &[u8], i: usize, end: usize) -> Opti
         tsv_lang::fanout_probe::scan(1);
         return None;
     }
-    skip_trivia_in_grammar_cold(bytes, i, end, b)
+    skip_trivia_under_cold(bytes, i, end, b, grammar)
 }
 
-/// The cold tail of [`skip_trivia_in_grammar`], for a byte that may open trivia.
+/// The cold tail of [`skip_trivia_under`], for a byte that may open trivia.
 #[cold]
 #[inline(never)]
-fn skip_trivia_in_grammar_cold(bytes: &[u8], i: usize, end: usize, b: u8) -> Option<usize> {
+fn skip_trivia_under_cold(
+    bytes: &[u8],
+    i: usize,
+    end: usize,
+    b: u8,
+    grammar: &'static OperandGrammar,
+) -> Option<usize> {
     if b == b'`' {
-        return Some(skip_template_in_grammar(bytes, i, end));
+        return Some(skip_template_under(bytes, i, end, grammar));
     }
     skip_trivia(bytes, i, end, TriviaProfile::JS)
 }
@@ -206,9 +228,20 @@ fn skip_trivia_in_grammar_cold(bytes: &[u8], i: usize, end: usize, b: u8) -> Opt
 /// nested in one another, and `skip_template_literal`'s own count restarts at each, so every
 /// skip here counts toward `tsv_lang::NESTING_LIMIT` too, and past it returns `end`, as the
 /// scan does past its own count — the parser refuses that nesting anyway.
+#[inline]
+pub(super) fn skip_template_in_grammar(bytes: &[u8], i: usize, end: usize) -> usize {
+    skip_template_under(bytes, i, end, &crate::__private::OPERAND_GRAMMAR)
+}
+
+/// [`skip_template_in_grammar`] with the interpolations read under `grammar`.
 #[cold]
 #[inline(never)]
-pub(super) fn skip_template_in_grammar(bytes: &[u8], i: usize, end: usize) -> usize {
+fn skip_template_under(
+    bytes: &[u8],
+    i: usize,
+    end: usize,
+    grammar: &'static OperandGrammar,
+) -> usize {
     tsv_lang::fanout_probe::scan(1);
     if let Some(past) = TemplateHints::end_of(bytes, i, end) {
         return past;
@@ -216,7 +249,7 @@ pub(super) fn skip_template_in_grammar(bytes: &[u8], i: usize, end: usize) -> us
     let Some(_template) = SkippedTemplate::enter() else {
         return end;
     };
-    skip_template_literal(bytes, i, end, crate::__private::OPERAND_GRAMMAR)
+    skip_template_literal(bytes, i, end, *grammar)
 }
 
 thread_local! {

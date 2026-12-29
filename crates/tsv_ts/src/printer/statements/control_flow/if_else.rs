@@ -382,6 +382,7 @@ mod tests {
             view: stores.view(),
             line_table: tsv_lang::printing::LineTable::EMPTY,
             has_owned_comments: false,
+            dialect: crate::dialect::Dialect::Ts,
             has_format_ignore: false,
             comment_free_window: None,
             has_paren_closing_comment: None,

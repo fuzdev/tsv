@@ -17,6 +17,7 @@ impl<'a> Printer<'a> {
     pub(crate) fn find_closing_paren(&self, start: u32, end: u32) -> Option<u32> {
         let source = self.source.as_bytes();
         let end = (end as usize).min(source.len());
+        let grammar = crate::__private::operand_grammar(self.dialect);
         let mut depth = 0;
         let mut i = start as usize;
         // The regex-vs-division anchor, rebuilt where a `/` asks for it rather than
@@ -47,18 +48,11 @@ impl<'a> Printer<'a> {
                     break;
                 }
             }
-            if let Some(past) = crate::parser::skip_trivia_in_grammar(source, i, end) {
+            if let Some(past) = crate::parser::skip_trivia_under(source, i, end, grammar) {
                 if source[i] == b'`' && past < end {
                     walk.skipped_template(i, past);
                 }
-                anchor.skipped_trivia(
-                    source,
-                    i,
-                    past,
-                    start as usize,
-                    crate::__private::OPERAND_GRAMMAR,
-                    &mut walk,
-                );
+                anchor.skipped_trivia(source, i, past, start as usize, *grammar, &mut walk);
                 i = past;
                 continue;
             }
@@ -80,13 +74,8 @@ impl<'a> Printer<'a> {
                 // next byte is never `/` or `*`, so `skip_trivia` can't claim it.
                 // A `/` the grammar cannot read ends the scan, as the end of its range does.
                 b'/' => {
-                    if anchor.starts_regex(
-                        source,
-                        i,
-                        start as usize,
-                        crate::__private::OPERAND_GRAMMAR,
-                        &mut walk,
-                    )? && let Some(past) = skip_regex_literal(source, i, end)
+                    if anchor.starts_regex(source, i, start as usize, *grammar, &mut walk)?
+                        && let Some(past) = skip_regex_literal(source, i, end)
                     {
                         i = past;
                         anchor.skipped_operand(i);

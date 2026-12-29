@@ -780,8 +780,11 @@ impl<'a> SvelteParser<'a> {
 
         // Find the matching closing `}` (skips strings/comments/regex), scanning past the
         // `attach` keyword, which is no operand.
-        let Some(content_end) = scan_head_to_matching_brace(self.source.as_bytes(), content_start)
-        else {
+        let Some(content_end) = scan_head_to_matching_brace(
+            self.source.as_bytes(),
+            content_start,
+            self.island_grammar(),
+        ) else {
             return Err(self.error_unclosed_at("{@attach} tag", start));
         };
         let end = content_end + 1; // Include the closing '}'
@@ -872,7 +875,9 @@ impl<'a> SvelteParser<'a> {
                 },
             });
         }
-        let Some(content_end) = scan_to_matching_brace(self.source.as_bytes(), scan_start) else {
+        let Some(content_end) =
+            scan_to_matching_brace(self.source.as_bytes(), scan_start, self.island_grammar())
+        else {
             return Err(self.error_unclosed_at("spread attribute", start));
         };
         let end = content_end + 1; // Include the closing '}'
@@ -1450,7 +1455,7 @@ mod tests {
                 format!("on:a|{c}"),
             ] {
                 let doc = format!("<div {name}=x>");
-                let mut lexer = Lexer::new(&doc);
+                let mut lexer = Lexer::new(&doc, tsv_ts::__private::Dialect::Ts);
                 lexer.inside_tag = true;
                 lexer.seek("<div ".len());
                 let mut token = Token {

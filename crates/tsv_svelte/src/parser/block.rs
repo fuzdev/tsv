@@ -982,9 +982,17 @@ impl<'a> SvelteParser<'a> {
     fn matching_bracket_end(&self, input: &str, open: u8, offset: usize) -> Result<usize, Error> {
         let close = if open == b'{' { b'}' } else { b']' };
         let bytes = input.as_bytes();
-        match_bracket(bytes, 0, bytes.len(), open, close, TriviaProfile::JS)
-            .map(|close_pos| close_pos + 1) // include the closing bracket
-            .ok_or_else(|| self.error_msg_at("Unmatched bracket", offset))
+        match_bracket(
+            bytes,
+            0,
+            bytes.len(),
+            open,
+            close,
+            TriviaProfile::JS,
+            self.island_grammar(),
+        )
+        .map(|close_pos| close_pos + 1) // include the closing bracket
+        .ok_or_else(|| self.error_msg_at("Unmatched bracket", offset))
     }
 
     /// Parse ", index" and/or "(key)" after the context pattern
@@ -1062,8 +1070,10 @@ impl<'a> SvelteParser<'a> {
         let key = if rest_trimmed.starts_with('(') {
             let key_ws = rest.len() - rest_trimmed.len();
             let paren_start = rest_offset + key_ws; // absolute offset of '('
-            let close = scan_to_matching_paren(rest_trimmed.as_bytes(), 1)
-                .ok_or_else(|| Self::error_expected_at("')'", paren_start + rest_trimmed.len()))?;
+            let close = scan_to_matching_paren(rest_trimmed.as_bytes(), 1, self.island_grammar())
+                .ok_or_else(|| {
+                Self::error_expected_at("')'", paren_start + rest_trimmed.len())
+            })?;
             let key_str = &rest_trimmed[1..close];
             let key_offset = paren_start + 1; // after '('
             // Leading whitespace only — the trailing run may be a line comment's own text
@@ -1874,6 +1884,7 @@ impl<'a> SvelteParser<'a> {
             b'<',
             b'>',
             TriviaProfile::JS,
+            self.island_grammar(),
         )
         .ok_or_else(|| Self::error_expected_at("'>'", content_offset + content.len()))
     }
@@ -1888,7 +1899,9 @@ impl<'a> SvelteParser<'a> {
         // is just after the `{#`/`{:`/`{@`/`{/` marker (or a declaration tag's `{`), so the
         // opening `{` is the depth-1 brace the scan matches; the scan itself starts past
         // the head's keyword, which is no operand (`scan_head_to_matching_brace`).
-        let Some(end) = scan_head_to_matching_brace(self.source.as_bytes(), start) else {
+        let Some(end) =
+            scan_head_to_matching_brace(self.source.as_bytes(), start, self.island_grammar())
+        else {
             return Err(self.error_unclosed_at("block tag", start));
         };
 

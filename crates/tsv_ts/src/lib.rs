@@ -439,7 +439,13 @@ fn format_program_in(
         canonical || !source.contains('\r'),
         "a format entry point takes CR-folded text (`tsv_lang::printing::normalize_carriage_returns`)"
     );
-    let inputs = PrinterInputs::for_document(source, comments, parsed.view, line_breaks.table());
+    let inputs = PrinterInputs::for_document(
+        source,
+        comments,
+        parsed.view,
+        line_breaks.table(),
+        parsed.program.dialect,
+    );
     // This printer IS the document — a break after any doc it builds is its own, so an
     // emitter may defer a `//` to the end of a line.
     let mut printer = make_printer(arena, &inputs, EmbedContext::line_owning());
@@ -645,7 +651,7 @@ fn with_program_printer<R>(
     build: impl FnOnce(&printer::Printer<'_>) -> R,
 ) -> R {
     let comments = tsv_lang::merge_nestled_block_comments(source, view.comments(program.comments));
-    let inputs = PrinterInputs::for_document(source, &comments, view, line_table);
+    let inputs = PrinterInputs::for_document(source, &comments, view, line_table, program.dialect);
     let mut printer = make_doc_printer(arena, &inputs, embed);
     printer.program_start = program.span.start;
     build(&printer)

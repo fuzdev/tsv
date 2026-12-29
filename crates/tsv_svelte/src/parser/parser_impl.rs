@@ -4,9 +4,10 @@ use crate::ast::{self, FragmentNode, SvelteOwn, SvelteStores};
 use crate::lexer::{Lexer, Token, TokenKind};
 use crate::parser::element::{ParsedElement, tag_name_end};
 use tsv_css::ast::CssStores;
+use tsv_lang::source_scan::OperandGrammar;
 use tsv_lang::store::{ListMark, Run, flush_run};
 use tsv_lang::{Comment, DepthBudget, DepthLimit, Error, ErrorKind, Span};
-use tsv_ts::__private::{Dialect, IslandHost, PartialLevel, TopLevelAs};
+use tsv_ts::__private::{Dialect, IslandHost, PartialLevel, TopLevelAs, acorn_island_grammar};
 use tsv_ts::__private::{is_id_continue, is_id_start};
 use tsv_ts::ast::TSTypeAnnotation;
 use tsv_ts::ast::{AstStores, AstView, ExprId, Expression, ExpressionKind};
@@ -205,7 +206,7 @@ impl<'a> SvelteParser<'a> {
         dialect: Dialect,
         stores: &'a mut SvelteStores,
     ) -> Result<Self, Error> {
-        let mut lexer = Lexer::new(source);
+        let mut lexer = Lexer::new(source, dialect);
         let mut current = Token {
             kind: TokenKind::Eof,
             start: 0,
@@ -373,6 +374,13 @@ impl<'a> SvelteParser<'a> {
             nesting: self.island_nesting(),
             dialect: self.dialect,
         }
+    }
+
+    /// The grammar the raw scans for an island's end read the document by
+    /// (`tsv_ts::__private::acorn_island_grammar`), that of the document's language.
+    #[inline]
+    pub(super) fn island_grammar(&self) -> &'static OperandGrammar {
+        acorn_island_grammar(self.dialect)
     }
 
     /// The depth-limit error at the current token.

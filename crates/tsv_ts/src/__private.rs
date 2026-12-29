@@ -63,6 +63,10 @@ pub struct PrinterInputs<'a> {
     /// and regresses `.svelte`. `owned_by_node` is set at parse time (including for
     /// Svelte-embedded TS, parsed eagerly), so the flag is stable before any printing.
     pub has_owned_comments: bool,
+    /// The language the printed nodes were parsed in — the document's, or a script's own where
+    /// the printer is over one. The printer's paren scan reads the source by it
+    /// ([`operand_grammar`]), so it finds the `)` the parser did.
+    pub dialect: Dialect,
     /// Whether any comment in this document is a `format-ignore` directive.
     /// A document-level presence flag that short-circuits every entry of the
     /// format-ignore seam (`printer/ignore.rs`), which otherwise runs a range binary
@@ -111,9 +115,11 @@ impl<'a> PrinterInputs<'a> {
         comments: &'a [ast::Comment],
         view: AstView<'a>,
         line_table: LineTable<'a>,
+        dialect: Dialect,
     ) -> Self {
         PrinterInputs {
             source,
+            dialect,
             comments,
             view,
             line_table,
@@ -1876,6 +1882,26 @@ pub const ACORN_ISLAND_GRAMMAR: tsv_lang::source_scan::OperandGrammar =
         start: tsv_lang::source_scan::ScanStart::Expression,
         ..OPERAND_GRAMMAR
     };
+
+/// The operand grammar of a raw scan over text written in `dialect`, where this crate's parser
+/// is the only reader: [`OPERAND_GRAMMAR`].
+///
+/// A scan takes the grammar from what holds its text — the parser, or the printer — so the two
+/// read a `/` alike. A scan over type syntax takes [`OPERAND_GRAMMAR`] itself: a type is
+/// TypeScript wherever one is read.
+#[inline]
+#[must_use]
+pub fn operand_grammar(_dialect: Dialect) -> &'static tsv_lang::source_scan::OperandGrammar {
+    &OPERAND_GRAMMAR
+}
+
+/// [`operand_grammar`] for a scan that finds where a Svelte island written in `dialect` ends:
+/// [`ACORN_ISLAND_GRAMMAR`].
+#[inline]
+#[must_use]
+pub fn acorn_island_grammar(_dialect: Dialect) -> &'static tsv_lang::source_scan::OperandGrammar {
+    &ACORN_ISLAND_GRAMMAR
+}
 
 // The ECMAScript identifier grammar, for embedders that read an identifier out of
 // their OWN syntax rather than through this crate's lexer: a `{#snippet}` name and
