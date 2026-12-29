@@ -1,0 +1,602 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 898,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 93,
+				"data": " a block comment ending the comma's line stays there, and the next operand goes below "
+			},
+			{
+				"type": "Text",
+				"start": 93,
+				"end": 94,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 94,
+				"end": 141,
+				"name": "input",
+				"attributes": [
+					{
+						"start": 102,
+						"end": 138,
+						"type": "BindDirective",
+						"name": "value",
+						"expression": {
+							"type": "SequenceExpression",
+							"start": 117,
+							"end": 135,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 117,
+									"end": 120,
+									"name": "get",
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 122,
+											"end": 129
+										}
+									]
+								},
+								{
+									"type": "Identifier",
+									"start": 132,
+									"end": 135,
+									"name": "set"
+								}
+							]
+						},
+						"modifiers": []
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 141,
+				"end": 143,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 143,
+				"end": 201,
+				"data": " each comment keeps the author's side of the comma "
+			},
+			{
+				"type": "Text",
+				"start": 201,
+				"end": 202,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 202,
+				"end": 259,
+				"name": "input",
+				"attributes": [
+					{
+						"start": 210,
+						"end": 256,
+						"type": "BindDirective",
+						"name": "value",
+						"expression": {
+							"type": "SequenceExpression",
+							"start": 225,
+							"end": 253,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 225,
+									"end": 228,
+									"name": "get",
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c1 ",
+											"start": 229,
+											"end": 237
+										}
+									]
+								},
+								{
+									"type": "Identifier",
+									"start": 250,
+									"end": 253,
+									"name": "set",
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c2 ",
+											"start": 239,
+											"end": 247
+										}
+									]
+								}
+							]
+						},
+						"modifiers": []
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 259,
+				"end": 261,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 261,
+				"end": 335,
+				"data": " a block behind a multi-line one stays on the comma's line with it "
+			},
+			{
+				"type": "Text",
+				"start": 335,
+				"end": 336,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 336,
+				"end": 399,
+				"name": "input",
+				"attributes": [
+					{
+						"start": 344,
+						"end": 396,
+						"type": "BindDirective",
+						"name": "value",
+						"expression": {
+							"type": "SequenceExpression",
+							"start": 359,
+							"end": 393,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 359,
+									"end": 362,
+									"name": "get",
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c1\n c1 ",
+											"start": 364,
+											"end": 378
+										}
+									]
+								},
+								{
+									"type": "Identifier",
+									"start": 390,
+									"end": 393,
+									"name": "set",
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c2 ",
+											"start": 379,
+											"end": 387
+										}
+									]
+								}
+							]
+						},
+						"modifiers": []
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 399,
+				"end": 401,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 401,
+				"end": 459,
+				"data": " the author's blank line below the comment is kept "
+			},
+			{
+				"type": "Text",
+				"start": 459,
+				"end": 460,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 460,
+				"end": 508,
+				"name": "input",
+				"attributes": [
+					{
+						"start": 468,
+						"end": 505,
+						"type": "BindDirective",
+						"name": "value",
+						"expression": {
+							"type": "SequenceExpression",
+							"start": 483,
+							"end": 502,
+							"expressions": [
+								{
+									"type": "Identifier",
+									"start": 483,
+									"end": 486,
+									"name": "get",
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 488,
+											"end": 495
+										}
+									]
+								},
+								{
+									"type": "Identifier",
+									"start": 499,
+									"end": 502,
+									"name": "set"
+								}
+							]
+						},
+						"modifiers": []
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 508,
+				"end": 510,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 510,
+				"end": 617,
+				"data": " a comment in a pair the output drops waits for the line's end, so the block leads the next\noperand "
+			},
+			{
+				"type": "Text",
+				"start": 617,
+				"end": 618,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 618,
+				"end": 690,
+				"name": "input",
+				"attributes": [
+					{
+						"start": 626,
+						"end": 687,
+						"type": "BindDirective",
+						"name": "value",
+						"expression": {
+							"type": "SequenceExpression",
+							"start": 641,
+							"end": 684,
+							"expressions": [
+								{
+									"type": "ArrowFunctionExpression",
+									"start": 641,
+									"end": 652,
+									"id": null,
+									"expression": true,
+									"generator": false,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "BinaryExpression",
+										"start": 647,
+										"end": 652,
+										"left": {
+											"type": "Identifier",
+											"start": 647,
+											"end": 648,
+											"name": "x"
+										},
+										"operator": "+",
+										"right": {
+											"type": "Identifier",
+											"start": 651,
+											"end": 652,
+											"name": "a"
+										}
+									},
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c1 ",
+											"start": 654,
+											"end": 662
+										}
+									]
+								},
+								{
+									"type": "ArrowFunctionExpression",
+									"start": 676,
+									"end": 684,
+									"id": null,
+									"expression": true,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 677,
+											"end": 678,
+											"name": "v"
+										}
+									],
+									"body": {
+										"type": "Identifier",
+										"start": 683,
+										"end": 684,
+										"name": "z"
+									},
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c2 ",
+											"start": 665,
+											"end": 673
+										}
+									]
+								}
+							]
+						},
+						"modifiers": []
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 690,
+				"end": 692,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 692,
+				"end": 798,
+				"data": " a multi-line block ahead of the comma leaves nothing held, so the block stays on the comma's\nline "
+			},
+			{
+				"type": "Text",
+				"start": 798,
+				"end": 799,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 799,
+				"end": 897,
+				"name": "input",
+				"attributes": [
+					{
+						"start": 807,
+						"end": 894,
+						"type": "BindDirective",
+						"name": "value",
+						"expression": {
+							"type": "SequenceExpression",
+							"start": 822,
+							"end": 891,
+							"expressions": [
+								{
+									"type": "ArrowFunctionExpression",
+									"start": 822,
+									"end": 855,
+									"id": null,
+									"expression": true,
+									"generator": false,
+									"async": false,
+									"params": [],
+									"body": {
+										"type": "CallExpression",
+										"start": 831,
+										"end": 855,
+										"callee": {
+											"type": "Identifier",
+											"start": 831,
+											"end": 833,
+											"name": "fn"
+										},
+										"arguments": [
+											{
+												"type": "BinaryExpression",
+												"start": 839,
+												"end": 844,
+												"left": {
+													"type": "Identifier",
+													"start": 839,
+													"end": 840,
+													"name": "x"
+												},
+												"operator": "+",
+												"right": {
+													"type": "Identifier",
+													"start": 843,
+													"end": 844,
+													"name": "a"
+												},
+												"trailingComments": [
+													{
+														"type": "Line",
+														"value": " c1",
+														"start": 845,
+														"end": 850
+													}
+												]
+											}
+										],
+										"optional": false
+									},
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c2\n\t\t c2 ",
+											"start": 856,
+											"end": 870
+										}
+									]
+								},
+								{
+									"type": "ArrowFunctionExpression",
+									"start": 883,
+									"end": 891,
+									"id": null,
+									"expression": true,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 884,
+											"end": 885,
+											"name": "v"
+										}
+									],
+									"body": {
+										"type": "Identifier",
+										"start": 890,
+										"end": 891,
+										"name": "z"
+									},
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c3 ",
+											"start": 872,
+											"end": 880
+										}
+									]
+								}
+							]
+						},
+						"modifiers": []
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 122,
+			"end": 129
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 229,
+			"end": 237
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 239,
+			"end": 247
+		},
+		{
+			"type": "Block",
+			"value": " c1\n c1 ",
+			"start": 364,
+			"end": 378
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 379,
+			"end": 387
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 488,
+			"end": 495
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 654,
+			"end": 662
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 665,
+			"end": 673
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 845,
+			"end": 850
+		},
+		{
+			"type": "Block",
+			"value": " c2\n\t\t c2 ",
+			"start": 856,
+			"end": 870
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 872,
+			"end": 880
+		}
+	]
+}

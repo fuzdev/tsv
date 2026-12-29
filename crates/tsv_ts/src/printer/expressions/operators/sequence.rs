@@ -11,6 +11,19 @@ use smallvec::smallvec;
 use tsv_lang::Span;
 use tsv_lang::doc::{DocBuf, arena::DocId};
 
+/// A comma gap between two operands, split between the one ahead of it and the next.
+struct SequenceGap {
+    /// Where the gap opens: the end of the operand ahead of it.
+    start: u32,
+    /// Where that operand's trailing claim ends, and the next operand's leading run opens.
+    split: u32,
+    /// The gap's comma, looked up only where the gap holds a comment.
+    comma: Option<u32>,
+    /// The run past the comma that stays on its line ([`Printer::comma_line_run_end`]), as a
+    /// span opening just past the comma.
+    run: Option<Span>,
+}
+
 impl<'a> Printer<'a> {
     /// Build a Doc for a sequence expression
     ///
@@ -913,6 +926,7 @@ impl<'a> Printer<'a> {
         // Where the first operand's docs end — the continuation indent starts here, never
         // at the run's own start (see `build_sequence_layout_doc`).
         let mut first_end = 0;
+        let mut prev_operand = None;
         for (i, expr) in self.view.expr_list(seq.expressions).iter().enumerate() {
             let is_last = i + 1 == n;
             let expr_start = self.view.expr(*expr).span().start;
@@ -925,28 +939,44 @@ impl<'a> Printer<'a> {
                 // `,` + `line`, prettier's `join([",", line], …)`: the operands break one per
                 // line once they no longer fit, which is what keeps a sequence inside the
                 // print width. A flat `", "` here made every sequence unbreakable.
-                inner.push(d.text(","));
-                inner.push(d.line());
-                // Leading comments of this operand: the gap after the previous comma.
-                // Redundant operand parens are stripped, so a comment the user wrote
-                // inside them (`(/* c */ b)`) is preserved inline before the operand.
                 if seq_has_comments {
                     let prev_end = self
                         .view
                         .expr(self.view.expr_list(seq.expressions)[i - 1])
                         .span()
                         .end;
-                    if let Some(comma) = self.find_comma_after(prev_end) {
+                    // The comma keeps the run the author left on its line. Every comment
+                    // ahead of it printed there, behind the previous operand, so the gap is
+                    // asked from the comma.
+                    let comma = self.find_comma_after(prev_end);
+                    let resume = self
+                        .push_comma_and_line_run(
+                            &mut inner,
+                            prev_operand,
+                            comma.unwrap_or(prev_end),
+                            expr_start,
+                        )
+                        .or_else(|| comma.map(|comma| comma + 1));
+                    inner.push(d.line());
+                    // Leading comments of this operand: the rest of the gap after the comma.
+                    // Redundant operand parens are stripped, so a comment the user wrote
+                    // inside them (`(/* c */ b)`) is preserved inline before the operand.
+                    if let Some(resume) = resume {
                         inner.push(self.build_comments_between(
-                            comma + 1,
+                            resume,
                             expr_start,
                             CommentSpacing::Trailing,
                         ));
                     }
+                } else {
+                    inner.push(d.text(","));
+                    inner.push(d.line());
                 }
             }
 
-            inner.push(self.build_sequence_operand_doc(seq, span, i, parens));
+            let operand = self.build_sequence_operand_doc(seq, span, i, parens);
+            inner.push(operand);
+            prev_operand = Some(operand);
 
             // Trailing comments of this operand: the gap before the next comma.
             if seq_has_comments
@@ -1028,8 +1058,9 @@ impl<'a> Printer<'a> {
     /// enclosing `;` (`(aa,⏎bb); // c`); under `Hanging` the closing softline flushes it
     /// inside (`return (⏎aa,⏎bb // c⏎);`) — both prettier's, from one rule.
     /// Where an operand gap's same-line TRAILING run ENDS: the start of the first comment
-    /// that begins its own line, or `next_start` when every comment in the gap is glued to
-    /// what precedes it.
+    /// that begins its own line, or that opens a run past the `comma` glued to the next
+    /// operand ([`Self::comment_hugs_next_item`], which leads that operand whole); `next_start`
+    /// when neither is there.
     ///
     /// **One position, read by both sides of the split** — the previous operand's trailing
     /// emitter takes `[gap_start, here)` and the next operand's leading emitter takes
@@ -1047,16 +1078,77 @@ impl<'a> Printer<'a> {
     /// Not [`Self::trailing_claim_end`], whose rule looks FORWARD (does this comment's glue
     /// chain reach the next item's line?) — the statement-gap seam's question, and a
     /// different answer on the same bytes.
-    fn sequence_gap_trailing_end(&self, gap_start: u32, next_start: u32) -> u32 {
+    ///
+    /// Not asked of a gap whose comma keeps a run on its line ([`Self::sequence_gap`]).
+    fn sequence_gap_trailing_end(
+        &self,
+        gap_start: u32,
+        comma: Option<u32>,
+        next_start: u32,
+    ) -> u32 {
         let mut pos = gap_start;
         for comment in self.comments_to_emit_between(gap_start, next_start) {
             // Comment-adjacency read (real even in canonical mode).
-            if self.comment_has_newline_between(pos, comment.span.start) {
+            if self.comment_has_newline_between(pos, comment.span.start)
+                || (comma.is_some_and(|comma| comment.span.start > comma)
+                    && self.comment_hugs_next_item(comment, next_start))
+            {
                 return comment.span.start;
             }
             pos = comment.span.end;
         }
         next_start
+    }
+
+    /// Split the comma gap behind an operand, once its doc (`operand`) is built. The answer
+    /// is carried to the next operand, which prints the gap's other half.
+    fn sequence_gap(&self, operand: DocId, start: u32, next_start: u32) -> SequenceGap {
+        let comma = self
+            .has_comments_to_emit_between(start, next_start)
+            .then(|| self.find_comma_in_range(start, next_start))
+            .flatten();
+        let run = comma.and_then(|comma| {
+            let end = self.comma_line_run_end(Some(operand), start, comma, next_start)?;
+            Some(Span::new(comma + 1, end))
+        });
+        SequenceGap {
+            start,
+            split: run.map_or_else(
+                || self.sequence_gap_trailing_end(start, comma, next_start),
+                |run| run.end,
+            ),
+            comma,
+            run,
+        }
+    }
+
+    /// The comments of `gap` that lead the operand at `operand_start`, when a `//` breaks the
+    /// sequence: a block run glued to the operand leads it on its line, whole
+    /// ([`Self::comment_hugs_next_item`]), and in any other run each comment takes a line of
+    /// its own. A run ends where its line does, at a `//` or a newline, and the next one is
+    /// asked anew.
+    ///
+    /// Not [`Self::push_leading_comment_run`], which would join the glued comments of a run that
+    /// is not glued to the operand. When the `//` that breaks the sequence ends up behind the
+    /// `)`, the next pass reads the sequence without it and lays such a run out another way.
+    fn push_sequence_leading_run(&self, parts: &mut DocBuf, gap: &SequenceGap, operand_start: u32) {
+        let d = self.d();
+        // Whether the run at hand is glued to the operand, asked of its first block.
+        let mut glued = None;
+        let mut prev_end = gap.split;
+        for comment in self.comments_to_emit_between(gap.split, operand_start) {
+            if !comment.is_block || self.comment_has_newline_between(prev_end, comment.span.start) {
+                glued = None;
+            }
+            prev_end = comment.span.end;
+            let hugs = comment.is_block
+                && *glued.get_or_insert_with(|| {
+                    gap.comma.is_some_and(|comma| comment.span.start > comma)
+                        && self.comment_hugs_next_item(comment, operand_start)
+                });
+            parts.push(self.build_comment_doc(comment));
+            parts.push(if hugs { d.text(" ") } else { d.hardline() });
+        }
     }
 
     fn build_sequence_doc_with_line_comments(
@@ -1169,6 +1261,8 @@ impl<'a> Printer<'a> {
             smallvec![d.break_parent()]
         };
         let mut first_end = 0;
+        // The gap behind the previous operand, split when that operand was built.
+        let mut next_gap: Option<SequenceGap> = None;
         for (i, expr) in expressions.iter().enumerate() {
             let is_last = i + 1 == n;
             let expr_start = self.view.expr(*expr).span().start;
@@ -1176,35 +1270,30 @@ impl<'a> Printer<'a> {
             let mut od = DocBuf::new();
 
             // The previous comma gap, split at the one position both of its emitters read
-            // ([`Self::sequence_gap_trailing_end`]): its same-line prefix trailed the
-            // previous operand and was emitted there, and everything from the first
-            // own-line comment on leads THIS operand.
-            let prev_gap = (i > 0).then(|| {
-                let prev_end = self.view.expr(expressions[i - 1]).span().end;
-                (
-                    prev_end,
-                    self.sequence_gap_trailing_end(prev_end, expr_start),
-                )
-            });
-            if let Some((_, own_line_start)) = prev_gap {
-                for comment in self.comments_to_emit_between(own_line_start, expr_start) {
-                    od.push(self.build_comment_doc(comment));
-                    od.push(d.hardline());
-                }
+            // ([`Self::sequence_gap`]): its same-line prefix trailed the previous operand and
+            // was emitted there, and everything from the first own-line comment, or the first
+            // of a run glued to THIS operand, leads it.
+            let prev_gap = next_gap.take();
+            if let Some(gap) = &prev_gap {
+                self.push_sequence_leading_run(&mut od, gap, expr_start);
             }
 
-            od.push(self.build_sequence_operand_doc(seq, span, i, parens));
+            let operand = self.build_sequence_operand_doc(seq, span, i, parens);
+            od.push(operand);
 
             // Same-line comments in the next comma gap trail this operand: a block
             // stays inline before the comma; a line comment defers via `line_suffix`
-            // so it renders after the comma at end-of-line. The rest of that gap leads
-            // the next operand, which claims it from the same split position.
+            // so it renders after the comma at end-of-line. A run that ends the comma's own
+            // line is printed behind that comma, below. The rest of that gap leads the next
+            // operand, which claims it from the same split position.
             if !is_last {
                 let next_start = self.view.expr(expressions[i + 1]).span().start;
-                let own_line_start = self.sequence_gap_trailing_end(expr_end, next_start);
-                for comment in self.comments_to_emit_between(expr_end, own_line_start) {
+                let gap = self.sequence_gap(operand, expr_end, next_start);
+                let inline_end = gap.run.map_or(gap.split, |run| run.start);
+                for comment in self.comments_to_emit_between(expr_end, inline_end) {
                     od.push(self.build_trailing_comment_doc(comment));
                 }
+                next_gap = Some(gap);
             } else if keep_trailing_inside {
                 // Value position: the last operand's trailing comment trails the operand — a
                 // block inline, a line comment via `line_suffix`. Whether the `//` lands
@@ -1225,11 +1314,14 @@ impl<'a> Printer<'a> {
                 }
             }
 
-            if let Some((prev_end, own_line_start)) = prev_gap {
+            if let Some(gap) = prev_gap {
                 if i == 1 {
                     first_end = inner.len();
                 }
                 inner.push(d.text(","));
+                if let Some(run) = gap.run {
+                    self.push_inline_block_run(&mut inner, run.start, run.end);
+                }
                 // The separator is where the previous operand's deferred trailing run
                 // FLUSHES, so a `//` in that run makes this break an obligation rather than
                 // a break point ([`Printer::obligated_break`], which carries the rule). The
@@ -1240,12 +1332,27 @@ impl<'a> Printer<'a> {
                 // lands after `</pre>` as page text). The question is asked of the gap this
                 // separator sits in, over exactly the run that gap's trailing emitter
                 // claimed — never carried across an iteration from where it was emitted.
-                let flushes_line_comment = self.has_line_comments_between(prev_end, own_line_start);
-                inner.push(self.obligated_break(flushes_line_comment, d.line()));
+                let flushes_line_comment = self.has_line_comments_between(gap.start, gap.split);
+                // A run kept on the comma's line owes the break too: flattened, the operand or
+                // the comments that lead it would join the run's line, and the next pass would
+                // read the run as theirs. Not where only a trailing `//` brought the sequence
+                // here and nothing leads the operand: its separators are left to width.
+                let ends_comma_line = gap.run.is_some()
+                    && (!trailing_run_only
+                        || self.has_comments_to_emit_between(gap.split, expr_start));
+                inner.push(self.obligated_break(flushes_line_comment || ends_comma_line, d.line()));
             }
             inner.push(d.concat(&od));
         }
 
-        self.build_sequence_layout_doc(&inner, first_end, layout)
+        let body = self.build_sequence_layout_doc(&inner, first_end, layout);
+        if keep_trailing_inside && matches!(layout, SeqLayout::Hanging) {
+            // The pair keeps the last operand's `//`, which flushes at the closing softline.
+            // The boundary says so in the doc: nothing is held past the `)`, whatever a caller
+            // prints there ([`Printer::comma_line_run_end`]), and a flattened head keeps the
+            // comment inside too.
+            return d.concat(&[body, d.line_suffix_boundary()]);
+        }
+        body
     }
 }

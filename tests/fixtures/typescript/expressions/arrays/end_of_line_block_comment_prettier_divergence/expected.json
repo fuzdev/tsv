@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 1122,
+	"end": 686,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -93,65 +93,17 @@
 			"value": " c2",
 			"start": 653,
 			"end": 658
-		},
-		{
-			"type": "Line",
-			"value": " A newline after the comment is ours to reflow - it lands on the element's line,",
-			"start": 678,
-			"end": 760
-		},
-		{
-			"type": "Line",
-			"value": " the same fixed point the glued authoring reaches (e), and matching the inline",
-			"start": 762,
-			"end": 842
-		},
-		{
-			"type": "Line",
-			"value": " cases above, which collapse the identical authoring",
-			"start": 844,
-			"end": 898
-		},
-		{
-			"type": "Block",
-			"value": " c1 ",
-			"start": 924,
-			"end": 932
-		},
-		{
-			"type": "Line",
-			"value": " c2",
-			"start": 941,
-			"end": 946
-		},
-		{
-			"type": "Line",
-			"value": " A blank line after the comment - it takes its own line and the blank line survives",
-			"start": 962,
-			"end": 1047
-		},
-		{
-			"type": "Block",
-			"value": " c1 ",
-			"start": 1073,
-			"end": 1081
-		},
-		{
-			"type": "Line",
-			"value": " c2",
-			"start": 1093,
-			"end": 1098
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 1121,
+		"end": 685,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 8,
-			"end": 1112,
+			"end": 676,
 			"body": [
 				{
 					"type": "VariableDeclaration",
@@ -555,160 +507,6 @@
 							"value": " Expanded with a hole",
 							"start": 587,
 							"end": 610
-						}
-					]
-				},
-				{
-					"type": "VariableDeclaration",
-					"start": 900,
-					"end": 959,
-					"declarations": [
-						{
-							"type": "VariableDeclarator",
-							"start": 906,
-							"end": 958,
-							"id": {
-								"type": "Identifier",
-								"start": 906,
-								"end": 907,
-								"name": "g"
-							},
-							"init": {
-								"type": "ArrayExpression",
-								"start": 910,
-								"end": 958,
-								"elements": [
-									{
-										"type": "Literal",
-										"start": 914,
-										"end": 920,
-										"value": "aaaa",
-										"raw": "'aaaa'"
-									},
-									{
-										"type": "Literal",
-										"start": 933,
-										"end": 939,
-										"value": "bbbb",
-										"raw": "'bbbb'",
-										"leadingComments": [
-											{
-												"type": "Block",
-												"value": " c1 ",
-												"start": 924,
-												"end": 932
-											}
-										],
-										"trailingComments": [
-											{
-												"type": "Line",
-												"value": " c2",
-												"start": 941,
-												"end": 946
-											}
-										]
-									},
-									{
-										"type": "Literal",
-										"start": 949,
-										"end": 955,
-										"value": "cccc",
-										"raw": "'cccc'"
-									}
-								]
-							}
-						}
-					],
-					"kind": "const",
-					"leadingComments": [
-						{
-							"type": "Line",
-							"value": " A newline after the comment is ours to reflow - it lands on the element's line,",
-							"start": 678,
-							"end": 760
-						},
-						{
-							"type": "Line",
-							"value": " the same fixed point the glued authoring reaches (e), and matching the inline",
-							"start": 762,
-							"end": 842
-						},
-						{
-							"type": "Line",
-							"value": " cases above, which collapse the identical authoring",
-							"start": 844,
-							"end": 898
-						}
-					]
-				},
-				{
-					"type": "VariableDeclaration",
-					"start": 1049,
-					"end": 1111,
-					"declarations": [
-						{
-							"type": "VariableDeclarator",
-							"start": 1055,
-							"end": 1110,
-							"id": {
-								"type": "Identifier",
-								"start": 1055,
-								"end": 1056,
-								"name": "h"
-							},
-							"init": {
-								"type": "ArrayExpression",
-								"start": 1059,
-								"end": 1110,
-								"elements": [
-									{
-										"type": "Literal",
-										"start": 1063,
-										"end": 1069,
-										"value": "aaaa",
-										"raw": "'aaaa'"
-									},
-									{
-										"type": "Literal",
-										"start": 1085,
-										"end": 1091,
-										"value": "bbbb",
-										"raw": "'bbbb'",
-										"leadingComments": [
-											{
-												"type": "Block",
-												"value": " c1 ",
-												"start": 1073,
-												"end": 1081
-											}
-										],
-										"trailingComments": [
-											{
-												"type": "Line",
-												"value": " c2",
-												"start": 1093,
-												"end": 1098
-											}
-										]
-									},
-									{
-										"type": "Literal",
-										"start": 1101,
-										"end": 1107,
-										"value": "cccc",
-										"raw": "'cccc'"
-									}
-								]
-							}
-						}
-					],
-					"kind": "const",
-					"leadingComments": [
-						{
-							"type": "Line",
-							"value": " A blank line after the comment - it takes its own line and the blank line survives",
-							"start": 962,
-							"end": 1047
 						}
 					]
 				}

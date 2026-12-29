@@ -998,6 +998,8 @@ impl<'a> Printer<'a> {
                 // side of it: before → trails the previous init; after → leads the next
                 // declarator. (Only consulted when `has_gap_comment`.)
                 let comma_pos = self.comma_between(prev_end, curr_start);
+                // The previous declarator's last doc, which holds back any comment it does.
+                let prev_item = if i == 1 { &parts } else { &rest_parts }.last().copied();
 
                 // The whole gap lands in `rest_parts`, wrapped in the list's `indent()`
                 // below — so every break here takes its continuation indent from the doc
@@ -1011,26 +1013,25 @@ impl<'a> Printer<'a> {
                     // e.g. `a = 1 /* c1 */,\n// c2\nb = 2` or `a = 1, // c1\n// c2\nb = 2`.
                     self.push_inter_item_line_comment_gap(
                         &mut rest_parts,
+                        prev_item,
                         prev_end,
                         comma_pos,
                         curr_start,
                     );
                 } else {
                     // Block comment(s) before the comma trail the previous declarator
-                    // (`a = 1 /* c */,`); after-comma comments lead the next one.
+                    // (`a = 1 /* c */,`); after-comma comments lead the next one,
+                    // except a run that ends the comma's own line.
                     // Prettier preserves the side.
                     if has_gap_comment {
-                        self.push_before_comma_blocks(&mut rest_parts, prev_end, comma_pos);
+                        self.push_inline_block_run(&mut rest_parts, prev_end, comma_pos);
                     }
-                    rest_parts.push(d.text(","));
                     if should_break {
+                        rest_parts.push(d.text(","));
                         // A stranded after-comma block (on the comma's line, but a
                         // newline before the next declarator) trails the comma —
                         // preserving the author's placement (prettier relocates it
-                        // before the comma). Emitted before the break below. Only the
-                        // hardline-separated list takes this rule: a width-separated one
-                        // collapses when it fits, where the block hugs the next declarator
-                        // and both formatters agree.
+                        // before the comma). Emitted before the break below.
                         self.push_stranded_after_comma_blocks(
                             &mut rest_parts,
                             comma_pos,
@@ -1054,12 +1055,23 @@ impl<'a> Printer<'a> {
                             );
                         }
                     } else {
-                        // Soft break for declarations without initializers.
+                        // Soft break for declarations without initializers. The comma keeps
+                        // the run the author left on its line, below which the next
+                        // declarator goes when the list breaks. Everything ahead of the
+                        // comma has printed there, so the gap is asked from the comma.
+                        let resume = self
+                            .push_comma_and_line_run(
+                                &mut rest_parts,
+                                prev_item,
+                                comma_pos,
+                                curr_start,
+                            )
+                            .unwrap_or(comma_pos);
                         rest_parts.push(d.line());
                         if has_gap_comment {
                             self.push_leading_comment_run(
                                 &mut rest_parts,
-                                self.comments_to_emit_between(comma_pos, curr_start),
+                                self.comments_to_emit_between(resume, curr_start),
                                 curr_start,
                                 LeadingGlue::Adjacent,
                             );

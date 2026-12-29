@@ -807,7 +807,12 @@ impl<'a> Printer<'a> {
                     let upper_bound = properties
                         .get(i + 1)
                         .map_or(boundary, |next| next.span().start);
-                    let trailing = self.collect_trailing_comments(prop_end, upper_bound, is_last);
+                    let trailing = self.collect_trailing_comments(
+                        parts.last().copied(),
+                        prop_end,
+                        upper_bound,
+                        is_last,
+                    );
 
                     // Separator comma between properties; no trailing comma on the last
                     // property (trailingComma: 'none').
@@ -1049,8 +1054,14 @@ impl<'a> Printer<'a> {
             return false;
         }
         let trailing_end = if has_comments {
-            self.collect_trailing_comments(prev_end, elem_start, false)
-                .end_pos
+            // No doc to ask yet, and none needed: a run taken puts the blank ahead of its comma
+            // in `blank_ahead_of_comma` or the one below it in the separator's scan, and a run
+            // left puts the first in that scan and the second in the leading loop's.
+            let trailing = self.collect_trailing_comments(None, prev_end, elem_start, false);
+            if trailing.blank_ahead_of_comma {
+                return true;
+            }
+            trailing.end_pos
         } else {
             prev_end
         };
@@ -1206,6 +1217,7 @@ impl<'a> Printer<'a> {
             // past its `)` follows the pattern's share of it.
             let rest_interior = prop.paren_interior(self.view).filter(|_| frozen.is_none());
             let trailing = self.collect_element_trailing_comments(
+                prop_parts.last().copied(),
                 prop_end,
                 upper_bound,
                 is_last,
@@ -1227,7 +1239,12 @@ impl<'a> Printer<'a> {
                 // comma the author pushed onto its own line (`a1⏎,⏎⏎b1`) reads as an author
                 // blank and was preserved, where prettier collapses it.
                 let next_start = properties[i + 1].span().start;
-                self.push_item_blank_separator(&mut prop_parts, trailing.end_pos, next_start);
+                self.push_item_blank_separator(
+                    &mut prop_parts,
+                    trailing.blank_ahead_of_comma,
+                    trailing.end_pos,
+                    next_start,
+                );
             }
 
             prev_end = trailing.end_pos;
@@ -1534,7 +1551,12 @@ impl<'a> Printer<'a> {
                 // Collect trailing comments, bounded by the next REAL element or (past the
                 // last) the body's end — `array_pattern_gap_end` carries both halves.
                 let upper_bound = array_pattern_gap_end(self.view, arr, i, boundary);
-                let trailing = self.collect_trailing_comments(elem_end, upper_bound, is_last);
+                let trailing = self.collect_trailing_comments(
+                    parts.last().copied(),
+                    elem_end,
+                    upper_bound,
+                    is_last,
+                );
 
                 // Block comments around the comma (line comments force the expanded
                 // path, so `trailing.line` is empty here). Separator comma between
@@ -1671,6 +1693,7 @@ impl<'a> Printer<'a> {
                     .paren_interior(self.view)
                     .filter(|_| frozen_span.is_none());
                 let trailing = self.collect_element_trailing_comments(
+                    parts.last().copied(),
                     elem_end,
                     upper_bound,
                     is_last,

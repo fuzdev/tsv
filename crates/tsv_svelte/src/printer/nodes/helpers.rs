@@ -472,6 +472,53 @@ impl<'a> Printer<'a> {
         }
     }
 
+    /// [`Self::build_pattern_delim_gap`] at the `,` between two entries. Where the pattern's
+    /// delimiters may open (`opens`), a block run that ends the comma's own line stays on it
+    /// and the next entry goes below (`a, /* c */⏎b`, [`Self::comma_line_run_len`], which asks
+    /// `prev_doc`, the entry ahead of the comma), as in every comma list. No run here has a
+    /// `//`, a multi-line block or an own-line one behind the comma: those take the twin's
+    /// layout, so the run stays whole or leads the entry whole.
+    fn build_pattern_comma_gap(
+        &self,
+        prev_doc: Option<DocId>,
+        left_end: u32,
+        right_start: u32,
+        comma: DocId,
+        opens: bool,
+    ) -> DocId {
+        let d = self.d();
+        if opens
+            && !self.gap_known_comment_free(left_end, right_start)
+            && let Some(pos) = find_char_skipping_comments(
+                self.source.as_bytes(),
+                left_end as usize,
+                right_start as usize,
+                b',',
+            )
+        {
+            let pos = pos as u32;
+            let gap: SmallVec<[&Comment; 2]> =
+                self.comments_to_emit_between(pos, right_start).collect();
+            let kept = self.comma_line_run_len(prev_doc, pos, &gap);
+            if kept > 0 {
+                let mut parts: DocBuf = smallvec![
+                    self.build_pattern_trailing_comments(left_end, pos),
+                    d.text(","),
+                ];
+                parts.extend(
+                    gap[..kept]
+                        .iter()
+                        .map(|c| self.build_trailing_js_comment_doc(c, false)),
+                );
+                parts.push(d.line());
+                parts
+                    .push(self.build_pattern_leading_comments(gap[kept - 1].span.end, right_start));
+                return d.concat(&parts);
+            }
+        }
+        self.build_pattern_delim_gap(left_end, right_start, b',', comma)
+    }
+
     /// Build a `...rest` binding, threading any comment in the `...`→binding gap
     /// (`.../* c */ rest`). Shared by the array-pattern and object-pattern rest arms and the
     /// default value's spread.
@@ -722,7 +769,10 @@ impl<'a> Printer<'a> {
                 if i == 0 {
                     parts.push(self.build_pattern_leading_comments(prev_end, estart));
                 } else {
-                    parts.push(self.build_pattern_delim_gap(prev_end, estart, b',', comma));
+                    let prev_doc = Some(entries[i - 1].2);
+                    parts.push(
+                        self.build_pattern_comma_gap(prev_doc, prev_end, estart, comma, opens),
+                    );
                 }
                 parts.push(edoc);
                 prev_end = eend;
@@ -772,7 +822,16 @@ impl<'a> Printer<'a> {
                     parts.push(self.build_pattern_leading_comments(prev_end, e.span().start));
                 }
             } else if let Some(e) = elem {
-                parts.push(self.build_pattern_delim_gap(prev_end, e.span().start, b',', comma));
+                // Past a hole the gap holds the hole's own comma too, and a comment ahead of
+                // it slides forward to this element, as in an array literal.
+                let keeps_line = opens && elements[i - 1].is_some();
+                parts.push(self.build_pattern_comma_gap(
+                    docs[i - 1],
+                    prev_end,
+                    e.span().start,
+                    comma,
+                    keeps_line,
+                ));
             } else {
                 parts.push(comma);
             }

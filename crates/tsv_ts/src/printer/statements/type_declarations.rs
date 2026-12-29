@@ -1353,6 +1353,9 @@ impl<'a> Printer<'a> {
             // past the comma left it with no emitter at all, a DROPPED comment. The run's
             // claim is a prefix of the gap, so resuming at its end also can't re-print it.
             let mut prev_end = body_start;
+            // Whether an author blank stands ahead of the previous member's comma, where the
+            // run claimed past that comma hides it from this gap's own scan.
+            let mut prev_blank = false;
 
             // Zero-comment fast gate: one binary search over the whole
             // enum-body span short-circuits every per-member comment sub-query
@@ -1384,7 +1387,12 @@ impl<'a> Printer<'a> {
 
                 // Check for blank lines
                 if !is_first {
-                    self.push_item_blank_separator(&mut member_parts, prev_end, member_start);
+                    self.push_item_blank_separator(
+                        &mut member_parts,
+                        prev_blank,
+                        prev_end,
+                        member_start,
+                    );
                 }
 
                 // Process leading comments
@@ -1431,10 +1439,16 @@ impl<'a> Printer<'a> {
                 // `line_suffix`, and the claim is a prefix of the gap, so this member's
                 // run and the next member's leading scan partition it. No trailing comma
                 // on the last member under `trailingComma: 'none'`.
-                let trailing = self.collect_trailing_comments(member_end, upper_bound, is_last);
+                let trailing = self.collect_trailing_comments(
+                    member_parts.last().copied(),
+                    member_end,
+                    upper_bound,
+                    is_last,
+                );
                 let comma = (!is_last).then(|| d.text(","));
                 self.push_element_comma_trailing(&mut member_parts, &trailing, comma);
                 prev_end = trailing.end_pos;
+                prev_blank = trailing.blank_ahead_of_comma;
             }
 
             // Handle trailing comments after the last member

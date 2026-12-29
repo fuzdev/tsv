@@ -1,0 +1,559 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 630,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A block comment ending the comma's line stays there when the object breaks, and the next",
+			"start": 10,
+			"end": 101
+		},
+		{
+			"type": "Line",
+			"value": " property goes below",
+			"start": 103,
+			"end": 125
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 155,
+			"end": 162
+		},
+		{
+			"type": "Line",
+			"value": " A run of blocks stays whole, each comment on the author's side of the comma",
+			"start": 184,
+			"end": 262
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 292,
+			"end": 300
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 301,
+			"end": 309
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 357,
+			"end": 365
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 367,
+			"end": 375
+		},
+		{
+			"type": "Line",
+			"value": " Only the comment that ends the comma's line - the one below it leads the next property",
+			"start": 397,
+			"end": 486
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 516,
+			"end": 524
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 527,
+			"end": 535
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 584,
+			"end": 592
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 595,
+			"end": 600
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 629,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 620,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 127,
+					"end": 181,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 133,
+							"end": 180,
+							"id": {
+								"type": "Identifier",
+								"start": 133,
+								"end": 134,
+								"name": "a"
+							},
+							"init": {
+								"type": "ObjectExpression",
+								"start": 137,
+								"end": 180,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 141,
+										"end": 153,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 141,
+											"end": 150,
+											"name": "property1"
+										},
+										"value": {
+											"type": "Literal",
+											"start": 152,
+											"end": 153,
+											"value": 1,
+											"raw": "1"
+										},
+										"kind": "init",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 155,
+												"end": 162
+											}
+										]
+									},
+									{
+										"type": "Property",
+										"start": 165,
+										"end": 177,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 165,
+											"end": 174,
+											"name": "property2"
+										},
+										"value": {
+											"type": "Literal",
+											"start": 176,
+											"end": 177,
+											"value": 2,
+											"raw": "2"
+										},
+										"kind": "init"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A block comment ending the comma's line stays there when the object breaks, and the next",
+							"start": 10,
+							"end": 101
+						},
+						{
+							"type": "Line",
+							"value": " property goes below",
+							"start": 103,
+							"end": 125
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 264,
+					"end": 328,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 270,
+							"end": 327,
+							"id": {
+								"type": "Identifier",
+								"start": 270,
+								"end": 271,
+								"name": "b"
+							},
+							"init": {
+								"type": "ObjectExpression",
+								"start": 274,
+								"end": 327,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 278,
+										"end": 290,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 278,
+											"end": 287,
+											"name": "property1"
+										},
+										"value": {
+											"type": "Literal",
+											"start": 289,
+											"end": 290,
+											"value": 1,
+											"raw": "1"
+										},
+										"kind": "init",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 292,
+												"end": 300
+											}
+										]
+									},
+									{
+										"type": "Property",
+										"start": 312,
+										"end": 324,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 312,
+											"end": 321,
+											"name": "property2"
+										},
+										"value": {
+											"type": "Literal",
+											"start": 323,
+											"end": 324,
+											"value": 2,
+											"raw": "2"
+										},
+										"kind": "init",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 301,
+												"end": 309
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A run of blocks stays whole, each comment on the author's side of the comma",
+							"start": 184,
+							"end": 262
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 330,
+					"end": 394,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 336,
+							"end": 393,
+							"id": {
+								"type": "Identifier",
+								"start": 336,
+								"end": 337,
+								"name": "c"
+							},
+							"init": {
+								"type": "ObjectExpression",
+								"start": 340,
+								"end": 393,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 344,
+										"end": 356,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 344,
+											"end": 353,
+											"name": "property1"
+										},
+										"value": {
+											"type": "Literal",
+											"start": 355,
+											"end": 356,
+											"value": 1,
+											"raw": "1"
+										},
+										"kind": "init",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 357,
+												"end": 365
+											}
+										]
+									},
+									{
+										"type": "Property",
+										"start": 378,
+										"end": 390,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 378,
+											"end": 387,
+											"name": "property2"
+										},
+										"value": {
+											"type": "Literal",
+											"start": 389,
+											"end": 390,
+											"value": 2,
+											"raw": "2"
+										},
+										"kind": "init",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 367,
+												"end": 375
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 488,
+					"end": 554,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 494,
+							"end": 553,
+							"id": {
+								"type": "Identifier",
+								"start": 494,
+								"end": 495,
+								"name": "d"
+							},
+							"init": {
+								"type": "ObjectExpression",
+								"start": 498,
+								"end": 553,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 502,
+										"end": 514,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 502,
+											"end": 511,
+											"name": "property1"
+										},
+										"value": {
+											"type": "Literal",
+											"start": 513,
+											"end": 514,
+											"value": 1,
+											"raw": "1"
+										},
+										"kind": "init",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 516,
+												"end": 524
+											}
+										]
+									},
+									{
+										"type": "Property",
+										"start": 538,
+										"end": 550,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 538,
+											"end": 547,
+											"name": "property2"
+										},
+										"value": {
+											"type": "Literal",
+											"start": 549,
+											"end": 550,
+											"value": 2,
+											"raw": "2"
+										},
+										"kind": "init",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 527,
+												"end": 535
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Only the comment that ends the comma's line - the one below it leads the next property",
+							"start": 397,
+							"end": 486
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 556,
+					"end": 619,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 562,
+							"end": 618,
+							"id": {
+								"type": "Identifier",
+								"start": 562,
+								"end": 563,
+								"name": "e"
+							},
+							"init": {
+								"type": "ObjectExpression",
+								"start": 566,
+								"end": 618,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 570,
+										"end": 582,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 570,
+											"end": 579,
+											"name": "property1"
+										},
+										"value": {
+											"type": "Literal",
+											"start": 581,
+											"end": 582,
+											"value": 1,
+											"raw": "1"
+										},
+										"kind": "init",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 584,
+												"end": 592
+											}
+										]
+									},
+									{
+										"type": "Property",
+										"start": 603,
+										"end": 615,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 603,
+											"end": 612,
+											"name": "property2"
+										},
+										"value": {
+											"type": "Literal",
+											"start": 614,
+											"end": 615,
+											"value": 2,
+											"raw": "2"
+										},
+										"kind": "init",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " c2",
+												"start": 595,
+												"end": 600
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}

@@ -409,9 +409,12 @@ impl<'a> Printer<'a> {
     /// item either way, and left in place the `//` ends its line ahead of the comma, which
     /// then opens the next line alone (`a // c⏎, b` → `a, // c⏎b`; prettier's answer too).
     ///
-    /// **After the comma** an all-block run leads the next item inline, behind the spacer.
-    /// A run holding a `//` is **partitioned** by the author's line treatment: what shares
-    /// the comma's line trails it, and from the first OWN-LINE comment on the run leads the
+    /// **After the comma** an all-block run leads the next item inline, behind the spacer —
+    /// except the blocks up to the first one that ends the comma's own line, which stay on it
+    /// with the next item below (`a, /* c */⏎b`, [`Self::comma_line_run_len`]; `tsv_ts`'s
+    /// `Printer::comma_line_run_end`). A run holding a `//` is **partitioned** by the
+    /// author's line treatment: what shares the comma's line trails it, and from the first
+    /// OWN-LINE comment on the run leads the
     /// next item on its own line. The partition is what keeps the gap from RELOCATING an
     /// own-line comment up onto the comma's line (prettier keeps it own-line too) — and for
     /// an honored directive the relocation is fatal, since a trailing placement is inert,
@@ -467,8 +470,29 @@ impl<'a> Printer<'a> {
             items.push(d.embed_end(pending, false).doc());
         }
         if gap.iter().all(|c| c.is_block) {
-            items.push(spacer);
-            items.extend(self.leading_comment_run_docs(&gap, next_start));
+            // A multi-line block printed ahead of the comma flushes what the item holds back.
+            let holder = prev_doc.filter(|_| !trailing.iter().any(|c| c.multiline));
+            let (comma_line, leading) =
+                gap.split_at(self.comma_line_run_len(holder, sep_pos, &gap));
+            if let Some(last) = comma_line.last() {
+                items.extend(
+                    comma_line
+                        .iter()
+                        .map(|c| self.build_trailing_js_comment_doc(c, false)),
+                );
+                let below = leading.first().map_or(next_start, |c| c.span.start);
+                if tsv_lang::printing::has_blank_line_between_strict(
+                    self.source,
+                    last.span.end,
+                    below,
+                ) {
+                    items.push(d.literalline());
+                }
+                items.push(d.hardline());
+            } else {
+                items.push(spacer);
+            }
+            items.extend(self.leading_comment_run_docs(leading, next_start));
             return;
         }
         // A hoisted `//` starts ahead of the comma; reading the partition from its own start
@@ -499,6 +523,44 @@ impl<'a> Printer<'a> {
             line_ended = !comment.is_block;
             pos = comment.span.end;
         }
+    }
+
+    /// How many comments of `gap`, an all-block run behind the comma at `sep_pos`, stay on
+    /// that comma's line: those up to the first with a newline after it, a newline inside a
+    /// multi-line block aside. Zero when the run opens on a line of its own or ends glued to
+    /// the next item, which it then leads whole. Zero too where `prev_doc`, the item ahead of
+    /// the comma, may still hold a comment back when it ends, which the run would print ahead
+    /// of (`tsv_ts`'s `Printer::comma_line_run_end`, the same question of the same doc).
+    pub(in crate::printer) fn comma_line_run_len(
+        &self,
+        prev_doc: Option<DocId>,
+        sep_pos: u32,
+        gap: &[&Comment],
+    ) -> usize {
+        let len = self.comma_line_blocks(sep_pos, gap);
+        let held =
+            len > 0 && prev_doc.is_some_and(|prev| self.d().may_hold_run_at_end(prev, self.source));
+        if held { 0 } else { len }
+    }
+
+    /// [`Self::comma_line_run_len`] by position alone.
+    fn comma_line_blocks(&self, sep_pos: u32, gap: &[&Comment]) -> usize {
+        let mut line_end = sep_pos;
+        for (i, comment) in gap.iter().enumerate() {
+            if tsv_lang::printing::has_newline_between_scan(
+                self.source.as_bytes(),
+                self.line_table(),
+                line_end,
+                comment.span.start,
+            ) {
+                return 0;
+            }
+            if tsv_lang::source_scan::has_newline_after_position(self.source, comment.span.end) {
+                return i + 1;
+            }
+            line_end = comment.span.end;
+        }
+        0
     }
 
     //

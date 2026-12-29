@@ -221,6 +221,9 @@ impl<'a> Printer<'a> {
             // blank before it is measured from.
             let mut prev_leads_next: SmallVec<[&tsv_lang::Comment; 2]> = SmallVec::new();
             let mut prev_behind_interior = false;
+            // Whether an author blank stands ahead of the previous property's comma, where the
+            // run claimed past that comma hides it from this gap's own scan.
+            let mut prev_blank = false;
 
             // A comment trailing the opening `{` is kept on the `{` line when the
             // object expands — both a line comment and a block comment before a
@@ -263,9 +266,14 @@ impl<'a> Printer<'a> {
                             parts.push(d.literalline());
                         }
                         parts.push(d.hardline());
-                    } else if must_break || self.item_gap_has_blank_line(prev_end, prop_start) {
+                    } else if must_break
+                        || prev_blank
+                        || self.item_gap_has_blank_line(prev_end, prop_start)
+                    {
                         // Must break: check for blank line preservation
-                        self.push_item_blank_separator(&mut parts, prev_end, prop_start);
+                        self.push_item_blank_separator(
+                            &mut parts, prev_blank, prev_end, prop_start,
+                        );
                     } else {
                         // May stay inline: use line() for group-based breaking
                         parts.push(d.line());
@@ -282,17 +290,6 @@ impl<'a> Printer<'a> {
                 // (between two comments, and between the last one and the property), and
                 // emits a soft `line` where the run may still collapse, so an object that
                 // stays inline is decided by its group rather than by a hardcoded space.
-                // TODO: the object literal is a third case in the array-family / params-family
-                // split (docs/comments.md §Array family vs params family) and it is not named
-                // there. It gives a property no group of its own, so a leading run's soft
-                // `line` breaks — `p1: 1,⏎/* c */⏎p2: 2` — where the ARRAY family collapses it
-                // onto the element (`'aaaa',⏎/* c */ 'bbbb'`) from the identical authoring.
-                // Prettier relocates the block before the comma at both sites (the sanctioned
-                // §Array element end-of-line block comment rule, currently cataloged for the
-                // array only), so its own grouping is not observable here and neither form is
-                // validated against it. Settle which family the object literal belongs to
-                // before cataloging the object / specifier / enum face of that divergence —
-                // sanctioning the own-line form first would pin whichever one this is.
                 self.push_run_leading_next_item(&mut parts, &prev_leads_next, prop_start);
                 self.push_leading_comments_before(&mut parts, &comments, prop_start);
 
@@ -336,6 +333,7 @@ impl<'a> Printer<'a> {
                 // (`Printer::push_element_share_and_run`). A frozen spread's verbatim slice
                 // already printed its interior, so it has none.
                 let trailing = self.collect_element_trailing_comments(
+                    parts.last().copied(),
                     prop_end,
                     upper_bound,
                     is_last,
@@ -347,6 +345,7 @@ impl<'a> Printer<'a> {
 
                 prev_end = trailing.end_pos;
                 prev_behind_interior = trailing.is_behind_interior();
+                prev_blank = trailing.blank_ahead_of_comma;
                 prev_leads_next = trailing.leads_next;
             }
 

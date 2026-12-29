@@ -1,0 +1,828 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 703,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A line comment that ends a pair the output keeps prints inside the pair, so a block ending",
+			"start": 20,
+			"end": 113
+		},
+		{
+			"type": "Line",
+			"value": " the comma's line stays there",
+			"start": 115,
+			"end": 146
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 172,
+			"end": 177
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 185,
+			"end": 193
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 227,
+			"end": 232
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 243,
+			"end": 251
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 291,
+			"end": 296
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 302,
+			"end": 310
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 344,
+			"end": 349
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 356,
+			"end": 364
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 405,
+			"end": 410
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 418,
+			"end": 426
+		},
+		{
+			"type": "Line",
+			"value": " The pair a sequence body takes",
+			"start": 437,
+			"end": 470
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 505,
+			"end": 510
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 516,
+			"end": 524
+		},
+		{
+			"type": "Line",
+			"value": " Behind an item that holds such a pair and ends on a multi-line comment",
+			"start": 535,
+			"end": 608
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 640,
+			"end": 645
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 659,
+			"end": 670
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 676,
+			"end": 684
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 702,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 693,
+			"body": [
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 148,
+					"end": 201,
+					"id": {
+						"type": "Identifier",
+						"start": 153,
+						"end": 154,
+						"name": "A"
+					},
+					"typeAnnotation": {
+						"type": "TSTupleType",
+						"start": 157,
+						"end": 200,
+						"elementTypes": [
+							{
+								"type": "TSArrayType",
+								"start": 161,
+								"end": 183,
+								"elementType": {
+									"type": "TSParenthesizedType",
+									"start": 161,
+									"end": 181,
+									"typeAnnotation": {
+										"type": "TSUnionType",
+										"start": 166,
+										"end": 171,
+										"types": [
+											{
+												"type": "TSTypeReference",
+												"start": 166,
+												"end": 167,
+												"typeName": {
+													"type": "Identifier",
+													"start": 166,
+													"end": 167,
+													"name": "B"
+												}
+											},
+											{
+												"type": "TSTypeReference",
+												"start": 170,
+												"end": 171,
+												"typeName": {
+													"type": "Identifier",
+													"start": 170,
+													"end": 171,
+													"name": "C"
+												}
+											}
+										],
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c1",
+												"start": 172,
+												"end": 177
+											}
+										]
+									}
+								},
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 185,
+										"end": 193
+									}
+								]
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 196,
+								"end": 197,
+								"typeName": {
+									"type": "Identifier",
+									"start": 196,
+									"end": 197,
+									"name": "D"
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A line comment that ends a pair the output keeps prints inside the pair, so a block ending",
+							"start": 20,
+							"end": 113
+						},
+						{
+							"type": "Line",
+							"value": " the comma's line stays there",
+							"start": 115,
+							"end": 146
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 203,
+					"end": 259,
+					"id": {
+						"type": "Identifier",
+						"start": 208,
+						"end": 209,
+						"name": "E"
+					},
+					"typeAnnotation": {
+						"type": "TSTupleType",
+						"start": 212,
+						"end": 258,
+						"elementTypes": [
+							{
+								"type": "TSIndexedAccessType",
+								"start": 216,
+								"end": 241,
+								"objectType": {
+									"type": "TSParenthesizedType",
+									"start": 216,
+									"end": 236,
+									"typeAnnotation": {
+										"type": "TSUnionType",
+										"start": 221,
+										"end": 226,
+										"types": [
+											{
+												"type": "TSTypeReference",
+												"start": 221,
+												"end": 222,
+												"typeName": {
+													"type": "Identifier",
+													"start": 221,
+													"end": 222,
+													"name": "F"
+												}
+											},
+											{
+												"type": "TSTypeReference",
+												"start": 225,
+												"end": 226,
+												"typeName": {
+													"type": "Identifier",
+													"start": 225,
+													"end": 226,
+													"name": "G"
+												}
+											}
+										],
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c1",
+												"start": 227,
+												"end": 232
+											}
+										]
+									}
+								},
+								"indexType": {
+									"type": "TSLiteralType",
+									"start": 237,
+									"end": 240,
+									"literal": {
+										"type": "Literal",
+										"start": 237,
+										"end": 240,
+										"value": "k",
+										"raw": "'k'"
+									}
+								},
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 243,
+										"end": 251
+									}
+								]
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 254,
+								"end": 255,
+								"typeName": {
+									"type": "Identifier",
+									"start": 254,
+									"end": 255,
+									"name": "H"
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 261,
+					"end": 318,
+					"id": {
+						"type": "Identifier",
+						"start": 266,
+						"end": 267,
+						"name": "I"
+					},
+					"typeAnnotation": {
+						"type": "TSTupleType",
+						"start": 270,
+						"end": 317,
+						"elementTypes": [
+							{
+								"type": "TSTypeOperator",
+								"start": 274,
+								"end": 300,
+								"operator": "keyof",
+								"typeAnnotation": {
+									"type": "TSParenthesizedType",
+									"start": 280,
+									"end": 300,
+									"typeAnnotation": {
+										"type": "TSUnionType",
+										"start": 285,
+										"end": 290,
+										"types": [
+											{
+												"type": "TSTypeReference",
+												"start": 285,
+												"end": 286,
+												"typeName": {
+													"type": "Identifier",
+													"start": 285,
+													"end": 286,
+													"name": "J"
+												}
+											},
+											{
+												"type": "TSTypeReference",
+												"start": 289,
+												"end": 290,
+												"typeName": {
+													"type": "Identifier",
+													"start": 289,
+													"end": 290,
+													"name": "K"
+												}
+											}
+										],
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c1",
+												"start": 291,
+												"end": 296
+											}
+										]
+									}
+								},
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 302,
+										"end": 310
+									}
+								]
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 313,
+								"end": 314,
+								"typeName": {
+									"type": "Identifier",
+									"start": 313,
+									"end": 314,
+									"name": "L"
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 320,
+					"end": 373,
+					"id": {
+						"type": "Identifier",
+						"start": 325,
+						"end": 326,
+						"name": "M"
+					},
+					"typeAnnotation": {
+						"type": "TSTupleType",
+						"start": 329,
+						"end": 372,
+						"elementTypes": [
+							{
+								"type": "TSOptionalType",
+								"start": 333,
+								"end": 354,
+								"typeAnnotation": {
+									"type": "TSParenthesizedType",
+									"start": 333,
+									"end": 353,
+									"typeAnnotation": {
+										"type": "TSUnionType",
+										"start": 338,
+										"end": 343,
+										"types": [
+											{
+												"type": "TSTypeReference",
+												"start": 338,
+												"end": 339,
+												"typeName": {
+													"type": "Identifier",
+													"start": 338,
+													"end": 339,
+													"name": "N"
+												}
+											},
+											{
+												"type": "TSTypeReference",
+												"start": 342,
+												"end": 343,
+												"typeName": {
+													"type": "Identifier",
+													"start": 342,
+													"end": 343,
+													"name": "O"
+												}
+											}
+										],
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c1",
+												"start": 344,
+												"end": 349
+											}
+										]
+									}
+								},
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 356,
+										"end": 364
+									}
+								]
+							},
+							{
+								"type": "TSOptionalType",
+								"start": 367,
+								"end": 369,
+								"typeAnnotation": {
+									"type": "TSTypeReference",
+									"start": 367,
+									"end": 368,
+									"typeName": {
+										"type": "Identifier",
+										"start": 367,
+										"end": 368,
+										"name": "P"
+									}
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 375,
+					"end": 434,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 381,
+							"end": 433,
+							"id": {
+								"type": "Identifier",
+								"start": 381,
+								"end": 382,
+								"name": "a"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 385,
+								"end": 433,
+								"elements": [
+									{
+										"type": "TSAsExpression",
+										"start": 389,
+										"end": 416,
+										"expression": {
+											"type": "Identifier",
+											"start": 389,
+											"end": 390,
+											"name": "b"
+										},
+										"typeAnnotation": {
+											"type": "TSArrayType",
+											"start": 394,
+											"end": 416,
+											"elementType": {
+												"type": "TSParenthesizedType",
+												"start": 394,
+												"end": 414,
+												"typeAnnotation": {
+													"type": "TSUnionType",
+													"start": 399,
+													"end": 404,
+													"types": [
+														{
+															"type": "TSTypeReference",
+															"start": 399,
+															"end": 400,
+															"typeName": {
+																"type": "Identifier",
+																"start": 399,
+																"end": 400,
+																"name": "Q"
+															}
+														},
+														{
+															"type": "TSTypeReference",
+															"start": 403,
+															"end": 404,
+															"typeName": {
+																"type": "Identifier",
+																"start": 403,
+																"end": 404,
+																"name": "R"
+															}
+														}
+													],
+													"trailingComments": [
+														{
+															"type": "Line",
+															"value": " c1",
+															"start": 405,
+															"end": 410
+														}
+													]
+												}
+											}
+										},
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 418,
+												"end": 426
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 429,
+										"end": 430,
+										"name": "c"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 472,
+					"end": 532,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 478,
+							"end": 531,
+							"id": {
+								"type": "Identifier",
+								"start": 478,
+								"end": 479,
+								"name": "d"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 482,
+								"end": 531,
+								"elements": [
+									{
+										"type": "ArrowFunctionExpression",
+										"start": 486,
+										"end": 514,
+										"id": null,
+										"expression": true,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "SequenceExpression",
+											"start": 497,
+											"end": 504,
+											"expressions": [
+												{
+													"type": "Identifier",
+													"start": 497,
+													"end": 498,
+													"name": "e"
+												},
+												{
+													"type": "Identifier",
+													"start": 503,
+													"end": 504,
+													"name": "f"
+												}
+											],
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c1",
+													"start": 505,
+													"end": 510
+												}
+											]
+										},
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 516,
+												"end": 524
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 527,
+										"end": 528,
+										"name": "g"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The pair a sequence body takes",
+							"start": 437,
+							"end": 470
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 610,
+					"end": 692,
+					"id": {
+						"type": "Identifier",
+						"start": 615,
+						"end": 616,
+						"name": "S"
+					},
+					"typeAnnotation": {
+						"type": "TSTupleType",
+						"start": 619,
+						"end": 691,
+						"elementTypes": [
+							{
+								"type": "TSTupleType",
+								"start": 623,
+								"end": 674,
+								"elementTypes": [
+									{
+										"type": "TSArrayType",
+										"start": 628,
+										"end": 652,
+										"elementType": {
+											"type": "TSParenthesizedType",
+											"start": 628,
+											"end": 650,
+											"typeAnnotation": {
+												"type": "TSUnionType",
+												"start": 634,
+												"end": 639,
+												"types": [
+													{
+														"type": "TSTypeReference",
+														"start": 634,
+														"end": 635,
+														"typeName": {
+															"type": "Identifier",
+															"start": 634,
+															"end": 635,
+															"name": "T"
+														}
+													},
+													{
+														"type": "TSTypeReference",
+														"start": 638,
+														"end": 639,
+														"typeName": {
+															"type": "Identifier",
+															"start": 638,
+															"end": 639,
+															"name": "U"
+														}
+													}
+												],
+												"trailingComments": [
+													{
+														"type": "Line",
+														"value": " c1",
+														"start": 640,
+														"end": 645
+													}
+												]
+											}
+										}
+									},
+									{
+										"type": "TSTypeReference",
+										"start": 657,
+										"end": 658,
+										"typeName": {
+											"type": "Identifier",
+											"start": 657,
+											"end": 658,
+											"name": "V"
+										},
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c2\nc2 ",
+												"start": 659,
+												"end": 670
+											}
+										]
+									}
+								],
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c3 ",
+										"start": 676,
+										"end": 684
+									}
+								]
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 687,
+								"end": 688,
+								"typeName": {
+									"type": "Identifier",
+									"start": 687,
+									"end": 688,
+									"name": "W"
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Behind an item that holds such a pair and ends on a multi-line comment",
+							"start": 535,
+							"end": 608
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

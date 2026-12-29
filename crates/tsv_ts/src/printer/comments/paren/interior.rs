@@ -576,19 +576,30 @@ impl<'a> Printer<'a> {
         pushed
     }
 
-    /// Whether a comment ending at `comment_end` sits on the next item's line — the item at
+    /// Whether the glued run `comment` starts ends against the next item — the item at
     /// `next_pos`, reached across nothing but whitespace, other comments and the grouping
     /// `(`s the parser strips from it. The question every list family asks of a block the
-    /// author wrote after a separating comma: glued to the next item it LEADS that item
-    /// (`a, /* c */ b`), even behind an element whose stripped parens displaced its trailing
-    /// run past the comma, so run membership is one answer in every family — the call
-    /// family's routing (`PartitionedComments::route_after_comma_hugging_to_leading`), the
-    /// shared element-comma collector's displaced run
+    /// author wrote after a separating comma: a run whose last block is glued to the next
+    /// item LEADS that item whole (`a, /* c */ b`, `a, /* c */ /* x⏎x */ b`), even behind an
+    /// element whose stripped parens displaced its trailing run past the comma, so run
+    /// membership is one answer in every family — the call family's routing
+    /// (`PartitionedComments::route_after_comma_hugging_to_leading`), the stranded test's
+    /// other side ([`Self::is_stranded_after_comma_block`]), the sequence's gap, the shared
+    /// element-comma collector's displaced run
     /// ([`Self::collect_element_trailing_comments`]) and the array literal's
     /// `element_gap_split` all ask it here.
-    pub(crate) fn comment_hugs_next_item(&self, comment_end: u32, next_pos: u32) -> bool {
-        self.is_same_line(comment_end, next_pos)
-            || super::super::calls::has_stripped_paren_gap(self.source, comment_end, next_pos)
+    ///
+    /// The reach is the glue chain of [`Self::comment_leads_next_item`], never the distance
+    /// from this comment to the item: a newline inside a later block of the run is not one
+    /// the author put after this comment, and reading it as one splits the run at the comma.
+    /// It adds the stripped `(`, whose own newline (`/* c */ (⏎b)`) the output does not print.
+    pub(crate) fn comment_hugs_next_item(&self, comment: &ast::Comment, next_pos: u32) -> bool {
+        self.comment_leads_next_item(comment, next_pos)
+            || super::super::calls::has_stripped_paren_gap(
+                self.source,
+                self.glued_run_end(comment, next_pos),
+                next_pos,
+            )
     }
 
     /// Whether an author blank line sits between `from` and the next item past it — the

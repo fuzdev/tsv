@@ -260,7 +260,7 @@ pub(crate) enum LeadingGlue {
     /// the break and there are no longer two lines for it to separate, so the blank
     /// yields with it. `Adjacent` keeps the opposite rule because *its* blank separates
     /// two list items, which is ordinary authoring tsv preserves (the
-    /// `arrays/end_of_line_block_comment` divergence fixture pins it).
+    /// `arrays/element_after_comma_block_stranded` divergence fixture pins it).
     ///
     /// Without this split the two families disagreed on whitespace *quantity*: at a
     /// value gap one newline collapsed and two hung, while ~20 peer gaps on
@@ -472,6 +472,16 @@ pub(in crate::printer) struct LeadsMemo {
     pub(in crate::printer) from: u32,
     pub(in crate::printer) to: u32,
     pub(in crate::printer) leads: bool,
+}
+
+/// How far [`Printer::comment_on_comma_line`] has walked behind a comma.
+#[derive(Clone, Copy)]
+pub(in crate::printer) struct CommaLineMemo {
+    comma_pos: u32,
+    /// The end of the last comment found on the comma's line, the comma where there is none yet.
+    to: u32,
+    /// Whether the next comment past `to` was found below the line.
+    ended: bool,
 }
 
 /// A trailing run's **line reference** — the last source position whose PRINTED image is
@@ -1002,14 +1012,22 @@ impl<'a> Printer<'a> {
     /// over `)` and whitespace only and **stops at the first comment**, so a blank the
     /// author wrote ahead of a comment in that shell is still measured — the two answers
     /// this function must give differ by exactly that, and one anchor gives both.
+    ///
+    /// `blank_ahead_of_comma` is a blank the caller already found where this scan cannot see
+    /// it: ahead of a comma whose line run the previous item claimed
+    /// (`TrailingComments::blank_ahead_of_comma`), so that `prev_end` is past both.
     pub(crate) fn push_item_blank_separator(
         &self,
         parts: &mut DocBuf,
+        blank_ahead_of_comma: bool,
         prev_end: u32,
         item_start: u32,
     ) {
-        let (from, bound) = self.item_gap_blank_scan(prev_end, item_start);
-        self.push_next_line_empty_hardline(parts, from, bound);
+        let d = self.d();
+        if blank_ahead_of_comma || self.item_gap_has_blank_line(prev_end, item_start) {
+            parts.push(d.literalline());
+        }
+        parts.push(d.hardline());
     }
 
     /// Whether the author left a blank line in an item gap — the predicate half of
@@ -1381,9 +1399,10 @@ impl<'a> Printer<'a> {
     /// **line** comment (the forced-break case): the comma, the comments, and the
     /// break to the next item, leaving `parts` positioned to emit that item.
     ///
-    /// The gap decomposes at the comma. Block comments before the first line comment
-    /// trail the previous item inline (`= 0 /* c */`) and the comma is placed *before*
-    /// the first line comment — a line comment runs to EOL, so a comma after it would
+    /// The gap decomposes at the comma. A block run that ends the comma's own line stays
+    /// there (`a, /* c */⏎// d⏎b`, [`Self::comma_line_run_end`]). Any other block comments
+    /// before the first line comment trail the previous item inline (`= 0 /* c */`) and the
+    /// comma is placed *before* the first line comment — a line comment runs to EOL, so a comma after it would
     /// be commented out. The first line comment then trails the comma iff it was
     /// authored on the comma's line (`comma_pos` → no intervening newline). Everything
     /// from there is the next item's **leading run**, emitted by the shared
@@ -1397,11 +1416,14 @@ impl<'a> Printer<'a> {
     /// run sits inside the list's own `indent()`. Shared by the variable-declarator,
     /// for-init, and heritage inter-item sites.
     ///
+    /// `item` is the previous item's doc ([`Self::comma_line_run_end`]).
+    ///
     /// Callers gate on the gap holding a line comment (`has_line_comments_between`) —
     /// a block-only gap has no forced break and belongs to their own path.
     pub(crate) fn push_inter_item_line_comment_gap(
         &self,
         parts: &mut DocBuf,
+        item: Option<DocId>,
         prev_end: u32,
         comma_pos: u32,
         next_start: u32,
@@ -1410,8 +1432,30 @@ impl<'a> Printer<'a> {
         let comments: CommentVec<'_> = self
             .comments_to_emit_between(prev_end, next_start)
             .collect();
-        // Everything before the first line comment trails the previous item, and the
-        // comma is placed there rather than at its authored offset — a `//` runs to
+        // A block run ending the comma's own line stays there, and the `//` below it leads
+        // the next item with the rest of the gap. Every block ahead of the comma prints on
+        // the item's line, so the run is asked from the comma — but never past a `//` ahead of
+        // it, which would take the comma and the run into its own text.
+        let line_comment_before_comma = comments
+            .iter()
+            .any(|c| !c.is_block && c.span.start < comma_pos);
+        if !line_comment_before_comma
+            && let Some(run_end) = self.comma_line_run_end(item, comma_pos, comma_pos, next_start)
+        {
+            self.push_inline_block_run(parts, prev_end, comma_pos);
+            parts.push(d.text(","));
+            self.push_inline_block_run(parts, comma_pos + 1, run_end);
+            parts.push(d.hardline());
+            self.push_leading_comment_run(
+                parts,
+                self.comments_to_emit_between(run_end, next_start),
+                next_start,
+                LeadingGlue::Adjacent,
+            );
+            return;
+        }
+        // Otherwise everything before the first line comment trails the previous item, and
+        // the comma is placed there rather than at its authored offset — a `//` runs to
         // EOL, so a comma after it would be commented out, and any block between the
         // two rides left with it (`a, /* c */ // x` → `a /* c */, // x`, matching
         // prettier). With no line comment (the callers' gate makes that unreachable)
@@ -1449,14 +1493,20 @@ impl<'a> Printer<'a> {
         );
     }
 
-    /// Whether a gap comment sits on the **comma's** line — the anchor every question about
-    /// that gap reads, since the comma is re-emitted structure that the printer pulls back
-    /// onto the previous item's line whatever the author did with it.
+    /// Whether a gap comment sits on the **comma's** line: no newline stands between the comma
+    /// and the comments ahead of this one, or between any two of them. A multi-line block is
+    /// followed to its closing `*/`, so what the author glued behind it (`a, /* x⏎y */ /* c */`)
+    /// is on that line too. The comma is the anchor every question about that gap reads, since it
+    /// is re-emitted structure that the printer pulls back onto the previous item's line
+    /// whatever the author did with it.
     ///
     /// Deliberately not the *item*'s line: an author who pushed the comma onto a line of
     /// its own (`a⏎, /* c */⏎ b`) wrote the comment against the comma, and an item-anchored
     /// reading calls it own-line and hands it to the next item's leading run — re-binding it
     /// to an item it was never written against.
+    ///
+    /// Asked comment by comment along a gap, so the walk is kept ([`CommaLineMemo`]) and each
+    /// comment is walked once rather than once per comment behind it.
     ///
     /// ⚠️ **A comment-classification read, so it takes the COMMENT line-break table**
     /// ([`Printer::comment_has_newline_between`], not the layout one). It decides whether a
@@ -1476,7 +1526,37 @@ impl<'a> Printer<'a> {
     /// partition, because an own-line comment before the comma there belongs to a different
     /// emitter entirely.
     pub(crate) fn comment_on_comma_line(&self, comma_pos: u32, comment: &Comment) -> bool {
-        !self.comment_has_newline_between(comma_pos, comment.span.start)
+        if comment.span.start < comma_pos {
+            return true;
+        }
+        let mut line = self
+            .comma_line_memo
+            .get()
+            .filter(|line| line.comma_pos == comma_pos)
+            .unwrap_or(CommaLineMemo {
+                comma_pos,
+                to: comma_pos,
+                ended: false,
+            });
+        // Up to `to` every comment is on the line; past it none is once the line has ended.
+        if comment.span.start < line.to {
+            return true;
+        }
+        if !line.ended {
+            for at in self
+                .comments_in_source_between(line.to, comment.span.start)
+                .chain(std::iter::once(comment))
+            {
+                tsv_lang::fanout_probe::predicate();
+                if self.comment_has_newline_between(line.to, at.span.start) {
+                    line.ended = true;
+                    break;
+                }
+                line.to = at.span.end;
+            }
+            self.comma_line_memo.set(Some(line));
+        }
+        !line.ended
     }
 
     /// Whether the gap opening at `gap_start` has already put a `//` on the output line by
@@ -1505,15 +1585,15 @@ impl<'a> Printer<'a> {
         })
     }
 
-    /// A block comment after the comma that sits on the comma's own line (no
-    /// newline between the comma and the comment) while a newline separates it
+    /// A block comment after the comma that sits on the comma's own line
+    /// ([`Self::comment_on_comma_line`]) while a newline separates it
     /// from the next item — a **stranded** comment. It trails the comma,
     /// preserving the author's placement, rather than dropping to its own line;
     /// prettier relocates it *before* the comma. Mirrors the call-argument
     /// stranded rule (`calls/arg_comments.rs`). See conformance_prettier_ts_comments.md
-    /// §Comment relocation. (A block that instead *hugs* the next item — no
-    /// newline before it — leads that item and matches prettier, so it is not
-    /// stranded.)
+    /// §Comment relocation. (A block in a run that instead *hugs* the next item
+    /// ([`Self::comment_hugs_next_item`]) leads that item with the whole run and matches
+    /// prettier, so it is not stranded.)
     pub(crate) fn is_stranded_after_comma_block(
         &self,
         comment: &Comment,
@@ -1522,18 +1602,16 @@ impl<'a> Printer<'a> {
     ) -> bool {
         comment.is_block
             && self.comment_on_comma_line(comma_pos, comment)
-            && !self.is_same_line(comment.span.end, next_start)
+            && !self.comment_hugs_next_item(comment, next_start)
     }
 
-    /// Emit the **before-comma** block comments in `[start, comma_pos)` trailing
-    /// the preceding item (` /* c */`), preserving the author's side of the comma.
-    /// The caller pushes the comma after this. Shared by the variable-declarator,
-    /// for-init, and heritage inter-item sites; the after-comma counterparts are
-    /// [`Self::push_stranded_after_comma_blocks`] (stranded, trails the comma) and
-    /// the site's leading run (a block hugging the next item leads it).
-    pub(crate) fn push_before_comma_blocks(&self, parts: &mut DocBuf, start: u32, comma_pos: u32) {
+    /// Emit the block comments in `[start, end)` inline behind what precedes them
+    /// (` /* c */`): the run before a separator comma, trailing the item, or the run after
+    /// one that stays on its line ([`Self::comma_line_run_end`]). The caller bounds the range
+    /// at the comma, so each block keeps the author's side of it.
+    pub(crate) fn push_inline_block_run(&self, parts: &mut DocBuf, start: u32, end: u32) {
         let d = self.d();
-        for comment in self.comments_to_emit_between(start, comma_pos) {
+        for comment in self.comments_to_emit_between(start, end) {
             parts.push(d.text(" "));
             parts.push(self.build_comment_doc(comment));
         }
@@ -2789,7 +2867,7 @@ impl<'a> Printer<'a> {
     /// ⚠️ **This list is a WORK-LIST, not a summary** — an unlisted loop is a bug report,
     /// and both halves of that have already been paid here (the for-clause leading gap
     /// converged onto this emitter and stayed listed as a hand-roller; the labeled
-    /// statement's run was a hand-roller and was never listed). **Four** loops still emit a
+    /// statement's run was a hand-roller and was never listed). **Five** loops still emit a
     /// leading run themselves, because their surrounding separator policy genuinely
     /// differs:
     ///
@@ -2803,6 +2881,9 @@ impl<'a> Printer<'a> {
     ///   and whose caller owns the tail. Its **non-block** twin
     ///   (`Printer::push_indented_header_to_body_gap`) is not among them: that gap is the
     ///   body's leading run outright and routes here;
+    /// - the **sequence operand's run**, where a `//` breaks the sequence
+    ///   (`Printer::push_sequence_leading_run`), which joins blocks only where the run is
+    ///   glued to the operand;
     /// - the **labeled statement's relocated name→`:` run** (`try_jump.rs`
     ///   `build_labeled_statement_doc`), whose last comment must break whatever the source
     ///   says — the run has been relocated off the label it would otherwise hug.

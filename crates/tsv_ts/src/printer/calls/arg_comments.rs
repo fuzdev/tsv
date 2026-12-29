@@ -1152,7 +1152,7 @@ impl<'a> PartitionedComments<'a> {
         let mut kept: SmallVec<[&'a ast::Comment; 2]> = SmallVec::new();
         for comment in self.trailing_block.drain(..) {
             if is_comment_after_comma(comment, comma_pos)
-                && printer.comment_hugs_next_item(comment.span.end, self.end)
+                && printer.comment_hugs_next_item(comment, self.end)
             {
                 // Hugs the next arg → leads it. Source order holds: the hug sits on the
                 // next arg's line, after any own-line leading comments, so appending keeps

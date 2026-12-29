@@ -134,6 +134,7 @@ mod walk_memo_tests {
     use super::{WALK_MEMO_AFTER, WalkMemo, test_memo_after};
     use crate::config::PRINT_WIDTH;
     use crate::doc::{Mode, arena_fits, arena_print_doc};
+    use crate::hash::FxHashMap;
 
     /// A deterministic hash of the generator's seed and a node's path.
     fn mix(seed: u64, path: u64) -> u64 {
@@ -300,11 +301,112 @@ mod walk_memo_tests {
             let run = a.pending_run_at_end(dag, "");
             pending += usize::from(run.is_some());
             assert_eq!(run, a.pending_run_at_end(tree, ""), "{case}");
+            let held = a.may_hold_run_at_end(dag, "");
+            assert_eq!(held, a.may_hold_run_at_end(tree, ""), "{case}");
+            assert!(
+                held || run.is_none(),
+                "a pending run reads as not held: {case}"
+            );
         });
         assert!(
             pending > 0,
             "the family leaves no run pending: it grades nothing"
         );
+    }
+
+    /// A doc already asked about answers a later walk that enters it with nothing pending,
+    /// and no other: behind a queued run or an armed flush the walk reads it again. Either
+    /// way the later answer is the one a walk that never asked gives.
+    #[test]
+    fn pending_run_at_end_over_an_asked_doc_answers_as_unasked() {
+        let mut differ = 0;
+        for_each_pair(6, |a, dag, _, case| {
+            let suffix = a.line_suffix(a.text("/* ahead */"));
+            let clean = a.concat(&[a.text("x"), dag, a.text("y")]);
+            let behind_run = a.concat(&[suffix, dag]);
+            let armed = a.concat(&[a.flush_break(), dag]);
+            let outers = [clean, behind_run, armed];
+            let ask = |doc| {
+                (
+                    a.pending_run_at_end(doc, ""),
+                    a.may_hold_run_at_end(doc, ""),
+                )
+            };
+            let unasked = outers.map(|outer| {
+                a.run_ends.borrow_mut().clear();
+                ask(outer)
+            });
+            for (outer, unasked) in outers.into_iter().zip(unasked) {
+                a.run_ends.borrow_mut().clear();
+                let inner = ask(dag);
+                differ += usize::from(inner != unasked);
+                assert_eq!(ask(outer), unasked, "{case}");
+            }
+        });
+        assert!(differ > 0, "no outer walk ends other than its inner doc");
+    }
+
+    /// A line behind a `FlushBreak` prints flat in a group opened behind it, so the run is
+    /// still queued at the doc's end; in the group that holds the node it breaks. The held
+    /// question answers for both, the pending one reads the line as breaking in either.
+    #[test]
+    fn a_run_behind_a_flush_break_is_held_until_a_hard_line_or_a_boundary() {
+        let a = DocArena::new();
+        let queued = a.concat(&[a.text("a"), a.line_suffix(a.text(" // c")), a.flush_break()]);
+        let marked = |doc| render(&a, a.concat(&[doc, a.text(" /* d */"), a.hardline()]));
+
+        let opened_behind = a.concat(&[queued, a.group(a.concat(&[a.line(), a.text("b")]))]);
+        assert_eq!(marked(opened_behind).trim_end(), "a b /* d */ // c");
+        let holding = a.group(a.concat(&[queued, a.line(), a.text("b")]));
+        assert_eq!(marked(holding).trim_end(), "a // c\nb /* d */");
+        for doc in [opened_behind, holding] {
+            assert_eq!(a.pending_run_at_end(doc, ""), None);
+            assert!(a.may_hold_run_at_end(doc, ""));
+        }
+
+        let flushed = a.concat(&[queued, a.hardline(), a.text("b")]);
+        assert!(!a.may_hold_run_at_end(flushed, ""));
+        let bounded = a.concat(&[queued, a.softline(), a.line_suffix_boundary(), a.text(")")]);
+        assert!(!a.may_hold_run_at_end(bounded, ""));
+    }
+
+    /// The held question's promise, over the generated family: where it answers `false`, a
+    /// comment printed behind the doc never comes out ahead of a run the doc deferred — in a
+    /// host that breaks, in one that may stay flat, and with the line already part full.
+    #[test]
+    fn a_doc_read_as_not_held_prints_every_deferred_run_ahead_of_what_follows() {
+        let mut graded = 0;
+        for_each_pair(5, |a, dag, _, case| {
+            if a.may_hold_run_at_end(dag, "") || !a.holds_line_suffix(dag) {
+                return;
+            }
+            graded += 1;
+            let mark = a.text("@");
+            let broken = a.concat(&[dag, mark, a.hardline()]);
+            let flat = a.group(a.concat(&[a.softline(), dag, mark, a.softline()]));
+            let part_full = a.concat(&[
+                a.text_pooled(&"x".repeat(PRINT_WIDTH - 6)),
+                a.group(a.concat(&[dag, mark, a.softline()])),
+            ]);
+            for host in [broken, flat, part_full] {
+                let out = render(a, host);
+                let behind = out.split_once('@').map_or("", |(_, behind)| behind);
+                assert!(!behind.contains('/'), "{case}: {out:?}");
+            }
+        });
+        assert!(
+            graded > 0,
+            "the family holds back a run in every doc: it grades nothing"
+        );
+    }
+
+    #[test]
+    fn reset_clears_the_run_ends() {
+        let mut a = DocArena::new();
+        let held = a.line_suffix(a.text("/* c */"));
+        assert!(a.pending_run_at_end(held, "").is_some());
+        a.reset();
+        assert!(a.run_ends.borrow().is_empty());
     }
 
     /// Alternatives that each queue a block of a different width ahead of a shared
@@ -341,6 +443,7 @@ mod walk_memo_tests {
             children: &children,
             pool: &pool,
             source: "",
+            run_ends: &FxHashMap::default(),
         };
         let mut memo = WalkMemo::starting_after(0);
         store.suffix_walk(dag, SuffixWalk::default(), &mut memo);

@@ -26,6 +26,37 @@ fn array_gap_end(view: AstView<'_>, arr: &ast::ArrayExpression, span: Span, i: u
     next_real_element_start(view, view.expr_opt_list(arr.elements), i).unwrap_or(span.end - 1)
 }
 
+/// The last REAL element an array printer emitted, carried to the readers of the gap behind it.
+///
+/// **A hole does not replace it.** The next real element's leading scan resumes at `split`,
+/// however many elisions lie in between: everything from there on leads that element, the
+/// complement of this one's trailing claim, so the gap is partitioned exactly once.
+///
+/// ⚠️ A scan started past the hole's comma instead, located by *counting* commas, reads the
+/// region before that comma as "the hole seams' business". No hole seam prints, so it is
+/// nobody's — every comment in it is DROPPED (`[x⏎/* c */, , y]`, `[/* c */, y]`,
+/// `[x, /* c */ , y]`, and a run of two comes back with only its tail). A hole is a **slot**,
+/// not an element: it prints nothing and its comma is re-emitted structure outside every
+/// element span, so a comment slides *forward* past it to the element it leads. Sliding
+/// backward across the previous element's own comma is the move tsv refuses — see
+/// conformance_prettier_ts_comments.md §Comment relocation (`across an elision`).
+#[derive(Clone, Copy)]
+struct LastReal {
+    /// Where the element's printed content ends ([`Printer::element_printed_end`]): never
+    /// inside a last spread's stripped parens, whose own-line share the expanding printer's
+    /// loop emits, so an end-of-array scan from here cannot print it twice.
+    end: u32,
+    /// Where its trailing claim ends ([`Printer::element_gap_split`]).
+    split: u32,
+}
+
+impl LastReal {
+    /// Where the next leading scan starts: the split, or past `[` with no real element yet.
+    fn next_scan_start(last_real: Option<Self>, arr_span: Span) -> u32 {
+        last_real.map_or(arr_span.start + 1, |real| real.split)
+    }
+}
+
 /// The SHAPE half of prettier's `isConciselyPrintedArray` (`print/array.js`): a non-empty
 /// array whose every element is a numeric literal, or a SIGNED one — prettier's
 /// `isSignedNumericLiteral`, `+`/`-` over a numeric literal and deliberately NOT recursive,
@@ -117,8 +148,8 @@ impl<'a> Printer<'a> {
     ///
     /// 1. slot `i + 1`'s first **emitted** leading comment — the only one a caller can know,
     ///    since which comments a gap emits is the caller's own collection
-    ///    (`emitted_leading_start`, supplied by the expanding printer; every other printer
-    ///    passes `None`);
+    ///    (`emitted_leading_start`, from the expanding printer's list, and from
+    ///    [`Self::next_leading_start`] in the inline ones);
     /// 2. else slot `i + 1`'s **owned** comment, which prints ahead of the element's first
     ///    token from *inside* the element's own doc and so is invisible to the **to emit**
     ///    axis a caller's list rides — a bound taken from that list alone lands past the
@@ -179,7 +210,9 @@ impl<'a> Printer<'a> {
             // `isNextLineEmptyAfterIndex` skips exactly those before measuring, so bounding
             // at one would read the blank *after* it as absent (`x, // c⏎⏎,⏎y`). Both
             // spellings are live, one per side of the split.
-            let split = self.element_gap_split(arr, arr_span, i, elem_end, next_real);
+            // No doc: a gap that holds a hole keeps no run on its comma's line, whatever the
+            // element holds back.
+            let split = self.element_gap_split(arr, arr_span, None, i, elem_end, next_real);
             let upper = self.blank_scan_end(split, hole_comma);
             return self.has_blank_line_after_comma(elem_end, upper, next_real);
         }
@@ -197,6 +230,29 @@ impl<'a> Printer<'a> {
             })
             .unwrap_or(next_real);
         self.has_blank_line_after_comma(elem_end, upper, next_real)
+    }
+
+    /// Where the comments that lead the element behind slot `i` begin: the first one past the
+    /// claim of slot `i`'s element (`last_real`). `None` where the gap leaves none, the slot is a
+    /// hole, or the array holds no comment to emit.
+    ///
+    /// Without it [`Self::has_blank_line_after_slot`] falls back to the comment the next element
+    /// OWNS, the last of its run, and a blank line ahead of a longer run (`a,⏎⏎/* c */ /* d */ b`)
+    /// lies outside the range.
+    fn next_leading_start(
+        &self,
+        arr: &ast::ArrayExpression,
+        arr_span: Span,
+        i: usize,
+        last_real: Option<LastReal>,
+    ) -> Option<u32> {
+        let LastReal { split, .. } = last_real?;
+        let elem = self.view.expr_opt_list(arr.elements)[i]?;
+        // A spread's claim may open inside its stripped pair, which its span covers.
+        let from = split.max(self.view.expr(elem).span().end);
+        self.comments_in_source_between(from, array_gap_end(self.view, arr, arr_span, i))
+            .next()
+            .map(|c| c.span.start)
     }
 
     /// Format a block comment for inline use (with appropriate spacing)
@@ -224,31 +280,6 @@ impl<'a> Printer<'a> {
         doc
     }
 
-    /// The last real element before slot `i` — its slot index and the element itself.
-    ///
-    /// A hole has no span, so this is the only anchor a scan across earlier slots can start
-    /// from, and the slot index is what [`Self::element_gap_split`] derives `is_last` from.
-    /// `None` when every earlier slot is a hole (or there are none): there is no element to
-    /// have claimed anything, so the region opens at `[`.
-    ///
-    /// `i == arr.elements.len()` asks it of the whole array — "the last real element" — which
-    /// is the form [`Self::end_scan_start`] and [`Self::last_element_trailing_split`] take, so
-    /// the three sites share one walk rather than restating the search past holes.
-    fn prev_real_slot<'e>(
-        &self,
-        arr: &'e ast::ArrayExpression,
-        i: usize,
-    ) -> Option<(usize, &'e Expression)>
-    where
-        'a: 'e,
-    {
-        self.view.expr_opt_list(arr.elements)[..i]
-            .iter()
-            .enumerate()
-            .rev()
-            .find_map(|(idx, e)| self.view.opt_expr(*e).map(|e| (idx, e)))
-    }
-
     /// Does this **block** comment trail the element before it, rather than lead the one after?
     /// The separator decides, and is the whole rule: before the comma the comment trails
     /// (`[A /* c */, B]`); past it, it leads the next element (`[A, /* c */ B]`). On the
@@ -258,8 +289,10 @@ impl<'a> Printer<'a> {
     ///
     /// A newline after the comment does **not** carry it across the comma. Prettier classifies
     /// on newlines alone (`endOfLine`, `main/comments/attach.js` — a comma is not a node) and so
-    /// rewrites `[A, /* c */⏎B]` to `[A /* c */, B]`, flipping the binding from `B` to `A`; tsv
-    /// preserves the authored position. The comma is what carries the association, and unlike a
+    /// rewrites `[A, /* c */⏎B]` to `[A /* c */, B]`; tsv preserves the authored position, on
+    /// the comma's own line ([`Printer::comma_line_run_end`], which
+    /// [`Self::element_gap_split`] asks beside this). The comma is what carries the
+    /// association, and unlike a
     /// `//` — which runs to end-of-line, so trailing it past the comma is the only rendering
     /// that exists (the sanctioned pure-separator trail) — a block comment renders fine either
     /// side, making the move unforced. See conformance_prettier_ts_comments.md §Comment relocation.
@@ -314,8 +347,9 @@ impl<'a> Printer<'a> {
     /// The SPLIT POINT of the gap after the real element in slot `idx`: where that
     /// element's claimed trailing run ends and the next element's leading run begins.
     ///
-    /// The one place the array's partition is decided, so its three readers — the trailing
-    /// emitter, the next element's leading scan, and the end-of-array scan — cannot
+    /// The one place the array's partition is decided. The trailing side asks it once, right
+    /// after building the element, and the answer is carried ([`LastReal`]) to the gap's other
+    /// readers — the next element's leading scan and the end-of-array scan — so none can
     /// disagree about a comment. **Every emitter in this file goes through here**, each
     /// taking a *range* from the position rather than re-asking a predicate and hoping the
     /// readings stay complementary; they did not, in all three directions at once.
@@ -334,10 +368,13 @@ impl<'a> Printer<'a> {
     /// load-bearing: on the last slot no comma is emitted (`trailingComma: 'none'`), so
     /// "before" and "after" the separator are one position and the whole run trails. Every
     /// hand-written copy of this rule has at some point got that half wrong.
+    ///
+    /// `item` is the element's doc ([`Printer::comma_line_run_end`]).
     fn element_gap_split(
         &self,
         arr: &ast::ArrayExpression,
         span: Span,
+        item: Option<DocId>,
         idx: usize,
         elem_end: u32,
         gap_end: u32,
@@ -355,6 +392,11 @@ impl<'a> Printer<'a> {
         let run: CommentVec<'_> = self.trailing_comment_run(elem_end, gap_end).collect();
         let defers_line = run_defers_line(&run);
         let behind_interior = self.slot_run_is_behind_interior(arr, span, idx);
+        // The run the author left on the comma's own line, as the shared collector reads it
+        // ([`Printer::collect_element_trailing_comments`]).
+        let comma_line_end = comma_pos
+            .filter(|_| !run.is_empty())
+            .and_then(|comma| self.comma_line_run_end(item, elem_end, comma, gap_end));
         // Only a REAL next element has a leading run to hand a glued block to: with only
         // holes after the slot, `gap_end` is the array's own end, and the run travels with
         // the share past the elisions.
@@ -372,9 +414,9 @@ impl<'a> Printer<'a> {
                     defers_line,
                     // An after-comma block glued to the next element leads it, in every
                     // family (`Printer::comment_hugs_next_item`).
-                    behind_interior
-                        && !(has_next && self.comment_hugs_next_item(comment.span.end, gap_end)),
+                    behind_interior && !(has_next && self.comment_hugs_next_item(comment, gap_end)),
                 )
+                && comma_line_end.is_none_or(|end| comment.span.end > end)
             {
                 break;
             }
@@ -465,70 +507,49 @@ impl<'a> Printer<'a> {
         }
     }
 
-    /// Where the array element at `i`'s leading-comment scan starts. `elem_start` is this
-    /// element's own start, which bounds the scan (only a real element collects leading
-    /// comments, so there is always one to bound it).
-    ///
-    /// **One rule, whatever sits in between**: the scan resumes at the last REAL element's
-    /// gap SPLIT POINT ([`Self::element_gap_split`]) — or at `[` when there is no earlier
-    /// element to have claimed anything. Everything from there on leads this element,
-    /// which is the complement of that element's trailing claim, so the gap is partitioned
-    /// exactly once however many elisions lie in it.
-    ///
-    /// ⚠️ **Intervening holes do not move the anchor forward.** A scan started past the
-    /// hole's comma, located by *counting* commas from the last real element, reads the
-    /// region before that comma as "the hole seams' business". No hole seam prints, so it
-    /// is nobody's — every comment in it is DROPPED (`[x⏎/* c */, , y]`, `[/* c */, y]`,
-    /// `[x, /* c */ , y]`, and a run of two comes back with only its tail). A hole is a
-    /// **slot**, not an element: it prints
-    /// nothing and its comma is re-emitted structure outside every element span, so a
-    /// comment slides *forward* past it to the element it leads. Sliding backward across
-    /// the previous element's own comma is the move tsv refuses — see
-    /// conformance_prettier_ts_comments.md §Comment relocation (`across an elision`).
-    fn leading_comment_search_start_for(
-        &self,
-        arr: &ast::ArrayExpression,
-        span: Span,
-        i: usize,
-        elem_start: u32,
-        role: LiteralRole,
-    ) -> u32 {
-        match self.prev_real_slot(arr, i) {
-            Some((idx, prev)) => {
-                let prev_end = self.element_printed_end(arr, span, idx, prev, role);
-                self.element_gap_split(arr, span, idx, prev_end, elem_start)
-            }
-            None => span.start + 1,
-        }
-    }
-
-    /// Add trailing block comments for an array element — the ones
-    /// [`Self::block_comment_trails_prev_element`] binds to it.
+    /// Push the trailing block comments of an array element — its claim, below
+    /// [`Self::element_gap_split`] — around its separator comma, each on the author's side
+    /// of it. The element's doc is the last of `parts`, and `has_comma` is whether the slot
+    /// prints a comma. Returns the split and whether a comment followed the comma.
     ///
     /// `is_last` is the SLOT question, not the real-element one: a trailing elision keeps
     /// its (syntactically significant) comma, and the comments past it belong to the
     /// trailing-hole seams — so a real element followed by holes must not claim them.
-    fn add_trailing_array_comments(
+    fn push_trailing_array_comments(
         &self,
         arr: &ast::ArrayExpression,
         span: Span,
         elem_end: u32,
         current_index: usize,
+        has_comma: bool,
         parts: &mut DocBuf,
-    ) {
+    ) -> (u32, bool) {
         // Bounded at `next_boundary`: this element's separator, if it has one, lies before the
         // next element. A SOURCE trailing comma past the last element is still found — the
         // `is_last` arm is what keeps the comments past it on this element.
         let next_boundary = array_gap_end(self.view, arr, span, current_index);
-        let split = self.element_gap_split(arr, span, current_index, elem_end, next_boundary);
+        let item = parts.last().copied();
+        let split = self.element_gap_split(arr, span, item, current_index, elem_end, next_boundary);
 
         // Everything below the split is this element's, by construction — the next
         // element's leading scan resumes exactly there.
+        let mut comma_pos = (has_comma && split > elem_end)
+            .then(|| self.find_comma_in_range(elem_end, split))
+            .flatten();
+        let past_comma = comma_pos.is_some();
         for comment in self.comments_to_emit_between(elem_end, split) {
+            if comma_pos.is_some_and(|pos| comment.span.start > pos) {
+                parts.push(self.d().text(","));
+                comma_pos = None;
+            }
             if comment.is_block {
                 parts.push(self.format_inline_block_comment(comment, false));
             }
         }
+        if has_comma && !past_comma {
+            parts.push(self.d().text(","));
+        }
+        (split, past_comma)
     }
 
     /// Is this comment the end-of-array scan's to emit as an array sibling, rather than
@@ -543,7 +564,7 @@ impl<'a> Printer<'a> {
     /// pick one:
     ///
     /// - **The last real element's trailing CLAIM** — everything below its gap SPLIT
-    ///   ([`Self::last_element_trailing_split`]) is already printed. Re-deriving that from
+    ///   ([`LastReal`]) is already printed. Re-deriving that from
     ///   an anchor plus a same-line test is what let the two drift: the claim's own gate is
     ///   a source reading (a block glued to a stripped `)`, or one written before a glued
     ///   comma, is claimed though it does not share the element's line), so a same-line
@@ -560,34 +581,15 @@ impl<'a> Printer<'a> {
         &self,
         comment: &tsv_lang::Comment,
         scan_start: u32,
-        last_real: Option<(u32, u32)>,
+        last_real: Option<LastReal>,
     ) -> bool {
-        if let Some((elem_end, split)) = last_real
-            && comment.span.start >= elem_end
+        if let Some(LastReal { end, split }) = last_real
+            && comment.span.start >= end
             && comment.span.start < split
         {
             return false;
         }
         !self.is_same_line(scan_start, comment.span.start)
-    }
-
-    /// Where an end-of-array scan starts: the last REAL element's end.
-    ///
-    /// Never inside a last spread's stripped parens: that interior's own-line share is
-    /// emitted by the expanding printer's loop, ahead of the run past the `)`
-    /// (`Printer::push_element_share_and_run`) — and [`Self::spread_has_share`] is what
-    /// routes every such array there. A scan that reached in as well would print the share
-    /// twice.
-    ///
-    /// `None` when the array holds no real element: there is nothing to scan past.
-    fn end_scan_start(
-        &self,
-        arr: &ast::ArrayExpression,
-        span: Span,
-        role: LiteralRole,
-    ) -> Option<u32> {
-        let (idx, elem) = self.prev_real_slot(arr, arr.elements.len())?;
-        Some(self.element_printed_end(arr, span, idx, elem, role))
     }
 
     /// [`LiteralRole::printed_end`] for slot `idx`, read through a format-ignore freeze: a
@@ -630,53 +632,24 @@ impl<'a> Printer<'a> {
     ///
     /// ⚠️ Keyed on the last SLOT, not the last real element: past a trailing elision the
     /// region belongs to the grouped printer's `has_trailing_elision` branch, which emits
-    /// it. Keying it on `end_scan_start`'s last real element alone reads a spread's own-line
+    /// it. Keying it on the last real element alone reads a spread's own-line
     /// interior there (`[...(b⏎/* i */⏎), , ]`) as unprinted.
     fn grouped_end_scan_finds_comment(
         &self,
         arr: &ast::ArrayExpression,
         arr_span: Span,
-        role: LiteralRole,
+        last_real: Option<LastReal>,
     ) -> bool {
         let last_slot_real = self
             .view
             .expr_opt_list(arr.elements)
             .last()
             .is_some_and(Option::is_some);
-        let Some(search_start) = last_slot_real
-            .then(|| self.end_scan_start(arr, arr_span, role))
-            .flatten()
-        else {
+        let Some(LastReal { end, .. }) = last_real.filter(|_| last_slot_real) else {
             return false;
         };
-        let last_real_split = self.last_element_trailing_split(arr, arr_span, role);
-        self.comments_to_emit_between(search_start, arr_span.end - 1)
-            .any(|c| c.is_block && self.end_scan_emits_comment(c, search_start, last_real_split))
-    }
-
-    /// The last REAL element's end paired with its gap SPLIT — the
-    /// [`Self::end_scan_emits_comment`] key.
-    ///
-    /// Keyed on the last real element rather than the last SLOT, because a trailing
-    /// elision does not stop that element from claiming: its gap still runs to the closing
-    /// `]`. `is_last` is the slot question ([`Self::add_trailing_array_comments`]), so with
-    /// holes after it the claim stops at its own comma and the hole seams keep the rest —
-    /// which is exactly what this reproduces, by computing the split the same way that
-    /// emitter does.
-    fn last_element_trailing_split(
-        &self,
-        arr: &ast::ArrayExpression,
-        span: Span,
-        role: LiteralRole,
-    ) -> Option<(u32, u32)> {
-        let (idx, elem) = self.prev_real_slot(arr, arr.elements.len())?;
-        let elem_end = self.element_printed_end(arr, span, idx, elem, role);
-        // No real element follows, so the gap runs to the closing `]`.
-        let gap_end = span.end - 1;
-        Some((
-            elem_end,
-            self.element_gap_split(arr, span, idx, elem_end, gap_end),
-        ))
+        self.comments_to_emit_between(end, arr_span.end - 1)
+            .any(|c| c.is_block && self.end_scan_emits_comment(c, end, last_real))
     }
 
     /// Build a Doc for an array expression, wrapping on width.
@@ -874,6 +847,12 @@ impl<'a> Printer<'a> {
     /// spelling — a `hardline` when the next element carries a leading LINE comment —
     /// cannot be reached here: a line comment anywhere in the array diverts it to
     /// [`Self::build_array_doc_with_expanding_comments`] before the fill is built.
+    ///
+    /// A comment that ends the comma's own line ([`Printer::comma_line_run_end`]) ends the
+    /// fill there: the numbers below it are a fill of their own, behind a `line` the ARRAY's
+    /// group decides, so they start a new line whenever the array breaks. A `line` inside the
+    /// fill would break on width alone, and joined to the next number the comment would read
+    /// as leading it on the next pass.
     fn build_array_fill_doc(
         &self,
         arr: &ast::ArrayExpression,
@@ -886,39 +865,50 @@ impl<'a> Printer<'a> {
         // One slot's docs — element, glued comments, comma — assembled into a single
         // fill content; the buffer is reused across slots.
         let mut slot = DocBuf::new();
+        // The fills already closed, each with the separator behind it.
+        let mut rows = DocBuf::new();
+        let mut last_real = None;
 
         for i in 0..arr.elements.len() {
             slot.clear();
-            // Elements and their glued comments (a hole pushes nothing — though
-            // `is_concisely_printed_array` already excludes elisions from this path).
-            self.push_array_element_with_inline_comments(
+            // Elements, their glued comments and their comma (`is_concisely_printed_array`
+            // already excludes elisions from this path).
+            let comma_line_ends = self.push_array_element_with_inline_comments(
                 arr,
                 span,
                 i,
                 has_comments,
                 LiteralRole::Expression,
+                &mut last_real,
                 &mut slot,
             );
-
-            if i < last {
-                slot.push(d.text(","));
-            }
             parts.push(d.concat(&slot));
             if i < last {
-                parts.push(if self.has_blank_line_after_slot(arr, span, i, None) {
+                let leading_start = self.next_leading_start(arr, span, i, last_real);
+                let separator = if self.has_blank_line_after_slot(arr, span, i, leading_start) {
                     d.concat(&[d.literalline(), d.hardline()])
                 } else {
                     d.line()
-                });
+                };
+                if comma_line_ends {
+                    rows.push(d.fill(&parts));
+                    rows.push(separator);
+                    parts.clear();
+                } else {
+                    parts.push(separator);
+                }
             }
         }
+        rows.push(d.fill(&parts));
 
-        let inner = d.concat(&[d.softline(), d.fill(&parts)]);
+        let inner = d.concat(&[d.softline(), d.concat(&rows)]);
 
         d.group(d.concat(&[d.text("["), d.indent(inner), d.softline(), d.text("]")]))
     }
 
-    /// Push slot `i`'s element doc plus its inline leading/trailing block comments.
+    /// Push slot `i`'s element doc plus its inline leading/trailing block comments and, where
+    /// a slot follows, its separator comma — here rather than at the caller, because a comment
+    /// may stand on either side of it. Returns whether one follows the comma, ending its line.
     ///
     /// The one definition of "an array element and the comments glued around it",
     /// shared by [`Self::build_array_fill_doc`] and [`Self::build_array_group_doc`] — the
@@ -935,13 +925,18 @@ impl<'a> Printer<'a> {
     /// Takes the slot INDEX rather than the element, and resolves it here: the comment
     /// lookups are keyed on `(arr, i)` while the doc comes from the element, so handing
     /// in both would let a caller pair them wrongly and bind an element's comments to its
-    /// neighbour. A hole (elision) resolves to nothing and pushes nothing — it has no
+    /// neighbour. A hole (elision) resolves to nothing and pushes its comma alone — it has no
     /// span to anchor a gap on.
     ///
     /// `has_comments` is the array-wide zero-comment fast gate: with no comment anywhere
     /// in the array none can lie in this element's leading/trailing gap, so both the
     /// block-comment collection and its comma scan are skipped. Blank-line detection is
     /// comment-independent and stays with the callers, outside the gate.
+    ///
+    /// `last_real` is carried from slot to slot: the leading side resumes at its split, and the
+    /// trailing side replaces it. A hole leaves it alone ([`LastReal`]). It stays `None` in an
+    /// array without a comment, where nothing reads it.
+    #[expect(clippy::too_many_arguments)]
     fn push_array_element_with_inline_comments(
         &self,
         arr: &ast::ArrayExpression,
@@ -949,31 +944,42 @@ impl<'a> Printer<'a> {
         i: usize,
         has_comments: bool,
         role: LiteralRole,
+        last_real: &mut Option<LastReal>,
         parts: &mut DocBuf,
-    ) {
+    ) -> bool {
+        let has_comma = i + 1 < arr.elements.len();
         let Some(expr) = self
             .view
             .opt_expr(self.view.expr_opt_list(arr.elements)[i].as_ref().copied())
         else {
-            return;
+            if has_comma {
+                parts.push(self.d().text(","));
+            }
+            return false;
         };
 
         if has_comments {
             let elem_start = expr.span().start;
-            let search_start =
-                self.leading_comment_search_start_for(arr, span, i, elem_start, role);
+            let search_start = LastReal::next_scan_start(*last_real, span);
             self.add_inline_leading_block_comments(search_start, elem_start, parts);
         }
 
         parts.push(self.build_array_element_doc_as(expr, role));
 
         if has_comments {
-            // Trailing block comments — the ones `block_comment_trails_prev_element`
-            // binds to this element (before its comma; on the last slot the whole
-            // same-line run, its comma never being emitted).
-            let elem_end = self.element_printed_end(arr, span, i, expr, role);
-            self.add_trailing_array_comments(arr, span, elem_end, i, parts);
+            // Trailing block comments — the ones `element_gap_split` leaves with this
+            // element (before its comma, or ending the comma's line; on the last slot the
+            // whole same-line run, its comma never being emitted).
+            let end = self.element_printed_end(arr, span, i, expr, role);
+            let (split, past_comma) =
+                self.push_trailing_array_comments(arr, span, end, i, has_comma, parts);
+            *last_real = Some(LastReal { end, split });
+            return past_comma;
         }
+        if has_comma {
+            parts.push(self.d().text(","));
+        }
+        false
     }
 
     /// Build group doc for non-numeric arrays (one per line when broken)
@@ -1002,23 +1008,25 @@ impl<'a> Printer<'a> {
         // Check Prettier's shouldBreak heuristic for nested arrays/objects
         let should_break = role == LiteralRole::Expression && self.should_break_nested_array(arr);
 
+        let mut last_real = None;
         for i in 0..arr.elements.len() {
-            // Elements and their glued comments (a hole pushes nothing).
+            // Elements, their glued comments and the comma between elements (a hole pushes
+            // its comma alone).
+            let is_last = i == arr.elements.len() - 1;
             self.push_array_element_with_inline_comments(
                 arr,
                 arr_span,
                 i,
                 has_comments,
                 role,
+                &mut last_real,
                 &mut parts,
             );
 
-            let is_last = i == arr.elements.len() - 1;
             if !is_last {
-                let has_blank_after = self.has_blank_line_after_slot(arr, arr_span, i, None);
-
-                // Separator comma between elements
-                parts.push(d.text(","));
+                let leading_start = self.next_leading_start(arr, arr_span, i, last_real);
+                let has_blank_after =
+                    self.has_blank_line_after_slot(arr, arr_span, i, leading_start);
                 parts.push(self.bracket_list_separator(has_blank_after));
             } else if has_trailing_elision {
                 // Trailing comma for elision - MUST be preserved (semantically significant)
@@ -1027,17 +1035,15 @@ impl<'a> Printer<'a> {
                 // The trailing-hole region: everything past the last real element's own
                 // claim (e.g. `[, , ,/* c */]`, `[x, /* c */ , ]`). No hole slot prints an
                 // element, so add_leading/add_trailing never run for it and this is the
-                // region's only emitter — it takes the SPLIT ([`Self::element_gap_split`],
-                // via [`Self::last_element_trailing_split`]) so the two sides partition the
-                // gap. Anchoring on the last comma instead dropped everything the author
+                // region's only emitter — it takes the last real element's SPLIT
+                // ([`LastReal`]) so the two sides partition the gap. Anchoring on the last comma
+                // instead dropped everything the author
                 // wrote *before* one of the elision commas, which no other emitter sees.
                 //
                 // With no real element at all the region opens at `[`. The split is at or
                 // past the element's end either way, so a LAST spread's stripped-paren
                 // interior stays the spread doc's share and is never re-emitted here.
-                let scan_start = self
-                    .last_element_trailing_split(arr, arr_span, role)
-                    .map_or(arr_span.start + 1, |(_, split)| split);
+                let scan_start = LastReal::next_scan_start(last_real, arr_span);
                 self.push_trailing_elision_blocks(
                     &mut parts,
                     self.comments_to_emit_between(scan_start, arr_span.end - 1),
@@ -1050,7 +1056,7 @@ impl<'a> Printer<'a> {
         // routes the array to the expanding printer, and so does a spread's own-line share
         // (`spread_has_share`), which that printer orders against the run past the `)`.
         debug_assert!(
-            !(has_comments && self.grouped_end_scan_finds_comment(arr, arr_span, role)),
+            !(has_comments && self.grouped_end_scan_finds_comment(arr, arr_span, last_real)),
             "an array with a comment past its last element must route to the expanding printer"
         );
 
@@ -1101,13 +1107,10 @@ impl<'a> Printer<'a> {
         let (bracket_line_prefix, bracket_pull_pos) =
             self.delimiter_line_comment_prefix(span.start, first_elem_start);
 
-        // End of the most recently emitted REAL element, and its slot. Holes don't advance
-        // either; this lets the next real element's leading-comment range walk back across
-        // any intervening hole commas to claim the comments between them and the
-        // previous real element. The slot is what `element_gap_split` derives `is_last`
-        // from, so the leading side asks the same question the trailing side answered.
-        let mut last_real_emit_end = span.start + 1;
-        let mut last_real_slot: Option<usize> = None;
+        // The most recently emitted REAL element. Holes don't replace it, which lets the next
+        // real element's leading-comment range walk back across any intervening hole commas
+        // to claim the comments between them and the previous real element.
+        let mut last_real: Option<LastReal> = None;
 
         // End position of the last trailing-on-array comment emitted by the
         // trailing-hole iteration (when present). The post-loop scan starts here
@@ -1138,7 +1141,7 @@ impl<'a> Printer<'a> {
             // Collect them and emit inline after the hole's comma below.
             let is_trailing_hole = elem.is_none() && i + 1 == arr.elements.len();
 
-            // For real elements: comments in (last_real_emit_end, elem_start).
+            // For real elements: comments in the gap behind the last real one.
             // For a trailing hole: same range, but extended to the closing `]`.
             // Other holes contribute nothing — their comments belong to the next
             // real element's leading-comment range.
@@ -1156,12 +1159,7 @@ impl<'a> Printer<'a> {
             let leading_comments: CommentVec<'_> = if let Some(upper) = leading_upper {
                 // Resume at the previous element's split point — the complement of its
                 // trailing claim, stated once rather than re-derived as a filter here.
-                let scan_start = match last_real_slot {
-                    Some(prev) => {
-                        self.element_gap_split(arr, span, prev, last_real_emit_end, upper)
-                    }
-                    None => last_real_emit_end,
-                };
+                let scan_start = LastReal::next_scan_start(last_real, span);
                 self.comments_to_emit_between(scan_start, upper)
                     .filter(|c| {
                         // Bracket-line comments pulled onto the `[` line above are
@@ -1235,9 +1233,14 @@ impl<'a> Printer<'a> {
                 .then(|| self.find_comma_in_range(elem_end, next_boundary))
                 .flatten();
             let trailing: CommentVec<'_> = if elem.is_some() {
+                let item = parts.last().copied();
                 // The claimed prefix of this gap; the next slot's leading scan resumes at
                 // the same split, so every comment lands on exactly one side.
-                let split = self.element_gap_split(arr, span, i, elem_end, next_boundary);
+                let split = self.element_gap_split(arr, span, item, i, elem_end, next_boundary);
+                last_real = Some(LastReal {
+                    end: elem_end,
+                    split,
+                });
                 self.comments_to_emit_between(elem_end, split).collect()
             } else {
                 smallvec![]
@@ -1266,9 +1269,10 @@ impl<'a> Printer<'a> {
                 }
             } else {
                 // Which side of the comma each trailing block keeps — the author's side. A
-                // block past a non-last element's comma is here only because a line comment
-                // follows it (see `block_comment_trails_prev_element`), and it must render in
-                // front of that deferred suffix, so the run comes out in source order. On the
+                // block past a non-last element's comma is here because it ends the comma's
+                // line (`comma_line_run_end`) or because a line comment follows it (see
+                // `block_comment_trails_prev_element`); the second must render in front of
+                // that deferred suffix, so the run comes out in source order. On the
                 // LAST element the comma below is never emitted, so its after-comma blocks
                 // render straight against the element — the only position left once the
                 // separator the author wrote them against is gone (prettier agrees).
@@ -1337,7 +1341,10 @@ impl<'a> Printer<'a> {
                 // Source position of the LAST comma before `]` (the comma we just
                 // emitted for this hole). Used as the same-line anchor for the
                 // first comment.
-                let last_comma = self.find_last_comma_before(last_real_emit_end, span.end - 1);
+                let last_comma = self.find_last_comma_before(
+                    last_real.map_or(span.start + 1, |real| real.end),
+                    span.end - 1,
+                );
 
                 for (ci, comment) in leading_comments.iter().enumerate() {
                     if ci == 0 {
@@ -1375,10 +1382,6 @@ impl<'a> Printer<'a> {
             // **in source** axis while the collection read **to emit**, so a glued (owned)
             // comment bounded one and not the other, and the separator went missing on
             // exactly the arrays that had one.
-            if elem.is_some() {
-                last_real_emit_end = elem_end;
-                last_real_slot = Some(i);
-            }
         }
 
         // Final comments before closing bracket. Skip what trailing-hole emission
@@ -1386,17 +1389,17 @@ impl<'a> Printer<'a> {
         // `end_scan_emits_comment` for the two exclusions it composes.
         //
         // The scan never reaches inside a LAST spread's stripped parens: the loop above
-        // emitted that share, ordered against the run past the `)` (`end_scan_start`).
+        // emitted that share, ordered against the run past the `)`: it
+        // starts at that spread's end.
         let final_scan_start = trailing_hole_comments_end
-            .or_else(|| self.end_scan_start(arr, span, role))
+            .or_else(|| last_real.map(|real| real.end))
             .unwrap_or(span.start + 1);
-        let last_real_split = self.last_element_trailing_split(arr, span, role);
         let mut prev_end = final_scan_start;
         // The comment this scan emitted last — `None` after one it skipped, which another
         // emitter put on a line of its own, so nothing here has it to glue to.
         let mut prev_comment: Option<&ast::Comment> = None;
         for comment in self.comments_to_emit_between(final_scan_start, span.end - 1) {
-            if self.end_scan_emits_comment(comment, final_scan_start, last_real_split) {
+            if self.end_scan_emits_comment(comment, final_scan_start, last_real) {
                 // A pair the author GLUED onto one line keeps that line
                 // ([`Printer::trailing_run_hugs_previous`], the rule every end-of-container
                 // run reads); otherwise the comment takes its own line, preserving an

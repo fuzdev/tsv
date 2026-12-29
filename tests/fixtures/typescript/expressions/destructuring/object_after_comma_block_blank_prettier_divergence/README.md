@@ -3,27 +3,27 @@
 A block comment on the comma's line, with a blank line below it (`a, /* c */⏎⏎b`), in an object
 pattern. Two rules meet:
 
-- The comment stays behind the comma, leading the next property — the
-  [end_of_line_block_comment](../end_of_line_block_comment_prettier_divergence/) rule. Prettier
-  moves it across the comma to trail the previous property (`a /* c */,⏎⏎b`).
+- The comment stays on the comma's line — the
+  [element_after_comma_block_stranded](../element_after_comma_block_stranded_prettier_divergence/)
+  rule. Prettier moves it across the comma to trail the previous property (`a /* c */,⏎⏎b`).
 - The blank line keeps the pattern open, in both formatters.
 
-tsv prints the comment on a line of its own with the blank below it, the form the object literal
-takes:
+The object literal takes the same form:
 
 ```ts
 const {
-	a,
-	/* c */
+	a, /* c */
 
 	b
 } = o;
 ```
 
-Both forms are stable in both formatters, so the divergence is in normalization:
-`unformatted_ours_after_comma` writes each comment on the comma's line, and
-`variant_before_comma` is what prettier makes of that. With no blank line the pattern stays on
-one line, and an array pattern doesn't open on a blank line.
+`variant_before_comma` is prettier's form, and `variant_own_line` a comment the author gave a line
+of its own; both are stable in both formatters. With no blank line the pattern stays on one line,
+and an array pattern doesn't open on a blank line (`unformatted_ours_after_comma`).
+
+The blank line written ahead of the comma instead (`a⏎⏎, /* c */⏎b`,
+`unformatted_ours_blank_ahead_of_comma`) is kept too, below the comment.
 
 The comment written before the comma is a plain match —
 [object_block_comment_blank_line](../object_block_comment_blank_line/).

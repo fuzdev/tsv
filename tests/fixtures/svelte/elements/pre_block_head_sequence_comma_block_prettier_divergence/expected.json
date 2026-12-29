@@ -1,0 +1,544 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 552,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Comment",
+				"start": 0,
+				"end": 163,
+				"data": " a block ending the comma's line in a sequence a line comment breaks, inside a block head in a\nwhitespace-sensitive element: the next operand goes below it "
+			},
+			{
+				"type": "Text",
+				"start": 163,
+				"end": 164,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 164,
+				"end": 214,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "IfBlock",
+							"elseif": false,
+							"start": 169,
+							"end": 208,
+							"test": {
+								"type": "BinaryExpression",
+								"start": 174,
+								"end": 201,
+								"left": {
+									"type": "SequenceExpression",
+									"start": 175,
+									"end": 196,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 175,
+											"end": 176,
+											"name": "a",
+											"trailingComments": [
+												{
+													"type": "Block",
+													"value": " c1 ",
+													"start": 178,
+													"end": 186
+												}
+											]
+										},
+										{
+											"type": "Identifier",
+											"start": 195,
+											"end": 196,
+											"name": "b",
+											"leadingComments": [
+												{
+													"type": "Line",
+													"value": " c2",
+													"start": 188,
+													"end": 193
+												}
+											]
+										}
+									]
+								},
+								"operator": "*",
+								"right": {
+									"type": "Identifier",
+									"start": 200,
+									"end": 201,
+									"name": "c"
+								}
+							},
+							"consequent": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 202,
+										"end": 203,
+										"raw": "x",
+										"data": "x"
+									}
+								]
+							},
+							"alternate": null
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 214,
+				"end": 216,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 216,
+				"end": 279,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "EachBlock",
+							"start": 221,
+							"end": 273,
+							"expression": {
+								"type": "SequenceExpression",
+								"start": 229,
+								"end": 250,
+								"expressions": [
+									{
+										"type": "Identifier",
+										"start": 229,
+										"end": 230,
+										"name": "a",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 232,
+												"end": 240
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 249,
+										"end": 250,
+										"name": "b",
+										"leadingComments": [
+											{
+												"type": "Line",
+												"value": " c2",
+												"start": 242,
+												"end": 247
+											}
+										]
+									}
+								]
+							},
+							"body": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "ExpressionTag",
+										"start": 260,
+										"end": 266,
+										"expression": {
+											"type": "Identifier",
+											"start": 261,
+											"end": 265,
+											"name": "item"
+										}
+									}
+								]
+							},
+							"context": {
+								"type": "Identifier",
+								"name": "item",
+								"start": 255,
+								"end": 259
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 279,
+				"end": 281,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 281,
+				"end": 333,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "KeyBlock",
+							"start": 286,
+							"end": 327,
+							"expression": {
+								"type": "BinaryExpression",
+								"start": 292,
+								"end": 319,
+								"left": {
+									"type": "SequenceExpression",
+									"start": 293,
+									"end": 314,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 293,
+											"end": 294,
+											"name": "a",
+											"trailingComments": [
+												{
+													"type": "Block",
+													"value": " c1 ",
+													"start": 296,
+													"end": 304
+												}
+											]
+										},
+										{
+											"type": "Identifier",
+											"start": 313,
+											"end": 314,
+											"name": "b",
+											"leadingComments": [
+												{
+													"type": "Line",
+													"value": " c2",
+													"start": 306,
+													"end": 311
+												}
+											]
+										}
+									]
+								},
+								"operator": "*",
+								"right": {
+									"type": "Identifier",
+									"start": 318,
+									"end": 319,
+									"name": "c"
+								}
+							},
+							"fragment": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 320,
+										"end": 321,
+										"raw": "x",
+										"data": "x"
+									}
+								]
+							}
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 333,
+				"end": 335,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 335,
+				"end": 394,
+				"data": " another block on a line of its own between the two "
+			},
+			{
+				"type": "Text",
+				"start": 394,
+				"end": 395,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 395,
+				"end": 455,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "IfBlock",
+							"elseif": false,
+							"start": 400,
+							"end": 449,
+							"test": {
+								"type": "BinaryExpression",
+								"start": 405,
+								"end": 442,
+								"left": {
+									"type": "SequenceExpression",
+									"start": 406,
+									"end": 437,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 406,
+											"end": 407,
+											"name": "a",
+											"trailingComments": [
+												{
+													"type": "Block",
+													"value": " c1 ",
+													"start": 409,
+													"end": 417
+												}
+											]
+										},
+										{
+											"type": "Identifier",
+											"start": 436,
+											"end": 437,
+											"name": "b",
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " c2 ",
+													"start": 419,
+													"end": 427
+												},
+												{
+													"type": "Line",
+													"value": " c3",
+													"start": 429,
+													"end": 434
+												}
+											]
+										}
+									]
+								},
+								"operator": "*",
+								"right": {
+									"type": "Identifier",
+									"start": 441,
+									"end": 442,
+									"name": "c"
+								}
+							},
+							"consequent": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 443,
+										"end": 444,
+										"raw": "x",
+										"data": "x"
+									}
+								]
+							},
+							"alternate": null
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 455,
+				"end": 457,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 457,
+				"end": 497,
+				"data": " the line comment in a later gap "
+			},
+			{
+				"type": "Text",
+				"start": 497,
+				"end": 498,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 498,
+				"end": 551,
+				"name": "pre",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "IfBlock",
+							"elseif": false,
+							"start": 503,
+							"end": 545,
+							"test": {
+								"type": "BinaryExpression",
+								"start": 508,
+								"end": 538,
+								"left": {
+									"type": "SequenceExpression",
+									"start": 509,
+									"end": 533,
+									"expressions": [
+										{
+											"type": "Identifier",
+											"start": 509,
+											"end": 510,
+											"name": "a",
+											"trailingComments": [
+												{
+													"type": "Block",
+													"value": " c1 ",
+													"start": 512,
+													"end": 520
+												}
+											]
+										},
+										{
+											"type": "Identifier",
+											"start": 522,
+											"end": 523,
+											"name": "b",
+											"trailingComments": [
+												{
+													"type": "Line",
+													"value": " c2",
+													"start": 525,
+													"end": 530
+												}
+											]
+										},
+										{
+											"type": "Identifier",
+											"start": 532,
+											"end": 533,
+											"name": "c"
+										}
+									]
+								},
+								"operator": "*",
+								"right": {
+									"type": "Identifier",
+									"start": 537,
+									"end": 538,
+									"name": "d"
+								}
+							},
+							"consequent": {
+								"type": "Fragment",
+								"nodes": [
+									{
+										"type": "Text",
+										"start": 539,
+										"end": 540,
+										"raw": "x",
+										"data": "x"
+									}
+								]
+							},
+							"alternate": null
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 178,
+			"end": 186
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 188,
+			"end": 193
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 232,
+			"end": 240
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 242,
+			"end": 247
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 296,
+			"end": 304
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 306,
+			"end": 311
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 409,
+			"end": 417
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 419,
+			"end": 427
+		},
+		{
+			"type": "Line",
+			"value": " c3",
+			"start": 429,
+			"end": 434
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 512,
+			"end": 520
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 525,
+			"end": 530
+		}
+	]
+}

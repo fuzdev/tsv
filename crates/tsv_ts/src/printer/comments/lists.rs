@@ -532,6 +532,17 @@ impl<'a> Printer<'a> {
         leads
     }
 
+    /// Where the glued run `comment` starts ends: the last comment
+    /// [`Self::comment_leads_next_item`] walked to, read off the walk it keeps.
+    pub(in crate::printer) fn glued_run_end(
+        &self,
+        comment: &tsv_lang::Comment,
+        next_start: u32,
+    ) -> u32 {
+        self.comment_leads_next_item(comment, next_start);
+        self.leads_memo.get().map_or(comment.span.end, |run| run.to)
+    }
+
     /// Where the previous item's same-line trailing claim ENDS in the gap
     /// `[gap_start, next_start)`: the start of the first comment (to emit) that
     /// [`Self::comment_leads_next_item`] hands to the next printed item, or `next_start`

@@ -2334,13 +2334,13 @@ impl<'a> Printer<'a> {
         // past where the comma was (no trailing comma; prettier relocates before; see
         // conformance_prettier_ts_comments.md §Comment relocation).
         let mut last_after_comma = DocBuf::new();
+        // Whether the author left a blank line below the previous element's comma, or below the
+        // comment run that ends the comma's line. The blank is kept where the tuple breaks.
+        let mut blank_below_comma = false;
         for (i, &elem) in element_types.iter().enumerate() {
             let elem = self.view.ty(elem);
             if i > 0 {
-                // `prev_end` stands past the run ahead of the comma.
-                let blank = self.tuple_comma_has_blank_below(prev_end, elem.span().start);
-                parts.push(d.text(","));
-                parts.push(self.bracket_list_separator(blank));
+                parts.push(self.bracket_list_separator(blank_below_comma));
             }
 
             // Rule A: an alone-on-line directive in this element's gap freezes it
@@ -2403,7 +2403,15 @@ impl<'a> Printer<'a> {
             let elem_end = elem.span().end;
             prev_end = if i + 1 < t.element_types.len() {
                 let next_start = self.view.ty(element_types[i + 1]).span().start;
-                self.push_item_trailing_run(&mut parts, elem_end, next_start)
+                let item = parts.last().copied();
+                let run_end = self.push_item_trailing_run(&mut parts, elem_end, next_start);
+                let comma_line_end =
+                    self.push_comma_and_line_run(&mut parts, item, run_end, next_start);
+                blank_below_comma = match comma_line_end {
+                    Some(end) => self.item_gap_has_blank_line(end, next_start),
+                    None => self.tuple_comma_has_blank_below(run_end, next_start),
+                };
+                comma_line_end.unwrap_or(run_end)
             } else {
                 let before_close = t.span.end - 1;
                 self.append_last_trailing_block_comments_split(

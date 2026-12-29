@@ -1,0 +1,2682 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 2363,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A run of blocks whose last one is glued to the next item leads that item whole, also where",
+			"start": 20,
+			"end": 113
+		},
+		{
+			"type": "Line",
+			"value": " a block in it spans lines",
+			"start": 115,
+			"end": 143
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 156,
+			"end": 164
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 165,
+			"end": 176
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 198,
+			"end": 206
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 207,
+			"end": 218
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 241,
+			"end": 249
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 250,
+			"end": 261
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 291,
+			"end": 299
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 300,
+			"end": 311
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 355,
+			"end": 363
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 364,
+			"end": 375
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 406,
+			"end": 414
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 415,
+			"end": 426
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 475,
+			"end": 483
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 484,
+			"end": 495
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 543,
+			"end": 551
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 552,
+			"end": 563
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 598,
+			"end": 606
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 607,
+			"end": 618
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 638,
+			"end": 646
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 647,
+			"end": 658
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 687,
+			"end": 695
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 696,
+			"end": 707
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 746,
+			"end": 754
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 755,
+			"end": 766
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 819,
+			"end": 827
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 828,
+			"end": 839
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 879,
+			"end": 887
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 888,
+			"end": 899
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 928,
+			"end": 936
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 937,
+			"end": 948
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 978,
+			"end": 986
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 987,
+			"end": 998
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1023,
+			"end": 1031
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 1032,
+			"end": 1043
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1073,
+			"end": 1081
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 1082,
+			"end": 1093
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1125,
+			"end": 1133
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 1134,
+			"end": 1145
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1170,
+			"end": 1178
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 1179,
+			"end": 1190
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1219,
+			"end": 1227
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 1228,
+			"end": 1239
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1270,
+			"end": 1278
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 1279,
+			"end": 1290
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1316,
+			"end": 1324
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 1325,
+			"end": 1336
+		},
+		{
+			"type": "Line",
+			"value": " The same in a list that a line comment ahead breaks",
+			"start": 1350,
+			"end": 1404
+		},
+		{
+			"type": "Line",
+			"value": " c0",
+			"start": 1424,
+			"end": 1429
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1438,
+			"end": 1446
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 1447,
+			"end": 1458
+		},
+		{
+			"type": "Line",
+			"value": " c0",
+			"start": 1487,
+			"end": 1492
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1501,
+			"end": 1509
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 1510,
+			"end": 1521
+		},
+		{
+			"type": "Line",
+			"value": " c0",
+			"start": 1545,
+			"end": 1550
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1559,
+			"end": 1567
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 1568,
+			"end": 1579
+		},
+		{
+			"type": "Line",
+			"value": " c0",
+			"start": 1614,
+			"end": 1619
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1632,
+			"end": 1640
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 1641,
+			"end": 1652
+		},
+		{
+			"type": "Line",
+			"value": " A run of three, a block that spans lines first or in the middle",
+			"start": 1672,
+			"end": 1738
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1752,
+			"end": 1760
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 1761,
+			"end": 1772
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 1773,
+			"end": 1781
+		},
+		{
+			"type": "Block",
+			"value": " c1\nc1 ",
+			"start": 1811,
+			"end": 1822
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 1823,
+			"end": 1834
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 1835,
+			"end": 1843
+		},
+		{
+			"type": "Line",
+			"value": " The author's blank line ahead of such a run is kept where the list breaks",
+			"start": 1855,
+			"end": 1931
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 2007,
+			"end": 2015
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 2016,
+			"end": 2024
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 2151,
+			"end": 2159
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 2160,
+			"end": 2168
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 2263,
+			"end": 2271
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 2272,
+			"end": 2280
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 2362,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 2353,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 145,
+					"end": 182,
+					"expression": {
+						"type": "CallExpression",
+						"start": 145,
+						"end": 181,
+						"callee": {
+							"type": "Identifier",
+							"start": 145,
+							"end": 147,
+							"name": "aa"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 151,
+								"end": 152,
+								"name": "b"
+							},
+							{
+								"type": "Identifier",
+								"start": 177,
+								"end": 178,
+								"name": "c",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 156,
+										"end": 164
+									},
+									{
+										"type": "Block",
+										"value": " c2\nc2 ",
+										"start": 165,
+										"end": 176
+									}
+								]
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A run of blocks whose last one is glued to the next item leads that item whole, also where",
+							"start": 20,
+							"end": 113
+						},
+						{
+							"type": "Line",
+							"value": " a block in it spans lines",
+							"start": 115,
+							"end": 143
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 184,
+					"end": 224,
+					"expression": {
+						"type": "NewExpression",
+						"start": 184,
+						"end": 223,
+						"callee": {
+							"type": "Identifier",
+							"start": 188,
+							"end": 189,
+							"name": "D"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 193,
+								"end": 194,
+								"name": "e"
+							},
+							{
+								"type": "Identifier",
+								"start": 219,
+								"end": 220,
+								"name": "f",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 198,
+										"end": 206
+									},
+									{
+										"type": "Block",
+										"value": " c2\nc2 ",
+										"start": 207,
+										"end": 218
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 226,
+					"end": 267,
+					"expression": {
+						"type": "ImportExpression",
+						"start": 226,
+						"end": 266,
+						"source": {
+							"type": "Identifier",
+							"start": 236,
+							"end": 237,
+							"name": "g"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 262,
+								"end": 263,
+								"name": "h",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 241,
+										"end": 249
+									},
+									{
+										"type": "Block",
+										"value": " c2\nc2 ",
+										"start": 250,
+										"end": 261
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 269,
+					"end": 334,
+					"expression": {
+						"type": "CallExpression",
+						"start": 269,
+						"end": 333,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 269,
+							"end": 330,
+							"object": {
+								"type": "CallExpression",
+								"start": 269,
+								"end": 325,
+								"callee": {
+									"type": "MemberExpression",
+									"start": 269,
+									"end": 322,
+									"object": {
+										"type": "CallExpression",
+										"start": 269,
+										"end": 317,
+										"callee": {
+											"type": "MemberExpression",
+											"start": 269,
+											"end": 280,
+											"object": {
+												"type": "CallExpression",
+												"start": 269,
+												"end": 275,
+												"callee": {
+													"type": "MemberExpression",
+													"start": 269,
+													"end": 272,
+													"object": {
+														"type": "Identifier",
+														"start": 269,
+														"end": 270,
+														"name": "i"
+													},
+													"property": {
+														"type": "Identifier",
+														"start": 271,
+														"end": 272,
+														"name": "j"
+													},
+													"computed": false,
+													"optional": false
+												},
+												"arguments": [
+													{
+														"type": "Literal",
+														"start": 273,
+														"end": 274,
+														"value": 1,
+														"raw": "1"
+													}
+												],
+												"optional": false
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 279,
+												"end": 280,
+												"name": "k"
+											},
+											"computed": false,
+											"optional": false
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 285,
+												"end": 286,
+												"name": "l"
+											},
+											{
+												"type": "Identifier",
+												"start": 312,
+												"end": 313,
+												"name": "m",
+												"leadingComments": [
+													{
+														"type": "Block",
+														"value": " c1 ",
+														"start": 291,
+														"end": 299
+													},
+													{
+														"type": "Block",
+														"value": " c2\nc2 ",
+														"start": 300,
+														"end": 311
+													}
+												]
+											}
+										],
+										"optional": false
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 321,
+										"end": 322,
+										"name": "n"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"arguments": [
+									{
+										"type": "Literal",
+										"start": 323,
+										"end": 324,
+										"value": 2,
+										"raw": "2"
+									}
+								],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 329,
+								"end": 330,
+								"name": "o"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "Literal",
+								"start": 331,
+								"end": 332,
+								"value": 3,
+								"raw": "3"
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 336,
+					"end": 383,
+					"id": {
+						"type": "Identifier",
+						"start": 345,
+						"end": 346,
+						"name": "p"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 350,
+							"end": 351,
+							"name": "q"
+						},
+						{
+							"type": "Identifier",
+							"start": 376,
+							"end": 377,
+							"name": "r",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 355,
+									"end": 363
+								},
+								{
+									"type": "Block",
+									"value": " c2\nc2 ",
+									"start": 364,
+									"end": 375
+								}
+							]
+						}
+					],
+					"body": {
+						"type": "BlockStatement",
+						"start": 381,
+						"end": 383,
+						"body": []
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 385,
+					"end": 440,
+					"id": {
+						"type": "Identifier",
+						"start": 390,
+						"end": 391,
+						"name": "S"
+					},
+					"typeAnnotation": {
+						"type": "TSFunctionType",
+						"start": 394,
+						"end": 439,
+						"parameters": [
+							{
+								"type": "Identifier",
+								"start": 398,
+								"end": 402,
+								"name": "t",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 399,
+									"end": 402,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 401,
+										"end": 402,
+										"typeName": {
+											"type": "Identifier",
+											"start": 401,
+											"end": 402,
+											"name": "U"
+										}
+									}
+								}
+							},
+							{
+								"type": "Identifier",
+								"start": 427,
+								"end": 431,
+								"name": "v",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 428,
+									"end": 431,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 430,
+										"end": 431,
+										"typeName": {
+											"type": "Identifier",
+											"start": 430,
+											"end": 431,
+											"name": "W"
+										}
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 406,
+										"end": 414
+									},
+									{
+										"type": "Block",
+										"value": " c2\nc2 ",
+										"start": 415,
+										"end": 426
+									}
+								]
+							}
+						],
+						"typeAnnotation": {
+							"type": "TSTypeAnnotation",
+							"start": 435,
+							"end": 439,
+							"typeAnnotation": {
+								"type": "TSTypeReference",
+								"start": 438,
+								"end": 439,
+								"typeName": {
+									"type": "Identifier",
+									"start": 438,
+									"end": 439,
+									"name": "X"
+								}
+							}
+						}
+					}
+				},
+				{
+					"type": "TSInterfaceDeclaration",
+					"start": 442,
+					"end": 514,
+					"id": {
+						"type": "Identifier",
+						"start": 452,
+						"end": 453,
+						"name": "Y"
+					},
+					"body": {
+						"type": "TSInterfaceBody",
+						"start": 454,
+						"end": 514,
+						"body": [
+							{
+								"type": "TSMethodSignature",
+								"start": 458,
+								"end": 511,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 458,
+									"end": 459,
+									"name": "z"
+								},
+								"parameters": [
+									{
+										"type": "Identifier",
+										"start": 464,
+										"end": 470,
+										"name": "a1",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 466,
+											"end": 470,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 468,
+												"end": 470,
+												"typeName": {
+													"type": "Identifier",
+													"start": 468,
+													"end": 470,
+													"name": "B1"
+												}
+											}
+										}
+									},
+									{
+										"type": "Identifier",
+										"start": 496,
+										"end": 502,
+										"name": "c1",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 498,
+											"end": 502,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 500,
+												"end": 502,
+												"typeName": {
+													"type": "Identifier",
+													"start": 500,
+													"end": 502,
+													"name": "D1"
+												}
+											}
+										},
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 475,
+												"end": 483
+											},
+											{
+												"type": "Block",
+												"value": " c2\nc2 ",
+												"start": 484,
+												"end": 495
+											}
+										]
+									}
+								],
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 506,
+									"end": 510,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 508,
+										"end": 510,
+										"typeName": {
+											"type": "Identifier",
+											"start": 508,
+											"end": 510,
+											"name": "E1"
+										}
+									}
+								},
+								"kind": "method"
+							}
+						]
+					}
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 516,
+					"end": 582,
+					"id": {
+						"type": "Identifier",
+						"start": 522,
+						"end": 524,
+						"name": "F1"
+					},
+					"superClass": null,
+					"body": {
+						"type": "ClassBody",
+						"start": 525,
+						"end": 582,
+						"body": [
+							{
+								"type": "MethodDefinition",
+								"start": 529,
+								"end": 579,
+								"static": false,
+								"computed": false,
+								"key": {
+									"type": "Identifier",
+									"start": 529,
+									"end": 531,
+									"name": "g1"
+								},
+								"kind": "method",
+								"value": {
+									"type": "FunctionExpression",
+									"start": 531,
+									"end": 579,
+									"id": null,
+									"expression": false,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 536,
+											"end": 538,
+											"name": "h1"
+										},
+										{
+											"type": "Identifier",
+											"start": 570,
+											"end": 572,
+											"name": "j1",
+											"decorators": [
+												{
+													"type": "Decorator",
+													"start": 564,
+													"end": 569,
+													"expression": {
+														"type": "CallExpression",
+														"start": 565,
+														"end": 569,
+														"callee": {
+															"type": "Identifier",
+															"start": 565,
+															"end": 567,
+															"name": "i1"
+														},
+														"arguments": []
+													}
+												}
+											],
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " c1 ",
+													"start": 543,
+													"end": 551
+												},
+												{
+													"type": "Block",
+													"value": " c2\nc2 ",
+													"start": 552,
+													"end": 563
+												}
+											]
+										}
+									],
+									"body": {
+										"type": "BlockStatement",
+										"start": 577,
+										"end": 579,
+										"body": []
+									}
+								}
+							}
+						]
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 584,
+					"end": 626,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 588,
+							"end": 594,
+							"id": {
+								"type": "Identifier",
+								"start": 588,
+								"end": 590,
+								"name": "k1"
+							},
+							"init": {
+								"type": "Literal",
+								"start": 593,
+								"end": 594,
+								"value": 1,
+								"raw": "1"
+							}
+						},
+						{
+							"type": "VariableDeclarator",
+							"start": 619,
+							"end": 625,
+							"id": {
+								"type": "Identifier",
+								"start": 619,
+								"end": 621,
+								"name": "l1"
+							},
+							"init": {
+								"type": "Literal",
+								"start": 624,
+								"end": 625,
+								"value": 2,
+								"raw": "2"
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 598,
+									"end": 606
+								},
+								{
+									"type": "Block",
+									"value": " c2\nc2 ",
+									"start": 607,
+									"end": 618
+								}
+							]
+						}
+					],
+					"kind": "let"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 628,
+					"end": 662,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 632,
+							"end": 634,
+							"id": {
+								"type": "Identifier",
+								"start": 632,
+								"end": 634,
+								"name": "m1"
+							},
+							"init": null
+						},
+						{
+							"type": "VariableDeclarator",
+							"start": 659,
+							"end": 661,
+							"id": {
+								"type": "Identifier",
+								"start": 659,
+								"end": 661,
+								"name": "n1"
+							},
+							"init": null,
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 638,
+									"end": 646
+								},
+								{
+									"type": "Block",
+									"value": " c2\nc2 ",
+									"start": 647,
+									"end": 658
+								}
+							]
+						}
+					],
+					"kind": "let"
+				},
+				{
+					"type": "ForStatement",
+					"start": 664,
+					"end": 725,
+					"init": {
+						"type": "VariableDeclaration",
+						"start": 672,
+						"end": 714,
+						"declarations": [
+							{
+								"type": "VariableDeclarator",
+								"start": 676,
+								"end": 682,
+								"id": {
+									"type": "Identifier",
+									"start": 676,
+									"end": 678,
+									"name": "o1"
+								},
+								"init": {
+									"type": "Literal",
+									"start": 681,
+									"end": 682,
+									"value": 1,
+									"raw": "1"
+								}
+							},
+							{
+								"type": "VariableDeclarator",
+								"start": 708,
+								"end": 714,
+								"id": {
+									"type": "Identifier",
+									"start": 708,
+									"end": 710,
+									"name": "p1"
+								},
+								"init": {
+									"type": "Literal",
+									"start": 713,
+									"end": 714,
+									"value": 2,
+									"raw": "2"
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 687,
+										"end": 695
+									},
+									{
+										"type": "Block",
+										"value": " c2\nc2 ",
+										"start": 696,
+										"end": 707
+									}
+								]
+							}
+						],
+						"kind": "let"
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 723,
+						"end": 725,
+						"body": []
+					}
+				},
+				{
+					"type": "ForStatement",
+					"start": 727,
+					"end": 784,
+					"init": {
+						"type": "SequenceExpression",
+						"start": 735,
+						"end": 773,
+						"expressions": [
+							{
+								"type": "AssignmentExpression",
+								"start": 735,
+								"end": 741,
+								"operator": "=",
+								"left": {
+									"type": "Identifier",
+									"start": 735,
+									"end": 737,
+									"name": "q1"
+								},
+								"right": {
+									"type": "Literal",
+									"start": 740,
+									"end": 741,
+									"value": 1,
+									"raw": "1"
+								}
+							},
+							{
+								"type": "AssignmentExpression",
+								"start": 767,
+								"end": 773,
+								"operator": "=",
+								"left": {
+									"type": "Identifier",
+									"start": 767,
+									"end": 769,
+									"name": "r1"
+								},
+								"right": {
+									"type": "Literal",
+									"start": 772,
+									"end": 773,
+									"value": 2,
+									"raw": "2"
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 746,
+										"end": 754
+									},
+									{
+										"type": "Block",
+										"value": " c2\nc2 ",
+										"start": 755,
+										"end": 766
+									}
+								]
+							}
+						]
+					},
+					"test": null,
+					"update": null,
+					"body": {
+						"type": "BlockStatement",
+						"start": 782,
+						"end": 784,
+						"body": []
+					}
+				},
+				{
+					"type": "TSInterfaceDeclaration",
+					"start": 786,
+					"end": 845,
+					"id": {
+						"type": "Identifier",
+						"start": 796,
+						"end": 798,
+						"name": "S1"
+					},
+					"extends": [
+						{
+							"type": "TSExpressionWithTypeArguments",
+							"start": 812,
+							"end": 814,
+							"expression": {
+								"type": "Identifier",
+								"start": 812,
+								"end": 814,
+								"name": "T1"
+							}
+						},
+						{
+							"type": "TSExpressionWithTypeArguments",
+							"start": 840,
+							"end": 842,
+							"expression": {
+								"type": "Identifier",
+								"start": 840,
+								"end": 842,
+								"name": "U1"
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 819,
+									"end": 827
+								},
+								{
+									"type": "Block",
+									"value": " c2\nc2 ",
+									"start": 828,
+									"end": 839
+								}
+							]
+						}
+					],
+					"body": {
+						"type": "TSInterfaceBody",
+						"start": 843,
+						"end": 845,
+						"body": []
+					}
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 847,
+					"end": 905,
+					"id": {
+						"type": "Identifier",
+						"start": 853,
+						"end": 855,
+						"name": "V1"
+					},
+					"superClass": null,
+					"implements": [
+						{
+							"type": "TSExpressionWithTypeArguments",
+							"start": 872,
+							"end": 874,
+							"expression": {
+								"type": "Identifier",
+								"start": 872,
+								"end": 874,
+								"name": "W1"
+							}
+						},
+						{
+							"type": "TSExpressionWithTypeArguments",
+							"start": 900,
+							"end": 902,
+							"expression": {
+								"type": "Identifier",
+								"start": 900,
+								"end": 902,
+								"name": "X1"
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 879,
+									"end": 887
+								},
+								{
+									"type": "Block",
+									"value": " c2\nc2 ",
+									"start": 888,
+									"end": 899
+								}
+							]
+						}
+					],
+					"body": {
+						"type": "ClassBody",
+						"start": 903,
+						"end": 905,
+						"body": []
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 907,
+					"end": 955,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 913,
+							"end": 954,
+							"id": {
+								"type": "Identifier",
+								"start": 913,
+								"end": 915,
+								"name": "y1"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 918,
+								"end": 954,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 922,
+										"end": 924,
+										"name": "z1"
+									},
+									{
+										"type": "Identifier",
+										"start": 949,
+										"end": 951,
+										"name": "a2",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 928,
+												"end": 936
+											},
+											{
+												"type": "Block",
+												"value": " c2\nc2 ",
+												"start": 937,
+												"end": 948
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 957,
+					"end": 1005,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 963,
+							"end": 1004,
+							"id": {
+								"type": "Identifier",
+								"start": 963,
+								"end": 965,
+								"name": "b2"
+							},
+							"init": {
+								"type": "ObjectExpression",
+								"start": 968,
+								"end": 1004,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 972,
+										"end": 974,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 972,
+											"end": 974,
+											"name": "c2"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 972,
+											"end": 974,
+											"name": "c2"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 999,
+										"end": 1001,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 999,
+											"end": 1001,
+											"name": "d2"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 999,
+											"end": 1001,
+											"name": "d2"
+										},
+										"kind": "init",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 978,
+												"end": 986
+											},
+											{
+												"type": "Block",
+												"value": " c2\nc2 ",
+												"start": 987,
+												"end": 998
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1007,
+					"end": 1055,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1013,
+							"end": 1054,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 1013,
+								"end": 1049,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 1017,
+										"end": 1019,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1017,
+											"end": 1019,
+											"name": "e2"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 1017,
+											"end": 1019,
+											"name": "e2"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 1044,
+										"end": 1046,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 1044,
+											"end": 1046,
+											"name": "f2"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 1044,
+											"end": 1046,
+											"name": "f2"
+										},
+										"kind": "init",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 1023,
+												"end": 1031
+											},
+											{
+												"type": "Block",
+												"value": " c2\nc2 ",
+												"start": 1032,
+												"end": 1043
+											}
+										]
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 1052,
+								"end": 1054,
+								"name": "g2"
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1057,
+					"end": 1105,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1063,
+							"end": 1104,
+							"id": {
+								"type": "ArrayPattern",
+								"start": 1063,
+								"end": 1099,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 1067,
+										"end": 1069,
+										"name": "h2"
+									},
+									{
+										"type": "Identifier",
+										"start": 1094,
+										"end": 1096,
+										"name": "i2",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 1073,
+												"end": 1081
+											},
+											{
+												"type": "Block",
+												"value": " c2\nc2 ",
+												"start": 1082,
+												"end": 1093
+											}
+										]
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 1102,
+								"end": 1104,
+								"name": "j2"
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "TSEnumDeclaration",
+					"start": 1107,
+					"end": 1151,
+					"id": {
+						"type": "Identifier",
+						"start": 1112,
+						"end": 1114,
+						"name": "K2"
+					},
+					"members": [
+						{
+							"type": "TSEnumMember",
+							"start": 1119,
+							"end": 1121,
+							"id": {
+								"type": "Identifier",
+								"start": 1119,
+								"end": 1121,
+								"name": "L2"
+							}
+						},
+						{
+							"type": "TSEnumMember",
+							"start": 1146,
+							"end": 1148,
+							"id": {
+								"type": "Identifier",
+								"start": 1146,
+								"end": 1148,
+								"name": "M2"
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 1125,
+									"end": 1133
+								},
+								{
+									"type": "Block",
+									"value": " c2\nc2 ",
+									"start": 1134,
+									"end": 1145
+								}
+							]
+						}
+					]
+				},
+				{
+					"type": "ExportNamedDeclaration",
+					"start": 1153,
+					"end": 1197,
+					"exportKind": "value",
+					"declaration": null,
+					"specifiers": [
+						{
+							"type": "ExportSpecifier",
+							"start": 1164,
+							"end": 1166,
+							"local": {
+								"type": "Identifier",
+								"start": 1164,
+								"end": 1166,
+								"name": "b2"
+							},
+							"exported": {
+								"type": "Identifier",
+								"start": 1164,
+								"end": 1166,
+								"name": "b2"
+							},
+							"exportKind": "value"
+						},
+						{
+							"type": "ExportSpecifier",
+							"start": 1191,
+							"end": 1193,
+							"local": {
+								"type": "Identifier",
+								"start": 1191,
+								"end": 1193,
+								"name": "y1"
+							},
+							"exported": {
+								"type": "Identifier",
+								"start": 1191,
+								"end": 1193,
+								"name": "y1"
+							},
+							"exportKind": "value",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 1170,
+									"end": 1178
+								},
+								{
+									"type": "Block",
+									"value": " c2\nc2 ",
+									"start": 1179,
+									"end": 1190
+								}
+							]
+						}
+					],
+					"source": null
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1199,
+					"end": 1246,
+					"id": {
+						"type": "Identifier",
+						"start": 1204,
+						"end": 1206,
+						"name": "N2"
+					},
+					"typeAnnotation": {
+						"type": "TSTupleType",
+						"start": 1209,
+						"end": 1245,
+						"elementTypes": [
+							{
+								"type": "TSTypeReference",
+								"start": 1213,
+								"end": 1215,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1213,
+									"end": 1215,
+									"name": "O2"
+								}
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 1240,
+								"end": 1242,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1240,
+									"end": 1242,
+									"name": "P2"
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 1219,
+										"end": 1227
+									},
+									{
+										"type": "Block",
+										"value": " c2\nc2 ",
+										"start": 1228,
+										"end": 1239
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1248,
+					"end": 1297,
+					"id": {
+						"type": "Identifier",
+						"start": 1253,
+						"end": 1255,
+						"name": "Q2"
+					},
+					"typeAnnotation": {
+						"type": "TSTypeReference",
+						"start": 1258,
+						"end": 1296,
+						"typeName": {
+							"type": "Identifier",
+							"start": 1258,
+							"end": 1260,
+							"name": "R2"
+						},
+						"typeArguments": {
+							"type": "TSTypeParameterInstantiation",
+							"start": 1260,
+							"end": 1296,
+							"params": [
+								{
+									"type": "TSTypeReference",
+									"start": 1264,
+									"end": 1266,
+									"typeName": {
+										"type": "Identifier",
+										"start": 1264,
+										"end": 1266,
+										"name": "S2"
+									}
+								},
+								{
+									"type": "TSTypeReference",
+									"start": 1291,
+									"end": 1293,
+									"typeName": {
+										"type": "Identifier",
+										"start": 1291,
+										"end": 1293,
+										"name": "T2"
+									},
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c1 ",
+											"start": 1270,
+											"end": 1278
+										},
+										{
+											"type": "Block",
+											"value": " c2\nc2 ",
+											"start": 1279,
+											"end": 1290
+										}
+									]
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1299,
+					"end": 1347,
+					"id": {
+						"type": "Identifier",
+						"start": 1304,
+						"end": 1306,
+						"name": "U2"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 1306,
+						"end": 1342,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 1310,
+								"end": 1312,
+								"name": "V2"
+							},
+							{
+								"type": "TSTypeParameter",
+								"start": 1337,
+								"end": 1339,
+								"name": "W2",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 1316,
+										"end": 1324
+									},
+									{
+										"type": "Block",
+										"value": " c2\nc2 ",
+										"start": 1325,
+										"end": 1336
+									}
+								]
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSLiteralType",
+						"start": 1345,
+						"end": 1346,
+						"literal": {
+							"type": "Literal",
+							"start": 1345,
+							"end": 1346,
+							"value": 1,
+							"raw": "1"
+						}
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1406,
+					"end": 1465,
+					"id": {
+						"type": "Identifier",
+						"start": 1411,
+						"end": 1413,
+						"name": "X2"
+					},
+					"typeAnnotation": {
+						"type": "TSTupleType",
+						"start": 1416,
+						"end": 1464,
+						"elementTypes": [
+							{
+								"type": "TSTypeReference",
+								"start": 1420,
+								"end": 1422,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1420,
+									"end": 1422,
+									"name": "Y2"
+								},
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c0",
+										"start": 1424,
+										"end": 1429
+									}
+								]
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 1432,
+								"end": 1434,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1432,
+									"end": 1434,
+									"name": "Z2"
+								}
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 1459,
+								"end": 1461,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1459,
+									"end": 1461,
+									"name": "A3"
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 1438,
+										"end": 1446
+									},
+									{
+										"type": "Block",
+										"value": " c2\nc2 ",
+										"start": 1447,
+										"end": 1458
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The same in a list that a line comment ahead breaks",
+							"start": 1350,
+							"end": 1404
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1467,
+					"end": 1528,
+					"id": {
+						"type": "Identifier",
+						"start": 1472,
+						"end": 1474,
+						"name": "B3"
+					},
+					"typeAnnotation": {
+						"type": "TSTypeReference",
+						"start": 1477,
+						"end": 1527,
+						"typeName": {
+							"type": "Identifier",
+							"start": 1477,
+							"end": 1479,
+							"name": "C3"
+						},
+						"typeArguments": {
+							"type": "TSTypeParameterInstantiation",
+							"start": 1479,
+							"end": 1527,
+							"params": [
+								{
+									"type": "TSTypeReference",
+									"start": 1483,
+									"end": 1485,
+									"typeName": {
+										"type": "Identifier",
+										"start": 1483,
+										"end": 1485,
+										"name": "D3"
+									},
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " c0",
+											"start": 1487,
+											"end": 1492
+										}
+									]
+								},
+								{
+									"type": "TSTypeReference",
+									"start": 1495,
+									"end": 1497,
+									"typeName": {
+										"type": "Identifier",
+										"start": 1495,
+										"end": 1497,
+										"name": "E3"
+									}
+								},
+								{
+									"type": "TSTypeReference",
+									"start": 1522,
+									"end": 1524,
+									"typeName": {
+										"type": "Identifier",
+										"start": 1522,
+										"end": 1524,
+										"name": "F3"
+									},
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c1 ",
+											"start": 1501,
+											"end": 1509
+										},
+										{
+											"type": "Block",
+											"value": " c2\nc2 ",
+											"start": 1510,
+											"end": 1521
+										}
+									]
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1530,
+					"end": 1590,
+					"id": {
+						"type": "Identifier",
+						"start": 1535,
+						"end": 1537,
+						"name": "G3"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 1537,
+						"end": 1585,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 1541,
+								"end": 1543,
+								"name": "H3",
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c0",
+										"start": 1545,
+										"end": 1550
+									}
+								]
+							},
+							{
+								"type": "TSTypeParameter",
+								"start": 1553,
+								"end": 1555,
+								"name": "I3"
+							},
+							{
+								"type": "TSTypeParameter",
+								"start": 1580,
+								"end": 1582,
+								"name": "J3",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 1559,
+										"end": 1567
+									},
+									{
+										"type": "Block",
+										"value": " c2\nc2 ",
+										"start": 1568,
+										"end": 1579
+									}
+								]
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSLiteralType",
+						"start": 1588,
+						"end": 1589,
+						"literal": {
+							"type": "Literal",
+							"start": 1588,
+							"end": 1589,
+							"value": 1,
+							"raw": "1"
+						}
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 1592,
+					"end": 1669,
+					"id": {
+						"type": "Identifier",
+						"start": 1597,
+						"end": 1599,
+						"name": "K3"
+					},
+					"typeAnnotation": {
+						"type": "TSFunctionType",
+						"start": 1602,
+						"end": 1668,
+						"parameters": [
+							{
+								"type": "Identifier",
+								"start": 1606,
+								"end": 1612,
+								"name": "l3",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 1608,
+									"end": 1612,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 1610,
+										"end": 1612,
+										"typeName": {
+											"type": "Identifier",
+											"start": 1610,
+											"end": 1612,
+											"name": "M3"
+										}
+									}
+								},
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c0",
+										"start": 1614,
+										"end": 1619
+									}
+								]
+							},
+							{
+								"type": "Identifier",
+								"start": 1622,
+								"end": 1628,
+								"name": "n3",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 1624,
+									"end": 1628,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 1626,
+										"end": 1628,
+										"typeName": {
+											"type": "Identifier",
+											"start": 1626,
+											"end": 1628,
+											"name": "O3"
+										}
+									}
+								}
+							},
+							{
+								"type": "Identifier",
+								"start": 1653,
+								"end": 1659,
+								"name": "p3",
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 1655,
+									"end": 1659,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 1657,
+										"end": 1659,
+										"typeName": {
+											"type": "Identifier",
+											"start": 1657,
+											"end": 1659,
+											"name": "Q3"
+										}
+									}
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 1632,
+										"end": 1640
+									},
+									{
+										"type": "Block",
+										"value": " c2\nc2 ",
+										"start": 1641,
+										"end": 1652
+									}
+								]
+							}
+						],
+						"typeAnnotation": {
+							"type": "TSTypeAnnotation",
+							"start": 1663,
+							"end": 1668,
+							"typeAnnotation": {
+								"type": "TSTypeReference",
+								"start": 1666,
+								"end": 1668,
+								"typeName": {
+									"type": "Identifier",
+									"start": 1666,
+									"end": 1668,
+									"name": "R3"
+								}
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 1740,
+					"end": 1788,
+					"expression": {
+						"type": "CallExpression",
+						"start": 1740,
+						"end": 1787,
+						"callee": {
+							"type": "Identifier",
+							"start": 1740,
+							"end": 1742,
+							"name": "s3"
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 1746,
+								"end": 1748,
+								"name": "t3"
+							},
+							{
+								"type": "Identifier",
+								"start": 1782,
+								"end": 1784,
+								"name": "u3",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 1752,
+										"end": 1760
+									},
+									{
+										"type": "Block",
+										"value": " c2\nc2 ",
+										"start": 1761,
+										"end": 1772
+									},
+									{
+										"type": "Block",
+										"value": " c3 ",
+										"start": 1773,
+										"end": 1781
+									}
+								]
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A run of three, a block that spans lines first or in the middle",
+							"start": 1672,
+							"end": 1738
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 1790,
+					"end": 1852,
+					"id": {
+						"type": "Identifier",
+						"start": 1799,
+						"end": 1801,
+						"name": "v3"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 1805,
+							"end": 1807,
+							"name": "w3"
+						},
+						{
+							"type": "Identifier",
+							"start": 1844,
+							"end": 1846,
+							"name": "x3",
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1\nc1 ",
+									"start": 1811,
+									"end": 1822
+								},
+								{
+									"type": "Block",
+									"value": " c2\nc2 ",
+									"start": 1823,
+									"end": 1834
+								},
+								{
+									"type": "Block",
+									"value": " c3 ",
+									"start": 1835,
+									"end": 1843
+								}
+							]
+						}
+					],
+					"body": {
+						"type": "BlockStatement",
+						"start": 1850,
+						"end": 1852,
+						"body": []
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1933,
+					"end": 2076,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1939,
+							"end": 2075,
+							"id": {
+								"type": "Identifier",
+								"start": 1939,
+								"end": 1941,
+								"name": "y3"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 1944,
+								"end": 2075,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 1948,
+										"end": 2002,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									},
+									{
+										"type": "Identifier",
+										"start": 2025,
+										"end": 2072,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 2007,
+												"end": 2015
+											},
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 2016,
+												"end": 2024
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The author's blank line ahead of such a run is kept where the list breaks",
+							"start": 1855,
+							"end": 1931
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 2078,
+					"end": 2220,
+					"id": {
+						"type": "Identifier",
+						"start": 2083,
+						"end": 2085,
+						"name": "Z3"
+					},
+					"typeAnnotation": {
+						"type": "TSTupleType",
+						"start": 2088,
+						"end": 2219,
+						"elementTypes": [
+							{
+								"type": "TSTypeReference",
+								"start": 2092,
+								"end": 2146,
+								"typeName": {
+									"type": "Identifier",
+									"start": 2092,
+									"end": 2146,
+									"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								}
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 2169,
+								"end": 2216,
+								"typeName": {
+									"type": "Identifier",
+									"start": 2169,
+									"end": 2216,
+									"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 2151,
+										"end": 2159
+									},
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 2160,
+										"end": 2168
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 2222,
+					"end": 2352,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 2228,
+							"end": 2351,
+							"id": {
+								"type": "Identifier",
+								"start": 2228,
+								"end": 2230,
+								"name": "a4"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 2233,
+								"end": 2351,
+								"elements": [
+									{
+										"type": "Literal",
+										"start": 2237,
+										"end": 2258,
+										"value": 111111111111111110000,
+										"raw": "111111111111111111111"
+									},
+									{
+										"type": "Literal",
+										"start": 2281,
+										"end": 2302,
+										"value": 222222222222222230000,
+										"raw": "222222222222222222222",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 2263,
+												"end": 2271
+											},
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 2272,
+												"end": 2280
+											}
+										]
+									},
+									{
+										"type": "Literal",
+										"start": 2304,
+										"end": 2325,
+										"value": 333333333333333300000,
+										"raw": "333333333333333333333"
+									},
+									{
+										"type": "Literal",
+										"start": 2327,
+										"end": 2348,
+										"value": 444444444444444460000,
+										"raw": "444444444444444444444"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

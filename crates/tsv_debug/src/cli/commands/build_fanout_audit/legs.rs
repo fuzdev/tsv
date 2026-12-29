@@ -697,6 +697,21 @@ pub(super) fn linear_nesting_inputs() -> Vec<Input> {
             LinearNesting,
             ["{", "`${", "a", "}`", "}\n"],
         ),
+        // a list whose comma keeps a comment on its line asks the item's doc what it still holds
+        // at its end: nothing, then a comment out of a stripped pair at every level. The pair closes
+        // behind the nest, since pairs nested in one another scan their closers once a level
+        hand(
+            "linear_ts_comma_line_run",
+            Ts,
+            LinearNesting,
+            ["x = ", "[", "a", ", /* c */\nb]", ";\n"],
+        ),
+        hand(
+            "linear_ts_comma_line_run_held",
+            Ts,
+            LinearNesting,
+            ["x = ", "[", "a", " + (y // c\n), /* d */\nb]", ";\n"],
+        ),
     ]
 }
 

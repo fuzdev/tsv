@@ -59,6 +59,9 @@ use super::chain_share::ChainShareStore;
 pub use super::arena_slot::{
     OneShotDocArena, parked_doc_arena_capacity, with_doc_arena, with_one_shot_doc_arena,
 };
+use crate::hash::FxHashMap;
+use suffix::SuffixWalk;
+
 use super::types::{DocContext, DocText, LineKind, PoolSpan};
 
 /// Index into `DocArena.nodes`.
@@ -586,6 +589,16 @@ pub struct DocArena {
     /// no fixed point of `atomize` and is never marked. Empty until the first `atomize`;
     /// cleared by `reset()`.
     atomized: RefCell<Vec<u64>>,
+    /// Where the suffix walk ended on each doc asked about ([`Self::pending_run_at_end`],
+    /// [`Self::may_hold_run_at_end`]), for a later walk over a doc holding that one to take as
+    /// read: asked of each level of a nest whose inner levels were asked first, it reads each
+    /// node once, not once per enclosing level.
+    ///
+    /// Only the asked root is recorded, which is where a later walk enters the subtree. The
+    /// walk is a function of the doc and of the state it starts from, so an entry answers only
+    /// a walk with nothing queued ahead of the doc. Empty until the first ask; cleared by
+    /// `reset()`.
+    run_ends: RefCell<FxHashMap<DocId, SuffixWalk>>,
     /// Direct-mapped cache for [`Self::text`] statics, carrying two halves per
     /// slot with different lifetimes:
     ///
@@ -839,6 +852,7 @@ impl DocArena {
             #[cfg(debug_assertions)]
             layout_oracle: RefCell::new(Vec::new()),
             atomized: RefCell::new(Vec::new()),
+            run_ends: RefCell::new(FxHashMap::default()),
             static_cache: empty_static_cache(),
             format_gen: Cell::new(1),
             flow_probe: RefCell::new(FlowProbeState::default()),
@@ -895,6 +909,7 @@ impl DocArena {
             #[cfg(debug_assertions)]
             layout_oracle: RefCell::new(Vec::new()),
             atomized: RefCell::new(Vec::new()),
+            run_ends: RefCell::new(FxHashMap::default()),
             static_cache: empty_static_cache(),
             format_gen: Cell::new(1),
             flow_probe: RefCell::new(FlowProbeState::default()),
@@ -922,8 +937,8 @@ impl DocArena {
     /// format function's park reads against `store::ONE_SHOT_PARK_CAP_BYTES`
     /// (`doc::arena::with_one_shot_doc_arena`). Every buffer a [`Self::reset`] keeps is
     /// counted, the static cache's fixed box and the pooled doc buffers' spills included; a
-    /// `SmallVec` still inline counts nothing, and the chain-share table's hashed tier counts
-    /// its buckets, a floor on its allocation. `&mut`, so no borrow flag is read.
+    /// `SmallVec` still inline counts nothing, and the chain-share table's hashed tier and
+    /// the run-end table count their buckets, a floor on their allocation. `&mut`, so no borrow flag is read.
     pub(crate) fn capacity_bytes(&mut self) -> usize {
         fn bytes<T>(buf: &Vec<T>) -> usize {
             buf.capacity() * size_of::<T>()
@@ -955,6 +970,7 @@ impl DocArena {
             + docbuf_spills
             + self.chain_share_store.get_mut().capacity_bytes()
             + bytes(self.atomized.get_mut())
+            + self.run_ends.get_mut().capacity() * size_of::<(DocId, SuffixWalk)>()
             + bytes(self.keyed_group_modes.get_mut())
             + size_of_val(&*self.static_cache)
     }
@@ -962,7 +978,7 @@ impl DocArena {
     /// Reset the arena for reuse on the next document, retaining capacity.
     ///
     /// Clears every backing store (nodes with their layout cells, children, the text
-    /// pool and the atomize marks) but keeps each `Vec`'s allocated capacity, so a
+    /// pool, the atomize marks and the run ends) but keeps each `Vec`'s allocated capacity, so a
     /// driver that formats many files allocates the buffers once and rewinds between
     /// files — the doc-IR analogue of the stores' reuse in the FFI/CLI bindings. Only
     /// the first file (and any that grow past the high-water mark) pays a
@@ -1000,6 +1016,7 @@ impl DocArena {
         #[cfg(debug_assertions)]
         self.layout_oracle.get_mut().clear();
         self.atomized.get_mut().clear();
+        self.run_ends.get_mut().clear();
         #[cfg(feature = "_internal_swallow_check")]
         self.line_comment_ids.get_mut().clear();
         #[cfg(feature = "_internal_comment_check")]

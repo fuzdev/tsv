@@ -1,0 +1,304 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 414,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A block comment ending the comma's line stays there, and the next member goes below",
+			"start": 20,
+			"end": 106
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 123,
+			"end": 130
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 140,
+			"end": 148
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 150,
+			"end": 158
+		},
+		{
+			"type": "Line",
+			"value": " The author's blank line below the comment is kept",
+			"start": 169,
+			"end": 221
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 238,
+			"end": 245
+		},
+		{
+			"type": "Line",
+			"value": " A comment on its own line before the comma leads the next member, and so does the run",
+			"start": 257,
+			"end": 345
+		},
+		{
+			"type": "Line",
+			"value": " behind it",
+			"start": 347,
+			"end": 359
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 378,
+			"end": 386
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 387,
+			"end": 395
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 413,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 404,
+			"body": [
+				{
+					"type": "TSEnumDeclaration",
+					"start": 108,
+					"end": 166,
+					"id": {
+						"type": "Identifier",
+						"start": 113,
+						"end": 114,
+						"name": "A"
+					},
+					"members": [
+						{
+							"type": "TSEnumMember",
+							"start": 119,
+							"end": 121,
+							"id": {
+								"type": "Identifier",
+								"start": 119,
+								"end": 121,
+								"name": "A1"
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c ",
+									"start": 123,
+									"end": 130
+								}
+							]
+						},
+						{
+							"type": "TSEnumMember",
+							"start": 133,
+							"end": 139,
+							"id": {
+								"type": "Identifier",
+								"start": 133,
+								"end": 135,
+								"name": "B1"
+							},
+							"initializer": {
+								"type": "Literal",
+								"start": 138,
+								"end": 139,
+								"value": 1,
+								"raw": "1"
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 140,
+									"end": 148
+								}
+							]
+						},
+						{
+							"type": "TSEnumMember",
+							"start": 161,
+							"end": 163,
+							"id": {
+								"type": "Identifier",
+								"start": 161,
+								"end": 163,
+								"name": "C1"
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 150,
+									"end": 158
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A block comment ending the comma's line stays there, and the next member goes below",
+							"start": 20,
+							"end": 106
+						}
+					]
+				},
+				{
+					"type": "TSEnumDeclaration",
+					"start": 223,
+					"end": 254,
+					"id": {
+						"type": "Identifier",
+						"start": 228,
+						"end": 229,
+						"name": "B"
+					},
+					"members": [
+						{
+							"type": "TSEnumMember",
+							"start": 234,
+							"end": 236,
+							"id": {
+								"type": "Identifier",
+								"start": 234,
+								"end": 236,
+								"name": "A2"
+							},
+							"trailingComments": [
+								{
+									"type": "Block",
+									"value": " c ",
+									"start": 238,
+									"end": 245
+								}
+							]
+						},
+						{
+							"type": "TSEnumMember",
+							"start": 249,
+							"end": 251,
+							"id": {
+								"type": "Identifier",
+								"start": 249,
+								"end": 251,
+								"name": "B2"
+							}
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The author's blank line below the comment is kept",
+							"start": 169,
+							"end": 221
+						}
+					]
+				},
+				{
+					"type": "TSEnumDeclaration",
+					"start": 361,
+					"end": 403,
+					"id": {
+						"type": "Identifier",
+						"start": 366,
+						"end": 367,
+						"name": "C"
+					},
+					"members": [
+						{
+							"type": "TSEnumMember",
+							"start": 372,
+							"end": 374,
+							"id": {
+								"type": "Identifier",
+								"start": 372,
+								"end": 374,
+								"name": "A3"
+							}
+						},
+						{
+							"type": "TSEnumMember",
+							"start": 398,
+							"end": 400,
+							"id": {
+								"type": "Identifier",
+								"start": 398,
+								"end": 400,
+								"name": "B3"
+							},
+							"leadingComments": [
+								{
+									"type": "Block",
+									"value": " c1 ",
+									"start": 378,
+									"end": 386
+								},
+								{
+									"type": "Block",
+									"value": " c2 ",
+									"start": 387,
+									"end": 395
+								}
+							]
+						}
+					],
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A comment on its own line before the comma leads the next member, and so does the run",
+							"start": 257,
+							"end": 345
+						},
+						{
+							"type": "Line",
+							"value": " behind it",
+							"start": 347,
+							"end": 359
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

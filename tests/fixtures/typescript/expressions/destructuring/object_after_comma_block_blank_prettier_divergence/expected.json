@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 800,
+	"end": 786,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -12,15 +12,15 @@
 	"comments": [
 		{
 			"type": "Line",
-			"value": " a block comment behind the comma with a blank line below it: the comment leads the next",
+			"value": " a block comment ending the comma's line with a blank line below it: the comment stays on",
 			"start": 20,
-			"end": 110
+			"end": 111
 		},
 		{
 			"type": "Line",
-			"value": " property and the blank keeps the pattern open",
-			"start": 112,
-			"end": 160
+			"value": " that line and the blank keeps the pattern open",
+			"start": 113,
+			"end": 162
 		},
 		{
 			"type": "Block",
@@ -31,144 +31,152 @@
 		{
 			"type": "Block",
 			"value": " c1 ",
-			"start": 225,
-			"end": 233
+			"start": 223,
+			"end": 231
 		},
 		{
 			"type": "Block",
 			"value": " c2 ",
-			"start": 234,
-			"end": 242
+			"start": 232,
+			"end": 240
 		},
 		{
 			"type": "Block",
 			"value": " c1 ",
-			"start": 271,
-			"end": 279
+			"start": 269,
+			"end": 277
 		},
 		{
 			"type": "Block",
 			"value": " c2 ",
-			"start": 283,
-			"end": 291
+			"start": 279,
+			"end": 287
 		},
 		{
 			"type": "Block",
 			"value": " c1 ",
-			"start": 323,
-			"end": 331
+			"start": 317,
+			"end": 325
 		},
 		{
 			"type": "Block",
 			"value": " c2 ",
-			"start": 335,
-			"end": 343
+			"start": 329,
+			"end": 337
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 372,
-			"end": 379
+			"start": 364,
+			"end": 371
 		},
 		{
 			"type": "Line",
 			"value": " every host prints the pattern the same way",
-			"start": 399,
-			"end": 444
+			"start": 391,
+			"end": 436
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 457,
-			"end": 464
+			"start": 447,
+			"end": 454
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 502,
-			"end": 509
+			"start": 490,
+			"end": 497
 		},
 		{
 			"type": "Line",
 			"value": " an object literal takes the same form",
-			"start": 528,
-			"end": 568
+			"start": 516,
+			"end": 556
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 590,
-			"end": 597
+			"start": 576,
+			"end": 583
 		},
 		{
 			"type": "Line",
 			"value": " no blank line below the comment - the pattern stays on one line",
-			"start": 610,
-			"end": 676
+			"start": 596,
+			"end": 662
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 690,
-			"end": 697
+			"start": 676,
+			"end": 683
 		},
 		{
 			"type": "Line",
 			"value": " an array pattern doesn't open on a blank line",
-			"start": 710,
-			"end": 758
+			"start": 696,
+			"end": 744
 		},
 		{
 			"type": "Block",
 			"value": " c ",
-			"start": 772,
-			"end": 779
+			"start": 758,
+			"end": 765
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 799,
+		"end": 785,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 790,
+			"end": 776,
 			"body": [
 				{
 					"type": "VariableDeclaration",
-					"start": 162,
+					"start": 164,
 					"end": 199,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 168,
+							"start": 170,
 							"end": 198,
 							"id": {
 								"type": "ObjectPattern",
-								"start": 168,
+								"start": 170,
 								"end": 194,
 								"properties": [
 									{
 										"type": "Property",
-										"start": 172,
-										"end": 174,
+										"start": 174,
+										"end": 176,
 										"method": false,
 										"shorthand": true,
 										"computed": false,
 										"key": {
 											"type": "Identifier",
-											"start": 172,
-											"end": 174,
+											"start": 174,
+											"end": 176,
 											"name": "a1"
 										},
 										"value": {
 											"type": "Identifier",
-											"start": 172,
-											"end": 174,
+											"start": 174,
+											"end": 176,
 											"name": "a1"
 										},
-										"kind": "init"
+										"kind": "init",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 178,
+												"end": 185
+											}
+										]
 									},
 									{
 										"type": "Property",
@@ -189,15 +197,7 @@
 											"end": 191,
 											"name": "b1"
 										},
-										"kind": "init",
-										"leadingComments": [
-											{
-												"type": "Block",
-												"value": " c ",
-												"start": 178,
-												"end": 185
-											}
-										]
+										"kind": "init"
 									}
 								]
 							},
@@ -213,31 +213,31 @@
 					"leadingComments": [
 						{
 							"type": "Line",
-							"value": " a block comment behind the comma with a blank line below it: the comment leads the next",
+							"value": " a block comment ending the comma's line with a blank line below it: the comment stays on",
 							"start": 20,
-							"end": 110
+							"end": 111
 						},
 						{
 							"type": "Line",
-							"value": " property and the blank keeps the pattern open",
-							"start": 112,
-							"end": 160
+							"value": " that line and the blank keeps the pattern open",
+							"start": 113,
+							"end": 162
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
 					"start": 201,
-					"end": 256,
+					"end": 254,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
 							"start": 207,
-							"end": 255,
+							"end": 253,
 							"id": {
 								"type": "ObjectPattern",
 								"start": 207,
-								"end": 251,
+								"end": 249,
 								"properties": [
 									{
 										"type": "Property",
@@ -270,40 +270,42 @@
 												"raw": "1"
 											}
 										},
-										"kind": "init"
+										"kind": "init",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 223,
+												"end": 231
+											}
+										]
 									},
 									{
 										"type": "Property",
-										"start": 246,
-										"end": 248,
+										"start": 244,
+										"end": 246,
 										"method": false,
 										"shorthand": true,
 										"computed": false,
 										"key": {
 											"type": "Identifier",
-											"start": 246,
-											"end": 248,
+											"start": 244,
+											"end": 246,
 											"name": "b2"
 										},
 										"value": {
 											"type": "Identifier",
-											"start": 246,
-											"end": 248,
+											"start": 244,
+											"end": 246,
 											"name": "b2"
 										},
 										"kind": "init",
 										"leadingComments": [
 											{
 												"type": "Block",
-												"value": " c1 ",
-												"start": 225,
-												"end": 233
-											},
-											{
-												"type": "Block",
 												"value": " c2 ",
-												"start": 234,
-												"end": 242
+												"start": 232,
+												"end": 240
 											}
 										]
 									}
@@ -311,8 +313,8 @@
 							},
 							"init": {
 								"type": "Identifier",
-								"start": 254,
-								"end": 255,
+								"start": 252,
+								"end": 253,
 								"name": "o"
 							}
 						}
@@ -321,35 +323,35 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 258,
-					"end": 305,
+					"start": 256,
+					"end": 301,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 264,
-							"end": 304,
+							"start": 262,
+							"end": 300,
 							"id": {
 								"type": "ObjectPattern",
-								"start": 264,
-								"end": 300,
+								"start": 262,
+								"end": 296,
 								"properties": [
 									{
 										"type": "Property",
-										"start": 268,
-										"end": 270,
+										"start": 266,
+										"end": 268,
 										"method": false,
 										"shorthand": true,
 										"computed": false,
 										"key": {
 											"type": "Identifier",
-											"start": 268,
-											"end": 270,
+											"start": 266,
+											"end": 268,
 											"name": "a3"
 										},
 										"value": {
 											"type": "Identifier",
-											"start": 268,
-											"end": 270,
+											"start": 266,
+											"end": 268,
 											"name": "a3"
 										},
 										"kind": "init",
@@ -357,28 +359,28 @@
 											{
 												"type": "Block",
 												"value": " c1 ",
-												"start": 271,
-												"end": 279
+												"start": 269,
+												"end": 277
 											}
 										]
 									},
 									{
 										"type": "Property",
-										"start": 295,
-										"end": 297,
+										"start": 291,
+										"end": 293,
 										"method": false,
 										"shorthand": true,
 										"computed": false,
 										"key": {
 											"type": "Identifier",
-											"start": 295,
-											"end": 297,
+											"start": 291,
+											"end": 293,
 											"name": "b3"
 										},
 										"value": {
 											"type": "Identifier",
-											"start": 295,
-											"end": 297,
+											"start": 291,
+											"end": 293,
 											"name": "b3"
 										},
 										"kind": "init",
@@ -386,8 +388,8 @@
 											{
 												"type": "Block",
 												"value": " c2 ",
-												"start": 283,
-												"end": 291
+												"start": 279,
+												"end": 287
 											}
 										]
 									}
@@ -395,8 +397,8 @@
 							},
 							"init": {
 								"type": "Identifier",
-								"start": 303,
-								"end": 304,
+								"start": 299,
+								"end": 300,
 								"name": "o"
 							}
 						}
@@ -405,71 +407,73 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 307,
-					"end": 354,
+					"start": 303,
+					"end": 348,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 313,
-							"end": 353,
+							"start": 309,
+							"end": 347,
 							"id": {
 								"type": "ObjectPattern",
-								"start": 313,
-								"end": 349,
+								"start": 309,
+								"end": 343,
 								"properties": [
 									{
 										"type": "Property",
-										"start": 317,
-										"end": 319,
+										"start": 313,
+										"end": 315,
 										"method": false,
 										"shorthand": true,
 										"computed": false,
 										"key": {
 											"type": "Identifier",
-											"start": 317,
-											"end": 319,
+											"start": 313,
+											"end": 315,
 											"name": "a4"
 										},
 										"value": {
 											"type": "Identifier",
-											"start": 317,
-											"end": 319,
+											"start": 313,
+											"end": 315,
 											"name": "a4"
-										},
-										"kind": "init"
-									},
-									{
-										"type": "Property",
-										"start": 344,
-										"end": 346,
-										"method": false,
-										"shorthand": true,
-										"computed": false,
-										"key": {
-											"type": "Identifier",
-											"start": 344,
-											"end": 346,
-											"name": "b4"
-										},
-										"value": {
-											"type": "Identifier",
-											"start": 344,
-											"end": 346,
-											"name": "b4"
 										},
 										"kind": "init",
-										"leadingComments": [
+										"trailingComments": [
 											{
 												"type": "Block",
 												"value": " c1 ",
-												"start": 323,
-												"end": 331
-											},
+												"start": 317,
+												"end": 325
+											}
+										]
+									},
+									{
+										"type": "Property",
+										"start": 338,
+										"end": 340,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 338,
+											"end": 340,
+											"name": "b4"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 338,
+											"end": 340,
+											"name": "b4"
+										},
+										"kind": "init",
+										"leadingComments": [
 											{
 												"type": "Block",
 												"value": " c2 ",
-												"start": 335,
-												"end": 343
+												"start": 329,
+												"end": 337
 											}
 										]
 									}
@@ -477,8 +481,8 @@
 							},
 							"init": {
 								"type": "Identifier",
-								"start": 352,
-								"end": 353,
+								"start": 346,
+								"end": 347,
 								"name": "o"
 							}
 						}
@@ -487,64 +491,64 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 356,
-					"end": 396,
+					"start": 350,
+					"end": 388,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 362,
-							"end": 395,
+							"start": 356,
+							"end": 387,
 							"id": {
 								"type": "ObjectPattern",
-								"start": 362,
-								"end": 391,
+								"start": 356,
+								"end": 383,
 								"properties": [
 									{
 										"type": "Property",
-										"start": 366,
-										"end": 368,
+										"start": 360,
+										"end": 362,
 										"method": false,
 										"shorthand": true,
 										"computed": false,
 										"key": {
 											"type": "Identifier",
-											"start": 366,
-											"end": 368,
+											"start": 360,
+											"end": 362,
 											"name": "a5"
 										},
 										"value": {
 											"type": "Identifier",
-											"start": 366,
-											"end": 368,
+											"start": 360,
+											"end": 362,
 											"name": "a5"
 										},
-										"kind": "init"
-									},
-									{
-										"type": "RestElement",
-										"start": 383,
-										"end": 388,
-										"argument": {
-											"type": "Identifier",
-											"start": 386,
-											"end": 388,
-											"name": "b5"
-										},
-										"leadingComments": [
+										"kind": "init",
+										"trailingComments": [
 											{
 												"type": "Block",
 												"value": " c ",
-												"start": 372,
-												"end": 379
+												"start": 364,
+												"end": 371
 											}
 										]
+									},
+									{
+										"type": "RestElement",
+										"start": 375,
+										"end": 380,
+										"argument": {
+											"type": "Identifier",
+											"start": 378,
+											"end": 380,
+											"name": "b5"
+										}
 									}
 								]
 							},
 							"init": {
 								"type": "Identifier",
-								"start": 394,
-								"end": 395,
+								"start": 386,
+								"end": 387,
 								"name": "o"
 							}
 						}
@@ -553,74 +557,74 @@
 				},
 				{
 					"type": "ExpressionStatement",
-					"start": 446,
-					"end": 479,
+					"start": 438,
+					"end": 469,
 					"expression": {
 						"type": "AssignmentExpression",
-						"start": 447,
-						"end": 477,
+						"start": 439,
+						"end": 467,
 						"operator": "=",
 						"left": {
 							"type": "ObjectPattern",
-							"start": 447,
-							"end": 473,
+							"start": 439,
+							"end": 463,
 							"properties": [
 								{
 									"type": "Property",
-									"start": 451,
-									"end": 453,
+									"start": 443,
+									"end": 445,
 									"method": false,
 									"shorthand": true,
 									"computed": false,
 									"key": {
 										"type": "Identifier",
-										"start": 451,
-										"end": 453,
+										"start": 443,
+										"end": 445,
 										"name": "a6"
 									},
 									"value": {
 										"type": "Identifier",
-										"start": 451,
-										"end": 453,
+										"start": 443,
+										"end": 445,
 										"name": "a6"
-									},
-									"kind": "init"
-								},
-								{
-									"type": "Property",
-									"start": 468,
-									"end": 470,
-									"method": false,
-									"shorthand": true,
-									"computed": false,
-									"key": {
-										"type": "Identifier",
-										"start": 468,
-										"end": 470,
-										"name": "b6"
-									},
-									"value": {
-										"type": "Identifier",
-										"start": 468,
-										"end": 470,
-										"name": "b6"
 									},
 									"kind": "init",
-									"leadingComments": [
+									"trailingComments": [
 										{
 											"type": "Block",
 											"value": " c ",
-											"start": 457,
-											"end": 464
+											"start": 447,
+											"end": 454
 										}
 									]
+								},
+								{
+									"type": "Property",
+									"start": 458,
+									"end": 460,
+									"method": false,
+									"shorthand": true,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 458,
+										"end": 460,
+										"name": "b6"
+									},
+									"value": {
+										"type": "Identifier",
+										"start": 458,
+										"end": 460,
+										"name": "b6"
+									},
+									"kind": "init"
 								}
 							]
 						},
 						"right": {
 							"type": "Identifier",
-							"start": 476,
-							"end": 477,
+							"start": 466,
+							"end": 467,
 							"name": "o"
 						}
 					},
@@ -628,30 +632,30 @@
 						{
 							"type": "Line",
 							"value": " every host prints the pattern the same way",
-							"start": 399,
-							"end": 444
+							"start": 391,
+							"end": 436
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 481,
-					"end": 525,
+					"start": 471,
+					"end": 513,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 487,
-							"end": 524,
+							"start": 477,
+							"end": 512,
 							"id": {
 								"type": "Identifier",
-								"start": 487,
-								"end": 488,
+								"start": 477,
+								"end": 478,
 								"name": "f"
 							},
 							"init": {
 								"type": "ArrowFunctionExpression",
-								"start": 491,
-								"end": 524,
+								"start": 481,
+								"end": 512,
 								"id": null,
 								"expression": true,
 								"generator": false,
@@ -659,66 +663,66 @@
 								"params": [
 									{
 										"type": "ObjectPattern",
-										"start": 492,
-										"end": 518,
+										"start": 482,
+										"end": 506,
 										"properties": [
 											{
 												"type": "Property",
-												"start": 496,
-												"end": 498,
+												"start": 486,
+												"end": 488,
 												"method": false,
 												"shorthand": true,
 												"computed": false,
 												"key": {
 													"type": "Identifier",
-													"start": 496,
-													"end": 498,
+													"start": 486,
+													"end": 488,
 													"name": "a7"
 												},
 												"value": {
 													"type": "Identifier",
-													"start": 496,
-													"end": 498,
+													"start": 486,
+													"end": 488,
 													"name": "a7"
-												},
-												"kind": "init"
-											},
-											{
-												"type": "Property",
-												"start": 513,
-												"end": 515,
-												"method": false,
-												"shorthand": true,
-												"computed": false,
-												"key": {
-													"type": "Identifier",
-													"start": 513,
-													"end": 515,
-													"name": "b7"
-												},
-												"value": {
-													"type": "Identifier",
-													"start": 513,
-													"end": 515,
-													"name": "b7"
 												},
 												"kind": "init",
-												"leadingComments": [
+												"trailingComments": [
 													{
 														"type": "Block",
 														"value": " c ",
-														"start": 502,
-														"end": 509
+														"start": 490,
+														"end": 497
 													}
 												]
+											},
+											{
+												"type": "Property",
+												"start": 501,
+												"end": 503,
+												"method": false,
+												"shorthand": true,
+												"computed": false,
+												"key": {
+													"type": "Identifier",
+													"start": 501,
+													"end": 503,
+													"name": "b7"
+												},
+												"value": {
+													"type": "Identifier",
+													"start": 501,
+													"end": 503,
+													"name": "b7"
+												},
+												"kind": "init"
 											}
 										]
 									}
 								],
 								"body": {
 									"type": "Literal",
-									"start": 523,
-									"end": 524,
+									"start": 511,
+									"end": 512,
 									"value": 1,
 									"raw": "1"
 								}
@@ -729,73 +733,73 @@
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 570,
-					"end": 607,
+					"start": 558,
+					"end": 593,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 576,
-							"end": 606,
+							"start": 564,
+							"end": 592,
 							"id": {
 								"type": "Identifier",
-								"start": 576,
-								"end": 577,
+								"start": 564,
+								"end": 565,
 								"name": "x"
 							},
 							"init": {
 								"type": "ObjectExpression",
-								"start": 580,
-								"end": 606,
+								"start": 568,
+								"end": 592,
 								"properties": [
 									{
 										"type": "Property",
-										"start": 584,
-										"end": 586,
+										"start": 572,
+										"end": 574,
 										"method": false,
 										"shorthand": true,
 										"computed": false,
 										"key": {
 											"type": "Identifier",
-											"start": 584,
-											"end": 586,
+											"start": 572,
+											"end": 574,
 											"name": "a8"
 										},
 										"value": {
 											"type": "Identifier",
-											"start": 584,
-											"end": 586,
+											"start": 572,
+											"end": 574,
 											"name": "a8"
-										},
-										"kind": "init"
-									},
-									{
-										"type": "Property",
-										"start": 601,
-										"end": 603,
-										"method": false,
-										"shorthand": true,
-										"computed": false,
-										"key": {
-											"type": "Identifier",
-											"start": 601,
-											"end": 603,
-											"name": "b8"
-										},
-										"value": {
-											"type": "Identifier",
-											"start": 601,
-											"end": 603,
-											"name": "b8"
 										},
 										"kind": "init",
-										"leadingComments": [
+										"trailingComments": [
 											{
 												"type": "Block",
 												"value": " c ",
-												"start": 590,
-												"end": 597
+												"start": 576,
+												"end": 583
 											}
 										]
+									},
+									{
+										"type": "Property",
+										"start": 587,
+										"end": 589,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 587,
+											"end": 589,
+											"name": "b8"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 587,
+											"end": 589,
+											"name": "b8"
+										},
+										"kind": "init"
 									}
 								]
 							}
@@ -806,42 +810,42 @@
 						{
 							"type": "Line",
 							"value": " an object literal takes the same form",
-							"start": 528,
-							"end": 568
+							"start": 516,
+							"end": 556
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 678,
-					"end": 707,
+					"start": 664,
+					"end": 693,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 684,
-							"end": 706,
+							"start": 670,
+							"end": 692,
 							"id": {
 								"type": "ObjectPattern",
-								"start": 684,
-								"end": 702,
+								"start": 670,
+								"end": 688,
 								"properties": [
 									{
 										"type": "Property",
-										"start": 686,
-										"end": 688,
+										"start": 672,
+										"end": 674,
 										"method": false,
 										"shorthand": true,
 										"computed": false,
 										"key": {
 											"type": "Identifier",
-											"start": 686,
-											"end": 688,
+											"start": 672,
+											"end": 674,
 											"name": "a9"
 										},
 										"value": {
 											"type": "Identifier",
-											"start": 686,
-											"end": 688,
+											"start": 672,
+											"end": 674,
 											"name": "a9"
 										},
 										"kind": "init",
@@ -849,28 +853,28 @@
 											{
 												"type": "Block",
 												"value": " c ",
-												"start": 690,
-												"end": 697
+												"start": 676,
+												"end": 683
 											}
 										]
 									},
 									{
 										"type": "Property",
-										"start": 698,
-										"end": 700,
+										"start": 684,
+										"end": 686,
 										"method": false,
 										"shorthand": true,
 										"computed": false,
 										"key": {
 											"type": "Identifier",
-											"start": 698,
-											"end": 700,
+											"start": 684,
+											"end": 686,
 											"name": "b9"
 										},
 										"value": {
 											"type": "Identifier",
-											"start": 698,
-											"end": 700,
+											"start": 684,
+											"end": 686,
 											"name": "b9"
 										},
 										"kind": "init"
@@ -879,8 +883,8 @@
 							},
 							"init": {
 								"type": "Identifier",
-								"start": 705,
-								"end": 706,
+								"start": 691,
+								"end": 692,
 								"name": "o"
 							}
 						}
@@ -890,51 +894,51 @@
 						{
 							"type": "Line",
 							"value": " no blank line below the comment - the pattern stays on one line",
-							"start": 610,
-							"end": 676
+							"start": 596,
+							"end": 662
 						}
 					]
 				},
 				{
 					"type": "VariableDeclaration",
-					"start": 760,
-					"end": 789,
+					"start": 746,
+					"end": 775,
 					"declarations": [
 						{
 							"type": "VariableDeclarator",
-							"start": 766,
-							"end": 788,
+							"start": 752,
+							"end": 774,
 							"id": {
 								"type": "ArrayPattern",
-								"start": 766,
-								"end": 784,
+								"start": 752,
+								"end": 770,
 								"elements": [
 									{
 										"type": "Identifier",
-										"start": 767,
-										"end": 770,
+										"start": 753,
+										"end": 756,
 										"name": "a10",
 										"trailingComments": [
 											{
 												"type": "Block",
 												"value": " c ",
-												"start": 772,
-												"end": 779
+												"start": 758,
+												"end": 765
 											}
 										]
 									},
 									{
 										"type": "Identifier",
-										"start": 780,
-										"end": 783,
+										"start": 766,
+										"end": 769,
 										"name": "b10"
 									}
 								]
 							},
 							"init": {
 								"type": "Identifier",
-								"start": 787,
-								"end": 788,
+								"start": 773,
+								"end": 774,
 								"name": "o"
 							}
 						}
@@ -944,8 +948,8 @@
 						{
 							"type": "Line",
 							"value": " an array pattern doesn't open on a blank line",
-							"start": 710,
-							"end": 758
+							"start": 696,
+							"end": 744
 						}
 					]
 				}

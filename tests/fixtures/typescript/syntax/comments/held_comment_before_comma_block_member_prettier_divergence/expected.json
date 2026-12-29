@@ -1,0 +1,248 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 229,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A comment floated past a sequence's pair, with a member behind it: the item may end on the comment",
+			"start": 20,
+			"end": 121
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 147,
+			"end": 152
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 155,
+			"end": 163
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 196,
+			"end": 201
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 204,
+			"end": 212
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 228,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 219,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 123,
+					"end": 169,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 129,
+							"end": 168,
+							"id": {
+								"type": "Identifier",
+								"start": 129,
+								"end": 130,
+								"name": "a"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 133,
+								"end": 168,
+								"elements": [
+									{
+										"type": "MemberExpression",
+										"start": 137,
+										"end": 145,
+										"object": {
+											"type": "SequenceExpression",
+											"start": 138,
+											"end": 142,
+											"expressions": [
+												{
+													"type": "Identifier",
+													"start": 138,
+													"end": 139,
+													"name": "c"
+												},
+												{
+													"type": "Identifier",
+													"start": 141,
+													"end": 142,
+													"name": "d"
+												}
+											]
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 144,
+											"end": 145,
+											"name": "e"
+										},
+										"computed": false,
+										"optional": false,
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c1",
+												"start": 147,
+												"end": 152
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 164,
+										"end": 165,
+										"name": "f",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 155,
+												"end": 163
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A comment floated past a sequence's pair, with a member behind it: the item may end on the comment",
+							"start": 20,
+							"end": 121
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 171,
+					"end": 218,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 177,
+							"end": 217,
+							"id": {
+								"type": "Identifier",
+								"start": 177,
+								"end": 178,
+								"name": "b"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 181,
+								"end": 217,
+								"elements": [
+									{
+										"type": "ChainExpression",
+										"start": 185,
+										"end": 194,
+										"expression": {
+											"type": "MemberExpression",
+											"start": 185,
+											"end": 194,
+											"object": {
+												"type": "SequenceExpression",
+												"start": 186,
+												"end": 190,
+												"expressions": [
+													{
+														"type": "Identifier",
+														"start": 186,
+														"end": 187,
+														"name": "c"
+													},
+													{
+														"type": "Identifier",
+														"start": 189,
+														"end": 190,
+														"name": "d"
+													}
+												]
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 193,
+												"end": 194,
+												"name": "e"
+											},
+											"computed": false,
+											"optional": true
+										},
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c1",
+												"start": 196,
+												"end": 201
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 213,
+										"end": 214,
+										"name": "f",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 204,
+												"end": 212
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

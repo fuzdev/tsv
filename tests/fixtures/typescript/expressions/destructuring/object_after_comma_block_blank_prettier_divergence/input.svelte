@@ -1,55 +1,47 @@
 <script lang="ts">
-	// a block comment behind the comma with a blank line below it: the comment leads the next
-	// property and the blank keeps the pattern open
+	// a block comment ending the comma's line with a blank line below it: the comment stays on
+	// that line and the blank keeps the pattern open
 	const {
-		a1,
-		/* c */
+		a1, /* c */
 
 		b1
 	} = o;
 	const {
-		a2: d2 = 1,
-		/* c1 */ /* c2 */
+		a2: d2 = 1, /* c1 */ /* c2 */
 
 		b2
 	} = o;
 	const {
-		a3 /* c1 */,
-		/* c2 */
+		a3 /* c1 */, /* c2 */
 
 		b3
 	} = o;
 	const {
-		a4,
-		/* c1 */
+		a4, /* c1 */
 
 		/* c2 */ b4
 	} = o;
 	const {
-		a5,
-		/* c */
+		a5, /* c */
 
 		...b5
 	} = o;
 
 	// every host prints the pattern the same way
 	({
-		a6,
-		/* c */
+		a6, /* c */
 
 		b6
 	} = o);
 	const f = ({
-		a7,
-		/* c */
+		a7, /* c */
 
 		b7
 	}) => 1;
 
 	// an object literal takes the same form
 	const x = {
-		a8,
-		/* c */
+		a8, /* c */
 
 		b8
 	};

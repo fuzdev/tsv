@@ -1004,7 +1004,6 @@ impl<'a> Printer<'a> {
 
         for i in 0..count {
             if i > 0 {
-                inner_parts.push(d.text(","));
                 inner_parts.push(d.line());
             }
 
@@ -1039,7 +1038,8 @@ impl<'a> Printer<'a> {
                 force_break = true;
             }
 
-            inner_parts.push(item_doc(i, frozen, gap_start));
+            let item = item_doc(i, frozen, gap_start);
+            inner_parts.push(item);
 
             if has_comments {
                 let item_end = item_span(i).end;
@@ -1060,7 +1060,9 @@ impl<'a> Printer<'a> {
                     ) {
                         inner_parts.push(trailing);
                     }
-                    prev_end = run_end;
+                    prev_end = self
+                        .push_comma_and_line_run(&mut inner_parts, Some(item), run_end, next_start)
+                        .unwrap_or(run_end);
                 } else if let Some(trailing) = self.build_comments_between_filtered_opt(
                     // Last item: trailing comments before `>` (including past a source
                     // comma — trailingComma 'none' emits none, so the comment stays
@@ -1072,6 +1074,8 @@ impl<'a> Printer<'a> {
                 ) {
                     inner_parts.push(trailing);
                 }
+            } else if i + 1 < count {
+                inner_parts.push(d.text(","));
             }
         }
 

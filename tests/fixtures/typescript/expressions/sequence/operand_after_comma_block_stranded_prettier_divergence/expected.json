@@ -1,0 +1,337 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 582,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A block comment ending the comma's line stays there when the sequence breaks, and the",
+			"start": 10,
+			"end": 98
+		},
+		{
+			"type": "Line",
+			"value": " next operand goes below",
+			"start": 100,
+			"end": 126
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 177,
+			"end": 184
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 316,
+			"end": 324
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 326,
+			"end": 334
+		},
+		{
+			"type": "Line",
+			"value": " A sequence a line comment breaks",
+			"start": 419,
+			"end": 454
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 466,
+			"end": 474
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 480,
+			"end": 485
+		},
+		{
+			"type": "Line",
+			"value": " Contrast - a sequence that fits prints on one line",
+			"start": 497,
+			"end": 550
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 559,
+			"end": 566
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 581,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 572,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 128,
+					"end": 266,
+					"expression": {
+						"type": "CallExpression",
+						"start": 128,
+						"end": 265,
+						"callee": {
+							"type": "Identifier",
+							"start": 128,
+							"end": 130,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "SequenceExpression",
+								"start": 135,
+								"end": 261,
+								"expressions": [
+									{
+										"type": "Identifier",
+										"start": 135,
+										"end": 175,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 177,
+												"end": 184
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 187,
+										"end": 227,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+									},
+									{
+										"type": "Identifier",
+										"start": 231,
+										"end": 261,
+										"name": "cccccccccccccccccccccccccccccc"
+									}
+								]
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A block comment ending the comma's line stays there when the sequence breaks, and the",
+							"start": 10,
+							"end": 98
+						},
+						{
+							"type": "Line",
+							"value": " next operand goes below",
+							"start": 100,
+							"end": 126
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 268,
+					"end": 416,
+					"expression": {
+						"type": "CallExpression",
+						"start": 268,
+						"end": 415,
+						"callee": {
+							"type": "Identifier",
+							"start": 268,
+							"end": 270,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "SequenceExpression",
+								"start": 275,
+								"end": 411,
+								"expressions": [
+									{
+										"type": "Identifier",
+										"start": 275,
+										"end": 315,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 316,
+												"end": 324
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 337,
+										"end": 377,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 326,
+												"end": 334
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 381,
+										"end": 411,
+										"name": "cccccccccccccccccccccccccccccc"
+									}
+								]
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 456,
+					"end": 494,
+					"expression": {
+						"type": "CallExpression",
+						"start": 456,
+						"end": 493,
+						"callee": {
+							"type": "Identifier",
+							"start": 456,
+							"end": 458,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "SequenceExpression",
+								"start": 463,
+								"end": 489,
+								"expressions": [
+									{
+										"type": "Identifier",
+										"start": 463,
+										"end": 464,
+										"name": "a",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 466,
+												"end": 474
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 477,
+										"end": 478,
+										"name": "b",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c2",
+												"start": 480,
+												"end": 485
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 488,
+										"end": 489,
+										"name": "c"
+									}
+								]
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A sequence a line comment breaks",
+							"start": 419,
+							"end": 454
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 552,
+					"end": 571,
+					"expression": {
+						"type": "CallExpression",
+						"start": 552,
+						"end": 570,
+						"callee": {
+							"type": "Identifier",
+							"start": 552,
+							"end": 554,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "SequenceExpression",
+								"start": 556,
+								"end": 568,
+								"expressions": [
+									{
+										"type": "Identifier",
+										"start": 556,
+										"end": 557,
+										"name": "a",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 559,
+												"end": 566
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 567,
+										"end": 568,
+										"name": "b"
+									}
+								]
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Contrast - a sequence that fits prints on one line",
+							"start": 497,
+							"end": 550
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}

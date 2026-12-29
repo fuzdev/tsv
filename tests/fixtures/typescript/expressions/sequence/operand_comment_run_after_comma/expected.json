@@ -1,0 +1,561 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 522,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " In a sequence a line comment breaks, a run glued to the next operand leads it whole",
+			"start": 20,
+			"end": 106
+		},
+		{
+			"type": "Line",
+			"value": " c0",
+			"start": 112,
+			"end": 117
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 125,
+			"end": 133
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 134,
+			"end": 142
+		},
+		{
+			"type": "Line",
+			"value": " c0",
+			"start": 152,
+			"end": 157
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 165,
+			"end": 173
+		},
+		{
+			"type": "Block",
+			"value": " c2\nc2 ",
+			"start": 174,
+			"end": 185
+		},
+		{
+			"type": "Line",
+			"value": " c0",
+			"start": 207,
+			"end": 212
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 220,
+			"end": 228
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 229,
+			"end": 237
+		},
+		{
+			"type": "Line",
+			"value": " c0",
+			"start": 252,
+			"end": 257
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 265,
+			"end": 273
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 274,
+			"end": 282
+		},
+		{
+			"type": "Line",
+			"value": " Each side of the comma keeps its own comments",
+			"start": 292,
+			"end": 340
+		},
+		{
+			"type": "Line",
+			"value": " c0",
+			"start": 346,
+			"end": 351
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 356,
+			"end": 364
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 368,
+			"end": 376
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 377,
+			"end": 385
+		},
+		{
+			"type": "Line",
+			"value": " A comment on a line of its own ahead of the run does not split it",
+			"start": 392,
+			"end": 460
+		},
+		{
+			"type": "Line",
+			"value": " c0",
+			"start": 466,
+			"end": 471
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 479,
+			"end": 487
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 490,
+			"end": 498
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 499,
+			"end": 507
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 521,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 512,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 108,
+					"end": 146,
+					"expression": {
+						"type": "SequenceExpression",
+						"start": 109,
+						"end": 144,
+						"expressions": [
+							{
+								"type": "Identifier",
+								"start": 109,
+								"end": 110,
+								"name": "a",
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c0",
+										"start": 112,
+										"end": 117
+									}
+								]
+							},
+							{
+								"type": "Identifier",
+								"start": 120,
+								"end": 121,
+								"name": "b"
+							},
+							{
+								"type": "Identifier",
+								"start": 143,
+								"end": 144,
+								"name": "c",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 125,
+										"end": 133
+									},
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 134,
+										"end": 142
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " In a sequence a line comment breaks, a run glued to the next operand leads it whole",
+							"start": 20,
+							"end": 106
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 148,
+					"end": 189,
+					"expression": {
+						"type": "SequenceExpression",
+						"start": 149,
+						"end": 187,
+						"expressions": [
+							{
+								"type": "Identifier",
+								"start": 149,
+								"end": 150,
+								"name": "d",
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c0",
+										"start": 152,
+										"end": 157
+									}
+								]
+							},
+							{
+								"type": "Identifier",
+								"start": 160,
+								"end": 161,
+								"name": "e"
+							},
+							{
+								"type": "Identifier",
+								"start": 186,
+								"end": 187,
+								"name": "f",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 165,
+										"end": 173
+									},
+									{
+										"type": "Block",
+										"value": " c2\nc2 ",
+										"start": 174,
+										"end": 185
+									}
+								]
+							}
+						]
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 191,
+					"end": 241,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 197,
+							"end": 240,
+							"id": {
+								"type": "Identifier",
+								"start": 197,
+								"end": 198,
+								"name": "g"
+							},
+							"init": {
+								"type": "SequenceExpression",
+								"start": 204,
+								"end": 239,
+								"expressions": [
+									{
+										"type": "Identifier",
+										"start": 204,
+										"end": 205,
+										"name": "h",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c0",
+												"start": 207,
+												"end": 212
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 215,
+										"end": 216,
+										"name": "i"
+									},
+									{
+										"type": "Identifier",
+										"start": 238,
+										"end": 239,
+										"name": "j",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 220,
+												"end": 228
+											},
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 229,
+												"end": 237
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 243,
+					"end": 289,
+					"expression": {
+						"type": "CallExpression",
+						"start": 243,
+						"end": 288,
+						"callee": {
+							"type": "Identifier",
+							"start": 243,
+							"end": 244,
+							"name": "k"
+						},
+						"arguments": [
+							{
+								"type": "SequenceExpression",
+								"start": 249,
+								"end": 284,
+								"expressions": [
+									{
+										"type": "Identifier",
+										"start": 249,
+										"end": 250,
+										"name": "l",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c0",
+												"start": 252,
+												"end": 257
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 260,
+										"end": 261,
+										"name": "m"
+									},
+									{
+										"type": "Identifier",
+										"start": 283,
+										"end": 284,
+										"name": "n",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 265,
+												"end": 273
+											},
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 274,
+												"end": 282
+											}
+										]
+									}
+								]
+							}
+						],
+						"optional": false
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 342,
+					"end": 389,
+					"expression": {
+						"type": "SequenceExpression",
+						"start": 343,
+						"end": 387,
+						"expressions": [
+							{
+								"type": "Identifier",
+								"start": 343,
+								"end": 344,
+								"name": "o",
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c0",
+										"start": 346,
+										"end": 351
+									}
+								]
+							},
+							{
+								"type": "Identifier",
+								"start": 354,
+								"end": 355,
+								"name": "p",
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 356,
+										"end": 364
+									}
+								]
+							},
+							{
+								"type": "Identifier",
+								"start": 386,
+								"end": 387,
+								"name": "q",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 368,
+										"end": 376
+									},
+									{
+										"type": "Block",
+										"value": " c3 ",
+										"start": 377,
+										"end": 385
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Each side of the comma keeps its own comments",
+							"start": 292,
+							"end": 340
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 462,
+					"end": 511,
+					"expression": {
+						"type": "SequenceExpression",
+						"start": 463,
+						"end": 509,
+						"expressions": [
+							{
+								"type": "Identifier",
+								"start": 463,
+								"end": 464,
+								"name": "r",
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " c0",
+										"start": 466,
+										"end": 471
+									}
+								]
+							},
+							{
+								"type": "Identifier",
+								"start": 474,
+								"end": 475,
+								"name": "s"
+							},
+							{
+								"type": "Identifier",
+								"start": 508,
+								"end": 509,
+								"name": "t",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 479,
+										"end": 487
+									},
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 490,
+										"end": 498
+									},
+									{
+										"type": "Block",
+										"value": " c3 ",
+										"start": 499,
+										"end": 507
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A comment on a line of its own ahead of the run does not split it",
+							"start": 392,
+							"end": 460
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

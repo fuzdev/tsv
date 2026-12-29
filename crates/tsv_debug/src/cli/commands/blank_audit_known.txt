@@ -20,8 +20,9 @@
 # deleted, the blank-DROP class every invariant above is blind to.
 #
 # Format: KIND<TAB>SHAPE
-# shapes: 34
+# shapes: 35
 NON-IDEMPOTENT	(⟨⟩/*
+NON-IDEMPOTENT	)⟨⟩␣
 NON-IDEMPOTENT	*/)⟨⟩,
 NON-IDEMPOTENT	*/)⟨⟩␣
 NON-IDEMPOTENT	*/,⟨⟩␣

@@ -1,6 +1,6 @@
 <script lang="ts">
-	// a block comment behind the comma with a blank line below it: the comment leads the next
-	// property and the blank keeps the pattern open
+	// a block comment ending the comma's line with a blank line below it: the comment stays on
+	// that line and the blank keeps the pattern open
 	const {
 		a1 /* c */,
 

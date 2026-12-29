@@ -2021,7 +2021,8 @@ impl<'a> Printer<'a> {
             // A line comment forces the break, which the gap owns. The whole declarator
             // run is wrapped in a `d.indent()` by the caller, so continuation lines need
             // no explicit indent text (empty).
-            self.push_inter_item_line_comment_gap(decl_docs, prev_end, comma_pos, curr_start);
+            let item = decl_docs.last().copied();
+            self.push_inter_item_line_comment_gap(decl_docs, item, prev_end, comma_pos, curr_start);
         } else {
             // Blocks only: a before-comma block trails the previous initializer; the
             // width-based `line` separates; after-comma blocks lead the next
@@ -2030,7 +2031,7 @@ impl<'a> Printer<'a> {
             // block (on the comma's line, newline before the next declarator) trails
             // the comma instead — preserving the author's placement; prettier relocates
             // it before the comma.
-            self.push_before_comma_blocks(decl_docs, prev_end, comma_pos);
+            self.push_inline_block_run(decl_docs, prev_end, comma_pos);
             decl_docs.push(d.text(","));
             self.push_stranded_after_comma_blocks(decl_docs, comma_pos, curr_start);
             decl_docs.push(d.line());

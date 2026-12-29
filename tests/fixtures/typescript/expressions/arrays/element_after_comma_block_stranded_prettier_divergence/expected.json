@@ -1,0 +1,1289 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 2147,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A block comment ending the comma's line stays there when the array breaks, and the",
+			"start": 10,
+			"end": 95
+		},
+		{
+			"type": "Line",
+			"value": " next element goes below",
+			"start": 97,
+			"end": 123
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 183,
+			"end": 190
+		},
+		{
+			"type": "Line",
+			"value": " A run of blocks stays whole, each comment on the author's side of the comma",
+			"start": 278,
+			"end": 356
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 416,
+			"end": 424
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 425,
+			"end": 433
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 577,
+			"end": 585
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 587,
+			"end": 595
+		},
+		{
+			"type": "Line",
+			"value": " Only the comment that ends the comma's line - the one below it leads the next element",
+			"start": 683,
+			"end": 771
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 831,
+			"end": 839
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 842,
+			"end": 850
+		},
+		{
+			"type": "Line",
+			"value": " An array a line comment or a nested array expands",
+			"start": 936,
+			"end": 988
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1012,
+			"end": 1020
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 1031,
+			"end": 1036
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 1073,
+			"end": 1080
+		},
+		{
+			"type": "Line",
+			"value": " The author's blank line below the comment is kept",
+			"start": 1096,
+			"end": 1148
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1172,
+			"end": 1180
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 1192,
+			"end": 1197
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 1270,
+			"end": 1277
+		},
+		{
+			"type": "Line",
+			"value": " Numbers fill their lines, and the comment ends one",
+			"start": 1366,
+			"end": 1419
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1459,
+			"end": 1467
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 1580,
+			"end": 1588
+		},
+		{
+			"type": "Line",
+			"value": " A comment inside a pair the output keeps prints there, and the rule holds",
+			"start": 1602,
+			"end": 1678
+		},
+		{
+			"type": "Line",
+			"value": " c1",
+			"start": 1702,
+			"end": 1707
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 1713,
+			"end": 1721
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 1756,
+			"end": 1764
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 1770,
+			"end": 1778
+		},
+		{
+			"type": "Line",
+			"value": " Contrast - an array that fits prints on one line",
+			"start": 1789,
+			"end": 1840
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 1861,
+			"end": 1868
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 1893,
+			"end": 1900
+		},
+		{
+			"type": "Line",
+			"value": " Contrast - ahead of a hole the comment slides to the next real element",
+			"start": 1907,
+			"end": 1980
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 2046,
+			"end": 2053
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 2146,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 2137,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 125,
+					"end": 275,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 131,
+							"end": 274,
+							"id": {
+								"type": "Identifier",
+								"start": 131,
+								"end": 132,
+								"name": "a"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 135,
+								"end": 274,
+								"elements": [
+									{
+										"type": "Literal",
+										"start": 139,
+										"end": 181,
+										"value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"raw": "'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 183,
+												"end": 190
+											}
+										]
+									},
+									{
+										"type": "Literal",
+										"start": 193,
+										"end": 235,
+										"value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+										"raw": "'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'"
+									},
+									{
+										"type": "Literal",
+										"start": 239,
+										"end": 271,
+										"value": "cccccccccccccccccccccccccccccc",
+										"raw": "'cccccccccccccccccccccccccccccc'"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A block comment ending the comma's line stays there when the array breaks, and the",
+							"start": 10,
+							"end": 95
+						},
+						{
+							"type": "Line",
+							"value": " next element goes below",
+							"start": 97,
+							"end": 123
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 358,
+					"end": 518,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 364,
+							"end": 517,
+							"id": {
+								"type": "Identifier",
+								"start": 364,
+								"end": 365,
+								"name": "b"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 368,
+								"end": 517,
+								"elements": [
+									{
+										"type": "Literal",
+										"start": 372,
+										"end": 414,
+										"value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"raw": "'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 416,
+												"end": 424
+											}
+										]
+									},
+									{
+										"type": "Literal",
+										"start": 436,
+										"end": 478,
+										"value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+										"raw": "'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 425,
+												"end": 433
+											}
+										]
+									},
+									{
+										"type": "Literal",
+										"start": 482,
+										"end": 514,
+										"value": "cccccccccccccccccccccccccccccc",
+										"raw": "'cccccccccccccccccccccccccccccc'"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A run of blocks stays whole, each comment on the author's side of the comma",
+							"start": 278,
+							"end": 356
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 520,
+					"end": 680,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 526,
+							"end": 679,
+							"id": {
+								"type": "Identifier",
+								"start": 526,
+								"end": 527,
+								"name": "c"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 530,
+								"end": 679,
+								"elements": [
+									{
+										"type": "Literal",
+										"start": 534,
+										"end": 576,
+										"value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"raw": "'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 577,
+												"end": 585
+											}
+										]
+									},
+									{
+										"type": "Literal",
+										"start": 598,
+										"end": 640,
+										"value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+										"raw": "'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 587,
+												"end": 595
+											}
+										]
+									},
+									{
+										"type": "Literal",
+										"start": 644,
+										"end": 676,
+										"value": "cccccccccccccccccccccccccccccc",
+										"raw": "'cccccccccccccccccccccccccccccc'"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 773,
+					"end": 933,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 779,
+							"end": 932,
+							"id": {
+								"type": "Identifier",
+								"start": 779,
+								"end": 780,
+								"name": "d"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 783,
+								"end": 932,
+								"elements": [
+									{
+										"type": "Literal",
+										"start": 787,
+										"end": 829,
+										"value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"raw": "'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 831,
+												"end": 839
+											}
+										]
+									},
+									{
+										"type": "Literal",
+										"start": 851,
+										"end": 893,
+										"value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+										"raw": "'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 842,
+												"end": 850
+											}
+										]
+									},
+									{
+										"type": "Literal",
+										"start": 897,
+										"end": 929,
+										"value": "cccccccccccccccccccccccccccccc",
+										"raw": "'cccccccccccccccccccccccccccccc'"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Only the comment that ends the comma's line - the one below it leads the next element",
+							"start": 683,
+							"end": 771
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 990,
+					"end": 1049,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 996,
+							"end": 1048,
+							"id": {
+								"type": "Identifier",
+								"start": 996,
+								"end": 997,
+								"name": "e"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 1000,
+								"end": 1048,
+								"elements": [
+									{
+										"type": "Literal",
+										"start": 1004,
+										"end": 1010,
+										"value": "aaaa",
+										"raw": "'aaaa'",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 1012,
+												"end": 1020
+											}
+										]
+									},
+									{
+										"type": "Literal",
+										"start": 1023,
+										"end": 1029,
+										"value": "bbbb",
+										"raw": "'bbbb'",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c2",
+												"start": 1031,
+												"end": 1036
+											}
+										]
+									},
+									{
+										"type": "Literal",
+										"start": 1039,
+										"end": 1045,
+										"value": "cccc",
+										"raw": "'cccc'"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " An array a line comment or a nested array expands",
+							"start": 936,
+							"end": 988
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1051,
+					"end": 1093,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1057,
+							"end": 1092,
+							"id": {
+								"type": "Identifier",
+								"start": 1057,
+								"end": 1058,
+								"name": "f"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 1061,
+								"end": 1092,
+								"elements": [
+									{
+										"type": "ArrayExpression",
+										"start": 1065,
+										"end": 1071,
+										"elements": [
+											{
+												"type": "Literal",
+												"start": 1066,
+												"end": 1067,
+												"value": 1,
+												"raw": "1"
+											},
+											{
+												"type": "Literal",
+												"start": 1069,
+												"end": 1070,
+												"value": 2,
+												"raw": "2"
+											}
+										],
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 1073,
+												"end": 1080
+											}
+										]
+									},
+									{
+										"type": "ArrayExpression",
+										"start": 1083,
+										"end": 1089,
+										"elements": [
+											{
+												"type": "Literal",
+												"start": 1084,
+												"end": 1085,
+												"value": 3,
+												"raw": "3"
+											},
+											{
+												"type": "Literal",
+												"start": 1087,
+												"end": 1088,
+												"value": 4,
+												"raw": "4"
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1150,
+					"end": 1210,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1156,
+							"end": 1209,
+							"id": {
+								"type": "Identifier",
+								"start": 1156,
+								"end": 1157,
+								"name": "g"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 1160,
+								"end": 1209,
+								"elements": [
+									{
+										"type": "Literal",
+										"start": 1164,
+										"end": 1170,
+										"value": "aaaa",
+										"raw": "'aaaa'",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 1172,
+												"end": 1180
+											}
+										]
+									},
+									{
+										"type": "Literal",
+										"start": 1184,
+										"end": 1190,
+										"value": "bbbb",
+										"raw": "'bbbb'",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c2",
+												"start": 1192,
+												"end": 1197
+											}
+										]
+									},
+									{
+										"type": "Literal",
+										"start": 1200,
+										"end": 1206,
+										"value": "cccc",
+										"raw": "'cccc'"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " The author's blank line below the comment is kept",
+							"start": 1096,
+							"end": 1148
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1212,
+					"end": 1363,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1218,
+							"end": 1362,
+							"id": {
+								"type": "Identifier",
+								"start": 1218,
+								"end": 1219,
+								"name": "h"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 1222,
+								"end": 1362,
+								"elements": [
+									{
+										"type": "Literal",
+										"start": 1226,
+										"end": 1268,
+										"value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"raw": "'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 1270,
+												"end": 1277
+											}
+										]
+									},
+									{
+										"type": "Literal",
+										"start": 1281,
+										"end": 1323,
+										"value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+										"raw": "'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'"
+									},
+									{
+										"type": "Literal",
+										"start": 1327,
+										"end": 1359,
+										"value": "cccccccccccccccccccccccccccccc",
+										"raw": "'cccccccccccccccccccccccccccccc'"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1421,
+					"end": 1599,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1427,
+							"end": 1598,
+							"id": {
+								"type": "Identifier",
+								"start": 1427,
+								"end": 1428,
+								"name": "i"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 1431,
+								"end": 1598,
+								"elements": [
+									{
+										"type": "Literal",
+										"start": 1435,
+										"end": 1439,
+										"value": 1000,
+										"raw": "1000"
+									},
+									{
+										"type": "Literal",
+										"start": 1441,
+										"end": 1445,
+										"value": 1001,
+										"raw": "1001"
+									},
+									{
+										"type": "Literal",
+										"start": 1447,
+										"end": 1451,
+										"value": 1002,
+										"raw": "1002"
+									},
+									{
+										"type": "Literal",
+										"start": 1453,
+										"end": 1457,
+										"value": 1003,
+										"raw": "1003",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 1459,
+												"end": 1467
+											}
+										]
+									},
+									{
+										"type": "Literal",
+										"start": 1470,
+										"end": 1474,
+										"value": 1004,
+										"raw": "1004"
+									},
+									{
+										"type": "Literal",
+										"start": 1476,
+										"end": 1480,
+										"value": 1005,
+										"raw": "1005"
+									},
+									{
+										"type": "Literal",
+										"start": 1482,
+										"end": 1486,
+										"value": 1006,
+										"raw": "1006"
+									},
+									{
+										"type": "Literal",
+										"start": 1488,
+										"end": 1492,
+										"value": 1007,
+										"raw": "1007"
+									},
+									{
+										"type": "Literal",
+										"start": 1494,
+										"end": 1498,
+										"value": 1008,
+										"raw": "1008"
+									},
+									{
+										"type": "Literal",
+										"start": 1500,
+										"end": 1504,
+										"value": 1009,
+										"raw": "1009"
+									},
+									{
+										"type": "Literal",
+										"start": 1506,
+										"end": 1510,
+										"value": 1010,
+										"raw": "1010"
+									},
+									{
+										"type": "Literal",
+										"start": 1512,
+										"end": 1516,
+										"value": 1011,
+										"raw": "1011"
+									},
+									{
+										"type": "Literal",
+										"start": 1518,
+										"end": 1522,
+										"value": 1012,
+										"raw": "1012"
+									},
+									{
+										"type": "Literal",
+										"start": 1524,
+										"end": 1528,
+										"value": 1013,
+										"raw": "1013"
+									},
+									{
+										"type": "Literal",
+										"start": 1530,
+										"end": 1534,
+										"value": 1014,
+										"raw": "1014"
+									},
+									{
+										"type": "Literal",
+										"start": 1536,
+										"end": 1540,
+										"value": 1015,
+										"raw": "1015"
+									},
+									{
+										"type": "Literal",
+										"start": 1542,
+										"end": 1546,
+										"value": 1016,
+										"raw": "1016"
+									},
+									{
+										"type": "Literal",
+										"start": 1548,
+										"end": 1552,
+										"value": 1017,
+										"raw": "1017"
+									},
+									{
+										"type": "Literal",
+										"start": 1554,
+										"end": 1558,
+										"value": 1018,
+										"raw": "1018"
+									},
+									{
+										"type": "Literal",
+										"start": 1560,
+										"end": 1564,
+										"value": 1019,
+										"raw": "1019"
+									},
+									{
+										"type": "Literal",
+										"start": 1568,
+										"end": 1572,
+										"value": 1020,
+										"raw": "1020"
+									},
+									{
+										"type": "Literal",
+										"start": 1574,
+										"end": 1578,
+										"value": 1021,
+										"raw": "1021",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 1580,
+												"end": 1588
+											}
+										]
+									},
+									{
+										"type": "Literal",
+										"start": 1591,
+										"end": 1595,
+										"value": 1022,
+										"raw": "1022"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Numbers fill their lines, and the comment ends one",
+							"start": 1366,
+							"end": 1419
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1680,
+					"end": 1729,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1686,
+							"end": 1728,
+							"id": {
+								"type": "Identifier",
+								"start": 1686,
+								"end": 1687,
+								"name": "m"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 1690,
+								"end": 1728,
+								"elements": [
+									{
+										"type": "CallExpression",
+										"start": 1694,
+										"end": 1711,
+										"callee": {
+											"type": "Identifier",
+											"start": 1694,
+											"end": 1695,
+											"name": "f"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 1700,
+												"end": 1701,
+												"name": "a",
+												"trailingComments": [
+													{
+														"type": "Line",
+														"value": " c1",
+														"start": 1702,
+														"end": 1707
+													}
+												]
+											}
+										],
+										"optional": false,
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 1713,
+												"end": 1721
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 1724,
+										"end": 1725,
+										"name": "b"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A comment inside a pair the output keeps prints there, and the rule holds",
+							"start": 1602,
+							"end": 1678
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1731,
+					"end": 1786,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1737,
+							"end": 1785,
+							"id": {
+								"type": "Identifier",
+								"start": 1737,
+								"end": 1738,
+								"name": "n"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 1741,
+								"end": 1785,
+								"elements": [
+									{
+										"type": "CallExpression",
+										"start": 1745,
+										"end": 1768,
+										"callee": {
+											"type": "Identifier",
+											"start": 1745,
+											"end": 1746,
+											"name": "f"
+										},
+										"arguments": [
+											{
+												"type": "Identifier",
+												"start": 1751,
+												"end": 1752,
+												"name": "a"
+											}
+										],
+										"optional": false
+									},
+									{
+										"type": "Identifier",
+										"start": 1781,
+										"end": 1782,
+										"name": "b",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 1756,
+												"end": 1764
+											},
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 1770,
+												"end": 1778
+											}
+										]
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1842,
+					"end": 1877,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1848,
+							"end": 1876,
+							"id": {
+								"type": "Identifier",
+								"start": 1848,
+								"end": 1849,
+								"name": "j"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 1852,
+								"end": 1876,
+								"elements": [
+									{
+										"type": "Literal",
+										"start": 1853,
+										"end": 1859,
+										"value": "aaaa",
+										"raw": "'aaaa'",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 1861,
+												"end": 1868
+											}
+										]
+									},
+									{
+										"type": "Literal",
+										"start": 1869,
+										"end": 1875,
+										"value": "bbbb",
+										"raw": "'bbbb'"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Contrast - an array that fits prints on one line",
+							"start": 1789,
+							"end": 1840
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1879,
+					"end": 1904,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1885,
+							"end": 1903,
+							"id": {
+								"type": "Identifier",
+								"start": 1885,
+								"end": 1886,
+								"name": "k"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 1889,
+								"end": 1903,
+								"elements": [
+									{
+										"type": "Literal",
+										"start": 1890,
+										"end": 1891,
+										"value": 1,
+										"raw": "1",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 1893,
+												"end": 1900
+											}
+										]
+									},
+									{
+										"type": "Literal",
+										"start": 1901,
+										"end": 1902,
+										"value": 2,
+										"raw": "2"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 1982,
+					"end": 2136,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 1988,
+							"end": 2135,
+							"id": {
+								"type": "Identifier",
+								"start": 1988,
+								"end": 1989,
+								"name": "l"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 1992,
+								"end": 2135,
+								"elements": [
+									{
+										"type": "Literal",
+										"start": 1996,
+										"end": 2038,
+										"value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"raw": "'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'"
+									},
+									null,
+									{
+										"type": "Literal",
+										"start": 2054,
+										"end": 2096,
+										"value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+										"raw": "'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 2046,
+												"end": 2053
+											}
+										]
+									},
+									{
+										"type": "Literal",
+										"start": 2100,
+										"end": 2132,
+										"value": "cccccccccccccccccccccccccccccc",
+										"raw": "'cccccccccccccccccccccccccccccc'"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Contrast - ahead of a hole the comment slides to the next real element",
+							"start": 1907,
+							"end": 1980
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}

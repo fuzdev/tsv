@@ -550,8 +550,9 @@ rather than re-derived per emitter — the three
 [declaration head→body entries](./conformance_prettier_ts_comments.md#comment-relocation)
 catalog what prettier does instead. A **list** gap
 is governed by ordinary blank-line preservation instead — a blank between two list items is
-authoring tsv keeps, so an array element's leading comment preserves it
-([arrays/end_of_line_block_comment](../tests/fixtures/typescript/expressions/arrays/end_of_line_block_comment_prettier_divergence/)).
+authoring tsv keeps, so the blank below a comment ending an array element's comma line
+survives
+([arrays/element_after_comma_block_stranded](../tests/fixtures/typescript/expressions/arrays/element_after_comma_block_stranded_prettier_divergence/)).
 The printer names the split as the two leading-run modes `AdjacentValueGap` and `Adjacent`.
 
 Distinct from all of the above: a comment prettier **relocates** across the gap (`enum`

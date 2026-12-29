@@ -603,6 +603,9 @@ impl<'a> Printer<'a> {
         // Where the first item's gap opens, per the delimited-list anchor convention.
         let list_start = brace_start + 1;
         let mut prev_end = list_start;
+        // Whether the list keeps an author blank that stands ahead of the previous item's
+        // comma, where the run claimed past that comma hides it from the next gap's scan.
+        let mut prev_blank = false;
         // The Rule A gap anchors, in the shared closure form `list_item_frozen` takes.
         let item_span = |j: usize| get_span(&items[j]);
         // Block comment trailing the LAST item after its source comma — preserved past
@@ -622,6 +625,7 @@ impl<'a> Printer<'a> {
             // `prev_end` is advanced past it below — so the separator emitted after the
             // loop body has to read it from here, not from the already-moved cursor.
             let gap_start = prev_end;
+            let blank_ahead_of_comma = prev_blank;
 
             // Leading block comments before this item (after prev comma or `{`)
             for comment in self.comments_to_emit_between(prev_end, item_start) {
@@ -646,7 +650,14 @@ impl<'a> Printer<'a> {
 
             if !is_last {
                 let next_start = get_span(&items[i + 1]).start;
-                prev_end = self.push_item_trailing_run(&mut item_parts, item_end, next_start);
+                let run_end = self.push_item_trailing_run(&mut item_parts, item_end, next_start);
+                // No item doc: a specifier and an attribute hold no expression or type, so no
+                // comment waits in one.
+                let comma_line_end =
+                    self.push_comma_and_line_run(&mut item_parts, None, run_end, next_start);
+                prev_blank = comma_line_end.is_some()
+                    && item_gap_blank(run_end, self.find_list_comma(run_end, next_start));
+                prev_end = comma_line_end.unwrap_or(run_end);
             } else {
                 // Split the last item's trailing block comments around a source comma:
                 // before-comma stay with the item; after-comma are preserved below, past
@@ -660,7 +671,7 @@ impl<'a> Printer<'a> {
             }
 
             if i > 0 {
-                if item_gap_blank(gap_start, item_start) {
+                if blank_ahead_of_comma || item_gap_blank(gap_start, item_start) {
                     inner_parts.push(d.literalline());
                     inner_parts.push(d.hardline());
                 } else {
@@ -668,9 +679,6 @@ impl<'a> Printer<'a> {
                 }
             }
             inner_parts.push(d.concat(&item_parts));
-            if !is_last {
-                inner_parts.push(d.text(","));
-            }
         }
 
         // No trailing comma when the list breaks (trailingComma: 'none').
@@ -738,6 +746,8 @@ impl<'a> Printer<'a> {
         // Where the first item's gap opens, per the delimited-list anchor convention.
         let list_start = brace_start + 1;
         let mut prev_end: u32 = list_start;
+        // See the width layout's twin ([`Self::build_softline_comma_list`]).
+        let mut prev_blank = false;
         // The Rule A gap anchors, in the shared closure form `list_item_frozen` takes.
         let item_span = |j: usize| get_span(&items[j]);
 
@@ -763,7 +773,9 @@ impl<'a> Printer<'a> {
             match blanks {
                 CommaListBlanks::Object => {
                     if !is_first {
-                        self.push_item_blank_separator(&mut parts, prev_end, item_start);
+                        self.push_item_blank_separator(
+                            &mut parts, prev_blank, prev_end, item_start,
+                        );
                     }
                     self.push_leading_comments_before(&mut parts, &comments, item_start);
                 }
@@ -794,16 +806,18 @@ impl<'a> Printer<'a> {
             let item_end = span.end;
             if !is_last {
                 let next_start = get_span(&items[i + 1]).start;
-                let trailing = self.collect_trailing_comments(item_end, next_start, false);
+                // No item doc: no comment waits in a specifier or an attribute.
+                let trailing = self.collect_trailing_comments(None, item_end, next_start, false);
                 self.push_element_comma_trailing(&mut parts, &trailing, Some(d.text(",")));
                 prev_end = trailing.end_pos;
+                prev_blank = trailing.blank_ahead_of_comma;
             } else {
                 // Last item: the same contract with NO separator (`None`), since no trailing
                 // comma is emitted (trailingComma: 'none') — so same-line block comments
                 // hug the item (`a /* c */`) and same-line line comments defer after it
                 // (`a // comment`), both through the shared emitter rather than a second
                 // spelling of the same-line walk.
-                let trailing = self.collect_trailing_comments(item_end, end_boundary, true);
+                let trailing = self.collect_trailing_comments(None, item_end, end_boundary, true);
                 self.push_element_comma_trailing(&mut parts, &trailing, None);
 
                 // What the run did not claim is own-line, and is this container's trailing

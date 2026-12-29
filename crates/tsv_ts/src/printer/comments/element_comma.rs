@@ -3,13 +3,13 @@
 // The single source of the `trailingComma: 'none'` comment-position contract for
 // element lists: block comments before the comma stay before it, a block comment
 // after the comma is preserved after it — on the last element (whose comma isn't
-// emitted) and ahead of a line comment in the same trailing run (`after_comma`,
-// below) — and line comments go after the comma via `line_suffix` (zero width). Prettier relocates
-// every one of those blocks before the comma; see conformance_prettier_ts_comments.md
-// §Comment relocation. Shared by the object-literal, object/array
-// destructuring-pattern, import/export specifier and enum-member loops so the
-// ordering can't drift between them. (The array literal answers the same rule
-// through its own paired trailing/leading predicate — holes and the fill path don't
+// emitted), ahead of a line comment in the same trailing run, and where the block ends
+// the comma's own line (`after_comma`, below) — and line comments go after the comma via
+// `line_suffix` (zero width). Prettier relocates every one of those blocks before the
+// comma; see conformance_prettier_ts_comments.md §Comment relocation. Shared by the
+// object-literal, object/array destructuring-pattern, import/export specifier and
+// enum-member loops so the ordering can't drift between them. (The array literal answers
+// the same rule through its own paired trailing/leading predicate — holes and the fill path don't
 // fit this collector's shape. Its comma arm is [`block_is_before_comma`], shared with
 // this collector's classifier, and a run behind a stripped-paren interior renders
 // through the same [`Printer::push_element_share_and_run`]; the block's ORDER past the
@@ -26,6 +26,7 @@
 
 use super::{CommentVec, Printer, ShareSite};
 use crate::ast::AstView;
+use crate::lexer::{is_es_line_terminator, is_es_whitespace};
 use smallvec::SmallVec;
 use tsv_lang::Comment;
 use tsv_lang::Span;
@@ -98,11 +99,12 @@ pub(in crate::printer) struct TrailingComments<'a> {
     /// position and the whole run trails the element together (prettier relocates an
     /// after-comma block before the comma; see conformance_prettier_ts_comments.md).
     before_comma: SmallVec<[&'a Comment; 2]>,
-    /// Block comments the author wrote **after** the comma that stay with this element
-    /// rather than leading the next one: the ones the run's line comment follows
-    /// (`a, /* c1 */ // c2`). The line comment defers through `line_suffix`, so a block
-    /// left to lead the next element would render *after* it — the pair comes out
-    /// reordered, and in the pattern builders (which resume their leading scan past this
+    /// Block comments the author wrote **after** the comma that stay on its line rather than
+    /// leading the next element. Two kinds do: a run whose last block ends the comma's line
+    /// (`a, /* c */⏎b`, [`Printer::comma_line_run_end`]), and the blocks the run's line
+    /// comment follows (`a, /* c1 */ // c2`). In the second, the line comment defers
+    /// through `line_suffix`, so a block left to lead the next element would render *after*
+    /// it — the pair comes out reordered, and in the pattern builders (which resume their leading scan past this
     /// run) it was skipped by both emitters and DROPPED outright. Emitted between the
     /// comma and the line suffix, which is exactly where it was written. Same rule, same
     /// reason as `Printer::push_trailing_comments_in_range`'s deferred-run block.
@@ -128,6 +130,12 @@ pub(in crate::printer) struct TrailingComments<'a> {
     pub(in crate::printer) leads_next: SmallVec<[&'a Comment; 2]>,
     /// Position after all trailing comments (for updating prev_end)
     pub(in crate::printer) end_pos: u32,
+    /// Whether the author left a blank line between the element and a comma whose line run
+    /// this element claimed (`a⏎⏎, /* c */⏎b`). `end_pos` is past that blank, so a list on
+    /// prettier's `isNextLineEmpty` rule, which sees a blank ahead of the comma, hands this to
+    /// [`Printer::push_item_blank_separator`] and keeps the blank below the comment. The
+    /// array family measures past the comma and does not.
+    pub(in crate::printer) blank_ahead_of_comma: bool,
 }
 
 impl TrailingComments<'_> {
@@ -267,6 +275,119 @@ impl<'a> Printer<'a> {
         run_end
     }
 
+    /// Where the block run the author left on a separator comma's line ends — `None` when the
+    /// gap holds none, and what follows the comma leads the next item.
+    ///
+    /// **One rule for every comma list**: a block after the comma with its line ending there
+    /// (`x, /* c */⏎y`) stays on the comma's line, and the next item goes below it when the
+    /// list breaks. A list that fits prints on one line, where the comment stands between the
+    /// two either way. Prettier moves the comment before the comma
+    /// (conformance_prettier_ts_comments.md §Comment relocation).
+    ///
+    /// The run is a prefix of what follows the comma, and ends at the first block with a
+    /// newline after it; a newline inside a multi-line block does not end it
+    /// (`x, /* a⏎a */ /* b */⏎y`). What it declines:
+    ///
+    /// - a run whose last block is glued to the next item (`x, /* a */ /* b */ y`), which
+    ///   leads that item whole;
+    /// - a run ending in a `//` (`x, /* a */ // b`), whose blocks follow the line comment's
+    ///   own rule in each list;
+    /// - any run behind a comment that leads the next item — one on a line of its own before
+    ///   the comma (`x⏎/* a */, /* b */⏎y`), since the run would jump ahead of it;
+    /// - a gap holding an elision (`[x, /* a */⏎, y]`), where a comment slides forward past
+    ///   the hole to the next real element;
+    /// - any run behind an item whose doc may still hold a comment back when it ends — one from
+    ///   a pair the output drops (`x + (a // c⏎), /* d */⏎y`) waits for the line's end, and the
+    ///   run would print ahead of it.
+    ///
+    /// `item` is the previous item's doc, which alone knows what it may hold back
+    /// (`DocArena::may_hold_run_at_end`). The answer is static, so it declines wherever some
+    /// layout could hold the comment, and that takes in an item that prints it on a line of its
+    /// own (`f(x + (a // c⏎)), /* d */⏎y`, where the call breaks around `// c`): the run leads
+    /// the next item there too. Written without the dropped pair
+    /// (`f(⏎x + a // c⏎), /* d */⏎y`), the same comment is not held and the run stays. A pair the
+    /// output keeps prints its own `//` inside and closes on a `DocArena::line_suffix_boundary`,
+    /// which this reads as flushed (`(A | B // c⏎)[], /* d */⏎C`). Nor is anything held past a
+    /// multi-line block ahead of the comma ([`Self::multiline_block_ends_at_comma`]).
+    /// `None` only where the item can hold no comment or the answer cannot change what the
+    /// caller reads.
+    ///
+    /// `item_end` is the previous item's end, or anywhere up to the end of the trailing run
+    /// already claimed for it. A list that prints every block ahead of the comma on the
+    /// item's line, own-line ones included, has claimed the whole of that side and passes the
+    /// comma: nothing before it leads the next item there. Not where a `//` is ahead of the
+    /// comma, which would comment out the comma and the run.
+    pub(in crate::printer) fn comma_line_run_end(
+        &self,
+        item: Option<DocId>,
+        item_end: u32,
+        comma_pos: u32,
+        next_start: u32,
+    ) -> Option<u32> {
+        let run_end = self
+            .comments_to_emit_between(item_end, next_start)
+            .take_while(|c| {
+                c.is_block
+                    && self.comment_follows_content_on_its_line(c)
+                    && (c.span.start < comma_pos || self.comment_on_comma_line(comma_pos, c))
+            })
+            .find(|c| c.span.start > comma_pos && !self.comment_hugs_next(c))
+            .map(|c| c.span.end)?;
+        let declined = self
+            .find_comma_in_range(comma_pos + 1, next_start)
+            .is_some()
+            || item.is_some_and(|item| {
+                self.d().may_hold_run_at_end(item, self.source)
+                    && !self.multiline_block_ends_at_comma(comma_pos)
+            });
+        (!declined).then_some(run_end)
+    }
+
+    /// Whether the block run written right ahead of the comma at `comma_pos` holds a multi-line
+    /// block. It prints ahead of the comma, and its newlines flush whatever the item before it
+    /// holds back, so nothing is held at the comma. Read back from the comma because a caller
+    /// may have claimed that side of the gap already; the item's own doc answers for a block
+    /// printed inside it. The run then stays behind an item the doc alone reads as holding a
+    /// comment it prints inside (`f(x + (a // c⏎)) /* d⏎d */, /* e */⏎y`).
+    fn multiline_block_ends_at_comma(&self, comma_pos: u32) -> bool {
+        let mut pos = comma_pos;
+        loop {
+            let ahead = Span::new(0, pos).text(self.source);
+            let trimmed = ahead
+                .trim_end_matches(|c| is_es_whitespace(c) || is_es_line_terminator(c))
+                .len() as u32;
+            match self
+                .comment_ending_within(trimmed, pos)
+                .filter(|c| c.is_block)
+            {
+                Some(block) if block.multiline => return true,
+                Some(block) => pos = block.span.start,
+                None => return false,
+            }
+        }
+    }
+
+    /// Push a separator comma and the block run the author left on its line
+    /// ([`Self::comma_line_run_end`]), for the list builders that emit their own commas.
+    /// Returns where the next item's leading run resumes, or `None` when the comma took no
+    /// run and the caller's own anchor stands.
+    pub(in crate::printer) fn push_comma_and_line_run(
+        &self,
+        parts: &mut DocBuf,
+        item: Option<DocId>,
+        item_end: u32,
+        next_start: u32,
+    ) -> Option<u32> {
+        parts.push(self.d().text(","));
+        if !self.has_comments_to_emit_between(item_end, next_start) {
+            return None;
+        }
+        let comma_pos = self.find_comma_in_range(item_end, next_start)?;
+        let run_end = self.comma_line_run_end(item, item_end, comma_pos, next_start)?;
+        self.push_inline_block_run(parts, comma_pos + 1, run_end);
+        Some(run_end)
+    }
+
     /// The trailing RUN in a list element's gap: the prefix of `[start, end)`'s to-emit
     /// comments that FOLLOW CONTENT on their line, ending AT the first line comment.
     ///
@@ -385,21 +506,23 @@ impl<'a> Printer<'a> {
     /// Trailing comments are the ones that follow CONTENT on their line
     /// ([`Printer::comment_follows_content_on_its_line`] — the source reading, so the
     /// erased `)` of a stripped paren shell and the comma both count as content):
-    /// - Block comments: BEFORE the comma, or after it when a line comment follows
-    ///   (see [`TrailingComments::after_comma`])
+    /// - Block comments: BEFORE the comma, or after it when a line comment follows or the
+    ///   run ends the comma's line (see [`TrailingComments::after_comma`])
     /// - Line comments: always belong to this element (they consume the rest of the line)
     ///
     /// The claimed run is always a **prefix** of the gap's comments, so a caller resumes
     /// its own scan at [`TrailingComments::end_pos`] and sees everything left over: an
-    /// after-comma block that leads the next element sits behind no claimed comment (only
-    /// a line comment could follow it on this line, and that claims the block too).
+    /// after-comma block that leads the next element sits behind no claimed comment.
+    ///
+    /// `item` is the element's doc, for [`Self::comma_line_run_end`].
     pub(in crate::printer) fn collect_trailing_comments(
         &self,
+        item: Option<DocId>,
         elem_end: u32,
         upper_bound: u32,
         is_last: bool,
     ) -> TrailingComments<'_> {
-        self.collect_element_trailing_comments(elem_end, upper_bound, is_last, None)
+        self.collect_element_trailing_comments(item, elem_end, upper_bound, is_last, None)
     }
 
     /// [`Self::collect_trailing_comments`] for an element that may carry a stripped-paren
@@ -410,6 +533,7 @@ impl<'a> Printer<'a> {
     /// ([`TrailingComments::behind_interior`]).
     pub(in crate::printer) fn collect_element_trailing_comments(
         &self,
+        item: Option<DocId>,
         elem_end: u32,
         upper_bound: u32,
         is_last: bool,
@@ -427,6 +551,7 @@ impl<'a> Printer<'a> {
                 behind_interior,
                 leads_next: SmallVec::new(),
                 end_pos: elem_end,
+                blank_ahead_of_comma: false,
             };
         }
 
@@ -445,7 +570,13 @@ impl<'a> Printer<'a> {
         // what binds an after-comma block to this element rather than to the next one.
         let defers_line = run_defers_line(&run);
 
-        // A block comment after the comma normally belongs to the next element as
+        // The run the author left on the comma's own line. It adds nothing where the comma is
+        // not emitted (a last element's blocks are all before it) or has moved up against the
+        // element (a run behind an interior is claimed below, by its own rule).
+        let comma_line_end =
+            comma_pos.and_then(|comma| self.comma_line_run_end(item, elem_end, comma, upper_bound));
+
+        // Any other block comment after the comma belongs to the next element as
         // leading — except on the LAST element, where it is preserved after the comma
         // (prettier relocates it before — see conformance_prettier_ts_comments.md
         // §Comment relocation). With no trailing comma emitted, a last element's after-comma
@@ -475,7 +606,8 @@ impl<'a> Printer<'a> {
             } else if is_before_comma(c) {
                 before_comma.push(c);
             } else if defers_line
-                || (displaced && !self.comment_hugs_next_item(c.span.end, upper_bound))
+                || (displaced && !self.comment_hugs_next_item(c, upper_bound))
+                || comma_line_end.is_some_and(|end| c.span.end <= end)
             {
                 after_comma.push(c);
             } else {
@@ -495,6 +627,15 @@ impl<'a> Printer<'a> {
             SmallVec::new()
         };
 
+        // The blank the author left ahead of a comma this element took a run past. Any other
+        // gap still opens ahead of that comma, where the separator's own scan sees the blank.
+        let blank_ahead_of_comma = comma_line_end.zip(comma_pos).is_some_and(|(_, comma)| {
+            let before_end = before_comma
+                .last()
+                .map_or(elem_end, |c: &&Comment| c.span.end);
+            self.item_gap_has_blank_line(before_end, comma)
+        });
+
         TrailingComments {
             before_comma,
             after_comma,
@@ -502,6 +643,7 @@ impl<'a> Printer<'a> {
             behind_interior,
             leads_next,
             end_pos,
+            blank_ahead_of_comma,
         }
     }
 

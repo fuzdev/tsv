@@ -672,7 +672,14 @@ impl<'a> Printer<'a> {
             // (`build_parenthesized_type_unwrap_doc`'s trailing arm).
             inner_parts.push(d.break_parent());
         }
-        let inner = d.group(d.concat(&inner_parts));
+        let mut inner = d.group(d.concat(&inner_parts));
+        if needs_break {
+            // The pair keeps its own `//`, which flushes at the closing softline. The boundary
+            // says so in the doc: nothing is held past the `)`, whatever a caller prints there
+            // ([`Printer::comma_line_run_end`]), and a flattened head keeps the comment inside
+            // too.
+            inner = d.concat(&[inner, d.line_suffix_boundary()]);
+        }
         match glued {
             Some((doc, _)) => d.concat(&[d.text("("), doc, inner, d.text(")")]),
             None => d.parens(inner),

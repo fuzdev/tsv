@@ -1,0 +1,324 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 281,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A run that opens on its own line before the comma leads the next item, with what follows",
+			"start": 20,
+			"end": 111
+		},
+		{
+			"type": "Line",
+			"value": " the comma",
+			"start": 113,
+			"end": 125
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 141,
+			"end": 149
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 150,
+			"end": 158
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 159,
+			"end": 167
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 191,
+			"end": 199
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 200,
+			"end": 208
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 209,
+			"end": 217
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 235,
+			"end": 243
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 244,
+			"end": 252
+		},
+		{
+			"type": "Block",
+			"value": " c3 ",
+			"start": 253,
+			"end": 261
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 280,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 271,
+			"body": [
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 127,
+					"end": 172,
+					"id": {
+						"type": "Identifier",
+						"start": 132,
+						"end": 133,
+						"name": "C"
+					},
+					"typeAnnotation": {
+						"type": "TSTupleType",
+						"start": 136,
+						"end": 171,
+						"elementTypes": [
+							{
+								"type": "TSTypeReference",
+								"start": 137,
+								"end": 139,
+								"typeName": {
+									"type": "Identifier",
+									"start": 137,
+									"end": 139,
+									"name": "A1"
+								},
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 141,
+										"end": 149
+									}
+								]
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 168,
+								"end": 170,
+								"typeName": {
+									"type": "Identifier",
+									"start": 168,
+									"end": 170,
+									"name": "B1"
+								},
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 150,
+										"end": 158
+									},
+									{
+										"type": "Block",
+										"value": " c3 ",
+										"start": 159,
+										"end": 167
+									}
+								]
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A run that opens on its own line before the comma leads the next item, with what follows",
+							"start": 20,
+							"end": 111
+						},
+						{
+							"type": "Line",
+							"value": " the comma",
+							"start": 113,
+							"end": 125
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 174,
+					"end": 222,
+					"id": {
+						"type": "Identifier",
+						"start": 179,
+						"end": 180,
+						"name": "D"
+					},
+					"typeAnnotation": {
+						"type": "TSTypeReference",
+						"start": 183,
+						"end": 221,
+						"typeName": {
+							"type": "Identifier",
+							"start": 183,
+							"end": 186,
+							"name": "Foo"
+						},
+						"typeArguments": {
+							"type": "TSTypeParameterInstantiation",
+							"start": 186,
+							"end": 221,
+							"params": [
+								{
+									"type": "TSTypeReference",
+									"start": 187,
+									"end": 189,
+									"typeName": {
+										"type": "Identifier",
+										"start": 187,
+										"end": 189,
+										"name": "A1"
+									},
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c1 ",
+											"start": 191,
+											"end": 199
+										}
+									]
+								},
+								{
+									"type": "TSTypeReference",
+									"start": 218,
+									"end": 220,
+									"typeName": {
+										"type": "Identifier",
+										"start": 218,
+										"end": 220,
+										"name": "B1"
+									},
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c2 ",
+											"start": 200,
+											"end": 208
+										},
+										{
+											"type": "Block",
+											"value": " c3 ",
+											"start": 209,
+											"end": 217
+										}
+									]
+								}
+							]
+						}
+					}
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 224,
+					"end": 270,
+					"id": {
+						"type": "Identifier",
+						"start": 229,
+						"end": 230,
+						"name": "E"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 230,
+						"end": 265,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 231,
+								"end": 233,
+								"name": "A1",
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " c1 ",
+										"start": 235,
+										"end": 243
+									}
+								]
+							},
+							{
+								"type": "TSTypeParameter",
+								"start": 262,
+								"end": 264,
+								"name": "B1",
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c2 ",
+										"start": 244,
+										"end": 252
+									},
+									{
+										"type": "Block",
+										"value": " c3 ",
+										"start": 253,
+										"end": 261
+									}
+								]
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSLiteralType",
+						"start": 268,
+						"end": 269,
+						"literal": {
+							"type": "Literal",
+							"start": 268,
+							"end": 269,
+							"value": 1,
+							"raw": "1"
+						}
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

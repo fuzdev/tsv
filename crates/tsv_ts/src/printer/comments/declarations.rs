@@ -1759,8 +1759,10 @@ impl<'a> Printer<'a> {
                         // nothing — `HeritageGap::Baked`); the run sits inside the clause's
                         // `d.indent()`, so continuation indent is empty.
                         let comma_pos = self.comma_between(item_end, next.span.start);
+                        let item = h_parts.last().copied();
                         self.push_inter_item_line_comment_gap(
                             &mut h_parts,
+                            item,
                             item_end,
                             comma_pos,
                             next.span.start,
@@ -1774,7 +1776,7 @@ impl<'a> Printer<'a> {
                         // it, and the join uses a bare break. Otherwise the comma comes
                         // from the join separator. Preserves the author's side of the comma.
                         let comma_pos = self.comma_between(item_end, next.span.start);
-                        self.push_before_comma_blocks(&mut h_parts, item_end, comma_pos);
+                        self.push_inline_block_run(&mut h_parts, item_end, comma_pos);
                         if gaps[i] == HeritageGap::CommaBaked {
                             h_parts.push(d.text(","));
                             self.push_stranded_after_comma_blocks(

@@ -3,6 +3,7 @@
 use super::memo::WalkMemo;
 use super::{DocArena, DocId, DocNode, GroupId};
 use crate::doc::types::{CachedWidth, LineKind};
+use crate::hash::FxHashMap;
 use smallvec::SmallVec;
 
 /// The static shape of a deferred run still pending at a doc's end
@@ -37,6 +38,12 @@ enum RunQueue {
     /// A run is queued, and some layout may have flushed it already: a breakable line
     /// passed, or an `if_break` arm or a conditional-group state flushes it.
     MaybeFlushed,
+    /// A run is queued, and the only line that could have flushed it stood behind a
+    /// [`DocNode::FlushBreak`]. That node breaks a line through the fits check of a group
+    /// holding both, so the line still prints flat in a group opened behind the node:
+    /// [`DocArena::pending_run_at_end`] reads the run as flushed,
+    /// [`DocArena::may_hold_run_at_end`] as held.
+    AssumedFlushed,
 }
 
 /// The shape of the run the walk is reading — a [`PendingRun`] short of `certain`, which
@@ -78,7 +85,8 @@ impl RunShape {
 #[derive(Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub(super) struct SuffixWalk {
     queue: RunQueue,
-    /// A [`DocNode::FlushBreak`] was passed: the next soft or normal line breaks.
+    /// A [`DocNode::FlushBreak`] was passed: the next soft or normal line is read as
+    /// breaking ([`RunQueue::AssumedFlushed`]).
     flush_armed: bool,
     /// The pending run's shape so far.
     run: RunShape,
@@ -87,8 +95,15 @@ pub(super) struct SuffixWalk {
 }
 
 impl SuffixWalk {
+    /// A run is queued, reading a line behind a [`DocNode::FlushBreak`] as breaking.
     fn pending(self) -> bool {
-        self.queue != RunQueue::Empty
+        matches!(self.queue, RunQueue::Pending | RunQueue::MaybeFlushed)
+    }
+
+    /// Nothing ahead of here reaches what follows: the walk goes on as from a doc's start.
+    /// The shape of a run already flushed does not count, since the next run opens its own.
+    fn is_clean(self) -> bool {
+        self.queue == RunQueue::Empty && !self.flush_armed
     }
 
     /// Join the outcomes of two alternative layouts from one starting state.
@@ -103,7 +118,14 @@ impl SuffixWalk {
                 queue: RunQueue::MaybeFlushed,
                 ..b
             },
-            (false, false) => a,
+            (false, false) => Self {
+                queue: if a.queue == RunQueue::Empty {
+                    b.queue
+                } else {
+                    a.queue
+                },
+                ..a
+            },
         }
     }
 }
@@ -177,6 +199,9 @@ pub(super) struct WalkStore<'a> {
     pub(super) children: &'a [DocId],
     pub(super) pool: &'a str,
     pub(super) source: &'a str,
+    /// The docs a walk has already read from its root, with where each ended
+    /// (`DocArena.run_ends`).
+    pub(super) run_ends: &'a FxHashMap<DocId, SuffixWalk>,
 }
 
 impl WalkStore<'_> {
@@ -193,6 +218,11 @@ impl WalkStore<'_> {
         let key = (id, state);
         if let Some(known) = memo.visit(key) {
             return known;
+        }
+        if state.is_clean()
+            && let Some(&end) = self.run_ends.get(&id)
+        {
+            return memo.record(key, end);
         }
         match &self.nodes[id.index()] {
             DocNode::LineSuffix(inner) => {
@@ -211,7 +241,9 @@ impl WalkStore<'_> {
             }
             DocNode::Line(LineKind::Soft | LineKind::Normal) => {
                 if state.flush_armed {
-                    state.queue = RunQueue::Empty;
+                    if state.pending() {
+                        state.queue = RunQueue::AssumedFlushed;
+                    }
                     state.flush_armed = false;
                 } else if state.pending() {
                     state.queue = RunQueue::MaybeFlushed;
@@ -427,11 +459,13 @@ impl DocArena {
         let nodes = self.nodes.borrow();
         let children = self.children.borrow();
         let pool = self.text_pool.borrow();
+        let run_ends = self.run_ends.borrow();
         let store = WalkStore {
             nodes: &nodes,
             children: &children,
             pool: &pool,
             source,
+            run_ends: &run_ends,
         };
         // the reading ahead of `id` is `Nothing`, so only what `id` itself prints answers
         store.last_leaf(id, &mut WalkMemo::new()).found == LastLeaf::Comment
@@ -496,30 +530,28 @@ impl DocArena {
         false
     }
 
-    /// The deferred run that may still be PENDING when `id` ends — `None` when every
-    /// [`DocNode::LineSuffix`] in it meets a line end the doc guarantees first.
+    /// The deferred run that may still be PENDING when `id` ends, for a host that lays out
+    /// what follows by the run's shape — `None` when every [`DocNode::LineSuffix`] in it is
+    /// read as flushed first.
     ///
     /// A static reading of the render's flush points, in emission order: a hard line (and a
-    /// multi-line text, which is hard lines), a [`DocNode::LineSuffixBoundary`], and a soft
-    /// or normal line behind a [`DocNode::FlushBreak`] (which exists to make that line break)
-    /// all flush the run; any other line is width-dependent and is read as not breaking. An
-    /// `if_break`'s two arms and a conditional group's states are each read, and joined: a
-    /// run pending in any of them is pending, and `certain` only when pending in all. The run's shape is read as an [`DocNode::EmbedEnd`] flushes
-    /// it — each comment behind no `//` glued onto the line (see
-    /// [`PendingRun`]) — which is also how a host lays out the same comments written after
-    /// its value, the reason a host asks. A subtree the alternatives share is read once a
-    /// call per state the walk reaches it in.
+    /// multi-line text, which is hard lines) and a [`DocNode::LineSuffixBoundary`] flush the
+    /// run; a soft or normal line behind a [`DocNode::FlushBreak`] is read as flushing it,
+    /// and any other line, being width-dependent, as not. An `if_break`'s two arms and a
+    /// conditional group's states are each read, and joined: a run pending in any of them is
+    /// pending, and `certain` only when pending in all. The run's shape is read as an
+    /// [`DocNode::EmbedEnd`] flushes it — each comment behind no `//` glued onto the line
+    /// (see [`PendingRun`]) — which is also how a host lays out the same comments written
+    /// after its value, the reason a host asks.
+    ///
+    /// ⚠️ **`None` does not promise an empty queue.** A line behind a `FlushBreak` breaks when
+    /// its own group holds the node, whose fits check then fails there. In a group opened
+    /// behind the node the check starts afresh, and the line can print flat with the run still
+    /// queued (`(b, a) * y` with `a`'s `//` floated past the `)`). A caller that prints a
+    /// comment behind `id`, which would come out ahead of the queued run, asks
+    /// [`Self::may_hold_run_at_end`].
     pub fn pending_run_at_end(&self, id: DocId, source: &str) -> Option<PendingRun> {
-        let nodes = self.nodes.borrow();
-        let children = self.children.borrow();
-        let pool = self.text_pool.borrow();
-        let store = WalkStore {
-            nodes: &nodes,
-            children: &children,
-            pool: &pool,
-            source,
-        };
-        let state = store.suffix_walk(id, SuffixWalk::default(), &mut WalkMemo::new());
+        let state = self.run_end(id, source);
         let RunShape {
             width,
             has_line_comment,
@@ -531,5 +563,38 @@ impl DocArena {
             ends_in_line_comment,
             certain: state.queue == RunQueue::Pending,
         })
+    }
+
+    /// Whether some layout of `id` may end with a deferred run still queued: a comment printed
+    /// behind `id` would then come out ahead of the run. Answers `false` only when each
+    /// [`DocNode::LineSuffix`] in `id` is followed, in every layout, by a hard line, a
+    /// multi-line text or a [`DocNode::LineSuffixBoundary`], which flush the queue whatever
+    /// the width. Every soft or normal line is read as able to print flat, one behind a
+    /// [`DocNode::FlushBreak`] too ([`Self::pending_run_at_end`] reads that one as breaking),
+    /// so `true` includes docs that hold nothing when they print.
+    pub fn may_hold_run_at_end(&self, id: DocId, source: &str) -> bool {
+        self.run_end(id, source).queue != RunQueue::Empty
+    }
+
+    /// Where the suffix walk ends over `id`, from a doc's start. A subtree the alternatives
+    /// share is read once a call per state the walk reaches it in, and a doc an earlier call
+    /// was asked about is not read again.
+    fn run_end(&self, id: DocId, source: &str) -> SuffixWalk {
+        let state = {
+            let nodes = self.nodes.borrow();
+            let children = self.children.borrow();
+            let pool = self.text_pool.borrow();
+            let run_ends = self.run_ends.borrow();
+            let store = WalkStore {
+                nodes: &nodes,
+                children: &children,
+                pool: &pool,
+                source,
+                run_ends: &run_ends,
+            };
+            store.suffix_walk(id, SuffixWalk::default(), &mut WalkMemo::new())
+        };
+        self.run_ends.borrow_mut().insert(id, state);
+        state
     }
 }

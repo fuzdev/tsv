@@ -1,0 +1,604 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 915,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A block comment ending the comma's line stays there when the pattern breaks, and the",
+			"start": 10,
+			"end": 97
+		},
+		{
+			"type": "Line",
+			"value": " next element goes below",
+			"start": 99,
+			"end": 125
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 179,
+			"end": 186
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 329,
+			"end": 336
+		},
+		{
+			"type": "Line",
+			"value": " Assignment targets take it too",
+			"start": 429,
+			"end": 462
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 510,
+			"end": 517
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 655,
+			"end": 662
+		},
+		{
+			"type": "Line",
+			"value": " A pattern a line comment expands",
+			"start": 756,
+			"end": 791
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 807,
+			"end": 815
+		},
+		{
+			"type": "Line",
+			"value": " c2",
+			"start": 822,
+			"end": 827
+		},
+		{
+			"type": "Block",
+			"value": " c1 ",
+			"start": 858,
+			"end": 866
+		},
+		{
+			"type": "Block",
+			"value": " c2 ",
+			"start": 868,
+			"end": 876
+		},
+		{
+			"type": "Line",
+			"value": " c3",
+			"start": 883,
+			"end": 888
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 914,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 8,
+			"end": 905,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 127,
+					"end": 274,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 133,
+							"end": 273,
+							"id": {
+								"type": "ArrayPattern",
+								"start": 133,
+								"end": 266,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 137,
+										"end": 177,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 179,
+												"end": 186
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 189,
+										"end": 229,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+									},
+									{
+										"type": "Identifier",
+										"start": 233,
+										"end": 263,
+										"name": "cccccccccccccccccccccccccccccc"
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 269,
+								"end": 273,
+								"name": "arr1"
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A block comment ending the comma's line stays there when the pattern breaks, and the",
+							"start": 10,
+							"end": 97
+						},
+						{
+							"type": "Line",
+							"value": " next element goes below",
+							"start": 99,
+							"end": 125
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 276,
+					"end": 426,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 282,
+							"end": 425,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 282,
+								"end": 418,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 286,
+										"end": 327,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 286,
+											"end": 327,
+											"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 286,
+											"end": 327,
+											"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1"
+										},
+										"kind": "init",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 329,
+												"end": 336
+											}
+										]
+									},
+									{
+										"type": "Property",
+										"start": 339,
+										"end": 380,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 339,
+											"end": 380,
+											"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb1"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 339,
+											"end": 380,
+											"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb1"
+										},
+										"kind": "init"
+									},
+									{
+										"type": "Property",
+										"start": 384,
+										"end": 415,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 384,
+											"end": 415,
+											"name": "cccccccccccccccccccccccccccccc1"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 384,
+											"end": 415,
+											"name": "cccccccccccccccccccccccccccccc1"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 421,
+								"end": 425,
+								"name": "obj1"
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 464,
+					"end": 605,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 464,
+						"end": 604,
+						"operator": "=",
+						"left": {
+							"type": "ArrayPattern",
+							"start": 464,
+							"end": 597,
+							"elements": [
+								{
+									"type": "Identifier",
+									"start": 468,
+									"end": 508,
+									"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 510,
+											"end": 517
+										}
+									]
+								},
+								{
+									"type": "Identifier",
+									"start": 520,
+									"end": 560,
+									"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+								},
+								{
+									"type": "Identifier",
+									"start": 564,
+									"end": 594,
+									"name": "cccccccccccccccccccccccccccccc"
+								}
+							]
+						},
+						"right": {
+							"type": "Identifier",
+							"start": 600,
+							"end": 604,
+							"name": "arr2"
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Assignment targets take it too",
+							"start": 429,
+							"end": 462
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 607,
+					"end": 753,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 608,
+						"end": 751,
+						"operator": "=",
+						"left": {
+							"type": "ObjectPattern",
+							"start": 608,
+							"end": 744,
+							"properties": [
+								{
+									"type": "Property",
+									"start": 612,
+									"end": 653,
+									"method": false,
+									"shorthand": true,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 612,
+										"end": 653,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1"
+									},
+									"value": {
+										"type": "Identifier",
+										"start": 612,
+										"end": 653,
+										"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1"
+									},
+									"kind": "init",
+									"trailingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 655,
+											"end": 662
+										}
+									]
+								},
+								{
+									"type": "Property",
+									"start": 665,
+									"end": 706,
+									"method": false,
+									"shorthand": true,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 665,
+										"end": 706,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb1"
+									},
+									"value": {
+										"type": "Identifier",
+										"start": 665,
+										"end": 706,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb1"
+									},
+									"kind": "init"
+								},
+								{
+									"type": "Property",
+									"start": 710,
+									"end": 741,
+									"method": false,
+									"shorthand": true,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 710,
+										"end": 741,
+										"name": "cccccccccccccccccccccccccccccc1"
+									},
+									"value": {
+										"type": "Identifier",
+										"start": 710,
+										"end": 741,
+										"name": "cccccccccccccccccccccccccccccc1"
+									},
+									"kind": "init"
+								}
+							]
+						},
+						"right": {
+							"type": "Identifier",
+							"start": 747,
+							"end": 751,
+							"name": "obj2"
+						}
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 793,
+					"end": 843,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 799,
+							"end": 842,
+							"id": {
+								"type": "ArrayPattern",
+								"start": 799,
+								"end": 835,
+								"elements": [
+									{
+										"type": "Identifier",
+										"start": 803,
+										"end": 805,
+										"name": "a2",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 807,
+												"end": 815
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 818,
+										"end": 820,
+										"name": "b2",
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c2",
+												"start": 822,
+												"end": 827
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 830,
+										"end": 832,
+										"name": "c2"
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 838,
+								"end": 842,
+								"name": "arr3"
+							}
+						}
+					],
+					"kind": "const",
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A pattern a line comment expands",
+							"start": 756,
+							"end": 791
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 845,
+					"end": 904,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 851,
+							"end": 903,
+							"id": {
+								"type": "ObjectPattern",
+								"start": 851,
+								"end": 896,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 855,
+										"end": 857,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 855,
+											"end": 857,
+											"name": "a3"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 855,
+											"end": 857,
+											"name": "a3"
+										},
+										"kind": "init",
+										"trailingComments": [
+											{
+												"type": "Block",
+												"value": " c1 ",
+												"start": 858,
+												"end": 866
+											}
+										]
+									},
+									{
+										"type": "Property",
+										"start": 879,
+										"end": 881,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 879,
+											"end": 881,
+											"name": "b3"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 879,
+											"end": 881,
+											"name": "b3"
+										},
+										"kind": "init",
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c2 ",
+												"start": 868,
+												"end": 876
+											}
+										],
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " c3",
+												"start": 883,
+												"end": 888
+											}
+										]
+									},
+									{
+										"type": "Property",
+										"start": 891,
+										"end": 893,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 891,
+											"end": 893,
+											"name": "c3"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 891,
+											"end": 893,
+											"name": "c3"
+										},
+										"kind": "init"
+									}
+								]
+							},
+							"init": {
+								"type": "Identifier",
+								"start": 899,
+								"end": 903,
+								"name": "obj3"
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": []
+	}
+}
