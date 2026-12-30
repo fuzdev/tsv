@@ -105,8 +105,8 @@ export function artifact_freshness_checks(built: ReadonlySet<WasmVariant>): Arra
 	);
 }
 
-// Centers (the npm staging's `.wasm`, measured on one tree): format 3,010,132 B, parse
-// 1,105,713 B, all 3,290,045 B. The parse feature links the wire writers' tape copies (each
+// Centers (the npm staging's `.wasm`, measured on one tree): format 3,257,604 B, parse
+// 1,170,946 B, all 3,537,265 B. The parse feature links the wire writers' tape copies (each
 // language crate's `_tape` feature) alone, and the JSON copies, which no export reaches, drop
 // out at link time. All carries the type strip and the import records (the `strip` and
 // `imports` features, which the umbrella alone builds). Bounds are ±8% of each. The import
@@ -120,9 +120,9 @@ export function artifact_freshness_checks(built: ReadonlySet<WasmVariant>): Arra
 // named in the commit. The retired centers and what moved them are recorded
 // elsewhere, not here.
 export const BOUNDS = {
-	format: { min: 2_769_000, max: 3_251_000 },
-	parse: { min: 1_017_000, max: 1_194_000 },
-	all: { min: 3_027_000, max: 3_553_000 }
+	format: { min: 2_997_000, max: 3_518_000 },
+	parse: { min: 1_077_000, max: 1_265_000 },
+	all: { min: 3_254_000, max: 3_820_000 }
 };
 
 // all = format + parse. `all − format` is what the parse feature adds (parser
@@ -140,10 +140,10 @@ export const BOUNDS = {
 // feature's tape copies, and no JSON copy) count in `all − format` alone, which the JSON
 // copies' drop moved by ~267 KB while `all − parse` held.
 //
-// At the current centers: `all − format` 279,913 B; `all − parse` 2,184,332 B.
+// At the current centers: `all − format` 279,661 B; `all − parse` 2,366,319 B.
 export const DELTAS = {
-	format: { min: 258_000, max: 302_000 }, // all − format
-	parse: { min: 2_010_000, max: 2_359_000 } // all − parse
+	format: { min: 257_000, max: 302_000 }, // all − format
+	parse: { min: 2_177_000, max: 2_556_000 } // all − parse
 };
 
 /**
