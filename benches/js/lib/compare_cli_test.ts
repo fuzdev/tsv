@@ -17,6 +17,7 @@ import {
 	resolve_compare_base_path,
 	run_compare_main
 } from './compare_cli.ts';
+import { dialect_for, dialect_of_path } from './types.ts';
 
 /** Collects what `console.log` and `console.error` print, for the test's life. */
 const capture_console = (): string[] => {
@@ -35,6 +36,20 @@ const memory_stdout = () => {
 	const written: string[] = [];
 	return { written, stdout: { write: async (data: string) => written.push(data) } };
 };
+
+test('a path names the dialect its comparison reads it in', () => {
+	for (const path of ['a.js', 'a.mjs', 'a.cjs', 'a.svelte.js', 'a.JS']) {
+		strictEqual(dialect_of_path(path), 'js', path);
+	}
+	for (const path of ['a.ts', 'a.mts', 'a.cts', 'a.svelte.ts', 'js/a.ts', 'a.js.ts']) {
+		strictEqual(dialect_of_path(path), 'ts', path);
+	}
+	strictEqual(dialect_for('typescript', 'js'), 'js');
+	strictEqual(dialect_for('typescript', undefined), undefined);
+	// the two that refuse one are handed none
+	strictEqual(dialect_for('svelte', 'js'), undefined);
+	strictEqual(dialect_for('css', 'ts'), undefined);
+});
 
 test('the base path expands `~` from the given HOME, and `--all` is `HOME/dev`', () => {
 	strictEqual(resolve_compare_base_path('~/x', false, '/h'), '/h/x');

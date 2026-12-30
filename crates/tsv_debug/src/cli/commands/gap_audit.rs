@@ -148,7 +148,7 @@ use crate::audit::report::{
 use crate::audit::sites::{code_regions, injection_sites, site_shape, snippet};
 use crate::audit::tally::merge_shape_map;
 use crate::cli::CliError;
-use tsv_cli::cli::input::ParserType;
+use crate::format_source::seed_reading;
 use tsv_lang::comment_ledger::CommentFindingKind;
 
 use super::profile::{is_input_invalid_fixture, resolve_seed_files};
@@ -699,9 +699,9 @@ fn audit_file(
         tally.read_errors += 1;
         return;
     };
-    let parser = ParserType::from_extension(&display);
+    let reading = seed_reading(&display);
 
-    let comment_spans = match pristine_format(&source, parser) {
+    let comment_spans = match pristine_format(&source, reading) {
         Pristine::Skip { dirty: false } => {
             tally.parse_skipped += 1;
             return;
@@ -722,10 +722,10 @@ fn audit_file(
     // `code_regions` re-parses internally — a second parse on a report-only run is deliberate,
     // sub-1%.) A parse failure leaves this `None`, so every hit keys unresolved.
     let node_map: Option<(serde_json::Value, Utf16ToByte)> = key_by_node
-        .then(|| tsv_parse_to_value(&source, parser).map(|wire| (wire, Utf16ToByte::new(&source))))
+        .then(|| tsv_parse_to_value(&source, reading).map(|wire| (wire, Utf16ToByte::new(&source))))
         .flatten();
 
-    let regions = code_regions(&source, parser);
+    let regions = code_regions(&source, reading);
     let sites = injection_sites(&source, &regions, &comment_spans, all_bytes);
     tally.sites += sites.len();
 
@@ -755,7 +755,7 @@ fn audit_file(
                 node_edge: key_node_edge(node_map.as_ref(), offset),
             };
 
-            let findings = match ledger_format(&injected_src, parser) {
+            let findings = match ledger_format(&injected_src, reading) {
                 Formatted::Panicked => {
                     tally.record(site_hit(Kind::Panic, text.to_string()), key_by_node);
                     continue;
@@ -770,7 +770,7 @@ fn audit_file(
                 } => {
                     // The output must still parse. A bare parse, no wire: the one extra cost
                     // per accepted injection (see `Kind::Unreparseable`).
-                    if !tsv_parses(&output, parser) {
+                    if !tsv_parses(&output, reading) {
                         tally.record(site_hit(Kind::Unreparseable, text.to_string()), key_by_node);
                     }
                     // A swallow is observed directly on the rendered output (the ledger's
@@ -1224,14 +1224,14 @@ fn verify_shape(kind: Kind, agg: &ShapeAgg) -> VerifyOutcome {
         ..VerifyOutcome::default()
     };
     for ex in agg.examples.iter() {
-        let parser = ParserType::from_extension(&ex.path);
-        match verify_example(ex, kind, parser) {
+        let reading = seed_reading(&ex.path);
+        match verify_example(ex, kind, reading) {
             Verdict::Confirmed => {
                 outcome.confirmed += 1;
                 // The probe asks whether a leading space rescues a DROP; a panic's crash and an
                 // unreparseable output are their own answers.
                 if !matches!(kind, Kind::Panic | Kind::Unreparseable) {
-                    match anchor_probe(ex, parser) {
+                    match anchor_probe(ex, reading) {
                         AnchorProbe::Rescued => {
                             outcome.anchor_probed += 1;
                             outcome.anchor_rescued += 1;

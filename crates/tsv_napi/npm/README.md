@@ -76,7 +76,7 @@ if (!parsed.ok) throw new Error(parsed.error.message);
 
 A set value is exact. `parse_typescript` has no such fallback; there an omitted `sourceType` means `'module'`.
 
-`dialect: 'js' | 'ts'` (default `'ts'`) is the language `format_typescript` reads the source in, where the two give one text different meanings: `f(a<b, c>(d))` is two comparisons in JS and one generic call in TypeScript. Pass `'js'` for a `.js`, `.mjs` or `.cjs` file. Type annotations are accepted at either value.
+`dialect: 'js' | 'ts'` (default `'ts'`) is the language `format_typescript` reads the source in, where the two give one text different meanings: `f(a<b, c>(d))` is two comparisons in JS and one generic call in TypeScript. Pass `'js'` for a `.js`, `.mjs` or `.cjs` file, as the `tsv` command reads one. Type annotations are accepted at either value.
 
 ### Parsing
 

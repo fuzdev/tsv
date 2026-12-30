@@ -86,6 +86,16 @@ export type ParseGoal = 'script' | 'module';
 export const goal_for = (language: Language, goal?: ParseGoal): ParseGoal | undefined =>
 	language === 'typescript' ? goal : undefined;
 
+/** The language tsv reads a source in, as its `dialect` option spells it. */
+export type Dialect = 'js' | 'ts';
+
+/**
+ * The dialect to hand tsv for a call on `language`: `dialect` for TypeScript, and `undefined`
+ * for Svelte and CSS, which refuse one, as `goal_for` does for the goal.
+ */
+export const dialect_for = (language: Language, dialect?: Dialect): Dialect | undefined =>
+	language === 'typescript' ? dialect : undefined;
+
 /** A source file loaded into memory for benchmarking. */
 export interface SourceFile {
 	/** Absolute path to the file */
@@ -274,3 +284,9 @@ export abstract class BaseImplementation implements TsvImplementation {
 
 /** Whether a path names JS rather than TypeScript (`SourceFile.js`). */
 export const is_js_path = (path: string): boolean => /\.[cm]?js$/i.test(path);
+
+/**
+ * The dialect tsv's CLI reads `path` in. For an untimed comparison that names a file: a timed
+ * row passes none, so every file is read as TypeScript.
+ */
+export const dialect_of_path = (path: string): Dialect => (is_js_path(path) ? 'js' : 'ts');

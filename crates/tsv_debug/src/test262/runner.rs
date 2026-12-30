@@ -434,10 +434,9 @@ fn grade_runs(content: &str, is_negative_parse: bool, runs: GradedRuns) -> TestR
 }
 
 /// Parse one run and render its error, or `None` when the source parsed. The
-/// unit both `grade_runs` and `run_parse_test` grade.
+/// unit both `grade_runs` and `run_parse_test` grade. The tests are ECMAScript, read as JS.
 fn parse_run(source: &str, goal: tsv_ts::Goal) -> Option<String> {
-    // test262 tests are pure ECMAScript, so we parse as TypeScript (a superset).
-    match tsv_ts::__private::parse_as(source, tsv_ts::__private::Reading::ts(Some(goal))) {
+    match tsv_ts::__private::parse_as(source, tsv_ts::__private::Reading::js(Some(goal))) {
         Ok(_) => None,
         Err(error) => Some(format!("{error:?}")),
     }
@@ -635,6 +634,14 @@ pub fn format_failure(reason: &FailureReason) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The suite is JS, so a type argument list is no reading of its tests: `new A<B>` is an
+    /// unfinished comparison, which TypeScript takes as an instantiation.
+    #[test]
+    fn a_run_is_read_as_js() {
+        assert_eq!(parse_run("a<b, c>(d);", tsv_ts::Goal::Script), None);
+        assert!(parse_run("new A<B>;", tsv_ts::Goal::Script).is_some());
+    }
 
     /// The import-phase proposals are parsed, so a test requiring one is
     /// graded, not skipped — `UNIMPLEMENTED_FEATURES` is empty. (Were a future

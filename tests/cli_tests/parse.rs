@@ -508,3 +508,58 @@ fn test_parse_depth_refusal_prints_as_a_parse_error() {
     );
     assert!(stderr.trim_end().ends_with("^ here"), "{stderr}");
 }
+
+#[test]
+fn test_parse_path_extension_settles_the_dialect() {
+    // `f(a < b, c > (d))` passes two arguments in JS and one in TypeScript.
+    let dir = temp_dir("parse_path_dialect");
+    let source = "f(a < b, c > (d));\n";
+    let arguments = |args: &[&str]| {
+        let output = tsv(args);
+        assert!(output.status.success(), "{args:?}");
+        let ast: serde_json::Value = serde_json::from_slice(&output.stdout).expect("JSON");
+        ast["body"][0]["expression"]["arguments"]
+            .as_array()
+            .map(Vec::len)
+    };
+    for (name, expected) in [
+        ("a.js", 2),
+        ("a.mjs", 2),
+        ("a.cjs", 2),
+        ("a.svelte.js", 2),
+        ("b.JS", 2),
+        ("a.ts", 1),
+        ("a.mts", 1),
+        ("a.cts", 1),
+        ("a.svelte.ts", 1),
+        ("b.TS", 1),
+    ] {
+        let file = dir.join(name);
+        fs::write(&file, source).expect("write temp file");
+        let path = file.to_str().expect("utf8 path");
+        assert_eq!(arguments(&["parse", path]), Some(expected), "{name}");
+        // `--parser typescript` names the JS/TS family, and the extension the language in it
+        assert_eq!(
+            arguments(&["parse", path, "--parser", "typescript"]),
+            Some(expected),
+            "{name} with --parser"
+        );
+        assert_eq!(
+            arguments(&["parse", path, "--source-type", "script"]),
+            Some(expected),
+            "{name} as a script"
+        );
+    }
+    // an extension that is neither is read as `--parser` says
+    let file = dir.join("a.txt");
+    fs::write(&file, source).expect("write temp file");
+    let path = file.to_str().expect("utf8 path");
+    assert_eq!(
+        arguments(&["parse", path, "--parser", "typescript"]),
+        Some(1)
+    );
+    assert_eq!(
+        arguments(&["parse", "--content", source, "--parser", "typescript"]),
+        Some(1)
+    );
+}

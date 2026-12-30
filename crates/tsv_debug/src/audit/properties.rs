@@ -49,7 +49,7 @@ use serde::de::DeserializeSeed;
 use serde_json::Value;
 
 use crate::format_source::format_source;
-use tsv_cli::cli::input::ParserType;
+use tsv_cli::cli::input::{ParserType, SourceReading};
 
 use crate::diff::{DiffOptions, diff_to_string};
 use crate::render_normalize::{normalize_pair, skeletons_equal};
@@ -79,11 +79,12 @@ pub(crate) enum BaseFixedPoint {
 }
 
 /// Format `source` and verify the result is a fixed point. See [`BaseFixedPoint`].
-pub(crate) fn base_fixed_point(source: &str, parser: ParserType) -> BaseFixedPoint {
-    let Ok(f) = format_source(source, parser) else {
+pub(crate) fn base_fixed_point(source: &str, reading: impl Into<SourceReading>) -> BaseFixedPoint {
+    let reading = reading.into();
+    let Ok(f) = format_source(source, reading) else {
         return BaseFixedPoint::Error;
     };
-    match format_source(&f, parser) {
+    match format_source(&f, reading) {
         Ok(f2) if f2 == f => BaseFixedPoint::Ok(f),
         _ => BaseFixedPoint::NonIdempotent,
     }
@@ -114,17 +115,17 @@ pub(crate) fn source_has_ignore_directive(source: &str) -> bool {
 /// ([`sites::code_regions`](crate::audit::sites)) all reduce a source string to
 /// this `Value`.
 ///
-/// TypeScript is read **exactly as [`format_source`] reads it** — no source type
-/// named, so the module grammar with a script retry
+/// TypeScript is read **exactly as [`format_source`] reads it** — in the dialect
+/// `reading` names, and with no source type named, the module grammar with a script retry
 /// (`tsv_ts::__private::parse_or_fallback`). Every caller here is an audit that
 /// paired this with a `format_source` call, and a re-read stricter than the
 /// formatter's own would report a sloppy script's perfectly good output as
 /// unreparseable. This is the audit substrate's reader, not the `parse` command's:
 /// the wire it builds is compared against another wire from the same reader, never
 /// published as a `Program.sourceType` claim.
-pub(crate) fn tsv_parse_to_value(source: &str, parser: ParserType) -> Option<Value> {
+pub(crate) fn tsv_parse_to_value(source: &str, reading: impl Into<SourceReading>) -> Option<Value> {
     Some(crate::json::wire_value(&tsv_parse_to_wire_bytes(
-        source, parser,
+        source, reading,
     )?))
 }
 
@@ -156,12 +157,14 @@ pub(crate) fn tsv_parse_to_value(source: &str, parser: ParserType) -> Option<Val
 /// A future consumer that genuinely wants line/column asks the emitter for it directly rather
 /// than widening this one — the whole point of the narrower product is that the audits never
 /// query the line table.
-pub(crate) fn tsv_parse_to_wire_bytes(source: &str, parser: ParserType) -> Option<Vec<u8>> {
-    match parser {
+pub(crate) fn tsv_parse_to_wire_bytes(
+    source: &str,
+    reading: impl Into<SourceReading>,
+) -> Option<Vec<u8>> {
+    let reading = reading.into();
+    match reading.parser {
         ParserType::TypeScript => {
-            let ast =
-                tsv_ts::__private::parse_or_fallback(source, tsv_ts::__private::Reading::default())
-                    .ok()?;
+            let ast = tsv_ts::__private::parse_or_fallback(source, reading.reading).ok()?;
             Some(tsv_ts::__private::convert_ast_json_bytes(&ast, source))
         }
         ParserType::Svelte => {
@@ -179,19 +182,19 @@ pub(crate) fn tsv_parse_to_wire_bytes(source: &str, parser: ParserType) -> Optio
 /// per-injection hot paths that ask nothing of the tree.
 ///
 /// Same grammar as the format entry (`format_source` parses through the same three
-/// functions, the TypeScript arm with the same unnamed-goal fallback), so "the formatter's
-/// own output does not parse" is graded against exactly the parse a second format would
-/// run. Builds no wire: the JSON write + read is the cost that made a full [`f1_check`]
-/// per injection unaffordable for `gap_audit`, and a bare parse is ~a third of a format.
+/// functions, the TypeScript arm in the same dialect, with the same unnamed-goal fallback), so "the
+/// formatter's own output does not parse" is graded against exactly the parse a second format would
+/// run. Builds no wire: the JSON write + read is the cost that made a full [`f1_check`] per
+/// injection unaffordable for `gap_audit`, and a bare parse is ~a third of a format.
 ///
 /// Its two callers (`gap_audit`, `ignore_audit`) are `_internal_comment_check` modules, so it is
 /// gated the same way — a default-feature build would otherwise warn it unused.
 #[cfg(feature = "_internal_comment_check")]
-pub(crate) fn tsv_parses(source: &str, parser: ParserType) -> bool {
-    match parser {
+pub(crate) fn tsv_parses(source: &str, reading: impl Into<SourceReading>) -> bool {
+    let reading = reading.into();
+    match reading.parser {
         ParserType::TypeScript => {
-            tsv_ts::__private::parse_or_fallback(source, tsv_ts::__private::Reading::default())
-                .is_ok()
+            tsv_ts::__private::parse_or_fallback(source, reading.reading).is_ok()
         }
         ParserType::Svelte => tsv_svelte::__private::parse(source).is_ok(),
         ParserType::Css => tsv_css::__private::parse(source).is_ok(),
@@ -1229,17 +1232,18 @@ impl F1Outcome {
 /// Hoisted here from `fuzz::check` so a second consumer ([`blank_audit`](crate::cli::commands))
 /// can drive the no-panic guard, the F1 idempotency fixed point and the reparse compare
 /// without copying the sequence.
-pub(crate) fn f1_check(src: &str, parser: ParserType, render: bool) -> F1Outcome {
+pub(crate) fn f1_check(src: &str, reading: impl Into<SourceReading>, render: bool) -> F1Outcome {
+    let reading = reading.into();
     // 1. Parse. A clean rejection is the common, expected case for garbage / a broken splice.
-    let Some(wire_in) = tsv_parse_to_value(src, parser) else {
+    let Some(wire_in) = tsv_parse_to_value(src, reading) else {
         return F1Outcome::Rejected;
     };
     // 2. Format (parses internally — an error here means parse/format disagree).
-    let Ok(f1) = format_source(src, parser) else {
+    let Ok(f1) = format_source(src, reading) else {
         return F1Outcome::FormatError;
     };
     // 3. Reparse the output.
-    let Some(wire_out) = tsv_parse_to_value(&f1, parser) else {
+    let Some(wire_out) = tsv_parse_to_value(&f1, reading) else {
         return F1Outcome::Unreparseable;
     };
     // 4. Same document? Population, then shape, then leaves.
@@ -1250,7 +1254,7 @@ pub(crate) fn f1_check(src: &str, parser: ParserType, render: bool) -> F1Outcome
         ReparseCompare::Equal => {}
     }
     // 5. Idempotent fixed point.
-    match format_source(&f1, parser) {
+    match format_source(&f1, reading) {
         Ok(f2) if f2 == f1 => F1Outcome::Ok,
         Ok(_) => F1Outcome::NonIdempotent,
         Err(_) => F1Outcome::FormatError,
@@ -1570,7 +1574,6 @@ mod streamed_census_tests {
     /// has no other use for.
     #[test]
     fn the_two_walks_agree_over_every_fixture_wire() {
-        use tsv_cli::cli::input::ParserType;
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures");
         let mut checked = 0usize;
         let mut stack = vec![root];
@@ -1588,8 +1591,8 @@ mod streamed_census_tests {
                 let Ok(source) = std::fs::read_to_string(&path) else {
                     continue;
                 };
-                let parser = ParserType::from_extension(&path.to_string_lossy());
-                let Some(bytes) = tsv_parse_to_wire_bytes(&source, parser) else {
+                let reading = crate::format_source::seed_reading(&path);
+                let Some(bytes) = tsv_parse_to_wire_bytes(&source, reading) else {
                     continue;
                 };
                 let names = bumpalo::Bump::new();
@@ -1815,7 +1818,7 @@ pub(crate) use ledger::*;
 #[cfg(feature = "_internal_comment_check")]
 mod ledger {
     use crate::format_source::format_source;
-    use tsv_cli::cli::input::ParserType;
+    use tsv_cli::cli::input::SourceReading;
     use tsv_lang::comment_ledger::{self, CommentFinding};
 
     /// What one ledger-armed format did.
@@ -1846,26 +1849,29 @@ mod ledger {
     /// Format `src` with the ledger armed and drain it — **without** collecting comment texts
     /// (the per-injection hot path, which reads only `findings`). See
     /// [`ledger_format_with_comments`] for the verify path.
-    pub(crate) fn ledger_format(src: &str, parser: ParserType) -> Formatted {
-        ledger_format_inner(src, parser, false)
+    pub(crate) fn ledger_format(src: &str, reading: impl Into<SourceReading>) -> Formatted {
+        ledger_format_inner(src, reading.into(), false)
     }
 
     /// [`ledger_format`], but also reads back the registered comment texts into
     /// [`Formatted::Ok::comments`]. Used by `gap_audit`'s self-verify, which decides a
     /// finding by the multiset of comment *contents* in the input vs the output. Reads the
     /// texts (via [`comment_ledger::parsed_comment_texts`]) **before** the drain discards them.
-    pub(crate) fn ledger_format_with_comments(src: &str, parser: ParserType) -> Formatted {
-        ledger_format_inner(src, parser, true)
+    pub(crate) fn ledger_format_with_comments(
+        src: &str,
+        reading: impl Into<SourceReading>,
+    ) -> Formatted {
+        ledger_format_inner(src, reading.into(), true)
     }
 
     /// The shared body. Drains on every path, including the failing ones: the ledger is
     /// thread-local and keyed on source identity, so a straggler left by a rejected parse could
     /// otherwise be attributed to the next injection.
-    fn ledger_format_inner(src: &str, parser: ParserType, collect_comments: bool) -> Formatted {
+    fn ledger_format_inner(src: &str, reading: SourceReading, collect_comments: bool) -> Formatted {
         let _ = comment_ledger::take_comment_ledger();
         let _ = tsv_lang::doc::swallow::take_swallow_reports();
         let result =
-            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format_source(src, parser)));
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format_source(src, reading)));
         match result {
             Err(_) => {
                 let _ = comment_ledger::take_comment_ledger();
@@ -1927,10 +1933,11 @@ mod ledger {
     /// [`comment_ledger::parsed_comment_spans`], which the drain discards). Only the once-per-file
     /// pristine check needs them; the per-injection hot path only ever drains and must not pay to
     /// collect them.
-    pub(crate) fn pristine_format(src: &str, parser: ParserType) -> Pristine {
+    pub(crate) fn pristine_format(src: &str, reading: impl Into<SourceReading>) -> Pristine {
+        let reading = reading.into();
         let _ = comment_ledger::take_comment_ledger();
         let result =
-            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format_source(src, parser)));
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format_source(src, reading)));
         match result {
             // A seed that panics or doesn't parse is not injectable — nothing to report, just skip.
             Err(_) | Ok(Err(_)) => {

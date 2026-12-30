@@ -1,63 +1,117 @@
-//! "Format with tsv", keyed by parser type: the one spelling every tool here formats through.
+//! "Format with tsv", keyed by how the source is read: the one spelling every tool here formats
+//! through.
 //!
 //! The format itself is each language crate's public one-shot `format` (`tsv_ts::format` /
 //! `format_with`, `tsv_css::format`, `tsv_svelte::format`) — the same parse and print
 //! the `tsv format` CLI runs through each language's `Formatter`, which shares the one-shot
-//! function's body. This module only dispatches on [`ParserType`], so `compare`, `ast_diff`,
+//! function's body. This module only dispatches on the parser, so `compare`, `ast_diff`,
 //! fixture validation and every audit agree on what "ours" is. The CLI keeps its own copy
-//! of this dispatch (`commands/format.rs`), so a change to which function or goal a
-//! `ParserType` reaches belongs in both.
+//! of this dispatch (`commands/format.rs`), so a change to which function or options a
+//! parser reaches belongs in both.
 //!
-//! # The source type is optional here
+//! # What a caller names
 //!
-//! A named TypeScript goal is exact. An unnamed one — every audit that calls
-//! [`format_source`] — parses at `Module` and retries at `Script` only if that *fails*, so
-//! a legacy sloppy script formats without anyone naming a grammar, and a module-valid
-//! source is never reinterpreted. Which error a source both grammars reject reports is
-//! stated once, in `tsv_ts`'s crate docs (§Goals).
+//! A [`SourceReading`]: the parser, and for TypeScript's the goal and the dialect. A path
+//! settles all three (`SourceReading::from_path`), so a tool that shows "ours" for a named file
+//! (`compare`, `ast_diff`) reads it as `tsv format <path>` does. A bare [`ParserType`] converts
+//! to a source with no path: TypeScript, no goal named.
 //!
-//! `tsv format <path>` names a goal without being told one: it reads the path's extension
-//! (`tsv_ts::Goal::from_extension`), which settles the goal for `.mjs`/`.mts` and nothing
-//! else. The named-path tools here (`compare`, `ast_diff`) read the same extension so
-//! "ours" is what the CLI would emit on the file; the fixture-tree audits deliberately do
-//! not (every seed takes the fallback — `docs/audits.md`).
+//! A named goal is exact. An unnamed one parses at `Module` and retries at `Script` only if that
+//! *fails*, so a legacy sloppy script formats without anyone naming a grammar, and a
+//! module-valid source is never reinterpreted. Which error a source both grammars reject reports
+//! is stated once, in `tsv_ts`'s crate docs (§Goals).
+//!
+//! The corpus-walking audits read each seed through [`seed_reading`], which keeps the path's
+//! dialect and takes the fallback whatever its extension (`docs/audits.md`).
 
-use tsv_cli::cli::input::ParserType;
+use std::path::Path;
+use tsv_cli::cli::input::{ParserType, SourceReading};
+use tsv_ts::__private::Dialect;
 
-/// Parse and format `source` with tsv's formatter, keyed by parser type, with no
-/// TypeScript source type named.
-///
-/// # Errors
-///
-/// The language's format error: a parse error (for TypeScript, under both goals), the
-/// size cap, or a format refusal.
-pub fn format_source(source: &str, parser_type: ParserType) -> Result<String, tsv_lang::Error> {
-    format_source_with_source_type(source, parser_type, None)
+/// How an audit reads the file at `path`: the parser and dialect its extension settles, and no
+/// goal, so a `.mjs` / `.mts` takes the module-then-script fallback as every other seed does.
+#[must_use]
+pub fn seed_reading(path: impl AsRef<Path>) -> SourceReading {
+    SourceReading::from_path(path).with_unset_goal()
 }
 
-/// [`format_source`] against a TypeScript source type that may be named.
+/// The extension a dumped source read as `reading` is written under: one that a tool given the
+/// dump reads the same way.
+#[must_use]
+pub(crate) const fn dump_extension(reading: SourceReading) -> &'static str {
+    match reading.parser {
+        ParserType::Svelte => "svelte",
+        ParserType::Css => "css",
+        ParserType::TypeScript => match reading.reading.dialect {
+            Dialect::Js => "js",
+            Dialect::Ts => "ts",
+        },
+    }
+}
+
+/// Parse and format `source` with tsv's formatter, read as `reading` says (the module doc).
 ///
-/// `Some(goal)` is exact: `Goal::Module` is correct for Svelte and ~all real TS;
-/// `Goal::Script` parses a standalone script, which is sloppy unless a `"use strict"`
-/// directive prologue says otherwise — so a `with` statement and a leading-zero numeric
-/// literal format only through that goal. `None` is the unnamed source type that takes the
-/// module-then-script fallback. The goal is consulted only for the
-/// `ParserType::TypeScript` arm (Svelte is always a module, CSS has no goal).
+/// `Goal::Script` parses a standalone script, which is sloppy unless a `"use strict"` directive
+/// prologue says otherwise, so a `with` statement and a leading-zero numeric literal format only
+/// through that goal. The goal and the dialect are consulted only for the
+/// `ParserType::TypeScript` arm (Svelte is always a module in the language its `lang` names,
+/// CSS has neither).
 ///
 /// # Errors
 ///
-/// As [`format_source`], a TypeScript parse error at the named goal alone.
-pub fn format_source_with_source_type(
+/// The language's format error: a parse error (for TypeScript with no goal named, under both
+/// goals), the size cap, or a format refusal.
+pub fn format_source(
     source: &str,
-    parser_type: ParserType,
-    goal: Option<tsv_ts::Goal>,
+    reading: impl Into<SourceReading>,
 ) -> Result<String, tsv_lang::Error> {
-    match parser_type {
+    let reading = reading.into();
+    match reading.parser {
         ParserType::Svelte => tsv_svelte::format(source),
         ParserType::Css => tsv_css::format(source),
-        ParserType::TypeScript => match goal {
-            Some(goal) => tsv_ts::format_with(source, tsv_ts::FormatOptions::new().goal(goal)),
-            None => tsv_ts::format(source),
-        },
+        ParserType::TypeScript => tsv_ts::format_with(source, reading.format_options()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{dump_extension, format_source, seed_reading};
+    use tsv_cli::cli::input::{ParserType, SourceReading};
+    use tsv_ts::__private::Reading;
+
+    #[test]
+    fn a_seed_keeps_its_dialect_and_names_no_goal() {
+        for (path, reading, extension) in [
+            ("a.js", Reading::js(None), "js"),
+            ("a.mjs", Reading::js(None), "js"),
+            ("a.svelte.js", Reading::js(None), "js"),
+            ("a.ts", Reading::ts(None), "ts"),
+            ("a.mts", Reading::ts(None), "ts"),
+        ] {
+            let seed = seed_reading(path);
+            assert_eq!(
+                seed,
+                SourceReading {
+                    parser: ParserType::TypeScript,
+                    reading
+                },
+                "{path}"
+            );
+            assert_eq!(dump_extension(seed), extension, "{path}");
+            assert_eq!(seed_reading(format!("dump.{extension}")), seed, "{path}");
+        }
+    }
+
+    #[test]
+    fn a_format_reads_the_dialect_named() {
+        let source = "f(a < (x | y), c > (d));\n";
+        assert_eq!(
+            format_source(source, seed_reading("a.js")).as_deref(),
+            Ok("f(a < (x | y), c > d);\n")
+        );
+        assert_eq!(
+            format_source(source, ParserType::TypeScript).as_deref(),
+            Ok("f(a<x | y, c>(d));\n")
+        );
     }
 }

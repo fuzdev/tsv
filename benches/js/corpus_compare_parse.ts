@@ -97,7 +97,7 @@ import {
 import { bigint_replacer, span_only_replacer } from './lib/span_only.ts';
 import type { TsvDebugProgram } from './lib/tsv_debug_server.ts';
 import type { StampGit } from './lib/harvest_stamp.ts';
-import { type Language, LANGUAGES } from './lib/types.ts';
+import { dialect_of_path, type Language, LANGUAGES } from './lib/types.ts';
 import {
 	type InjectKind,
 	subtract_baseline_diffs,
@@ -883,6 +883,8 @@ export async function run_corpus_compare_parse(
 		if (limit && lang_counts[lang] >= limit) continue;
 		lang_counts[lang]++;
 		const goal = fixture?.goal ?? file.goal;
+		// every arm reads a JS path as JS, as the oracle does and as tsv's CLI does
+		const dialect = dialect_of_path(file.path);
 
 		// See `ArmFile.is_control`.
 		const is_control = injecting && !file.path.includes(VARIANT_MARKER);
@@ -901,7 +903,7 @@ export async function run_corpus_compare_parse(
 		let ours: unknown;
 		let tsv_error: string | null = null;
 		try {
-			ours = await loc_wires.parse(file.content, lang, goal);
+			ours = await loc_wires.parse(file.content, lang, goal, dialect);
 		} catch (e) {
 			tsv_error = first_line(e);
 			if (is_tsv_crash(e)) loc_panics[lang].push({ path: file.path, error: crash_text(e) });
@@ -925,7 +927,7 @@ export async function run_corpus_compare_parse(
 		let ours_span: unknown;
 		let span_error: string | null = null;
 		try {
-			ours_span = native.parse(file.content, lang, goal);
+			ours_span = native.parse(file.content, lang, goal, dialect);
 		} catch (e) {
 			span_error = first_line(e);
 			if (is_tsv_crash(e)) span_panics.push({ path: file.path, error: crash_text(e) });

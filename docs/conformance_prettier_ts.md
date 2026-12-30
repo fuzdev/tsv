@@ -383,11 +383,12 @@ and never over the print width. A `>=` re-scans to something the list parse aban
 a line as any operator does, as does a `>` whose follower is a `+`, `-` or `<` tsc refuses
 outright — the rule does not read the follower, since the break is free either way.
 
-**Only where the document is TypeScript.** JS has no type arguments, so in a Svelte
-document with no `lang="ts"` nothing in this entry applies: no pair is kept, added or withheld and
-no line breaks ahead of a `>` for a type-argument reading. `{fn((a < b), (c > d))}` prints
-`{fn(a < b, c > d)}` there, a comparison ahead of an arrow function's block body stays bare, and a
-number that heads a chain behind a `>` takes its usual pair (`c > (1).d`), as prettier prints each
+**Only where the source is TypeScript.** JS has no type arguments, so in a JS file (`.js`, `.mjs`,
+`.cjs`) and in a Svelte document with no `lang="ts"` nothing in this entry applies: no pair is
+kept, added or withheld and no line breaks ahead of a `>` for a type-argument reading.
+`{fn((a < b), (c > d))}` prints `{fn(a < b, c > d)}` there, a comparison ahead of an arrow
+function's block body stays bare, and a number that heads a chain behind a `>` takes its usual
+pair (`c > (1).d`), as prettier prints each
 ([no_lang_comparison](../tests/fixtures/svelte/expressions/no_lang_comparison/),
 [no_lang_comparison_list](../tests/fixtures/svelte/expressions/no_lang_comparison_list/)). A pair
 precedence needs and a type-cast comment's stay in either language.

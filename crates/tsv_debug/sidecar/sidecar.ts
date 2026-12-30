@@ -419,11 +419,20 @@ async function dispatch(
 			// for standalone-script fixtures (where `await` is an ordinary
 			// identifier and `import`/`export`/`import.meta` are errors).
 			const sourceType = (options?.sourceType as 'script' | 'module' | undefined) ?? 'module';
-			return ParserWithTS.parse(content, {
+			const parse_options = {
 				sourceType,
 				ecmaVersion: 2025,
 				locations: true
-			});
+			} as const;
+			// tsv takes annotations in a JS file, so what acorn refuses acorn-typescript answers
+			if (options?.dialect === 'js') {
+				try {
+					return acorn.Parser.parse(content, parse_options);
+				} catch {
+					return ParserWithTS.parse(content, parse_options);
+				}
+			}
+			return ParserWithTS.parse(content, parse_options);
 		}
 
 		case 'css-parse': {

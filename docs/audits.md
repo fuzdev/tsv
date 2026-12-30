@@ -88,14 +88,14 @@ each file is visited by exactly one worker, so the merged vector is per-file blo
 stable sort by path restores). Chunking is by stride because fixture sizes cluster by directory
 and per-file work is quadratic in file size.
 
-**What the fixture-tree audits format each seed AS.** Every audit that drives
-`tsv_debug`'s `format_source` names no source type, so a TypeScript seed is parsed as a
-**module and retried as a script** if that fails
+**What the fixture-tree audits format each seed AS.** Every audit that drives `tsv_debug`'s
+`format_source` reads a seed in the language its extension names (a `.js` file as JS) and
+names no source type, whatever the extension (`format_source::seed_reading`), so a
+TypeScript or JS seed is parsed as a **module and retried as a script** if that fails
 ([cli.md §Multi-File Formatting](./cli.md#multi-file-formatting)) — the
 `typescript/script_goal/*` inputs are ordinary seeds. Fixture *validation* is the exception:
-it formats at each fixture's own `goal` marker (`fixtures/mod.rs` →
-`format_source_with_source_type` with the goal named), so the F-rules keep grading the exact
-claim the fixture makes.
+it formats at each fixture's own `goal` marker (`fixtures/mod.rs` → `format_source` with the
+goal named), so the F-rules keep grading the exact claim the fixture makes.
 
 ⚠️ **Editing whitespace in a fixture is never local to that fixture.** The three
 injection ratchets — [gaps](#gap-injection-audit-gapsaudit),
@@ -1012,16 +1012,17 @@ source as TypeScript. It grades the engines alone (the drivers' strip contract i
 CLI binary.
 
 **The imports leg.** The import records have no CLI, so they ride the same in-process child:
-over `tests/fixtures_imports` and the snapshot, `parse_imports_typescript` for every file in the
-strip's engine extensions and `parse_imports_svelte` for every `.svelte` file must return the
-same result on both engines — the records, or every field of a parse error.
+over `tests/fixtures_imports` and the snapshot, `parse_imports_typescript` for every file in
+the strip's engine extensions (a JS file with `dialect: 'js'`, as `tsv` reads one) and
+`parse_imports_svelte` for every `.svelte` file must return the same result on both engines
+— the records, or every field of a parse error.
 
 **The parse leg.** The parse wire rides the same child, from each package's `./parse` entry:
-over `tests/fixtures` and the snapshot, `parse_<lang>` (by extension — `.svelte`, `.css`, and
-the strip's engine extensions for TypeScript) must return the same result on both engines,
-compared by the two trees' serializations, so key order counts. That a decoded tree is the
-JSON wire's is the tape gates' to grade ([tape_format.md](./tape_format.md)), and the package
-suites' over the native CLI's wire.
+over `tests/fixtures` and the snapshot, `parse_<lang>` (by extension — `.svelte`, `.css`,
+and the strip's engine extensions for TypeScript, a JS file with `dialect: 'js'`) must
+return the same result on both engines, compared by the two trees' serializations, so key
+order counts. That a decoded tree is the JSON wire's is the tape gates' to grade
+([tape_format.md](./tape_format.md)), and the package suites' over the native CLI's wire.
 
 The WASM side runs under **node**, the host `cli.js` ships for, not under Deno's compat
 layer — which is not a detail: some `cli.js` bugs exist only on that host. Spawning the
@@ -3095,20 +3096,20 @@ returns; oxc's side is `benches/js/imports_corpus.ts`, which finds a component's
 Svelte's own `parse`.
 
 **The normalizations.** The two models differ by construction, and each difference is named,
-reviewed and counted in the run's report (the script's module doc states each): oxc's specifier
-span includes the quotes; its dynamic record carries no value (read off oxc's own
-`ImportExpression`); its
-type-only, phase and attribute facts live on its tree, not its record (a static clause's presence
-is read off the source, since its tree holds an empty `with {}` as no clause); a local
-`export {a}` of an imported `a` is an indirect export in its record, carrying the import's span —
-dropped only where an import node starts there, so any other export entry with a module request
-that joins no `export … from` node fails the file; it omits `export {} from 'x'` and
-`import x = require('y')`; its `hasModuleSyntax` omits a top-level `await` and counts `export =`,
-`export as namespace` and `export import`; and tsv reads the JS family as TypeScript, so oxc does
-too. Each normalization also runs over a probe source ahead of the corpus, which must apply it
-and reconcile the two sides, so a rule the snapshot never reaches still runs; the type-only,
-phase and attribute normalizations count only the applications that decide a case, so their
-probes prove the decisive one.
+reviewed and counted in the run's report (the script's module doc states each): oxc's
+specifier span includes the quotes; its dynamic record carries no value (read off oxc's own
+`ImportExpression`); its type-only, phase and attribute facts live on its tree, not its
+record (a static clause's presence is read off the source, since its tree holds an empty
+`with {}` as no clause); a local `export {a}` of an imported `a` is an indirect export in
+its record, carrying the import's span — dropped only where an import node starts there, so
+any other export entry with a module request that joins no `export … from` node fails the
+file; it omits `export {} from 'x'` and `import x = require('y')`; its `hasModuleSyntax`
+omits a top-level `await` and counts `export =`, `export as namespace` and `export import`;
+and tsv takes type annotations in a JS file, so one oxc refuses as JS it reads again as
+TypeScript. Each normalization also runs over a probe source ahead of the corpus, which must
+apply it and reconcile the two sides, so a rule the snapshot never reaches still runs; the
+type-only, phase and attribute normalizations count only the applications that decide a
+case, so their probes prove the decisive one.
 
 **Gating.** Exact counts per collection and language, `benches/js/lib/imports_corpus_pins.txt`
 (files graded, records), which `npm run imports:corpus -- --update` rewrites from a passing run. A difference left after

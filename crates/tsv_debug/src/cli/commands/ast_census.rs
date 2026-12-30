@@ -99,7 +99,7 @@ use std::collections::HashMap;
 
 use crate::audit::properties::tsv_parse_to_value;
 use crate::cli::CliError;
-use tsv_cli::cli::input::ParserType;
+use crate::format_source::seed_reading;
 
 use super::profile::{pct, resolve_profile_files};
 use super::type_sizes;
@@ -165,8 +165,8 @@ impl AstCensusCommand {
                 census.files_rejected += 1;
                 continue;
             };
-            let parser = ParserType::from_extension(&path.to_string_lossy());
-            let Some(value) = tsv_parse_to_value(&source, parser) else {
+            let reading = seed_reading(path);
+            let Some(value) = tsv_parse_to_value(&source, reading) else {
                 census.files_rejected += 1;
                 continue;
             };

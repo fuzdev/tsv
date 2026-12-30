@@ -1,12 +1,13 @@
 /**
  * `run_engine_parity` over a temp checkout and fake programs: which native binary it grades,
  * what it hands each program and where, the in-process half's consumer project, every finding
- * a disagreement prints, and the refusals before anything is graded (no `node`, an engine
- * missing, the staged N-API packages not one, a stale artifact, an extension set it can't
- * read), each with its exit code.
+ * a disagreement prints, the dialect the in-process half hands each engine, and the refusals before
+ * anything is graded (no `node`, an engine missing, the staged N-API packages not one, a stale
+ * artifact, an extension set it can't read), each with its exit code.
  */
 
 import { deepStrictEqual, ok, strictEqual } from 'node:assert';
+import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -472,6 +473,66 @@ test('the in-process half reports what its child found, and a child that failed'
 		'  ✗ corpus (parse_*): 3 files',
 		'      the comparison child failed (exit 3): boom'
 	]);
+});
+
+// The child's own script, run for real over stub engines that record what each export is handed:
+// both engines read a file alike whatever the dialect, so no verdict shows a dropped one.
+test('the in-process child hands both engines a JS file as JS, but to the strip', async () => {
+	await using checkout = await make_checkout();
+	await write(checkout, 'corpus/d.js', 'let d', T_SOURCE);
+	const { deps, consumers } = make_deps(checkout);
+	strictEqual(await run_engine_parity(deps, ['corpus']), 0);
+	await using work = await fs.temp_dir('tsv_engine_parity_test_child_');
+	const stub = (engine: string, names: ReadonlyArray<string>): string =>
+		"import { appendFileSync } from 'node:fs';\n" +
+		names
+			.map(
+				(name) =>
+					`export const ${name} = (source, options) => appendFileSync(${JSON.stringify(join(work.path, 'log'))}, ` +
+					`JSON.stringify(['${engine}', '${name}', source, options?.dialect ?? null]) + '\\n');\n`
+			)
+			.join('');
+	const root_exports = ['strip_typescript', 'parse_imports_typescript'];
+	const parse_exports = ['parse_typescript', 'parse_css'];
+	const loader = 'node_modules/@fuzdev/tsv';
+	await work.mkdir(loader, { recursive: true });
+	await work.write(
+		`${loader}/package.json`,
+		JSON.stringify({ type: 'module', exports: { '.': './index.js', './parse': './parse.js' } })
+	);
+	await work.write(`${loader}/index.js`, stub('native', root_exports));
+	await work.write(`${loader}/parse.js`, stub('native', parse_exports));
+	await work.write('wasm.mjs', stub('wasm', root_exports));
+	await work.write('wasm_parse.mjs', stub('wasm', parse_exports));
+	for (const { files } of consumers) {
+		await work.write('engine_parity.mjs', files['engine_parity.mjs']!);
+		await work.write('files.json', files['files.json']!);
+		const url = (file: string): string => pathToFileURL(join(work.path, file)).href;
+		execFileSync(process.execPath, [
+			join(work.path, 'engine_parity.mjs'),
+			url('wasm.mjs'),
+			url('wasm_parse.mjs'),
+			join(work.path, 'files.json'),
+			JS_VALUES_URL
+		]);
+	}
+	const calls = (await work.read_text('log'))
+		.trim()
+		.split('\n')
+		.map((line) => JSON.parse(line) as [string, string, string, string | null]);
+	for (const engine of ['native', 'wasm']) {
+		const dialects = calls
+			.filter(([side, , source]) => side === engine && (source === 'let d' || source === 'let a'))
+			.map(([, name, source, dialect]) => `${name} ${source}: ${dialect}`);
+		deepStrictEqual(dialects, [
+			'strip_typescript let a: null',
+			'strip_typescript let d: null',
+			'parse_imports_typescript let a: null',
+			'parse_imports_typescript let d: js',
+			'parse_typescript let a: null',
+			'parse_typescript let d: js'
+		]);
+	}
 });
 
 test('a svelte file reads through the svelte export; the strip half takes no svelte', async () => {

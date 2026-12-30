@@ -43,10 +43,10 @@
 //! The loc-bearing wire ships through no binding — every binding emits the span-only
 //! wire — so the corpus tools (`benches/js/corpus_compare_parse.ts`, through
 //! `benches/js/lib/loc_wire_client.ts`) ask this process for it instead: one NDJSON
-//! request per line on stdin, `{"language", "goal"?, "source"}` (`goal` is
-//! `"script"` / `"module"`, TypeScript only — it is refused on a language with no goal
-//! axis, as every binding refuses it), answered by exactly one line on stdout, flushed
-//! before the next request is read:
+//! request per line on stdin, `{"language", "goal"?, "dialect"?, "source"}` (`goal` is `"script"` /
+//! `"module"` and `dialect` `"js"` / `"ts"`, TypeScript only — each is refused on another language,
+//! as every binding refuses it), answered by exactly one line on stdout, flushed before the next
+//! request is read:
 //!
 //! - `{"loc": <wire>}` — the language crate's `convert_ast_json_bytes_with_locations`, verbatim;
 //! - `{"error": "<message>"}` — tsv rejected the source, the parse error's message
@@ -240,6 +240,8 @@ struct WireRequest {
     language: WireLanguage,
     #[serde(default)]
     goal: Option<String>,
+    #[serde(default)]
+    dialect: Option<String>,
     source: String,
 }
 
@@ -270,21 +272,16 @@ fn serve_requests() -> Result<(), CliError> {
 }
 
 /// The reply line for one request — `Err` only for a request no binding would accept
-/// (an unknown goal, a goal on a goalless language).
+/// (`request_reading`'s refusals).
 fn answer(request: &WireRequest) -> Result<Vec<u8>, String> {
     let language = request.language;
-    let goal = match request.goal.as_deref() {
-        None => tsv_ts::Goal::Module,
-        Some(goal) if language == WireLanguage::Typescript => goal
-            .parse::<tsv_ts::Goal>()
-            .map_err(|_| format!("unknown goal {goal:?} in a loc_wires request"))?,
-        Some(goal) => {
-            return Err(format!(
-                "goal {goal:?} on {:?}, which has no goal axis",
-                language.name()
-            ));
-        }
-    };
+    let reading = super::request_reading(
+        "loc_wires",
+        language == WireLanguage::Typescript,
+        language.name(),
+        request.goal.as_deref(),
+        request.dialect.as_deref(),
+    )?;
     let source = request.source.as_str();
     let parsed = super::catch_request_panic(|| -> Result<Vec<u8>, String> {
         Ok(match language {
@@ -293,8 +290,8 @@ fn answer(request: &WireRequest) -> Result<Vec<u8>, String> {
                 tsv_svelte::__private::convert_ast_json_bytes_with_locations(&ast, source)
             }
             WireLanguage::Typescript => {
-                let ast = tsv_ts::__private::parse_with_goal(source, goal)
-                    .map_err(|e| format!("{e:#}"))?;
+                let ast =
+                    tsv_ts::__private::parse_as(source, reading).map_err(|e| format!("{e:#}"))?;
                 tsv_ts::__private::convert_ast_json_bytes_with_locations(&ast, source)
             }
             WireLanguage::Css => {
@@ -314,4 +311,32 @@ fn answer(request: &WireRequest) -> Result<Vec<u8>, String> {
         Ok(Err(message)) => format!("{{\"error\":{}}}", json_string(&message)).into_bytes(),
         Err(message) => format!("{{\"panic\":{}}}", json_string(&message)).into_bytes(),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{WireRequest, answer};
+
+    /// A request reads its source in the dialect it names, TypeScript with none named.
+    #[test]
+    fn a_request_is_read_in_its_dialect() {
+        for (dialect, arguments) in [
+            ("", 1),
+            (r#","dialect":"ts""#, 1),
+            (r#","dialect":"js""#, 2),
+        ] {
+            let request: WireRequest = serde_json::from_str(&format!(
+                r#"{{"language":"typescript"{dialect},"source":"f(a < b, c > (d));"}}"#
+            ))
+            .expect("a request");
+            let reply: serde_json::Value =
+                serde_json::from_slice(&answer(&request).expect("answers")).expect("JSON");
+            let call = &reply["loc"]["body"][0]["expression"];
+            assert_eq!(
+                call["arguments"].as_array().map(Vec::len),
+                Some(arguments),
+                "{dialect}: {reply}"
+            );
+        }
+    }
 }

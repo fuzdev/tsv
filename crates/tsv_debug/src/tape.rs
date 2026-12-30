@@ -506,7 +506,7 @@ pub fn grade_css_direct_tape(
     grade_direct_tape(sink, wire_source("css", source), json, transcoder)
 }
 
-/// The TypeScript wire writer's DIRECT tape of `source` read at `goal`
+/// The TypeScript wire writer's DIRECT tape of `source` read as `reading` says
 /// (`tsv_ts::__private::write_tape`, the writer's tape copy), graded against `json`, the same
 /// parse's span-only wire, by the two checks [`grade_css_direct_tape`] makes. `Ok` is the direct
 /// tape; `Err` names the failure.
@@ -516,13 +516,12 @@ pub fn grade_css_direct_tape(
 /// A message when the source does not parse, the sink refuses the tape, or either check fails.
 pub fn grade_ts_direct_tape(
     source: &str,
-    goal: tsv_ts::Goal,
+    reading: tsv_ts::__private::Reading,
     json: &[u8],
     transcoder: &mut crate::transcoder::Transcoder,
     sink: &mut tsv_lang::tape::TapeSink,
 ) -> Result<Vec<u8>, String> {
-    let ast =
-        tsv_ts::__private::parse_with_goal(source, goal).map_err(|e| format!("parse: {e:#}"))?;
+    let ast = tsv_ts::__private::parse_as(source, reading).map_err(|e| format!("parse: {e:#}"))?;
     tsv_ts::__private::write_tape(&ast, source, sink);
     grade_direct_tape(sink, wire_source("typescript", source), json, transcoder)
 }

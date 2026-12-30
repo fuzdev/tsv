@@ -1,6 +1,6 @@
 # test262 Integration for Parser Testing
 
-Integration of the ECMAScript conformance test suite (test262) to validate tsv's TypeScript parser against ~50,000 JS test cases.
+Integration of the ECMAScript conformance test suite (test262) to validate tsv's TypeScript and JS parser against ~50,000 JS test cases. Every test is read as JS, as `tsv` reads a `.js` file.
 
 ## Goal
 
@@ -605,5 +605,5 @@ No new crate dependencies — frontmatter parsing uses string operations, not a 
 ## Notes
 
 - test262 is pure ECMAScript, not TypeScript - TS-specific syntax coverage comes from our fixtures
-- The parser should accept valid JS as valid TS (TypeScript is a superset)
+- The tests are read as JS (`Dialect::Js`), where a `<` in an expression opens no type argument list; read as TypeScript, `f(a < b, c > (d))` is another program
 - Use `cargo run -p tsv_debug test262 <filter>` to focus on specific test categories

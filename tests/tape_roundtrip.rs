@@ -155,7 +155,13 @@ fn every_fixture_ts_document_writes_its_tape_directly() {
     let mut failures = Vec::new();
     let (mut files, mut other_goal, mut bodies) = (0usize, 0usize, 0usize);
     let mut grade = |path: &str, source: &str, goal: Goal, json: &[u8]| {
-        if let Err(e) = grade_ts_direct_tape(source, goal, json, &mut transcoder, &mut sink) {
+        if let Err(e) = grade_ts_direct_tape(
+            source,
+            tsv_ts::__private::Reading::ts(Some(goal)),
+            json,
+            &mut transcoder,
+            &mut sink,
+        ) {
             failures.push(format!("{path} ({goal:?}): {e}"));
         }
     };

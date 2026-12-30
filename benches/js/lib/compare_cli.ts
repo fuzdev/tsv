@@ -22,7 +22,7 @@ import { meta } from '@fuzdev/fuz_schema/meta.ts';
 
 import { CorpusLoader, DirectoryLoader } from './corpus.ts';
 import { panic_report_lines } from './divergence/panic_errors.ts';
-import { type Language, LANGUAGES, type ParseGoal } from './types.ts';
+import { type Dialect, type Language, LANGUAGES, type ParseGoal } from './types.ts';
 
 /**
  * Schema fields shared by every corpus_compare_* tool — spread into the tool's
@@ -61,11 +61,14 @@ export interface CanonicalEngine {
 	enable_format_cache(): { stats(): string } | null;
 }
 
-/** tsv, through the N-API addon a run loads (`lib/napi.ts`). */
+/**
+ * tsv, through the N-API addon a run loads (`lib/napi.ts`). `dialect`, where the call names a
+ * file, is the one its path has (`dialect_of_path`), so tsv reads the file as its CLI does.
+ */
 export interface NativeEngine {
-	format(source: string, language: Language): string;
-	parse(source: string, language: Language, goal?: ParseGoal): unknown;
-	parse_internal(source: string, language: Language, goal?: ParseGoal): void;
+	format(source: string, language: Language, dialect?: Dialect): string;
+	parse(source: string, language: Language, goal?: ParseGoal, dialect?: Dialect): unknown;
+	parse_internal(source: string, language: Language, goal?: ParseGoal, dialect?: Dialect): void;
 }
 
 /** The pair of engines a comparison run holds open for its lifetime, and their release. */

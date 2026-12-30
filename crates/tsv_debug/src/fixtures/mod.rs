@@ -21,11 +21,12 @@ pub use variants::{
     unformatted_ours_filename, unformatted_ours_suffix,
 };
 
-use crate::format_source::format_source_with_source_type;
+use crate::format_source::format_source;
 use crate::json::to_json_with_tabs;
-use crate::sidecar::{SidecarError, parse_by_type_with_goal};
+use crate::sidecar::{SidecarError, parse_by_type};
 use std::fs;
 use std::path::Path;
+use tsv_cli::cli::input::SourceReading;
 
 /// Recursively remove every position — `start`, `end`, `loc` and `name_loc` — from JSON
 /// for AST comparison. Not [`strip_locations`], which removes the line/column objects
@@ -234,7 +235,7 @@ pub fn canonical_sidecar_failure(input_type: InputType, error: &SidecarError) ->
 /// The single definition the generators (`fixture_init`, `fixtures_update_parsed`) and the
 /// validator's canonical-parser checks (P1, P3, P4, F7) share, so what a fixture stores and what
 /// it is graded against cannot drift apart. The goal reaches acorn only; see
-/// [`parse_by_type_with_goal`].
+/// [`parse_by_type`].
 ///
 /// # Errors
 ///
@@ -246,7 +247,11 @@ pub async fn canonical_expected_json(
     input_type: InputType,
     goal: tsv_ts::Goal,
 ) -> Result<String, CanonicalParseError> {
-    let mut ast = parse_by_type_with_goal(source, input_type.parser_type(), goal)
+    let reading = SourceReading {
+        parser: input_type.parser_type(),
+        reading: tsv_ts::__private::Reading::ts(Some(goal)),
+    };
+    let mut ast = parse_by_type(source, reading)
         .await
         .map_err(CanonicalParseError::from_sidecar)?;
     strip_locations(&mut ast);
@@ -273,8 +278,11 @@ pub fn format_with_our_formatter(
     let Some(input_type) = InputType::from_filepath(filepath) else {
         return Err(format!("Unsupported file type for formatting: {filepath}"));
     };
-    format_source_with_source_type(content, input_type.parser_type(), Some(goal))
-        .map_err(|e| format!("Format error (parse): {e:#}"))
+    let reading = SourceReading {
+        parser: input_type.parser_type(),
+        reading: tsv_ts::__private::Reading::ts(Some(goal)),
+    };
+    format_source(content, reading).map_err(|e| format!("Format error (parse): {e:#}"))
 }
 
 #[cfg(test)]

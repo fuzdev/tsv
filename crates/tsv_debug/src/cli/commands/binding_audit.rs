@@ -61,9 +61,9 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::format_source::format_source;
-use tsv_cli::cli::input::ParserType;
+use crate::format_source::{format_source, seed_reading};
 use tsv_lang::source_scan::{TriviaProfile, skip_trivia};
+use tsv_ts::__private::Dialect;
 
 use crate::audit::properties::Utf16ToByte;
 use crate::audit::vacuity::check_graded_nonzero;
@@ -339,13 +339,15 @@ fn audit_file(path: &Path) -> FileOutcome {
     let Ok(source) = std::fs::read_to_string(path) else {
         return FileOutcome::ReadError;
     };
-    let Some(input) = extract_bindings(&source) else {
+    let reading = seed_reading(path);
+    let dialect = reading.reading.dialect;
+    let Some(input) = extract_bindings(&source, dialect) else {
         return FileOutcome::Error;
     };
-    let Ok(formatted) = format_source(&source, ParserType::TypeScript) else {
+    let Ok(formatted) = format_source(&source, reading) else {
         return FileOutcome::FormatError;
     };
-    let Some(output) = extract_bindings(&formatted) else {
+    let Some(output) = extract_bindings(&formatted, dialect) else {
         return FileOutcome::ReparseError;
     };
 
@@ -380,10 +382,9 @@ fn audit_file(path: &Path) -> FileOutcome {
 }
 
 /// The forward binding of every block comment in `source` (parsed with
-/// `preserve_parens`), in source order. `None` if the source doesn't parse.
-fn extract_bindings(source: &str) -> Option<Vec<CommentBinding>> {
-    let program =
-        tsv_ts::__private::parse_preserve_parens(source, tsv_ts::__private::Dialect::Ts).ok()?;
+/// `preserve_parens` in `dialect`), in source order. `None` if the source doesn't parse.
+fn extract_bindings(source: &str, dialect: Dialect) -> Option<Vec<CommentBinding>> {
+    let program = tsv_ts::__private::parse_preserve_parens(source, dialect).ok()?;
     let wire =
         crate::json::wire_value(&tsv_ts::__private::convert_ast_json_bytes(&program, source));
     let map = Utf16ToByte::new(source);
@@ -589,13 +590,14 @@ fn top_type(sk: &Value) -> &str {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use tsv_cli::cli::input::ParserType;
 
     /// Format `src`, then list the comments whose binding changed, as
     /// `(content, hard)` pairs. Panics if `src` doesn't format/round-trip.
     fn format_rebinds(src: &str) -> Vec<(String, bool)> {
-        let input = extract_bindings(src).expect("input parses");
+        let input = extract_bindings(src, Dialect::Ts).expect("input parses");
         let formatted = format_source(src, ParserType::TypeScript).expect("formats");
-        let output = extract_bindings(&formatted).expect("output reparses");
+        let output = extract_bindings(&formatted, Dialect::Ts).expect("output reparses");
         assert_eq!(
             input.len(),
             output.len(),
@@ -612,14 +614,28 @@ mod tests {
     /// Compare two authorings directly (bypassing tsv's own formatter), the way
     /// the audit compares input vs formatted output.
     fn rebinds(a: &str, b: &str) -> Vec<String> {
-        let ga = extract_bindings(a).expect("a parses");
-        let gb = extract_bindings(b).expect("b parses");
+        let ga = extract_bindings(a, Dialect::Ts).expect("a parses");
+        let gb = extract_bindings(b, Dialect::Ts).expect("b parses");
         assert_eq!(ga.len(), gb.len(), "comment set differs");
         ga.iter()
             .zip(&gb)
             .filter(|(x, y)| is_rebind(x.binding.as_ref(), y.binding.as_ref()))
             .map(|(x, _)| x.content.clone())
             .collect()
+    }
+
+    /// The text is JS alone: TypeScript ends a type argument list at the `>` and refuses the
+    /// operand after it.
+    #[test]
+    fn a_js_file_is_graded_as_js() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let graded = |name: &str| {
+            let path = dir.path().join(name);
+            std::fs::write(&path, "f(a < b, c >\n /* x */ d);\n").expect("write");
+            audit_file(&path)
+        };
+        assert!(matches!(graded("a.js"), FileOutcome::Compared(_)));
+        assert!(matches!(graded("a.ts"), FileOutcome::Error));
     }
 
     #[test]
@@ -679,7 +695,7 @@ mod tests {
         let parenthesized = "const a = /** @type {any} */ (x) => x;\n";
         assert!(rebinds(bare, parenthesized).is_empty());
         for src in [bare, parenthesized] {
-            let b = extract_bindings(src).expect("parses");
+            let b = extract_bindings(src, Dialect::Ts).expect("parses");
             let cast = b
                 .iter()
                 .find(|b| b.content.contains("@type"))
@@ -691,7 +707,8 @@ mod tests {
             );
         }
         // The falsifier: a REAL cast — its `(` opens no node — still resolves as one.
-        let real = extract_bindings("const t = /** @type {T} */ (root).head;\n").expect("parses");
+        let real = extract_bindings("const t = /** @type {T} */ (root).head;\n", Dialect::Ts)
+            .expect("parses");
         let cast = real
             .iter()
             .find(|b| b.content.contains("@type"))
@@ -743,7 +760,7 @@ mod tests {
         // A comment between the cast's `(` and its inner expression must not be
         // mistaken for the bound node — the cast binds the inner call.
         let src = "const t = /** @type {T} */ (\n\t/* note */\n\tg()\n);\n";
-        let bindings = extract_bindings(src).expect("parses");
+        let bindings = extract_bindings(src, Dialect::Ts).expect("parses");
         let cast = bindings
             .iter()
             .find(|b| b.content.contains("@type"))
@@ -777,7 +794,7 @@ mod tests {
     #[test]
     fn glued_binding_resolves_through_a_multibyte_offset() {
         let src = "const é = /* c */ foo;\n";
-        let bindings = extract_bindings(src).expect("parses");
+        let bindings = extract_bindings(src, Dialect::Ts).expect("parses");
         let comment = bindings
             .iter()
             .find(|b| b.content.contains('c'))

@@ -140,6 +140,16 @@ fn main() -> ExitCode {
     tsv_cli::cli::stack::run_on_sized_stack(move || run(&args))
 }
 
+/// The parser for a file of the walk, from its extension. Spelled here rather than asked of
+/// `tsv_cli`, whose helper for it differs between the trees this file compiles against.
+fn parser_of(path: &Path) -> ParserType {
+    match path.extension().and_then(|extension| extension.to_str()) {
+        Some(extension) if extension.eq_ignore_ascii_case("svelte") => ParserType::Svelte,
+        Some(extension) if extension.eq_ignore_ascii_case("css") => ParserType::Css,
+        _ => ParserType::TypeScript,
+    }
+}
+
 fn run(args: &Args) -> ExitCode {
     let mut files = Vec::new();
     collect_files(&args.corpus, &mut files);
@@ -148,7 +158,7 @@ fn run(args: &Args) -> ExitCode {
         !p.file_name()
             .and_then(|n| n.to_str())
             .is_some_and(|n| n.starts_with("input_invalid"))
-            && ParserType::from_extension(&p.to_string_lossy()) == args.parser_type
+            && parser_of(p) == args.parser_type
     });
 
     let (mut collections, collection_of) = collections_of(&args.corpus, &files);

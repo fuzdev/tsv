@@ -1,7 +1,7 @@
 //! test262 integration for parser validation.
 //!
 //! This module provides tools to run the ECMAScript conformance test suite
-//! against tsv's TypeScript parser.
+//! against tsv's TypeScript and JS parser.
 
 pub mod discovery;
 pub mod frontmatter;

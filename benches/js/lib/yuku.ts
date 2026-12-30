@@ -117,10 +117,9 @@ export type YukuBinding = 'yuku' | 'yuku-wasm';
  * - `sourceType: 'module'` — yuku's default too, and the goal tsv/acorn parse the
  *   perf corpus at. `parse_yuku` overrides it per file when the harness threads a
  *   test262 goal; pinning it here is what makes that override the only variable.
- * - `lang: 'ts'` — the corpus collapses `.js` and `.ts` into one `typescript`
- *   Language because tsv parses both through its TS path, and the bench hands oxc
- *   a synthetic `file.ts`. Parsing everything as TS matches both. The conformance surface's
- *   JS files override it with `'js'` (`SourceFile.js`).
+ * - `lang: 'ts'` — the perf corpus reads every file as TypeScript, and the bench hands oxc a
+ *   synthetic `file.ts`. Parsing everything as TS matches both. The conformance surface's JS
+ *   files override it with `'js'` (`SourceFile.js`).
  * - `preserveParens: true` — yuku's and oxc's shared default (acorn, and so tsv,
  *   effectively parses with it off). Measured on this corpus it is immaterial:
  *   7–14 extra nodes out of ~5,600, a timing delta inside the noise floor. Pinned

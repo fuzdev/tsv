@@ -47,7 +47,7 @@ import { check_corpora_snapshot } from './lib/corpora_snapshot.ts';
 import { corpus_missing_entries, log_unplaced_collections } from './lib/corpus.ts';
 import { CorpusPinTally, grade_corpus_pins, type PinsFile } from './lib/corpus_pins.ts';
 import type { StampGit } from './lib/harvest_stamp.ts';
-import { type Language, LANGUAGES } from './lib/types.ts';
+import { dialect_of_path, type Language, LANGUAGES } from './lib/types.ts';
 import {
 	check_expected_error,
 	check_safety_vs_prettier,
@@ -548,7 +548,7 @@ export async function run_corpus_compare_format(
 		const tsv_call = { threw: false, error: undefined as unknown };
 		const format_ours = (): string => {
 			try {
-				return native.format(file.content, lang);
+				return native.format(file.content, lang, dialect_of_path(file.path));
 			} catch (e) {
 				tsv_call.threw = true;
 				tsv_call.error = e;
@@ -558,8 +558,9 @@ export async function run_corpus_compare_format(
 		try {
 			// Format with both
 			const ours = format_ours();
-			// Pass the real path so the oracle routes a JS path → babel (preserves JSDoc casts)
-			// vs `.ts` → typescript — see `canonical.format_async`.
+			// tsv reads the path's dialect, as its CLI does (`format_ours`), and the oracle gets
+			// the real path, so it routes a JS path → babel (preserves JSDoc casts) vs `.ts` →
+			// typescript — see `canonical.format_async`.
 			const prettier = await canonical.format_async(file.content, lang, file.path);
 
 			// Prettier is the source of truth for the differential safety check

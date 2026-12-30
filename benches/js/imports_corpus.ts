@@ -64,8 +64,9 @@
  *   alone, and those three are TypeScript's CommonJS and global-script forms. A file oxc says
  *   `true` and tsv `false` is accepted only when one of the three is among oxc's top-level
  *   statements and nothing else there, nor an `import.meta`, is module syntax.
- * - `js_as_typescript`: tsv reads the JS family as TypeScript, so oxc is handed the
- *   matching TypeScript name (`.js` → `.ts`, `.mjs` → `.mts`, `.cjs` → `.cts`).
+ * - `js_annotations`: tsv reads a JS file as JS and still takes type annotations there, which
+ *   oxc refuses, so a JS file it refuses at every goal is asked again under the matching
+ *   TypeScript name (`.js` → `.ts`, `.mjs` → `.mts`, `.cjs` → `.cts`).
  *
  * The same rules tsv's collector and the fixtures' ESTree walk share (types are not walked,
  * so a type-position `import('x')` is no record on either side; ambient code is not walked)
@@ -153,7 +154,7 @@ const NORMALIZATIONS = [
 	'import_equals_from_ast',
 	'top_level_await',
 	'typescript_module_forms',
-	'js_as_typescript'
+	'js_annotations'
 ] as const;
 type Normalization = (typeof NORMALIZATIONS)[number];
 
@@ -239,9 +240,9 @@ const NORMALIZATION_PROBES: ReadonlyArray<{
 		source: "export import y = require('y');\nexport import v = A.B;\n"
 	},
 	{
-		normalization: 'js_as_typescript',
+		normalization: 'js_annotations',
 		path: 'probe.js',
-		source: "import a from './a.js';\nexport * from './b.js';\n"
+		source: "import a from './a.js';\nlet b: number;\nexport * from './b.js';\n"
 	}
 ];
 
@@ -293,7 +294,7 @@ type Node = any;
 
 /** oxc's and Svelte's parsers, loaded once the preflight passed, and the run's tally of each
  * normalization applied. */
-interface Oracle {
+export interface Oracle {
 	parseSync: (typeof import('oxc-parser'))['parseSync'];
 	svelte_parse: (typeof import('svelte/compiler'))['parse'];
 	note: (n: Normalization, count?: number) => void;
@@ -541,7 +542,7 @@ function oxc_svelte(oracle: Oracle, source: string): FileProjection | string {
  * oxc's projection of one script whose offsets start at `base` in the document, or why there
  * is none. `goal` null reads the file as tsv's unset goal does: module, retried as a script.
  */
-function oxc_script(
+export function oxc_script(
 	oracle: Oracle,
 	path: string,
 	text: string,
@@ -549,15 +550,24 @@ function oxc_script(
 	goal: 'module' | null
 ): FileProjection | string {
 	const { note, parseSync } = oracle;
-	const name = typescript_name(path, note);
 	const by_extension = /\.m[jt]s$/.test(path) ? 'module' : goal;
-	let result = parseSync(name, text, { sourceType: 'module' });
-	let fatal = oxc_fatal_errors(result.errors);
-	if (fatal.length > 0 && by_extension === null) {
-		const script = parseSync(name, text, { sourceType: 'script' });
-		if (oxc_fatal_errors(script.errors).length === 0) {
-			result = script;
-			fatal = [];
+	/** oxc's parse under `name`: the module goal, or the script's where that alone takes it. */
+	const parse_as = (name: string) => {
+		const result = parseSync(name, text, { sourceType: 'module' });
+		const fatal = oxc_fatal_errors(result.errors);
+		if (fatal.length > 0 && by_extension === null) {
+			const script = parseSync(name, text, { sourceType: 'script' });
+			if (oxc_fatal_errors(script.errors).length === 0) return { result: script, fatal: [] };
+		}
+		return { result, fatal };
+	};
+	let { result, fatal } = parse_as(path);
+	const typescript = typescript_name(path);
+	if (fatal.length > 0 && typescript !== null) {
+		const annotated = parse_as(typescript);
+		if (annotated.fatal.length === 0) {
+			note('js_annotations');
+			({ result, fatal } = annotated);
 		}
 	}
 	if (fatal.length > 0) return `${OXC_REJECTS}: ${fatal[0]!.message}`;
@@ -758,13 +768,11 @@ function has_with_clause(text: string, from: number, to: number): boolean {
 	return false;
 }
 
-/** The TypeScript name oxc is handed for `path` (`js_as_typescript`). */
-function typescript_name(path: string, note: Oracle['note']): string {
+/** The TypeScript name of a JS `path` (`js_annotations`), or `null` for any other. */
+function typescript_name(path: string): string | null {
 	const extension = extname(path);
 	const typescript = { '.js': '.ts', '.mjs': '.mts', '.cjs': '.cts' }[extension];
-	if (typescript === undefined) return path;
-	note('js_as_typescript');
-	return path.slice(0, -extension.length) + typescript;
+	return typescript === undefined ? null : path.slice(0, -extension.length) + typescript;
 }
 
 /** Every node of oxc's tree by `type@start`. */

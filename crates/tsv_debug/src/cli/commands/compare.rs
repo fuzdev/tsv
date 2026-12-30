@@ -1,9 +1,9 @@
 use crate::cli::CliError;
 use crate::diff::{Color, ColorChoice, DiffOptions, diff_to_string};
-use crate::format_source::format_source_with_source_type;
+use crate::format_source::format_source;
 use crate::sidecar;
 use argh::FromArgs;
-use tsv_cli::cli::input::{Input, InputArgs, ParserType};
+use tsv_cli::cli::input::{Input, InputArgs, ParserType, SourceReading};
 
 /// Compare our printer output with prettier (shows diff).
 // argh models each flag as an independent `#[argh(switch)]` bool — orthogonal
@@ -47,11 +47,7 @@ pub struct CompareCommand {
 
 impl CompareCommand {
     pub(crate) fn run(self) -> Result<(), CliError> {
-        // A named path settles its own goal the way `tsv format <path>` does
-        // (`.mjs`/`.mts` are modules with no script retry); `--content`/`--stdin` take the
-        // fallback. Read here, ahead of the move, so "ours" is what the CLI would emit.
-        let goal = super::path_goal(self.file.as_deref());
-        let (input, parser_type) = super::resolve_input_or_fail(
+        let (input, reading) = super::resolve_input_or_fail(
             InputArgs {
                 content: self.content,
                 stdin: self.stdin,
@@ -64,8 +60,7 @@ impl CompareCommand {
         let rt = super::create_runtime();
         rt.block_on(run(
             &input,
-            parser_type,
-            goal,
+            reading,
             self.quiet,
             self.verbose,
             self.json,
@@ -76,8 +71,7 @@ impl CompareCommand {
 
 async fn run(
     input: &Input,
-    parser_type: ParserType,
-    goal: Option<tsv_ts::Goal>,
+    reading: SourceReading,
     quiet: bool,
     verbose: bool,
     json_output: bool,
@@ -92,7 +86,7 @@ async fn run(
     }
 
     // Run our formatter
-    let our = match format_source_with_source_type(content, parser_type, goal) {
+    let our = match format_source(content, reading) {
         Ok(output) => {
             if verbose {
                 println!("=== Our Formatter ===");
@@ -115,9 +109,7 @@ async fn run(
 
     // Run prettier
     let prettier =
-        match sidecar::run_prettier(content, sidecar::PrettierParser::Parser(parser_type.name()))
-            .await
-        {
+        match sidecar::run_prettier(content, sidecar::PrettierParser::for_reading(reading)).await {
             Ok(output) => {
                 if verbose {
                     println!("=== Prettier ===");

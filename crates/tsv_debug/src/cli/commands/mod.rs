@@ -79,7 +79,8 @@ use std::future::Future;
 use std::path::{Path, PathBuf};
 use std::pin::Pin;
 use tokio::task::JoinError;
-use tsv_cli::cli::input::{Input, InputArgs, ParserType};
+use tsv_cli::cli::input::{Input, InputArgs, SourceReading};
+use tsv_ts::__private::{Dialect, Reading};
 
 /// Create a tokio runtime for async operations.
 ///
@@ -111,6 +112,9 @@ pub fn create_runtime() -> tokio::runtime::Runtime {
 /// such command, so the input contract documented in the root `CLAUDE.md` has one
 /// implementation rather than one per command.
 ///
+/// A named path settles its own parser, goal and dialect, as `tsv format <path>` reads it;
+/// a `--content` / `--stdin` input has no path, so it is TypeScript with no goal named.
+///
 /// `fail` is the command's own failure variant: [`CliError::Failed`] for most, and
 /// [`CliError::Errored`] for `compile_compare`, whose `0` parity / `1` diff / `2` error
 /// dialect reserves exit 1 for a reported difference.
@@ -122,21 +126,50 @@ pub fn create_runtime() -> tokio::runtime::Runtime {
 pub fn resolve_input_or_fail(
     args: InputArgs,
     fail: CliError,
-) -> Result<(Input, ParserType), CliError> {
+) -> Result<(Input, SourceReading), CliError> {
     args.resolve().map_err(|e| {
         eprintln!("Error: {e}");
         fail
     })
 }
 
-/// The TypeScript goal a named input path settles, `None` for no path or an
-/// extension that settles nothing — what `tsv format <path>` reads
-/// (`tsv_ts::Goal::from_extension`: `.mjs`/`.mts` are modules with no script retry).
-/// The named-path commands that show "ours" (`compare`, `ast_diff`) read it so their
-/// output is what the shipped CLI would emit on the same file; a `--content`/`--stdin`
-/// input has no path and takes the module-then-script fallback like the bindings.
-pub fn path_goal(file: Option<&str>) -> Option<tsv_ts::Goal> {
-    file.and_then(tsv_ts::Goal::from_extension)
+/// How a corpus server's request asks for its source to be read: its `goal` and `dialect`, each
+/// TypeScript's alone, as every binding has it. No goal is the module goal.
+///
+/// # Errors
+///
+/// The malformed request's message: an unknown value, or either one on another language.
+fn request_reading(
+    server: &str,
+    is_typescript: bool,
+    language: &str,
+    goal: Option<&str>,
+    dialect: Option<&str>,
+) -> Result<Reading, String> {
+    if !is_typescript {
+        for (key, value) in [("goal", goal), ("dialect", dialect)] {
+            if let Some(value) = value {
+                return Err(format!(
+                    "{key} {value:?} on {language:?}, which has none, in a {server} request"
+                ));
+            }
+        }
+    }
+    let goal = match goal {
+        None => tsv_ts::Goal::Module,
+        Some(goal) => goal
+            .parse::<tsv_ts::Goal>()
+            .map_err(|_| format!("unknown goal {goal:?} in a {server} request"))?,
+    };
+    let dialect = match dialect {
+        None => Dialect::Ts,
+        Some(dialect) => Dialect::from_name(dialect)
+            .ok_or_else(|| format!("unknown dialect {dialect:?} in a {server} request"))?,
+    };
+    Ok(Reading {
+        goal: Some(goal),
+        dialect,
+    })
 }
 
 /// Print `text`, ensuring it ends with exactly one trailing newline.
@@ -477,6 +510,31 @@ mod tests {
         };
         assert_eq!(caught, Err("a probe panic".to_owned()));
         assert_eq!(catch_request_panic(|| 7_u8), Ok(7));
+    }
+
+    #[test]
+    fn a_request_names_its_goal_and_dialect_for_typescript_alone() {
+        let typescript = |goal, dialect| request_reading("tape", true, "typescript", goal, dialect);
+        assert_eq!(
+            typescript(None, None),
+            Ok(Reading::ts(Some(tsv_ts::Goal::Module)))
+        );
+        assert_eq!(
+            typescript(Some("script"), Some("js")),
+            Ok(Reading::js(Some(tsv_ts::Goal::Script)))
+        );
+        assert_eq!(
+            typescript(None, Some("ts")),
+            Ok(Reading::ts(Some(tsv_ts::Goal::Module)))
+        );
+        assert!(typescript(None, Some("jsx")).is_err_and(|e| e.contains("unknown dialect")));
+        assert!(typescript(Some("sloppy"), None).is_err_and(|e| e.contains("unknown goal")));
+        for (goal, dialect) in [(Some("module"), None), (None, Some("ts"))] {
+            assert!(
+                request_reading("tape", false, "css", goal, dialect)
+                    .is_err_and(|e| e.contains("which has none"))
+            );
+        }
     }
 
     fn fixture(relative_path: &str) -> Fixture {

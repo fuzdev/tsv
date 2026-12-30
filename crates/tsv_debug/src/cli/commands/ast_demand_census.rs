@@ -118,7 +118,7 @@ mod census {
     use std::path::Path;
 
     use serde_json::Value;
-    use tsv_cli::cli::input::ParserType;
+    use tsv_cli::cli::input::{ParserType, SourceReading};
     use tsv_lang::ast_census_probe::{self, Row, Tally};
 
     use crate::audit::panic_hook::panic_message;
@@ -310,9 +310,10 @@ mod census {
     }
 
     /// The internal parse, on this thread: `true` when it parsed.
-    pub(super) fn parse_once(source: &str, parser: ParserType) -> bool {
-        match parser {
-            ParserType::TypeScript => tsv_ts::__private::parse(source).is_ok(),
+    pub(super) fn parse_once(source: &str, reading: impl Into<SourceReading>) -> bool {
+        let reading = reading.into();
+        match reading.parser {
+            ParserType::TypeScript => tsv_ts::__private::parse_as(source, reading.reading).is_ok(),
             ParserType::Svelte => tsv_svelte::__private::parse(source).is_ok(),
             ParserType::Css => tsv_css::__private::parse(source).is_ok(),
         }
@@ -343,24 +344,24 @@ mod census {
             census.rejected += 1;
             return;
         };
-        let parser = ParserType::from_extension(&path.to_string_lossy());
+        let reading = SourceReading::from_path(path);
         let result = catch_unwind(AssertUnwindSafe(|| {
             ast_census_probe::arm();
-            let parsed = parse_once(&source, parser);
+            let parsed = parse_once(&source, reading);
             (parsed, ast_census_probe::disarm())
         }));
         match result {
             Ok((true, tally)) => {
                 census.files += 1;
                 let bytes = source.len() as u64;
-                match parser {
+                match reading.parser {
                     ParserType::TypeScript => census.ts_bytes += bytes,
                     ParserType::Css => census.css_bytes += bytes,
                     ParserType::Svelte => census.svelte_bytes += bytes,
                 }
                 census.add_tally(&path.to_string_lossy(), &tally);
                 // the survivor side, on a fresh parse outside the armed bracket
-                if let Some(value) = tsv_parse_to_value(&source, parser) {
+                if let Some(value) = tsv_parse_to_value(&source, reading) {
                     walk_wire(&value, &mut census.wire);
                 }
             }

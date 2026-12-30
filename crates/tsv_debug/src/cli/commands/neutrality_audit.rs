@@ -33,8 +33,8 @@ use argh::FromArgs;
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use crate::format_source::format_source;
-use tsv_cli::cli::input::ParserType;
+use crate::format_source::{format_source, seed_reading};
+use tsv_cli::cli::input::SourceReading;
 
 use crate::audit::vacuity::check_graded_nonzero;
 use crate::cli::CliError;
@@ -100,15 +100,17 @@ impl NeutralityAuditCommand {
         // The graded denominator: files the ownership probe actually ran on. `skipped`
         // is everything else, and a run that skipped all of them proves nothing.
         let mut probed = 0usize;
+        let mut positions = 0usize;
         for path in &files {
             match audit_file(path) {
-                Ok(fs) => {
+                Ok(audited) => {
                     probed += 1;
-                    if fs.is_empty() {
+                    positions += audited.positions;
+                    if audited.findings.is_empty() {
                         *counts.entry("clean").or_default() += 1;
                     } else {
                         *counts.entry("non_neutral").or_default() += 1;
-                        findings.extend(fs);
+                        findings.extend(audited.findings);
                     }
                 }
                 Err(Skip::Unreadable) => *counts.entry("read_error").or_default() += 1,
@@ -117,7 +119,7 @@ impl NeutralityAuditCommand {
         }
         findings.sort_by(|a, b| a.display.cmp(&b.display).then(a.line.cmp(&b.line)));
 
-        self.report(files.len(), &counts, &findings)?;
+        self.report(files.len(), positions, &counts, &findings)?;
         // The floor UNDER the non-empty resolution: resolution proves files were found,
         // not that any was graded. Every file landing in `skipped` reads exactly like a
         // clean run here — "✓ no ownership-dependent layout", exit 0 — and this audit
@@ -128,6 +130,7 @@ impl NeutralityAuditCommand {
     fn report(
         &self,
         scanned: usize,
+        positions: usize,
         counts: &BTreeMap<&'static str, usize>,
         findings: &[Finding],
     ) -> Result<(), CliError> {
@@ -146,6 +149,7 @@ impl NeutralityAuditCommand {
                 .collect();
             let out = serde_json::json!({
                 "scanned": scanned,
+                "positions": positions,
                 "counts": counts,
                 "findings": findings_json,
             });
@@ -153,7 +157,7 @@ impl NeutralityAuditCommand {
             return self.finish(findings);
         }
 
-        println!("layout-neutrality audit — {scanned} files\n");
+        println!("layout-neutrality audit — {scanned} files, {positions} glued positions probed\n");
         for (label, n) in counts {
             println!("  {n:>6}  {label}");
         }
@@ -185,6 +189,23 @@ impl NeutralityAuditCommand {
     }
 }
 
+/// What a probed file gave.
+#[derive(Default)]
+struct Audited {
+    /// The glued positions whose two variants both formatted, so their layouts were compared.
+    positions: usize,
+    findings: Vec<Finding>,
+}
+
+/// What one position gave.
+enum Probe {
+    /// A variant does not format, so no layouts were compared.
+    Unprobed,
+    /// The two layouts are the same.
+    Neutral,
+    NonNeutral(Finding),
+}
+
 /// Why a file was not probed.
 enum Skip {
     /// The file could not be read.
@@ -194,20 +215,24 @@ enum Skip {
 }
 
 /// Probe every glued block-comment position in one file.
-fn audit_file(path: &Path) -> Result<Vec<Finding>, Skip> {
+fn audit_file(path: &Path) -> Result<Audited, Skip> {
     let source = std::fs::read_to_string(path).map_err(|_| Skip::Unreadable)?;
     // Format the file as-authored first: if tsv can't, it's out of scope.
-    if format_source(&source, ParserType::TypeScript).is_err() {
+    let reading = seed_reading(path);
+    if format_source(&source, reading).is_err() {
         return Err(Skip::Unformattable);
     }
-    let sites = glued_block_sites(&source);
-    let mut findings = Vec::new();
+    let sites = glued_block_sites(&source, reading);
+    let mut audited = Audited::default();
     for site in sites {
-        if let Some(f) = probe_site(path, &source, &site) {
-            findings.push(f);
+        match probe_site(path, &source, &site, reading) {
+            Probe::Unprobed => continue,
+            Probe::Neutral => {}
+            Probe::NonNeutral(finding) => audited.findings.push(finding),
         }
+        audited.positions += 1;
     }
-    Ok(findings)
+    Ok(audited)
 }
 
 /// A glued block comment's content byte-range in the source.
@@ -219,8 +244,9 @@ struct Site {
 
 /// Every same-line-glued block comment whose content is wide enough to host an
 /// annotation (≥6 bytes), keyed by its content byte-range.
-fn glued_block_sites(source: &str) -> Vec<Site> {
-    let Ok(program) = tsv_ts::__private::parse(source) else {
+fn glued_block_sites(source: &str, reading: SourceReading) -> Vec<Site> {
+    // With the format's own retry as a script, so a file it accepts has its sites read.
+    let Ok(program) = tsv_ts::__private::parse_or_fallback(source, reading.reading) else {
         return Vec::new();
     };
     let bytes = source.as_bytes();
@@ -250,13 +276,17 @@ fn glued_block_sites(source: &str) -> Vec<Site> {
 
 /// Format `source` with the site's comment made owned (annotation-shaped) and made
 /// ordinary (plain filler) at the same width; a layout difference is the finding.
-fn probe_site(path: &Path, source: &str, site: &Site) -> Option<Finding> {
+fn probe_site(path: &Path, source: &str, site: &Site, reading: SourceReading) -> Probe {
     let width = site.content_end - site.content_start;
     let owned_src = splice(source, site, &annotation_of_width(width));
     let ordinary_src = splice(source, site, &"x".repeat(width));
 
-    let owned = format_source(&owned_src, ParserType::TypeScript).ok()?;
-    let ordinary = format_source(&ordinary_src, ParserType::TypeScript).ok()?;
+    let (Ok(owned), Ok(ordinary)) = (
+        format_source(&owned_src, reading),
+        format_source(&ordinary_src, reading),
+    ) else {
+        return Probe::Unprobed;
+    };
 
     // Layout-neutral iff the two outputs differ ONLY in the comment's own content:
     // equal length, and the differing bytes form one contiguous run of exactly
@@ -267,18 +297,18 @@ fn probe_site(path: &Path, source: &str, site: &Site) -> Option<Finding> {
         let xb = ordinary.as_bytes();
         let first = (0..ob.len()).find(|&i| ob[i] != xb[i]);
         let Some(first) = first else {
-            return None; // identical (both comments dropped) — not a layout issue
+            return Probe::Neutral; // identical (both comments dropped) — not a layout issue
         };
         let last = (0..ob.len())
             .rev()
             .find(|&i| ob[i] != xb[i])
             .unwrap_or(first);
         if last - first + 1 == width {
-            return None; // neutral
+            return Probe::Neutral;
         }
     }
 
-    Some(Finding {
+    Probe::NonNeutral(Finding {
         display: path.to_string_lossy().into_owned(),
         content: source[site.content_start..site.content_end].to_string(),
         line: site.line,
@@ -335,15 +365,48 @@ mod tests {
         }
     }
 
+    /// Every parse of a `.js` file reads JS: TypeScript ends a type argument list at the `>` and
+    /// refuses the operand after it, and a refusal would leave the file or its position unprobed.
+    #[test]
+    fn a_js_file_is_probed_as_js() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let audited = |name: &str| {
+            let path = dir.path().join(name);
+            std::fs::write(&path, "f(a < b, c >\n /* a wide one */ d);\n").expect("write");
+            audit_file(&path)
+        };
+        assert!(matches!(
+            audited("a.js"),
+            Ok(Audited { positions: 1, findings }) if findings.is_empty()
+        ));
+        assert!(matches!(audited("a.ts"), Err(Skip::Unformattable)));
+    }
+
+    /// A file that parses only as a script is formatted by the retry, so its positions are probed
+    /// too.
+    #[test]
+    fn a_script_only_file_is_probed() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("a.js");
+        std::fs::write(&path, "with (o) f(/* a wide one */ d);\n").expect("write");
+        assert!(matches!(
+            audit_file(&path),
+            Ok(Audited { positions: 1, .. })
+        ));
+    }
+
     #[test]
     fn neutral_when_ownership_is_ignored() {
         // A leading comment on a plain identifier binding: owned or not, the layout
         // is the same, so this position is neutral (no finding).
         let src = "const a = /* @__PURE__ */ x;\n";
-        let sites = glued_block_sites(src);
+        let sites = glued_block_sites(src, seed_reading("t.ts"));
         assert_eq!(sites.len(), 1);
         assert!(
-            probe_site(Path::new("t.ts"), src, &sites[0]).is_none(),
+            matches!(
+                probe_site(Path::new("t.ts"), src, &sites[0], seed_reading("t.ts")),
+                Probe::Neutral
+            ),
             "a plain leading-comment position must be layout-neutral"
         );
     }

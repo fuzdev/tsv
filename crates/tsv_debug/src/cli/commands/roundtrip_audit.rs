@@ -126,8 +126,8 @@ use serde_json::Value;
 
 use futures_util::StreamExt;
 
-use crate::format_source::format_source;
-use tsv_cli::cli::input::ParserType;
+use crate::format_source::{format_source, seed_reading};
+use tsv_cli::cli::input::SourceReading;
 
 use crate::audit::properties::{
     ReparseCompare, compare_reparsed, node_conservation_diff, streamed_node_conservation_diff,
@@ -352,7 +352,7 @@ impl Bucket {
 struct FileResult {
     display: String,
     path: PathBuf,
-    parser: ParserType,
+    reading: SourceReading,
     tsv: TsvVerdict,
     canonical: Option<CanVerdict>,
     /// Captured AST diff (only with `--verbose` on a divergence).
@@ -514,7 +514,7 @@ impl RoundtripAuditCommand {
                 .map(|r| {
                     serde_json::json!({
                         "path": r.display,
-                        "parser": r.parser.name(),
+                        "parser": r.reading.parser.name(),
                         "bucket": r.bucket().label(),
                     })
                 })
@@ -561,7 +561,7 @@ impl RoundtripAuditCommand {
                 "  [{}] {} ({})",
                 r.bucket().label(),
                 r.display,
-                r.parser.name()
+                r.reading.parser.name()
             );
             if self.verbose
                 && let Some(diff) = &r.diff
@@ -587,11 +587,11 @@ fn tsv_self_roundtrip(
     population_only: bool,
 ) -> FileResult {
     let display = path.to_string_lossy().into_owned();
-    let parser = ParserType::from_extension(&display);
+    let reading = seed_reading(&display);
     let mk = |tsv: TsvVerdict, diff: Option<String>| FileResult {
         display: display.clone(),
         path: path.to_path_buf(),
-        parser,
+        reading,
         tsv,
         canonical: None,
         diff,
@@ -600,7 +600,7 @@ fn tsv_self_roundtrip(
     let Ok(source) = std::fs::read_to_string(path) else {
         return mk(TsvVerdict::ReadError, None);
     };
-    let Ok(formatted) = format_source(&source, parser) else {
+    let Ok(formatted) = format_source(&source, reading) else {
         return mk(TsvVerdict::FormatError, None);
     };
 
@@ -609,11 +609,11 @@ fn tsv_self_roundtrip(
         // phase 1 alone can answer is whether its node population is conserved. No
         // normalization, no skeleton, no leaves — the divergent and leaf verdicts are
         // unused here, and neither is a wire TREE: the census reads the bytes.
-        let Some(wire_in) = tsv_parse_to_wire_bytes(&source, parser) else {
+        let Some(wire_in) = tsv_parse_to_wire_bytes(&source, reading) else {
             // Format parsed it, so this should not happen — treat as a parse gap.
             return mk(TsvVerdict::FormatError, None);
         };
-        let Some(wire_out) = tsv_parse_to_wire_bytes(&formatted, parser) else {
+        let Some(wire_out) = tsv_parse_to_wire_bytes(&formatted, reading) else {
             return mk(TsvVerdict::Unreparseable, None);
         };
         return match streamed_node_conservation_diff(&wire_in, &wire_out) {
@@ -622,11 +622,11 @@ fn tsv_self_roundtrip(
         };
     }
 
-    let Some(wire_in) = tsv_parse_to_value(&source, parser) else {
+    let Some(wire_in) = tsv_parse_to_value(&source, reading) else {
         // Format parsed it, so this should not happen — treat as a parse gap.
         return mk(TsvVerdict::FormatError, None);
     };
-    let Some(wire_out) = tsv_parse_to_value(&formatted, parser) else {
+    let Some(wire_out) = tsv_parse_to_value(&formatted, reading) else {
         return mk(TsvVerdict::Unreparseable, None);
     };
 
@@ -660,7 +660,7 @@ async fn canonical_phase(
 ) -> Result<(), CliError> {
     // A file is checked when it's a tsv-self suspect, or unconditionally with
     // --canonical-all. A read or format error has no output to reparse.
-    let jobs: Vec<(usize, PathBuf, ParserType)> = results
+    let jobs: Vec<(usize, PathBuf, SourceReading)> = results
         .iter()
         .enumerate()
         .filter(|(_, r)| {
@@ -674,7 +674,7 @@ async fn canonical_phase(
                             | TsvVerdict::Divergent
                     ))
         })
-        .map(|(i, r)| (i, r.path.clone(), r.parser))
+        .map(|(i, r)| (i, r.path.clone(), r.reading))
         .collect();
 
     if jobs.is_empty() {
@@ -686,8 +686,8 @@ async fn canonical_phase(
     let mut checked = spawn_work_stream(
         jobs,
         ResultOrder::Completion,
-        move |(i, path, parser)| async move {
-            let (verdict, diff) = canonical_roundtrip(&path, parser, render, verbose).await;
+        move |(i, path, reading)| async move {
+            let (verdict, diff) = canonical_roundtrip(&path, reading, render, verbose).await;
             (i, verdict, diff)
         },
     );
@@ -704,7 +704,7 @@ async fn canonical_phase(
 /// Reparse `path`'s input and tsv-formatted output with the canonical parser.
 async fn canonical_roundtrip(
     path: &Path,
-    parser: ParserType,
+    reading: SourceReading,
     render: bool,
     verbose: bool,
 ) -> (CanVerdict, Option<String>) {
@@ -712,16 +712,16 @@ async fn canonical_roundtrip(
     let Ok(source) = std::fs::read_to_string(path) else {
         return (CanVerdict::Clean, None);
     };
-    let Ok(formatted) = format_source(&source, parser) else {
+    let Ok(formatted) = format_source(&source, reading) else {
         return (CanVerdict::Clean, None);
     };
 
-    let Ok(canon_in) = sidecar::parse_by_type(&source, parser).await else {
+    let Ok(canon_in) = sidecar::parse_by_type(&source, reading).await else {
         // The canonical parser rejects the input — an invalid / error fixture,
         // not a round-trip subject.
         return (CanVerdict::RejectsInput, None);
     };
-    let Ok(canon_out) = sidecar::parse_by_type(&formatted, parser).await else {
+    let Ok(canon_out) = sidecar::parse_by_type(&formatted, reading).await else {
         return (CanVerdict::Unreparseable, None);
     };
 
@@ -733,7 +733,7 @@ async fn canonical_roundtrip(
     // one spelling; and the `None` arm is unreachable — `format_source` above parses through
     // the same three functions, the TypeScript one at the same unnamed goal — so it falls
     // through to the compare rather than inventing a verdict for a state that cannot occur.
-    if let Some(tsv_in) = tsv_parse_to_value(&source, parser)
+    if let Some(tsv_in) = tsv_parse_to_value(&source, reading)
         && node_conservation_diff(&tsv_in, &canon_in).is_some()
     {
         return (CanVerdict::DivergesOnInput, None);
@@ -747,6 +747,29 @@ async fn canonical_roundtrip(
         ReparseCompare::Divergent(diff) => (CanVerdict::Divergent, diff),
         ReparseCompare::LeafCorruption(detail) => {
             (CanVerdict::LeafCorruption, verbose.then_some(detail))
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{TsvVerdict, tsv_self_roundtrip};
+
+    /// TypeScript ends a type argument list at the first statement's `>` and refuses the operand
+    /// after it, and reads the second statement's reprint as a generic call, so a step of either
+    /// path that read the `.js` file or its reprint as TypeScript would not end clean.
+    #[test]
+    fn a_js_file_round_trips_as_js() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        for population_only in [true, false] {
+            let verdict = |name: &str| {
+                let path = dir.path().join(name);
+                std::fs::write(&path, "f(a < b, c >\n d);\ng(a < b, c > (d, e));\n")
+                    .expect("write");
+                tsv_self_roundtrip(&path, true, false, population_only).tsv
+            };
+            assert!(matches!(verdict("a.js"), TsvVerdict::Clean));
+            assert!(matches!(verdict("a.ts"), TsvVerdict::FormatError));
         }
     }
 }

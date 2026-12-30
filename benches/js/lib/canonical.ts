@@ -280,14 +280,14 @@ export class CanonicalImplementation extends BaseImplementation {
 		const plugins = language === 'svelte' ? this.#svelte_plugins : NO_PLUGINS;
 
 		// Real prettier keys its parser off the file extension. The corpus collapses `.js`
-		// and `.ts` into one `typescript` Language (tsv formats both through its TS path), but
-		// real prettier-on-`.js` (and `.mjs` / `.cjs`) uses **babel** (which preserves JSDoc
-		// `@type` casts) where prettier-on-`.ts` uses **typescript** (which strips them). When
-		// the caller hands us the real path, route a JS file through `babel` so the oracle
-		// matches what a real on-disk `.js` or `.mjs` run produces (a real `.cjs` is read as
-		// CommonJS only, `file.js` as a module first) — otherwise every one carrying a JSDoc cast reads
-		// as the `jsdoc_type_cast_parens` divergence against tsv's (correct) uniform
-		// preservation. `.ts`/`.svelte`/`.css` keep the synthetic `file.<ext>`.
+		// and `.ts` into one `typescript` Language, but real prettier-on-`.js` (and `.mjs` /
+		// `.cjs`) uses **babel** (which preserves JSDoc `@type` casts) where prettier-on-`.ts` uses
+		// **typescript** (which strips them). When the caller hands us the real path, route a JS
+		// file through `babel` so the oracle matches what a real on-disk `.js` or `.mjs` run
+		// produces (a real `.cjs` is read as CommonJS only, `file.js` as a module first) —
+		// otherwise every one carrying a JSDoc cast reads as the `jsdoc_type_cast_parens`
+		// divergence against tsv's (correct) uniform preservation. `.ts`/`.svelte`/`.css` keep the
+		// synthetic `file.<ext>`.
 		const is_js = language === 'typescript' && source_path !== undefined && is_js_path(source_path);
 		const parser = is_js ? 'babel' : LANGUAGE_PRETTIER_PARSERS[language];
 		const ext = is_js ? '.js' : LANGUAGE_EXTENSIONS[language];

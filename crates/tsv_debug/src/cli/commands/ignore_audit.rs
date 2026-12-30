@@ -131,8 +131,8 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::format_source::format_source;
-use tsv_cli::cli::input::ParserType;
+use crate::format_source::{format_source, seed_reading};
+use tsv_cli::cli::input::{ParserType, SourceReading};
 use tsv_lang::comment_ledger;
 
 use crate::audit::examples::{ExampleOrd, ExampleSet};
@@ -593,8 +593,8 @@ enum FormatOutcome {
 
 /// Format `mutant` panic-safely, draining any comment-ledger state the format left (armed
 /// globally) so it can't grow unbounded.
-fn format_checked(mutant: &str, parser: ParserType) -> FormatOutcome {
-    let formatted = std::panic::catch_unwind(AssertUnwindSafe(|| format_source(mutant, parser)));
+fn format_checked(mutant: &str, reading: SourceReading) -> FormatOutcome {
+    let formatted = std::panic::catch_unwind(AssertUnwindSafe(|| format_source(mutant, reading)));
     let _ = comment_ledger::take_comment_ledger();
     match formatted {
         Err(_) => FormatOutcome::Panicked,
@@ -882,9 +882,9 @@ fn audit_file(path: &Path, tally: &mut Tally) {
         tally.read_errors += 1;
         return;
     };
-    let parser = ParserType::from_extension(&display);
+    let reading = seed_reading(&display);
     // CSS uses a different directive spelling — a deliberate follow-up (see the module docs).
-    if parser == ParserType::Css {
+    if reading.parser == ParserType::Css {
         return;
     }
     // A seed already bearing an ignore directive is exempt (injected + pre-existing interaction).
@@ -895,7 +895,7 @@ fn audit_file(path: &Path, tally: &mut Tally) {
     // Pristine 1/2 — ledger-clean, and capture the seed's own comment spans (a comment interior is
     // excluded from perturbation: a formatter preserves comment text, so a doubled space there
     // would survive reformatting and read as a false "honored").
-    let (comment_spans, pristine_output) = match pristine_format(&source, parser) {
+    let (comment_spans, pristine_output) = match pristine_format(&source, reading) {
         Pristine::Skip { dirty: false } => {
             tally.parse_skipped += 1;
             return;
@@ -921,7 +921,7 @@ fn audit_file(path: &Path, tally: &mut Tally) {
         return;
     }
 
-    let Some(wire) = tsv_parse_to_value(&source, parser) else {
+    let Some(wire) = tsv_parse_to_value(&source, reading) else {
         tally.record_not_clean(display);
         return;
     };
@@ -947,7 +947,7 @@ fn audit_file(path: &Path, tally: &mut Tally) {
             .map(|s| (s.start as usize, s.end as usize)),
     );
 
-    let regions = code_regions(&source, parser);
+    let regions = code_regions(&source, reading);
     let mut walk = Walk {
         map: &map,
         source: &source,
@@ -990,7 +990,7 @@ fn audit_file(path: &Path, tally: &mut Tally) {
         mutant.push_str(&source[cand.end..]);
 
         // Check 1 — honoring (panic-safe: production WASM is panic=abort).
-        let primary_output = match format_checked(&mutant, parser) {
+        let primary_output = match format_checked(&mutant, reading) {
             FormatOutcome::Panicked => {
                 tally.record(IgnoreKind::Panic, cand, &display, &source);
                 // A crashing injection gets no companion checks — fix the crash first.
@@ -1009,7 +1009,7 @@ fn audit_file(path: &Path, tally: &mut Tally) {
                 // Check 5 — output reparse, per candidate (a dead output is a dead output at
                 // any width of freeze). A bare parse, no wire; the one extra cost per
                 // accepted injection.
-                let reparses = tsv_parses(&output, parser);
+                let reparses = tsv_parses(&output, reading);
                 if !reparses {
                     tally.count_and_record(IgnoreKind::Unreparseable, cand, &display, &source);
                 }
@@ -1027,7 +1027,7 @@ fn audit_file(path: &Path, tally: &mut Tally) {
             // second format of it could only re-file the same finding under a placement name.
             if *primary_reparses {
                 tally.stability_checks += 1;
-                match format_checked(primary_output, parser) {
+                match format_checked(primary_output, reading) {
                     FormatOutcome::Panicked => {
                         tally.record(IgnoreKind::Panic, cand, &display, &source);
                     }
@@ -1041,7 +1041,7 @@ fn audit_file(path: &Path, tally: &mut Tally) {
             // Check 3 — scope (sibling control): doubling OUTSIDE the node must all normalize.
             if let Some(sibling) = sibling_mutant(&ctx, cand, &perturbed, indent) {
                 tally.sibling_checks += 1;
-                match format_checked(&sibling, parser) {
+                match format_checked(&sibling, reading) {
                     FormatOutcome::Panicked => {
                         tally.record(IgnoreKind::Panic, cand, &display, &source);
                     }
@@ -1059,7 +1059,7 @@ fn audit_file(path: &Path, tally: &mut Tally) {
         // the node.
         if let Some(trailing) = trailing_mutant(&ctx, cand, &perturbed) {
             tally.trailing_injections += 1;
-            match format_checked(&trailing, parser) {
+            match format_checked(&trailing, reading) {
                 FormatOutcome::Panicked => tally.record(IgnoreKind::Panic, cand, &display, &source),
                 FormatOutcome::Rejected => tally.rejected += 1,
                 FormatOutcome::Output(output) => {
@@ -1074,13 +1074,13 @@ fn audit_file(path: &Path, tally: &mut Tally) {
         // an output that is a fixed point.
         if let Some(trailing) = trailing_honor_mutant(&ctx, cand, &perturbed) {
             tally.trailing_honor_injections += 1;
-            match format_checked(&trailing, parser) {
+            match format_checked(&trailing, reading) {
                 FormatOutcome::Panicked => tally.record(IgnoreKind::Panic, cand, &display, &source),
                 FormatOutcome::Rejected => tally.rejected += 1,
                 FormatOutcome::Output(output) if !output.contains(&perturbed) => {
                     tally.count_and_record(IgnoreKind::TrailingUnhonored, cand, &display, &source);
                 }
-                FormatOutcome::Output(output) => match format_checked(&output, parser) {
+                FormatOutcome::Output(output) => match format_checked(&output, reading) {
                     FormatOutcome::Panicked => {
                         tally.record(IgnoreKind::Panic, cand, &display, &source);
                     }

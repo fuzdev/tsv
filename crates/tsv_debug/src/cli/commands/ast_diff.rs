@@ -1,10 +1,10 @@
 use crate::cli::CliError;
 use crate::diff::{DiffOptions, diff_to_string};
-use crate::format_source::format_source_with_source_type;
+use crate::format_source::format_source;
 use crate::render_normalize::normalize_pair;
 use crate::sidecar;
 use argh::FromArgs;
-use tsv_cli::cli::input::{Input, InputArgs, ParserType};
+use tsv_cli::cli::input::{Input, InputArgs, ParserType, SourceReading};
 
 /// Compare ASTs to verify semantic equivalence (round-trip or two-file).
 #[derive(FromArgs, Debug)]
@@ -65,10 +65,8 @@ impl AstDiffCommand {
                 file: Some(first),
             }
         };
-        // The round trip formats as `tsv format <path>` would: a named path's extension
-        // may settle the goal (`.mjs`/`.mts`), `--content`/`--stdin` take the fallback.
-        let goal = super::path_goal(primary.file.as_deref());
-        let (input1, parser_type) = super::resolve_input_or_fail(primary, CliError::Failed)?;
+        // One reading for both inputs of a two-file compare: the first path's.
+        let (input1, reading) = super::resolve_input_or_fail(primary, CliError::Failed)?;
 
         // Optional second file for direct comparison mode
         let input2 = if self.files.len() == 2 {
@@ -86,15 +84,10 @@ impl AstDiffCommand {
         let rt = super::create_runtime();
         let result = if let Some(ref input2) = input2 {
             // Two input mode: compare both directly
-            rt.block_on(compare_two_inputs(
-                &input1,
-                input2,
-                parser_type,
-                self.render,
-            ))
+            rt.block_on(compare_two_inputs(&input1, input2, reading, self.render))
         } else {
             // Single input mode: parse → format → parse → compare
-            rt.block_on(compare_round_trip(&input1, parser_type, goal, self.render))
+            rt.block_on(compare_round_trip(&input1, reading, self.render))
         };
 
         match result {
@@ -118,14 +111,14 @@ impl AstDiffCommand {
 async fn compare_two_inputs(
     input1: &Input,
     input2: &Input,
-    parser_type: ParserType,
+    reading: SourceReading,
     render: bool,
 ) -> Result<bool, String> {
     let content1 = input1.content();
     let content2 = input2.content();
 
-    let ast1 = parse_to_value(content1, parser_type).await?;
-    let ast2 = parse_to_value(content2, parser_type).await?;
+    let ast1 = parse_to_value(content1, reading).await?;
+    let ast2 = parse_to_value(content2, reading).await?;
 
     compare_asts(ast1, ast2, render)
 }
@@ -133,21 +126,19 @@ async fn compare_two_inputs(
 /// Compare round-trip: parse → format → parse → compare
 async fn compare_round_trip(
     input: &Input,
-    parser_type: ParserType,
-    goal: Option<tsv_ts::Goal>,
+    reading: SourceReading,
     render: bool,
 ) -> Result<bool, String> {
     let content = input.content();
 
     // Parse original
-    let ast1 = parse_to_value(content, parser_type).await?;
+    let ast1 = parse_to_value(content, reading).await?;
 
     // Format
-    let formatted =
-        format_source_with_source_type(content, parser_type, goal).map_err(|e| format!("{e:#}"))?;
+    let formatted = format_source(content, reading).map_err(|e| format!("{e:#}"))?;
 
     // Parse formatted
-    let ast2 = parse_to_value(&formatted, parser_type).await?;
+    let ast2 = parse_to_value(&formatted, reading).await?;
 
     compare_asts(ast1, ast2, render)
 }
@@ -155,9 +146,9 @@ async fn compare_round_trip(
 /// Parse content to AST Value
 async fn parse_to_value(
     content: &str,
-    parser_type: ParserType,
+    reading: SourceReading,
 ) -> Result<serde_json::Value, String> {
-    sidecar::parse_by_type(content, parser_type)
+    sidecar::parse_by_type(content, reading)
         .await
         .map_err(|e| super::describe_sidecar_error(&e))
 }

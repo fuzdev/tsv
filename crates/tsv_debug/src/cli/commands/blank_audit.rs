@@ -120,8 +120,8 @@ use std::panic::AssertUnwindSafe;
 
 use serde_json::Value;
 
-use crate::format_source::format_source;
-use tsv_cli::cli::input::ParserType;
+use crate::format_source::{format_source, seed_reading};
+use tsv_cli::cli::input::{ParserType, SourceReading};
 use tsv_lang::comment_ledger::{self, CommentFindingKind};
 
 use crate::audit::examples::{ExampleOrd, ExampleSet};
@@ -817,15 +817,15 @@ fn audit_file(path: &std::path::Path, tally: &mut Tally) {
         tally.read_errors += 1;
         return;
     };
-    let parser = ParserType::from_extension(&display);
+    let reading = seed_reading(&display);
     // CSS is deferred (see the module docs) — skip `.css` seeds outright.
-    if parser == ParserType::Css {
+    if reading.parser == ParserType::Css {
         return;
     }
 
     // Pristine 1/3 — ledger-clean; capture the seed's own comment spans (to exclude a site
     // inside one) and the pristine output the same format already paid for.
-    let (comment_spans, pristine_output) = match pristine_format(&source, parser) {
+    let (comment_spans, pristine_output) = match pristine_format(&source, reading) {
         Pristine::Skip { dirty: false } => {
             tally.parse_skipped += 1;
             return;
@@ -840,7 +840,7 @@ fn audit_file(path: &std::path::Path, tally: &mut Tally) {
         } => (comment_spans, output),
     };
     // Pristine 2/3 — a format fixed point (idempotency / reparse / leaf) as authored.
-    match std::panic::catch_unwind(AssertUnwindSafe(|| f1_check(&source, parser, RENDER))) {
+    match std::panic::catch_unwind(AssertUnwindSafe(|| f1_check(&source, reading, RENDER))) {
         Ok(F1Outcome::Ok) => {}
         _ => {
             tally.record_not_clean(display);
@@ -854,7 +854,7 @@ fn audit_file(path: &std::path::Path, tally: &mut Tally) {
     // the byte-identity of the fast path is a "proxy" — the slow path grades each changed
     // output exactly against the injected input, not against the pristine.)
     let has_format_ignore = source_has_ignore_directive(&source);
-    let Some(pristine_wire) = tsv_parse_to_value(&pristine_output, parser) else {
+    let Some(pristine_wire) = tsv_parse_to_value(&pristine_output, reading) else {
         // Unreachable — the f1 check just proved the output reparses — but total.
         tally.record_not_clean(display);
         return;
@@ -869,12 +869,12 @@ fn audit_file(path: &std::path::Path, tally: &mut Tally) {
     // blank would be lexed as content, not a gap). Non-overlapping, so one combined list feeds
     // `injection_sites` directly. The wire is kept — it also keys the absorb pin's node-edge
     // classes below.
-    let source_wire = tsv_parse_to_value(&source, parser);
+    let source_wire = tsv_parse_to_value(&source, reading);
     let mut exclusion = comment_spans;
     if let Some(wire) = &source_wire {
         exclusion.extend(string_and_template_spans(&source, wire));
     }
-    let regions = code_regions(&source, parser);
+    let regions = code_regions(&source, reading);
     let sites = injection_sites(&source, &regions, &exclusion, false);
     tally.sites += sites.len();
     // The absorb keyer's wire→byte map, built ONCE per file and reused across every absorbed
@@ -890,7 +890,7 @@ fn audit_file(path: &std::path::Path, tally: &mut Tally) {
         tally.injections += 1;
 
         // Format once (armed + panic-safe) for the output + the ledger findings (invariants 5, 6).
-        let (output, ledger_findings) = match ledger_format(&injected, parser) {
+        let (output, ledger_findings) = match ledger_format(&injected, reading) {
             Formatted::Panicked => {
                 tally.record(BlankKind::Panic, offset, &source, &display);
                 continue;
@@ -941,7 +941,7 @@ fn audit_file(path: &std::path::Path, tally: &mut Tally) {
         // `catch_unwind` (the first format didn't panic, so any panic here is the reparse or the
         // idempotency-format's).
         let graded = std::panic::catch_unwind(AssertUnwindSafe(|| {
-            grade_changed(&injected, &output, parser, has_format_ignore)
+            grade_changed(&injected, &output, reading, has_format_ignore)
         }));
         match graded {
             Err(_) => tally.record(BlankKind::Panic, offset, &source, &display),
@@ -977,13 +977,13 @@ fn audit_file(path: &std::path::Path, tally: &mut Tally) {
 fn grade_changed(
     injected: &str,
     output: &str,
-    parser: ParserType,
+    reading: SourceReading,
     has_format_ignore: bool,
 ) -> Vec<BlankKind> {
     let mut kinds = Vec::new();
-    let wire_in = tsv_parse_to_value(injected, parser);
+    let wire_in = tsv_parse_to_value(injected, reading);
     // Invariant 3 (reparse) — the output must parse.
-    let Some(wire_out) = tsv_parse_to_value(output, parser) else {
+    let Some(wire_out) = tsv_parse_to_value(output, reading) else {
         kinds.push(BlankKind::Unreparseable);
         return kinds;
     };
@@ -1004,7 +1004,7 @@ fn grade_changed(
         ReparseCompare::LeafCorruption(_) => kinds.push(BlankKind::LeafCorruption),
         ReparseCompare::Equal => {
             // Invariant 2 (idempotency) — pass 2 must be a fixed point.
-            match format_source(output, parser) {
+            match format_source(output, reading) {
                 Ok(f2) if f2 == output => {}
                 Ok(_) => kinds.push(BlankKind::NonIdempotent),
                 Err(_) => kinds.push(BlankKind::FormatError),

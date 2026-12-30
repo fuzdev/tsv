@@ -21,10 +21,8 @@
 
 use std::path::Path;
 
-use crate::format_source::format_source;
-use tsv_cli::cli::input::ParserType;
-
-use crate::cli::commands::profile::lang_token;
+use crate::format_source::{dump_extension, format_source};
+use tsv_cli::cli::input::SourceReading;
 
 /// One finding's repro material. `seq` disambiguates two findings in one file; `tag` is the
 /// audit's own bucket name, and both go into the case directory's name.
@@ -43,7 +41,7 @@ pub(crate) struct ReproCase<'a> {
     /// `format(variant)`. Empty when the variant failed to parse — itself a finding, and the
     /// note's two booleans then read `false` / `false`, which is the honest answer.
     pub(crate) ftry: &'a str,
-    pub(crate) parser: ParserType,
+    pub(crate) reading: SourceReading,
 }
 
 /// Write `case` into `dir` as its own subdirectory. Best-effort: a directory that cannot be
@@ -62,7 +60,7 @@ pub(crate) fn write_repro_case(dir: &str, case: &ReproCase<'_>) {
     if std::fs::create_dir_all(&case_dir).is_err() {
         return;
     }
-    let ftry2 = format_source(case.ftry, case.parser).unwrap_or_default();
+    let ftry2 = format_source(case.ftry, case.reading).unwrap_or_default();
     let note = format!(
         "source:  {}\nbucket:  {}\nbase F (a fixed point) -> {} -> variant -> format = ftry\nftry == F?       {}\nftry idempotent? {}\n",
         case.src_path.display(),
@@ -71,7 +69,7 @@ pub(crate) fn write_repro_case(dir: &str, case: &ReproCase<'_>) {
         case.ftry == case.base,
         case.ftry == ftry2,
     );
-    let ext = lang_token(case.parser);
+    let ext = dump_extension(case.reading);
     let _ = std::fs::write(case_dir.join(format!("base.{ext}")), case.base);
     let _ = std::fs::write(case_dir.join(format!("variant.{ext}")), case.variant);
     let _ = std::fs::write(case_dir.join(format!("ftry.{ext}")), case.ftry);
@@ -100,7 +98,7 @@ mod tests {
                 base: "const a = 1;\n",
                 variant: "const a = (1);\n",
                 ftry: "const a = 2;\n",
-                parser: ParserType::TypeScript,
+                reading: tsv_cli::cli::input::ParserType::TypeScript.into(),
             },
         );
         let case = tmp.path().join("007_diverge_seed");
@@ -131,7 +129,7 @@ mod tests {
                 base: "",
                 variant: "",
                 ftry: "",
-                parser: ParserType::Svelte,
+                reading: tsv_cli::cli::input::ParserType::Svelte.into(),
             },
         );
         assert!(

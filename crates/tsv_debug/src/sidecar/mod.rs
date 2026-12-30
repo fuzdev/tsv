@@ -173,6 +173,20 @@ pub enum SvelteGenerate {
     Client,
 }
 
+impl PrettierParser<'static> {
+    /// Prettier's parser for how a source is read: `babel` for JS, which reads
+    /// `f(a < b, c > (d))` as two comparisons where `typescript` reads a type argument list.
+    #[must_use]
+    pub const fn for_reading(reading: tsv_cli::cli::input::SourceReading) -> Self {
+        use tsv_cli::cli::input::ParserType;
+        use tsv_ts::__private::Dialect;
+        Self::Parser(match (reading.parser, reading.reading.dialect) {
+            (ParserType::TypeScript, Dialect::Js) => "babel",
+            (parser, _) => parser.name(),
+        })
+    }
+}
+
 impl SvelteGenerate {
     /// The `generate` value the Svelte compiler expects.
     pub(crate) fn name(self) -> &'static str {
@@ -350,6 +364,16 @@ pub async fn parse_typescript_with_goal(
     call_tool("acorn-typescript-parse", source, Some(options)).await
 }
 
+/// Parse JS with acorn at `goal`, or with acorn-typescript where acorn refuses the source:
+/// tsv takes type annotations in a JS file, which acorn does not.
+///
+/// # Errors
+/// Returns an error if the sidecar is not available or both parsers refuse the source.
+pub async fn parse_js_with_goal(source: &str, goal: tsv_ts::Goal) -> Result<Value, SidecarError> {
+    let options = serde_json::json!({ "sourceType": goal.source_type(), "dialect": "js" });
+    call_tool("acorn-typescript-parse", source, Some(options)).await
+}
+
 /// Parse CSS source code using Svelte's `parseCss`
 ///
 /// # Arguments
@@ -364,33 +388,29 @@ pub async fn parse_css(source: &str) -> Result<Value, SidecarError> {
     call_tool("css-parse", source, None).await
 }
 
-/// Parse `content` with the canonical external parser for `parser`
-/// (Svelte / acorn-typescript / parseCss) at the `Module` goal — see
-/// [`parse_by_type_with_goal`] for the goal-taking form. The single dispatch
-/// point, so callers keyed on `ParserType` or `InputType::parser_type()` don't
-/// re-spell the match.
+/// Parse `content` with the canonical external parser for how it is read: Svelte, `parseCss`,
+/// acorn-typescript for TypeScript, and [`parse_js_with_goal`] for JS. The single dispatch
+/// point, so callers keyed on a path or a parser don't re-spell the match.
+///
+/// The goal and the dialect reach acorn only: Svelte `<script>` is hard-wired to a module in
+/// the language its `lang` names, and CSS has neither, so both ignore them, mirroring
+/// `crate::format_source::format_source`. No goal named is the module goal.
+///
+/// # Errors
+/// Returns an error if the sidecar is not available or parsing fails.
 pub async fn parse_by_type(
     content: &str,
-    parser: tsv_cli::cli::input::ParserType,
-) -> Result<Value, SidecarError> {
-    parse_by_type_with_goal(content, parser, tsv_ts::Goal::Module).await
-}
-
-/// Parse `content` with the canonical external parser for `parser` at `goal`.
-///
-/// The goal reaches acorn only (`sourceType`); Svelte `<script>` is hard-wired to
-/// a module and CSS has no goal, so both ignore it — mirroring
-/// `crate::format_source::format_source_with_source_type`.
-pub async fn parse_by_type_with_goal(
-    content: &str,
-    parser: tsv_cli::cli::input::ParserType,
-    goal: tsv_ts::Goal,
+    reading: impl Into<tsv_cli::cli::input::SourceReading>,
 ) -> Result<Value, SidecarError> {
     use tsv_cli::cli::input::ParserType;
-    match parser {
-        ParserType::Svelte => parse_svelte(content).await,
-        ParserType::TypeScript => parse_typescript_with_goal(content, goal).await,
-        ParserType::Css => parse_css(content).await,
+    use tsv_ts::__private::Dialect;
+    let reading = reading.into();
+    let goal = reading.reading.goal.unwrap_or_default();
+    match (reading.parser, reading.reading.dialect) {
+        (ParserType::Svelte, _) => parse_svelte(content).await,
+        (ParserType::TypeScript, Dialect::Ts) => parse_typescript_with_goal(content, goal).await,
+        (ParserType::TypeScript, Dialect::Js) => parse_js_with_goal(content, goal).await,
+        (ParserType::Css, _) => parse_css(content).await,
     }
 }
 
@@ -451,6 +471,30 @@ pub async fn check() -> Result<VersionInfo, SidecarError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use tsv_cli::cli::input::SourceReading;
+
+    /// prettier reads a JS path with babel, whatever its goal, and the rest by tsv's own name.
+    #[test]
+    fn a_js_reading_is_babels() {
+        for (path, parser) in [
+            ("a.js", "babel"),
+            ("a.mjs", "babel"),
+            ("a.CJS", "babel"),
+            ("a.svelte.js", "babel"),
+            ("a.ts", "typescript"),
+            ("a.svelte.ts", "typescript"),
+            ("a.svelte", "svelte"),
+            ("a.css", "css"),
+        ] {
+            assert!(
+                matches!(
+                    PrettierParser::for_reading(SourceReading::from_path(path)),
+                    PrettierParser::Parser(name) if name == parser
+                ),
+                "{path}"
+            );
+        }
+    }
 
     /// Test all sidecar tools in a single test to avoid race conditions
     /// with the shared static actor across multiple tokio runtimes.
@@ -483,6 +527,24 @@ mod tests {
         );
         let ast = result.unwrap();
         assert_eq!(ast.get("type").and_then(|v| v.as_str()), Some("Program"));
+
+        // A JS source is acorn's, where a `<` compares, and acorn-typescript's where acorn
+        // refuses it. Two arguments in JS, one in TypeScript.
+        for (path, source, arguments) in [
+            ("a.js", "f(a < b, c > (d));", 2),
+            ("a.ts", "f(a < b, c > (d));", 1),
+            ("a.js", "f(a as T);", 1),
+        ] {
+            let reading = SourceReading::from_path(path);
+            let ast = parse_by_type(source, reading).await.expect("parses");
+            assert_eq!(
+                ast["body"][0]["expression"]["arguments"]
+                    .as_array()
+                    .map(Vec::len),
+                Some(arguments),
+                "{path}: {source}"
+            );
+        }
 
         // Test CSS parser
         let result = parse_css(".a { color: red; }").await;

@@ -82,7 +82,7 @@ pub fn to_json_with_tabs<T: Serialize>(value: &T) -> Result<String, serde_json::
 mod tests {
     use super::*;
     use std::path::Path;
-    use tsv_cli::cli::input::ParserType;
+    use tsv_cli::cli::input::{ParserType, SourceReading};
 
     /// serde_json's default limit refuses a 128-level document; this reader
     /// takes it — and takes one an order of magnitude deeper on the stack every
@@ -144,7 +144,7 @@ mod tests {
                 let Ok(source) = std::fs::read_to_string(&path) else {
                     continue;
                 };
-                let parser = ParserType::from_extension(&path.to_string_lossy());
+                let parser = SourceReading::from_path(&path).parser;
                 let wires: Vec<Vec<u8>> = match parser {
                     ParserType::TypeScript => {
                         let Ok(ast) = tsv_ts::__private::parse(&source) else {

@@ -40,15 +40,16 @@
  * warn-skip there too.
  *
  * **The import records** ride the same in-process half, over `tests/fixtures_imports` and
- * the snapshot: `parse_imports_typescript` for the strip's engine extensions and
- * `parse_imports_svelte` for `.svelte`, deep-equal on both engines — the records, or the
- * parse error.
+ * the snapshot: `parse_imports_typescript` for the strip's engine extensions, a JS file with
+ * `dialect: 'js'` as the CLIs read one, and `parse_imports_svelte` for `.svelte`, deep-equal on
+ * both engines — the records, or the parse error.
  *
  * **The parse wire** rides it too, over `tests/fixtures` and the snapshot, from each package's
  * `./parse` entry: `parse_<lang>` by extension (`.svelte`, `.css`, the strip's engine extensions
- * for TypeScript) deep-equal on both engines, key order included (the comparison is of the two
- * trees' serializations). Each engine's tape is written by the same writers; that the decoded
- * tree is the JSON wire's is the package suites' and `npm run check:tape`'s to grade.
+ * for TypeScript, a JS file with `dialect: 'js'`) deep-equal on both engines, key order included
+ * (the comparison is of the two trees' serializations). Each engine's tape is written by the same
+ * writers; that the decoded tree is the JSON wire's is the package suites' and
+ * `npm run check:tape`'s to grade.
  *
  * Blind spots. It compares the two CLI **drivers** as well as the two engines, so a driver-only
  * difference reads as a failure here (that is a real finding, just a differently-located one;
@@ -284,11 +285,14 @@ const native = { ...native_root, ...native_parse };
 const wasm = { ...(await import(process.argv[2])), ...(await import(process.argv[3])) };
 const files = JSON.parse(readFileSync(process.argv[4], 'utf8'));
 const { literal_values_replacer: literal_values } = await import(process.argv[5]);
+const JS_FILE = /\\.[cm]?js$/i;
 const differing = [];
 for (const [file, name] of files) {
 	const source = readFileSync(file, 'utf8');
-	const a = JSON.stringify(native[name](source), literal_values);
-	const b = JSON.stringify(wasm[name](source), literal_values);
+	// a JS file as the CLIs read it; the strip takes no dialect
+	const options = JS_FILE.test(file) && name !== 'strip_typescript' ? { dialect: 'js' } : undefined;
+	const a = JSON.stringify(native[name](source, options), literal_values);
+	const b = JSON.stringify(wasm[name](source, options), literal_values);
 	if (a !== b) differing.push(file);
 }
 process.stdout.write(JSON.stringify({ files: files.length, differing }));

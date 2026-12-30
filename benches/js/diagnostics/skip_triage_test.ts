@@ -2,7 +2,8 @@
  * `run_skip_triage` over a fake corpus and fake parsers: each asymmetry's bucket, the sanction
  * and known-gap catalogues, the panic bucket a crash lands in whatever the oracle says, the JSON
  * report on stdout, and the exit code an untracked over-rejection, a panic, or an engine that
- * failed to load sets. Package-free, so it gates in `npm run test:node`.
+ * failed to load sets, and the dialect tsv is asked in. Package-free, so it gates in
+ * `npm run test:node`.
  */
 
 import { deepStrictEqual, ok, strictEqual } from 'node:assert';
@@ -43,9 +44,23 @@ const fake_tsv = (source: string) => {
 };
 
 const fake_deps = (files: SourceFile[], options: { loads?: boolean } = {}) => {
-	const state = { loaded: [] as Array<string | undefined>, out: '', disposed: 0 };
+	const state = {
+		loaded: [] as Array<string | undefined>,
+		dialects: [] as Array<string | undefined>,
+		out: '',
+		disposed: 0
+	};
+	const parse_internal: CompareImplementations['native']['parse_internal'] = (
+		source,
+		_language,
+		_goal,
+		dialect
+	) => {
+		state.dialects.push(dialect);
+		fake_tsv(source);
+	};
 	const engines = {
-		native: { parse_internal: fake_tsv },
+		native: { parse_internal },
 		canonical: { parse: refusing('canon', 'CANON') },
 		dispose: () => void state.disposed++
 	} as unknown as CompareImplementations;
@@ -85,6 +100,15 @@ test('each asymmetry lands in its bucket, and parity alone passes', async () => 
 		panic: []
 	});
 	ok(err.includes('\nOK: no un-sanctioned parse over-rejections (parity holds).'));
+});
+
+test('tsv is asked in the dialect the path has', async () => {
+	const { deps, state } = fake_deps([
+		file('a.js', 'typescript', ''),
+		file('b.ts', 'typescript', '')
+	]);
+	strictEqual(await run_skip_triage(deps, []), 0);
+	deepStrictEqual(state.dialects, ['js', 'ts']);
 });
 
 test('an untracked over-rejection fails the run and is listed', async () => {

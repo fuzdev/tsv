@@ -16,7 +16,7 @@
 //! are byte offsets and not tokens, and why tsv's own (deliberately permissive)
 //! parser cannot answer "is this a comment context" for Svelte markup.
 
-use tsv_cli::cli::input::ParserType;
+use tsv_cli::cli::input::{ParserType, SourceReading};
 
 use crate::audit::properties::{Utf16ToByte, tsv_parse_to_value};
 
@@ -77,11 +77,12 @@ fn span_of(node: &serde_json::Value) -> Option<(usize, usize)> {
 /// must be a per-consumer opt-in beside this walk, never a line inside it. Every `<style>`
 /// island — top-level or nested in markup — registers host-absolute spans under the host's
 /// ledger key, so `gap_audit`'s bystander mapping stays sound for any of them.
-pub(crate) fn code_regions(source: &str, parser: ParserType) -> Vec<(usize, usize)> {
-    match parser {
+pub(crate) fn code_regions(source: &str, reading: impl Into<SourceReading>) -> Vec<(usize, usize)> {
+    let reading = reading.into();
+    match reading.parser {
         ParserType::TypeScript | ParserType::Css => vec![(0, source.len())],
         ParserType::Svelte => {
-            let Some(wire) = tsv_parse_to_value(source, parser) else {
+            let Some(wire) = tsv_parse_to_value(source, reading) else {
                 return Vec::new();
             };
             let mut wire_spans = Vec::new();

@@ -24,11 +24,11 @@
  */
 
 import { TsvRejection } from './divergence/panic_errors.ts';
-import { goal_for, type Language, type ParseGoal } from './types.ts';
+import { type Dialect, dialect_for, goal_for, type Language, type ParseGoal } from './types.ts';
 import { type TsvDebugProgram, TsvDebugServer } from './tsv_debug_server.ts';
 
 /** One request line (the command's module doc). */
-type WireRequest = { language: Language; goal?: ParseGoal; source: string };
+type WireRequest = { language: Language; goal?: ParseGoal; dialect?: Dialect; source: string };
 
 /** One reply line (the command's module doc). */
 type WireReply = { loc: unknown } | { error: string } | { panic: string };
@@ -53,8 +53,8 @@ export class LocWireClient {
 
 	/**
 	 * The loc wire of `source`, parsed — or a throw carrying tsv's rejection, or
-	 * `panic: <payload>` when tsv panicked. `goal` reaches TypeScript only (`goal_for`), as
-	 * it reaches the addon.
+	 * `panic: <payload>` when tsv panicked. `goal` and `dialect` reach TypeScript only
+	 * (`goal_for`, `dialect_for`), as they reach the addon.
 	 *
 	 * The source is sent well-formed: a lone surrogate has no UTF-8 spelling, and the addon's
 	 * string conversion replaces one with U+FFFD — so does this, and the two
@@ -62,11 +62,18 @@ export class LocWireClient {
 	 *
 	 * Not safe for concurrent calls: requests are not serialized, so await each before the next.
 	 */
-	async parse(source: string, language: Language, goal?: ParseGoal): Promise<unknown> {
+	async parse(
+		source: string,
+		language: Language,
+		goal?: ParseGoal,
+		dialect?: Dialect
+	): Promise<unknown> {
 		const request_goal = goal_for(language, goal);
+		const request_dialect = dialect_for(language, dialect);
 		const reply = await this.server.ask({
 			language,
 			...(request_goal === undefined ? {} : { goal: request_goal }),
+			...(request_dialect === undefined ? {} : { dialect: request_dialect }),
 			source: source.toWellFormed()
 		});
 		if ('loc' in reply) return reply.loc;

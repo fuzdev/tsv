@@ -1,7 +1,8 @@
 /**
  * Tests for `corpus_compare_parse.ts` over fake engines, a fake `tsv_debug`, and a scratch
  * directory as the corpus: the panic gate fails a run whose only finding is a native panic,
- * which the parse buckets alone would read as one more tsv-side parse failure.
+ * which the parse buckets alone would read as one more tsv-side parse failure. And both of tsv's
+ * wires are asked in the dialect a path has.
  */
 
 import { deepStrictEqual, ok, strictEqual } from 'node:assert';
@@ -57,7 +58,7 @@ const loc_ast = (source: string): unknown =>
 type Mode = 'parse' | 'panic' | 'trap' | 'panic_text' | 'reject';
 
 /** A `tsv_debug loc_wires --stdin` answering as `mode` says. */
-const fake_tsv_debug = (mode: Mode): TsvDebugProgram => ({
+const fake_tsv_debug = (mode: Mode, dialects: Array<string | undefined>): TsvDebugProgram => ({
 	start: async () => {
 		const replies: string[] = [];
 		let wake: (() => void) | null = null;
@@ -66,7 +67,8 @@ const fake_tsv_debug = (mode: Mode): TsvDebugProgram => ({
 		const child: TsvDebugChild = {
 			stdin: {
 				write: async (data) => {
-					const { source } = JSON.parse(data) as { source: string };
+					const { source, dialect } = JSON.parse(data) as { source: string; dialect?: string };
+					dialects.push(dialect);
 					replies.push(
 						JSON.stringify(
 							mode === 'reject'
@@ -101,7 +103,12 @@ const fake_tsv_debug = (mode: Mode): TsvDebugProgram => ({
 });
 
 const fake_impls = (mode: Mode) => {
-	const state = { disposed: 0, oracle_paths: [] as Array<string | undefined> };
+	const state = {
+		disposed: 0,
+		oracle_paths: [] as Array<string | undefined>,
+		span_dialects: [] as Array<string | undefined>,
+		loc_dialects: [] as Array<string | undefined>
+	};
 	const impls: CompareImplementations = {
 		canonical: {
 			format_async: async (source) => source,
@@ -113,7 +120,8 @@ const fake_impls = (mode: Mode) => {
 		},
 		native: {
 			format: (source) => source,
-			parse: (source) => {
+			parse: (source, _language, _goal, dialect) => {
+				state.span_dialects.push(dialect);
 				if (mode === 'reject') throw new Error('Unexpected token');
 				if (source.includes('crash')) {
 					if (mode === 'panic') throw new Error('panic: boom');
@@ -137,7 +145,7 @@ const deps = (
 		state,
 		deps: {
 			init_implementations: async () => impls,
-			open_tsv_debug: () => fake_tsv_debug(mode),
+			open_tsv_debug: () => fake_tsv_debug(mode, state.loc_dialects),
 			git: { out: () => Promise.reject(new Error('the snapshot is asked about by --all only')) },
 			home: '/home/nobody',
 			stdout: { write: async () => true },
@@ -187,6 +195,21 @@ test('the same run without the panic passes', async () => {
 	strictEqual(state.disposed, 1);
 	// each file's path reaches the oracle, which reads a JS one with another parser
 	deepStrictEqual(state.oracle_paths.toSorted(), [join(corpus, 'a.ts'), join(corpus, 'b.ts')]);
+});
+
+test('both wires are asked in the dialect the path has', async () => {
+	const lines = capture_console();
+	const { deps: d, state } = deps('parse');
+	const dir = mkdtempSync(join(tmpdir(), 'corpus_compare_parse_test_'));
+	try {
+		writeFileSync(join(dir, 'a.js'), 'let x;\n');
+		writeFileSync(join(dir, 'b.ts'), 'let x;\n');
+		strictEqual(await run_corpus_compare_parse(d, [dir]), 0, lines.join('\n'));
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+	deepStrictEqual(state.span_dialects, ['js', 'ts']);
+	deepStrictEqual(state.loc_dialects, ['js', 'ts']);
 });
 
 test('a run where tsv rejects every file compares nothing and fails', async () => {

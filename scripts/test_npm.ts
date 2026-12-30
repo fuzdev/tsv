@@ -2444,6 +2444,58 @@ describe(`cli (cli.js): ${pkg_dir}`, { skip: variant !== 'all' }, () => {
 		assert.match(f.stderr, /--source-type is only supported for typescript/);
 	});
 
+	it('a path is read in the dialect its extension names, by format and parse', () => {
+		// `Dialect::from_extension`, restated in cli.js: the native CLI's table
+		// (`tests/cli_tests/format_paths.rs`)
+		const dir = mkdtempSync(join(tmpdir(), 'tsv-cli-test-'));
+		try {
+			const source = 'f(a < (x | y), c > (d));\n';
+			const typed = 'f(a<x | y, c>(d));\n';
+			for (const [name, is_js] of [
+				['a.js', true],
+				['a.mjs', true],
+				['a.cjs', true],
+				['a.svelte.js', true],
+				['a.JS', true],
+				['a.ts', false],
+				['a.mts', false],
+				['a.cts', false],
+				['a.svelte.ts', false],
+				['a.TS', false]
+			] as const) {
+				const file = join(dir, name);
+				writeFileSync(file, source);
+				for (const args of [[], ['--parser', 'typescript'], ['--source-type', 'script']]) {
+					const parsed = run_cli(['parse', file, ...args]);
+					assert.equal(parsed.status, 0, `${name} parses`);
+					assert.equal(
+						JSON.parse(parsed.stdout).body[0].expression.arguments.length,
+						is_js ? 2 : 1,
+						`${name} ${args.join(' ')}`
+					);
+				}
+				const formatted = run_cli(['format', file]);
+				assert.equal(formatted.status, 0, `${name} formats`);
+				assert.equal(readFileSync(file, 'utf-8'), is_js ? 'f(a < (x | y), c > d);\n' : typed, name);
+				rmSync(file);
+			}
+			// annotations stay accepted in a JS file, and its script retry reads JS
+			for (const [source, expected] of [
+				['let   a: number = 1;\n', 'let a: number = 1;\n'],
+				['with (o) {\n\tf(a < b, c > (d));\n}\n', 'with (o) {\n\tf(a < b, c > d);\n}\n']
+			] as const) {
+				writeFileSync(join(dir, 'b.js'), source);
+				assert.equal(run_cli(['format', join(dir, 'b.js')]).status, 0);
+				assert.equal(readFileSync(join(dir, 'b.js'), 'utf-8'), expected);
+			}
+			// no path names a language, so the text is TypeScript's
+			const content = run_cli(['format', '--content', source, '--parser', 'typescript']);
+			assert.equal(content.stdout, typed);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+
 	it('a module-only extension takes no script retry in path mode', () => {
 		// `tsv_ts::Goal::from_extension`, restated in cli.js — `.mjs`/`.mts` are ES
 		// modules by name, so the module-then-script fallback has nothing to reach

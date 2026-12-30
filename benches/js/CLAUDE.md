@@ -381,9 +381,10 @@ and why, ../../docs/tasks.md §`bench` onward.
 **Conformance measurement** is per-tool PARSE COVERAGE over the fixtures-only `conformance` view →
 `report.conformance.node.{json,md}`. Specific to this surface:
 
-- **`tsc`, `oxc-parser+semantic` and `yuku+semantic` are rows here and only here**, and JS files are
-  read as JS here and only here (`SourceFile.js`): the perf corpus stays TypeScript
-  throughout, so a timed row does one kind of work.
+- **`tsc`, `oxc-parser+semantic` and `yuku+semantic` are rows here and only here**. JS files
+  are read as JS here (`SourceFile.js`), as the untimed corpus comparisons read them
+  (`dialect_of_path`): the perf corpus stays TypeScript throughout, so a timed row does one kind
+  of work.
 - **Read the per-source tables, not a group's aggregate**, which
   blends corpora answering different questions: on the tsc corpus `tsc` is the ORACLE (100% by
   construction — the harvest keeps exactly what it accepts), as `svelte/compiler` is on the Svelte

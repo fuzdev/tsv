@@ -3,7 +3,8 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use crate::cli::CliError;
-use tsv_cli::cli::input::ParserType;
+use crate::format_source::seed_reading;
+use tsv_cli::cli::input::{ParserType, SourceReading};
 
 /// Profile parse + format timing on files or directories.
 #[derive(FromArgs, Debug)]
@@ -77,7 +78,7 @@ impl ProfileCommand {
             let name = p.to_string_lossy();
             match mode {
                 Mode::Format => true,
-                Mode::Bind => ParserType::from_extension(&name) == ParserType::TypeScript,
+                Mode::Bind => SourceReading::from_path(p).parser == ParserType::TypeScript,
                 Mode::Strip => is_strippable(&name),
             }
         })?;
@@ -356,7 +357,7 @@ fn files_label(n: usize) -> String {
 struct LoadedFile {
     path: PathBuf,
     source: String,
-    parser_type: ParserType,
+    reading: SourceReading,
     parse_times: Vec<Duration>,
     format_times: Vec<Duration>,
     render_times: Vec<Duration>,
@@ -369,7 +370,7 @@ impl LoadedFile {
     fn new(path: &Path, source: String, iterations: usize) -> Self {
         Self {
             path: path.to_path_buf(),
-            parser_type: ParserType::from_extension(&path.to_string_lossy()),
+            reading: seed_reading(path),
             source,
             parse_times: Vec::with_capacity(iterations),
             format_times: Vec::with_capacity(iterations),
@@ -391,12 +392,12 @@ impl LoadedFile {
         let source = &self.source;
         let (parse_dur, format_dur) = match mode {
             Mode::Bind => {
-                let (parse_dur, format_dur, stats) = profile_bind_once(source)?;
+                let (parse_dur, format_dur, stats) = profile_bind_once(source, self.reading)?;
                 self.bind_stats = Some(stats); // deterministic — any iteration's copy
                 (parse_dur, format_dur)
             }
             Mode::Strip => profile_strip_once(source)?,
-            Mode::Format => profile_once(source, self.parser_type, doc_arena, warm)?,
+            Mode::Format => profile_once(source, self.reading, doc_arena, warm)?,
         };
         self.parse_times.push(parse_dur);
         self.format_times.push(format_dur);
@@ -421,7 +422,7 @@ impl LoadedFile {
         Some(FileResult {
             size: self.source.len(),
             path: self.path,
-            parser_type: self.parser_type,
+            parser_type: self.reading.parser,
             parse_us,
             format_us,
             render_us: median_us(&self.render_times),
@@ -431,12 +432,16 @@ impl LoadedFile {
     }
 }
 
-/// Run one parse + lower+bind iteration for TypeScript, returning
+/// Run one parse + lower+bind iteration for TypeScript or JS, returning
 /// `(parse_duration, bind_duration, flow_counters)`. The bind phase runs the
 /// `tsv_check` binder (SoA walk + symbol bind) over the parsed program.
-fn profile_bind_once(source: &str) -> Result<(Duration, Duration, BindStats), String> {
+fn profile_bind_once(
+    source: &str,
+    reading: SourceReading,
+) -> Result<(Duration, Duration, BindStats), String> {
     let t0 = Instant::now();
-    let parsed = tsv_ts::__private::parse(source).map_err(|e| format!("parse error: {e:#}"))?;
+    let parsed = tsv_ts::__private::parse_as(source, reading.reading)
+        .map_err(|e| format!("parse error: {e:#}"))?;
     let parse_dur = t0.elapsed();
 
     let t1 = Instant::now();
@@ -517,17 +522,15 @@ pub(crate) struct WarmStores {
 /// belongs there too.
 fn profile_once(
     source: &str,
-    parser_type: ParserType,
+    reading: SourceReading,
     doc_arena: &tsv_lang::doc::arena::DocArena,
     warm: Option<&mut WarmStores>,
 ) -> Result<(Duration, Duration), String> {
-    match (parser_type, warm) {
+    match (reading.parser, warm) {
         (ParserType::TypeScript, None) => time_phases(
             source,
             &mut (),
-            |folded, ()| {
-                tsv_ts::__private::parse_folded(folded, tsv_ts::__private::Reading::default())
-            },
+            |folded, ()| tsv_ts::__private::parse_folded(folded, reading.reading),
             |ast, folded, ()| tsv_ts::__private::format_folded_in(ast, folded, doc_arena),
         ),
         (ParserType::TypeScript, Some(warm)) => warm.ts.with(|stores| {
@@ -535,11 +538,7 @@ fn profile_once(
                 source,
                 stores,
                 |folded, stores| {
-                    tsv_ts::__private::parse_folded_into(
-                        folded,
-                        tsv_ts::__private::Reading::default(),
-                        stores,
-                    )
+                    tsv_ts::__private::parse_folded_into(folded, reading.reading, stores)
                 },
                 |program, folded, stores| {
                     let parsed = tsv_ts::__private::parsed_ref(program, stores);
@@ -992,10 +991,10 @@ pub(crate) fn is_input_invalid_fixture(path: &Path) -> bool {
 }
 
 /// Whether a file is in the **TypeScript family** — `.ts` / `.mts` / `.cts` / `.js` /
-/// `.mjs` / `.cjs`, all of which tsv parses as TypeScript (`.svelte.ts` included: its
-/// extension is `ts`). The subject filter the audits whose property is JS-only pass to
-/// [`resolve_seed_files_named`] — `binding_audit`, `neutrality_audit`,
-/// `canonicalize_audit`.
+/// `.mjs` / `.cjs`, which tsv's one TypeScript and JS parser reads (`.svelte.ts` included:
+/// its extension is `ts`), each in the dialect `SourceReading::from_path` gives it. The subject
+/// filter the audits whose property is JS-only pass to [`resolve_seed_files_named`] —
+/// `binding_audit`, `neutrality_audit`, `canonicalize_audit`.
 ///
 /// One definition rather than one per audit, since three spellings of the same set
 /// drift: a `name.ends_with(".ts")` spelling disagrees with this one on a bare

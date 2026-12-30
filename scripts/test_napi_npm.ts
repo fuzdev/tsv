@@ -2523,6 +2523,46 @@ register_strip_cli_suite('cli.js (the mirror, native engine)', (args, stdin, cwd
 	run_mirror(args, stdin, cwd)
 );
 
+describe('dialect parity: the native CLI and cli.js read a path in the same language', () => {
+	const source = 'f(a < (x | y), c > (d));\n';
+	for (const name of [
+		'a.js',
+		'a.mjs',
+		'a.cjs',
+		'a.svelte.js',
+		'a.JS',
+		'a.ts',
+		'a.mts',
+		'a.cts',
+		'a.svelte.ts',
+		'a.TS'
+	]) {
+		it(name, () => {
+			const dir = mkdtempSync(join(tmpdir(), 'tsv-dialect-parity-'));
+			try {
+				const file_path = join(dir, name);
+				const is_js = /\.[cm]?js$/i.test(name);
+				for (const run of [run_native, run_mirror]) {
+					writeFileSync(file_path, source);
+					const parsed = run(['parse', file_path]);
+					assert.equal(parsed.status, 0, parsed.stderr);
+					assert.equal(
+						JSON.parse(parsed.stdout).body[0].expression.arguments.length,
+						is_js ? 2 : 1
+					);
+					assert.equal(run(['format', file_path]).status, 0);
+					assert.equal(
+						readFileSync(file_path, 'utf8'),
+						is_js ? 'f(a < (x | y), c > d);\n' : 'f(a<x | y, c>(d));\n'
+					);
+				}
+			} finally {
+				rmSync(dir, { recursive: true, force: true });
+			}
+		});
+	}
+});
+
 describe('strip parity: the native CLI and cli.js answer every strip row alike', () => {
 	for (const row of STRIP_CLI_ROWS) {
 		it(row.name, () => {

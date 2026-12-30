@@ -2,7 +2,8 @@
  * Tests for `corpus_compare_format.ts` over fake engines, a scratch directory as the corpus,
  * and an in-memory pins file: the usage errors, an engine that failed to load, and the panic
  * gate — a native `panic: …` fails the run loudly, even on a file an expected-error pattern
- * would otherwise absorb. Package-free, so it gates in `npm run test:node`.
+ * would otherwise absorb — and the dialect tsv is handed. Package-free, so it gates in
+ * `npm run test:node`.
  */
 
 import { deepStrictEqual, ok, strictEqual } from 'node:assert';
@@ -93,6 +94,25 @@ test('a native panic fails the run, and the expected-error pattern its file matc
 	ok(lines.some((l) => l.includes('FAIL: 1 panic(s)')));
 	ok(lines.includes('  a.css: panic: index out of bounds: the len is 3 but the index is 5'));
 	ok(!lines.some((l) => l.includes('expected errors')));
+});
+
+test('tsv is handed the dialect its path has', async () => {
+	capture_console();
+	const { impls } = fake_impls((source) => source);
+	const read: Array<string | undefined> = [];
+	impls.native.format = (source, _language, dialect) => {
+		read.push(dialect);
+		return source;
+	};
+	const dir = mkdtempSync(join(tmpdir(), 'corpus_compare_format_test_'));
+	try {
+		writeFileSync(join(dir, 'a.js'), 'a;\n');
+		writeFileSync(join(dir, 'b.ts'), 'b;\n');
+		strictEqual(await run_corpus_compare_format(deps(impls), [dir]), 0);
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+	deepStrictEqual(read, ['js', 'ts']);
 });
 
 test('an ordinary rejection on that file is absorbed as expected, and the run passes', async () => {

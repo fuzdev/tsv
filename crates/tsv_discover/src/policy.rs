@@ -28,7 +28,7 @@ pub const HEURISTIC_DIRS: &[&str] = &["dist", "build", "target"];
 
 /// The file extensions tsv formats — the discovery filter behind
 /// [`is_formattable`]. The whole JS/TS family (`ts`/`mts`/`cts`/`js`/`mjs`/`cjs`)
-/// parses as TypeScript, a syntactic superset of JS — the same dispatch
+/// goes to the one TypeScript and JS parser, `js`/`mjs`/`cjs` read as JS — the same dispatch
 /// an explicitly named file gets from the `tsv` CLI, so a walk and
 /// a named path agree on every extension. JSX/TSX is out of tsv's scope, so `jsx`
 /// and `tsx` are deliberately absent; JSX inside a `.js` file is a parse error
@@ -110,8 +110,8 @@ impl BuildOutputHeuristic {
 /// case-insensitive filesystem carries such names, and each is the same kind of file.
 /// Every extension dispatch in both `tsv` bins reads the case the same way, so a walk and
 /// a named path agree on what `A.TS` is.
-// The dispatches: the CLI's `ParserType::from_extension`, `tsv_ts::Goal::from_extension`,
-// and `cli.js`'s twins.
+// The dispatches: the CLI's `SourceReading::from_path`, over `tsv_ts`'s `Goal::from_extension`
+// and `Dialect::from_extension`, and `cli.js`'s twins.
 pub fn is_formattable(name: &str) -> bool {
     has_extension_in(name, FORMATTABLE_EXTENSIONS)
 }

@@ -135,9 +135,8 @@ export class DprintImplementation extends BaseImplementation {
 			throw new Error(`dprint does not support ${language}`);
 		}
 
-		// The corpus folds `.js` into the `typescript` Language (tsv formats both
-		// through its TS path), so every file goes in as `file.ts` — the same
-		// synthetic-filepath treatment lib/biome.ts gives the language.
+		// The corpus folds `.js` into the `typescript` Language, so every file goes in as
+		// `file.ts` — the same synthetic-filepath treatment lib/biome.ts gives the language.
 		return this._formatter.formatText({
 			filePath: `file${LANGUAGE_EXTENSIONS[language]}`,
 			fileText: source

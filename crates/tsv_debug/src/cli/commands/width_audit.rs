@@ -294,7 +294,7 @@ fn sweep_files(files: &[PathBuf], jobs: Option<usize>) -> Result<Sweep, CliError
     let (pristine, mut tally) = sweep_pristine(
         files,
         jobs,
-        |path, parser, _source, output, tally: &mut Tally| {
+        |path, reading, _source, output, tally: &mut Tally| {
             for (i, line) in output.lines().enumerate() {
                 tally.lines_measured += 1;
                 let width = visual_width(line, TAB_WIDTH);
@@ -308,7 +308,7 @@ fn sweep_files(files: &[PathBuf], jobs: Option<usize>) -> Result<Sweep, CliError
                 // one that decides a *shape*. Do not hoist it above the width test.
                 let trimmed = line.trim();
                 let shape = WidthShape {
-                    lang: lang_token(parser),
+                    lang: lang_token(reading.parser),
                     head: head_shape(trimmed),
                     inner: inner_shape(trimmed),
                     tail: tail_shape(trimmed),

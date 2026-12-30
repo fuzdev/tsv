@@ -19,9 +19,9 @@
 //! ## `--stdin`: a tape on request
 //!
 //! The corpus leg (`npm run tape:corpus`) and the decoder bench ask this process for tsv's side:
-//! one NDJSON request per line on stdin, `{"language", "goal"?, "source"}` (`goal`
-//! `"script"` / `"module"`, TypeScript only), answered
-//! by exactly one line on stdout, flushed before the next request is read:
+//! one NDJSON request per line on stdin, `{"language", "goal"?, "dialect"?,
+//! "source"}` (`goal` `"script"` / `"module"` and `dialect` `"js"` / `"ts"`, TypeScript only),
+//! answered by exactly one line on stdout, flushed before the next request is read:
 //!
 //! - `{"span": <wire>, "loc": <wire>, "tape": "<base64>", "direct"?: "<base64>"}` — the
 //!   span-only wire, the same parse's `loc`-bearing wire, its tape, and its source's direct
@@ -94,7 +94,7 @@ impl TapeCommand {
                 )),
                 "typescript" => Some(grade_ts_direct_tape(
                     &doc.source,
-                    doc.goal,
+                    tsv_ts::__private::Reading::ts(Some(doc.goal)),
                     &doc.span,
                     &mut transcoder,
                     &mut sink,
@@ -168,6 +168,8 @@ struct TapeRequest {
     language: String,
     #[serde(default)]
     goal: Option<String>,
+    #[serde(default)]
+    dialect: Option<String>,
     source: String,
 }
 
@@ -178,13 +180,13 @@ type Produced = (Vec<u8>, Vec<u8>, String, Option<String>);
 /// The reply line for one request — `Err` only for a request no binding would accept.
 fn answer(request: &TapeRequest) -> Result<Vec<u8>, String> {
     let language = request.language.as_str();
-    let goal = match (request.goal.as_deref(), language) {
-        (None, _) => tsv_ts::Goal::Module,
-        (Some(goal), "typescript") => goal
-            .parse::<tsv_ts::Goal>()
-            .map_err(|_| format!("unknown goal {goal:?} in a tape request"))?,
-        (Some(goal), _) => return Err(format!("goal {goal:?} on {language:?}, which has none")),
-    };
+    let reading = super::request_reading(
+        "tape",
+        language == "typescript",
+        language,
+        request.goal.as_deref(),
+        request.dialect.as_deref(),
+    )?;
     if !matches!(language, "svelte" | "typescript" | "css") {
         return Err(format!("unknown language {language:?} in a tape request"));
     }
@@ -206,8 +208,8 @@ fn answer(request: &TapeRequest) -> Result<Vec<u8>, String> {
                 )
             }
             _ => {
-                let ast = tsv_ts::__private::parse_with_goal(source, goal)
-                    .map_err(|e| format!("{e:#}"))?;
+                let ast =
+                    tsv_ts::__private::parse_as(source, reading).map_err(|e| format!("{e:#}"))?;
                 (
                     tsv_ts::__private::convert_ast_json_bytes(&ast, source),
                     tsv_ts::__private::convert_ast_json_bytes_with_locations(&ast, source),
@@ -230,7 +232,7 @@ fn answer(request: &TapeRequest) -> Result<Vec<u8>, String> {
             )),
             "typescript" => Some(grade_ts_direct_tape(
                 source,
-                goal,
+                reading,
                 &span,
                 &mut transcoder,
                 &mut sink,
@@ -270,4 +272,32 @@ fn answer(request: &TapeRequest) -> Result<Vec<u8>, String> {
         Ok(Err(message)) => format!("{{\"error\":{}}}", json_string(&message)).into_bytes(),
         Err(message) => format!("{{\"panic\":{}}}", json_string(&message)).into_bytes(),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{TapeRequest, answer};
+
+    /// A request reads its source in the dialect it names, TypeScript with none named.
+    #[test]
+    fn a_request_is_read_in_its_dialect() {
+        for (dialect, arguments) in [
+            ("", 1),
+            (r#","dialect":"ts""#, 1),
+            (r#","dialect":"js""#, 2),
+        ] {
+            let request: TapeRequest = serde_json::from_str(&format!(
+                r#"{{"language":"typescript"{dialect},"source":"f(a < b, c > (d));"}}"#
+            ))
+            .expect("a request");
+            let reply: serde_json::Value =
+                serde_json::from_slice(&answer(&request).expect("answers")).expect("JSON");
+            let call = &reply["span"]["body"][0]["expression"];
+            assert_eq!(
+                call["arguments"].as_array().map(Vec::len),
+                Some(arguments),
+                "{dialect}: {reply}"
+            );
+        }
+    }
 }

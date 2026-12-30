@@ -238,11 +238,11 @@ fn collect_lex_files(path: &Path, out: &mut Vec<PathBuf>) {
 ///
 /// The TS arm is the shared predicate rather than a local suffix test, and that
 /// **widens** it: it had listed `.ts`/`.mts`/`.cts` only, while `.js`/`.mjs`/`.cjs`
-/// dispatch to the very same `tsv_ts` lexer (`ParserType::from_extension` sends
-/// everything that is not `.svelte`/`.css` there, which is this file's own `else`
-/// branch). Nothing explained the omission — the comment there justified including
-/// `.d.ts`, not excluding the JS family — so it read as drift, and it cost the
-/// harness coverage of `next_token` over the source shapes only real JS has.
+/// dispatch to the very same `tsv_ts` lexer (everything that is not
+/// `.svelte`/`.css` parses there, which is this file's own `else` branch). Nothing explained the
+/// omission — the comment there justified including `.d.ts`, not excluding the JS family — so it
+/// read as drift, and it cost the harness coverage of `next_token` over the source shapes only real
+/// JS has.
 fn is_lex_file(path: &Path) -> bool {
     is_ts_family(path) || is_css_file(path)
 }

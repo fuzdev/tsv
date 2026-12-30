@@ -213,8 +213,8 @@ const PARSER_NAMES = new Set(['svelte', 'typescript', 'css']);
  * restated (pinned by the strip CLI rows both bins run). */
 const STRIPPABLE_EXTENSIONS = ['ts', 'mts', 'cts'];
 
-/** The JS extensions, which `tsv strip` refuses with a message of their own rather
- * than read as TypeScript - restated from `tsv_discover`, as above. */
+/** The JS extensions, whose files are read as JS (`dialect_from_extension`) and which `tsv strip`
+ * refuses with a message of their own - restated from `tsv_discover`, as above. */
 const JS_EXTENSIONS = ['js', 'mjs', 'cjs'];
 
 /** Whether a WASM engine reinstantiation already failed on this thread - one
@@ -727,6 +727,23 @@ function ascii_lowercase(text) {
 	return text.replace(/[A-Z]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x20));
 }
 
+/**
+ * How a path is read: its parser, and for TypeScript's the source type and the dialect its
+ * extension settles, each `undefined` on the other languages. One value, because the extension
+ * settles all three - the native `SourceReading::from_path`, or `from_path_with_parser` where
+ * the caller names the parser: `typescript` names the JS/TS family, so the extension still
+ * picks the dialect within it.
+ */
+function reading_from_path(path, parser = parser_from_extension(path)) {
+	return parser === 'typescript'
+		? {
+				parser,
+				source_type: source_type_from_extension(path),
+				dialect: dialect_from_extension(path)
+			}
+		: { parser, source_type: undefined, dialect: undefined };
+}
+
 /** Extension-based parser detection, mirroring the native `ParserType::from_extension`. */
 function parser_from_extension(path) {
 	if (has_extension_ignoring_case(path, 'svelte')) return 'svelte';
@@ -749,6 +766,13 @@ function source_type_from_extension(path) {
 	return has_extension_ignoring_case(path, 'mjs') || has_extension_ignoring_case(path, 'mts')
 		? 'module'
 		: undefined;
+}
+
+/** The dialect a path's own EXTENSION settles, restated by hand from the native
+ * `tsv_ts::__private::Dialect::from_extension`: JS for `.js`, `.mjs` and `.cjs`, so for
+ * `.svelte.js` too, and TypeScript for any other. */
+function dialect_from_extension(path) {
+	return JS_EXTENSIONS.some((ext) => has_extension_ignoring_case(path, ext)) ? 'js' : 'ts';
 }
 
 /** Refuse more than one input - any two of a file path, `--content` and `--stdin` - exit 2:
@@ -956,13 +980,11 @@ function format_one(path, check) {
 		return { kind: 'error', message: `read failed: ${error_message(error)}` };
 	}
 	let result;
-	const parser = parser_from_extension(path);
+	const { parser, source_type, dialect } = reading_from_path(path);
 	try {
-		result = FORMATTERS[parser](source, {
-			// TypeScript only; the other two formatters reject a SET key, and the
-			// goalless extensions resolve to `undefined`, which reads as the default
-			sourceType: parser === 'typescript' ? source_type_from_extension(path) : undefined
-		});
+		// TypeScript only; the other two formatters reject a SET key, and the goalless
+		// extensions resolve to `undefined`, which reads as the default
+		result = FORMATTERS[parser](source, { sourceType: source_type, dialect });
 	} catch (error) {
 		// A trap (`WebAssembly.RuntimeError` - a parse error is a returned result)
 		// is not a per-file failure: a stack overflow (a host stack too small for an
@@ -1584,6 +1606,8 @@ function run_parse({ values, positionals }, PARSERS) {
 	// not turn on whether the file exists. One arm at most is named, conflicting inputs
 	// having been refused above.
 	let parser;
+	// a file's extension settles its dialect; `--content` and `--stdin` are TypeScript
+	let dialect;
 	let path;
 	if (values.content !== undefined) {
 		if (flag_parser === undefined) {
@@ -1619,10 +1643,10 @@ function run_parse({ values, positionals }, PARSERS) {
 			if (unsupported !== undefined) {
 				exit_with_error(2, `Error: ${unsupported}`);
 			}
-			parser = parser_from_extension(path);
-		} else {
-			parser = flag_parser;
 		}
+		// the source type stays the flag's: a parse reads an unset one as a module, which is
+		// what the extensions that settle one say
+		({ parser, dialect } = reading_from_path(path, flag_parser));
 	} else {
 		exit_with_error(2, 'Error: No input provided. Use a file path, --content, or --stdin');
 	}
@@ -1659,10 +1683,11 @@ function run_parse({ values, positionals }, PARSERS) {
 	// tree the engine produced fine - reported as the engine's, it would blame the input.
 	let result;
 	try {
-		result = PARSERS[parser](
-			input,
-			values.locations ? { locations: true, sourceType: source_type } : { sourceType: source_type }
-		);
+		result = PARSERS[parser](input, {
+			locations: values.locations,
+			sourceType: source_type,
+			dialect
+		});
 	} catch (error) {
 		// a trap or stack overflow is the input's nesting, a failed parse as the native depth
 		// refusal is (1); an output past the JS string ceiling is no verdict on the input (2)

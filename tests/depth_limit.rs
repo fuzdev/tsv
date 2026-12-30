@@ -564,7 +564,7 @@ fn run_walks_on(name: String, stack: usize, lang: Lang, source: String) {
                     &name,
                     tsv_debug::tape::grade_ts_direct_tape(
                         &source,
-                        tsv_ts::Goal::Module,
+                        tsv_ts::__private::Reading::ts(Some(tsv_ts::Goal::Module)),
                         &span,
                         &mut tsv_debug::transcoder::Transcoder::new(),
                         &mut tsv_lang::tape::TapeSink::new(),

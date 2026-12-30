@@ -2,7 +2,7 @@ use crate::cli::CliError;
 use crate::diff::{digit_width, expand_tabs};
 use crate::sidecar::{PrettierParser, run_prettier};
 use argh::FromArgs;
-use tsv_cli::cli::input::{Input, InputArgs, ParserType};
+use tsv_cli::cli::input::{Input, InputArgs, ParserType, SourceReading};
 use tsv_lang::TAB_WIDTH;
 
 /// Format code using prettier (with line width annotations by default).
@@ -33,7 +33,7 @@ pub struct FormatPrettierCommand {
 impl FormatPrettierCommand {
     pub(crate) fn run(self) -> Result<(), CliError> {
         let show_line_widths = !self.no_line_widths;
-        let (input, parser_type) = super::resolve_input_or_fail(
+        let (input, reading) = super::resolve_input_or_fail(
             InputArgs {
                 content: self.content,
                 stdin: self.stdin,
@@ -44,21 +44,17 @@ impl FormatPrettierCommand {
         )?;
 
         let rt = super::create_runtime();
-        rt.block_on(run(&input, parser_type, show_line_widths))
+        rt.block_on(run(&input, reading, show_line_widths))
     }
 }
 
 async fn run(
     input: &Input,
-    parser_type: ParserType,
+    reading: SourceReading,
     show_line_widths: bool,
 ) -> Result<(), CliError> {
     let content = input.content();
-    let parser = match parser_type {
-        ParserType::Svelte => PrettierParser::Parser("svelte"),
-        ParserType::TypeScript => PrettierParser::Parser("typescript"),
-        ParserType::Css => PrettierParser::Parser("css"),
-    };
+    let parser = PrettierParser::for_reading(reading);
 
     match run_prettier(content, parser).await {
         Ok(formatted) => {

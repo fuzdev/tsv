@@ -18,7 +18,7 @@ use argh::FromArgs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use tsv_cli::cli::input::ParserType;
+use tsv_cli::cli::input::{ParserType, SourceReading};
 use tsv_lang::Wire;
 use tsv_lang::tape::TapeSink;
 
@@ -111,7 +111,7 @@ impl JsonProfileCommand {
             }
             if profile_once(
                 &f.source,
-                f.parser_type,
+                f.reading,
                 wire,
                 warm.as_mut(),
                 &mut sink,
@@ -230,7 +230,7 @@ struct IterMeta {
 struct LoadedFile {
     path: PathBuf,
     source: String,
-    parser_type: ParserType,
+    reading: SourceReading,
     steps: StepDurations,
     meta: Option<IterMeta>,
     /// An iteration failed (a parse error or a refused tape); the file takes no more.
@@ -241,7 +241,7 @@ impl LoadedFile {
     fn new(path: &Path, source: String) -> Self {
         Self {
             path: path.to_path_buf(),
-            parser_type: ParserType::from_extension(&path.to_string_lossy()),
+            reading: SourceReading::from_path(path),
             source,
             steps: StepDurations::default(),
             meta: None,
@@ -263,7 +263,7 @@ impl LoadedFile {
             path: self.path,
             size: self.source.len(),
             wire_bytes: meta.wire_bytes,
-            parser_type: self.parser_type,
+            parser_type: self.reading.parser,
             multibyte: meta.multibyte,
             parse_us: median(self.steps.parse),
             write_us: median(self.steps.write),
@@ -278,7 +278,7 @@ impl LoadedFile {
 /// whose take and park sit outside both timed regions; without it, into fresh stores.
 fn profile_once(
     source: &str,
-    parser_type: ParserType,
+    reading: SourceReading,
     wire: Writer,
     warm: Option<&mut WarmStores>,
     sink: &mut TapeSink,
@@ -304,18 +304,18 @@ fn profile_once(
             }
         };
     }
-    let written = match (parser_type, warm) {
+    let written = match (reading.parser, warm) {
         (ParserType::TypeScript, None) => time_phases(
             steps,
             &mut (),
-            |()| tsv_ts::__private::parse(source),
+            |()| tsv_ts::__private::parse_as(source, reading.reading),
             |ast, ()| write!(tsv_ts, ast),
         )?,
         (ParserType::TypeScript, Some(warm)) => warm.ts.with(|stores| {
             time_phases(
                 steps,
                 stores,
-                |stores| tsv_ts::__private::parse_into(source, stores),
+                |stores| tsv_ts::__private::parse_as_into(source, reading.reading, stores),
                 |program, stores| write!(tsv_ts, tsv_ts::__private::parsed_ref(program, stores)),
             )
         })?,

@@ -162,8 +162,8 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use crate::format_source::format_source;
-use tsv_cli::cli::input::ParserType;
+use crate::format_source::{format_source, seed_reading};
+use tsv_cli::cli::input::SourceReading;
 
 use crate::audit::excerpt::{first_line_diff, line_context};
 use crate::audit::panic_hook::SuppressedPanicHook;
@@ -746,9 +746,9 @@ impl ParenAuditCommand {
         f: &str,
         site: &Site,
         base: &Value,
-        parser: ParserType,
+        reading: SourceReading,
     ) -> Option<&'static str> {
-        let Some(mut twin) = tsv_parse_to_value(&splice(f, site), parser) else {
+        let Some(mut twin) = tsv_parse_to_value(&splice(f, site), reading) else {
             return Some("rejected");
         };
         let mut base = base.clone();
@@ -775,9 +775,9 @@ impl ParenAuditCommand {
             report.files_ignore_directive += 1;
             return;
         }
-        let parser = ParserType::from_extension(&path.to_string_lossy());
+        let reading = seed_reading(path);
         report.files_scanned += 1;
-        let f = match base_fixed_point(&source, parser) {
+        let f = match base_fixed_point(&source, reading) {
             BaseFixedPoint::Ok(f) => f,
             BaseFixedPoint::Error => {
                 report.files_parse_error += 1;
@@ -788,7 +788,7 @@ impl ParenAuditCommand {
                 return;
             }
         };
-        let Some(wire) = tsv_parse_to_value(&f, parser) else {
+        let Some(wire) = tsv_parse_to_value(&f, reading) else {
             // The base formatted but its own output does not reparse — `roundtrip_audit`'s
             // property, gated there. Counted apart from a seed the parser rejects: those are
             // ordinary (a `tsv_rejects` fixture, a prettier-rejects input), this is a bug
@@ -804,7 +804,7 @@ impl ParenAuditCommand {
             if !site.kind.is_relational() {
                 return true;
             }
-            let Some(reason) = Self::twin_exclusion_reason(&f, site, &wire, parser) else {
+            let Some(reason) = Self::twin_exclusion_reason(&f, site, &wire, reading) else {
                 return true;
             };
             sites.parse_divergent += 1;
@@ -828,18 +828,25 @@ impl ParenAuditCommand {
             *report.kind_sites.entry(site.kind).or_default() += 1;
         }
         for site in &sites.probed {
-            self.probe(path, &f, site, parser, report);
+            self.probe(path, &f, site, reading, report);
         }
     }
 
-    fn probe(&self, path: &Path, f: &str, site: &Site, parser: ParserType, report: &mut Report) {
+    fn probe(
+        &self,
+        path: &Path,
+        f: &str,
+        site: &Site,
+        reading: SourceReading,
+        report: &mut Report,
+    ) {
         let variant = splice(f, site);
-        let formatted = format_source(&variant, parser).ok();
+        let formatted = format_source(&variant, reading).ok();
         let (verdict, first_diff) = match &formatted {
             None => (Verdict::VariantParseError, None),
             Some(ftry) if ftry == f => (Verdict::Converge, None),
             Some(ftry) => {
-                let stable = format_source(ftry, parser).is_ok_and(|x| &x == ftry);
+                let stable = format_source(ftry, reading).is_ok_and(|x| &x == ftry);
                 let verdict = if stable {
                     Verdict::Diverge
                 } else {
@@ -863,7 +870,7 @@ impl ParenAuditCommand {
                         base: f,
                         variant: &variant,
                         ftry: formatted.as_deref().unwrap_or(""),
-                        parser,
+                        reading,
                     },
                 );
             }
@@ -1090,6 +1097,7 @@ fn print_json(report: &Report, require_relational: bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use tsv_cli::cli::input::ParserType;
 
     /// A caught panic is a failure of the run even with zero site findings — the same
     /// shape as a base-non-idempotent file, one step louder.
@@ -1273,7 +1281,12 @@ mod tests {
             .iter()
             .filter(|s| s.kind.is_relational())
             .map(|s| {
-                ParenAuditCommand::twin_exclusion_reason(source, s, &wire, ParserType::TypeScript)
+                ParenAuditCommand::twin_exclusion_reason(
+                    source,
+                    s,
+                    &wire,
+                    ParserType::TypeScript.into(),
+                )
             })
             .collect()
     }

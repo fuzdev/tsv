@@ -75,7 +75,7 @@ fn imports_file(path: &Path) -> Result<(), CliError> {
 }
 
 /// The records of `source` read from `path`, as the JSON a binding returns: a `.svelte`
-/// path reads a component, any other TypeScript at the goal its extension settles.
+/// path reads a component, any other the goal and the dialect its extension settles.
 fn imports_at_path(path: &Path, source: &str) -> Result<Vec<u8>, tsv_lang::Error> {
     let is_svelte = path
         .extension()
@@ -85,10 +85,9 @@ fn imports_at_path(path: &Path, source: &str) -> Result<Vec<u8>, tsv_lang::Error
             tsv_ts::__private::write_imports_json(&imports, source, tsv_svelte::WIRE_COORDINATES)
         })
     } else {
-        let goal = tsv_ts::Goal::from_extension(path);
         tsv_ts::__private::parse_imports_into(
             source,
-            tsv_ts::__private::Reading::ts(goal),
+            tsv_ts::__private::Reading::from_extension(path),
             &mut tsv_ts::ast::AstStores::new(),
         )
         .map(|imports| {
@@ -118,5 +117,23 @@ fn answer(path: &Path, source: &str) -> serde_json::Value {
         Ok(Ok(bytes)) => serde_json::json!({ "imports": crate::json::wire_value(&bytes) }),
         Ok(Err(e)) => serde_json::json!({ "error": format!("{e:#}") }),
         Err(message) => serde_json::json!({ "panic": message }),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::imports_at_path;
+    use std::path::Path;
+
+    /// A `.js` path's records are the JS reading's: `import('b')` in a type argument list is no
+    /// record in TypeScript and a module request in JS, where the `<` compares.
+    #[test]
+    fn a_path_is_read_in_its_dialect() {
+        let source = "f(a < typeof import('b'), c > (d));";
+        for (path, found) in [("a.js", true), ("a.mjs", true), ("a.ts", false)] {
+            let json = String::from_utf8(imports_at_path(Path::new(path), source).expect("parses"))
+                .expect("UTF-8");
+            assert_eq!(json.contains("\"b\""), found, "{path}: {json}");
+        }
     }
 }

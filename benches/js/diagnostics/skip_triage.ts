@@ -53,7 +53,7 @@ import {
 	sanction_for,
 	SVELTE_FIXTURE_SANCTIONS
 } from '../lib/parse_sanctions.ts';
-import type { Language, Logger, SourceFile } from '../lib/types.ts';
+import { dialect_of_path, type Language, type Logger, type SourceFile } from '../lib/types.ts';
 
 /**
  * Over-rejections (tsv rejects, canonical accepts) that are deliberate, not
@@ -268,7 +268,7 @@ async function triage(
 				// parse_internal suffices: only throw/no-throw is read, and it skips
 				// the full JSON materialization (Rust to_string + the binding's copy + JS
 				// JSON.parse) — the same $lang::parse and error surface
-				impls.native.parse_internal(f.content, lang);
+				impls.native.parse_internal(f.content, lang, undefined, dialect_of_path(f.path));
 			} catch (e) {
 				// the failure's mode before its content: a crash is never a verdict on the source
 				if (is_tsv_crash(e)) {

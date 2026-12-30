@@ -2,7 +2,9 @@ use crate::cli::discover::{
     Diagnostics, Discovered, Walk, discover_files, discover_files_on, discover_into,
     path_from_sort_key,
 };
-use crate::cli::input::{InputArgs, ParserType, ResolvedInput, refuse_conflicting_inputs};
+use crate::cli::input::{
+    InputArgs, ParserType, ResolvedInput, SourceReading, refuse_conflicting_inputs,
+};
 use crate::cli::out::{
     exit_with_error, exit_with_parse_error, path_bytes, path_text, write_stdout,
 };
@@ -129,11 +131,7 @@ impl FormatCommand {
                 "Error: --list applies to file paths; --content/--stdin format a single input",
             );
         }
-        let ResolvedInput {
-            input,
-            parser_type,
-            goal,
-        } = InputArgs {
+        let ResolvedInput { input, reading } = InputArgs {
             content: self.content,
             stdin: self.stdin,
             parser: self.parser,
@@ -141,8 +139,8 @@ impl FormatCommand {
         }
         .resolve_with_source_type(self.source_type.as_deref())
         .unwrap_or_else(|e| exit_with_error(2, format_args!("Error: {e}")));
-        let formatted = format_one(input.content(), parser_type, goal)
-            .unwrap_or_else(|e| exit_with_parse_error(2, &e));
+        let formatted =
+            format_one(input.content(), reading).unwrap_or_else(|e| exit_with_parse_error(2, &e));
         if self.check {
             if formatted != input.content() {
                 exit_with_error(1, "would change");
@@ -429,20 +427,13 @@ fn format_streamed(paths: &[String], mode: FormatMode, jobs: usize) -> Formatted
     }
 }
 
-/// `--content` / `--stdin`'s one format: the language's public one-shot `format`, with the
-/// TypeScript goal the flags named (`None`: the module grammar retried as a script).
-fn format_one(
-    source: &str,
-    parser_type: ParserType,
-    goal: Option<tsv_ts::Goal>,
-) -> Result<String, tsv_lang::Error> {
-    match parser_type {
+/// `--content` / `--stdin`'s one format: the language's public one-shot `format`, as the
+/// flags say the source is read (no goal named: the module grammar retried as a script).
+fn format_one(source: &str, reading: SourceReading) -> Result<String, tsv_lang::Error> {
+    match reading.parser {
         ParserType::Svelte => tsv_svelte::format(source),
         ParserType::Css => tsv_css::format(source),
-        ParserType::TypeScript => match goal {
-            Some(goal) => tsv_ts::format_with(source, tsv_ts::FormatOptions::new().goal(goal)),
-            None => tsv_ts::format(source),
-        },
+        ParserType::TypeScript => tsv_ts::format_with(source, reading.format_options()),
     }
 }
 
@@ -472,19 +463,16 @@ impl WorkerFormatters {
             Ok(source) => source,
             Err(e) => return FileOutcome::Error(format!("read failed: {e}")),
         };
-        let name = path.to_string_lossy();
-        let parser_type = ParserType::from_extension(&name);
-        // A path's own extension can settle the goal (`.mjs`/`.mts` are ES modules by
-        // name), and where it does the module-then-script fallback has nothing to fall
-        // back to — see `tsv_ts::Goal::from_extension`. Everything else stays unnamed and
+        // The extension settles the dialect too, and can settle the goal (`.mjs`/`.mts` are ES
+        // modules by name), and where it does the module-then-script fallback has nothing to
+        // fall back to — see `tsv_ts::Goal::from_extension`. Everything else stays unnamed and
         // takes the fallback, which is what reaches a legacy sloppy script.
-        let goal = tsv_ts::Goal::from_extension(path);
+        let reading = SourceReading::from_path(path);
         // catch_unwind isolates formatter bugs to the file; the prebuilt binaries use
         // panic=abort, so this pays off in dev/corpus profiles and in a `cargo install`
         // build, which takes cargo's default unwinding profile. A formatter a panic
         // left mid-document is sound to reuse: it rewinds at the start of its next call.
-        let result =
-            panic::catch_unwind(AssertUnwindSafe(|| self.format(&source, parser_type, goal)));
+        let result = panic::catch_unwind(AssertUnwindSafe(|| self.format(&source, reading)));
         let formatted = match result {
             Ok(Ok(formatted)) => formatted,
             Ok(Err(e)) => return FileOutcome::Error(format!("{e:#}")),
@@ -505,13 +493,8 @@ impl WorkerFormatters {
 
     /// `source` through its language's formatter, created on first use. A named goal is
     /// exact; `None` is the module grammar retried as a script.
-    fn format(
-        &mut self,
-        source: &str,
-        parser_type: ParserType,
-        goal: Option<tsv_ts::Goal>,
-    ) -> Result<String, tsv_lang::Error> {
-        match parser_type {
+    fn format(&mut self, source: &str, reading: SourceReading) -> Result<String, tsv_lang::Error> {
+        match reading.parser {
             ParserType::Svelte => self
                 .svelte
                 .get_or_insert_with(tsv_svelte::Formatter::new)
@@ -520,15 +503,10 @@ impl WorkerFormatters {
                 .css
                 .get_or_insert_with(tsv_css::Formatter::new)
                 .format(source),
-            ParserType::TypeScript => {
-                let formatter = self.ts.get_or_insert_with(tsv_ts::Formatter::new);
-                match goal {
-                    Some(goal) => {
-                        formatter.format_with(source, tsv_ts::FormatOptions::new().goal(goal))
-                    }
-                    None => formatter.format(source),
-                }
-            }
+            ParserType::TypeScript => self
+                .ts
+                .get_or_insert_with(tsv_ts::Formatter::new)
+                .format_with(source, reading.format_options()),
         }
     }
 }

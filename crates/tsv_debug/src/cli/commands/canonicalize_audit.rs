@@ -2,6 +2,7 @@ use crate::cli::CliError;
 use argh::FromArgs;
 use std::path::Path;
 use tsv_svelte_compile::{CanonicalizeError, canonicalize_js};
+use tsv_ts::__private::Dialect;
 
 use crate::audit::vacuity::check_graded_nonzero;
 
@@ -183,9 +184,9 @@ enum Language {
 
 impl Language {
     fn of(path: &Path) -> Self {
-        match path.extension().and_then(|e| e.to_str()) {
-            Some("ts" | "mts" | "cts") => Self::Ts,
-            _ => Self::Js,
+        match Dialect::from_extension(path) {
+            Dialect::Ts => Self::Ts,
+            Dialect::Js => Self::Js,
         }
     }
 
@@ -285,6 +286,23 @@ fn truncate(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::{Language, comment_texts};
+    use std::path::Path;
+
+    #[test]
+    fn a_path_names_its_language() {
+        for path in ["a.js", "a.mjs", "a.cjs", "a.svelte.js", "a.JS"] {
+            assert!(
+                matches!(Language::of(Path::new(path)), Language::Js),
+                "{path}"
+            );
+        }
+        for path in ["a.ts", "a.mts", "a.cts", "a.svelte.ts", "a.TS"] {
+            assert!(
+                matches!(Language::of(Path::new(path)), Language::Ts),
+                "{path}"
+            );
+        }
+    }
 
     /// The text is JS alone, and a comment list that is `None` reports no loss.
     #[test]

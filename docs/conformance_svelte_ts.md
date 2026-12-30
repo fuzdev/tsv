@@ -1319,6 +1319,12 @@ ahead of its parse read by the same grammar (`tsv_ts::__private::acorn_island_gr
 [expressions/no_lang_comparison_regex](../tests/fixtures/svelte/expressions/no_lang_comparison_regex/) and
 [expressions/no_lang_arrow_head_colon](../tests/fixtures/svelte/expressions/no_lang_arrow_head_colon/).
 
+**A JS file reads by the same rule.** `.js`, `.mjs` and `.cjs` are JS to `tsv format <path>` and
+`tsv parse <path>`, and to the bindings under `dialect: 'js'`
+([cli.md §Multi-File Formatting](./cli.md#multi-file-formatting)), with the same TypeScript still
+accepted there. acorn is that reading's oracle, and acorn-typescript, which reads every source as
+TypeScript, the one for a file acorn refuses.
+
 **A script labelled TypeScript in a JS document.** To Svelte, `lang="typescript"` and
 `type="text/typescript"` name no `ts`, and a `lang="ts"` behind another script's `lang="js"` comes
 too late. A preprocessor reads each script's own label, and hands Svelte that script with its types

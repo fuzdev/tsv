@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use crate::audit::properties::{
     Formatted, UnverifiedCause, Verdict, ledger_format, ledger_format_with_comments, tsv_parses,
 };
-use tsv_cli::cli::input::ParserType;
+use tsv_cli::cli::input::SourceReading;
 
 use super::{Example, Kind, Payload};
 
@@ -51,7 +51,7 @@ use super::{Example, Kind, Payload};
 /// multiset can still balance if the SAME content is dropped in one place and duplicated in
 /// another. No example in the corpus does this, and the kept examples are a sample of the
 /// shape's hits, never a proof about all of them.
-pub(super) fn verify_example(example: &Example, kind: Kind, parser: ParserType) -> Verdict {
+pub(super) fn verify_example(example: &Example, kind: Kind, reading: SourceReading) -> Verdict {
     // A panic is self-evident: it either happens or it doesn't, and it was caught to get here.
     if kind == Kind::Panic {
         return Verdict::Confirmed;
@@ -65,15 +65,15 @@ pub(super) fn verify_example(example: &Example, kind: Kind, parser: ParserType) 
     // ran. The ledger's content oracle below answers a different question (a dead output
     // still conserves every comment), so this kind never reaches it.
     if kind == Kind::Unreparseable {
-        return match ledger_format(&injected, parser) {
-            Formatted::Ok { output, .. } if !tsv_parses(&output, parser) => Verdict::Confirmed,
+        return match ledger_format(&injected, reading) {
+            Formatted::Ok { output, .. } if !tsv_parses(&output, reading) => Verdict::Confirmed,
             Formatted::Ok { .. } => Verdict::Unconfirmed(UnverifiedCause::NoLongerFires),
             Formatted::Rejected => Verdict::Unconfirmed(UnverifiedCause::InjectionRejected),
             Formatted::Panicked => Verdict::Unconfirmed(UnverifiedCause::InjectionPanicked),
         };
     }
 
-    let (findings, input_comments, output) = match ledger_format_with_comments(&injected, parser) {
+    let (findings, input_comments, output) = match ledger_format_with_comments(&injected, reading) {
         Formatted::Ok {
             findings,
             comments,
@@ -87,7 +87,7 @@ pub(super) fn verify_example(example: &Example, kind: Kind, parser: ParserType) 
         // The example no longer fires at all — the ledger and the re-run disagree outright.
         return Verdict::Unconfirmed(UnverifiedCause::NoLongerFires);
     }
-    let output_comments = match ledger_format_with_comments(&output, parser) {
+    let output_comments = match ledger_format_with_comments(&output, reading) {
         Formatted::Ok { comments, .. } => comments,
         // The formatter's own output doesn't survive a re-format — the real-bug pair.
         Formatted::Rejected => return Verdict::Unconfirmed(UnverifiedCause::OutputUnparseable),
@@ -147,12 +147,12 @@ pub(super) enum AnchorProbe {
 /// Re-splice a confirmed example's payload with one leading space and ask whether the finding
 /// disappears. One extra format per confirmed example — bounded by `VERIFY_EXAMPLES` per shape,
 /// like the verify pass it rides.
-pub(super) fn anchor_probe(example: &Example, parser: ParserType) -> AnchorProbe {
+pub(super) fn anchor_probe(example: &Example, reading: SourceReading) -> AnchorProbe {
     let Ok(padded) = resplice(example, true) else {
         return AnchorProbe::Inconclusive;
     };
 
-    match ledger_format(&padded, parser) {
+    match ledger_format(&padded, reading) {
         Formatted::Ok { findings, .. } => {
             if findings.is_empty() {
                 AnchorProbe::Rescued

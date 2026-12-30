@@ -111,9 +111,10 @@ use std::collections::HashSet;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use tsv_cli::cli::input::ParserType;
+use crate::format_source::{dump_extension, seed_reading};
+use tsv_cli::cli::input::{ParserType, SourceReading};
 
-use super::profile::{lang_token, resolve_package_seed_files, resolve_seed_files};
+use super::profile::{resolve_package_seed_files, resolve_seed_files};
 use crate::audit::panic_hook::{CapturingPanicHook, take_last_panic};
 use crate::audit::properties::{F1Outcome, f1_check};
 use crate::audit::tally::CappedPaths;
@@ -553,8 +554,8 @@ struct Attempt {
 /// A hard format verdict ends the attempt (it is the finding); a soft or clean one
 /// lets the other legs grade the same input, and a strip or imports contract break
 /// outranks it.
-fn attempt(src: &str, parser: ParserType, render: bool, last: &mut LastInput) -> Attempt {
-    last.write(parser, src);
+fn attempt(src: &str, reading: SourceReading, render: bool, last: &mut LastInput) -> Attempt {
+    last.write(reading, src);
     let _ = take_last_panic();
     let mut leg = Leg::Format;
     let mut locations = false;
@@ -562,15 +563,15 @@ fn attempt(src: &str, parser: ParserType, render: bool, last: &mut LastInput) ->
     let mut imports = false;
     let mut taped = false;
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        let f1 = f1_check(src, parser, render);
+        let f1 = f1_check(src, reading, render);
         if f1.is_hard() {
             return (Outcome::Checked(f1), None);
         }
         if f1 != F1Outcome::Rejected {
             leg = Leg::Locations;
-            locations = locations_wire(src, parser);
+            locations = locations_wire(src, reading);
         }
-        if parser == ParserType::TypeScript {
+        if reading.parser == ParserType::TypeScript {
             leg = Leg::Strip;
             let (did_strip, finding) = strip_check(src);
             stripped = did_strip;
@@ -578,9 +579,9 @@ fn attempt(src: &str, parser: ParserType, render: bool, last: &mut LastInput) ->
                 return (outcome, Some(detail));
             }
         }
-        if parser != ParserType::Css {
+        if reading.parser != ParserType::Css {
             leg = Leg::Imports;
-            let (collected, broken) = imports_check(src, parser);
+            let (collected, broken) = imports_check(src, reading);
             imports = collected;
             if let Some(detail) = broken {
                 return (Outcome::ImportsContract, Some(detail));
@@ -588,7 +589,7 @@ fn attempt(src: &str, parser: ParserType, render: bool, last: &mut LastInput) ->
         }
         if f1 != F1Outcome::Rejected {
             leg = Leg::Tape;
-            let (graded, broken) = tape_check(src, parser);
+            let (graded, broken) = tape_check(src, reading);
             taped = graded;
             if let Some(detail) = broken {
                 return (Outcome::TapeDirect, Some(detail));
@@ -610,14 +611,12 @@ fn attempt(src: &str, parser: ParserType, render: bool, last: &mut LastInput) ->
 /// Write `src`'s direct tape (its wire writer's tape copy — TypeScript at the goal the
 /// unset-goal fallback takes, as the strip; CSS; Svelte) and grade it against the same parse's
 /// span-only wire. Returns whether it was written (the input parsed), and why it failed.
-fn tape_check(src: &str, parser: ParserType) -> (bool, Option<String>) {
+fn tape_check(src: &str, reading: SourceReading) -> (bool, Option<String>) {
     let mut transcoder = crate::transcoder::Transcoder::new();
     let mut sink = tsv_lang::tape::TapeSink::new();
-    let graded = match parser {
+    let graded = match reading.parser {
         ParserType::TypeScript => {
-            let Ok(ast) =
-                tsv_ts::__private::parse_or_fallback(src, tsv_ts::__private::Reading::default())
-            else {
+            let Ok(ast) = tsv_ts::__private::parse_or_fallback(src, reading.reading) else {
                 return (false, None);
             };
             let json = tsv_ts::__private::convert_ast_json_bytes(&ast, src);
@@ -652,13 +651,11 @@ fn tape_check(src: &str, parser: ParserType) -> (bool, Option<String>) {
 /// whether the input parsed (the leg graded it); the bytes are discarded, since the
 /// leg's property is that writing them does not panic (`npm run check:loc` grades
 /// their content over the fixtures).
-fn locations_wire(src: &str, parser: ParserType) -> bool {
-    let wire = match parser {
-        ParserType::TypeScript => {
-            tsv_ts::__private::parse_or_fallback(src, tsv_ts::__private::Reading::default())
-                .ok()
-                .map(|ast| tsv_ts::__private::convert_ast_json_bytes_with_locations(&ast, src))
-        }
+fn locations_wire(src: &str, reading: SourceReading) -> bool {
+    let wire = match reading.parser {
+        ParserType::TypeScript => tsv_ts::__private::parse_or_fallback(src, reading.reading)
+            .ok()
+            .map(|ast| tsv_ts::__private::convert_ast_json_bytes_with_locations(&ast, src)),
         ParserType::Svelte => tsv_svelte::__private::parse(src)
             .ok()
             .map(|ast| tsv_svelte::__private::convert_ast_json_bytes_with_locations(&ast, src)),
@@ -675,10 +672,11 @@ fn locations_wire(src: &str, parser: ParserType) -> bool {
 /// idempotence. Then grade the module goal a module loader strips at
 /// (`strip_fixtures::module_loader_violations`): one verdict from the combined
 /// strip-and-imports walk and the two apart, the unset goal agreeing, the output still a
-/// module, and its loading import records the source's. Returns whether each goal
-/// stripped, and the finding with its detail: [`Outcome::StripContract`] carrying the
-/// joined breaks, or [`Outcome::Panic`] of [`Leg::Strip`] when the second strip of the
-/// unset-goal idempotence check panicked (caught there, its location recorded by the
+/// module, and its loading import records the source's. The strip reads TypeScript alone, so a
+/// JS seed is stripped as TypeScript too, as a caller handing it over would have it. Returns
+/// whether each goal stripped, and the finding with its detail: [`Outcome::StripContract`]
+/// carrying the joined breaks, or [`Outcome::Panic`] of [`Leg::Strip`] when the second strip of
+/// the unset-goal idempotence check panicked (caught there, its location recorded by the
 /// capturing hook).
 fn strip_check(src: &str) -> (Stripped, Option<(Outcome, String)>) {
     let unset = tsv_ts::strip(src).ok().map(|stripped| stripped.code);
@@ -723,13 +721,21 @@ struct Stripped {
     module: bool,
 }
 
-/// Collect the import records of `src` (`parse_imports`; TypeScript at the unset-goal
-/// fallback, what a bare `parse_imports_typescript(source)` runs), write them as the
+/// Collect the import records of `src` (`parse_imports`; TypeScript in the seed's dialect at the
+/// unset-goal fallback, what a bare `parse_imports_typescript(source)` runs), write them as the
 /// bindings do (`write_imports_json`, in the language's wire coordinates), and check
 /// their contract. Returns whether they were collected, and the joined breaks.
-fn imports_check(src: &str, parser: ParserType) -> (bool, Option<String>) {
-    let (imports, coordinates) = match parser {
-        ParserType::TypeScript => (tsv_ts::parse_imports(src).ok(), tsv_ts::WIRE_COORDINATES),
+fn imports_check(src: &str, reading: SourceReading) -> (bool, Option<String>) {
+    let (imports, coordinates) = match reading.parser {
+        ParserType::TypeScript => (
+            tsv_ts::__private::parse_imports_into(
+                src,
+                reading.reading,
+                &mut tsv_ts::ast::AstStores::new(),
+            )
+            .ok(),
+            tsv_ts::WIRE_COORDINATES,
+        ),
         ParserType::Svelte => (
             tsv_svelte::parse_imports(src).ok(),
             tsv_svelte::WIRE_COORDINATES,
@@ -830,11 +836,11 @@ impl LastInput {
         std::env::temp_dir().join(format!("tsv_fuzz_last_input_{}.*", std::process::id()))
     }
 
-    fn write(&mut self, parser: ParserType, src: &str) {
+    fn write(&mut self, reading: SourceReading, src: &str) {
         let path = std::env::temp_dir().join(format!(
             "tsv_fuzz_last_input_{}.{}",
             std::process::id(),
-            lang_token(parser)
+            dump_extension(reading)
         ));
         match std::fs::write(&path, src) {
             Ok(()) => {
@@ -864,7 +870,7 @@ struct Finding {
     /// The mutation iteration that produced it, or `None` when the *unmutated*
     /// seed file itself violated an invariant (the pristine pass).
     iteration: Option<usize>,
-    parser: ParserType,
+    reading: SourceReading,
     outcome: Outcome,
     seed_path: String,
     input: String,
@@ -876,7 +882,7 @@ struct Finding {
 struct Seed {
     display: String,
     bytes: Vec<u8>,
-    parser: ParserType,
+    reading: SourceReading,
     /// This file's own mutant stream — keyed by `(master seed, path)`, so a
     /// corpus edit elsewhere never changes the mutants THIS file produces.
     rng: Rng,
@@ -920,7 +926,7 @@ impl Found {
         detail: Option<String>,
         iteration: Option<usize>,
         seed_path: &str,
-        parser: ParserType,
+        reading: SourceReading,
         src: &str,
     ) {
         let (count, store, cap) = if outcome.is_hard() {
@@ -940,7 +946,7 @@ impl Found {
             };
             store.push(Finding {
                 iteration,
-                parser,
+                reading,
                 outcome,
                 seed_path: seed_path.to_string(),
                 input: src.to_string(),
@@ -961,7 +967,7 @@ const MINIMIZE_PROBE_BUDGET: usize = 1000;
 /// the point is a consumable finding, not a global minimum.
 fn minimize(
     orig: &str,
-    parser: ParserType,
+    reading: SourceReading,
     render: bool,
     target: Outcome,
     last: &mut LastInput,
@@ -980,7 +986,7 @@ fn minimize(
             probes += 1;
             let reproduces = !cand.is_empty()
                 && std::str::from_utf8(&cand)
-                    .is_ok_and(|s| attempt(s, parser, render, last).outcome == target);
+                    .is_ok_and(|s| attempt(s, reading, render, last).outcome == target);
             if reproduces {
                 best = cand;
                 removed_any = true; // retry the same offset at this chunk size
@@ -1058,9 +1064,9 @@ impl LegCounts {
 
 impl FuzzCommand {
     /// One seed entry, with its own path-keyed stream.
-    fn seed_entry(&self, display: String, bytes: Vec<u8>, parser: ParserType) -> Seed {
+    fn seed_entry(&self, display: String, bytes: Vec<u8>, reading: SourceReading) -> Seed {
         Seed {
-            parser,
+            reading,
             rng: Rng::new(stream_seed(self.seed, &display)),
             display,
             bytes,
@@ -1085,16 +1091,16 @@ impl FuzzCommand {
                 skipped_unreadable += 1;
                 continue;
             };
-            let parser = ParserType::from_extension(&display);
+            let reading = seed_reading(p);
             match self.embedded {
-                None => seeds.push(self.seed_entry(display, bytes, parser)),
+                None => seeds.push(self.seed_entry(display, bytes, reading)),
                 // The standalone files of the language stay seeds as they are
-                Some(lang) if parser == lang.parser() => {
-                    seeds.push(self.seed_entry(display, bytes, parser));
+                Some(lang) if reading.parser == lang.parser() => {
+                    seeds.push(self.seed_entry(display, bytes, reading));
                 }
                 // A Svelte seed gives its bodies in the language, each its own seed
                 // (and stream, keyed by the suffixed display name)
-                Some(lang) if parser == ParserType::Svelte => {
+                Some(lang) if reading.parser == ParserType::Svelte => {
                     let Ok(src) = std::str::from_utf8(&bytes) else {
                         continue;
                     };
@@ -1102,7 +1108,7 @@ impl FuzzCommand {
                         seeds.push(self.seed_entry(
                             format!("{display}{suffix}"),
                             body.into_bytes(),
-                            lang.parser(),
+                            lang.parser().into(),
                         ));
                     }
                 }
@@ -1115,8 +1121,10 @@ impl FuzzCommand {
         // below it — every resolved file was unreadable or empty of bytes (or, under
         // `--embedded`, held no body in the language).
         check_graded_nonzero(seeds.len(), "readable non-empty seed files")?;
-        let has_ts_seeds = seeds.iter().any(|s| s.parser == ParserType::TypeScript);
-        let has_imports_seeds = seeds.iter().any(|s| s.parser != ParserType::Css);
+        let has_ts_seeds = seeds
+            .iter()
+            .any(|s| s.reading.parser == ParserType::TypeScript);
+        let has_imports_seeds = seeds.iter().any(|s| s.reading.parser != ParserType::Css);
 
         if let Some(dir) = &self.dump_dir
             && let Err(e) = std::fs::create_dir_all(dir)
@@ -1165,7 +1173,7 @@ impl FuzzCommand {
             let started = Instant::now();
             let Attempt {
                 outcome, detail, ..
-            } = legs.count(attempt(src, seed.parser, render, &mut last_input));
+            } = legs.count(attempt(src, seed.reading, render, &mut last_input));
             slow.track(started.elapsed(), self.slow_budget_ms, || {
                 format!("as authored · {}", seed.display)
             });
@@ -1184,7 +1192,7 @@ impl FuzzCommand {
                 // not actionable. The seed path IS the reproduction (an unmutated file
                 // on disk), so record that rather than dumping the input.
                 f if !f.is_hard() => reflow_paths.push(seed.display.clone()),
-                finding => found.record(finding, detail, None, &seed.display, seed.parser, src),
+                finding => found.record(finding, detail, None, &seed.display, seed.reading, src),
             }
         }
 
@@ -1203,11 +1211,11 @@ impl FuzzCommand {
             };
             tested += 1;
 
-            let parser = seeds[idx].parser;
+            let reading = seeds[idx].reading;
             let started = Instant::now();
             let Attempt {
                 outcome, detail, ..
-            } = legs.count(attempt(src, parser, render, &mut last_input));
+            } = legs.count(attempt(src, reading, render, &mut last_input));
             slow.track(started.elapsed(), self.slow_budget_ms, || {
                 format!("iter {iteration} · {}", seeds[idx].display)
             });
@@ -1225,7 +1233,7 @@ impl FuzzCommand {
                         seeds.push(Seed {
                             display,
                             bytes: mutated,
-                            parser,
+                            reading,
                             rng,
                         });
                     }
@@ -1236,7 +1244,7 @@ impl FuzzCommand {
                         detail,
                         Some(iteration),
                         &seeds[idx].display,
-                        parser,
+                        reading,
                         src,
                     );
                     // Only HARD findings stop the run early — soft ones (render-
@@ -1252,7 +1260,7 @@ impl FuzzCommand {
         // (minimizing a panic finding re-panics per probe).
         if self.minimize {
             for f in &mut found.hard_store {
-                f.input = minimize(&f.input, f.parser, render, f.outcome, &mut last_input);
+                f.input = minimize(&f.input, f.reading, render, f.outcome, &mut last_input);
             }
         }
 
@@ -1319,7 +1327,7 @@ impl FuzzCommand {
             let name = format!(
                 "finding_{n:03}_{}.{}",
                 f.outcome.label(),
-                lang_token(f.parser)
+                dump_extension(f.reading)
             );
             let path = PathBuf::from(dir).join(name);
             if let Err(e) = std::fs::write(&path, &f.input) {
@@ -1346,7 +1354,7 @@ impl FuzzCommand {
                         "iteration": f.iteration,
                         "outcome": f.outcome.label(),
                         "hard": f.outcome.is_hard(),
-                        "parser": f.parser.name(),
+                        "parser": f.reading.parser.name(),
                         "seed": f.seed_path,
                         "detail": f.detail,
                         "input": f.input,
@@ -1537,7 +1545,7 @@ fn print_finding(f: &Finding) {
         "  [{}] {} · {} · seed {}",
         f.outcome.label(),
         origin,
-        f.parser.name(),
+        f.reading.parser.name(),
         f.seed_path
     );
     if let Some(detail) = &f.detail {
@@ -1581,7 +1589,29 @@ fn preview(input: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{EmbeddedSeeds, embedded_bodies};
+    use super::{EmbeddedSeeds, LastInput, attempt, embedded_bodies};
+    use crate::format_source::seed_reading;
+
+    /// Every leg that takes the seed's reading takes its dialect. TypeScript ends a type argument
+    /// list at the first statement's `>` and refuses the operand after it, so a leg that read this
+    /// JS as TypeScript would grade nothing; and the second statement's reprint is a generic call
+    /// in TypeScript, so a check that read the output as TypeScript would find a change. The strip
+    /// reads TypeScript alone, so it is the leg that does refuse.
+    #[test]
+    fn every_leg_reads_a_js_seed_as_js() {
+        let source = "f(a < b, c >\n d);\ng(a < b, c > (d, e));\n";
+        let mut last = LastInput::new();
+        let js = attempt(source, seed_reading("a.js"), true, &mut last);
+        let ts = attempt(source, seed_reading("a.ts"), true, &mut last);
+        last.cleanup();
+        assert_eq!(js.outcome.label(), "ok", "{:?}", js.detail);
+        assert_eq!(
+            [js.locations, js.imports, js.taped, js.stripped.unset],
+            [true, true, true, false]
+        );
+        assert_eq!(ts.outcome.label(), "rejected");
+        assert_eq!([ts.locations, ts.imports, ts.taped], [false; 3]);
+    }
 
     /// The bodies are the text between the tags, exactly — the seed a standalone parse
     /// of the language receives.

@@ -37,6 +37,8 @@ import { assert_binding_parses_through_tape, type TapeProbeEngine } from './tape
 import {
 	BaseImplementation,
 	type BindingCall,
+	type Dialect,
+	dialect_for,
 	goal_for,
 	type InitScope,
 	type Language,
@@ -129,6 +131,10 @@ const LOCATIONS_SOURCE_TYPE_OPTIONS = {
 	script: { locations: true, sourceType: 'script' },
 	module: { locations: true, sourceType: 'module' }
 } as const;
+
+/** The bag that names `dialect`, beside the goal when there is one. No timed call passes it. */
+const dialect_options = (dialect: Dialect, source_type?: ParseGoal): object =>
+	source_type === undefined ? { dialect } : { sourceType: source_type, dialect };
 
 const per_language = <T>(of: (language: Language) => T): Record<Language, T> => ({
 	svelte: of('svelte'),
@@ -248,13 +254,19 @@ export abstract class TsvBinding extends BaseImplementation {
 	 *
 	 * A call with no goal passes no bag at all, which is every call on the perf surface.
 	 * `goal_for` withholds the goal for Svelte and CSS, which refuse a set source type;
-	 * the conformance surface's goal-tagged TypeScript files pass theirs as `sourceType`.
+	 * the conformance surface's goal-tagged TypeScript files pass theirs as `sourceType`, and its
+	 * JS files `dialect: 'js'`, as the corpus comparisons do.
 	 */
-	parse(source: string, language: Language, goal?: ParseGoal): unknown {
+	parse(source: string, language: Language, goal?: ParseGoal, dialect?: Dialect): unknown {
 		const parse = this.bound.parse[language];
 		const source_type = goal_for(language, goal);
+		const read_as = dialect_for(language, dialect);
 		const result =
-			source_type === undefined ? parse(source) : parse(source, SOURCE_TYPE_OPTIONS[source_type]);
+			read_as !== undefined
+				? parse(source, dialect_options(read_as, source_type))
+				: source_type === undefined
+					? parse(source)
+					: parse(source, SOURCE_TYPE_OPTIONS[source_type]);
 		if (result.ok) return result.ast;
 		throw rejected(result.error);
 	}
@@ -273,10 +285,14 @@ export abstract class TsvBinding extends BaseImplementation {
 	/**
 	 * `format_<lang>(source)` — no source type named: the shipped default on every
 	 * surface, and the one that reaches the module-then-script fallback
-	 * (`tsv_ts::__private::parse_or_fallback`). Unwrapped as `parse` is.
+	 * (`tsv_ts::__private::parse_or_fallback`). Unwrapped as `parse` is. A `dialect` is
+	 * passed by the corpus comparison alone.
 	 */
-	format(source: string, language: Language): string {
-		const result = this.bound.format[language](source);
+	format(source: string, language: Language, dialect?: Dialect): string {
+		const format = this.bound.format[language];
+		const read_as = dialect_for(language, dialect);
+		const result =
+			read_as === undefined ? format(source) : format(source, dialect_options(read_as));
 		if (result.ok) return result.code;
 		throw rejected(result.error);
 	}
@@ -286,14 +302,18 @@ export abstract class TsvBinding extends BaseImplementation {
 	 * the goal is handed over as the engine takes it (withheld for Svelte and CSS, as
 	 * above: every binding refuses a set one there rather than ignoring it).
 	 */
-	parse_internal(source: string, language: Language, goal?: ParseGoal): void {
+	parse_internal(source: string, language: Language, goal?: ParseGoal, dialect?: Dialect): void {
 		const internal = this.bound.engine.parse_internal;
 		if (internal === undefined) {
 			throw new Error(
 				`${this.constructor.name}: this build compiles no parse_internal_* (its \`bench\` feature)`
 			);
 		}
-		const outcome = internal[language](source, goal_for(language, goal));
+		const outcome = internal[language](
+			source,
+			goal_for(language, goal),
+			dialect_for(language, dialect)
+		);
 		// a returned failure is the row's rejection, thrown as `rejected` throws a result's
 		if (typeof outcome === 'object' && outcome !== null) {
 			throw rejected(read_failure(outcome, PARSE_KINDS).error as EngineFailure['error']);

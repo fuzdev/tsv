@@ -3,11 +3,11 @@
  * over real code instead of the fixtures.
  *
  * **Corpus.** Every file of the `gates` view's snapshot tiers — the `../corpora` collections,
- * pinned by tree id — in the three languages: the JS/TS family, `.svelte`, `.css`. A TypeScript
- * file parses at the module goal, as the bindings' parse does; one tsv rejects there but parses
- * at the script goal (a sloppy script) has no wire at the parse's goal and is counted, not
- * graded — its verdict is `corpus:compare:parse`'s. Any other error fails the file: a Svelte or
- * CSS reject, a TypeScript file that parses at neither goal.
+ * pinned by tree id — in the three languages: the JS/TS family, each file in the dialect its
+ * extension names, `.svelte`, `.css`. A TypeScript file parses at the module goal, as the bindings'
+ * parse does; one tsv rejects there but parses at the script goal (a sloppy script) has no wire at
+ * the parse's goal and is counted, not graded — its verdict is `corpus:compare:parse`'s. Any other
+ * error fails the file: a Svelte or CSS reject, a TypeScript file that parses at neither goal.
  *
  * **Per file**, from one `tsv_debug tape --stdin` process (the `--profile corpus` build, so a
  * panic is caught and answered as one): the span-only wire and the transcoder's tape. The file
@@ -70,6 +70,7 @@ import {
 } from './lib/corpus.ts';
 import type { StampGit } from './lib/harvest_stamp.ts';
 import { type TsvDebugProgram, TsvDebugServer } from './lib/tsv_debug_server.ts';
+import { type Dialect, dialect_for, dialect_of_path, type SourceFile } from './lib/types.ts';
 
 /** What `run_tape_corpus` reaches beyond the corpus loader's reads. */
 export interface TapeCorpusDeps {
@@ -86,6 +87,7 @@ export interface TapeRequest {
 	language: 'svelte' | 'typescript' | 'css';
 	source: string;
 	goal?: 'script' | 'module';
+	dialect?: Dialect;
 }
 
 /** One reply line of `tsv_debug tape --stdin`. */
@@ -93,6 +95,14 @@ export type TapeReply =
 	| { span: unknown; loc: unknown; tape: string; direct?: string }
 	| { error: string }
 	| { panic: string };
+
+/** The request for `file`: a JS path is read as JS, at whichever goal is asked for. */
+export const tape_request = (file: Pick<SourceFile, 'path' | 'language' | 'content'>) =>
+	({
+		language: file.language,
+		source: file.content.toWellFormed(),
+		dialect: dialect_for(file.language, dialect_of_path(file.path))
+	}) satisfies TapeRequest;
 
 /** Failing files listed in full before the rest are only counted. */
 const MAX_REPORTED = 20;
@@ -144,10 +154,11 @@ export async function run_tape_corpus(
 	const direct = { svelte: 0, typescript: 0, css: 0 };
 	for (const file of files) {
 		const path = relative(collections_root, file.path);
-		const source = file.content.toWellFormed();
+		const request = tape_request(file);
+		const { source } = request;
 		let reply: TapeReply;
 		try {
-			reply = await server.ask({ language: file.language, source });
+			reply = await server.ask(request);
 		} catch (e) {
 			console.error(`✗ ${e instanceof Error ? e.message : e}, on ${path}`);
 			server.kill();
@@ -162,7 +173,7 @@ export async function run_tape_corpus(
 			// has no wire to grade; any other error is a failure
 			const script =
 				file.language === 'typescript' && !reply.error.startsWith('transcode:')
-					? await server.ask({ language: file.language, source, goal: 'script' })
+					? await server.ask({ ...request, goal: 'script' })
 					: null;
 			if (script !== null && 'span' in script) rejected++;
 			else failures.push(`${path}: ${reply.error.split('\n')[0]}`);

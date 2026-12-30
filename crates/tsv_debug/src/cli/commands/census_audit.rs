@@ -252,9 +252,9 @@ fn sweep_files(files: &[PathBuf], jobs: Option<usize>) -> Result<Sweep, CliError
     let (pristine, mut tally) = sweep_pristine(
         files,
         jobs,
-        |path, parser, source, output, tally: &mut Tally| {
-            let input_census = comment_census(source, parser);
-            let output_census = comment_census(output, parser);
+        |path, reading, source, output, tally: &mut Tally| {
+            let input_census = comment_census(source, reading.parser);
+            let output_census = comment_census(output, reading.parser);
             let deltas = diff_censuses(&input_census, &output_census);
             if deltas.is_empty() {
                 return;

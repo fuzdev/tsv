@@ -73,7 +73,7 @@ use tsv_lang::fanout_probe::{self, Budget, Build, Tally};
 use crate::audit::panic_hook::panic_message;
 use crate::audit::parallel::run_pool;
 use crate::cli::CliError;
-use crate::format_source::format_source;
+use crate::format_source::{format_source, seed_reading};
 
 use super::profile::resolve_profile_files;
 
@@ -203,14 +203,14 @@ impl Census {
 }
 
 fn census_file(path: &Path, census: &mut Census) {
-    let parser = ParserType::from_extension(&path.to_string_lossy());
-    let totals = &mut census.languages[language_index(parser)];
+    let reading = seed_reading(path);
+    let totals = &mut census.languages[language_index(reading.parser)];
     let Ok(source) = std::fs::read_to_string(path) else {
         totals.rejected += 1;
         return;
     };
     fanout_probe::arm(BUDGET);
-    let result = catch_unwind(AssertUnwindSafe(|| format_source(&source, parser)));
+    let result = catch_unwind(AssertUnwindSafe(|| format_source(&source, reading)));
     let tally = fanout_probe::disarm();
     match result {
         Ok(Ok(_)) => {

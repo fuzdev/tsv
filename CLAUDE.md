@@ -164,7 +164,7 @@ tsv format .             # the repo's own TS/JS — tsv formats itself (`--check
 
 ### CLI Usage - Parse, Format & Strip
 
-`--content`/`--stdin` require `--parser svelte|typescript|css` for `parse` and `format`; a path's parser comes from its extension (the JS/TS family reads as TypeScript; JSX/TSX is out of scope). `format` writes paths **in place** and prints changed paths; `--content`/`--stdin` print to stdout.
+`--content`/`--stdin` require `--parser svelte|typescript|css` for `parse` and `format`; a path's parser comes from its extension (`.js`/`.mjs`/`.cjs` are read as JS; JSX/TSX is out of scope), and `--parser typescript` reads the other two inputs as TypeScript. `format` writes paths **in place** and prints changed paths; `--content`/`--stdin` print to stdout.
 
 ```bash
 cargo run -p tsv_cli parse file.ts                                       # compact JSON (--pretty: formatted)

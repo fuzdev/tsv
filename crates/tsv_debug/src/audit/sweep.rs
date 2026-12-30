@@ -2,7 +2,7 @@
 //! format each seed AS AUTHORED and compare something about the two sides:
 //! per file, skip `input_invalid_*` fixtures, read, format under
 //! `catch_unwind`, bucket the skips identically, and hand each successfully
-//! formatted `(path, parser, source, output)` to the audit's own visitor.
+//! formatted `(path, reading, source, output)` to the audit's own visitor.
 //!
 //! `fabrication_audit`, `census_audit`, `width_audit`, `razor_audit`, `swallow_audit` and
 //! `comment_audit` are the consumers — the injection audits mutate per site, so
@@ -37,9 +37,9 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::format_source::format_source;
+use crate::format_source::{format_source, seed_reading};
 use serde_json::Value;
-use tsv_cli::cli::input::ParserType;
+use tsv_cli::cli::input::SourceReading;
 
 use crate::audit::panic_hook::SuppressedPanicHook;
 use crate::audit::parallel::run_pool;
@@ -194,7 +194,7 @@ pub(crate) fn sort_findings_by_path<T>(findings: &mut [T], path: impl Fn(&T) -> 
     findings.sort_by(|a, b| path(a).as_os_str().cmp(path(b).as_os_str()));
 }
 
-/// Format every file as authored and hand each `(path, parser, source, output)` to `visit`,
+/// Format every file as authored and hand each `(path, reading, source, output)` to `visit`,
 /// on [`run_pool`]'s worker pool. Requires the corpus profile's `panic = "unwind"` for the
 /// panic bucket to catch anything — under `panic = "abort"` a formatter panic still kills the
 /// process.
@@ -210,7 +210,7 @@ pub(crate) fn sort_findings_by_path<T>(findings: &mut [T], path: impl Fn(&T) -> 
 pub(crate) fn sweep_pristine<T: Default + Send>(
     files: &[PathBuf],
     jobs: Option<usize>,
-    visit: impl Fn(&Path, ParserType, &str, &str, &mut T) + Sync,
+    visit: impl Fn(&Path, SourceReading, &str, &str, &mut T) + Sync,
     merge: impl Fn(&mut T, T),
 ) -> Result<(PristineSweep, T), CliError> {
     sweep_pristine_armed(files, jobs, || {}, visit, merge)
@@ -255,7 +255,7 @@ pub(crate) fn sweep_pristine_armed<T: Default + Send>(
     files: &[PathBuf],
     jobs: Option<usize>,
     arm: impl Fn() + Sync,
-    visit: impl Fn(&Path, ParserType, &str, &str, &mut T) + Sync,
+    visit: impl Fn(&Path, SourceReading, &str, &str, &mut T) + Sync,
     merge: impl Fn(&mut T, T),
 ) -> Result<(PristineSweep, T), CliError> {
     let _hook = SuppressedPanicHook::install();
@@ -271,10 +271,10 @@ pub(crate) fn sweep_pristine_armed<T: Default + Send>(
                 tally.sweep.read_errors += 1;
                 return;
             };
-            let parser = ParserType::from_extension(&path.to_string_lossy());
+            let reading = seed_reading(path);
             arm();
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                format_source(&source, parser)
+                format_source(&source, reading)
             }));
             let output = match result {
                 Ok(Ok(output)) => output,
@@ -288,7 +288,7 @@ pub(crate) fn sweep_pristine_armed<T: Default + Send>(
                 }
             };
             tally.sweep.formatted += 1;
-            visit(path, parser, &source, &output, &mut tally.user);
+            visit(path, reading, &source, &output, &mut tally.user);
         },
         |dst, src| {
             dst.sweep.merge(src.sweep);

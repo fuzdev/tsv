@@ -3,7 +3,7 @@ use std::path::Path;
 
 use crate::cli::CliError;
 use crate::cli::commands::profile::{percentile, resolve_profile_files};
-use tsv_cli::cli::input::ParserType;
+use tsv_cli::cli::input::{ParserType, SourceReading};
 use tsv_lang::Comment;
 use tsv_ts::ast::{AstView, ImportSpecifier, Run, StatementKind, StmtId};
 
@@ -67,12 +67,12 @@ impl BufferSizesCommand {
         let mut parse_errors = 0usize;
 
         for path in &files {
-            let parser = ParserType::from_extension(&path.to_string_lossy());
-            if parser == ParserType::Css {
+            let reading = SourceReading::from_path(path);
+            if reading.parser == ParserType::Css {
                 continue; // CSS uses its own printer buffers, not the TS ones
             }
             files_parsed += 1;
-            if collect_file(path, parser, &mut named_specs, &mut comment_lines).is_err() {
+            if collect_file(path, reading, &mut named_specs, &mut comment_lines).is_err() {
                 parse_errors += 1;
             }
         }
@@ -116,7 +116,7 @@ impl BufferSizesCommand {
 /// return `Err(())` (counted by the caller) rather than aborting the corpus walk.
 fn collect_file(
     path: &Path,
-    parser: ParserType,
+    reading: SourceReading,
     named_specs: &mut Vec<usize>,
     comment_lines: &mut Vec<usize>,
 ) -> Result<(), ()> {
@@ -125,9 +125,9 @@ fn collect_file(
     let folded = tsv_lang::printing::normalize_carriage_returns(&read);
     let source = folded.text();
 
-    match parser {
+    match reading.parser {
         ParserType::TypeScript => {
-            let ast = tsv_ts::__private::parse(source).map_err(|_| ())?;
+            let ast = tsv_ts::__private::parse_as(source, reading.reading).map_err(|_| ())?;
             collect_imports(ast.view(), ast.body, named_specs);
             collect_comments(ast.view().comments(ast.comments), source, comment_lines);
             // Run the real printer so the armed _internal_buffer_stats hooks sample the

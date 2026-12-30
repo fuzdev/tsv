@@ -1220,6 +1220,79 @@ fn test_format_path_both_goals_fail_reports_the_module_error() {
     );
 }
 
+/// Every extension of the JS/TS family, and whether a file so named is JS.
+const FAMILY_EXTENSIONS: [(&str, bool); 10] = [
+    ("a.js", true),
+    ("a.mjs", true),
+    ("a.cjs", true),
+    ("a.svelte.js", true),
+    ("a.JS", true),
+    ("a.ts", false),
+    ("a.mts", false),
+    ("a.cts", false),
+    ("a.svelte.ts", false),
+    ("a.TS", false),
+];
+
+#[test]
+fn test_format_path_extension_settles_the_dialect() {
+    // The two grammars read `f(a < b, c > (d))` apart: two comparisons in JS, one generic
+    // call in TypeScript. A file is read as its extension says, so a JS file keeps its program
+    // (`Dialect::from_extension`; `cli.js` holds the same table).
+    let dir = temp_dir("format_path_dialect");
+    let source = "f(a < (x | y), c > (d));\nlet n = /** @type {T} */ (v);\n";
+    let as_js = "f(a < (x | y), c > d);\nlet n = /** @type {T} */ (v);\n";
+    let as_ts = "f(a<x | y, c>(d));\nlet n = /** @type {T} */ (v);\n";
+    for (name, is_js) in FAMILY_EXTENSIONS {
+        let file = dir.join(name);
+        fs::write(&file, source).expect("write temp file");
+        let output = tsv(&["format", file.to_str().expect("utf8 path")]);
+        assert_eq!(output.status.code(), Some(0), "{name} formats");
+        assert_eq!(
+            fs::read_to_string(&file).expect("read back"),
+            if is_js { as_js } else { as_ts },
+            "{name}"
+        );
+        fs::remove_file(&file).expect("remove temp file");
+    }
+    // no path names a language, so the text is TypeScript's
+    let output = tsv(&["format", "--content", source, "--parser", "typescript"]);
+    assert_eq!(String::from_utf8_lossy(&output.stdout), as_ts);
+    let output = tsv_stdin(&["format", "--stdin", "--parser", "typescript"], source);
+    assert_eq!(String::from_utf8_lossy(&output.stdout), as_ts);
+}
+
+#[test]
+fn test_format_path_js_takes_annotations_and_the_script_retry() {
+    let dir = temp_dir("format_path_js_reading");
+    for (name, source, expected) in [
+        // annotations are no JS, and tsv takes them in a JS file
+        ("typed.js", "let   a: number = 1;\n", "let a: number = 1;\n"),
+        // the script retry reads JS too
+        (
+            "sloppy.js",
+            "with (o) {\n\tf(a < b, c > (d));\n}\n",
+            "with (o) {\n\tf(a < b, c > d);\n}\n",
+        ),
+    ] {
+        let file = dir.join(name);
+        fs::write(&file, source).expect("write temp file");
+        let output = tsv(&["format", file.to_str().expect("utf8 path")]);
+        assert_eq!(output.status.code(), Some(0), "{name} formats");
+        assert_eq!(
+            fs::read_to_string(&file).expect("read back"),
+            expected,
+            "{name}"
+        );
+    }
+    // a type argument list JS has no reading for is refused, and the file left alone
+    let file = dir.join("generic.js");
+    fs::write(&file, "new A<B>;\n").expect("write temp file");
+    let output = tsv(&["format", file.to_str().expect("utf8 path")]);
+    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(fs::read_to_string(&file).expect("read back"), "new A<B>;\n");
+}
+
 #[test]
 fn test_format_path_module_only_extension_takes_no_script_retry() {
     // `.mjs` and `.mts` are ES modules by their own name (Node loads a `.mjs` as ESM

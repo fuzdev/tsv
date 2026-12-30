@@ -1,4 +1,4 @@
-use crate::cli::input::{InputArgs, ParserType, ResolvedInput};
+use crate::cli::input::{InputArgs, ParserType, ResolvedInput, SourceReading};
 use crate::cli::out::{exit_with_error, exit_with_parse_error, write_stdout};
 use crate::json_utils::indent_json_with_tabs;
 use argh::FromArgs;
@@ -43,11 +43,7 @@ pub struct ParseCommand {
 
 impl ParseCommand {
     pub fn run(self) {
-        let ResolvedInput {
-            input,
-            parser_type,
-            goal,
-        } = InputArgs {
+        let ResolvedInput { input, reading } = InputArgs {
             content: self.content,
             stdin: self.stdin,
             parser: self.parser,
@@ -57,21 +53,10 @@ impl ParseCommand {
         // an argument the command refuses, or an input it cannot read, is trouble running
         // it (2, the code `format` and `strip` give theirs); 1 is the verdict on the input
         .unwrap_or_else(|e| exit_with_error(2, format_args!("Error: {e}")));
-        // An unnamed source type is `Module` here: the wire carries
-        // `Program.sourceType`, a claim about which grammar produced the AST, so
-        // one settled goal has to produce it (`format`, which exposes neither the
-        // AST nor the source type, reads the same absence as its fallback).
-        let goal = goal.unwrap_or(tsv_ts::Goal::Module);
 
-        let json = parse_to_json(
-            input.content(),
-            self.pretty,
-            parser_type,
-            goal,
-            self.locations,
-        )
-        // the input does not parse: a syntax error, a depth refusal, the size cap
-        .unwrap_or_else(|e| exit_with_parse_error(1, &e));
+        let json = parse_to_json(input.content(), self.pretty, reading, self.locations)
+            // the input does not parse: a syntax error, a depth refusal, the size cap
+            .unwrap_or_else(|e| exit_with_parse_error(1, &e));
         // The wire bytes are UTF-8 by construction; writing them directly skips the
         // O(output) validation a `String` round trip would pay on JSON several times
         // the source's size. The newline is a second write rather than a `push` onto the same
@@ -91,8 +76,7 @@ impl ParseCommand {
 fn parse_to_json(
     source: &str,
     pretty: bool,
-    parser_type: ParserType,
-    goal: tsv_ts::Goal,
+    reading: SourceReading,
     locations: bool,
 ) -> Result<Vec<u8>, tsv_lang::Error> {
     // Every output rides a byte writer — `convert_ast_json_bytes`
@@ -108,9 +92,12 @@ fn parse_to_json(
     // Every tree lives in the stores its parse returns; convert produces owned JSON, so
     // nothing borrowed escapes this function.
 
-    // The goal applies only to TypeScript; svelte is always a module and css has
-    // no goal.
-    let bytes = match parser_type {
+    // The goal and the dialect apply only to TypeScript and JS; svelte is always a module and
+    // css has neither. An unnamed source type is `Module` here (`parse_as`'s reading of it):
+    // the wire carries `Program.sourceType`, a claim about which grammar produced the AST, so
+    // one settled goal has to produce it (`format`, which exposes neither the AST nor the
+    // source type, reads the same absence as its fallback).
+    let bytes = match reading.parser {
         ParserType::Svelte => {
             let ast = tsv_svelte::__private::parse(source)?;
             if locations {
@@ -128,8 +115,7 @@ fn parse_to_json(
             }
         }
         ParserType::TypeScript => {
-            let ast =
-                tsv_ts::__private::parse_as(source, tsv_ts::__private::Reading::ts(Some(goal)))?;
+            let ast = tsv_ts::__private::parse_as(source, reading.reading)?;
             if locations {
                 tsv_ts::__private::convert_ast_json_bytes_with_locations(&ast, source)
             } else {

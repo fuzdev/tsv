@@ -1,7 +1,8 @@
 //! P-phase parser validation plus invalid-syntax checks (P* rules + input_invalid_*).
 
 use crate::fixtures::{self, CanonicalParseError, Fixture, FixtureFiles, InputType, read_file};
-use crate::sidecar::parse_by_type_with_goal;
+use crate::sidecar::parse_by_type;
+use tsv_cli::cli::input::SourceReading;
 
 use super::super::FixtureValidation;
 use super::super::errors::{ValidationError, ValidationSuccess};
@@ -487,10 +488,12 @@ pub(in crate::fixtures::validation) async fn validate_invalid_syntax(
         let ours_failed = parse_input(&variant_content, input_type, fixture.goal()).is_err();
 
         // Check canonical parser
-        let canonical_failed = match parse_by_type_with_goal(
+        let canonical_failed = match parse_by_type(
             &variant_content,
-            input_type.parser_type(),
-            fixture.goal(),
+            SourceReading {
+                parser: input_type.parser_type(),
+                reading: tsv_ts::__private::Reading::ts(Some(fixture.goal())),
+            },
         )
         .await
         {

@@ -55,11 +55,11 @@ working trees of the same repos (`../zzz/src/lib`, …) work too, but drift.
   `../corpora/collections/svelte-docinfo/src`. Large, diverse
   sources at moderate comment density — the middle ground the two app corpora
   bracket. svelte and kit are mostly `.js`, which
-  tsv formats like the rest of the JS/TS family (parsed as TypeScript), so all
+  tsv reads as JS and formats like the rest of the JS/TS family, so all
   three sources are formattable end to end.
 
 **Measuring one language in isolation:** because `profile`/`json_profile` route
-every non-`.svelte`/`.css` file to the TypeScript parser, a directory that
+every non-`.svelte`/`.css` file to the TypeScript and JS parser, a directory that
 co-locates other files with the language under test pollutes that language's
 rate — e.g. `../prettier/tests/format/css` holds per-directory `.js` test
 drivers beside its `.css` fixtures. Copy only the target extension into a

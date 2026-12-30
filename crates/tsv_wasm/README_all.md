@@ -73,7 +73,7 @@ Every export takes `(source, options?)` with an acorn-style options object.
 
 `{sourceType: 'script' | 'module'}` sets TypeScript's parse goal — at `'script'` the code is sloppy unless its own `"use strict"` prologue makes it strict. `parse_svelte`/`parse_css` and `format_svelte`/`format_css` throw on a set value. An **omitted** `sourceType` is `'module'` to a parser, while a formatter or the strip parses as a module and retries as a script only if that fails, so a legacy sloppy script formats and strips with no options; a set value is exact on all three.
 
-`{dialect: 'js' | 'ts'}` (default `'ts'`) is the language `parse_typescript`, `format_typescript` and `parse_imports_typescript` read the source in, where the two give one text different meanings: `f(a<b, c>(d))` is two comparisons in JS and one generic call in TypeScript. Pass `'js'` for a `.js`, `.mjs` or `.cjs` file. Type annotations are accepted at either value. The Svelte and CSS functions throw on a set value, and the strip takes no `dialect`.
+`{dialect: 'js' | 'ts'}` (default `'ts'`) is the language `parse_typescript`, `format_typescript` and `parse_imports_typescript` read the source in, where the two give one text different meanings: `f(a<b, c>(d))` is two comparisons in JS and one generic call in TypeScript. Pass `'js'` for a `.js`, `.mjs` or `.cjs` file, as the `tsv` command reads one. Type annotations are accepted at either value. The Svelte and CSS functions throw on a set value, and the strip takes no `dialect`.
 
 The parsers also take `{locations: true}`, adding per-node `loc` (line/column, as acorn's `locations: true` does) and Svelte's `name_loc`. Every other export throws on a `locations` key.
 

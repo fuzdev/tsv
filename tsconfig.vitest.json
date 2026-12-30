@@ -34,6 +34,7 @@
 		"benches/js/diagnostics/ts_repo_over_acceptance_test.ts",
 		"benches/js/diagnostics/wasm_probes_test.ts",
 		"benches/js/diagnostics/wpt_css_harvest_test.ts",
+		"benches/js/dialect_test.ts",
 		"benches/js/divergence_audit_test.ts",
 		"benches/js/harvest_test262_test.ts",
 		"benches/js/harvest_ts_repo_test.ts",

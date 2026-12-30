@@ -706,7 +706,7 @@ impl AuthoringAuditCommand {
                             base: &f,
                             variant: &variant,
                             ftry: &ftry,
-                            parser: ParserType::Svelte,
+                            reading: ParserType::Svelte.into(),
                         },
                     );
                 }
@@ -781,7 +781,7 @@ impl AuthoringAuditCommand {
                     base: f,
                     variant: &variant,
                     ftry: &ftry,
-                    parser: ParserType::Svelte,
+                    reading: ParserType::Svelte.into(),
                 },
             );
         }

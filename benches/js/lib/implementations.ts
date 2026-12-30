@@ -744,7 +744,8 @@ export function get_benchmark_tasks(
 			true,
 			'tsv',
 			'native',
-			(source, _language, goal) => impls.native.parse(source, language, goal),
+			(source, _language, goal, js) =>
+				impls.native.parse(source, language, goal, js ? 'js' : undefined),
 			parse_call
 		);
 		add(
@@ -752,7 +753,8 @@ export function get_benchmark_tasks(
 			true,
 			'tsv-wasm',
 			'wasm',
-			(source, _language, goal) => impls.wasm.parse(source, language, goal),
+			(source, _language, goal, js) =>
+				impls.wasm.parse(source, language, goal, js ? 'js' : undefined),
 			parse_call
 		);
 
@@ -798,7 +800,8 @@ export function get_benchmark_tasks(
 			row_runs_on('tsv-internal', current_runtime()),
 			'tsv-internal',
 			'native-internal',
-			(source, _language, goal) => impls.native.parse_internal(source, language, goal),
+			(source, _language, goal, js) =>
+				impls.native.parse_internal(source, language, goal, js ? 'js' : undefined),
 			internal_call
 		);
 		add(
@@ -806,7 +809,8 @@ export function get_benchmark_tasks(
 			true,
 			'tsv-wasm-internal',
 			'wasm-internal',
-			(source, _language, goal) => impls.wasm.parse_internal(source, language, goal),
+			(source, _language, goal, js) =>
+				impls.wasm.parse_internal(source, language, goal, js ? 'js' : undefined),
 			internal_call
 		);
 

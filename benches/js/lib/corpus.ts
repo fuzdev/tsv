@@ -102,7 +102,7 @@ export function detect_language(path: string): Language | null {
 		case '.svelte':
 		case '.html':
 			return 'svelte';
-		// The whole JS/TS family `tsv format` discovers, all parsed as TypeScript — the
+		// The whole JS/TS family `tsv format` discovers, one `Language` — the
 		// module/commonjs spellings included, so a collection that gains one is graded
 		// rather than silently skipped (the discovery audit grades tsv against the
 		// snapshot, not this loader against tsv).

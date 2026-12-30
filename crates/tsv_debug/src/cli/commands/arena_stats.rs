@@ -2,7 +2,8 @@ use argh::FromArgs;
 
 use crate::cli::CliError;
 use crate::cli::commands::profile::{percentile, resolve_profile_files};
-use tsv_cli::cli::input::ParserType;
+use crate::format_source::seed_reading;
+use tsv_cli::cli::input::{ParserType, SourceReading};
 use tsv_lang::doc::DocText;
 use tsv_lang::doc::arena::{DocArena, DocNode};
 
@@ -126,7 +127,8 @@ impl ArenaStatsCommand {
         let (mut parse_errors, mut read_errors) = (0usize, 0usize);
 
         for path in &files {
-            let parser = ParserType::from_extension(&path.to_string_lossy());
+            let reading = seed_reading(path);
+            let parser = reading.parser;
             let source = match std::fs::read_to_string(path) {
                 Ok(source) => source,
                 Err(e) => {
@@ -137,7 +139,7 @@ impl ArenaStatsCommand {
                     continue;
                 }
             };
-            if let Err(e) = collect_file(&source, parser, &mut stats) {
+            if let Err(e) = collect_file(&source, reading, &mut stats) {
                 parse_errors += 1;
                 if self.list_errors {
                     eprintln!("parse-fail  {}  [{parser:?}]  {e}", path.display());
@@ -191,7 +193,8 @@ fn run_reuse(files: &[std::path::PathBuf], list_errors: bool) -> Result<(), CliE
     let (mut n, mut parse_errors, mut read_errors) = (0u64, 0usize, 0usize);
 
     for path in files {
-        let parser = ParserType::from_extension(&path.to_string_lossy());
+        let reading = seed_reading(path);
+        let parser = reading.parser;
         let source = match std::fs::read_to_string(path) {
             Ok(source) => source,
             Err(e) => {
@@ -212,13 +215,10 @@ fn run_reuse(files: &[std::path::PathBuf], list_errors: bool) -> Result<(), CliE
         // the shipped format path: fold, parse the folded text, format it
         let folded = tsv_lang::printing::normalize_carriage_returns(&source);
         let formatted = match parser {
-            ParserType::TypeScript => {
-                tsv_ts::__private::parse_folded(&folded, tsv_ts::__private::Reading::default()).map(
-                    |ast| {
-                        let _ = tsv_ts::__private::format_folded_in(&ast, &folded, a);
-                    },
-                )
-            }
+            ParserType::TypeScript => tsv_ts::__private::parse_folded(&folded, reading.reading)
+                .map(|ast| {
+                    let _ = tsv_ts::__private::format_folded_in(&ast, &folded, a);
+                }),
             ParserType::Svelte => tsv_svelte::__private::parse_folded(&folded).map(|ast| {
                 let _ = tsv_svelte::__private::format_folded_in(&ast, &folded, a);
             }),
@@ -274,17 +274,16 @@ fn run_reuse(files: &[std::path::PathBuf], list_errors: bool) -> Result<(), CliE
 /// `stats`. A parse failure returns `Err(msg)` (counted/listed by the caller, which also
 /// owns the read and counts an unreadable file apart), never aborting the walk.
 #[expect(clippy::cast_precision_loss)]
-fn collect_file(source: &str, parser: ParserType, stats: &mut Stats) -> Result<(), String> {
+fn collect_file(source: &str, reading: SourceReading, stats: &mut Stats) -> Result<(), String> {
     let arena = DocArena::for_source(source);
 
     // the shipped format path: fold, parse the folded text, format it
     let folded = tsv_lang::printing::normalize_carriage_returns(source);
     let parse_error = |e: tsv_lang::Error| format!("{e:#}");
-    let output = match parser {
+    let output = match reading.parser {
         ParserType::TypeScript => {
             let ast =
-                tsv_ts::__private::parse_folded(&folded, tsv_ts::__private::Reading::default())
-                    .map_err(parse_error)?;
+                tsv_ts::__private::parse_folded(&folded, reading.reading).map_err(parse_error)?;
             tsv_ts::__private::format_folded_in(&ast, &folded, &arena)
         }
         ParserType::Svelte => {
