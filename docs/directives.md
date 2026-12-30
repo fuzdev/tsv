@@ -490,6 +490,11 @@ its leftmost child's pair through the same seam as the expression statement
 (`() => (⏎// format-ignore⏎{a: 1}⏎).k` prints `({a: 1}).k`, and the decorated-class
 twin `(@dec class {}).k`).
 
+One more pair is asked for by a comma list and not by the position: a frozen comparison the list
+would read as the start of type arguments has it around the slice
+([conformance_prettier_ts.md §TypeScript](./conformance_prettier_ts.md#typescript), Relational chain
+type-argument parens).
+
 A position that RE-SYNTHESIZES nothing because it already prints the pair keeps
 the slice INSIDE it: a chain base whose pair is required owns that pair's leading
 gap, so a directive written there is emitted from inside the parens the chain

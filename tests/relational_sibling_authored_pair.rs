@@ -535,6 +535,183 @@ fn a_frozen_element_prints_its_pair_once() {
     }
 }
 
+/// A comparison left open in frozen text has its pair around all of that text, ahead of a body
+/// the printer still lays out.
+#[test]
+fn a_frozen_comparison_ahead_of_an_arrow_body_takes_its_pair_outside() {
+    const F: &str = "// prettier-ignore\n";
+    let call = |open: &str| {
+        stable(&format!(
+            "fn({open}, () => {{ return x, y; }}, e > (f, g));"
+        ))
+    };
+    for (open, printed) in [
+        (format!("\n{F}h && a  <  b"), "(h && a  <  b)"),
+        (format!("\n{F}h && a  <<  b"), "(h && a  <<  b)"),
+        (format!("\n{F}a  <  b"), "(a  <  b)"),
+        (format!("\n{F}k = a  <  b"), "(k = a  <  b)"),
+        (format!("\n{F}() => a  <  b"), "(() => a  <  b)"),
+        (format!("\n{F}k ? l : a  <  b"), "(k ? l : a  <  b)"),
+        // Behind another element, and in a pair of the author's own.
+        (format!("k,\n{F}h && a  <  b"), "(h && a  <  b)"),
+        (format!("k // c\n,\n{F}h && a  <  b"), "(h && a  <  b)"),
+        (format!("(\n{F}h && a  <  b)"), "(h && a  <  b)"),
+        (format!("\n{F}(h && a  <  b)"), "(h && a  <  b)"),
+        // The directive ahead of the `,`.
+        (format!("k\n{F}, h && a  <  b"), "(h && a  <  b)"),
+        // Frozen below the element: the pair is around the frozen text, not the comparison.
+        (format!("k =\n{F}h && a  <  b"), "(h && a  <  b)"),
+        (format!("() =>\n{F}h && a  <  b"), "(h && a  <  b)"),
+        (format!("k ? l :\n{F}h && a  <  b"), "(h && a  <  b)"),
+        (format!("...\n{F}() => a  <  b"), "(() => a  <  b)"),
+        // Two freezes: the outer one's text is the one that prints as written.
+        (
+            format!("\n{F}k =\n{F}h && a  <  b"),
+            "(k =\n// prettier-ignore\nh && a  <  b)",
+        ),
+        // A frozen operand under a logical chain, whose right operand no directive freezes.
+        (format!("\n{F}h  &&  i &&\na < b"), "(h  &&  i &&\na < b)"),
+        (format!("h &&\n{F}a  <  b"), "(a < b)"),
+        // An arrow function an arrow function returns: the pair takes it out of the chain
+        // layout, so the directive freezes it.
+        (format!("() =>\n{F}()  =>  a  <  b"), "(()  =>  a  <  b)"),
+        (
+            format!("() /* c */ =>\n{F}()  =>  a  <  b"),
+            "(()  =>  a  <  b)",
+        ),
+        (
+            format!("k = ({{ i }}) =>\n{F}()  =>  a  <  b"),
+            "(()  =>  a  <  b)",
+        ),
+        (
+            format!("() =>\n{F}()  =>\n{F}a  <  b"),
+            "(()  =>\n// prettier-ignore\na  <  b)",
+        ),
+        // With a pair of the author's own it stays in that layout.
+        (format!("() =>\n{F}()  =>  (a  <  b)"), "(a < b)"),
+    ] {
+        let output = call(&open);
+        assert!(output.contains(printed), "{open}\n{output}");
+        assert!(output.contains("return (x, y);"), "{output}");
+    }
+    // A pair the author wrote in the frozen text ends the list by itself.
+    for open in ["h  &&  (a < b)", "k  =  (a < b)", "()  =>  (h && a < b)"] {
+        let output = call(&format!("\n{F}{open}"));
+        assert!(
+            output.contains(&format!("// prettier-ignore\n\t{open},\n")),
+            "{output}"
+        );
+    }
+    // None can stand around a spread.
+    for spread in ["...h  &&  a < b", "...()  =>  a < b"] {
+        let output = stable(&format!(
+            "fn(\n{F}{spread}, () => {{ const u = x; }}, e > (f, g));"
+        ));
+        assert!(
+            output.contains(&format!("// prettier-ignore\n\t{spread},\n")),
+            "{output}"
+        );
+    }
+    // Every other list.
+    for (source, printed) in [
+        (
+            format!("q = [\n{F}h && a  <  b, () => {{ return x, y; }}, e > (f, g)];"),
+            "(h && a  <  b),",
+        ),
+        (
+            format!("new Fn(\n{F}h && a  <  b, () => {{ return x, y; }}, e > (f, g));"),
+            "(h && a  <  b),",
+        ),
+        (
+            format!("k,\n{F}h && a  <  b, () => {{ return x, y; }}, e > (f, g);"),
+            "(h && a  <  b),",
+        ),
+        (
+            format!("for (k,\n{F}h && a  <  b, () => {{ return x, y; }}, e > (f, g); ;) {{}}"),
+            "(h && a  <  b),",
+        ),
+    ] {
+        let output = stable(&source);
+        assert!(output.contains(printed), "{source}\n{output}");
+    }
+}
+
+/// A `>` in frozen text is read as the author wrote it too, so a pair or a line break the
+/// printer would drop commits the list.
+#[test]
+fn a_frozen_close_behind_an_arrow_body_commits_as_written() {
+    let paired = |close: &str| {
+        let output = stable(&format!("fn(a < b, () => {{ return x, y; }}, {close});"));
+        output.contains("(a < b)")
+    };
+    const F: &str = "// prettier-ignore\n";
+    for close in [
+        "e > (h)",
+        "e > ((h))",
+        "e >\nh",
+        "e > // k\nh",
+        "(e) > (h)",
+        "((e)) > (h)",
+        "e > `t`",
+        "e > /r/",
+        "e > /* k */ h",
+        "e > @d class {}",
+        "e > as",
+        "e > satisfies.k",
+        "k && e > (h)",
+        "{ k: e > (h) }",
+        "[e > (h)]",
+        "() => e > (h)",
+        "k = e > (h)",
+    ] {
+        assert!(paired(&format!("\n{F}{close}")), "{close}");
+    }
+    for close in ["e > h", "e  >  h.k", "e > 1", "(e > h)", "e >= (h)"] {
+        assert!(!paired(&format!("\n{F}{close}")), "{close}");
+    }
+    // Frozen below the element.
+    for close in [
+        format!("k =\n{F}e > (h)"),
+        format!("() =>\n{F}e > (h)"),
+        format!("[\n{F}e > (h)]"),
+        format!("[k,\n{F}e > (h)]"),
+        format!("{{ k:\n{F}e > (h) }}"),
+        format!("{{\n{F}k: e > (h) }}"),
+        format!("(e > (h))\n{F}.k"),
+        // At the base of a chain, and as a callee, frozen or not.
+        format!("(\n{F}e > (h))(k).l"),
+        format!("(\n{F}e > (h))(k)(l)"),
+        format!("(\n{F}e > (h))(k)!"),
+        format!("(\n{F}e > (h))(k)"),
+        // An arrow function an arrow function returns, in the chain layout or not.
+        format!("() =>\n{F}() => e > (h)"),
+        format!("() /* c */ =>\n{F}() => e > (h)"),
+        // A value the printer lays out, for the comment behind its key.
+        format!("{{ k\n/* c */\n:\n{F}e > /* k */ h }}"),
+        // A member frozen behind a `>` that is not: the pair it opens on prints.
+        "e > (h)\n/* prettier-ignore */\n.k".to_string(),
+        "e > ((h))\n/* prettier-ignore */\n?.k".to_string(),
+        "e > (h)\n/* prettier-ignore */\n[k].l".to_string(),
+        format!("\n{F}e > (h) && k"),
+        format!("k =\n{F}(e > (h))"),
+        // The directive ahead of the `,`.
+        format!("k\n{F}, e > (h)"),
+        format!("[k\n{F}, e > (h)]"),
+    ] {
+        assert!(paired(&close), "{close}");
+    }
+    // Where no directive freezes, the pair around the name strips and nothing commits.
+    for close in [
+        format!("k &&\n{F}e > (h)"),
+        "e > h\n/* prettier-ignore */\n.k".to_string(),
+        format!("{{ i: e > (h),\n{F}k: l }}"),
+        format!("e > (h),\n{F}k"),
+        format!("class extends (\n{F}e > (h)) {{}}"),
+    ] {
+        assert!(!paired(&close), "{close}");
+    }
+}
+
 #[test]
 fn a_nested_script_takes_its_own_languages_pair() {
     // Svelte reads no body of a `<script>` nested in the markup, so its own `lang` says what it

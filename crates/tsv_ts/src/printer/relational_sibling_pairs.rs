@@ -411,27 +411,17 @@ fn opens_list_past_its_end(view: AstView<'_>, expr: &Expression) -> bool {
     false
 }
 
-/// The `<` / `<<` that `expr`, a list's element, ends on or in the right operand of, whose list
-/// runs on into the element behind it: the outermost one, so a pair around it closes every list
+/// The operand of `expr` whose `<` / `<<` may run on past the end of `expr`. The first such
+/// operator down from a list's element is the outermost, so a pair around it closes every list
 /// the element leaves open. One in a left operand is not asked about: an operator behind it, or
 /// the pair that operator gives it, ends its list.
-fn comparison_left_open<'e>(view: AstView<'e>, expr: &'e Expression) -> Option<&'e Expression> {
-    let mut node = expr;
-    loop {
-        node = match &node.kind {
-            ExpressionKind::BinaryExpression(binary) if opens_region(binary) => return Some(node),
-            ExpressionKind::YieldExpression(yielded) => view.opt_expr(yielded.argument)?,
-            // Any other operand of a spread prints in a pair of its own.
-            ExpressionKind::SpreadElement(spread)
-                if matches!(
-                    view.expr(spread.argument).kind,
-                    ExpressionKind::ArrowFunctionExpression(_)
-                ) =>
-            {
-                view.expr(spread.argument)
-            }
-            _ => trailing_operand(view, node)?,
-        };
+fn open_operand<'e>(view: AstView<'e>, expr: &'e Expression) -> Option<&'e Expression> {
+    match &expr.kind {
+        ExpressionKind::YieldExpression(yielded) => view.opt_expr(yielded.argument),
+        // Any other operand of a spread prints in a pair of its own.
+        ExpressionKind::SpreadElement(spread) => Some(view.expr(spread.argument))
+            .filter(|it| matches!(it.kind, ExpressionKind::ArrowFunctionExpression(_))),
+        _ => trailing_operand(view, expr),
     }
 }
 
@@ -625,9 +615,10 @@ impl<'a> Printer<'a> {
         // reach here end none and strip as behind any `<<`.
         let mut list_open = false;
         let mut behind_name = false;
+        let ahead = elements.clone().take(opener).flatten().last();
         let region = elements.skip(opener).take(closer - opener + 1);
         // Ahead of the walk, which reads these pairs as it does the author's.
-        self.pair_comparisons_ahead_of_body(region.clone());
+        self.pair_comparisons_ahead_of_body(region.clone(), ahead);
         for expr in region.flatten() {
             if let Some(as_written) = behind_shift {
                 behind_shift = Some(self.mark_pairs_opening_type_parameters(
@@ -652,41 +643,129 @@ impl<'a> Printer<'a> {
     }
 
     /// Pair each comparison a region leaves open ahead of an arrow function's block body
-    /// (`fn((a < b), () => { return (x, y); }, e > (f, g))`), `region` being its elements. The
-    /// type grammar reads such a body as a type literal, and the statements in it print by
-    /// their own rules, which no mark here reaches: a pair added (`return x, y`, `c => d`) or
-    /// stripped (`((x));`), a `;` dropped or added can each leave a line of members where the
-    /// author's was none. With the `<` in a pair no list runs on to the body, whatever it holds.
+    /// (`fn((a < b), () => { return (x, y); }, e > (f, g))`), `region` being its elements and
+    /// `ahead` the one its first follows. The type grammar reads such a body as a type literal,
+    /// and the statements in it print by their own rules, which no mark here reaches: a pair
+    /// added (`return x, y`, `c => d`) or stripped (`((x));`), a `;` dropped or added can each
+    /// leave a line of members where the author's was none. With the `<` in a pair no list runs
+    /// on to the body, whatever it holds.
     ///
     /// Only where a `>` behind the body may commit the list ([`Self::close_may_commit`]). The
-    /// next pass keeps the pair as the author's.
+    /// next pass keeps the pair as the author's. A comparison inside frozen text has the pair
+    /// around all of that text ([`Self::pair_around_open_comparison`]).
     #[cold]
     #[inline(never)]
     fn pair_comparisons_ahead_of_body<'e>(
         &self,
-        region: impl Clone + DoubleEndedIterator<Item = Option<&'e Expression>> + ExactSizeIterator,
+        region: impl Iterator<Item = Option<&'e Expression>>,
+        ahead: Option<&'e Expression>,
     ) where
         'a: 'e,
     {
         let view = self.view;
-        let Some(close) = region
-            .clone()
-            .rposition(|element| element.is_some_and(|expr| self.holds_committing_close(expr)))
+        let mut previous = ahead;
+        // Each element with whether it is frozen.
+        let elements: SmallVec<[(&Expression, bool); 8]> = region
+            .flatten()
+            .map(|expr| {
+                let previous = previous.replace(expr);
+                (expr, self.gap_ahead_is_frozen(expr.span().start, previous))
+            })
+            .collect();
+        let Some(close) = elements
+            .iter()
+            .rposition(|&(expr, frozen)| self.holds_committing_close(expr, frozen))
         else {
             return;
         };
-        let Some(body) = region
-            .clone()
-            .take(close + 1)
-            .rposition(|element| element.is_some_and(|expr| holds_arrow_block(view, expr)))
+        let Some(body) = elements[..=close]
+            .iter()
+            .rposition(|&(expr, _)| holds_arrow_block(view, expr))
         else {
             return;
         };
-        for expr in region.take(body + 1).flatten() {
-            if let Some(comparison) = comparison_left_open(view, expr) {
-                self.mark_relational_sibling_pair(comparison.span());
+        for &(expr, frozen) in &elements[..=body] {
+            if let Some(paired) = self.pair_around_open_comparison(expr, frozen) {
+                self.mark_relational_sibling_pair(paired.span());
             }
         }
+    }
+
+    /// The node to pair for the comparison `expr`, a list's element, leaves open
+    /// ([`open_operand`]): the comparison, or the outermost node a directive freezes around it
+    /// with no pair of the author's between the two, as frozen text prints as written. Around a
+    /// comparison in such a pair a mark changes nothing: the author's pair prints, and ends the
+    /// list. A frozen spread takes no pair, as none can stand around its `...`.
+    fn pair_around_open_comparison<'e>(
+        &self,
+        expr: &'e Expression,
+        frozen: bool,
+    ) -> Option<&'e Expression>
+    where
+        'a: 'e,
+    {
+        let mut node = expr;
+        let mut frozen = frozen.then_some(expr);
+        while !matches!(&node.kind, ExpressionKind::BinaryExpression(binary) if opens_region(binary))
+        {
+            let operand = open_operand(self.view, node)?;
+            if frozen.is_some() && self.source_holds_pair_around(operand) {
+                frozen = None;
+            }
+            if frozen.is_none() && self.child_may_be_frozen(node, operand, None) {
+                frozen = Some(operand);
+            }
+            node = operand;
+        }
+        let around = frozen.filter(|it| !matches!(it.kind, ExpressionKind::SpreadElement(_)));
+        Some(around.unwrap_or(node))
+    }
+
+    /// Whether an honored directive freezes the text that opens at `start`: one between it and
+    /// the token ahead, any `(`s stepped over, or the list item `previous` it follows behind a
+    /// `,`.
+    fn gap_ahead_is_frozen(&self, start: u32, previous: Option<&Expression>) -> bool {
+        if !self.has_format_ignore {
+            return false;
+        }
+        let byte_at = |at: u32| self.source.as_bytes()[at as usize];
+        let mut from = start;
+        let gap_start = loop {
+            match self.prev_significant_pos(from) {
+                Some(at) if byte_at(at) == b'(' => from = at,
+                Some(at) if byte_at(at) == b',' => {
+                    break previous.map_or(at + 1, |previous| previous.span().end);
+                }
+                Some(at) => break at + 1,
+                None => break 0,
+            }
+        };
+        self.member_gap_frozen(gap_start, start)
+    }
+
+    /// Whether a directive may freeze `child`, an expression child of `parent`, `previous` being
+    /// the child visited ahead of it: one stands ahead of it, and it is no binary's right operand
+    /// and no superclass or decorator of a class, which no directive freezes.
+    ///
+    /// The printer lays some children out all the same, as an arrow function an arrow function
+    /// returns in the chain layout, or a callee it prints in a pair of its own. Each asker
+    /// answers right either way: a pair around the child ends the list whether its text is
+    /// frozen or not (and refuses that chain layout, so the child is frozen after all), and a `>`
+    /// in it is read both ways.
+    fn child_may_be_frozen(
+        &self,
+        parent: &Expression,
+        child: &Expression,
+        previous: Option<&Expression>,
+    ) -> bool {
+        let takes_freeze = match &parent.kind {
+            ExpressionKind::BinaryExpression(binary) => {
+                !std::ptr::eq(self.view.expr(binary.right), child)
+            }
+            ExpressionKind::ClassExpression(_) => false,
+            _ => true,
+        };
+        takes_freeze && self.gap_ahead_is_frozen(child.span().start, previous)
     }
 
     /// Whether `expr` holds a `>` that may commit a list open ahead of it
@@ -694,13 +773,21 @@ impl<'a> Printer<'a> {
     /// arguments closes no such list, but for two calls tsc's recovering parse reads on past
     /// the `(` of: one in an array, an object, a sequence or a `new` callee, whose brackets it
     /// runs to the end of, and one [`callee_reads_as_parameters`] answers for.
-    fn holds_committing_close(&self, expr: &Expression) -> bool {
+    ///
+    /// `frozen` is whether a directive freezes `expr`. A `>` in text one may freeze
+    /// ([`Self::child_may_be_frozen`]) is read as written too
+    /// ([`Self::frozen_close_may_commit`]).
+    fn holds_committing_close(&self, expr: &Expression, frozen: bool) -> bool {
         let view = self.view;
-        let mut pending: SmallVec<[(&Expression, bool); 16]> = smallvec![(expr, false)];
-        while let Some((expr, recovers)) = pending.pop() {
+        let mut pending: SmallVec<[(&Expression, bool, bool); 16]> =
+            smallvec![(expr, false, frozen)];
+        while let Some((expr, recovers, frozen)) = pending.pop() {
+            let frozen = frozen
+                || matches!(&expr.kind, ExpressionKind::MemberExpression(member)
+                    if self.member_lookup_frozen(member));
             if let ExpressionKind::BinaryExpression(binary) = &expr.kind
                 && binary.may_close_type_arguments
-                && self.close_may_commit(binary)
+                && (self.close_may_commit(binary) || frozen && self.frozen_close_may_commit(binary))
             {
                 return true;
             }
@@ -718,14 +805,44 @@ impl<'a> Printer<'a> {
                     | ExpressionKind::SequenceExpression(_)
                     | ExpressionKind::NewExpression(_)
             );
+            let mut previous = None;
             any_expression_child(view, expr, |child, slot| {
+                let previous = previous.replace(child);
                 if !(ends_at_arguments && matches!(slot, ChildSlot::Element { .. })) {
-                    pending.push((child, recovers || brackets));
+                    // A property's value is frozen with the property, whose key it follows.
+                    let frozen = frozen
+                        || self.child_may_be_frozen(expr, child, previous)
+                        || matches!(slot, ChildSlot::PropertyValue)
+                            && previous
+                                .is_some_and(|key| self.child_may_be_frozen(expr, key, None));
+                    pending.push((child, recovers || brackets, frozen));
                 }
                 false
             });
         }
         false
+    }
+
+    /// Whether the author wrote a pair or a line break behind the `>` of `close`, which print
+    /// there where its text is frozen. [`Self::close_may_commit`] answers for the rest that
+    /// commits a list, as it prints the same either way.
+    fn frozen_close_may_commit(&self, close: &BinaryExpression) -> bool {
+        let view = self.view;
+        let right = view.expr(close.right);
+        let byte_at = |at: usize| self.source.as_bytes()[at];
+        let next = |from| self.next_significant_byte(from, right.span().end);
+        let mut operator = next(view.expr(close.left).span().end);
+        while let Some(at) = operator
+            && byte_at(at) == b')'
+        {
+            operator = next(at as u32 + 1);
+        }
+        let Some(behind) = operator.map(|at| (at + close.operator.as_str().len()) as u32) else {
+            return false;
+        };
+        next(behind).is_some_and(|operand| {
+            byte_at(operand) == b'(' || !self.is_same_line(behind, operand as u32)
+        })
     }
 
     /// Whether what prints behind the `>` of `close` may commit a type-argument list for one of
@@ -765,6 +882,10 @@ impl<'a> Printer<'a> {
                         parent.is_some_and(|parent| takes_type_arguments(view, parent))
                     }
                     ExpressionKind::TemplateLiteral(_) | ExpressionKind::RegexLiteral(_) => true,
+                    // Frozen by a directive behind its object, it prints the pair it opens on.
+                    ExpressionKind::MemberExpression(member) => {
+                        self.member_lookup_frozen(&member) && self.opens_on_a_paren(node)
+                    }
                     ExpressionKind::Identifier(name) => {
                         matches!(name.name(self.source, view), "as" | "satisfies")
                     }

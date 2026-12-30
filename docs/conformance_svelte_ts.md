@@ -1060,7 +1060,8 @@ refused are those that can be read off where the type grammar stopped:
   a `/` among the elements that follow: no pair may print, and tsc can close the
   list on a call's (`fn(a < b, () => { x: (c).d; g(h<i, j>(k)); }, e > (l))`). One with a
   format-ignore directive ahead of the `<` in the same module item, or between the body and the
-  `>`: the frozen text takes no pair, and keeps one the printer strips elsewhere. And one in a
+  `>`: the frozen text may be a spread that ends on the comparison, which takes no pair, and every
+  other line with such a directive is refused with it. And one in a
   list inside another `<`'s, which tsc may read on through both. A line whose body
   passes the arrow to a call (`fn(a < b, () => { g(c => d); }, e > (f, g))`) is two comparisons
   wherever it stands: it prints `g((c) => d)`, and no parameter list of a type literal's method

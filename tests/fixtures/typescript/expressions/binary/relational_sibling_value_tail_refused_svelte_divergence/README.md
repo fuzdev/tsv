@@ -22,8 +22,8 @@ list**, which is read off where the type grammar stopped:
   ([relational_sibling_arrow_body_pair](../relational_sibling_arrow_body_pair_prettier_divergence/)).
   There, and at the `.` below, three bodies are still refused: one with a `>` that may not be the
   list's own ahead of it, one with a format-ignore directive ahead of the first comparison in
-  the module item or of the second past the body, as frozen text takes no pair, and one in a list inside another `<`'s (pinned in the test, not
-  here);
+  the module item or of the second past the body, as a frozen spread takes no pair, and one in a
+  list inside another `<`'s (pinned in the test, not here);
 - **at a `<` right behind a `)`** — a paren shell the printer strips, where the name left
   bare takes the list behind it: `(c) < d >> (e, f)` prints as `c < d >> (e, f)`, a nested
   list closed with the outer one. A pair ahead of any other token is no refusal

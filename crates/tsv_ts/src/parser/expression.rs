@@ -2940,9 +2940,9 @@ impl<'a> Parser<'a> {
     ///   close the list on one inside a call of the body
     ///   (`fn(a < b, () => { x: (c).d; g(h<i, j>(k)); }, e > l)`);
     /// - **a format-ignore directive stands ahead of the `<`, or of that `>` past the body**: the
-    ///   text it freezes may hold the comparison, and takes no pair (`// prettier-ignore` ahead of
-    ///   `k && a < b`), or the `>`, and keeps a pair behind it that the printer's rule takes for
-    ///   stripped (`e > (h)`);
+    ///   text it freezes may be a spread that ends on the comparison (`// prettier-ignore` ahead
+    ///   of `...k && a < b`), which no pair can stand around. The printer answers for any other
+    ///   frozen comparison, and for a frozen `>`, all refused with it;
     /// - **another `<` region is open around the list**: tsc may read the outer list on through
     ///   this one, and reject the source.
     ///
