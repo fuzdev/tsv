@@ -1,0 +1,688 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 981,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " A single-line block comment behind a spread's `...` shares the argument's line in a list",
+			"start": 20,
+			"end": 111
+		},
+		{
+			"type": "Line",
+			"value": " that breaks too, whatever line it was written on",
+			"start": 113,
+			"end": 164
+		},
+		{
+			"type": "Line",
+			"value": " broken by another argument, element, or property",
+			"start": 167,
+			"end": 218
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 229,
+			"end": 236
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 360,
+			"end": 367
+		},
+		{
+			"type": "Line",
+			"value": " e",
+			"start": 371,
+			"end": 375
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 402,
+			"end": 409
+		},
+		{
+			"type": "Line",
+			"value": " a bundler annotation the same way",
+			"start": 423,
+			"end": 459
+		},
+		{
+			"type": "Block",
+			"value": " @__PURE__ ",
+			"start": 470,
+			"end": 485
+		},
+		{
+			"type": "Line",
+			"value": " i",
+			"start": 493,
+			"end": 497
+		},
+		{
+			"type": "Line",
+			"value": " CONTROL: a JSDoc cast keeps the author's break ahead of its parentheses",
+			"start": 508,
+			"end": 582
+		},
+		{
+			"type": "Block",
+			"value": "* @type {T} ",
+			"start": 593,
+			"end": 609
+		},
+		{
+			"type": "Line",
+			"value": " j",
+			"start": 622,
+			"end": 626
+		},
+		{
+			"type": "Line",
+			"value": " broken by the argument's width",
+			"start": 637,
+			"end": 670
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 681,
+			"end": 688
+		},
+		{
+			"type": "Line",
+			"value": " a blank line below the comment",
+			"start": 802,
+			"end": 835
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 843,
+			"end": 850
+		},
+		{
+			"type": "Line",
+			"value": " an argument that breaks whatever the width keeps the author's break",
+			"start": 857,
+			"end": 927
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 938,
+			"end": 945
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 980,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 971,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 220,
+					"end": 341,
+					"expression": {
+						"type": "CallExpression",
+						"start": 220,
+						"end": 340,
+						"callee": {
+							"type": "Identifier",
+							"start": 220,
+							"end": 222,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "SpreadElement",
+								"start": 226,
+								"end": 238,
+								"argument": {
+									"type": "Identifier",
+									"start": 237,
+									"end": 238,
+									"name": "a",
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 229,
+											"end": 236
+										}
+									]
+								}
+							},
+							{
+								"type": "Identifier",
+								"start": 242,
+								"end": 288,
+								"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+							},
+							{
+								"type": "Identifier",
+								"start": 292,
+								"end": 337,
+								"name": "ccccccccccccccccccccccccccccccccccccccccccccc"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " A single-line block comment behind a spread's `...` shares the argument's line in a list",
+							"start": 20,
+							"end": 111
+						},
+						{
+							"type": "Line",
+							"value": " that breaks too, whatever line it was written on",
+							"start": 113,
+							"end": 164
+						},
+						{
+							"type": "Line",
+							"value": " broken by another argument, element, or property",
+							"start": 167,
+							"end": 218
+						}
+					]
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 343,
+					"end": 383,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 349,
+							"end": 382,
+							"id": {
+								"type": "Identifier",
+								"start": 349,
+								"end": 350,
+								"name": "d"
+							},
+							"init": {
+								"type": "ArrayExpression",
+								"start": 353,
+								"end": 382,
+								"elements": [
+									{
+										"type": "SpreadElement",
+										"start": 357,
+										"end": 369,
+										"argument": {
+											"type": "Identifier",
+											"start": 368,
+											"end": 369,
+											"name": "a",
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " c ",
+													"start": 360,
+													"end": 367
+												}
+											]
+										},
+										"trailingComments": [
+											{
+												"type": "Line",
+												"value": " e",
+												"start": 371,
+												"end": 375
+											}
+										]
+									},
+									{
+										"type": "Identifier",
+										"start": 378,
+										"end": 379,
+										"name": "f"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 385,
+					"end": 420,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 391,
+							"end": 419,
+							"id": {
+								"type": "Identifier",
+								"start": 391,
+								"end": 392,
+								"name": "g"
+							},
+							"init": {
+								"type": "ObjectExpression",
+								"start": 395,
+								"end": 419,
+								"properties": [
+									{
+										"type": "SpreadElement",
+										"start": 399,
+										"end": 411,
+										"argument": {
+											"type": "Identifier",
+											"start": 410,
+											"end": 411,
+											"name": "a",
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " c ",
+													"start": 402,
+													"end": 409
+												}
+											]
+										}
+									},
+									{
+										"type": "Property",
+										"start": 415,
+										"end": 416,
+										"method": false,
+										"shorthand": true,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 415,
+											"end": 416,
+											"name": "h"
+										},
+										"value": {
+											"type": "Identifier",
+											"start": 415,
+											"end": 416,
+											"name": "h"
+										},
+										"kind": "init"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 461,
+					"end": 505,
+					"expression": {
+						"type": "CallExpression",
+						"start": 461,
+						"end": 504,
+						"callee": {
+							"type": "Identifier",
+							"start": 461,
+							"end": 463,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "SpreadElement",
+								"start": 467,
+								"end": 491,
+								"argument": {
+									"type": "CallExpression",
+									"start": 486,
+									"end": 491,
+									"callee": {
+										"type": "Identifier",
+										"start": 486,
+										"end": 489,
+										"name": "foo"
+									},
+									"arguments": [],
+									"optional": false,
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " @__PURE__ ",
+											"start": 470,
+											"end": 485
+										}
+									]
+								},
+								"trailingComments": [
+									{
+										"type": "Line",
+										"value": " i",
+										"start": 493,
+										"end": 497
+									}
+								]
+							},
+							{
+								"type": "Identifier",
+								"start": 500,
+								"end": 501,
+								"name": "h"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a bundler annotation the same way",
+							"start": 423,
+							"end": 459
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 584,
+					"end": 634,
+					"expression": {
+						"type": "CallExpression",
+						"start": 584,
+						"end": 633,
+						"callee": {
+							"type": "Identifier",
+							"start": 584,
+							"end": 586,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "SpreadElement",
+								"start": 590,
+								"end": 620,
+								"argument": {
+									"type": "LogicalExpression",
+									"start": 613,
+									"end": 619,
+									"left": {
+										"type": "Identifier",
+										"start": 613,
+										"end": 614,
+										"name": "a"
+									},
+									"operator": "||",
+									"right": {
+										"type": "Identifier",
+										"start": 618,
+										"end": 619,
+										"name": "f"
+									},
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": "* @type {T} ",
+											"start": 593,
+											"end": 609
+										}
+									],
+									"trailingComments": [
+										{
+											"type": "Line",
+											"value": " j",
+											"start": 622,
+											"end": 626
+										}
+									]
+								}
+							},
+							{
+								"type": "Identifier",
+								"start": 629,
+								"end": 630,
+								"name": "h"
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " CONTROL: a JSDoc cast keeps the author's break ahead of its parentheses",
+							"start": 508,
+							"end": 582
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 672,
+					"end": 799,
+					"expression": {
+						"type": "CallExpression",
+						"start": 672,
+						"end": 798,
+						"callee": {
+							"type": "Identifier",
+							"start": 672,
+							"end": 674,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "SpreadElement",
+								"start": 678,
+								"end": 795,
+								"argument": {
+									"type": "CallExpression",
+									"start": 689,
+									"end": 795,
+									"callee": {
+										"type": "Identifier",
+										"start": 689,
+										"end": 735,
+										"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+									},
+									"arguments": [
+										{
+											"type": "Identifier",
+											"start": 740,
+											"end": 763,
+											"name": "ccccccccccccccccccccccc"
+										},
+										{
+											"type": "Identifier",
+											"start": 768,
+											"end": 791,
+											"name": "ddddddddddddddddddddddd"
+										}
+									],
+									"optional": false,
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 681,
+											"end": 688
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " broken by the argument's width",
+							"start": 637,
+							"end": 670
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 837,
+					"end": 854,
+					"expression": {
+						"type": "CallExpression",
+						"start": 837,
+						"end": 853,
+						"callee": {
+							"type": "Identifier",
+							"start": 837,
+							"end": 839,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "SpreadElement",
+								"start": 840,
+								"end": 852,
+								"argument": {
+									"type": "Identifier",
+									"start": 851,
+									"end": 852,
+									"name": "a",
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 843,
+											"end": 850
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a blank line below the comment",
+							"start": 802,
+							"end": 835
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 929,
+					"end": 970,
+					"expression": {
+						"type": "CallExpression",
+						"start": 929,
+						"end": 969,
+						"callee": {
+							"type": "Identifier",
+							"start": 929,
+							"end": 931,
+							"name": "fn"
+						},
+						"arguments": [
+							{
+								"type": "SpreadElement",
+								"start": 935,
+								"end": 966,
+								"argument": {
+									"type": "CallExpression",
+									"start": 948,
+									"end": 966,
+									"callee": {
+										"type": "Identifier",
+										"start": 948,
+										"end": 951,
+										"name": "foo"
+									},
+									"arguments": [
+										{
+											"type": "ObjectExpression",
+											"start": 952,
+											"end": 965,
+											"properties": [
+												{
+													"type": "Property",
+													"start": 957,
+													"end": 961,
+													"method": false,
+													"shorthand": false,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 957,
+														"end": 958,
+														"name": "a"
+													},
+													"value": {
+														"type": "Literal",
+														"start": 960,
+														"end": 961,
+														"value": 1,
+														"raw": "1"
+													},
+													"kind": "init"
+												}
+											]
+										}
+									],
+									"optional": false,
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 938,
+											"end": 945
+										}
+									]
+								}
+							}
+						],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " an argument that breaks whatever the width keeps the author's break",
+							"start": 857,
+							"end": 927
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

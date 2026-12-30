@@ -9,7 +9,7 @@
 // - Spread elements
 
 use crate::ast::{self, LiteralValue};
-use crate::printer::Printer;
+use crate::printer::{LeadingGlue, Printer};
 use smallvec::{SmallVec, smallvec};
 use std::borrow::Cow;
 use tsv_lang::Span;
@@ -506,6 +506,53 @@ impl<'a> Printer<'a> {
         w.finish_text()
     }
 
+    /// The comment run between a spread's `...` and its argument, or `None` where the gap holds
+    /// none to print.
+    ///
+    /// The run prints behind the dots with nothing between, so the line a first comment was
+    /// written on is not in the output, and a single-line block there answers one way for both
+    /// authorings: it hugs what follows, as one written glued to the dots does. Read as an
+    /// own-line comment instead it broke the list, and the next pass, with the comment on the
+    /// dots' line, collapsed it. A later comment that ends its line still does
+    /// (`...⏎/* c */⏎/* d */⏎a`), and the first then keeps its break too
+    /// ([`LeadingGlue::AdjacentAnchorLine`]). That later comment may be a JSDoc cast's, which
+    /// `argument` prints.
+    fn build_spread_gap_comments_opt(
+        &self,
+        start: u32,
+        end: u32,
+        argument: &ast::Expression,
+    ) -> Option<DocId> {
+        if self.gap_known_comment_free(start, end) {
+            return None;
+        }
+        let mut later = self.comments_to_emit_between(start, end);
+        let first = later.next()?;
+        let cast_ends_line = self.is_own_line_jsdoc_cast(argument);
+        if !first.is_block
+            || first.multiline
+            || !(cast_ends_line || self.is_own_line_comment(first))
+        {
+            return self.build_rhs_comments_glued_opt(start, end);
+        }
+        let d = self.d();
+        let run = self.comments_to_emit_between(start, end);
+        let mut parts = DocBuf::new();
+        if self
+            .leading_run_tail_separator(later, end, LeadingGlue::AdjacentGlued)
+            .is_some_and(|(_, ends_line)| ends_line)
+            || cast_ends_line
+        {
+            self.push_leading_comment_run(&mut parts, run, end, LeadingGlue::AdjacentAnchorLine);
+        } else {
+            for comment in run {
+                parts.push(self.build_comment_doc(comment));
+                parts.push(d.text(" "));
+            }
+        }
+        Some(d.concat(&parts))
+    }
+
     /// Build a Doc for a spread element
     pub(in crate::printer) fn build_spread_doc(&self, spread: &ast::SpreadElement) -> DocId {
         let argument = self.view.expr(spread.argument);
@@ -603,11 +650,11 @@ impl<'a> Printer<'a> {
             }
 
             // Use trailing_space variant: `.../* comment */ arg` (space after comment, not before).
-            // A single-line block glued to `...` hugs the argument even across a source
-            // newline (`.../* c */⏎arg` → `.../* c */ arg`), matching prettier — the
-            // argument that would BREAK took the gate above; only the fits case reaches
-            // this hug.
-            let comment_doc = self.build_rhs_comments_glued_opt(dots_end, gap_end);
+            // A single-line block hugs the argument even across a source newline
+            // (`.../* c */⏎arg` → `.../* c */ arg`), whichever line it was written on
+            // ([`Self::build_spread_gap_comments_opt`]) — the argument that would BREAK took
+            // the gate above; only the fits case reaches this hug.
+            let comment_doc = self.build_spread_gap_comments_opt(dots_end, gap_end, argument);
 
             // The run is emitted OUTSIDE any parens the argument needs — the gap belongs to the
             // `...`, not to a pair the printer must emit, so it answers one way whether or not

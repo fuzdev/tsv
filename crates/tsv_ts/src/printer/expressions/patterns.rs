@@ -16,7 +16,7 @@ use crate::ast::{
 use crate::printer::comments::ValueGap;
 use crate::printer::comments::next_real_element_start;
 use crate::printer::{
-    CommentVec, ContinuationValue, ParenContext, PatternContext, Printer,
+    ArrowChainContext, CommentVec, ContinuationValue, ParenContext, PatternContext, Printer,
     object_pattern_should_expand,
 };
 use smallvec::{SmallVec, smallvec};
@@ -100,8 +100,12 @@ enum ChainSegment {
     Middle,
     /// Chain tail — indent the final value onto its own line when it breaks.
     Tail,
-    /// Chain tail whose value is a nested arrow (`(x) => (y) => …`) — space, no indent.
+    /// Chain tail whose value is a nested arrow (`(x) => (y) => …`) — a line of its own under
+    /// the last operator at any width, which breaks the whole assignment chain.
     ArrowChainTail,
+    /// [`Self::ArrowChainTail`] behind a comment in the operator's gap: the comment keeps the
+    /// operator's line and the arrow follows it — space, no indent.
+    LedArrowChainTail,
 }
 
 /// Build chain formatting doc: [group(left), op, ...right parts]
@@ -117,6 +121,9 @@ fn build_chain_doc(
     match segment {
         ChainSegment::ArrowChainTail => {
             // Chain-tail-arrow-chain: (x) => (y) => x + y
+            parts.push(d.indent_hardline(right_doc));
+        }
+        ChainSegment::LedArrowChainTail => {
             parts.push(d.text(" "));
             parts.push(right_doc);
         }
@@ -441,6 +448,14 @@ impl<'a> Printer<'a> {
         // which decides the breaks and indents across every segment, so routing the
         // partition here is a layout change rather than the gap fix, and no corpus file
         // reaches the shape. Take it with the chain layout, not as a patch.
+
+        // A curried arrow ending the chain takes a line of its own, unless a comment leads it.
+        let is_arrow_chain_tail = matches!(context, AssignmentContext::Chain)
+            && is_nested_arrow_function(self.view, self.view.expr(assign.right));
+        // `op_pos` is the comment-free gap's answer; only a comment asks again past the operator.
+        let arrow_chain_is_led = is_arrow_chain_tail
+            && op_pos.is_some()
+            && self.has_comments_on_page_between(effective_rhs_start, rhs_comment_end);
         // Build right doc for paths that handle layout directly
         let right_doc = if let Some(frozen) = rhs_frozen {
             // The same shell the unfrozen arm two lines down builds, over the slice — the
@@ -473,6 +488,16 @@ impl<'a> Printer<'a> {
                     AssignmentContext::Chain,
                 )
             })
+        } else if is_arrow_chain_tail && !arrow_chain_is_led {
+            // The segment breaks and indents ahead of the heads ([`build_chain_doc`]), so they
+            // stack under it as under any seam that has broken, and the arrow's own group
+            // breaks with it: a body that does not hug the last `=>` takes the next line
+            // however short (prettier's `chain-tail-arrow-chain`).
+            let arrow = self
+                .build_with_arrow_chain_context(ArrowChainContext::AssignmentRhsHung, || {
+                    build_value(None)
+                });
+            d.group_break(d.unwrap_group(arrow))
         } else {
             build_value(None)
         };
@@ -488,8 +513,12 @@ impl<'a> Printer<'a> {
             // Chain formatting - parent is an assignment
             let segment = if rhs_is_assignment {
                 ChainSegment::Middle
-            } else if is_nested_arrow_function(self.view, self.view.expr(assign.right)) {
-                ChainSegment::ArrowChainTail
+            } else if is_arrow_chain_tail {
+                if arrow_chain_is_led {
+                    ChainSegment::LedArrowChainTail
+                } else {
+                    ChainSegment::ArrowChainTail
+                }
             } else {
                 ChainSegment::Tail
             };

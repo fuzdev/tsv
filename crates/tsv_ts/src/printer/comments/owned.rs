@@ -1040,7 +1040,10 @@ impl<'a> Printer<'a> {
             }
         };
         let own_line = newline_before
-            && !tsv_lang::printing::is_same_line(self.source, comment.span.end, span.start);
+            && !tsv_lang::printing::is_same_line(self.source, comment.span.end, span.start)
+            // A spread's `...` prints with nothing behind it, so a cast's comment first in
+            // that gap shares the dots' line in the output whatever line it was written on.
+            && !self.comment_opens_spread_gap(comment.span.start);
         // A glued-comment pair's block is glued to its `(` by construction, so only a cast's
         // comment can sit on a line above the pair.
         debug_assert!(
@@ -1048,5 +1051,15 @@ impl<'a> Printer<'a> {
             "only a JSDoc cast's comment may sit on its own line above the pair"
         );
         own_line
+    }
+
+    /// Whether the comment at `comment_start` is the first thing behind a `...`: dots in
+    /// source, not the end of an earlier comment (`// c...`).
+    fn comment_opens_spread_gap(&self, comment_start: u32) -> bool {
+        let before = self.source[..comment_start as usize].trim_end();
+        before.ends_with("...")
+            && self
+                .comment_ending_within(before.len() as u32, comment_start)
+                .is_none()
     }
 }

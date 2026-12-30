@@ -579,33 +579,34 @@ impl<'a> Printer<'a> {
             || has_complex_destructuring
             || is_arrow_with_breakable_left
         {
-            // Break-lhs layout: LHS breaks internally, `=` stays on same line with RHS
+            // Break-lhs layout: LHS breaks internally, `=` stays on same line with RHS. The
+            // declarator is a group of its own (prettier's `group([leftDoc, operator, " ",
+            // group(rightDoc)])`), so the list a statement of several breaks does not break
+            // the binding with it.
             //
             // For complex type annotations, rebuild with wrapping type.
             // Complex destructuring and arrow with breakable left already have correct id_doc.
-            if has_complex_type_annotation
+            let lhs_doc = if has_complex_type_annotation
                 && let ExpressionKind::Identifier(ident) = &self.view.expr(declarator.id).kind
             {
-                parts.push(lhs_doc_with_comments(self.build_typed_identifier_doc(
+                self.build_typed_identifier_doc(
                     ident,
                     declarator.definite,
                     true, // wrap_type
-                )));
+                )
             } else if has_complex_destructuring {
                 // Strip the outer group from the destructuring id_doc so it
-                // participates in the outer group's fit check. Without this,
+                // participates in the declarator group's fit check. Without this,
                 // the destructuring group evaluates independently via fits()
                 // and stays flat even when the full line exceeds print_width.
                 // Prettier's break-lhs does not wrap leftDoc in an extra group.
-                parts.push(lhs_doc_with_comments(d.unwrap_group(id_doc)));
+                d.unwrap_group(id_doc)
             } else {
-                parts.push(lhs_doc_with_comments(id_doc));
-            }
-
-            // Add ` = rightDoc` (right side grouped)
-            parts.push(d.text(" = "));
+                id_doc
+            };
+            let lhs_doc = lhs_doc_with_comments(lhs_doc);
             let init_doc = make_init_doc(value());
-            parts.push(d.group(init_doc));
+            parts.push(d.group(d.concat(&[lhs_doc, d.text(" = "), d.group(init_doc)])));
         } else if is_type_assertion_with_lhs_type || needs_fluid_for_breakable_lhs {
             // Fluid layout ahead of the hang arm for the two LEFT-keyed cases: a breakable
             // binding (prettier's `canBreak(leftDoc) → "fluid"`), and a type assertion
