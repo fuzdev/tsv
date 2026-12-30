@@ -450,11 +450,11 @@ struct SpineMemo {
     call_units: u32,
 }
 
-/// The first type-cast comment of a module item and how far the item's comments were read for
+/// The first comment of a kind in a module item and how far the item's comments were read for
 /// it, so that a list or a `>` that asks what stands ahead of it reads on from the last one
-/// that asked (`Parser::read_cast_comments`). Span coordinates.
+/// that asked (`Parser::read_item_comments`). Span coordinates.
 #[derive(Clone, Copy, Default)]
-struct CastCommentScan {
+struct ItemCommentScan {
     /// Where the reading stopped. One ahead of [`Parser::module_item_start`] is another item's.
     end: u32,
     /// Where the first such comment begins.
@@ -548,9 +548,9 @@ impl PeekSlot {
 ///   Its one reader asks about the token the reading that set it stopped at.
 /// - `module_item_start` — where the module item being read began, which no speculation
 ///   leaves.
-/// - `cast_comments`, `unowned_cast_comments` — the first type-cast comment of that item
-///   and how far it was looked for ([`CastCommentScan`]): facts about the comments, which a
-///   re-read finds again.
+/// - `cast_comments`, `unowned_cast_comments`, `ignore_directives` — the first type-cast
+///   comment or format-ignore directive of that item and how far it was looked for
+///   ([`ItemCommentScan`]): facts about the comments, which a re-read finds again.
 /// - `shift_operand` — where the operand of the `<<` read last begins. Its one reader asks
 ///   about the `<` behind that operand, which the same reading reads next.
 /// - `preserved_a_paren` — set by a pair an abandoned parse wrapped; it may over-report,
@@ -910,10 +910,12 @@ pub(crate) struct Parser<'a> {
     module_item_start: u32,
     /// The module item's type-cast comments, read up to a `>` that may close a list
     /// (`BinaryExpression::behind_shell_refusal`).
-    cast_comments: CastCommentScan,
+    cast_comments: ItemCommentScan,
     /// Those no token owned when read, up to a list's `<`
     /// (`Parser::cast_comment_may_strip_shell`).
-    unowned_cast_comments: CastCommentScan,
+    unowned_cast_comments: ItemCommentScan,
+    /// Its format-ignore directives, read up to a list's `<` (`Parser::body_pair_ends_list`).
+    ignore_directives: ItemCommentScan,
     /// The raw start of the token behind the `<<` read last (`Parser::behind_named_shift`), or
     /// `0` before the first: no operand of a `<<` begins the source.
     shift_operand: u32,
@@ -1405,8 +1407,9 @@ impl<'a> Parser<'a> {
             type_shell: Span::new(0, 0),       // No parenthesized type read yet
             call_arguments_stop: 0,            // Nor a signature's parameters
             module_item_start: 0,              // No module item begun yet
-            cast_comments: CastCommentScan::default(), // Nor its comments read
-            unowned_cast_comments: CastCommentScan::default(),
+            cast_comments: ItemCommentScan::default(), // Nor its comments read
+            unowned_cast_comments: ItemCommentScan::default(),
+            ignore_directives: ItemCommentScan::default(),
             shift_operand: 0, // No `<<` read yet
             abandoned_type_arguments_error: None,
             decorated_parameter_properties: Vec::new(), // No property read yet

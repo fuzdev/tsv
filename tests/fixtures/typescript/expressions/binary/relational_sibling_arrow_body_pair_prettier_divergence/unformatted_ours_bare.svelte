@@ -119,6 +119,86 @@
 		},
 		e > (f, g)
 	);
+	// An arrow function that no call takes, and a label's member of a pair
+	fn(
+		a < b,
+		() => {
+			(c => d)(h);
+		},
+		e > (f, g)
+	);
+	fn(
+		a < b,
+		() => {
+			return (c => d)(h);
+		},
+		e > (f, g)
+	);
+	fn(
+		a < b,
+		() => {
+			return (c): T => d;
+		},
+		e > (f, g)
+	);
+	fn(
+		a < b,
+		() => {
+			x: c => d;
+		},
+		e > (f, g)
+	);
+	fn(
+		a < b,
+		() => {
+			x: [c => d];
+		},
+		e > (f, g)
+	);
+	fn(
+		a < b,
+		() => {
+			x: () => {
+				y: c => d;
+			};
+		},
+		e > (f, g)
+	);
+	fn(
+		a < b,
+		() => {
+			x: (c).d;
+		},
+		e > (f, g)
+	);
+	fn(
+		a < b,
+		() => {
+			x: [(c.d).e];
+		},
+		e > (f, g)
+	);
+	fn(
+		a < b,
+		() => {
+			x: `${(c).d}`;
+		},
+		e > (f, g)
+	);
+	fn(
+		a < b,
+		() => {
+			x: h | (c).d;
+		},
+		e > (f, g)
+	);
+	fn(
+		a < b,
+		() => {
+			x: (c | d).e;
+		},
+		e > (f, g)
+	);
 	// The comparison at the end of an operand, and two of them
 	fn(
 		k || a < b,

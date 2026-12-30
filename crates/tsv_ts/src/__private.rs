@@ -25,7 +25,7 @@ pub use crate::imports::{collect_imports, parse_imports_into};
 #[cfg(feature = "json")]
 pub use crate::imports::{write_imports_json, write_imports_json_string};
 pub use crate::parser::{PartialLevel, TopLevelAs};
-pub use crate::strip::strip_into;
+pub use crate::strip::{strip_into, strip_js_module};
 
 /// The per-document environment shared by every formatting entry point: the
 /// source the AST's spans index into, the comment buffer, the view its tree resolves

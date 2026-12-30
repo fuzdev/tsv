@@ -13,12 +13,17 @@ checkpoint and, where the type grammar stops past that separator, rewinds and re
 **refused where the printer's own rewrite of the abandoned tokens could complete the
 list**, which is read off where the type grammar stopped:
 
-- **at a `=>` past another** — inside an arrow function's block body, which the type
-  grammar read as a function type returning a type literal, and where the printer pairs a
-  lone parameter as its style decides: `fn(a < b, () => { x: y => y }, f > (g, h))` would
-  print `x: (y) => y`, a type literal's member (pinned in the test, not here). An arrow
-  function passed to a call there is no refusal
-  ([relational_sibling_arrow_body_pair](../relational_sibling_arrow_body_pair_prettier_divergence/));
+- **at a `=>` past another, right behind a `)`** — inside an arrow function's block body,
+  which the type grammar read as a function type returning a type literal. tsc takes a `=>`
+  behind a signature's parameters for a mistyped `:` and reads on: it reads this line as two
+  comparisons, and rejects the same one with `k();` for `h.k();`. At any other `=>` in a body
+  the line is two comparisons to tsv too, as the pair the printer puts around the first ends
+  the list ahead of the body
+  ([relational_sibling_arrow_body_pair](../relational_sibling_arrow_body_pair_prettier_divergence/)).
+  There, and at the `.` below, three bodies are still refused: one with a `>` that may not be the
+  list's own ahead of it, one with a format-ignore directive ahead of the first comparison in
+  the module item or of the second past the body, as frozen text takes no pair, and one in a list inside another `<`'s (pinned in the test, not
+  here);
 - **at a `<` right behind a `)`** — a paren shell the printer strips, where the name left
   bare takes the list behind it: `(c) < d >> (e, f)` prints as `c < d >> (e, f)`, a nested
   list closed with the outer one. A pair ahead of any other token is no refusal
@@ -30,7 +35,8 @@ list**, which is read off where the type grammar stopped:
   comparisons it keeps the pair around a member's object
   ([relational_sibling_value_tail_member_shell](../relational_sibling_value_tail_member_shell_prettier_divergence/)),
   but not in an arrow function's block body, where `x: (c).d` prints as `x: c.d`, a type
-  literal's member, nor where a type-cast comment ahead of it would make the pair a cast. And
+  literal's member, and which is refused in those three bodies alone, nor where a type-cast
+  comment ahead of it would make the pair a cast. And
   behind a `<<` with a name alone for its right operand (`fn(a << b, (c) < d, (e).f > (g, h))`)
   the printed line can be one tsc rejects. A
   `)` that closes a call is no shell (`fn(a < b, () => { g(h).k(); }, e > (f, g))` is two
@@ -43,8 +49,8 @@ Each rewritten line is one every parser reads as another program, so the rejecti
 loud where the alternative is silent. It is also wider than the hazard: it asks where
 the list stopped, and never whether the rewritten tokens would in fact reach the `>` or,
 that `<<` aside, whether the printer strips this pair, so
-`fn(a < b, () => { x: (c | d).e; }, f > (g, h))` is rejected with the rest. A list that stops
-at the first `=>` it meets is no refusal: between the two comparisons the printer keeps an
+`fn(a < b, (h /** @type {T} */), (c | d).e, f > (g, h))` is rejected with the rest. A list that
+stops at the first `=>` it meets is no refusal: between the two comparisons the printer keeps an
 arrow function's lone parameter written bare, so
 `fn(a < b, c => c > (d - e) * 2)` prints as written
 ([relational_region_arrow_param_pair](../relational_region_arrow_param_pair_prettier_divergence/)).

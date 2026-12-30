@@ -192,6 +192,14 @@ fn strip_one_shot(source: &str, goal: Option<crate::Goal>) -> Result<Stripped, S
     })
 }
 
+/// The strip of a JS module read as JS ([`Dialect::Js`](crate::dialect::Dialect::Js)), where
+/// a `<` behind an operand is a comparison. TypeScript that parse still takes is blanked or
+/// refused as [`strip`] does, so text the strip made of TypeScript comes back unchanged.
+pub fn strip_js_module(source: &str) -> Result<Stripped, StripError> {
+    let parsed = crate::__private::parse_js_module(source).map_err(StripError::Parse)?;
+    strip_program(source, &parsed.program, parsed.stores.view(), Vec::new()).1
+}
+
 /// [`strip`] and [`parse_imports`](crate::parse_imports()) in one parse and one walk: the
 /// JS, and the import records of the source it was stripped from.
 ///

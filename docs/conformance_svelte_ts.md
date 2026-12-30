@@ -1044,19 +1044,30 @@ tokens between the `<` and the `>` print as written, so a tail that is no list i
 source is none in the output. The printer's rewrites are the exception, and the ones
 refused are those that can be read off where the type grammar stopped:
 
-- **at a `=>` past another** — inside an arrow function's block body, which the type
-  grammar read as a function type returning a type literal, and where the printer pairs a
-  lone parameter or a conditional body as its style decides
-  (`fn(a < b, () => { x: y => y }, f > (g, h))` would print `x: (y) => y`, a type literal's
-  member). Outside such a body the printer keeps each arrow's spelling, so
-  `useMemo(lo < hi, () => v => v > (lo + hi) / 2)` is two comparisons. So is a line whose body
-  passes the arrow to a call (`fn(a < b, () => { g(c => d); }, e > (f, g))`,
-  [relational_sibling_arrow_body_pair](../tests/fixtures/typescript/expressions/binary/relational_sibling_arrow_body_pair_prettier_divergence/)):
-  it prints `g((c) => d)`, and no parameter list of a type literal's method holds the inner
-  `(`. An arrow behind a conditional's `?` (`{ g ? (c) => d : h; }`) is none either: its
-  parameters read as an optional method's, and no `=>` follows a signature's.
-  Behind a keyword the pair is a grouping, which strips, so `return (c => d)` in a body is still
-  refused;
+- **at a `=>` past another, right behind a `)`** — inside an arrow function's block body, which
+  the type grammar read as a function type returning a type literal. tsc takes a `=>` behind a
+  signature's parameters for a mistyped `:` and reads on, so what follows decides whether it
+  reads two comparisons or rejects the line: it rejects
+  `fn(a < b, () => { return () => { k(); }; }, e > (f, g))`, and reads the same line around
+  `h.k();`, which tsv refuses with it. At any other `=>` there tsc gives the list up, and so
+  does tsv, whatever the printer does to the body's arrows: the pair it puts around the
+  comparison ends the list ahead of them
+  (`fn(a < b, () => { return (c => d); }, e > (f, g))` prints
+  `fn((a < b), () => { return (c) => d; }, e > (f, g))`,
+  [relational_sibling_arrow_body_pair](../tests/fixtures/typescript/expressions/binary/relational_sibling_arrow_body_pair_prettier_divergence/)).
+  Three such bodies are refused still, at a `=>` or at the `.` below. One with a `>` that may
+  not be the list's own ahead of it, in the body or in another bracket, or behind another `<` or
+  a `/` among the elements that follow: no pair may print, and tsc can close the
+  list on a call's (`fn(a < b, () => { x: (c).d; g(h<i, j>(k)); }, e > (l))`). One with a
+  format-ignore directive ahead of the `<` in the same module item, or between the body and the
+  `>`: the frozen text takes no pair, and keeps one the printer strips elsewhere. And one in a
+  list inside another `<`'s, which tsc may read on through both. A line whose body
+  passes the arrow to a call (`fn(a < b, () => { g(c => d); }, e > (f, g))`) is two comparisons
+  wherever it stands: it prints `g((c) => d)`, and no parameter list of a type literal's method
+  holds the inner `(`. Nor is an arrow behind a conditional's `?` (`{ g ? (c) => d : h; }`) refused:
+  its parameters read as an optional method's, which no `=>` follows.
+  Outside such a body the printer keeps each arrow's spelling, so
+  `useMemo(lo < hi, () => v => v > (lo + hi) / 2)` is two comparisons;
 - **at a `<` right behind a `)`** — a paren shell the printer strips, where the name left
   bare takes the list behind it (`(c) < d >> (e, f)` prints as a nested list closed with the
   outer one). With the `.` below, that is all a name continues with where a parenthesized
@@ -1073,8 +1084,9 @@ refused are those that can be read off where the type grammar stopped:
   (`check(lo < hi, (x).y, max > (lo + hi) / 2)` prints as written,
   [relational_sibling_value_tail_member_shell](../tests/fixtures/typescript/expressions/binary/relational_sibling_value_tail_member_shell_prettier_divergence/)),
   with three exceptions. Its walk stops at a function's body, so inside an arrow function's
-  block, which the type grammar reads as a type literal, the pair strips:
-  `fn(a < b, () => { x: (c).d; }, e > (f, g))` would print the member `x: c.d`. And a pair a
+  block, which the type grammar reads as a type literal, the pair strips, and `x: (c).d` prints
+  the member `x: c.d`: refused in the three bodies above, and two comparisons in any other,
+  where the pair around `a < b` ends the list. And a pair a
   type-cast comment would print in front of strips, so one is refused behind any such comment
   in the same module item (`fn(a < b, (h /** @type {T} */), (c).d, e > (f, g))`), unless the
   comment is directly ahead of the pair and makes it a cast, or the expression it leads was

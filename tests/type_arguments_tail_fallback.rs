@@ -428,17 +428,38 @@ fn a_failure_in_the_first_argument_stays_the_lists_own() {
 #[test]
 fn a_tail_the_printer_would_complete_stays_rejected() {
     for source in [
-        // The list stopped at a `=>` past another: the earlier one a function type's and
-        // the braces a type literal, inside a block body the printer pairs as its style
-        // decides.
-        "fn(a < b, () => { x: y => y }, f > (g, h));",
+        // The list stopped inside an arrow function's block body, at a `=>` right behind a
+        // `)`: tsc reads some of these as a list, and rejects them.
         "fn(a < b, () => { return (c) => c ? d : e }, f > (g, h));",
-        "fn(a < b, () => { return (c => d); }, e > (f, g));",
-        "fn(a < b, () => { throw (c => d); }, e > (f, g));",
-        "fn(a < b, () => { x: () => { y: c => d; }; }, e > (f, g));",
-        "fn(a < b, () => { g(h); x: c => d; }, e > (f, g));",
-        // (a signature's return type, which the pair would make a function type)
-        "fn(a < b, () => { g ? (c) : d => e; }, e > (f, g));",
+        "fn(a < b, () => { return () => { h.k(); }; }, e > (f, g));",
+        "fn(a < b, () => { return (c) => d; }, e > (f, g));",
+        "fn(a < b, () => { (c) => d; }, e > (f, g));",
+        "fn(a < b, () => { async (c) => d; }, e > (f, g));",
+        // Or anywhere there, ahead of a `>` that is not the list's own: in the body, a later
+        // body, a bracket, a template.
+        "fn(a < b, () => { return (c => d); g(h<i, j>(k)); }, e > (l));",
+        "fn(a < b, () => { x: (c).d; g(h<i, j>(k)); }, e > (l));",
+        "fn(a < b, () => { return (c => c > d); }, e > (f, g));",
+        "fn(a < b, () => { return (c => d); }, () => { g(h<i, j>(k)); }, e > (l));",
+        "fn(a < b, () => { return (c => d); }, [h > i], e > (f, g));",
+        "fn(a < b, () => { return (c => d); }, `${h > i}`, e > (f, g));",
+        "fn(a < b, `${() => { x: (c).d; h > i; }}`, e > (f, g));",
+        // Or ahead of one another `<` may own, or a regex may hold: type parameters, an
+        // instantiation.
+        "fn(a < b, () => { return (c => d); }, <T,>() => { g(h<i, j>(k)); }, e >\nl);",
+        "fn(a < b, () => { x: (c).d; }, h<T>, () => { g(h<i, j>(k)); }, e >\nl);",
+        "fn(a < b, () => { return (c => d); }, />/, e >\nl);",
+        // Or behind a format-ignore directive, whose text takes no pair.
+        "fn(\n\t// prettier-ignore\n\tk && a < b, () => { return (c => d); }, e > (f, g));",
+        "fn(\n\t// format-ignore\n\tk = a < b, () => { x: (c).d; }, e > (f, g));",
+        // (one ahead of the list's `>`, which keeps the pair the printer would strip)
+        "fn(a < b, () => { return (c => d); },\n\t// prettier-ignore\n\te > (h));",
+        "fn(a < b, () => { x: (c).d; },\n\t/* format-ignore */\n\te >\nh);",
+        // Or inside a list of another `<`, which tsc may read on through this one.
+        "fn(k < l, () => { h(m < n, () => { return (c => d); }, e > /r/); }, e > (f, g));",
+        "fn(k < l, () => { m < n, () => { return (c => d); }, e > /r/; }, e > (f, g));",
+        "fn(k < l, [m < n, () => { x: (c).d; }, e > (f, g)], e > (f, g));",
+        "fn(k < l, { m: h(a < b, () => { return (c => d); }, e > /f/) }, e > (f, g));",
         // The list stopped at a `<` right behind a `)`: the shell is stripped, and the name
         // it leaves takes the list behind it.
         "fn(a < b, (c) < d >> (e, f));",
@@ -446,21 +467,6 @@ fn a_tail_the_printer_would_complete_stays_rejected() {
         // (stripped, its `&` in a bracket)
         "fn(a < b, (c[d & e]) << f, g >>> (h, i));",
         "fn(a < b, c\n\t<< d, e >>> (f, g));",
-        // The list stopped at a `.` right behind a shell, inside a block body, where the
-        // printer strips the pair it keeps elsewhere: the label's `c.d` is a type.
-        "fn(a < b, () => { x: (c).d; }, e > (f, g));",
-        "fn(a < b, () => /* k */ { x: (c.d).e; }, f > (g, h));",
-        "fn(a < b, () => { x: [(c).d]; }, e > (f, g));",
-        "fn(a < b, () => { x: `${(c).d}`; }, e > (f, g));",
-        "fn(a < b, () => { x: g[(c).d]; }, e > (f, g));",
-        "fn(a < b, () => { x: h | (c).d; }, e > (f, g));",
-        "fn(a < b, () => { x: () => (c).d; }, e > (f, g));",
-        "fn(a < b, () => { x: () => { y: (c).d; }; }, e > (f, g));",
-        "fn(a < b, () => `${() => { x: (c).d; }}`, e > (f, g));",
-        // (wider than the hazard: a pair the printer keeps)
-        "fn(a < b, () => { x: (c | d).e; }, f > (g, h));",
-        // (and one the printer moves onto the number, `(5)[0].d`)
-        "fn(a < b, () => { x: (5[0]).d; }, e > (f, g));",
         // The list stopped at a `.` right behind a shell a type-cast comment stands ahead of,
         // which the printer strips where the comment would print in front of it.
         "fn(a < b, (h /** @type {T} */), (c).d, e > (f, g));",
@@ -786,6 +792,137 @@ fn an_arrow_passed_to_a_call_in_a_block_body_is_not_refused() {
             &format!("fn(\n\t(a < b),\n\t() => {{\n\t\t{printed}\n\t}},\n\te > (f, g)\n);"),
         );
     }
+}
+
+/// In an arrow function's block body the printer pairs an arrow's lone parameter, strips the
+/// pair around an arrow and the one around a label's member, and each leaves a line a type
+/// literal's member could be. The pair it puts around the comparison ends the list ahead of it.
+#[test]
+fn a_body_the_comparisons_pair_stands_ahead_of_is_not_refused() {
+    for (body, printed) in [
+        // A stop at a `=>`
+        ("c => d;", "(c) => d;"),
+        ("(c => d);", "(c) => d;"),
+        ("(c => d)(h);", "((c) => d)(h);"),
+        ("return (c => d);", "return (c) => d;"),
+        ("throw (c => d);", "throw (c) => d;"),
+        ("return (async c => d);", "return async (c) => d;"),
+        ("return (c => d) as T;", "return ((c) => d) as T;"),
+        (
+            "return (c => { return (d => h); });",
+            "return (c) => {\n\t\t\treturn (d) => h;\n\t\t};",
+        ),
+        // (behind a `)` only as far as the return type)
+        ("return (c): T => d;", "return (c): T => d;"),
+        ("g ? (c) : d => e;", "g ? c : (d) => e;"),
+        ("x: y => y", "x: (y) => y;"),
+        ("x: [c => d];", "x: [(c) => d];"),
+        ("x: `${c => d}`;", "x: `${(c) => d}`;"),
+        (
+            "x: () => { y: c => d; };",
+            "x: () => {\n\t\t\ty: (c) => d;\n\t\t};",
+        ),
+        ("g(h); x: c => d;", "g(h);\n\t\tx: (c) => d;"),
+        ("if (h) return (c => d);", "if (h) return (c) => d;"),
+        // Text that only spells a `>`
+        ("return (c => '>'); // >\n", "return (c) => '>'; // >"),
+        // One at the `.` behind a pair
+        ("x: (c).d;", "x: c.d;"),
+        ("x: (c.d).e;", "x: c.d.e;"),
+        ("x: [(c).d];", "x: [c.d];"),
+        ("x: `${(c).d}`;", "x: `${c.d}`;"),
+        ("x: g[(c).d];", "x: g[c.d];"),
+        ("x: h | (c).d;", "x: h | c.d;"),
+        ("x: () => (c).d;", "x: () => c.d;"),
+        (
+            "x: () => { y: (c).d; };",
+            "x: () => {\n\t\t\ty: c.d;\n\t\t};",
+        ),
+        ("x: (c | d).e;", "x: (c | d).e;"),
+        ("x: (5[0]).d;", "x: (5)[0].d;"),
+        // (with a type-cast comment ahead of it, which refuses outside a body)
+        (
+            "/** @type {T} */ h; x: (c).d;",
+            "/** @type {T} */ h;\n\t\tx: c.d;",
+        ),
+    ] {
+        assert_two_comparisons(
+            &format!("fn(a < b, () => {{ {body} }}, e > (f, g));"),
+            &format!("fn(\n\t(a < b),\n\t() => {{\n\t\t{printed}\n\t}},\n\te > (f, g)\n);"),
+        );
+    }
+    for (source, printed) in [
+        // Bare where no `>` commits the list, in the source's print or the output's
+        (
+            "fn(a < b, () => { return (c => d); }, e > (h));",
+            "fn(\n\ta < b,\n\t() => {\n\t\treturn (c) => d;\n\t},\n\te > h\n);",
+        ),
+        (
+            "fn(a < b, () => { x: (c).d; }, e >\nh);",
+            "fn(\n\ta < b,\n\t() => {\n\t\tx: c.d;\n\t},\n\te > h\n);",
+        ),
+        // A directive ahead of another statement's list, and one behind the comparison
+        (
+            "// prettier-ignore\nlet  k;\nfn(a < b, () => { return (c => d); }, e > (f, g));",
+            "// prettier-ignore\nlet  k;\nfn(\n\t(a < b),\n\t() => {\n\t\treturn (c) => d;\n\t},\n\te > (f, g)\n);",
+        ),
+        (
+            "fn(\n\ta < b,\n\t// prettier-ignore\n\t() => { return (c => d); },\n\te > (f, g)\n);",
+            "fn(\n\t(a < b),\n\t// prettier-ignore\n\t() => { return (c => d); },\n\te > (f, g)\n);",
+        ),
+    ] {
+        assert_two_comparisons(source, printed);
+    }
+    // A `>` ahead of the stop is a template's text or some list's of its own.
+    assert_eq!(
+        stable("fn(a < `>`, () => { return (c => d); }, e > (f, g));"),
+        "fn(\n\t(a < `>`),\n\t() => {\n\t\treturn (c) => d;\n\t},\n\te > (f, g)\n);"
+    );
+    assert_eq!(
+        stable("fn(a < b, (k: A<T>) => { return (c => d); }, e > (f, g));"),
+        "fn(\n\t(a < b),\n\t(k: A<T>) => {\n\t\treturn (c) => d;\n\t},\n\te > (f, g)\n);"
+    );
+    // Two names behind the `>` are operators to tsc, so the list may commit there.
+    for close in ["as", "satisfies", "as.k"] {
+        assert_eq!(
+            stable(&format!("fn(a < b, () => {{ x: (c).d; }}, e > {close});")),
+            format!("fn(\n\t(a < b),\n\t() => {{\n\t\tx: c.d;\n\t}},\n\te > {close}\n);")
+        );
+    }
+    // A `<=` opens nothing, and what a bracket behind the stop holds is no element of the list.
+    assert_eq!(
+        stable("fn(a < b, () => { return (c => d); }, k <= l, e > (f, g));"),
+        "fn(\n\t(a < b),\n\t() => {\n\t\treturn (c) => d;\n\t},\n\tk <= l,\n\te > (f, g)\n);"
+    );
+    assert_eq!(
+        stable("fn(a < b, () => { return (c => d); s < t; k / 2; }, e > (f, g));"),
+        "fn(\n\t(a < b),\n\t() => {\n\t\treturn (c) => d;\n\t\ts < t;\n\t\tk / 2;\n\t},\n\te > (f, g)\n);"
+    );
+    assert_eq!(
+        stable(
+            "fn(a < b, () => { return (c => d); }, () => {\n// prettier-ignore\nx  = 1;\n}, e > (f, g));"
+        ),
+        "fn(\n\t(a < b),\n\t() => {\n\t\treturn (c) => d;\n\t},\n\t() => {\n\t\t// prettier-ignore\n\t\tx  = 1;\n\t},\n\te > (f, g)\n);"
+    );
+    // Both comparisons ahead of the body take a pair, one of a `<<` included.
+    assert_eq!(
+        stable("fn(a << b, c < d, () => { x: (c).d; }, e > (f, g));"),
+        "fn(\n\t(a << b),\n\t(c < d),\n\t() => {\n\t\tx: c.d;\n\t},\n\te > (f, g)\n);"
+    );
+}
+
+/// In a Svelte document the directive and the list stand at offsets of the document, not of the
+/// expression.
+#[test]
+fn a_directive_ahead_of_a_list_deep_in_a_document_refuses_it() {
+    let text = "some text ahead of the expression\n".repeat(4);
+    let document = |directive: &str| {
+        format!(
+            "<script lang=\"ts\"></script>\n<p>\n{text}</p>\n{{fn(\n{directive}k && a < b, () => {{ x: (c).d; }}, e > (f, g))}}\n"
+        )
+    };
+    assert!(tsv_svelte::format(&document("")).is_ok());
+    assert!(tsv_svelte::format(&document("// prettier-ignore\n")).is_err());
 }
 
 /// A `<<` behind a pair the printer keeps ahead of it opens no list in the source or in the

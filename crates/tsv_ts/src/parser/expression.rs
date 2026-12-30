@@ -29,7 +29,7 @@ use super::scan::{
     skip_whitespace, skip_whitespace_and_comments,
 };
 use super::{
-    CastCommentScan, Checkpoint, ExprRet, GroupingParen, LINK_ASSERTION, LINK_NON_NULL,
+    Checkpoint, ExprRet, GroupingParen, ItemCommentScan, LINK_ASSERTION, LINK_NON_NULL,
     LINK_OPERATOR, LINK_REENTRY, LINK_SUBSCRIPT, LINK_TAG, Parser, RootEnd,
 };
 
@@ -2762,7 +2762,10 @@ impl<'a> Parser<'a> {
             Err(error)
                 if error.is_goal_gated()
                     || error.kind() == tsv_lang::ErrorKind::TooDeep
-                    || self.printed_tail_could_complete_type_arguments(lt) =>
+                    || self.printed_tail_could_complete_type_arguments(
+                        lt,
+                        checkpoint.grouping_depth,
+                    ) =>
             {
                 Err(error)
             }
@@ -2832,18 +2835,22 @@ impl<'a> Parser<'a> {
     /// the exception, and the ones refused are those that can be read off where the
     /// type grammar stopped:
     ///
-    /// - **at a `=>` past another** — an arrow function's lone parameter or conditional
-    ///   body inside an arrow function's block body: the type grammar read the earlier
-    ///   `=>` as a function type's and the braces as a type literal, and inside a body
-    ///   the printer's region rules do not reach, its style pairs both (`(c) => c` is a
-    ///   function type, `return (c)` a method signature). So only a stop inside such a body
-    ///   refuses ([`Parser::arrow_block_open_since`]): outside one the printer keeps each
-    ///   arrow's spelling. Nor does an arrow passed to a call there (`{ g(c => d); }`): the
-    ///   type grammar read the arguments as a method signature's parameters, and the pair the
-    ///   printer adds puts a `(` where a parameter stands, which ends that list too
-    ///   ([`Parser::call_arguments_stop`]). Nor does one behind a conditional's `?`
-    ///   (`{ g ? (c) => d : h; }`): the type grammar read its parameters as an optional
-    ///   method's, which no `=>` follows;
+    /// - **at a `=>` past another** — inside an arrow function's block body: the type grammar
+    ///   read the earlier `=>` as a function type's and the braces as a type literal, and the
+    ///   printer's region rules do not reach the body's statements, so its style pairs a lone
+    ///   parameter there (`x: (c) => d`, a member) and strips the pair around an arrow
+    ///   (`return (c) => d`, a method signature to tsc). Outside such a body
+    ///   ([`Parser::arrow_block_open_since`]) the printer keeps each arrow's spelling, and no
+    ///   stop refuses. Inside one, none does where the comparison is sure to print in a pair
+    ///   that ends the list ahead of the body ([`Parser::body_pair_ends_list`]), but for a `=>`
+    ///   right behind a `)`: tsc takes one behind a signature's parameters
+    ///   (`{ return (c) => d; }`) for a mistyped `:` and reads on, so whether it reads the
+    ///   source as comparisons at all hangs on what follows. Nor does an arrow passed to a call
+    ///   (`{ g(c => d); }`): the type grammar read the arguments as a method signature's
+    ///   parameters, and the pair the printer adds puts a `(` where a parameter stands, which
+    ///   ends that list too ([`Parser::call_arguments_stop`]). Nor does one behind a
+    ///   conditional's `?` (`{ g ? (c) => d : h; }`): the type grammar read its parameters as
+    ///   an optional method's, which no `=>` follows;
     /// - **at a `<` right behind a `)`** — a paren shell, which the printer strips where it
     ///   is redundant, leaving a name that takes the list the parenthesized type could not:
     ///   `(c) < d >> (e)` prints as a nested list closed with the outer one. With the `.`
@@ -2859,8 +2866,9 @@ impl<'a> Parser<'a> {
     ///   (`Printer::mark_region_source_pairs`), which ends the printed list where the
     ///   source's ended, but for three places. Its walk stops at a function's body, and an
     ///   arrow function's block is one the type grammar enters, as a type literal: a
-    ///   labelled `x: (c).d` there prints as the member `x: c.d`
-    ///   ([`Parser::arrow_block_open_since`]). And a pair a type-cast comment would print in
+    ///   labelled `x: (c).d` there prints as the member `x: c.d`, which refuses unless the
+    ///   comparison's own pair ends the list ahead of the body
+    ///   ([`Parser::body_pair_ends_list`]). And a pair a type-cast comment would print in
     ///   front of strips ([`Parser::cast_comment_may_strip_shell`]). And behind a `<<` that
     ///   leads a name alone (`fn(a << b, c < d, (e).f > (g, h))`) tsc reads the name, and
     ///   those behind it, as the type parameters of a function type, so a pair the printer
@@ -2873,7 +2881,8 @@ impl<'a> Parser<'a> {
     ///
     /// It asks where the list stopped, and never whether the rewritten tokens would
     /// reach the `>` or, that `<<` aside, whether the printer strips this pair, so it also
-    /// refuses tails no rewrite completes (`fn(a < b, () => { x: (c | d).e; }, f > (g, h))`).
+    /// refuses tails no rewrite completes
+    /// (`fn(a < b, (h /** @type {T} */), (c | d).e, f > (g, h))`).
     /// That errs toward the loud answer: a rejection the author can write around, against a
     /// second program printed in silence.
     ///
@@ -2884,8 +2893,9 @@ impl<'a> Parser<'a> {
     /// call's), and the pair around an arrow function's bare lone parameter, a function
     /// type's spelling (`fn(a < b, c => c > (d, e))`, which stops at its first `=>`).
     /// Inside the region the printer keeps both as the author wrote them
-    /// (`Printer::mark_region_source_pairs`). `lt` is the list's `<`.
-    fn printed_tail_could_complete_type_arguments(&mut self, lt: u32) -> bool {
+    /// (`Printer::mark_region_source_pairs`). `lt` is the list's `<`, and `depth` the grouping
+    /// depth it stands at.
+    fn printed_tail_could_complete_type_arguments(&mut self, lt: u32, depth: u32) -> bool {
         // whether the token before the one the list stopped at is a `)`
         let behind_paren = || {
             self.prev_end
@@ -2895,7 +2905,9 @@ impl<'a> Parser<'a> {
         };
         match self.current_kind() {
             TokenKind::Arrow => {
-                self.call_arguments_stop != self.current.start && self.arrow_block_open_since(lt)
+                self.call_arguments_stop != self.current.start
+                    && self.arrow_block_open_since(lt)
+                    && (behind_paren() || !self.body_pair_ends_list(lt, depth))
             }
             TokenKind::BracketOpen => self.had_line_terminator,
             TokenKind::LessThan => self.had_line_terminator || behind_paren(),
@@ -2906,12 +2918,101 @@ impl<'a> Parser<'a> {
             TokenKind::Dot => {
                 self.type_shell.end as usize == self.prev_token_end()
                     && !self.type_shell_holds_number()
-                    && (self.behind_named_shift(lt)
-                        || self.arrow_block_open_since(lt)
-                        || self.cast_comment_may_strip_shell(lt))
+                    && if self.arrow_block_open_since(lt) {
+                        !self.body_pair_ends_list(lt, depth)
+                    } else {
+                        self.behind_named_shift(lt) || self.cast_comment_may_strip_shell(lt)
+                    }
             }
             _ => false,
         }
+    }
+
+    /// Whether the list opening at `lt`, which stopped in an arrow function's block body, ends
+    /// at its own comparison in the output, whatever the body prints: the printer puts a pair
+    /// around each comparison left open ahead of such a body
+    /// (`Printer::pair_comparisons_ahead_of_body`) where a later `>` may commit the list, and
+    /// where none may the list is lost at that `>`. Three places are left to the refusal:
+    ///
+    /// - **the next `>` stands in the body, or in another bracket or behind another `<` or a `/`
+    ///   ahead of the list's own**:
+    ///   the printer's rule asks about a sibling's `>` alone, and tsc's recovering parse can
+    ///   close the list on one inside a call of the body
+    ///   (`fn(a < b, () => { x: (c).d; g(h<i, j>(k)); }, e > l)`);
+    /// - **a format-ignore directive stands ahead of the `<`, or of that `>` past the body**: the
+    ///   text it freezes may hold the comparison, and takes no pair (`// prettier-ignore` ahead of
+    ///   `k && a < b`), or the `>`, and keeps a pair behind it that the printer's rule takes for
+    ///   stripped (`e > (h)`);
+    /// - **another `<` region is open around the list**: tsc may read the outer list on through
+    ///   this one, and reject the source.
+    ///
+    /// Each is asked of the source, so lists that would print and read back well are refused
+    /// with them.
+    fn body_pair_ends_list(&mut self, lt: u32, depth: u32) -> bool {
+        !self.lt_region_encloses(depth) && self.next_close_is_the_lists(lt) && {
+            let before = lt + self.base_offset as u32;
+            self.ignore_directives =
+                self.read_item_comments(self.ignore_directives, before, |start, end| {
+                    self.first_comment(start, end, |c| {
+                        tsv_lang::is_format_ignore_directive(self.comment_content(c))
+                    })
+                });
+            self.ignore_directives
+                .first
+                .is_none_or(|first| first >= before)
+        }
+    }
+
+    /// Whether the first `>` at or past the current token, a `=>`'s aside, stands in no bracket
+    /// opened since the `<` at `lt`, and behind neither another `<` there, which it may close
+    /// instead (`<T,>() => {}`), nor a `/`, whose regex may hold it (`/>/`), nor a format-ignore
+    /// directive. One in a template's text or its interpolations is in a bracket.
+    fn next_close_is_the_lists(&self, lt: u32) -> bool {
+        let bytes = self.source.as_bytes();
+        let stop = self.current.start as usize;
+        let closes = |at: usize| bytes[at] == b'>' && bytes[at - 1] != b'=';
+        let mut pos = lt as usize;
+        let mut depth = 0u32;
+        while pos < bytes.len() {
+            if let Some(past) = skip_trivia_in_grammar(bytes, pos, bytes.len()) {
+                if bytes[pos] == b'`' && (pos.max(stop)..past).any(closes) {
+                    return false;
+                }
+                if pos >= stop && depth == 0 && self.is_format_ignore_directive_at(pos, past) {
+                    return false;
+                }
+                pos = past;
+                continue;
+            }
+            match bytes[pos] {
+                b'(' | b'[' | b'{' => depth += 1,
+                b')' | b']' | b'}' => {
+                    let Some(outer) = depth.checked_sub(1) else {
+                        return false;
+                    };
+                    depth = outer;
+                }
+                b'>' if pos >= stop && closes(pos) => return depth == 0,
+                b'<' if pos >= stop && depth == 0 && bytes.get(pos + 1) != Some(&b'=') => {
+                    return false;
+                }
+                b'/' if depth == 0 => return false,
+                _ => {}
+            }
+            pos += 1;
+        }
+        false
+    }
+
+    /// Whether the comment, string or template in `start..end` of the source is a format-ignore
+    /// directive.
+    fn is_format_ignore_directive_at(&self, start: usize, end: usize) -> bool {
+        let text = &self.source[start..end];
+        let content = text.strip_prefix("//").or_else(|| {
+            text.strip_prefix("/*")
+                .and_then(|text| text.strip_suffix("*/"))
+        });
+        content.is_some_and(tsv_lang::is_format_ignore_directive)
     }
 
     /// Whether the list opening at `lt` stands behind a `<<` that leads a name alone: an earlier
@@ -3001,16 +3102,29 @@ impl<'a> Parser<'a> {
             || self.first_cast_comment(lt, open, unowned).is_some()
     }
 
-    /// `scan` read on to `before`, or begun again where it ended ahead of the module item being
-    /// read: each comment is asked about once an item, however many ask.
+    /// [`Parser::read_item_comments`] for the type-cast comments that `counts`.
     fn read_cast_comments(
         &self,
-        scan: CastCommentScan,
+        scan: ItemCommentScan,
         before: u32,
         counts: impl Fn(&tsv_lang::Comment) -> bool,
-    ) -> CastCommentScan {
+    ) -> ItemCommentScan {
+        self.read_item_comments(scan, before, |start, end| {
+            self.first_cast_comment(start, end, counts)
+        })
+    }
+
+    /// `scan` read on to `before`, or begun again where it ended ahead of the module item being
+    /// read: each comment is asked about once an item, however many ask. `first` finds the first
+    /// comment of the scan's kind in a stretch.
+    fn read_item_comments(
+        &self,
+        scan: ItemCommentScan,
+        before: u32,
+        first: impl FnOnce(u32, u32) -> Option<u32>,
+    ) -> ItemCommentScan {
         let scan = if scan.end < self.module_item_start {
-            CastCommentScan {
+            ItemCommentScan {
                 end: self.module_item_start,
                 first: None,
             }
@@ -3020,11 +3134,9 @@ impl<'a> Parser<'a> {
         if before <= scan.end {
             return scan;
         }
-        CastCommentScan {
+        ItemCommentScan {
             end: before,
-            first: scan
-                .first
-                .or_else(|| self.first_cast_comment(scan.end, before, counts)),
+            first: scan.first.or_else(|| first(scan.end, before)),
         }
     }
 
@@ -3036,14 +3148,25 @@ impl<'a> Parser<'a> {
         end: u32,
         counts: impl Fn(&tsv_lang::Comment) -> bool,
     ) -> Option<u32> {
+        self.first_comment(start, end, |c| {
+            c.is_block && counts(c) && is_jsdoc_type_cast_comment(self.comment_content(c))
+        })
+    }
+
+    /// Where the first comment that `counts` begins in `start..end`, `end` at or ahead of the
+    /// current token.
+    fn first_comment(
+        &self,
+        start: u32,
+        end: u32,
+        counts: impl Fn(&tsv_lang::Comment) -> bool,
+    ) -> Option<u32> {
         self.comments()
             .iter()
             .rev()
             .skip_while(|c| c.span.start >= end)
             .take_while(|c| c.span.start >= start)
-            .filter(|c| {
-                c.is_block && counts(c) && is_jsdoc_type_cast_comment(self.comment_content(c))
-            })
+            .filter(|c| counts(c))
             .last()
             .map(|c| c.span.start)
     }

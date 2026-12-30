@@ -672,7 +672,10 @@ impl std::fmt::Display for IdempotenceFailure {
 /// both comparisons as tsv read the input, and re-read as TypeScript that is the generic
 /// call `a<b, c>(d)`, whose list the second strip blanks. The first output is the right one
 /// (ts-blank-space's and Node's bytes), so a re-strip whose every change is the blanking of
-/// such a list is not a failure ([`only_reread_type_arguments`]); any other change is.
+/// such a list is not a failure ([`only_reread_type_arguments`]); any other change is. Nor is
+/// a second strip that fails to parse such a pair, where the output read as JS strips to
+/// itself ([`strips_to_itself_as_js`]) and the first left no type-argument list of `input` in
+/// place ([`type_arguments_blanked`]): `f(a < b, () => { return (c)    => d; }, e > (g, h))`.
 pub fn idempotence_failure(
     input: &str,
     code: &str,
@@ -686,6 +689,11 @@ pub fn idempotence_failure(
         Err(payload) => Some(IdempotenceFailure::Panicked(caught_panic_report(
             payload.as_ref(),
         ))),
+        Ok(Err(tsv_ts::StripError::Parse(_)))
+            if strips_to_itself_as_js(code) && type_arguments_blanked(input, code) =>
+        {
+            None
+        }
         Ok(Err(e)) => Some(IdempotenceFailure::Fails(format!("{e:#}"))),
         Ok(Ok(again)) => {
             let again = again.code;
@@ -696,6 +704,22 @@ pub fn idempotence_failure(
             }
         }
     }
+}
+
+/// Whether `code` strips to itself read as a JS module, where a `<` opens no type-argument
+/// list. The JS parse takes a leftover annotation or modifier, and the strip then blanks or
+/// refuses it; a leftover type-argument list reads as comparisons, so it is no difference here.
+fn strips_to_itself_as_js(code: &str) -> bool {
+    tsv_ts::__private::strip_js_module(code).is_ok_and(|stripped| stripped.code == code)
+}
+
+/// Whether `code`, the strip of `input`, holds none of the type-argument lists of `input` in
+/// place.
+fn type_arguments_blanked(input: &str, code: &str) -> bool {
+    let code: Vec<u16> = code.encode_utf16().collect();
+    type_argument_lists(input)
+        .into_iter()
+        .all(|(start, end)| end <= code.len() && code[start] != u16::from(b'<'))
 }
 
 /// Whether `again` — the strip of `code`, itself the strip of `input` — differs from
@@ -744,7 +768,8 @@ fn only_reread_type_arguments(input: &str, code: &str, again: &str) -> bool {
 ///   strip's code, `None` when it failed.
 /// - **Still a module.** The output strips again at the module goal to itself
 ///   ([`idempotence_failure`] at `Goal::Module`): a refusal or a parse error there is a
-///   break, so the JS a loader hands the engine parses at the goal it runs at.
+///   break, so the JS a loader hands the engine parses at the goal it runs at. Text that
+///   parses there as JS and not as TypeScript is no break, and its records are the JS parse's.
 /// - **The same imports.** The output's loading records — every static import, re-export
 ///   and `import()` but a type-only statement, read from the output at the module goal —
 ///   are the source's, in order, each starting where the source's does with the same
@@ -814,6 +839,13 @@ pub fn module_loader_violations(source: &str, unset: Option<&str>) -> (bool, Vec
     };
     match tsv_ts::parse_imports_with(&code, tsv_ts::ImportsOptions::new().goal(Goal::Module)) {
         Ok(kept) => broken.extend(kept_imports_difference(source, &code, &imports, &kept)),
+        Err(_) if strips_to_itself_as_js(&code) => {
+            if let Ok(js) = tsv_ts::__private::parse_js_module(&code) {
+                let kept =
+                    tsv_ts::__private::collect_imports(&[&js.program], js.stores.view(), &code);
+                broken.extend(kept_imports_difference(source, &code, &imports, &kept));
+            }
+        }
         Err(e) => broken.push(format!("the output's import parse fails: {e}")),
     }
     (true, broken)
@@ -1196,6 +1228,59 @@ mod tests {
         );
         assert!(only_reread_type_arguments(input, code, &again.code));
         assert_eq!(idempotence_failure(input, code, None), None);
+    }
+
+    /// The strip leaves a `=>` behind the parameters' `)`, where tsv reads no two comparisons in
+    /// TypeScript, and in JS always does.
+    #[test]
+    fn a_restrip_that_fails_on_js_alone_is_not_an_idempotence_failure() {
+        let input = "f(a < b, () => { return (c): T => d; }, e > (g, h));\n";
+        let code = "f(a < b, () => { return (c)    => d; }, e > (g, h));\n";
+        assert_eq!(tsv_ts::strip(input).expect("strips").code, code);
+        assert!(tsv_ts::strip(code).is_err());
+        assert_eq!(idempotence_failure(input, code, None), None);
+        assert_eq!(
+            module_loader_violations(input, Some(code)),
+            (true, Vec::new())
+        );
+        // TypeScript the first strip left in place is still a failure.
+        for leftover in [
+            "let x: T;",
+            "class C { private x; }",
+            "type T = 1;",
+            "enum E {}",
+        ] {
+            let left = format!("{leftover}\n{code}");
+            assert!(
+                matches!(
+                    idempotence_failure(input, &left, None),
+                    Some(IdempotenceFailure::Fails(_))
+                ),
+                "{leftover}"
+            );
+        }
+        for list in ["g<T>(x);", "g<T>`x`;", "new G<T, U>(x);"] {
+            assert!(
+                matches!(
+                    idempotence_failure(
+                        &format!("{list}\n{input}"),
+                        &format!("{list}\n{code}"),
+                        None
+                    ),
+                    Some(IdempotenceFailure::Fails(_))
+                ),
+                "{list}"
+            );
+        }
+        // The records are read from the JS, and are the source's.
+        let imports = "import 'x';\nimport('y');\n";
+        assert_eq!(
+            module_loader_violations(
+                &format!("{imports}{input}"),
+                Some(&format!("{imports}{code}"))
+            ),
+            (true, Vec::new())
+        );
     }
 
     /// Every other re-strip change still fails: a first strip that left an annotation in

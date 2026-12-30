@@ -11,13 +11,13 @@ Prettier: `fn(a < b, () => { return (x, y); }, e > (f, g))`, which its second pa
 
 The body's statements print by the rules they follow everywhere else, so the pair goes around the comparison instead, where it ends the list ahead of any body. It is there whatever the body holds, a body no rewrite touches (`const u = x;`) included, so an edit in the body never moves the line above it. `audit_signature.txt` pins prettier's second pass over its own output.
 
-The cells cover a pair the printer adds in the body, one it strips, a `;` it drops, bodies that end the list by themselves (`g(h).k()`, an arrow function passed to a call or behind a conditional's `?`), a comparison at the end of an operand, two comparisons, a template, a grouping and an operand that opens on a pair behind the `>`, and the body in an array's element, an object's value and an operand.
+The cells cover a pair the printer adds in the body, one it strips, a `;` it drops, bodies that end the list by themselves (`g(h).k()`, an arrow function passed to a call or behind a conditional's `?`), an arrow function no call takes and a label's member of a pair (`x: (c).d`), a comparison at the end of an operand, two comparisons, a template, a grouping and an operand that opens on a pair behind the `>`, and the body in an array's element, an object's value and an operand.
 
-No pair is added where no list commits: ahead of a name (`e > h`), past an arrow function passed to a call outside an array, and where the `>` stands in a call's arguments, as a type ends at a call's `(`.
+No pair is added where no list commits: ahead of a name (`e > h`) but `as` and `satisfies`, which tsc reads as operators there, past an arrow function passed to a call outside an array, and where the `>` stands in a call's arguments, as a type ends at a call's `(`.
 
 ## Variants
 
-`unformatted_ours_bare` writes every cell without the pair, with the body as an author would write it: bare arrow parameters, `return x, y`, `((x))` and `;x;`.
+`unformatted_ours_bare` writes every cell without the pair, with the body as an author would write it: bare arrow parameters, `return x, y`, `((x))`, `;x;` and `x: (c).d`.
 
 Where tsc's parser throws on the line without the pair: [relational_sibling_arrow_body_pair_rejected_output](../relational_sibling_arrow_body_pair_rejected_output_prettier_divergence/).
 

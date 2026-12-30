@@ -81,6 +81,15 @@ impl<'a> Parser<'a> {
         self.lt_regions.open_before(operand_start)
     }
 
+    /// Whether a `<` region is open around the current list, whose `<` stands at the grouping
+    /// depth `depth`: one of an enclosing bracket's, or one the body it stands in was written
+    /// inside ([`Parser::lt_regions_statement_base`]). A region of the list's own siblings
+    /// (`fn(a < b, c < d, …)`) is not.
+    pub(super) fn lt_region_encloses(&self, depth: u32) -> bool {
+        self.lt_regions_statement_base.len > 0
+            || self.lt_regions.len > 0 && self.lt_regions.open[0].floor < depth
+    }
+
     /// A statement or class member begins: the regions of whatever came before it in this
     /// body are dead ([`Parser::lt_regions_statement_base`]).
     #[inline]

@@ -16,6 +16,51 @@
 		},
 		e > (f, g)
 	);
+	// An arrow function that no call takes: its parameter takes a pair, and one around it goes
+	fn(
+		a < b,
+		() => {
+			(c) => d;
+		},
+		e > (f, g)
+	);
+	fn(
+		a < b,
+		() => {
+			(c) => d;
+		},
+		e > (f, g)
+	);
+	fn(
+		a < b,
+		() => {
+			return (c) => d;
+		},
+		e > (f, g)
+	);
+	fn(
+		a < b,
+		() => {
+			throw (c) => d;
+		},
+		e > (f, g)
+	);
+	fn(
+		a < b,
+		() => {
+			return (c) => (d) => h;
+		},
+		e > (f, g)
+	);
+	fn(
+		a < b,
+		() => {
+			x: {
+				return (c) => d;
+			}
+		},
+		e > (f, g)
+	);
 	// A `<<`
 	fn(
 		a << 1,
