@@ -13,11 +13,20 @@ Each `## Unreleased` section must be non-empty and carry a
 ## Unreleased
 <!-- bump: minor -->
 
+- **breaking** fix: both `tsv` CLIs read `.js`, `.mjs` and `.cjs` files as JS, where they read
+  TypeScript: `f(a < b, c > (d))` passes two comparisons, which formatting could rewrite into
+  something else. A call's type arguments are no JS, so `f<T>()` is an error there and `f<T>(x)`
+  reads as comparisons: name such a file `.ts`. Type annotations are still accepted
 - **breaking** fix: a Svelte component with no `lang="ts"` is read as JS wherever JS and TypeScript
   read the same text differently, as in Svelte: `f(a < b, c > (d))` passes two comparisons, which
   formatting could rewrite into something else. Type arguments that JS has no reading for
   (`new Map<string, number>;`) now reject there. A `<script>` whose own `lang` or `type` says
   TypeScript is still read as TypeScript
+- feat: `dialect: 'js' | 'ts'` names the language a TypeScript or JS source is read in, `'ts'` by
+  default: an option of the npm packages' `format_typescript`, `parse_typescript` and
+  `parse_imports_typescript`, `--dialect` in the CLIs' `format` (for `--content` and `--stdin`)
+  and `parse`, and in `tsv_ts` a `Dialect` that `FormatOptions`, `ImportsOptions` and
+  `JsonOptions` take
 - fix: formatting a Svelte component no longer changes which language Svelte reads it in, by
   reordering its sections or requoting a string that holds a `<script lang=…>`
 - fix: formatting keeps parentheses that carry meaning in more places, such as around a
