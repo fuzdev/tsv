@@ -5,7 +5,11 @@
 // - Width-aware wrapping for type arguments
 // - Return type annotations
 
-use super::helpers::{TypeParenRule, type_args_should_wrap_for_return_type, unwrap_parenthesized};
+use super::helpers::{
+    TypeParenRule, type_args_should_wrap_for_return_type, type_operator_operand_rule,
+    unwrap_parenthesized,
+};
+use super::union_intersection::union_member_parens;
 use super::{CommentSpacing, Printer, ShiftRescan, TrailingBlock, UnionValueDoc};
 use crate::ast::AstView;
 use crate::ast::{self, TSType};
@@ -15,6 +19,18 @@ use tsv_lang::Span;
 use tsv_lang::doc::DocBuf;
 use tsv_lang::doc::after_operator::hang_after_operator;
 use tsv_lang::doc::arena::DocId;
+
+/// The pair an arrow's return type keeps around the comment written last in it
+/// ([`Printer::arrow_tail_shell`]).
+#[derive(Clone, Copy)]
+pub(crate) struct ArrowTailShell {
+    /// The author's shell.
+    pub(super) span: Span,
+    /// Where the run the shell prints before its `)` opens: the end of the type's own text.
+    pub(super) run_start: u32,
+    /// Whether the type takes a pair of its own inside, which holds no comment.
+    pub(super) tight: bool,
+}
 
 /// Which pair, if any, an annotation's **position** requires around its type — over and
 /// above the parens the author wrote, which the type's own doc already prints.
@@ -593,167 +609,158 @@ impl<'a> Printer<'a> {
         )
     }
 
-    /// An arrow return type whose authored outer shell holds, in the stripped shells down
-    /// its inner's right spine, a comment that spans a line — a `//` or a multi-line
-    /// block. Every shell below the outer one strips, so the comment would print after the
-    /// type's last token, right before the arrow's `=>` (`ArrowParameters [no
-    /// LineTerminator here] =>`), where its line break ends the arrow head. The outer shell
-    /// is the bare spelling's own shell (`(a): (B | C /* x⏎ */) => 1`), so it is RETAINED
-    /// and claims the run ([`Printer::claimed_type_trailing_run`]), printing it before its
-    /// `)` exactly as that spelling does. The inner is built from its fully unwrapped type
-    /// under the outer shell's DEEP leading window, so a `//` glued to a stripped inner `(`
-    /// keeps the outer `(` line ([`Printer::build_open_paren_shell_doc`]).
+    /// The pair an arrow's return type keeps around a comment that spans a line — a `//` or a
+    /// multi-line block — written last in the type, or `None` when it owes none.
     ///
-    /// A type with no single-pair form — one a lone `(` would open a function type's
-    /// parameter list over (`(C /* x⏎ */) => 1`, [`type_has_paren_form`]) — keeps TWO
-    /// pairs: the type in a tight pair the printer adds, which holds no comment, inside the
-    /// retained outer shell, which prints every comment of the stripped shells, leading and
-    /// trailing, in source order (`(a): (⏎\t(C) /* x⏎\t */⏎) => 1`). No inner shell is
-    /// built there, so nothing else prints that region and no claim is taken. That arm also
-    /// takes a comment written only in the outer shell's own gap, which makes the
-    /// two-pair spelling its own fixed point; when the stripped inner shells hold no
-    /// comment, the run reads its lines from the author's inner `)` rather than from the
-    /// type's end, so a comment written after that `)` keeps trailing it.
+    /// The `=>` may not follow a line break (`ArrowParameters [no LineTerminator here] =>`),
+    /// and a redundant shell strips, so such a comment needs a pair that closes behind it.
+    /// That is the outermost shell on the type's right spine, the one whose `)` the `=>`
+    /// follows: around the whole type (`(a): (B | (C /* x⏎ */)) => 1`), or down its edge —
+    /// an operator's operand, a last member, a false branch, a constructor type's return, an
+    /// `infer`'s constraint, a predicate's type (`(a): a is (B | (C /* x⏎ */)) => 1`). Every
+    /// shell inside it strips, so both spellings take the form of the one that holds a single
+    /// pair.
     ///
-    /// `None` leaves the annotation to the ordinary emitters.
-    pub(in crate::printer) fn build_arrow_return_nested_tail_doc(
+    /// A type a lone `(` would open a parameter list over ([`type_has_paren_form`]) takes a
+    /// tight pair of its own inside that one ([`ArrowTailShell::tight`]), except as a type
+    /// operator's operand: no parser reads parameters behind `keyof`.
+    ///
+    /// A format-ignore directive that freezes a node on the way to the shell freezes the
+    /// author's pairs with it, so nothing is owed.
+    pub(in crate::printer) fn arrow_tail_shell(
         &self,
         annotation: &ast::TSTypeAnnotation,
-    ) -> Option<DocId> {
-        let d = self.d();
-        let TSType::Parenthesized(p) = self.view.ty(annotation.type_annotation) else {
-            return None;
-        };
-        if !self.has_comments_to_emit_between(p.span.start, p.span.end) {
-            return None;
-        }
-        let core = unwrap_parenthesized(self.view, self.view.ty(p.type_annotation));
-        let colon_end = annotation.span.start + 1;
-        // An own-line format-ignore directive in the `:`→type gap that freezes the type
-        // verbatim is the ordinary emitter's to print: the author's pairs are its slice, so
-        // the frozen form parses wherever the input did. A composite the directive does not
-        // freeze whole stays here, where its comment keeps a pair.
-        if self.single_child_frozen(colon_end, self.view.ty(annotation.type_annotation)) {
-            return None;
-        }
-        if !type_has_paren_form(self.view, core) {
-            // Two pairs: the type in a tight pair of its own (a lone pair would read as a
-            // function type's parameter list) inside the authored outer shell, which holds
-            // every comment of the stripped shells in source order.
-            if !self.has_line_spanning_comments_to_emit_between(core.span().end, p.span.end) {
+    ) -> Option<ArrowTailShell> {
+        let root = self.view.ty(annotation.type_annotation);
+        let mut ty = root;
+        let mut parent = None;
+        loop {
+            let TSType::Parenthesized(shell) = ty else {
+                let child = self.right_spine_child(ty)?;
+                // a pair the printer adds here closes behind the comment
+                // (`A | infer U extends (C // x⏎)` prints `A | (infer U extends …)`)
+                if !matches!(child, TSType::Parenthesized(_))
+                    && self.right_spine_child_keeps_pair(ty, child)
+                {
+                    return None;
+                }
+                parent = Some(ty);
+                ty = child;
+                continue;
+            };
+            let end = shell.span.end;
+            if !self.has_comments_to_emit_between(shell.span.start, end)
+                || self.single_child_frozen(annotation.span.start + 1, root)
+            {
                 return None;
             }
-            // The tight `)` stands where the author's inner `)` did when nothing was
-            // written inside the inner shells, so the run's first line is read from there:
-            // `((C⏎) // x⏎)` keeps `// x` trailing the `)`, as `((C) // x⏎)` does. With a
-            // comment inside them, the run is read from the type's end, which keeps a
-            // comment after that `)` off the inner comment's line.
-            let inner_end = self.view.ty(p.type_annotation).span().end;
-            let trailing_start = if self.has_comments_to_emit_between(core.span().end, inner_end) {
-                core.span().end
-            } else {
-                inner_end
-            };
-            let tight = d.concat(&[d.text("("), self.build_type_doc(core), d.text(")")]);
-            let shell = self.build_open_paren_shell_doc(
-                p.span.start,
-                core.span().start,
-                tight,
-                trailing_start,
-                p.span.end,
-            );
-            if self.has_line_comments_between(colon_end, p.span.start) {
-                return Some(self.build_keyword_hang_doc(":", colon_end, p.span.start, shell));
+            let core = self.printed_operand(ty);
+            let operand = matches!(parent, Some(TSType::TypeOperator(_)));
+            if !operand && !type_has_paren_form(self.view, core) {
+                return self.tight_arrow_tail_shell(shell, core);
             }
-            let mut parts: DocBuf = smallvec![d.text(": ")];
-            if let Some(comments) =
-                self.build_inline_comments_between_doc_trailing_space_opt(colon_end, p.span.start)
+            let spine = self.type_right_spine_printed_node(core);
+            let run_start = spine.span().end;
+            let needed =
+                parent.is_some_and(|parent| self.right_spine_child_keeps_pair(parent, core));
+            // Its parent needs this pair, so the `=>` follows its `)` whatever is inside: a
+            // `//` in a shell further in stays in that shell
+            // (`A & (B | (C[] // x⏎))`).
+            if needed
+                && self.has_line_comments_between(run_start, core.span().end)
+                && !self.has_line_spanning_comments_to_emit_between(core.span().end, end)
             {
-                parts.push(comments);
+                return None;
             }
-            parts.push(shell);
-            return Some(d.concat(&parts));
+            if self.has_line_spanning_comments_to_emit_between(run_start, end) {
+                return Some(ArrowTailShell {
+                    span: shell.span,
+                    run_start,
+                    tight: false,
+                });
+            }
+            // The comment sits in a pair further in, which the type needs there. Where this
+            // shell strips, the `=>` follows that pair (`((B | (() => D /* x⏎ */))) => 1`);
+            // where its parent needs it, nothing is owed (`A & (B | (() => D /* x⏎ */))`).
+            if needed || !matches!(spine, TSType::Parenthesized(_)) {
+                return None;
+            }
+            parent = None;
+            ty = core;
         }
-        let spine_end = self.type_right_spine_printed_end(core);
-        let inner_end = self.view.ty(p.type_annotation).span().end;
-        if spine_end >= inner_end
-            || !self.has_line_spanning_comments_to_emit_between(spine_end, inner_end)
-        {
-            return None;
-        }
-        let claim = Span::new(spine_end, inner_end);
-        let outer = self.claimed_type_trailing_run.replace(Some(claim));
-        let (edge_claim, run_start) = self.leading_edge_claim_and_start(false, core);
-        let inner = self.with_claimed_shell_leading_run(edge_claim, || self.build_type_doc(core));
-        self.claimed_type_trailing_run.set(outer);
-        let shell =
-            self.build_open_paren_shell_doc(p.span.start, run_start, inner, spine_end, p.span.end);
-        // A `:`-gap `//` hangs the shell under the `:`, the bare spelling's layout.
-        if self.has_line_comments_between(colon_end, p.span.start) {
-            return Some(self.build_keyword_hang_doc(":", colon_end, p.span.start, shell));
-        }
-        let mut parts: DocBuf = smallvec![d.text(": ")];
-        if let Some(comments) =
-            self.build_inline_comments_between_doc_trailing_space_opt(colon_end, p.span.start)
-        {
-            parts.push(comments);
-        }
-        parts.push(shell);
-        Some(d.concat(&parts))
     }
 
-    /// Where a type's printed content ends ahead of the stripped shells on its right spine:
-    /// down a union's or intersection's last member, a conditional's false branch, a type
-    /// operator's operand and a constructor type's return type (each ends where its parent
-    /// does), and through a shell around a type that never needs one or around a type
-    /// operator, a pair every parent the walk descends from strips. It stops ahead of a
-    /// member, false branch or operand a format-ignore directive in the gap before it
-    /// freezes: that child's verbatim slice prints the comments inside it itself.
-    fn type_right_spine_printed_end(&self, ty: &TSType) -> u32 {
+    /// Whether `core`, the type `parent` prints last ([`Self::right_spine_child`]), keeps a
+    /// pair there.
+    fn right_spine_child_keeps_pair(&self, parent: &TSType, core: &TSType) -> bool {
+        match parent {
+            TSType::Union(ast::TSUnionType { types, .. })
+            | TSType::Intersection(ast::TSIntersectionType { types, .. }) => {
+                union_member_parens(types.len())(self, core)
+            }
+            TSType::TypeOperator(o) => type_operator_operand_rule(o.operator)(self, core),
+            TSType::Infer(..) => matches!(core, TSType::Conditional(_)),
+            _ => false,
+        }
+    }
+
+    /// [`Self::arrow_tail_shell`] for a type that takes a tight pair of its own.
+    fn tight_arrow_tail_shell(
+        &self,
+        shell: &ast::TSParenthesizedType,
+        core: &TSType,
+    ) -> Option<ArrowTailShell> {
+        let end = shell.span.end;
+        if !self.has_line_spanning_comments_to_emit_between(core.span().end, end) {
+            return None;
+        }
+        // The tight `)` stands where the author's inner `)` did when nothing was written
+        // inside the inner shells, so the run's first line is read from there: `((C⏎) // x⏎)`
+        // keeps `// x` trailing the `)`, as `((C) // x⏎)` does. With a comment inside them,
+        // the run is read from the type's end, which keeps a comment after that `)` off the
+        // inner comment's line.
+        let inner_end = self.view.ty(shell.type_annotation).span().end;
+        let run_start = if self.has_comments_to_emit_between(core.span().end, inner_end) {
+            core.span().end
+        } else {
+            inner_end
+        };
+        Some(ArrowTailShell {
+            span: shell.span,
+            run_start,
+            tight: true,
+        })
+    }
+
+    /// The child a type prints last, bare, with no token of its own behind it: a union's or
+    /// intersection's last member, a conditional's false branch, a type operator's operand, a
+    /// constructor type's return type, an `infer`'s constraint, a predicate's type
+    /// ([`type_right_spine_child`]). `None` for any other type, and ahead of a child a format-ignore directive in the gap before it freezes: that child's
+    /// verbatim slice prints the comments inside it itself.
+    fn right_spine_child<'t>(&'t self, ty: &'t TSType) -> Option<&'t TSType> {
+        let (child, gap) = type_right_spine_child(self.view, ty)?;
+        gap.is_none_or(|gap| !self.member_gap_frozen(gap, child.span().start))
+            .then_some(child)
+    }
+
+    /// The node a type's printed content ends with, ahead of the stripped shells on its right
+    /// spine ([`Self::right_spine_child`]): through a shell around a type that never needs one or
+    /// around a type operator, a pair every parent the walk descends from strips.
+    fn type_right_spine_printed_node<'t>(&'t self, ty: &'t TSType) -> &'t TSType {
         let mut ty = ty;
         loop {
-            // `gap` is where the gap ahead of a child that is not a shell opens: a
-            // directive there may freeze the child, and a frozen slice prints the comments
-            // inside it itself, so the walk stops before it.
-            let (next, gap): (&TSType, Option<u32>) = match ty {
-                &TSType::Union(ast::TSUnionType { types, .. })
-                | &TSType::Intersection(ast::TSIntersectionType { types, .. }) => match self
-                    .view
-                    .ty_list(types)
-                {
-                    &[.., prev, last] => (self.view.ty(last), Some(self.view.ty(prev).span().end)),
-                    &[last] => (self.view.ty(last), Some(ty.span().start)),
-                    [] => return ty.span().end,
-                },
-                TSType::Conditional(c) => (
-                    self.view.ty(c.false_type),
-                    Some(self.view.ty(c.true_type).span().end),
-                ),
-                TSType::TypeOperator(o) => (self.view.ty(o.type_annotation), Some(o.span.start)),
-                // A directive ahead of a constructor type's return type freezes the type
-                // inside its shell, leaving the shell's comments to the walk's claimer.
-                &TSType::Constructor(_, c) => (
-                    self.view
-                        .ty(self.view.ctor_type(c).return_type.type_annotation),
-                    None,
-                ),
-                TSType::Parenthesized(p)
-                    if type_never_needs_parens(unwrap_parenthesized(
-                        self.view,
-                        self.view.ty(p.type_annotation),
-                    )) || matches!(
-                        unwrap_parenthesized(self.view, self.view.ty(p.type_annotation)),
-                        TSType::TypeOperator(_)
-                    ) =>
-                {
-                    (self.view.ty(p.type_annotation), None)
+            let next = match ty {
+                TSType::Parenthesized(p) => {
+                    let core = self.printed_operand(ty);
+                    (type_never_needs_parens(core) || matches!(core, TSType::TypeOperator(_)))
+                        .then(|| self.view.ty(p.type_annotation))
                 }
-                _ => return ty.span().end,
+                _ => self.right_spine_child(ty),
             };
-            if gap.is_some_and(|gap| self.member_gap_frozen(gap, next.span().start)) {
-                return ty.span().end;
+            match next {
+                Some(next) => ty = next,
+                None => return ty,
             }
-            ty = next;
         }
     }
 
@@ -982,8 +989,16 @@ impl<'a> Printer<'a> {
 /// `readonly` and the pairs around its operand. Every keyword type answers `false`,
 /// `void` / `null` / `true` included: tsc reads those as a parenthesized type, but tsv's
 /// own parser does not, so they take the two pairs it can reread.
+/// A one-member union or intersection prints as its member, so it answers as that does.
 fn type_has_paren_form(view: AstView<'_>, ty: &TSType) -> bool {
     match ty {
+        &TSType::Union(ast::TSUnionType { types, .. })
+        | &TSType::Intersection(ast::TSIntersectionType { types, .. }) => {
+            match view.ty_list(types) {
+                &[only] => type_has_paren_form(view, unwrap_parenthesized(view, view.ty(only))),
+                _ => true,
+            }
+        }
         TSType::TypeReference(r) => {
             r.type_arguments.is_some() || !matches!(r.type_name, ast::TSEntityName::Identifier(_))
         }
@@ -996,6 +1011,64 @@ fn type_has_paren_form(view: AstView<'_>, ty: &TSType) -> bool {
         | TSType::Mapped(_)
         | TSType::Tuple(_) => false,
         _ => true,
+    }
+}
+
+/// The child `ty` prints last, bare, with no token of its own behind it, and where the gap
+/// ahead of it opens — `None` for a constructor type's return type, where a format-ignore
+/// directive in that gap freezes the type inside its shell and leaves the shell's comments to
+/// the claimer. See [`Printer::right_spine_child`].
+fn type_right_spine_child<'t>(view: AstView<'t>, ty: &TSType) -> Option<(&'t TSType, Option<u32>)> {
+    let (child, gap) = match ty {
+        &TSType::Union(ast::TSUnionType { types, .. })
+        | &TSType::Intersection(ast::TSIntersectionType { types, .. }) => {
+            match view.ty_list(types) {
+                &[.., prev, last] => (view.ty(last), view.ty(prev).span().end),
+                &[last] => (view.ty(last), ty.span().start),
+                [] => return None,
+            }
+        }
+        TSType::Conditional(c) => (view.ty(c.false_type), view.ty(c.true_type).span().end),
+        TSType::TypeOperator(o) => (view.ty(o.type_annotation), o.span.start),
+        TSType::TypePredicate(p) => (view.opt_ty(p.type_annotation)?, p.parameter_name.span.end),
+        // The gap ahead of the name counts too: a directive there freezes the whole clause.
+        &TSType::Infer(span, i) => {
+            let constraint = view.infer_type(i).type_parameter.constraint;
+            (view.opt_ty(constraint)?, span.start)
+        }
+        &TSType::Constructor(_, c) => {
+            let return_type = &view.ctor_type(c).return_type;
+            return Some((view.ty(return_type.type_annotation), None));
+        }
+        _ => return None,
+    };
+    Some((child, Some(gap)))
+}
+
+/// Whether an arrow's return type may print a tight pair the author did not write, around the
+/// type a lone pair holds at its right edge (`(a): (C // x⏎) => 1` prints `((C) // x⏎)`) — the
+/// parser's reading of [`ArrowTailShell::tight`]. It asks nothing of comments, so it may
+/// answer for a pair the output lacks, never miss one it holds.
+pub(crate) fn arrow_return_may_take_tight_pair(
+    view: AstView<'_>,
+    return_type: &ast::TSTypeAnnotation,
+) -> bool {
+    let mut ty = view.ty(return_type.type_annotation);
+    let mut operand = false;
+    loop {
+        if let TSType::Parenthesized(shell) = ty {
+            let inner = view.ty(shell.type_annotation);
+            let core = unwrap_parenthesized(view, inner);
+            if !operand && !type_has_paren_form(view, core) {
+                return !matches!(inner, TSType::Parenthesized(_));
+            }
+            ty = core;
+        }
+        operand = matches!(ty, TSType::TypeOperator(_));
+        let Some((child, _)) = type_right_spine_child(view, ty) else {
+            return false;
+        };
+        ty = child;
     }
 }
 

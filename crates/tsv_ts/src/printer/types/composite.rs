@@ -632,13 +632,17 @@ impl<'a> Printer<'a> {
     /// `conditional/branch_paren_comment` case K pins it). In the FALSE position nothing
     /// but the statement tail follows: the same deferral carried the `//` past the `;`,
     /// where the reparse — the shell now gone — re-collapses the conditional onto one
-    /// line, so the output was not a fixed point.
+    /// line, so the output was not a fixed point. The pair an arrow's return type keeps ahead
+    /// of its `=>` is retained whatever the comment's kind.
     fn nested_branch_shell_retains(&self, branch: &TSType) -> bool {
         let Some((_, trailing)) =
             outermost_paren(branch).map(|shell| paren_shell_gaps(self.view, shell))
         else {
             return false;
         };
+        if self.is_arrow_tail_shell(branch) {
+            return true;
+        }
         self.has_line_comments_between(trailing.start, trailing.end)
             && !self.conditional_branch_colon_follows(branch.span().end)
     }

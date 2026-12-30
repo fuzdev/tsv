@@ -98,6 +98,7 @@ use needs_parens::{
     region_close_opens_on_angle_bracket,
 };
 pub(crate) use relational_sibling_pairs::comma_list_region;
+pub(crate) use types::arrow_return_may_take_tight_pair;
 use types::unwrap_parenthesized;
 
 use crate::__private::PrinterInputs;
@@ -754,10 +755,12 @@ pub(crate) struct Printer<'a> {
     /// same way ([`Printer::minted_pair_trailing_region`]). Save/restored around the
     /// claimer's build.
     pub(crate) claimed_right_spine_run: Cell<Option<Span>>,
-    /// The stripped trailing shell REGION an arrow return type's retained outer shell
-    /// claims from the shells down its inner's right spine
-    /// ([`Printer::build_arrow_return_nested_tail_doc`]): those shells strip and decline the
-    /// region, and the outer shell's trailing emitter prints it before its `)`.
+    /// The pair the arrow return type being built keeps around a comment ahead of its `=>`
+    /// ([`Printer::arrow_tail_shell`]). Save/restored around the return type's build.
+    pub(crate) arrow_tail_shell: Cell<Option<types::ArrowTailShell>>,
+    /// The stripped trailing shell REGION an arrow return type's kept pair claims from the
+    /// shells down its inner's right spine ([`Self::arrow_tail_shell`]): those shells strip
+    /// and decline the region, and the kept pair's trailing emitter prints it before its `)`.
     /// Save/restored around the claimer's build.
     pub(crate) claimed_type_trailing_run: Cell<Option<Span>>,
     /// The operand of the parent being built when that parent prints, behind the operand
@@ -1140,6 +1143,7 @@ impl<'a> Printer<'a> {
             head_memo: types::HeadMemo::default(),
             claimed_left_spine_run: Cell::new(None),
             claimed_right_spine_run: Cell::new(None),
+            arrow_tail_shell: Cell::new(None),
             claimed_type_trailing_run: Cell::new(None),
             tight_follower_operand: Cell::new(None),
             statement_tail: Cell::new(None),

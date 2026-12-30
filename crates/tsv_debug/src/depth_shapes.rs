@@ -892,6 +892,18 @@ fn construct_shapes() -> Vec<Shape> {
             "A extends B ? C extends D ? E : F : G",
         ),
         ts_type_leaf("ts_type_leaf_tuple_union", "A | B, C"),
+        // the tight pair an arrow's return type takes inside the author's, ahead of a comment
+        shape(
+            "ts_arrow_return_tight_pair",
+            Lang::Ts,
+            Limit::Nesting,
+            Wire::Bounded,
+            "x = (a): A | (",
+            "[",
+            "C",
+            "]",
+            " // c\n) => 1;\n",
+        ),
         // type operators the printer parenthesizes over one another, and a union member
         // it parenthesizes inside each author's pair
         shape(

@@ -1,7 +1,7 @@
 // Paren pairs the output keeps: pairs the type's position requires, and redundant shells retained for a comment they hold.
 
-use super::Printer;
 use super::helpers::{TypeParenRule, outermost_paren, paren_shell_gaps, unwrap_parenthesized};
+use super::{ArrowTailShell, Printer};
 use crate::ast::{TSParenthesizedType, TSType};
 use crate::printer::comments::TrailingBlank;
 use crate::printer::{ShellLeadingRun, ShellPair};
@@ -27,13 +27,10 @@ pub(super) enum RequiredParenRun {
 }
 
 /// What [`Printer::after_closers`] found past a position: the first significant byte's
-/// index, and the two facts about the walk that [`Printer::restricted_type_token_follows`]
-/// reads.
+/// index, and the fact about the walk that [`Printer::restricted_type_token_follows`] reads.
 struct AfterClosers {
     /// The first significant byte's index — past trivia and past every `)` crossed.
     index: usize,
-    /// Whether the walk stepped over at least one `)` to reach `index`.
-    crossed_closer: bool,
     /// A line terminator between the last crossed `)` (or the start) and `index` — a
     /// newline inside an enclosing pair is reset by the `)` that closes it.
     newline_since_closer: bool,
@@ -61,9 +58,24 @@ impl<'a> Printer<'a> {
         let inner = self.view.ty(p.type_annotation).span();
         (
             self.has_comments_to_emit_between(p.span.start, inner.start),
-            !self.type_trailing_gap_claimed(inner.end, p.span.end)
-                && self.has_comments_to_emit_between(inner.end, p.span.end),
+            // A pair an arrow's return type keeps holds the runs of the shells inside it.
+            self.tail_shell_of(p).is_some()
+                || !self.type_trailing_gap_claimed(inner.end, p.span.end)
+                    && self.has_comments_to_emit_between(inner.end, p.span.end),
         )
+    }
+
+    /// What the arrow return type being built decided about `p`, when `p` is the pair it keeps
+    /// ([`Printer::arrow_tail_shell`]).
+    fn tail_shell_of(&self, p: &TSParenthesizedType) -> Option<ArrowTailShell> {
+        self.arrow_tail_shell
+            .get()
+            .filter(|tail| tail.span == p.span)
+    }
+
+    /// Whether `ty`'s outermost shell is the pair the arrow return type being built keeps.
+    pub(super) fn is_arrow_tail_shell(&self, ty: &TSType) -> bool {
+        outermost_paren(ty).is_some_and(|p| self.tail_shell_of(p).is_some())
     }
 
     /// Whether the trailing gap `[start, end)` of a shell lies inside the region a retained
@@ -373,6 +385,9 @@ impl<'a> Printer<'a> {
         // sitting one layer in) called `((⏎// c⏎A // t⏎))` stripped while the inner pair
         // retained and printed the leading run itself, beside the enclosing gap's copy —
         // a DOUBLE-PRINT.
+        if self.tail_shell_of(p).is_some() {
+            return true;
+        }
         let (_, trailing) = paren_shell_gaps(self.view, p);
         if self.type_trailing_gap_claimed(trailing.start, p.span.end) {
             return false;
@@ -400,22 +415,19 @@ impl<'a> Printer<'a> {
 
     /// Whether a token a type may not precede across a line break follows `pos` — past
     /// trivia and past any `)` closers ([`Self::after_closers`]): the postfix `[` of an
-    /// array or indexed-access type, an optional tuple element's `?`, a conditional type's
-    /// `extends`, or the `=>` that follows an arrow's return type — every
-    /// `[no LineTerminator here]` position a parenthesized type can stand in (TypeScript's
-    /// `parsePostfixTypeOrHigher` and `parseType` stop at `scanner.hasPrecedingLineBreak()`;
-    /// acorn and tsv likewise). A tuple's `?` is told from a conditional's by what follows
+    /// array or indexed-access type, an optional tuple element's `?`, or a conditional type's
+    /// `extends` — `[no LineTerminator here]` positions, where TypeScript's
+    /// `parsePostfixTypeOrHigher` and `parseType` stop at `scanner.hasPrecedingLineBreak()`
+    /// (acorn and tsv likewise). The other such token, an arrow's `=>`, is not read off the
+    /// source: the arrow's return type names the pair it keeps
+    /// ([`Printer::arrow_tail_shell`]). A tuple's `?` is told from a conditional's by what follows
     /// it: only the element's is followed by `,` or `]`, and the conditional's `?` binds a
     /// whole type ahead of it that may break.
     ///
     /// A crossed `)` is an enclosing layer that strips along with this one — the shell's
     /// own outer layers, or the pair around a one-member composite whose sole member this
     /// shell is (`(& (K /* a⏎b */)) extends L`), where the comment sits in the INNER shell
-    /// and the restricted token follows the OUTER closer. The `=>` is the one follower
-    /// read directly after the shell's own closer only: a `)` crossed ahead of it is a
-    /// function type's parameter list (`(a: (A /* c⏎d */)) => B`), whose surviving pair is
-    /// exactly what makes the stripped form legal again, while the arrow return-type shell
-    /// is the outermost layer at its position ([`outermost_paren`]) and needs no crossing.
+    /// and the restricted token follows the OUTER closer.
     ///
     /// ⚠️ A line terminator between the last closer and the token says the token is NOT
     /// the shell's follower — that is the restriction itself. `type Q = (A /* c⏎d */)⏎⏎[]`
@@ -435,7 +447,6 @@ impl<'a> Printer<'a> {
         let i = after.index;
         match bytes[i] {
             b'[' => true,
-            b'=' => !after.crossed_closer && bytes.get(i + 1) == Some(&b'>'),
             // Only trivia can sit between a tuple element's `?` and its `,` / `]`, so the
             // closer-crossing walk is reused here purely as the trivia skip.
             b'?' => self
@@ -458,24 +469,21 @@ impl<'a> Printer<'a> {
             .map(|after| self.source.as_bytes()[after.index])
     }
 
-    /// The walk behind [`Self::byte_after_closers`], with the two facts the restricted-token
-    /// reading also needs: whether a `)` was crossed, and whether a line terminator sits
-    /// between the last crossed `)` (or `pos`) and the byte found.
+    /// The walk behind [`Self::byte_after_closers`], with the fact the restricted-token
+    /// reading also needs: whether a line terminator sits between the last crossed `)` (or
+    /// `pos`) and the byte found.
     fn after_closers(&self, pos: u32) -> Option<AfterClosers> {
         let bytes = self.source.as_bytes();
         // Just past the last crossed `)`, or `pos`.
         let mut from = pos;
-        let mut crossed_closer = false;
         loop {
             let index = self.next_significant_byte(from, bytes.len() as u32)?;
             if bytes[index] != b')' {
                 return Some(AfterClosers {
                     index,
-                    crossed_closer,
                     newline_since_closer: has_newline_between(self.source, from, index as u32),
                 });
             }
-            crossed_closer = true;
             from = index as u32 + 1;
         }
     }
@@ -526,6 +534,31 @@ impl<'a> Printer<'a> {
         matches!(self.byte_after_closers(pos), Some(b':'))
     }
 
+    /// The pair an arrow's return type keeps ([`Printer::arrow_tail_shell`]), open around the
+    /// fully unwrapped type and every comment of the shells between them. The leading window
+    /// is the deep one, so a `//` glued to a stripped inner `(` keeps the outer `(` line.
+    fn build_arrow_tail_shell_doc(&self, p: &TSParenthesizedType, tail: ArrowTailShell) -> DocId {
+        let d = self.d();
+        let core = self.printed_operand(self.view.ty(p.type_annotation));
+        if tail.tight {
+            // No inner shell is built, so nothing else prints its comments.
+            let tight = d.parens(self.build_type_doc(core));
+            return self.build_open_paren_shell_doc(
+                p.span.start,
+                core.span().start,
+                tight,
+                tail.run_start,
+                p.span.end,
+            );
+        }
+        let claim = Span::new(tail.run_start, p.span.end);
+        let outer = self.claimed_type_trailing_run.replace(Some(claim));
+        let (edge_claim, start) = self.leading_edge_claim_and_start(false, core);
+        let inner = self.with_claimed_shell_leading_run(edge_claim, || self.build_type_doc(core));
+        self.claimed_type_trailing_run.set(outer);
+        self.build_open_paren_shell_doc(p.span.start, start, inner, tail.run_start, p.span.end)
+    }
+
     /// Unwrap a parenthesized type, preserving any comments inside the parens.
     ///
     /// Block comments are emitted inline: `(/* c */ a)` → `/* c */ a`
@@ -540,6 +573,9 @@ impl<'a> Printer<'a> {
         let inner_start = inner_type.span().start;
         let inner_end = inner_type.span().end;
         let paren_close = p.span.end;
+        if let Some(tail) = self.tail_shell_of(p) {
+            return self.build_arrow_tail_shell_doc(p, tail);
+        }
         let (mut has_leading, has_trailing) = self.paren_inner_comment_flags(p);
         // The enclosing keyword→value gap already claims this shell's leading run: the
         // shell sits at the value's leading EDGE, so the run belongs to that gap's

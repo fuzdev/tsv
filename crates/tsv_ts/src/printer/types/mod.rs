@@ -70,6 +70,7 @@ pub(in crate::printer) use head_memo::HeadMemo;
 // and the union's cannot disagree.
 pub(in crate::printer) use union_intersection::UnionValueDoc;
 
+pub(crate) use type_annotation::{ArrowTailShell, arrow_return_may_take_tight_pair};
 pub(in crate::printer) use type_arguments::ShiftRescan;
 
 // Re-export for submodules to use `super::X` instead of `super::super::X`

@@ -489,17 +489,20 @@ impl<'a> Parser<'a> {
     }
 
     /// Count the pair the printer writes around an arrow's bare function return type
-    /// (`(x): ((y) => T) =>`, whose second `=>` would read as the arrow's own) — a level of
-    /// the output's nesting.
+    /// (`(x): ((y) => T) =>`, whose second `=>` would read as the arrow's own), or the tight
+    /// one it adds inside an author's where a comment follows the type
+    /// (`(x): ((C) // c⏎) =>`) — a level of the output's nesting.
     #[inline]
     pub(super) fn arrow_return_pair(
         &mut self,
         return_type: Option<&TSTypeAnnotation>,
     ) -> Result<(), Error> {
         let view = self.stores.view();
-        let returns_a_function =
-            return_type.is_some_and(|r| matches!(view.ty(r.type_annotation), TSType::Function(..)));
-        if returns_a_function {
+        let takes_pair = return_type.is_some_and(|r| {
+            matches!(view.ty(r.type_annotation), TSType::Function(..))
+                || crate::printer::arrow_return_may_take_tight_pair(view, r)
+        });
+        if takes_pair {
             self.printer_pair()
         } else {
             Ok(())

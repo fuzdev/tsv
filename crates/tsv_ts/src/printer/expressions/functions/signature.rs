@@ -210,24 +210,20 @@ impl<'a> Printer<'a> {
         // — reached no emitter and was DROPPED, at the one return-type position that has
         // no comment-aware twin to fall back to.
         let inner_type = unwrap_parenthesized(self.view, self.view.ty(annotation.type_annotation));
-        if !matches!(inner_type, ast::TSType::Function(..))
-            && let Some(doc) = self.build_arrow_return_nested_tail_doc(annotation)
-        {
-            return self.prepend_opt(comment_prefix, doc);
-        }
-        if matches!(inner_type, ast::TSType::Function(..)) {
-            return self.prepend_opt(
-                comment_prefix,
-                self.build_arrow_return_type_annotation_doc(annotation),
-            );
-        }
-
-        // Use return type version - only wraps for complex type args (unions/intersections)
-        // Simple cases like Promise<void> let params break first
-        self.prepend_opt(
-            comment_prefix,
-            self.build_type_annotation_doc_for_return_type(annotation),
-        )
+        // The pair a comment written last in the type keeps ahead of the `=>`, decided here
+        // once and read by the shell's own emitter and every layout that asks about it.
+        let outer = self
+            .arrow_tail_shell
+            .replace(self.arrow_tail_shell(annotation));
+        let doc = if matches!(inner_type, ast::TSType::Function(..)) {
+            self.build_arrow_return_type_annotation_doc(annotation)
+        } else {
+            // Use return type version - only wraps for complex type args (unions/intersections)
+            // Simple cases like Promise<void> let params break first
+            self.build_type_annotation_doc_for_return_type(annotation)
+        };
+        self.arrow_tail_shell.set(outer);
+        self.prepend_opt(comment_prefix, doc)
     }
 
     /// Build doc for arrow params NOT in their own group (outer signature group controls breaking)

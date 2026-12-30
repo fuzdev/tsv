@@ -1,0 +1,1239 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 841,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a type a lone pair would turn into parameters takes a tight pair inside the outer one",
+			"start": 20,
+			"end": 108
+		},
+		{
+			"type": "Line",
+			"value": " x1",
+			"start": 137,
+			"end": 142
+		},
+		{
+			"type": "Block",
+			"value": " x2\n ",
+			"start": 181,
+			"end": 192
+		},
+		{
+			"type": "Line",
+			"value": " x3",
+			"start": 239,
+			"end": 244
+		},
+		{
+			"type": "Line",
+			"value": " x4",
+			"start": 290,
+			"end": 295
+		},
+		{
+			"type": "Line",
+			"value": " x5",
+			"start": 339,
+			"end": 344
+		},
+		{
+			"type": "Line",
+			"value": " a pair around a member down the edge gives way to the outer one",
+			"start": 356,
+			"end": 422
+		},
+		{
+			"type": "Line",
+			"value": " x6",
+			"start": 453,
+			"end": 458
+		},
+		{
+			"type": "Block",
+			"value": " x7\n ",
+			"start": 499,
+			"end": 510
+		},
+		{
+			"type": "Line",
+			"value": " x8",
+			"start": 559,
+			"end": 564
+		},
+		{
+			"type": "Line",
+			"value": " a type a `(` cannot misread keeps the outer pair alone",
+			"start": 576,
+			"end": 633
+		},
+		{
+			"type": "Line",
+			"value": " x9",
+			"start": 663,
+			"end": 668
+		},
+		{
+			"type": "Block",
+			"value": " x10\n ",
+			"start": 707,
+			"end": 719
+		},
+		{
+			"type": "Line",
+			"value": " with no line break ahead of the `=>` to hold, every pair strips",
+			"start": 731,
+			"end": 797
+		},
+		{
+			"type": "Block",
+			"value": " x11 ",
+			"start": 815,
+			"end": 824
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 840,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 831,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 110,
+					"end": 151,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 110,
+						"end": 150,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 110,
+							"end": 111,
+							"name": "x"
+						},
+						"right": {
+							"type": "ArrowFunctionExpression",
+							"start": 114,
+							"end": 150,
+							"returnType": {
+								"type": "TSTypeAnnotation",
+								"start": 122,
+								"end": 145,
+								"typeAnnotation": {
+									"type": "TSTypePredicate",
+									"start": 124,
+									"end": 145,
+									"parameterName": {
+										"type": "Identifier",
+										"start": 124,
+										"end": 125,
+										"name": "a"
+									},
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 129,
+										"end": 145,
+										"typeAnnotation": {
+											"type": "TSParenthesizedType",
+											"start": 129,
+											"end": 145,
+											"typeAnnotation": {
+												"type": "TSParenthesizedType",
+												"start": 133,
+												"end": 136,
+												"typeAnnotation": {
+													"type": "TSTypeReference",
+													"start": 134,
+													"end": 135,
+													"typeName": {
+														"type": "Identifier",
+														"start": 134,
+														"end": 135,
+														"name": "C"
+													},
+													"trailingComments": [
+														{
+															"type": "Line",
+															"value": " x1",
+															"start": 137,
+															"end": 142
+														}
+													]
+												}
+											}
+										}
+									},
+									"asserts": false
+								}
+							},
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "Identifier",
+									"start": 118,
+									"end": 119,
+									"name": "a"
+								}
+							],
+							"body": {
+								"type": "Literal",
+								"start": 149,
+								"end": 150,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a type a lone pair would turn into parameters takes a tight pair inside the outer one",
+							"start": 20,
+							"end": 108
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 154,
+					"end": 201,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 154,
+						"end": 200,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 154,
+							"end": 155,
+							"name": "x"
+						},
+						"right": {
+							"type": "ArrowFunctionExpression",
+							"start": 158,
+							"end": 200,
+							"returnType": {
+								"type": "TSTypeAnnotation",
+								"start": 166,
+								"end": 195,
+								"typeAnnotation": {
+									"type": "TSTypePredicate",
+									"start": 168,
+									"end": 195,
+									"parameterName": {
+										"type": "Identifier",
+										"start": 168,
+										"end": 169,
+										"name": "a"
+									},
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 173,
+										"end": 195,
+										"typeAnnotation": {
+											"type": "TSParenthesizedType",
+											"start": 173,
+											"end": 195,
+											"typeAnnotation": {
+												"type": "TSParenthesizedType",
+												"start": 177,
+												"end": 180,
+												"typeAnnotation": {
+													"type": "TSTypeReference",
+													"start": 178,
+													"end": 179,
+													"typeName": {
+														"type": "Identifier",
+														"start": 178,
+														"end": 179,
+														"name": "C"
+													},
+													"trailingComments": [
+														{
+															"type": "Block",
+															"value": " x2\n ",
+															"start": 181,
+															"end": 192
+														}
+													]
+												}
+											}
+										}
+									},
+									"asserts": false
+								}
+							},
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "Identifier",
+									"start": 162,
+									"end": 163,
+									"name": "a"
+								}
+							],
+							"body": {
+								"type": "Literal",
+								"start": 199,
+								"end": 200,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 204,
+					"end": 253,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 204,
+						"end": 252,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 204,
+							"end": 205,
+							"name": "x"
+						},
+						"right": {
+							"type": "ArrowFunctionExpression",
+							"start": 208,
+							"end": 252,
+							"returnType": {
+								"type": "TSTypeAnnotation",
+								"start": 216,
+								"end": 247,
+								"typeAnnotation": {
+									"type": "TSTypePredicate",
+									"start": 218,
+									"end": 247,
+									"parameterName": {
+										"type": "Identifier",
+										"start": 226,
+										"end": 227,
+										"name": "a"
+									},
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 231,
+										"end": 247,
+										"typeAnnotation": {
+											"type": "TSParenthesizedType",
+											"start": 231,
+											"end": 247,
+											"typeAnnotation": {
+												"type": "TSParenthesizedType",
+												"start": 235,
+												"end": 238,
+												"typeAnnotation": {
+													"type": "TSTypeReference",
+													"start": 236,
+													"end": 237,
+													"typeName": {
+														"type": "Identifier",
+														"start": 236,
+														"end": 237,
+														"name": "C"
+													},
+													"trailingComments": [
+														{
+															"type": "Line",
+															"value": " x3",
+															"start": 239,
+															"end": 244
+														}
+													]
+												}
+											}
+										}
+									},
+									"asserts": true
+								}
+							},
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "Identifier",
+									"start": 212,
+									"end": 213,
+									"name": "a"
+								}
+							],
+							"body": {
+								"type": "Literal",
+								"start": 251,
+								"end": 252,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 256,
+					"end": 304,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 256,
+						"end": 303,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 256,
+							"end": 257,
+							"name": "x"
+						},
+						"right": {
+							"type": "ArrowFunctionExpression",
+							"start": 260,
+							"end": 303,
+							"returnType": {
+								"type": "TSTypeAnnotation",
+								"start": 268,
+								"end": 298,
+								"typeAnnotation": {
+									"type": "TSTypePredicate",
+									"start": 270,
+									"end": 298,
+									"parameterName": {
+										"type": "Identifier",
+										"start": 270,
+										"end": 271,
+										"name": "a"
+									},
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 275,
+										"end": 298,
+										"typeAnnotation": {
+											"type": "TSParenthesizedType",
+											"start": 275,
+											"end": 298,
+											"typeAnnotation": {
+												"type": "TSParenthesizedType",
+												"start": 279,
+												"end": 289,
+												"typeAnnotation": {
+													"type": "TSTypeLiteral",
+													"start": 280,
+													"end": 288,
+													"members": [
+														{
+															"type": "TSPropertySignature",
+															"start": 282,
+															"end": 286,
+															"computed": false,
+															"key": {
+																"type": "Identifier",
+																"start": 282,
+																"end": 283,
+																"name": "b"
+															},
+															"typeAnnotation": {
+																"type": "TSTypeAnnotation",
+																"start": 283,
+																"end": 286,
+																"typeAnnotation": {
+																	"type": "TSTypeReference",
+																	"start": 285,
+																	"end": 286,
+																	"typeName": {
+																		"type": "Identifier",
+																		"start": 285,
+																		"end": 286,
+																		"name": "C"
+																	}
+																}
+															}
+														}
+													],
+													"trailingComments": [
+														{
+															"type": "Line",
+															"value": " x4",
+															"start": 290,
+															"end": 295
+														}
+													]
+												}
+											}
+										}
+									},
+									"asserts": false
+								}
+							},
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "Identifier",
+									"start": 264,
+									"end": 265,
+									"name": "a"
+								}
+							],
+							"body": {
+								"type": "Literal",
+								"start": 302,
+								"end": 303,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 307,
+					"end": 353,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 307,
+						"end": 352,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 307,
+							"end": 308,
+							"name": "x"
+						},
+						"right": {
+							"type": "ArrowFunctionExpression",
+							"start": 311,
+							"end": 352,
+							"returnType": {
+								"type": "TSTypeAnnotation",
+								"start": 319,
+								"end": 347,
+								"typeAnnotation": {
+									"type": "TSTypePredicate",
+									"start": 321,
+									"end": 347,
+									"parameterName": {
+										"type": "Identifier",
+										"start": 321,
+										"end": 322,
+										"name": "a"
+									},
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 326,
+										"end": 347,
+										"typeAnnotation": {
+											"type": "TSParenthesizedType",
+											"start": 326,
+											"end": 347,
+											"typeAnnotation": {
+												"type": "TSParenthesizedType",
+												"start": 330,
+												"end": 338,
+												"typeAnnotation": {
+													"type": "TSStringKeyword",
+													"start": 331,
+													"end": 337,
+													"trailingComments": [
+														{
+															"type": "Line",
+															"value": " x5",
+															"start": 339,
+															"end": 344
+														}
+													]
+												}
+											}
+										}
+									},
+									"asserts": false
+								}
+							},
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "Identifier",
+									"start": 315,
+									"end": 316,
+									"name": "a"
+								}
+							],
+							"body": {
+								"type": "Literal",
+								"start": 351,
+								"end": 352,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 424,
+					"end": 467,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 424,
+						"end": 466,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 424,
+							"end": 425,
+							"name": "x"
+						},
+						"right": {
+							"type": "ArrowFunctionExpression",
+							"start": 428,
+							"end": 466,
+							"returnType": {
+								"type": "TSTypeAnnotation",
+								"start": 436,
+								"end": 461,
+								"typeAnnotation": {
+									"type": "TSTypePredicate",
+									"start": 438,
+									"end": 461,
+									"parameterName": {
+										"type": "Identifier",
+										"start": 438,
+										"end": 439,
+										"name": "a"
+									},
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 443,
+										"end": 461,
+										"typeAnnotation": {
+											"type": "TSParenthesizedType",
+											"start": 443,
+											"end": 461,
+											"typeAnnotation": {
+												"type": "TSUnionType",
+												"start": 447,
+												"end": 452,
+												"types": [
+													{
+														"type": "TSTypeReference",
+														"start": 447,
+														"end": 448,
+														"typeName": {
+															"type": "Identifier",
+															"start": 447,
+															"end": 448,
+															"name": "A"
+														}
+													},
+													{
+														"type": "TSTypeReference",
+														"start": 451,
+														"end": 452,
+														"typeName": {
+															"type": "Identifier",
+															"start": 451,
+															"end": 452,
+															"name": "B"
+														}
+													}
+												],
+												"trailingComments": [
+													{
+														"type": "Line",
+														"value": " x6",
+														"start": 453,
+														"end": 458
+													}
+												]
+											}
+										}
+									},
+									"asserts": false
+								}
+							},
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "Identifier",
+									"start": 432,
+									"end": 433,
+									"name": "a"
+								}
+							],
+							"body": {
+								"type": "Literal",
+								"start": 465,
+								"end": 466,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a pair around a member down the edge gives way to the outer one",
+							"start": 356,
+							"end": 422
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 470,
+					"end": 519,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 470,
+						"end": 518,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 470,
+							"end": 471,
+							"name": "x"
+						},
+						"right": {
+							"type": "ArrowFunctionExpression",
+							"start": 474,
+							"end": 518,
+							"returnType": {
+								"type": "TSTypeAnnotation",
+								"start": 482,
+								"end": 513,
+								"typeAnnotation": {
+									"type": "TSTypePredicate",
+									"start": 484,
+									"end": 513,
+									"parameterName": {
+										"type": "Identifier",
+										"start": 484,
+										"end": 485,
+										"name": "a"
+									},
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 489,
+										"end": 513,
+										"typeAnnotation": {
+											"type": "TSParenthesizedType",
+											"start": 489,
+											"end": 513,
+											"typeAnnotation": {
+												"type": "TSUnionType",
+												"start": 493,
+												"end": 498,
+												"types": [
+													{
+														"type": "TSTypeReference",
+														"start": 493,
+														"end": 494,
+														"typeName": {
+															"type": "Identifier",
+															"start": 493,
+															"end": 494,
+															"name": "A"
+														}
+													},
+													{
+														"type": "TSTypeReference",
+														"start": 497,
+														"end": 498,
+														"typeName": {
+															"type": "Identifier",
+															"start": 497,
+															"end": 498,
+															"name": "B"
+														}
+													}
+												],
+												"trailingComments": [
+													{
+														"type": "Block",
+														"value": " x7\n ",
+														"start": 499,
+														"end": 510
+													}
+												]
+											}
+										}
+									},
+									"asserts": false
+								}
+							},
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "Identifier",
+									"start": 478,
+									"end": 479,
+									"name": "a"
+								}
+							],
+							"body": {
+								"type": "Literal",
+								"start": 517,
+								"end": 518,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 522,
+					"end": 573,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 522,
+						"end": 572,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 522,
+							"end": 523,
+							"name": "x"
+						},
+						"right": {
+							"type": "ArrowFunctionExpression",
+							"start": 526,
+							"end": 572,
+							"returnType": {
+								"type": "TSTypeAnnotation",
+								"start": 534,
+								"end": 567,
+								"typeAnnotation": {
+									"type": "TSTypePredicate",
+									"start": 536,
+									"end": 567,
+									"parameterName": {
+										"type": "Identifier",
+										"start": 544,
+										"end": 545,
+										"name": "a"
+									},
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 549,
+										"end": 567,
+										"typeAnnotation": {
+											"type": "TSParenthesizedType",
+											"start": 549,
+											"end": 567,
+											"typeAnnotation": {
+												"type": "TSIntersectionType",
+												"start": 553,
+												"end": 558,
+												"types": [
+													{
+														"type": "TSTypeReference",
+														"start": 553,
+														"end": 554,
+														"typeName": {
+															"type": "Identifier",
+															"start": 553,
+															"end": 554,
+															"name": "A"
+														}
+													},
+													{
+														"type": "TSTypeReference",
+														"start": 557,
+														"end": 558,
+														"typeName": {
+															"type": "Identifier",
+															"start": 557,
+															"end": 558,
+															"name": "B"
+														}
+													}
+												],
+												"trailingComments": [
+													{
+														"type": "Line",
+														"value": " x8",
+														"start": 559,
+														"end": 564
+													}
+												]
+											}
+										}
+									},
+									"asserts": true
+								}
+							},
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "Identifier",
+									"start": 530,
+									"end": 531,
+									"name": "a"
+								}
+							],
+							"body": {
+								"type": "Literal",
+								"start": 571,
+								"end": 572,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 635,
+					"end": 677,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 635,
+						"end": 676,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 635,
+							"end": 636,
+							"name": "x"
+						},
+						"right": {
+							"type": "ArrowFunctionExpression",
+							"start": 639,
+							"end": 676,
+							"returnType": {
+								"type": "TSTypeAnnotation",
+								"start": 647,
+								"end": 671,
+								"typeAnnotation": {
+									"type": "TSTypePredicate",
+									"start": 649,
+									"end": 671,
+									"parameterName": {
+										"type": "Identifier",
+										"start": 649,
+										"end": 650,
+										"name": "a"
+									},
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 654,
+										"end": 671,
+										"typeAnnotation": {
+											"type": "TSParenthesizedType",
+											"start": 654,
+											"end": 671,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 658,
+												"end": 662,
+												"typeName": {
+													"type": "Identifier",
+													"start": 658,
+													"end": 659,
+													"name": "G"
+												},
+												"typeArguments": {
+													"type": "TSTypeParameterInstantiation",
+													"start": 659,
+													"end": 662,
+													"params": [
+														{
+															"type": "TSTypeReference",
+															"start": 660,
+															"end": 661,
+															"typeName": {
+																"type": "Identifier",
+																"start": 660,
+																"end": 661,
+																"name": "T"
+															}
+														}
+													]
+												},
+												"trailingComments": [
+													{
+														"type": "Line",
+														"value": " x9",
+														"start": 663,
+														"end": 668
+													}
+												]
+											}
+										}
+									},
+									"asserts": false
+								}
+							},
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "Identifier",
+									"start": 643,
+									"end": 644,
+									"name": "a"
+								}
+							],
+							"body": {
+								"type": "Literal",
+								"start": 675,
+								"end": 676,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a type a `(` cannot misread keeps the outer pair alone",
+							"start": 576,
+							"end": 633
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 680,
+					"end": 728,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 680,
+						"end": 727,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 680,
+							"end": 681,
+							"name": "x"
+						},
+						"right": {
+							"type": "ArrowFunctionExpression",
+							"start": 684,
+							"end": 727,
+							"returnType": {
+								"type": "TSTypeAnnotation",
+								"start": 692,
+								"end": 722,
+								"typeAnnotation": {
+									"type": "TSTypePredicate",
+									"start": 694,
+									"end": 722,
+									"parameterName": {
+										"type": "Identifier",
+										"start": 694,
+										"end": 695,
+										"name": "a"
+									},
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 699,
+										"end": 722,
+										"typeAnnotation": {
+											"type": "TSParenthesizedType",
+											"start": 699,
+											"end": 722,
+											"typeAnnotation": {
+												"type": "TSArrayType",
+												"start": 703,
+												"end": 706,
+												"elementType": {
+													"type": "TSTypeReference",
+													"start": 703,
+													"end": 704,
+													"typeName": {
+														"type": "Identifier",
+														"start": 703,
+														"end": 704,
+														"name": "C"
+													}
+												},
+												"trailingComments": [
+													{
+														"type": "Block",
+														"value": " x10\n ",
+														"start": 707,
+														"end": 719
+													}
+												]
+											}
+										}
+									},
+									"asserts": false
+								}
+							},
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "Identifier",
+									"start": 688,
+									"end": 689,
+									"name": "a"
+								}
+							],
+							"body": {
+								"type": "Literal",
+								"start": 726,
+								"end": 727,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 799,
+					"end": 830,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 799,
+						"end": 829,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 799,
+							"end": 800,
+							"name": "x"
+						},
+						"right": {
+							"type": "ArrowFunctionExpression",
+							"start": 803,
+							"end": 829,
+							"returnType": {
+								"type": "TSTypeAnnotation",
+								"start": 806,
+								"end": 814,
+								"typeAnnotation": {
+									"type": "TSTypePredicate",
+									"start": 808,
+									"end": 814,
+									"parameterName": {
+										"type": "Identifier",
+										"start": 808,
+										"end": 809,
+										"name": "a"
+									},
+									"typeAnnotation": {
+										"type": "TSTypeAnnotation",
+										"start": 813,
+										"end": 814,
+										"typeAnnotation": {
+											"type": "TSTypeReference",
+											"start": 813,
+											"end": 814,
+											"typeName": {
+												"type": "Identifier",
+												"start": 813,
+												"end": 814,
+												"name": "C"
+											}
+										}
+									},
+									"asserts": false
+								},
+								"trailingComments": [
+									{
+										"type": "Block",
+										"value": " x11 ",
+										"start": 815,
+										"end": 824
+									}
+								]
+							},
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "Identifier",
+									"start": 804,
+									"end": 805,
+									"name": "a"
+								}
+							],
+							"body": {
+								"type": "Literal",
+								"start": 828,
+								"end": 829,
+								"value": 1,
+								"raw": "1"
+							}
+						}
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " with no line break ahead of the `=>` to hold, every pair strips",
+							"start": 731,
+							"end": 797
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

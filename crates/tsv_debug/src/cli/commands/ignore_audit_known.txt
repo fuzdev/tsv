@@ -37,7 +37,7 @@
 # known bugs.
 #
 # Format: KIND<TAB>POSITION
-# shapes: 33
+# shapes: 31
 UNHONORED	ArrowFunctionExpression.body
 UNHONORED	ArrowFunctionExpression.typeParameters
 UNHONORED	AssignmentExpression.left
@@ -68,3 +68,4 @@ UNSTABLE	ConditionalExpression.alternate
 UNSTABLE	MemberExpression.object
 UNSTABLE	TSParenthesizedType.typeAnnotation
 UNSTABLE	TSUnionType.types
+UNREPARSEABLE	TSParenthesizedType.typeAnnotation
