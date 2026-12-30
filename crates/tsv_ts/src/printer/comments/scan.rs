@@ -199,6 +199,20 @@ impl<'a> Printer<'a> {
         if self.canonical {
             return false;
         }
+        let answer = self
+            .source
+            .as_bytes()
+            .get(from as usize..upper as usize)
+            .and_then(bare_gap_next_line_is_empty)
+            .unwrap_or_else(|| self.is_next_line_empty_walk(from, upper));
+        debug_assert_eq!(answer, self.is_next_line_empty_walk(from, upper));
+        answer
+    }
+
+    /// [`Self::is_next_line_empty`] for a gap that holds more than separators and whitespace
+    /// ahead of its first line break.
+    #[inline(never)]
+    fn is_next_line_empty_walk(&self, from: u32, upper: u32) -> bool {
         let bytes = self.source.as_bytes();
         let end = (upper as usize).min(bytes.len());
         // `skipInlineComment` / `skipTrailingComment`: a comment on the element's own line is
@@ -308,10 +322,8 @@ impl<'a> Printer<'a> {
     ) -> u32 {
         // The comment-free window answers first: `after_pos` inside it puts the next
         // comment in source at the window's end, so when that comment is on a later line
-        // — or there is none — nothing trails and the search is not needed. Asked at
-        // every statement's end, and the window has this answer for 97 asks in 100 on a
-        // real corpus (the ask that precedes it, the same gap's trailing run, drew the
-        // window); the walk below then runs only for a comment actually on the line.
+        // — or there is none — nothing trails and the search is not needed. The walk below
+        // then runs only for a comment actually on the line.
         //
         // A printed tail below `after_pos` moves the line reference, so a comment on a
         // LATER line can still be in the run and the window's line test no longer answers.
@@ -359,6 +371,27 @@ impl<'a> Printer<'a> {
         )
         .expect("comma must exist between list elements") as u32
     }
+}
+
+/// [`Printer::is_next_line_empty`]'s answer for a `gap` whose first line holds separators, spaces
+/// and tabs alone, so no comment stands on it to step over. `None` where that line holds any other
+/// byte (a `\r` is one), which leaves the gap to the walk.
+#[inline]
+fn bare_gap_next_line_is_empty(gap: &[u8]) -> Option<bool> {
+    let mut bytes = gap.iter();
+    loop {
+        match bytes.next() {
+            Some(b',' | b';' | b' ' | b'\t') => {}
+            Some(b'\n') => break,
+            Some(_) => return None,
+            None => return Some(false),
+        }
+    }
+    Some(
+        bytes
+            .find(|b| !matches!(b, b' ' | b'\t'))
+            .is_some_and(|b| matches!(b, b'\n' | b'\r')),
+    )
 }
 
 /// Whether a source byte can end no TRIVIA — an ASCII graphic character other than `/`.
