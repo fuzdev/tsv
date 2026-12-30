@@ -6,7 +6,7 @@
  * is loaded.
  */
 
-import { ok, strictEqual, throws } from 'node:assert';
+import { deepStrictEqual, ok, strictEqual, throws } from 'node:assert';
 import { runInNewContext } from 'node:vm';
 import { test } from 'vitest';
 
@@ -39,6 +39,23 @@ test('a tape of another format version is a version skew, naming both sides', ()
 			return true;
 		}
 	);
+});
+
+test('the source type and the dialect reach the raw export', () => {
+	const calls: Array<Array<unknown>> = [];
+	const failure = { ok: false };
+	const engine = create_tape_parse({
+		typescript: (...args: Array<unknown>) => {
+			calls.push(args);
+			return failure;
+		}
+	});
+	strictEqual(engine.typescript!('x', 'script', 'js', true), failure);
+	engine.typescript!('x');
+	deepStrictEqual(calls, [
+		['x', 'script', 'js'],
+		['x', undefined, undefined]
+	]);
 });
 
 test('a tape of another shape list is a version skew, naming both hashes', () => {

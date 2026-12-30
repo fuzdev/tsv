@@ -33,7 +33,8 @@ the fixtures that define them are [tests/fixtures_imports/](../tests/fixtures_im
   parse-only wasm packages build without. Each returns a result instead of throwing for what it
   finds in the source, as every facade export does: `{ok: true, hasModuleSyntax, records}` or
   `{ok: false, error}`, the error `parse_<lang>` returns. The TypeScript bag takes `sourceType`
-  as a strip's does; the Svelte bag takes none (a `<script>` is always a module). Argument misuse
+  as a strip's does and `dialect` as a format's does; the Svelte bag takes neither (a `<script>`
+  is always a module, in the language its `lang` names). Argument misuse
   throws a `TypeError`, as on every export
   ([crates/tsv_wasm/CLAUDE.md §The npm Facade](../crates/tsv_wasm/CLAUDE.md#the-npm-facade-options--typed-returns)).
 - **CLI**: none. `tsv_debug imports <file>` prints one file's records, as a binding returns
@@ -128,8 +129,8 @@ do: a named goal (`sourceType`, `ImportsOptions::goal`) is exact, and with none 
 source is parsed as a **module, retried as a script** only if that fails — so a legacy sloppy
 script yields its dynamic imports and import-equals, while a module-valid source is never
 reinterpreted ([strip.md §The parse goal](./strip.md#the-parse-goal), which states the rule for
-both, the depth refusal and the reported error included). The JS family parses as TypeScript,
-JSX out of scope. A component's scripts are modules.
+both, the depth refusal and the reported error included). A source is read as TypeScript unless the
+`dialect` option names JS; JSX is out of scope. A component's scripts are modules.
 
 ## Coordinates
 

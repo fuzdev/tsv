@@ -35,19 +35,20 @@
  * `README_parse.md`, and `README_all.md` are the canonical sources and ship
  * as each package's `README.md`.
  *
- * The raw exports are flat — `parse_tape_<lang>(source, source_type?)`, `format_<lang>(…)` — and
- * every entry publishes them through the hand-written facade (`crates/tsv_wasm/npm/api.js` +
- * `api_parse.js`, shared with the native `@fuzdev/tsv`), which owns the `(source, options?)` bag,
- * its errors, and the `{locations: true}` sugar. The function list is extracted from the generated
- * `tsv_wasm.js` (every `export function format_*` / `strip_*` / `parse_imports_*`, and a
- * `parse_<lang>` per raw `parse_tape_<lang>`, which the facade decodes), so adding a language to
- * `lang_bindings!` flows through the entries with no changes here. The engine-only exports
- * (`ENGINE_ONLY_PREFIXES`: the tape's `parse_tape_*`) are not published, and the bench-only
- * `parse_internal_*` (`tsv_wasm`'s `bench` feature) must not be compiled in at all. Its TYPES
- * do not flow through — the published declarations are the facade's hand-written `facade_format.d.ts` / `facade_parse.d.ts`, so a new language also needs a
- * declaration added there. This script fails the build when one is missing (the declaration check
- * alongside the export validations), because the omission is otherwise silent all the way to a
- * consumer. The facade's option and error types are re-exported by the names those files declare
+ * The raw exports are flat — `parse_tape_<lang>(source, source_type?, dialect?)`,
+ * `format_<lang>(…)` — and every entry publishes them through the hand-written facade
+ * (`crates/tsv_wasm/npm/api.js` + `api_parse.js`, shared with the native `@fuzdev/tsv`), which owns
+ * the `(source, options?)` bag, its errors, and the `{locations: true}` sugar. The function list is
+ * extracted from the generated `tsv_wasm.js` (every `export function format_*` / `strip_*` /
+ * `parse_imports_*`, and a `parse_<lang>` per raw `parse_tape_<lang>`, which the facade decodes),
+ * so adding a language to `lang_bindings!` flows through the entries with no changes here. The
+ * engine-only exports (`ENGINE_ONLY_PREFIXES`: the tape's `parse_tape_*`) are not published, and
+ * the bench-only `parse_internal_*` (`tsv_wasm`'s `bench` feature) must not be compiled in at all.
+ * Its TYPES do not flow through — the published declarations are the facade's hand-written
+ * `facade_format.d.ts` / `facade_parse.d.ts`, so a new language also needs a declaration added
+ * there. This script fails the build when one is missing (the declaration check alongside the
+ * export validations), because the omission is otherwise silent all the way to a consumer. The
+ * facade's option and error types are re-exported by the names those files declare
  * (`facade_type_names`).
  *
  * Every variant gets the facade's shared part (`api.js`: the options reader and the

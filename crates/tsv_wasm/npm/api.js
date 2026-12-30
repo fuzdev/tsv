@@ -6,24 +6,24 @@
  *
  * The engines are flat: the WASM bindings (`@fuzdev/tsv-wasm`, `-parse-wasm`,
  * `-format-wasm`) and the native N-API addon (`@fuzdev/tsv`) each export
- * `format_<lang>(source, source_type?)` and `parse_tape_<lang>(source, source_type?)`, the
- * tape `api_parse.js` decodes (`tape_engine.js`). The facade turns that into
- * the published surface - `(source, options?)` with an acorn-style bag - and is the ONE
- * options reader: staged verbatim into every package (`scripts/patch_npm_package.ts`,
- * `scripts/build_napi_packages.ts`), so the error a caller matches on is the same text
- * whichever package they installed. The texts are the facade's own: the raw engines refuse
- * an unknown source type in their own words (`tsv_binding`'s, shared by the WASM and N-API
- * decoders), and the facade never lets one reach them.
+ * `format_<lang>(source, source_type?, dialect?)` and
+ * `parse_tape_<lang>(source, source_type?, dialect?)`, the tape `api_parse.js` decodes
+ * (`tape_engine.js`). The facade turns that into the published surface - `(source, options?)` with
+ * an acorn-style bag - and is the ONE options reader: staged verbatim into every package
+ * (`scripts/patch_npm_package.ts`, `scripts/build_napi_packages.ts`), so the error a caller matches
+ * on is the same text whichever package they installed. The texts are the facade's own: the raw
+ * engines refuse an unknown source type or dialect in their own words (`tsv_binding`'s, shared by
+ * the WASM and N-API decoders), and the facade never lets one reach them.
  *
- * The bag: `parse_<lang>(source, {locations?, sourceType?})`,
- * `format_<lang>(source, {sourceType?})`, `strip_<lang>(source, {sourceType?})`, and
- * `parse_imports_<lang>(source, {sourceType?})`.
+ * The bag: `parse_<lang>(source, {locations?, sourceType?, dialect?})`,
+ * `format_<lang>(source, {sourceType?, dialect?})`, `strip_<lang>(source, {sourceType?})`, and
+ * `parse_imports_<lang>(source, {sourceType?, dialect?})`.
  * `sourceType` (`'script'` / `'module'`) is TypeScript's alone - Svelte hard-wires
  * `module` and CSS has no goal - so the other languages refuse a set one. Unknown keys
  * error whatever their value (a typo like `{locatons: true}` must not silently hand back
  * the default); a supported key explicitly set to `undefined` means its default,
- * including `sourceType` on a language that refuses a set one - which is what lets one
- * bag forward to whichever export (`npm/cli.js` does). `format_*` takes no `locations` - a
+ * including `sourceType` and `dialect` on a language that refuses a set one - which is what lets
+ * one bag forward to whichever export (`npm/cli.js` does). `format_*` takes no `locations` - a
  * format emits no tree - and refuses the key as an unknown one.
  *
  * Every argument refusal - the bag's and the source's - is a `TypeError`, thrown.
@@ -67,6 +67,11 @@
  * `format_typescript(source)`, and strips through `strip_typescript(source)`, with no bag at
  * all.
  *
+ * `dialect` (`'js'` / `'ts'`) is TypeScript's alone too, and names the language the source is
+ * read in where the two give one text different meanings: `f(a<b, c>(d))` is one call to `f`
+ * with two comparisons in JS, and with one generic call in TypeScript. Unset, every export
+ * reads TypeScript. The strip has no such key: a JS file has no types to strip.
+ *
  * Why two files: the parse half decodes the tape (`tape_engine.js`, `tape_decode.js`,
  * `locations_core.js`) and ships `locations.js`, and the format-only package
  * (`@fuzdev/tsv-format-wasm`) ships neither - so this file imports nothing, and that package
@@ -85,13 +90,14 @@
 
 /**
  * Read an options bag against one export's key set, returning
- * `{locations, source_type}` (`locations` default `false`, `source_type` default
- * `undefined` - unset, not `'module'`; see the module doc).
+ * `{locations, source_type, dialect}` (`locations` default `false`, the other two default
+ * `undefined` - unset, not `'module'` or `'ts'`; see the module doc).
  *
  * The key set follows from the export: `locations` is a key of a `parse` export alone (every
- * other export refuses it as an unknown key), and `sourceType`
- * is settable for TypeScript alone, the one language with a parse goal. Every error names
- * the export family, `parse`, `format`, `strip` or `imports`.
+ * other export refuses it as an unknown key), `dialect` is a key of every export but a
+ * `strip`, and it and `sourceType` are settable for TypeScript alone, the one language with
+ * a parse goal and a JS reading. Every error names the export family, `parse`, `format`, `strip` or
+ * `imports`.
  *
  * `undefined` / `null` mean all defaults; a string, a number or an array (which is
  * `typeof 'object'` and has no keys, so it would otherwise read as all defaults) is
@@ -103,14 +109,15 @@
  * @param {unknown} options - the caller's bag
  * @param {ExportKind} kind - the export the bag is for
  * @param {string} language - the export's language, as the engine names it
- * @returns {{locations: boolean, source_type: 'script' | 'module' | undefined}}
+ * @returns {{locations: boolean, source_type: 'script' | 'module' | undefined, dialect: 'js' | 'ts' | undefined}}
  * @throws TypeError when `options` is not an object, carries a key the export does not take,
  *   holds a value of the wrong type, or has a getter that throws
  */
 export function read_options(options, kind, language) {
 	const takes_locations = kind === 'parse';
-	const takes_source_type = language === 'typescript';
-	const parsed = { locations: false, source_type: undefined };
+	const takes_dialect = kind !== 'strip';
+	const is_typescript = language === 'typescript';
+	const parsed = { locations: false, source_type: undefined, dialect: undefined };
 	if (options === undefined || options === null) return parsed;
 	if (typeof options !== 'object' || Array.isArray(options)) {
 		throw new TypeError(`${kind} options must be an object`);
@@ -126,32 +133,53 @@ export function read_options(options, kind, language) {
 			}
 			parsed.locations = value;
 		} else if (name === 'sourceType') {
-			const value = read_option(options, name, kind);
-			// checked before the language's refusal: a forwarded bag spells the
-			// inapplicable source type `undefined`, and that must pass everywhere
-			if (value === undefined) continue;
-			if (!takes_source_type) {
-				throw new TypeError(`${kind} option 'sourceType' is only supported for TypeScript`);
-			}
-			if (value !== 'script' && value !== 'module') {
-				throw new TypeError(
-					`${kind} option 'sourceType' must be 'script' or 'module' (got ${describe_value(value)})`
-				);
-			}
-			parsed.source_type = value;
+			parsed.source_type = read_typescript_option(options, name, kind, is_typescript, [
+				'script',
+				'module'
+			]);
+		} else if (name === 'dialect' && takes_dialect) {
+			parsed.dialect = read_typescript_option(options, name, kind, is_typescript, ['js', 'ts']);
 		} else {
-			const detail =
-				takes_locations && takes_source_type
-					? "expected 'locations' or 'sourceType'"
-					: takes_locations
-						? "expected 'locations'"
-						: takes_source_type
-							? "expected 'sourceType'"
-							: 'this export takes no options';
+			const detail = is_typescript
+				? takes_locations
+					? "expected 'locations', 'sourceType' or 'dialect'"
+					: takes_dialect
+						? "expected 'sourceType' or 'dialect'"
+						: "expected 'sourceType'"
+				: takes_locations
+					? "expected 'locations'"
+					: 'this export takes no options';
 			throw new TypeError(`unknown ${kind} option ${quote_string(name)} (${detail})`);
 		}
 	}
 	return parsed;
+}
+
+/**
+ * Read one of the bag's TypeScript-only options, whose value is one of two strings.
+ *
+ * @param {object} options - the caller's bag
+ * @param {string} name - the key
+ * @param {ExportKind} kind - the export the bag is for
+ * @param {boolean} is_typescript - whether the export's language is TypeScript
+ * @param {[string, string]} values - the two strings the option takes
+ * @returns {any} one of `values`, or `undefined` for a key set to it
+ * @throws TypeError for a set value on another language, or one that is neither string
+ */
+function read_typescript_option(options, name, kind, is_typescript, values) {
+	const value = read_option(options, name, kind);
+	// checked before the language's refusal: a forwarded bag spells an inapplicable
+	// option `undefined`, and that must pass everywhere
+	if (value === undefined) return undefined;
+	if (!is_typescript) {
+		throw new TypeError(`${kind} option '${name}' is only supported for TypeScript`);
+	}
+	if (value !== values[0] && value !== values[1]) {
+		throw new TypeError(
+			`${kind} option '${name}' must be '${values[0]}' or '${values[1]}' (got ${describe_value(value)})`
+		);
+	}
+	return value;
 }
 
 /**
@@ -354,15 +382,15 @@ function is_position(value) {
 }
 
 /**
- * Build the format family over one engine's `format_<lang>(source, source_type?)` functions,
- * keyed by language. Each engine function returns the formatted string, or the
+ * Build the format family over one engine's `format_<lang>(source, source_type?, dialect?)`
+ * functions, keyed by language. Each engine function returns the formatted string, or the
  * `{ok: false, error}` it built for a parse failure or a refusal; each published function
  * returns `{ok: true, code}` or that failure (`read_failure`).
  *
  * Each function is defined under a computed key, which names it: `format_css.name` is
  * `'format_css'`, as a caller's stack trace and a `function.name` check expect of an export.
  *
- * @param {Record<string, (source: string, source_type?: string) => unknown>} format
+ * @param {Record<string, (source: string, source_type?: string, dialect?: string) => unknown>} format
  * @returns {Record<string, (source: unknown, options?: unknown) => any>} `format_<lang>`
  */
 export function create_format_api(format) {
@@ -373,8 +401,8 @@ export function create_format_api(format) {
 		Object.assign(api, {
 			[`format_${language}`]: (source, options) => {
 				const text = read_source(source, 'format');
-				const { source_type } = read_options(options, 'format', language);
-				const code = format_language(text, source_type);
+				const { source_type, dialect } = read_options(options, 'format', language);
+				const code = format_language(text, source_type, dialect);
 				if (typeof code === 'string') return { ok: true, code };
 				return read_failure(code, kinds);
 			}

@@ -49,7 +49,7 @@ the crate.
 
 ## The npm Facade: Options & Typed Returns
 
-The raw exports are flat, `(source, source_type?)`. The published surface is a **hand-written JS
+The raw exports are flat, `(source, source_type?, dialect?)` (the strip's, `(source, source_type?)`). The published surface is a **hand-written JS
 facade** over them: `npm/api.js` (the options reader and the format family), with
 `npm/api_parse.js`, `npm/api_strip.js` and `npm/api_imports.js` beside it. It is staged verbatim
 into the wasm packages by `scripts/patch_npm_package.ts` and into the native `@fuzdev/tsv` by
@@ -62,7 +62,8 @@ Rust reader — a Rust reader would need a hand restatement in the napi loader p
 ### Rules of the surface
 
 Every export takes `(source, options?)` with an acorn-style bag:
-`parse_<lang>(source, {locations?, sourceType?})`, `format_<lang>(source, {sourceType?})`.
+`parse_<lang>(source, {locations?, sourceType?, dialect?})`, `format_<lang>(source, {sourceType?,
+dialect?})`.
 
 **Casing.** Functions, methods, parameters and string values are snake_case (`format_svelte`,
 `IgnoreStack.push_gitignore`, `'value_namespace'`); object **keys** — option bags, results,
@@ -77,19 +78,22 @@ Svelte's spelling (`name_loc`). A new key follows this rule rather than the fuz-
   **for a parse** (the wire's `Program.sourceType` is a claim one settled grammar has to
   produce); the format, strip and imports exports read the same absence differently — see
   [Format Options](#format-options).
+- **`dialect`** (`'js'` / `'ts'`, unset meaning `'ts'`) is TypeScript-only too: the language the
+  source is read in, where one text means different things in the two (`f(a<b, c>(d))`). Every
+  TypeScript export but the strip takes it. It does not reach the wire.
 - **Unknown keys always error**, whatever their value: a typo like `{locatons: true}` — or
   `{locatons: undefined}` — silently succeeding would hand back the default to a caller who
   believes they asked for more. A supported key explicitly set to `undefined` means that key's
-  default — including the TS-only `sourceType` on a language that rejects it, which is what lets
+  default — including the TS-only `sourceType` and `dialect` on a language that rejects them, which is what lets
   a caller forward one bag to whichever parser (`npm/cli.js` does). A non-object argument
   errors, arrays included.
 
 The error texts are the facade's own: `read_options` / `read_source` in `npm/api.js`, the two
 readers in `npm/locations.js`. A bag's refusals follow one pattern a caller can match on:
 `<noun> options must be an object`, `unknown <noun> option '<name>' (…)`,
-`<noun> option '<name>' must be …`. The refusal of a set `sourceType` on Svelte or CSS
-(`<noun> option 'sourceType' is only supported for TypeScript`) is also spelled in `tsv_binding`'s
-`decode_source_type`, for the raw exports: change both.
+`<noun> option '<name>' must be …`. The refusal of a set `sourceType` or
+`dialect` on Svelte or CSS (`<noun> option 'sourceType' is only supported for TypeScript`) is also
+spelled in `tsv_binding`, for the raw exports (`decode_option`): change both.
 
 A refused option value or unknown key is quoted only through `describe_value` / `quote_string`
 (`npm/api.js`, restated in `npm/locations.js`), so no raw line break, control, bidi control or
@@ -121,7 +125,7 @@ estree and acorn's own declarations do, so a caller who passed `{locations: true
 or `!`s the `ast`.
 
 **The raw exports refuse rather than default.** A caller importing the wasm-bindgen module past
-the facade gets a typed error, not a silent `Module` (`wasm_source_type` in `src/lib.rs`).
+the facade gets a typed error, not a silent `Module` (`TextArg` in `src/lib.rs`).
 
 `strip_and_parse_imports` stays Rust-only.
 
@@ -180,12 +184,12 @@ skill's no-re-exports rule exempts.
 The format exports take the **same bag** — `format_<lang>(source, options?)`, read by the
 same facade reader — so one package never teaches two calling conventions: a caller
 holding a `{sourceType}` bag hands it to a parser or a formatter without branching
-(`npm/cli.js` does exactly that on both paths). Format's bag carries **one** key, the
-TypeScript-only `sourceType` (Svelte `<script>` is always a module; CSS has no goal),
-because formatting itself is non-configurable. Under the facade it is an optional string. Which
-languages' parse and format exports accept it is `tsv_binding`'s one `goal_allowed!` tag, for
-every binding; the facade restates it by hand (`takes_source_type` in `read_options`), so change
-both.
+(`npm/cli.js` does exactly that on both paths). Format's bag carries only the
+TypeScript-only `sourceType` and `dialect` (Svelte `<script>` is always a module, in the language
+its `lang` names; CSS has neither), because formatting itself is non-configurable. Under the
+facade each is an optional string. Which languages' parse and format exports accept them is
+`tsv_binding`'s one `goal_allowed!` tag, for every binding; the facade restates it by hand
+(`is_typescript` in `read_options`), so change both.
 
 **An unset `sourceType` is the one key whose default differs between the families.** A parse reads
 it as `'module'`. The format, strip and imports exports read it as no goal named: the module
@@ -215,8 +219,8 @@ TypeScript's alone. No bag is bare-named for a family, which would read as the g
 
 The header of `npm/facade_format.d.ts` gives the reason for each of these:
 
-- The non-TypeScript bags all declare **`sourceType?: undefined`**. None may be `{}`, and
-  none may omit the key.
+- The non-TypeScript bags all declare **`sourceType?: undefined`** and **`dialect?: undefined`**.
+  None may be `{}`, and none may omit a key.
 - The TypeScript bags are standalone interfaces, **not** `extends` of their base: a settable
   `sourceType` is incompatible with the undefined-only one.
 - **Every key spells `| undefined` on top of `?`** — `locations?: boolean |

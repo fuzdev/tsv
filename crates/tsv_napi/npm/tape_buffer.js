@@ -32,10 +32,10 @@ export const TAPE_BUFFER_CAP_BYTES = 1 << 24;
 /**
  * Wrap each language's raw tape export over one shared buffer.
  *
- * @param {Record<string, (source: string, source_type?: string, into?: Buffer) => unknown>} parse_tape -
+ * @param {Record<string, (source: string, source_type?: string, dialect?: string, into?: Buffer) => unknown>} parse_tape -
  * 	each language's raw `parse_tape_<lang>`
- * @returns {Record<string, (source: string, source_type?: string) => unknown>} each language's
- * 	`(source, source_type?) => Uint32Array | failure`, the shape `create_tape_parse` takes
+ * @returns {Record<string, (source: string, source_type?: string, dialect?: string) => unknown>} each language's
+ * 	`(source, source_type?, dialect?) => Uint32Array | failure`, the shape `create_tape_parse` takes
  */
 export function reuse_tape_buffer(parse_tape) {
 	/** @type {Buffer | undefined} */
@@ -51,11 +51,11 @@ export function reuse_tape_buffer(parse_tape) {
 		bytes = Buffer.alloc(size);
 		words = new Uint32Array(bytes.buffer, bytes.byteOffset, size / 4);
 	};
-	/** @type {Record<string, (source: string, source_type?: string) => unknown>} */
+	/** @type {Record<string, (source: string, source_type?: string, dialect?: string) => unknown>} */
 	const wrapped = {};
 	for (const [language, raw] of Object.entries(parse_tape)) {
-		wrapped[language] = (source, source_type) => {
-			const returned = raw(source, source_type, bytes);
+		wrapped[language] = (source, source_type, dialect) => {
+			const returned = raw(source, source_type, dialect, bytes);
 			// the addon wrote the tape into the buffer and returned its word count
 			if (typeof returned === 'number') return words.subarray(0, returned);
 			if (ArrayBuffer.isView(returned)) grow(returned.byteLength);

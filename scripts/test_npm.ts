@@ -55,7 +55,7 @@ import { THIRD_PARTY_NOTICE } from './npm_metadata.ts';
 import { assert_staged_fresh, wasm_package_checks } from './check_staged_freshness.ts';
 import { register_discovery_parity_suite } from './discovery_parity_suite.ts';
 import { register_dts_specifier_test } from './dts_specifiers.ts';
-import { register_facade_surface_suite } from './facade_surface_suite.ts';
+import { assert_dialect_axis, register_facade_surface_suite } from './facade_surface_suite.ts';
 import { loc_key_order } from './loc_key_order.ts';
 import { register_imports_api_suite } from './imports_suite.ts';
 import { register_strip_api_suite, register_strip_cli_suite } from './strip_suite.ts';
@@ -455,14 +455,13 @@ describe(`package metadata: ${pkg_dir}`, () => {
 
 describe(`node entry (index.js): ${pkg_dir}`, () => {
 	// Past the facade, a caller holds the wasm-bindgen module itself (initialized by
-	// `index.js`'s import above — one module instance per URL). Its `source_type` is
-	// read off a `JsValue`, so a value that is not a string is refused by its kind,
+	// `index.js`'s import above — one module instance per URL). Its `source_type` and
+	// `dialect` are read off a `JsValue`, so a value that is not a string is refused by its kind,
 	// never coerced to `''` (`invalid sourceType ''`) or thrown from inside the glue.
-	it('raw module: a wrong-typed source_type is named, never coerced', async () => {
+	it('raw module: a wrong-typed source_type or dialect is named, never coerced', async () => {
 		const raw = await import(`../${pkg_dir}/tsv_wasm.js`);
-		const raw_typescript: (source: string, source_type?: unknown) => unknown = has_format
-			? raw.format_typescript
-			: raw.parse_tape_typescript;
+		const raw_typescript: (source: string, source_type?: unknown, dialect?: unknown) => unknown =
+			has_format ? raw.format_typescript : raw.parse_tape_typescript;
 		for (const [value, kind] of [
 			[1, 'a number'],
 			[true, 'a boolean'],
@@ -476,6 +475,13 @@ describe(`node entry (index.js): ${pkg_dir}`, () => {
 					e.message === `invalid sourceType: expected a string ('script' or 'module'), got ${kind}`,
 				String(value)
 			);
+			assert.throws(
+				() => raw_typescript('x;', undefined, value),
+				(e: unknown) =>
+					e instanceof Error &&
+					e.message === `invalid dialect: expected a string ('js' or 'ts'), got ${kind}`,
+				String(value)
+			);
 		}
 		// unset stays unset, and a string still decodes by value
 		raw_typescript('x;');
@@ -485,6 +491,13 @@ describe(`node entry (index.js): ${pkg_dir}`, () => {
 			() => raw_typescript('x;', ''),
 			(e: unknown) =>
 				e instanceof Error && e.message === "invalid sourceType '' (expected 'script' or 'module')"
+		);
+		raw_typescript('x;', undefined, 'js');
+		raw_typescript('x;', null, null);
+		assert.throws(
+			() => raw_typescript('x;', undefined, 'JS'),
+			(e: unknown) =>
+				e instanceof Error && e.message === "invalid dialect 'JS' (expected 'js' or 'ts')"
 		);
 	});
 
@@ -629,6 +642,10 @@ console.log(JSON.stringify({ kinds, poisoned, recovered, again: healthy().ok }))
 		);
 	});
 
+	it('options: the dialect switches the language a source is read in', () => {
+		assert_dialect_axis({ ...node_entry, ...parse_entry });
+	});
+
 	// The bag's full refusal set is graded word for word over a fake engine
 	// (`scripts/npm_api_test.ts`, gated in `check`), and every variant ships that facade
 	// verbatim (asserted above). What is left to prove here is that the entries route
@@ -637,7 +654,7 @@ console.log(JSON.stringify({ kinds, poisoned, recovered, again: healthy().ok }))
 	it('format options: the entries route through the shared facade', { skip: !has_format }, () => {
 		assert.throws(() => node_entry.format_typescript('x;', { sourceTpye: 'script' }), {
 			name: 'TypeError',
-			message: "unknown format option 'sourceTpye' (expected 'sourceType')"
+			message: "unknown format option 'sourceTpye' (expected 'sourceType' or 'dialect')"
 		});
 		assert.throws(() => node_entry.format_svelte('<div>x</div>', { sourceType: 'module' }), {
 			name: 'TypeError',
@@ -808,7 +825,7 @@ console.log(JSON.stringify({ kinds, poisoned, recovered, again: healthy().ok }))
 	it('parse options: the entries route through the shared facade', { skip: !has_parse }, () => {
 		assert.throws(() => parse_entry.parse_typescript('x;', { locatons: true }), {
 			name: 'TypeError',
-			message: "unknown parse option 'locatons' (expected 'locations' or 'sourceType')"
+			message: "unknown parse option 'locatons' (expected 'locations', 'sourceType' or 'dialect')"
 		});
 		assert.throws(() => parse_entry.parse_svelte('<div>x</div>', { sourceType: 'module' }), {
 			name: 'TypeError',

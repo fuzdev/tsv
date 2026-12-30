@@ -4,7 +4,7 @@
  * bag, and the argument refusals, word for word.
  *
  * The raw engine contract (both `tsv_wasm` and `tsv_napi`): `parse_imports_<lang>(source,
- * source_type?)` — the source type as the bag named it, `undefined` when unset — returns the
+ * source_type?, dialect?)` — each as the bag named it, `undefined` when unset — returns the
  * records as a JSON string, or the `{ok: false, error}` it built for a parse failure (`kind:
  * 'parse'`, or `'too_deep'` past the depth limits), which the facade checks and hands back as it
  * is. Anything an engine throws passes through as itself. A fake engine rather than a built
@@ -65,10 +65,10 @@ test('imports: the records, as an ok result', () => {
 	});
 	deepStrictEqual(Object.keys(result), ['ok', 'hasModuleSyntax', 'records']);
 	deepStrictEqual(api.parse_imports_svelte('<script>import "a";</script>'), result);
-	// each engine takes the source and the source type, unset here
+	// each engine takes the source, the source type and the dialect, both unset here
 	deepStrictEqual(calls, [
-		['typescript', "import 'a';", undefined],
-		['svelte', '<script>import "a";</script>', undefined]
+		['typescript', "import 'a';", undefined, undefined],
+		['svelte', '<script>import "a";</script>', undefined, undefined]
 	]);
 });
 
@@ -137,7 +137,7 @@ test('imports: anything an engine throws passes through as the same object', () 
 	}
 });
 
-test('imports: the options bag — the source type forwarded, unknown keys refused', () => {
+test('imports: the options bag — the source type and dialect forwarded, unknown keys refused', () => {
 	const { api, calls } = fake_imports(() => JSON.stringify(RECORDS));
 	for (const options of [
 		undefined,
@@ -145,24 +145,33 @@ test('imports: the options bag — the source type forwarded, unknown keys refus
 		{},
 		{ sourceType: 'module' },
 		{ sourceType: 'script' },
-		{ sourceType: undefined }
+		{ sourceType: undefined },
+		{ dialect: 'js' },
+		{ sourceType: 'script', dialect: 'ts' }
 	]) {
 		strictEqual(api.parse_imports_typescript('x', options).ok, true);
 	}
 	// a named goal reaches the engine as named; an unset one stays unset, never `'module'`
 	deepStrictEqual(
 		calls.map((call) => call[2]),
-		[undefined, undefined, undefined, 'module', 'script', undefined]
+		[undefined, undefined, undefined, 'module', 'script', undefined, undefined, 'script']
+	);
+	deepStrictEqual(
+		calls.map((call) => call[3]),
+		[undefined, undefined, undefined, undefined, undefined, undefined, 'js', 'ts']
 	);
 	// Svelte takes the forwarded `undefined` and refuses a set one
-	strictEqual(api.parse_imports_svelte('x', { sourceType: undefined }).ok, true);
+	strictEqual(
+		api.parse_imports_svelte('x', { sourceType: undefined, dialect: undefined }).ok,
+		true
+	);
 	const refusals: Array<[string, unknown, string]> = [
 		['typescript', 'module', 'imports options must be an object'],
 		['typescript', ['module'], 'imports options must be an object'],
 		[
 			'typescript',
 			{ locations: true },
-			"unknown imports option 'locations' (expected 'sourceType')"
+			"unknown imports option 'locations' (expected 'sourceType' or 'dialect')"
 		],
 		[
 			'typescript',
@@ -174,6 +183,8 @@ test('imports: the options bag — the source type forwarded, unknown keys refus
 			{ sourceType: 'module' },
 			"imports option 'sourceType' is only supported for TypeScript"
 		],
+		['typescript', { dialect: 'jsx' }, "imports option 'dialect' must be 'js' or 'ts' (got 'jsx')"],
+		['svelte', { dialect: 'js' }, "imports option 'dialect' is only supported for TypeScript"],
 		[
 			'svelte',
 			{ locations: false },

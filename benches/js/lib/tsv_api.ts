@@ -45,11 +45,12 @@ import {
 } from './types.ts';
 
 /**
- * A flat engine export: the source, then the optional source type — a `string` because
- * that is what the facade declares it hands over, though it grades the value first, so
- * an engine only ever sees `'script'`, `'module'` or none.
+ * A flat engine export: the source, then the optional source type and dialect — each a
+ * `string` because that is what the facade declares it hands over, though it grades the value
+ * first, so an engine only ever sees one of the option's two strings or none. The C FFI takes
+ * no dialect, so its wrapper reads every source as TypeScript.
  */
-export type EngineFn<T> = (source: string, source_type?: string) => T;
+export type EngineFn<T> = (source: string, source_type?: string, dialect?: string) => T;
 
 /**
  * The failure an engine RETURNS in its product's place — a parse failure or a refusal —

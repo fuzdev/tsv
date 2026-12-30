@@ -18,12 +18,12 @@
  * forwarding idiom (`npm/cli.js` builds `{sourceType: <maybe undefined>}` and hands it
  * to whichever export).
  *
- * The non-TypeScript bags declare `sourceType?: undefined` rather than omitting the key
- * or being `{}`: an empty interface opts out of excess-property and weak-type checking,
- * so it would accept every non-nullish value the runtime refuses; and an omitted key
- * would reject the forwarded `{sourceType: undefined}` the runtime accepts. The
- * TypeScript bags are standalone rather than `extends` of their base, since a settable
- * `sourceType` is incompatible with the `undefined`-only one.
+ * The non-TypeScript bags declare `sourceType?: undefined` and `dialect?: undefined` rather
+ * than omitting the keys or being `{}`: an empty interface opts out of excess-property and
+ * weak-type checking, so it would accept every non-nullish value the runtime refuses; and an
+ * omitted key would reject a forwarded `{sourceType: undefined}` the runtime accepts. The
+ * TypeScript bags are standalone rather than `extends` of their base, since a settable key is
+ * incompatible with the `undefined`-only one.
  *
  * Relative specifiers carry the **`.js`** extension, as in every shipped `.d.ts`: under
  * `moduleResolution: node16`/`nodenext` an extensionless one is TS2834 at the consumer.
@@ -32,9 +32,9 @@
 import type { TooDeepError, TsvError, TsvParseError } from './facade_error.js';
 
 /**
- * Options accepted by `format_svelte`. Formatting itself is non-configurable and the parse
- * goal is TypeScript's alone, so it carries no settable key. Every unknown key throws,
- * `locations` included: format emits no wire.
+ * Options accepted by `format_svelte`. Formatting itself is non-configurable, and the parse
+ * goal and the dialect are TypeScript's alone, so it carries no settable key. Every unknown key
+ * throws, `locations` included: format emits no wire.
  */
 export interface SvelteFormatOptions {
 	/**
@@ -43,15 +43,19 @@ export interface SvelteFormatOptions {
 	 * whichever formatter.
 	 */
 	sourceType?: undefined;
+	/** Not accepted here — the `lang` attribute names a script's language — so a set one throws. */
+	dialect?: undefined;
 }
 
 /** Options accepted by `format_css`: none settable, as `SvelteFormatOptions`. */
 export interface CssFormatOptions {
 	/** Not accepted here — CSS has no goal, so a set `sourceType` throws. */
 	sourceType?: undefined;
+	/** Not accepted here, as `sourceType`. */
+	dialect?: undefined;
 }
 
-/** The TypeScript formatter's bag: the same key, settable. */
+/** The TypeScript formatter's bag: the same keys, settable. */
 export interface TypeScriptFormatOptions {
 	/**
 	 * Parse goal: at `'script'`, `await` is an ordinary identifier, and
@@ -68,6 +72,14 @@ export interface TypeScriptFormatOptions {
 	 * omitting the key there means `'module'`.
 	 */
 	sourceType?: 'script' | 'module' | undefined;
+	/**
+	 * The language the source is read in, where JS and TypeScript give one text different
+	 * meanings: `f(a<b, c>(d))` passes two comparisons to `f` in JS, and one generic call
+	 * in TypeScript. A `.js`, `.mjs` or `.cjs` file is `'js'`. Type annotations are accepted
+	 * at either value.
+	 * @default 'ts'
+	 */
+	dialect?: 'js' | 'ts' | undefined;
 }
 
 /** A source that formatted: the formatted text. */
@@ -113,15 +125,15 @@ export interface FormatRefusedError extends TsvError {
 /**
  * Format a Svelte component.
  * @throws TypeError when `source` is not a well-formed UTF-16 string, `options` is not an
- *   object, or `options` carries an unknown key or a set `sourceType`
+ *   object, or `options` carries an unknown key or a set `sourceType` or `dialect`
  * @throws Error when the source exceeds the 4 GiB size cap
  */
 export declare function format_svelte(source: string, options?: SvelteFormatOptions): FormatResult;
 /**
  * Format TypeScript (or JS).
  * @throws TypeError when `source` is not a well-formed UTF-16 string, `options` is not an
- *   object, or `options` carries an unknown key or a `sourceType` other than `'script'` or
- *   `'module'`
+ *   object, or `options` carries an unknown key, a `sourceType` other than `'script'` or
+ *   `'module'`, or a `dialect` other than `'js'` or `'ts'`
  * @throws Error when the source exceeds the 4 GiB size cap
  */
 export declare function format_typescript(
@@ -131,7 +143,7 @@ export declare function format_typescript(
 /**
  * Format CSS.
  * @throws TypeError when `source` is not a well-formed UTF-16 string, `options` is not an
- *   object, or `options` carries an unknown key or a set `sourceType`
+ *   object, or `options` carries an unknown key or a set `sourceType` or `dialect`
  * @throws Error when the source exceeds the 4 GiB size cap
  */
 export declare function format_css(

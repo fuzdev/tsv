@@ -224,16 +224,20 @@ const result = format_svelte('<p>x</p>');
 // @ts-expect-error the code is there only once \`ok\` says so
 void result.code;
 const formatted: string = result.ok ? result.code : '';
-const typescript_options: TypeScriptFormatOptions = {sourceType: 'script'};
+const typescript_options: TypeScriptFormatOptions = {sourceType: 'script', dialect: 'js'};
 const script = format_typescript('let a', typescript_options);
 // one bag forwarded to every formatter spells the TypeScript-only key as undefined
-const forwarded: CssFormatOptions = {sourceType: undefined};
+const forwarded: CssFormatOptions = {sourceType: undefined, dialect: undefined};
 const css = format_css('a {}', forwarded);
 const svelte_options: SvelteFormatOptions = forwarded;
 format_svelte('<p>x</p>', svelte_options);
 format_typescript('let a', forwarded);
 // @ts-expect-error the source type is TypeScript-only
 format_css('a {}', {sourceType: 'module'});
+// @ts-expect-error the dialect is TypeScript-only
+format_svelte('<p>x</p>', {dialect: 'ts'});
+// @ts-expect-error a dialect is 'js' or 'ts'
+format_typescript('let a', {dialect: 'jsx'});
 // @ts-expect-error an unknown option key
 format_svelte('<p>x</p>', {sourceTyp: undefined});
 const failed = format_svelte('<p>{x y}</p>');
@@ -310,7 +314,7 @@ const returns: [
 	Exact<TsvParseError['start'], number>,
 	Exact<TsvParseError['loc'], {start: {line: number; column: number}; end: {line: number; column: number}}>
 ] = [true, true, true, true, true, true];
-const typescript_options: TypeScriptParseOptions = {sourceType: 'script', locations: true};
+const typescript_options: TypeScriptParseOptions = {sourceType: 'script', dialect: 'js', locations: true};
 const parsed = parse_svelte('<p>x</p>', {locations: true});
 // @ts-expect-error the tree is there only once \`ok\` says so
 void parsed.ast;
@@ -323,7 +327,7 @@ const sheet_result = parse_css('a {}');
 if (!sheet_result.ok) throw new Error(sheet_result.error.message);
 const sheet: StyleSheetFile = sheet_result.ast;
 // one bag forwarded to every parser spells the TypeScript-only key as undefined
-const forwarded: SvelteParseOptions = {sourceType: undefined, locations: true};
+const forwarded: SvelteParseOptions = {sourceType: undefined, dialect: undefined, locations: true};
 parse_svelte('<p>x</p>', forwarded);
 const css_options: CssParseOptions = forwarded;
 parse_css('a {}', css_options);
@@ -332,6 +336,8 @@ parse_typescript('let a', forwarded);
 const wire: string = JSON.stringify(program);
 // @ts-expect-error the source type is TypeScript-only
 parse_svelte('<p>x</p>', {sourceType: 'module'});
+// @ts-expect-error the dialect is TypeScript-only
+parse_css('a {}', {dialect: 'js'});
 // @ts-expect-error an unknown option key
 parse_typescript('let a', {locatons: true});
 const failed = parse_css('a {');
@@ -388,6 +394,8 @@ strip_typescript('var await = 1', {sourceType: 'script'});
 strip_typescript('let x', {sourceType: 'sloppy'});
 // @ts-expect-error an unknown option key
 strip_typescript('let x', {locations: true});
+// @ts-expect-error a JS file has no types to strip, so the strip names no dialect
+strip_typescript('let x', {dialect: 'js'});
 // @ts-expect-error the code is there only once \`ok\` says so
 void result.code;
 let construct: StripRefusedConstruct | undefined;
@@ -446,16 +454,18 @@ ${EXACT}
 
 const returns: Exact<ReturnType<typeof parse_imports_typescript>, ImportsResult> = true;
 const svelte_returns: Exact<ReturnType<typeof parse_imports_svelte>, ImportsResult> = true;
-const options: TypeScriptImportsOptions = {sourceType: 'module'};
+const options: TypeScriptImportsOptions = {sourceType: 'module', dialect: 'js'};
 const result = parse_imports_typescript("import a from './a';", options);
 // one bag forwarded from a caller holding no source type, on either language
-const forwarded: SvelteImportsOptions = {sourceType: undefined};
+const forwarded: SvelteImportsOptions = {sourceType: undefined, dialect: undefined};
 parse_imports_svelte('<script>import a from "./a";</script>', forwarded);
 parse_imports_typescript('import(a)', {sourceType: undefined});
 // @ts-expect-error a goal is 'script' or 'module'
 parse_imports_typescript('x', {sourceType: 'sloppy'});
 // @ts-expect-error Svelte names no goal
 parse_imports_svelte('<p>x</p>', {sourceType: 'module'});
+// @ts-expect-error nor a dialect
+parse_imports_svelte('<p>x</p>', {dialect: 'js'});
 // @ts-expect-error an unknown option key
 parse_imports_typescript('x', {locations: true});
 // @ts-expect-error the records are there only once \`ok\` says so

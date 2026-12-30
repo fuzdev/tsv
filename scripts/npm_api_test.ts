@@ -21,7 +21,12 @@ import { create_format_api, read_options } from '../crates/tsv_wasm/npm/api.js';
 import { create_parse_api } from '../crates/tsv_wasm/npm/api_parse.js';
 import { create_locator, reconstruct_locations } from '../crates/tsv_wasm/npm/locations.js';
 
-type Call = { source: string; source_type: string | undefined; locations?: boolean };
+type Call = {
+	source: string;
+	source_type: string | undefined;
+	dialect: string | undefined;
+	locations?: boolean;
+};
 
 /** A node literal handed to the reconstruction, which stamps its `loc` in place. */
 type LocatedNode = {
@@ -48,11 +53,11 @@ function fake_engine() {
 		Object.fromEntries(
 			Object.keys(roots).map((language) => [
 				language,
-				(source: string, source_type?: string, locations?: boolean) => {
+				(source: string, source_type?: string, dialect?: string, locations?: boolean) => {
 					calls.push(
 						locations === undefined
-							? { op, language, source, source_type }
-							: { op, language, source, source_type, locations }
+							? { op, language, source, source_type, dialect }
+							: { op, language, source, source_type, dialect, locations }
 					);
 					return f(language, source, locations);
 				}
@@ -83,11 +88,12 @@ const throws_range_error = (f: () => unknown, pattern: RegExp): void => {
 	throws(f, (e: unknown) => e instanceof RangeError && pattern.test(e.message));
 };
 
-test('read_options: defaults — locations off, the source type unset', () => {
+test('read_options: defaults — locations off, the source type and the dialect unset', () => {
 	for (const options of [undefined, null, {}]) {
 		deepStrictEqual(read_options(options, 'parse', 'typescript'), {
 			locations: false,
-			source_type: undefined
+			source_type: undefined,
+			dialect: undefined
 		});
 	}
 	// a supported key set to `undefined` is its default, sourceType included on a
@@ -95,25 +101,45 @@ test('read_options: defaults — locations off, the source type unset', () => {
 	for (const kind of ['parse', 'format'] as const) {
 		deepStrictEqual(read_options({ sourceType: undefined }, kind, 'svelte'), {
 			locations: false,
-			source_type: undefined
+			source_type: undefined,
+			dialect: undefined
 		});
 	}
 	deepStrictEqual(read_options({ locations: undefined, sourceType: undefined }, 'parse', 'css'), {
 		locations: false,
-		source_type: undefined
+		source_type: undefined,
+		dialect: undefined
 	});
 	deepStrictEqual(read_options({ locations: true, sourceType: 'script' }, 'parse', 'typescript'), {
 		locations: true,
-		source_type: 'script'
+		source_type: 'script',
+		dialect: undefined
 	});
 	deepStrictEqual(read_options({ sourceType: 'module' }, 'parse', 'typescript'), {
 		locations: false,
-		source_type: 'module'
+		source_type: 'module',
+		dialect: undefined
 	});
 	deepStrictEqual(read_options({ sourceType: 'script' }, 'format', 'typescript'), {
 		locations: false,
-		source_type: 'script'
+		source_type: 'script',
+		dialect: undefined
 	});
+	// the dialect beside it: a key of every export but the strip
+	for (const kind of ['parse', 'format', 'imports'] as const) {
+		for (const dialect of ['js', 'ts', undefined]) {
+			deepStrictEqual(read_options({ dialect }, kind, 'typescript'), {
+				locations: false,
+				source_type: undefined,
+				dialect
+			});
+		}
+		deepStrictEqual(read_options({ dialect: undefined }, kind, 'svelte'), {
+			locations: false,
+			source_type: undefined,
+			dialect: undefined
+		});
+	}
 });
 
 test('read_options: every refusal, word for word', () => {
@@ -155,6 +181,35 @@ test('read_options: every refusal, word for word', () => {
 		() => read_options({ sourceType: 'sloppy' }, 'parse', 'typescript'),
 		"parse option 'sourceType' must be 'script' or 'module' (got 'sloppy')"
 	);
+	// the dialect's, in the same words
+	for (const [value, got] of [
+		['JS', "'JS'"],
+		['', "''"],
+		[null, 'null'],
+		[1, '1']
+	] as const) {
+		throws_type_error(
+			() => read_options({ dialect: value }, 'format', 'typescript'),
+			`format option 'dialect' must be 'js' or 'ts' (got ${got})`
+		);
+	}
+	for (const [kind, language] of [
+		['parse', 'svelte'],
+		['format', 'css'],
+		['imports', 'svelte']
+	] as const) {
+		throws_type_error(
+			() => read_options({ dialect: 'ts' }, kind, language),
+			`${kind} option 'dialect' is only supported for TypeScript`
+		);
+	}
+	// the strip takes none, whatever its value
+	for (const dialect of ['js', 'ts', undefined]) {
+		throws_type_error(
+			() => read_options({ dialect }, 'strip', 'typescript'),
+			"unknown strip option 'dialect' (expected 'sourceType')"
+		);
+	}
 	// a refused string is echoed escaped — no raw line break, control character, bidi
 	// control or lone surrogate reaches the message, and a quote cannot close the literal
 	// early — and clipped past 40 UTF-16 units, the `…` inside the quotes, never splitting
@@ -186,7 +241,7 @@ test('read_options: every refusal, word for word', () => {
 	// export's own key set
 	throws_type_error(
 		() => read_options({ locatons: undefined }, 'parse', 'typescript'),
-		"unknown parse option 'locatons' (expected 'locations' or 'sourceType')"
+		"unknown parse option 'locatons' (expected 'locations', 'sourceType' or 'dialect')"
 	);
 	throws_type_error(
 		() => read_options({ x: 1 }, 'parse', 'svelte'),
@@ -207,7 +262,7 @@ test('read_options: every refusal, word for word', () => {
 	);
 	throws_type_error(
 		() => read_options({ locations: false }, 'format', 'typescript'),
-		"unknown format option 'locations' (expected 'sourceType')"
+		"unknown format option 'locations' (expected 'sourceType' or 'dialect')"
 	);
 	throws_type_error(
 		() => read_options({ anything: true }, 'format', 'css'),
@@ -230,7 +285,8 @@ test('read_options: a throwing getter is named, its error kept as the cause', ()
 		});
 	for (const [name, noun] of [
 		['locations', 'parse'],
-		['sourceType', 'format']
+		['sourceType', 'format'],
+		['dialect', 'imports']
 	] as const) {
 		throws(
 			() => read_options(bag(name), noun, 'typescript'),
@@ -243,7 +299,7 @@ test('read_options: a throwing getter is named, its error kept as the cause', ()
 	// an unknown key is refused before it is read, so its getter never runs
 	throws_type_error(
 		() => read_options(bag('locatons'), 'parse', 'typescript'),
-		"unknown parse option 'locatons' (expected 'locations' or 'sourceType')"
+		"unknown parse option 'locatons' (expected 'locations', 'sourceType' or 'dialect')"
 	);
 });
 
@@ -251,7 +307,8 @@ test('read_options: a non-plain object reads as a keyless bag — all defaults',
 	for (const options of [new Date(0), new Map([['locations', true]])]) {
 		deepStrictEqual(read_options(options, 'parse', 'typescript'), {
 			locations: false,
-			source_type: undefined
+			source_type: undefined,
+			dialect: undefined
 		});
 	}
 });
@@ -279,6 +336,7 @@ test("parse: `locations` reaches every language's engine, a boolean either way",
 			language,
 			source: 'a',
 			source_type: undefined,
+			dialect: undefined,
 			locations: true
 		});
 		api[`parse_${language}`]('a', { locations: undefined });
@@ -687,6 +745,27 @@ test('parse: the source type is forwarded, unset when not named', () => {
 	);
 });
 
+test('parse and format: the dialect is forwarded, unset when not named', () => {
+	const { engine, calls } = fake_engine();
+	const api = { ...create_parse_api(engine), ...create_format_api(engine.format) };
+	for (const op of ['parse', 'format'] as const) {
+		api[`${op}_typescript`]('x', { dialect: 'js' });
+		api[`${op}_typescript`]('x', { sourceType: 'script', dialect: 'ts' });
+		api[`${op}_typescript`]('x');
+		api[`${op}_css`]('x', { dialect: undefined });
+	}
+	const each = [
+		[undefined, 'js'],
+		['script', 'ts'],
+		[undefined, undefined],
+		[undefined, undefined]
+	];
+	deepStrictEqual(
+		calls.map((c) => [c.source_type, c.dialect]),
+		[...each, ...each]
+	);
+});
+
 test('parse: a refused bag never reaches the engine', () => {
 	const { engine, calls } = fake_engine();
 	const api = create_parse_api(engine);
@@ -718,7 +797,7 @@ test('format: the source type forwarded, `locations` unknown', () => {
 	);
 	throws_type_error(
 		() => api.format_typescript('x', { locations: false }),
-		"unknown format option 'locations' (expected 'sourceType')"
+		"unknown format option 'locations' (expected 'sourceType' or 'dialect')"
 	);
 	throws_type_error(
 		() => api.format_svelte('x', { locations: false }),

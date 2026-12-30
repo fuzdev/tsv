@@ -71,3 +71,45 @@ export function register_facade_surface_suite(
 		});
 	});
 }
+
+/** One call to `f` with two comparisons in JS, and with one generic call in TypeScript. */
+const TWO_READINGS = 'f(a < (x | y), c > (d));\n';
+
+/** Two comparisons in JS, and a syntax error in TypeScript, whose type arguments nothing follows. */
+const JS_ONLY = "import 'a';\nf(a < b, c >\n d);\n";
+
+/**
+ * Assert the TypeScript `dialect` option reaches the engine through every export of `api` that
+ * takes it: `'js'` and `'ts'` read the two sources above apart, and an unset one is `'ts'`.
+ *
+ * @param api - an initialized entry's exports, or two entries' merged
+ */
+export function assert_dialect_axis(api: Record<string, any>): void {
+	if (api.format_typescript) {
+		const code = (options?: unknown) => api.format_typescript(TWO_READINGS, options).code;
+		assert.equal(code({ dialect: 'js' }), 'f(a < (x | y), c > d);\n');
+		assert.equal(code({ dialect: 'ts' }), 'f(a<x | y, c>(d));\n');
+		assert.equal(code(), code({ dialect: 'ts' }));
+		assert.equal(api.format_typescript(JS_ONLY, { dialect: 'js' }).ok, true);
+		assert.equal(api.format_typescript(JS_ONLY).ok, false);
+		// a script the module grammar refuses is retried in the dialect the bag names
+		const script = `with (o) {\n\t${TWO_READINGS}}\n`;
+		assert.match(api.format_typescript(script, { dialect: 'js' }).code, /c > d/);
+	}
+	if (api.parse_typescript) {
+		const args = (options?: unknown) =>
+			api
+				.parse_typescript(TWO_READINGS, options)
+				.ast.body[0].expression.arguments.map((node: { type: string }) => node.type);
+		assert.deepEqual(args({ dialect: 'js' }), ['BinaryExpression', 'BinaryExpression']);
+		assert.deepEqual(args({ dialect: 'ts' }), ['CallExpression']);
+		assert.deepEqual(args(), ['CallExpression']);
+		assert.deepEqual(args({ dialect: 'js', locations: true }), args({ dialect: 'js' }));
+		// the wire does not name the dialect
+		assert.equal('dialect' in api.parse_typescript('x;', { dialect: 'js' }).ast, false);
+	}
+	if (api.parse_imports_typescript) {
+		assert.equal(api.parse_imports_typescript(JS_ONLY, { dialect: 'js' }).records.length, 1);
+		assert.equal(api.parse_imports_typescript(JS_ONLY).ok, false);
+	}
+}

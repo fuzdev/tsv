@@ -26,13 +26,13 @@ import { PARSE_KINDS, read_failure, read_options, read_source } from './api.js';
  * Build the parse family over one engine, keyed by language - the engine's language
  * names, which are `locations.js`'s too.
  *
- * `engine.parse` (`(source, source_type?, locations?) => {ok: true, ast} | failure`) builds
- * the tree, with `loc` when `locations` is `true`: every published entry passes the tape
+ * `engine.parse` (`(source, source_type?, dialect?, locations?) => {ok: true, ast} | failure`)
+ * builds the tree, with `loc` when `locations` is `true`: every published entry passes the tape
  * route (`tape_engine.js`'s `create_tape_parse` over the raw `parse_tape_<lang>`, decoding
  * the binary wire). A failure is the `{ok: false, error}` the engine returned
  * (`read_failure`).
  *
- * @param {{parse: Record<string, (source: string, source_type?: string, locations?: boolean) => unknown>}} engine
+ * @param {{parse: Record<string, (source: string, source_type?: string, dialect?: string, locations?: boolean) => unknown>}} engine
  * @returns {Record<string, (source: unknown, options?: unknown) => any>} `parse_<lang>`.
  */
 export function create_parse_api(engine) {
@@ -45,7 +45,7 @@ export function create_parse_api(engine) {
 				const text = read_source(source, 'parse');
 				const parsed = read_options(options, 'parse', language);
 				const returned = /** @type {any} */ (
-					engine_parse(text, parsed.source_type, parsed.locations)
+					engine_parse(text, parsed.source_type, parsed.dialect, parsed.locations)
 				);
 				if (returned?.ok !== true || !('ast' in returned)) {
 					return read_failure(returned, PARSE_KINDS);

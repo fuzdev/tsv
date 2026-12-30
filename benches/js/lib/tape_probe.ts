@@ -45,7 +45,7 @@ import type { Language, ParseGoal } from './types.ts';
 
 /** A flat engine export, as `lib/tsv_api.ts` declares it (restated: this module imports no
  * value from there, which imports this). */
-type EngineFn<T> = (source: string, source_type?: string) => T;
+type EngineFn<T> = (source: string, source_type?: string, dialect?: string) => T;
 
 /** The parse export a published table is built over, and the JSON wire a binding may emit
  * beside it (the C FFI's alone). */
@@ -163,9 +163,9 @@ function assert_routing(
 		css: of('css')
 	});
 	const table = twin({
-		parse_tape: counted((language) => (source, source_type) => {
+		parse_tape: counted((language) => (source, source_type, dialect) => {
 			tapes++;
-			returned = engine.parse_tape[language](source, source_type);
+			returned = engine.parse_tape[language](source, source_type, dialect);
 			return returned;
 		})
 	});

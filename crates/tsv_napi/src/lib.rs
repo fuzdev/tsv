@@ -68,7 +68,7 @@ use tsv_binding::parse_internal;
 #[cfg(feature = "parse")]
 use tsv_binding::parse_tape;
 #[cfg(any(feature = "parse", feature = "format", feature = "imports"))]
-use tsv_ts::__private::Reading;
+use tsv_ts::__private::{Dialect, Reading};
 
 // The one parse-error type, shared by every language crate: each re-exports
 // `tsv_lang::Error` (and the `ErrorReport` its `to_report` returns, whose span is two
@@ -106,6 +106,24 @@ fn napi_source_type(
         source_type.parse::<tsv_ts::Goal>().ok()
     })
     .map_err(Failure::Plain)
+}
+
+/// Decode an export's optional `sourceType` ([`napi_source_type`]) and `dialect` (`"js"` /
+/// `"ts"`) arguments into how its source is read. An omitted dialect is TypeScript; one named
+/// for a language with no goal axis is refused, as a source type is.
+#[cfg(any(feature = "parse", feature = "format", feature = "imports"))]
+fn napi_reading(
+    source_type: Option<String>,
+    dialect: Option<String>,
+    allowed: bool,
+    family: Family,
+) -> Result<Reading, Failure> {
+    let goal = napi_source_type(source_type, allowed, family)?;
+    let dialect =
+        tsv_binding::decode_dialect(dialect.as_deref(), allowed, family, Dialect::from_name)
+            .map_err(Failure::Plain)?
+            .unwrap_or_default();
+    Ok(Reading { goal, dialect })
 }
 
 /// What an export's engine half ends on when it has no product, before it meets the JS
@@ -312,19 +330,19 @@ fn tape_failure(e: tsv_binding::tape::SinkError) -> Failure {
 /// injects (not a JS argument, so the JS arity is unchanged) to build the returned failure
 /// or the thrown error.
 // One export per (language, operation), each taking the same
-// `(source, sourceType?)` arguments (a tape export, also `into?`). The `$goalness` axis
-// decides only whether a `sourceType` ARGUMENT is accepted, never the arity: there is no
-// goalless twin of a goal-aware export to drift from it, and the `@fuzdev/tsv` loader (through the
-// shared npm facade, `crates/tsv_wasm/npm/api.js`) calls every export
-// the same way — the source, then the decoded source type as a string or `undefined`.
+// `(source, sourceType?, dialect?)` arguments (a tape export, also `into?`). The `$goalness`
+// axis decides only whether a `sourceType` or `dialect` ARGUMENT is accepted, never the arity:
+// there is no goalless twin of a goal-aware export to drift from it, and the `@fuzdev/tsv` loader
+// (through the shared npm facade, `crates/tsv_wasm/npm/api.js`) calls every export the same way —
+// the source, then the decoded source type and dialect, each a string or `undefined`.
 //
 // At Script goal `await` is an ordinary identifier — so a top-level `await` with an
 // operand is a syntax error — and so are top-level `import`/`export` declarations,
 // `import.meta` and a top-level `for await`. See `tsv parse --source-type` and
 // `tsv_ts::__private::parse_as`.
 //
-// `tsv_ffi` spells the same axis as a `u32` source-type code and `tsv_wasm` as the
-// same optional string this addon takes; each binding's own
+// `tsv_ffi` spells the goal as a `u32` source-type code and takes no dialect, and `tsv_wasm` takes
+// the same optional strings this addon does; each binding's own
 // `lang_bindings!` builds its bodies from the SAME `tsv_binding` macros, over one
 // `goal_allowed!` tag, so which languages have a goal axis is one fact in one place
 // rather than three that agree today.
@@ -348,9 +366,15 @@ macro_rules! lang_bindings {
             pub(super) fn parse_internal(
                 source: &str,
                 source_type: Option<String>,
+                dialect: Option<String>,
             ) -> Result<(), Failure> {
-                let goal = napi_source_type(source_type, goal_allowed!($goalness), Family::Parse)?;
-                parse_internal!($goalness, $lang, source, Reading::ts(goal), |e| {
+                let reading = napi_reading(
+                    source_type,
+                    dialect,
+                    goal_allowed!($goalness),
+                    Family::Parse,
+                )?;
+                parse_internal!($goalness, $lang, source, reading, |e| {
                     Failure::parse(&e)
                 })
             }
@@ -362,14 +386,20 @@ macro_rules! lang_bindings {
             pub(super) fn parse_tape_with<R>(
                 source: &str,
                 source_type: Option<String>,
+                dialect: Option<String>,
                 take: impl FnOnce(&[u32]) -> R,
             ) -> Result<R, Failure> {
-                let goal = napi_source_type(source_type, goal_allowed!($goalness), Family::Parse)?;
+                let reading = napi_reading(
+                    source_type,
+                    dialect,
+                    goal_allowed!($goalness),
+                    Family::Parse,
+                )?;
                 parse_tape!(
                     $goalness,
                     $lang,
                     source,
-                    Reading::ts(goal),
+                    reading,
                     |words: &[u32], _len: usize| take(words),
                     |e| Failure::parse(&e),
                     tape_failure
@@ -381,8 +411,9 @@ macro_rules! lang_bindings {
             pub(super) fn parse_tape(
                 source: &str,
                 source_type: Option<String>,
+                dialect: Option<String>,
             ) -> Result<Vec<u32>, Failure> {
-                parse_tape_with(source, source_type, <[u32]>::to_vec)
+                parse_tape_with(source, source_type, dialect, <[u32]>::to_vec)
             }
 
             /// The formatted source.
@@ -390,9 +421,15 @@ macro_rules! lang_bindings {
             pub(super) fn format(
                 source: &str,
                 source_type: Option<String>,
+                dialect: Option<String>,
             ) -> Result<String, Failure> {
-                let goal = napi_source_type(source_type, goal_allowed!($goalness), Family::Format)?;
-                parse_format!($goalness, $lang, source, Reading::ts(goal), |e| {
+                let reading = napi_reading(
+                    source_type,
+                    dialect,
+                    goal_allowed!($goalness),
+                    Family::Format,
+                )?;
+                parse_format!($goalness, $lang, source, reading, |e| {
                     Failure::parse(&e)
                 })
             }
@@ -408,8 +445,11 @@ macro_rules! lang_bindings {
             env: &Env,
             source: String,
             source_type: Option<String>,
+            dialect: Option<String>,
         ) -> napi::Result<Either<Undefined, Object<'_>>> {
-            engine_export(env, || $engine::parse_internal(&source, source_type))
+            engine_export(env, || {
+                $engine::parse_internal(&source, source_type, dialect)
+            })
         }
 
         /// Parse source code and return its tape — the binary parse wire (`docs/tape_format.md`) —
@@ -425,10 +465,11 @@ macro_rules! lang_bindings {
             env: &'env Env,
             source: String,
             source_type: Option<String>,
+            dialect: Option<String>,
             into: Option<BufferSlice<'_>>,
         ) -> napi::Result<Either<Unknown<'env>, Object<'env>>> {
             engine_export(env, || {
-                $engine::parse_tape_with(&source, source_type, |words| {
+                $engine::parse_tape_with(&source, source_type, dialect, |words| {
                     hand_over_tape(env, words, into)
                 })?
                 .map_err(|e| Failure::Plain(e.to_string()))
@@ -437,7 +478,8 @@ macro_rules! lang_bindings {
 
         /// Format source code and return the formatted string. The source type
         /// shapes only the parse the formatter runs; formatting is non-configurable.
-        /// Omitted, it means none was named: the module grammar, retried as a script. A
+        /// Omitted, it means none was named: the module grammar, retried as a script. The
+        /// dialect names the language the source is read in, TypeScript when omitted. A
         /// parse failure or a refusal is RETURNED, as `{ok: false, error}`.
         #[cfg(feature = "format")]
         #[napi(js_name = $format_js, catch_unwind)]
@@ -445,8 +487,9 @@ macro_rules! lang_bindings {
             env: &Env,
             source: String,
             source_type: Option<String>,
+            dialect: Option<String>,
         ) -> napi::Result<Either<String, Object<'_>>> {
-            engine_export(env, || $engine::format(&source, source_type))
+            engine_export(env, || $engine::format(&source, source_type, dialect))
         }
     };
 }
@@ -537,23 +580,23 @@ pub fn strip_typescript(
 fn parse_imports_typescript_engine(
     source: &str,
     source_type: Option<String>,
+    dialect: Option<String>,
 ) -> Result<String, Failure> {
-    let goal = napi_source_type(source_type, true, Family::Imports)?;
-    parse_imports_json!(goal, tsv_ts, source, Reading::ts(goal), |e| Failure::parse(
-        &e
-    ))
+    let reading = napi_reading(source_type, dialect, true, Family::Imports)?;
+    parse_imports_json!(goal, tsv_ts, source, reading, |e| Failure::parse(&e))
 }
 
 /// The engine half of `parse_imports_svelte`: a component's import records, both scripts in
 /// source order, as JSON in Svelte's wire coordinates (a leading BOM elided). Svelte has no
-/// goal axis, so a source type is refused.
+/// goal axis, so a source type or a dialect is refused.
 #[cfg(feature = "imports")]
 fn parse_imports_svelte_engine(
     source: &str,
     source_type: Option<String>,
+    dialect: Option<String>,
 ) -> Result<String, Failure> {
-    let goal = napi_source_type(source_type, false, Family::Imports)?;
-    parse_imports_json!(nogoal, tsv_svelte, source, Reading::ts(goal), |e| {
+    let reading = napi_reading(source_type, dialect, false, Family::Imports)?;
+    parse_imports_json!(nogoal, tsv_svelte, source, reading, |e| {
         Failure::parse(&e)
     })
 }
@@ -561,31 +604,35 @@ fn parse_imports_svelte_engine(
 /// The import records of TypeScript `source` (`tsv_ts::parse_imports`), as a JSON string
 /// for the host to `JSON.parse`: `{hasModuleSyntax, imports}`, every offset a UTF-16 code
 /// unit. The source type is read as `strip_typescript` reads it: omitted, the module grammar
-/// retried as a script; set, exact. A parse failure is returned as the parse exports return
-/// one ([`failure_result`]).
+/// retried as a script; set, exact. The dialect is `format_typescript`'s. A parse failure is
+/// returned as the parse exports return one ([`failure_result`]).
 #[cfg(feature = "imports")]
 #[napi(js_name = "parse_imports_typescript", catch_unwind)]
 pub fn parse_imports_typescript(
     env: &Env,
     source: String,
     source_type: Option<String>,
+    dialect: Option<String>,
 ) -> napi::Result<Either<String, Object<'_>>> {
     engine_export(env, || {
-        parse_imports_typescript_engine(&source, source_type)
+        parse_imports_typescript_engine(&source, source_type, dialect)
     })
 }
 
 /// The import records of a Svelte component (`tsv_svelte::parse_imports`), as
 /// `parse_imports_typescript` returns them. A source type is refused (Svelte hard-wires
-/// `Module`); a parse failure is returned as the parse exports return one.
+/// `Module`), and so is a dialect; a parse failure is returned as the parse exports return one.
 #[cfg(feature = "imports")]
 #[napi(js_name = "parse_imports_svelte", catch_unwind)]
 pub fn parse_imports_svelte(
     env: &Env,
     source: String,
     source_type: Option<String>,
+    dialect: Option<String>,
 ) -> napi::Result<Either<String, Object<'_>>> {
-    engine_export(env, || parse_imports_svelte_engine(&source, source_type))
+    engine_export(env, || {
+        parse_imports_svelte_engine(&source, source_type, dialect)
+    })
 }
 
 /// The release this addon was built from, its crate's `CARGO_PKG_VERSION` — the workspace
@@ -975,7 +1022,7 @@ mod tests {
 
     /// Signature shared by every `format` engine half and the JSON wire references below.
     #[cfg(any(feature = "format", feature = "parse"))]
-    type StringFn = fn(&str, Option<String>) -> Result<String, Failure>;
+    type StringFn = fn(&str, Option<String>, Option<String>) -> Result<String, Failure>;
 
     /// The span-only JSON wire of a parse, read at the source type as a parse export reads
     /// one — the product of the C FFI's and the CLI's parse, which no export of this addon
@@ -984,14 +1031,23 @@ mod tests {
     macro_rules! json_wire {
         ($name:ident, $goalness:ident, $lang:ident) => {
             #[cfg(feature = "parse")]
-            fn $name(source: &str, source_type: Option<String>) -> Result<String, Failure> {
-                let goal = napi_source_type(source_type, goal_allowed!($goalness), Family::Parse)?;
+            fn $name(
+                source: &str,
+                source_type: Option<String>,
+                dialect: Option<String>,
+            ) -> Result<String, Failure> {
+                let reading = napi_reading(
+                    source_type,
+                    dialect,
+                    goal_allowed!($goalness),
+                    Family::Parse,
+                )?;
                 tsv_binding::parse_convert!(
                     $goalness,
                     $lang,
                     convert_ast_json_string,
                     source,
-                    Reading::ts(goal),
+                    reading,
                     |e| Failure::parse(&e)
                 )
             }
@@ -1002,19 +1058,19 @@ mod tests {
     json_wire!(svelte_json, nogoal, tsv_svelte);
     /// Signature shared by every `parse_internal` engine half.
     #[cfg(feature = "bench")]
-    type UnitFn = fn(&str, Option<String>) -> Result<(), Failure>;
+    type UnitFn = fn(&str, Option<String>, Option<String>) -> Result<(), Failure>;
 
     /// Call at the default (Module) goal, i.e. with the `source_type` argument omitted —
     /// the shape every non-TypeScript caller uses.
     #[cfg(any(feature = "format", feature = "parse"))]
     fn at_default(f: StringFn, source: &str) -> Result<String, Failure> {
-        f(source, None)
+        f(source, None, None)
     }
 
     /// Call at an explicit goal.
     #[cfg(feature = "parse")]
     fn at_goal(f: StringFn, source: &str, goal: &str) -> Result<String, Failure> {
-        f(source, Some(goal.to_owned()))
+        f(source, Some(goal.to_owned()), None)
     }
 
     // --- format: normalizes, every language (exact output) ---
@@ -1055,16 +1111,16 @@ mod tests {
         use typescript_engine::{format, parse_tape};
         // `await` is an ordinary identifier at Script goal, reserved at Module goal.
         let src = "var await = 1;\n";
-        assert!(parse_tape(src, Some("script".to_owned())).is_ok());
-        assert!(parse_tape(src, Some("module".to_owned())).is_err());
+        assert!(parse_tape(src, Some("script".to_owned()), None).is_ok());
+        assert!(parse_tape(src, Some("module".to_owned()), None).is_err());
         // An omitted goal is the Module default, not a third behavior.
-        assert!(parse_tape(src, None).is_err());
+        assert!(parse_tape(src, None, None).is_err());
         #[cfg(feature = "bench")]
         {
             use typescript_engine::parse_internal;
-            assert!(parse_internal(src, Some("script".to_owned())).is_ok());
-            assert!(parse_internal(src, Some("module".to_owned())).is_err());
-            assert!(parse_internal(src, None).is_err());
+            assert!(parse_internal(src, Some("script".to_owned()), None).is_ok());
+            assert!(parse_internal(src, Some("module".to_owned()), None).is_err());
+            assert!(parse_internal(src, None, None).is_err());
         }
         // The format twin: the goal shapes the parse the formatter runs.
         assert_eq!(
@@ -1074,8 +1130,77 @@ mod tests {
         );
         assert!(at_goal(format, src, "module").is_err());
         // An invalid `sourceType` string is a thrown error, not a silent module fallback.
-        assert!(parse_tape(src, Some("sloppy".to_owned())).is_err());
+        assert!(parse_tape(src, Some("sloppy".to_owned()), None).is_err());
         assert!(at_goal(format, src, "sloppy").is_err());
+    }
+
+    // --- the dialect axis: two comparisons in JS, one generic call in TypeScript ---
+
+    #[test]
+    #[cfg(all(feature = "format", feature = "parse", feature = "imports"))]
+    fn typescript_dialect_switches_the_reading() {
+        use typescript_engine::{format, parse_tape};
+        let js = || Some("js".to_owned());
+        let ts = || Some("ts".to_owned());
+        let src = "f(a < (x | y), c > (d));\n";
+        assert_eq!(
+            format(src, None, js()).as_deref(),
+            Ok("f(a < (x | y), c > d);\n")
+        );
+        assert_eq!(
+            format(src, None, ts()).as_deref(),
+            Ok("f(a<x | y, c>(d));\n")
+        );
+        assert_eq!(format(src, None, None), format(src, None, ts()));
+        assert_eq!(parse_tape(src, None, None), parse_tape(src, None, ts()));
+        assert_ne!(parse_tape(src, None, js()), parse_tape(src, None, ts()));
+        assert_ne!(
+            typescript_json(src, None, js()),
+            typescript_json(src, None, ts())
+        );
+        // JS alone reads this one
+        let src = "f(a < b, c >\n d);\n";
+        assert!(parse_tape(src, None, js()).is_ok());
+        assert!(parse_tape(src, None, None).is_err());
+        assert!(parse_imports_typescript_engine(src, None, js()).is_ok());
+        assert!(parse_imports_typescript_engine(src, None, None).is_err());
+        #[cfg(feature = "bench")]
+        {
+            use typescript_engine::parse_internal;
+            assert!(parse_internal(src, None, js()).is_ok());
+            assert!(parse_internal(src, None, None).is_err());
+        }
+        // a name that is neither, and any name on a language with no such axis
+        let invalid = || Failure::Plain("invalid dialect 'JS' (expected 'js' or 'ts')".to_owned());
+        let named = || Some("JS".to_owned());
+        assert_eq!(format(src, None, named()), Err(invalid()));
+        assert_eq!(parse_tape(src, None, named()), Err(invalid()));
+        assert_eq!(
+            parse_imports_typescript_engine(src, None, named()),
+            Err(invalid())
+        );
+        let refused = |noun: &str| {
+            Failure::Plain(format!(
+                "{noun} option 'dialect' is only supported for TypeScript"
+            ))
+        };
+        assert_eq!(
+            svelte_engine::format("", None, ts()),
+            Err(refused("format"))
+        );
+        assert_eq!(css_engine::format("", None, js()), Err(refused("format")));
+        assert_eq!(
+            svelte_engine::parse_tape("", None, js()),
+            Err(refused("parse"))
+        );
+        assert_eq!(
+            css_engine::parse_tape("", None, ts()),
+            Err(refused("parse"))
+        );
+        assert_eq!(
+            parse_imports_svelte_engine("", None, js()),
+            Err(refused("imports"))
+        );
     }
 
     #[test]
@@ -1128,14 +1253,14 @@ mod tests {
         for (label, f, src) in tapes {
             for goal in ["script", "module"] {
                 assert_eq!(
-                    f(src, Some(goal.to_owned())),
+                    f(src, Some(goal.to_owned()), None),
                     Err(Failure::Plain(
                         "parse option 'sourceType' is only supported for TypeScript".to_owned()
                     )),
                     "{label} at {goal}"
                 );
             }
-            f(src, None).unwrap_or_else(|e| panic!("{label}: {}", e.message()));
+            f(src, None, None).unwrap_or_else(|e| panic!("{label}: {}", e.message()));
         }
 
         #[cfg(feature = "bench")]
@@ -1155,14 +1280,14 @@ mod tests {
         for (label, f, src) in internal {
             for goal in ["script", "module"] {
                 assert_eq!(
-                    f(src, Some(goal.to_owned())),
+                    f(src, Some(goal.to_owned()), None),
                     Err(Failure::Plain(
                         "parse option 'sourceType' is only supported for TypeScript".to_owned()
                     )),
                     "{label} at {goal}"
                 );
             }
-            f(src, None).unwrap_or_else(|e| panic!("{label}: {}", e.message()));
+            f(src, None, None).unwrap_or_else(|e| panic!("{label}: {}", e.message()));
         }
     }
 
@@ -1181,7 +1306,7 @@ mod tests {
             ("svelte", svelte_engine::parse_internal, "<div>x</div>"),
         ];
         for (label, f, src) in cases {
-            f(src, None).unwrap_or_else(|e| panic!("{label}: {}", e.message()));
+            f(src, None, None).unwrap_or_else(|e| panic!("{label}: {}", e.message()));
         }
     }
 
@@ -1210,7 +1335,7 @@ mod tests {
             ),
         ];
         for ((label, parse_fn, format_fn), src) in cases {
-            let parse_err = parse_fn(src, None).unwrap_err();
+            let parse_err = parse_fn(src, None, None).unwrap_err();
             let Failure::Returned {
                 kind: "parse",
                 construct: None,
@@ -1245,7 +1370,7 @@ mod tests {
                     _ => svelte_engine::parse_internal,
                 };
                 assert_eq!(
-                    internal_fn(src, None).unwrap_err(),
+                    internal_fn(src, None, None).unwrap_err(),
                     parse_err,
                     "{label} parse_internal: the same failure as the parse"
                 );
@@ -1294,7 +1419,7 @@ mod tests {
             assert_eq!(report.end, report.start, "{label}: a point");
         };
         for ((label, parse_fn, format_fn), src) in cases {
-            assert_too_deep(label, parse_fn(src, None).unwrap_err());
+            assert_too_deep(label, parse_fn(src, None, None).unwrap_err());
             assert_too_deep(label, at_default(format_fn, src).unwrap_err());
         }
         #[cfg(feature = "strip")]
@@ -1306,11 +1431,11 @@ mod tests {
         {
             assert_too_deep(
                 "imports typescript",
-                parse_imports_typescript_engine(&typescript, None).unwrap_err(),
+                parse_imports_typescript_engine(&typescript, None, None).unwrap_err(),
             );
             assert_too_deep(
                 "imports svelte",
-                parse_imports_svelte_engine(&svelte, None).unwrap_err(),
+                parse_imports_svelte_engine(&svelte, None, None).unwrap_err(),
             );
         }
     }
@@ -1319,7 +1444,7 @@ mod tests {
 
     /// Signature shared by every `parse_tape` engine half.
     #[cfg(feature = "parse")]
-    type TapeFn = fn(&str, Option<String>) -> Result<Vec<u32>, Failure>;
+    type TapeFn = fn(&str, Option<String>, Option<String>) -> Result<Vec<u32>, Failure>;
 
     /// The tape the language's own wire writer writes for `source` into a sink of its own, on
     /// stores of its own — what the export must hand back word for word.
@@ -1375,7 +1500,8 @@ mod tests {
             ),
         ];
         for (label, json_fn, tape_fn, good, bad) in cases {
-            let words = tape_fn(good, None).unwrap_or_else(|e| panic!("{label}: {}", e.message()));
+            let words =
+                tape_fn(good, None, None).unwrap_or_else(|e| panic!("{label}: {}", e.message()));
             assert_eq!(
                 Ok(words.clone()),
                 writer_tape(label, good),
@@ -1388,13 +1514,13 @@ mod tests {
                 "{label}: padded to a whole word"
             );
             assert_eq!(
-                tape_fn(bad, None).unwrap_err(),
+                tape_fn(bad, None, None).unwrap_err(),
                 at_default(json_fn, bad).unwrap_err(),
                 "{label}: the parse failure is the parse's"
             );
             if label != "typescript" {
                 assert_eq!(
-                    tape_fn(good, Some("module".to_owned())).unwrap_err(),
+                    tape_fn(good, Some("module".to_owned()), None).unwrap_err(),
                     at_goal(json_fn, good, "module").unwrap_err(),
                     "{label}: the source-type refusal is the parse's"
                 );
@@ -1402,13 +1528,13 @@ mod tests {
         }
         // the goal axis reads as the JSON wire's parse reads it
         let src = "var await = 1;\n";
-        assert!(typescript_engine::parse_tape(src, Some("script".to_owned())).is_ok());
+        assert!(typescript_engine::parse_tape(src, Some("script".to_owned()), None).is_ok());
         assert_eq!(
-            typescript_engine::parse_tape(src, None).unwrap_err(),
+            typescript_engine::parse_tape(src, None, None).unwrap_err(),
             at_default(typescript_json, src).unwrap_err()
         );
         assert_eq!(
-            typescript_engine::parse_tape(src, Some("sloppy".to_owned())).unwrap_err(),
+            typescript_engine::parse_tape(src, Some("sloppy".to_owned()), None).unwrap_err(),
             at_goal(typescript_json, src, "sloppy").unwrap_err()
         );
     }
@@ -1512,7 +1638,7 @@ mod tests {
     #[cfg(all(feature = "imports", feature = "parse"))]
     fn parse_imports_engines_outcomes() {
         assert_eq!(
-            parse_imports_typescript_engine("import a from 'a';\n", None),
+            parse_imports_typescript_engine("import a from 'a';\n", None, None),
             Ok(concat!(
                 r#"{"hasModuleSyntax":true,"imports":[{"kind":"static","start":0,"end":18,"#,
                 r#""specifier":{"value":"a","start":15,"end":16},"typeOnly":null,"#,
@@ -1522,24 +1648,24 @@ mod tests {
         );
         // unset: the module grammar, retried as a script
         assert_eq!(
-            parse_imports_typescript_engine("with (o) {}\n", None),
+            parse_imports_typescript_engine("with (o) {}\n", None, None),
             Ok(r#"{"hasModuleSyntax":false,"imports":[]}"#.to_string())
         );
         // a named goal is exact
         let src = "import a from 'a';\n";
         assert_eq!(
-            parse_imports_typescript_engine(src, Some("script".into())).unwrap_err(),
-            typescript_json(src, Some("script".into())).unwrap_err()
+            parse_imports_typescript_engine(src, Some("script".into()), None).unwrap_err(),
+            typescript_json(src, Some("script".into()), None).unwrap_err()
         );
         // a parse failure is the one the parse export reports for the same source
         let src = "let = ;\n";
         assert_eq!(
-            parse_imports_typescript_engine(src, None).unwrap_err(),
+            parse_imports_typescript_engine(src, None, None).unwrap_err(),
             at_default(typescript_json, src).unwrap_err()
         );
         // Svelte: document offsets, UTF-16 units (the astral character is two)
         assert_eq!(
-            parse_imports_svelte_engine("<p>\u{1D49C}</p><script>import 'b';</script>", None),
+            parse_imports_svelte_engine("<p>\u{1D49C}</p><script>import 'b';</script>", None, None),
             Ok(concat!(
                 r#"{"hasModuleSyntax":true,"imports":[{"kind":"static","start":17,"end":28,"#,
                 r#""specifier":{"value":"b","start":25,"end":26},"typeOnly":null,"#,
@@ -1549,7 +1675,7 @@ mod tests {
         );
         // a leading BOM: TypeScript counts it, as acorn does; Svelte elides it, as its parse does
         assert_eq!(
-            parse_imports_typescript_engine("\u{FEFF}import a from 'x';\n", None),
+            parse_imports_typescript_engine("\u{FEFF}import a from 'x';\n", None, None),
             Ok(concat!(
                 r#"{"hasModuleSyntax":true,"imports":[{"kind":"static","start":1,"end":19,"#,
                 r#""specifier":{"value":"x","start":16,"end":17},"typeOnly":null,"#,
@@ -1558,7 +1684,7 @@ mod tests {
             .to_string())
         );
         assert_eq!(
-            parse_imports_svelte_engine("\u{FEFF}<script>import 'x';</script>", None),
+            parse_imports_svelte_engine("\u{FEFF}<script>import 'x';</script>", None, None),
             Ok(concat!(
                 r#"{"hasModuleSyntax":true,"imports":[{"kind":"static","start":8,"end":19,"#,
                 r#""specifier":{"value":"x","start":16,"end":17},"typeOnly":null,"#,
@@ -1568,18 +1694,18 @@ mod tests {
         );
         let src = "<div";
         assert_eq!(
-            parse_imports_svelte_engine(src, None).unwrap_err(),
+            parse_imports_svelte_engine(src, None, None).unwrap_err(),
             at_default(svelte_json, src).unwrap_err()
         );
         // Svelte has no goal axis
         assert_eq!(
-            parse_imports_svelte_engine("", Some("module".into())),
+            parse_imports_svelte_engine("", Some("module".into()), None),
             Err(Failure::Plain(
                 "imports option 'sourceType' is only supported for TypeScript".to_string()
             ))
         );
         assert_eq!(
-            parse_imports_typescript_engine("", Some("sloppy".into())),
+            parse_imports_typescript_engine("", Some("sloppy".into()), None),
             Err(Failure::Plain(
                 "invalid sourceType 'sloppy' (expected 'script' or 'module')".to_string()
             ))
@@ -1602,7 +1728,7 @@ mod tests {
         // a named goal is exact: no retry
         assert_eq!(
             strip_typescript_engine(sloppy, Some("module".into())).unwrap_err(),
-            typescript_json(sloppy, Some("module".into())).unwrap_err()
+            typescript_json(sloppy, Some("module".into()), None).unwrap_err()
         );
         assert_eq!(
             strip_typescript_engine(sloppy, Some("sloppy".into())),
@@ -1627,7 +1753,7 @@ mod tests {
         let once = at_default(format, "const   x=1").unwrap();
         let twice = at_default(format, "const   x=1").unwrap();
         assert_eq!(once, twice, "second format on a warm arena diverged");
-        typescript_engine::parse_tape("const y = 2;", None).unwrap();
+        typescript_engine::parse_tape("const y = 2;", None, None).unwrap();
         let after_parse = at_default(format, "const   x=1").unwrap();
         assert_eq!(once, after_parse, "interleaved parse perturbed format");
     }
@@ -1754,7 +1880,7 @@ mod tests {
                             .join()
                             .expect("the oracle thread panicked");
                     assert_eq!(
-                        (engine.parse_tape)(source, None),
+                        (engine.parse_tape)(source, None, None),
                         expected_tape,
                         "{label} tape, pass {pass}: {source:?}"
                     );
@@ -1771,7 +1897,7 @@ mod tests {
         // napi-rs marshals JS strings in/out and the AST carries char offsets;
         // this is the same boundary risk tsv_ffi's same-named test guards.
         let src = "const x = '€🦀';\n";
-        let tape = typescript_engine::parse_tape(src, None).unwrap();
+        let tape = typescript_engine::parse_tape(src, None, None).unwrap();
         assert_eq!(
             Ok(tape),
             writer_tape("typescript", src),

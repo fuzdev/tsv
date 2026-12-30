@@ -29,6 +29,23 @@ pub enum Dialect {
 }
 
 impl Dialect {
+    /// The dialect's name in the bindings' `dialect` option: `"js"` or `"ts"`.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Dialect::Js => "js",
+            Dialect::Ts => "ts",
+        }
+    }
+
+    /// The dialect [`name`](Self::name) names, case-sensitively, or `None` for any other text.
+    #[must_use]
+    pub fn from_name(name: &str) -> Option<Self> {
+        [Dialect::Js, Dialect::Ts]
+            .into_iter()
+            .find(|dialect| dialect.name() == name)
+    }
+
     /// The dialect a path's extension names: JS for `.js`, `.mjs` and `.cjs`, so for a
     /// `.svelte.js` too, and TypeScript for every other path.
     ///
@@ -119,6 +136,16 @@ mod tests {
     use crate::__private::{acorn_island_grammar, operand_grammar};
     use crate::Goal;
     use crate::ast::AstStores;
+
+    #[test]
+    fn a_name_round_trips() {
+        for dialect in [Dialect::Js, Dialect::Ts] {
+            assert_eq!(Dialect::from_name(dialect.name()), Some(dialect));
+        }
+        for text in ["", "JS", "Ts", "javascript", "typescript", "tsx"] {
+            assert_eq!(Dialect::from_name(text), None, "{text}");
+        }
+    }
 
     #[test]
     fn an_extension_names_the_dialect_in_any_case() {

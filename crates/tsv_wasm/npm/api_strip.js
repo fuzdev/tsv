@@ -17,11 +17,11 @@
  *
  * The result shape is every facade export's (`api.js`'s module doc); what the strip adds is
  * its refusal. The raw engines (`tsv_wasm`, `tsv_napi`) export
- * `strip_typescript(source, source_type?)`, the flat shape every other export has, with the
- * source type the bag names forwarded as it is (unset stays `undefined`: the module grammar,
- * retried as a script, as a format reads it) - returning the code, or the `{ok: false, error}`
- * they built, which the facade checks (`read_failure`, and the `construct` against the set
- * below) and copies.
+ * `strip_typescript(source, source_type?)`, the flat shape every other export has but for its
+ * `dialect`, with the source type the bag names forwarded as it is (unset stays `undefined`: the
+ * module grammar, retried as a script, as a format reads it) - returning the code, or the
+ * `{ok: false, error}` they built, which the facade checks (`read_failure`, and the `construct`
+ * against the set below) and copies.
  *
  * A module of its own so the packages without the strip load none of it; it imports
  * nothing but `api.js`'s readers.

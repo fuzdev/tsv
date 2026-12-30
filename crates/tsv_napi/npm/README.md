@@ -68,7 +68,7 @@ if (!parsed.ok) throw new Error(parsed.error.message);
 
 ### Formatting
 
-`format_svelte` / `format_typescript` / `format_css` take a source `string` and return `{ok: true, code}` with the formatted `string`, or `{ok: false, error}` for a source they cannot format ([Errors](#errors)). Formatting itself is non-configurable; the only option is TypeScript's parse goal, `format_typescript(source, {sourceType: 'script' | 'module'})`:
+`format_svelte` / `format_typescript` / `format_css` take a source `string` and return `{ok: true, code}` with the formatted `string`, or `{ok: false, error}` for a source they cannot format ([Errors](#errors)). Formatting itself is non-configurable; the options are about how TypeScript is read. `sourceType: 'script' | 'module'` is `format_typescript`'s parse goal:
 
 - `'module'` — the source is a module, always strict.
 - `'script'` — `await` is an ordinary identifier, `import`/`export` declarations, `import.meta` and a top-level `for await` are syntax errors, and the code is sloppy unless its own `"use strict"` prologue makes it strict (so `with` and legacy octal literals/escapes parse).
@@ -76,9 +76,11 @@ if (!parsed.ok) throw new Error(parsed.error.message);
 
 A set value is exact. `parse_typescript` has no such fallback; there an omitted `sourceType` means `'module'`.
 
+`dialect: 'js' | 'ts'` (default `'ts'`) is the language `format_typescript` reads the source in, where the two give one text different meanings: `f(a<b, c>(d))` is two comparisons in JS and one generic call in TypeScript. Pass `'js'` for a `.js`, `.mjs` or `.cjs` file. Type annotations are accepted at either value.
+
 ### Parsing
 
-`parse_svelte` / `parse_typescript` / `parse_css`, from `@fuzdev/tsv/parse`, return `{ok: true, ast}` with the language's public AST — `start`/`end` offsets on every node and no per-node `loc` by default. A source that doesn't parse returns `{ok: false, error}` ([Errors](#errors)). The parsers take an optional `{locations?, sourceType?}` bag, and `sourceType` is TypeScript-only. AST types are bundled and re-exported from the parse entry (`import type {...} from '@fuzdev/tsv/parse'`), with the parse option and result types. Keys, values and key presence match the canonical parser's (acorn-typescript, Svelte's, `parseCss`), a regex literal's `value` a `RegExp` and a BigInt literal's a `bigint` as in acorn; the order of the keys is tsv's own.
+`parse_svelte` / `parse_typescript` / `parse_css`, from `@fuzdev/tsv/parse`, return `{ok: true, ast}` with the language's public AST — `start`/`end` offsets on every node and no per-node `loc` by default. A source that doesn't parse returns `{ok: false, error}` ([Errors](#errors)). The parsers take an optional `{locations?, sourceType?, dialect?}` bag, and `sourceType` and `dialect` are TypeScript-only. AST types are bundled and re-exported from the parse entry (`import type {...} from '@fuzdev/tsv/parse'`), with the parse option and result types. Keys, values and key presence match the canonical parser's (acorn-typescript, Svelte's, `parseCss`), a regex literal's `value` a `RegExp` and a BigInt literal's a `bigint` as in acorn; the order of the keys is tsv's own.
 
 `locations: true` adds `loc` (and Svelte's `name_loc`). `reconstruct_locations` adds the same `loc` to a tree you already hold, and `create_locator(source, {language})` builds the line table once for sparse lookups (`position_at(offset)`, `loc_of(node)`). Both are exported from the parse entry and as the `@fuzdev/tsv/locations` entry point, pure JS that loads no native addon.
 
@@ -114,7 +116,7 @@ if (result.ok) {
 }
 ```
 
-`parse_imports_typescript` takes `sourceType`, read as `strip_typescript` reads it; `parse_imports_svelte` takes none.
+`parse_imports_typescript` takes `sourceType`, read as `strip_typescript` reads it, and `dialect`, read as `format_typescript` reads it; `parse_imports_svelte` takes neither.
 
 ### Options
 

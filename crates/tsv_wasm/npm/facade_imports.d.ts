@@ -26,15 +26,25 @@ export interface TypeScriptImportsOptions {
 	 * refuses a script-only source rather than retrying.
 	 */
 	sourceType?: 'script' | 'module' | undefined;
+	/**
+	 * The language the source is read in, where JS and TypeScript give one text different
+	 * meanings: `f(a<b, c>(d))` passes two comparisons to `f` in JS, and one generic call
+	 * in TypeScript. A `.js`, `.mjs` or `.cjs` file is `'js'`. Type annotations are accepted
+	 * at either value.
+	 * @default 'ts'
+	 */
+	dialect?: 'js' | 'ts' | undefined;
 }
 
 /**
- * Options accepted by `parse_imports_svelte`: none settable. `sourceType` is declared only
- * so a bag forwarded from a TypeScript call type-checks with it `undefined` — a set value is
- * refused, since a Svelte `<script>` is always a module.
+ * Options accepted by `parse_imports_svelte`: none settable. `sourceType` and
+ * `dialect` are declared only so a bag forwarded from a TypeScript call type-checks with them
+ * `undefined` — a set value is refused, since a Svelte `<script>` is always a module and its
+ * `lang` attribute names its language.
  */
 export interface SvelteImportsOptions {
 	sourceType?: undefined;
+	dialect?: undefined;
 }
 
 /**
@@ -106,9 +116,9 @@ export interface ImportsSuccess {
 export interface ImportsFailure {
 	ok: false;
 	/**
-	 * The error `parse_<lang>(source, {sourceType})` returns for the goal the error belongs
-	 * to — with no `sourceType` named, the module's, unless the script retry reached further
-	 * into the source without stopping at a construct only a module holds.
+	 * The error `parse_<lang>(source, {sourceType, dialect})` returns for the goal the error
+	 * belongs to — with no `sourceType` named, the module's, unless the script retry reached
+	 * further into the source without stopping at a construct only a module holds.
 	 */
 	error: TsvParseError | TooDeepError;
 }
@@ -119,8 +129,8 @@ export type ImportsResult = ImportsSuccess | ImportsFailure;
 /**
  * The module requests of TypeScript or JS.
  * @throws TypeError when `source` is not a well-formed UTF-16 string, `options` is not an
- *   object, or `options` carries an unknown key or a `sourceType` other than `'script'` or
- *   `'module'`
+ *   object, or `options` carries an unknown key, a `sourceType` other than `'script'` or
+ *   `'module'`, or a `dialect` other than `'js'` or `'ts'`
  * @throws Error when the source exceeds the 4 GiB size cap
  */
 export declare function parse_imports_typescript(
@@ -133,7 +143,7 @@ export declare function parse_imports_typescript(
  * offset into the document (a leading byte-order mark removed, as the Svelte parse wire
  * removes it).
  * @throws TypeError when `source` is not a well-formed UTF-16 string, `options` is not an
- *   object, or `options` carries an unknown key or a set `sourceType`
+ *   object, or `options` carries an unknown key or a set `sourceType` or `dialect`
  * @throws Error when the source exceeds the 4 GiB size cap
  */
 export declare function parse_imports_svelte(

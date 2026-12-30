@@ -26,7 +26,12 @@ const fake = () => {
 	const handed: Array<Buffer | undefined> = [];
 	let words = 0;
 	let seed = 0;
-	const raw = (_source: string, _source_type?: string, into?: Buffer): unknown => {
+	const raw = (
+		_source: string,
+		_source_type?: string,
+		_dialect?: string,
+		into?: Buffer
+	): unknown => {
 		handed.push(into);
 		const tape = Uint32Array.from({ length: words }, (_, k) => k + seed);
 		if (into !== undefined && into.byteLength >= tape.byteLength) {
@@ -131,10 +136,28 @@ test('the languages share one buffer, and a failure passes through untouched', (
 	strictEqual(ts.handed[1], css.handed[0]);
 });
 
+test('the source type and the dialect reach the addon, ahead of the buffer', () => {
+	const calls: Array<Array<unknown>> = [];
+	const parse = reuse_tape_buffer({
+		typescript: (_source: string, source_type?: string, dialect?: string, into?: Buffer) => {
+			calls.push([source_type, dialect, into instanceof Buffer]);
+			return expected(8);
+		}
+	}).typescript!;
+	parse('a', 'script', 'js');
+	parse('a', undefined, 'ts');
+	parse('a');
+	deepStrictEqual(calls, [
+		['script', 'js', false],
+		[undefined, 'ts', true],
+		[undefined, undefined, true]
+	]);
+});
+
 test('an addon that ignores the buffer leaves it as it was', () => {
 	const handed: Array<Buffer | undefined> = [];
 	const parse = reuse_tape_buffer({
-		typescript: (_source: string, _source_type?: string, into?: Buffer) => {
+		typescript: (_source: string, _source_type?: string, _dialect?: string, into?: Buffer) => {
 			handed.push(into);
 			return expected(8);
 		}

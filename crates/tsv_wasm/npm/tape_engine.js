@@ -42,18 +42,18 @@ const HEADER_BYTES = 32;
 /**
  * Build the `engine.parse` table over an engine's raw tape exports, keyed by language.
  *
- * @param {Record<string, (source: string, source_type?: string) => unknown>} parse_tape -
+ * @param {Record<string, (source: string, source_type?: string, dialect?: string) => unknown>} parse_tape -
  * 	each language's raw `parse_tape_<lang>`, keyed by `locations.js`'s language names
- * @returns {Record<string, (source: string, source_type?: string, locations?: boolean) => unknown>}
- * 	each language's `(source, source_type?, locations?) => {ok: true, ast} | failure`
+ * @returns {Record<string, (source: string, source_type?: string, dialect?: string, locations?: boolean) => unknown>}
+ * 	each language's `(source, source_type?, dialect?, locations?) => {ok: true, ast} | failure`
  */
 export function create_tape_parse(parse_tape) {
-	/** @type {Record<string, (source: string, source_type?: string, locations?: boolean) => unknown>} */
+	/** @type {Record<string, (source: string, source_type?: string, dialect?: string, locations?: boolean) => unknown>} */
 	const engine = {};
 	for (const [language, raw] of Object.entries(parse_tape)) {
 		const document = /** @type {'typescript' | 'svelte' | 'css'} */ (language);
-		engine[language] = (source, source_type, locations) => {
-			const returned = raw(source, source_type);
+		engine[language] = (source, source_type, dialect, locations) => {
+			const returned = raw(source, source_type, dialect);
 			// a tape is told from a failure without `instanceof`: the addon builds its
 			// `Uint32Array` in Node's main realm, and a caller in another (vitest's, jsdom's)
 			// holds a different `Uint32Array`

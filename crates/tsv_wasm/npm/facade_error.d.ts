@@ -64,11 +64,11 @@ export interface TsvError {
 
 /**
  * The source does not parse — returned by every parse, format, strip and imports export. A
- * format reports the error at the same `start` and `loc` a parse of the same source does —
- * though its `message` can differ where it quotes source text, which a format reads with line
- * endings folded to LF — with one exception: with no `sourceType` named, `format_typescript`,
- * `strip_typescript` and `parse_imports_typescript` retry a failed module parse as a script
- * and can report that attempt's error where a module parse reports its own.
+ * format reports the error at the same `start` and `loc` a parse of the same source in the same
+ * `dialect` does — though its `message` can differ where it quotes source text, which a format
+ * reads with line endings folded to LF — with one exception: with no `sourceType` named,
+ * `format_typescript`, `strip_typescript` and `parse_imports_typescript` retry a failed module
+ * parse as a script and can report that attempt's error where a module parse reports its own.
  */
 export interface TsvParseError extends TsvError {
 	kind: 'parse';
@@ -81,8 +81,8 @@ export interface TsvParseError extends TsvError {
  * and imports export. A resource bound, not a verdict on the grammar: the source may well be
  * valid, but every input under the limits fits the stack the engine runs on, and this one
  * would not. Located like a parse error, at the point the limit tripped; a format, a strip or
- * an imports parse reports it where a parse of the same source does, and a TypeScript source
- * with no `sourceType` named is not retried as a script.
+ * an imports parse reports it where a parse of the same source in the same `dialect` does, and
+ * a TypeScript source with no `sourceType` named is not retried as a script.
  */
 export interface TooDeepError extends TsvError {
 	kind: 'too_deep';

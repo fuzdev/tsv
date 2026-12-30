@@ -4,8 +4,8 @@
  * each key spells
  * `| undefined` on top of `?` (so a consumer's `exactOptionalPropertyTypes` still accepts
  * the forwarded `{sourceType: undefined}`), the non-TypeScript bags declare
- * `sourceType?: undefined` rather than omitting it (an empty interface would accept every
- * value the runtime refuses), and the TypeScript bags are standalone rather than
+ * `sourceType?: undefined` and `dialect?: undefined` rather than omitting them (an empty interface
+ * would accept every value the runtime refuses), and the TypeScript bags are standalone rather than
  * `extends` of their base.
  *
  * These declare the PUBLISHED functions — what each package entry re-exports by name
@@ -22,9 +22,9 @@
 import type { TooDeepError, TsvParseError } from './facade_error.js';
 
 /**
- * Options accepted by `parse_svelte`. The parse goal is TypeScript's alone, so a set
- * `sourceType` throws; spelling it `undefined` forwards one bag to whichever parser,
- * exactly as the runtime does.
+ * Options accepted by `parse_svelte`. The parse goal and the dialect are TypeScript's alone, so a
+ * set `sourceType` or `dialect` throws; spelling either `undefined` forwards one bag to whichever
+ * parser, exactly as the runtime does.
  */
 export interface SvelteParseOptions {
 	/**
@@ -39,9 +39,11 @@ export interface SvelteParseOptions {
 	 * throws. See `TypeScriptParseOptions`.
 	 */
 	sourceType?: undefined;
+	/** Not accepted here — the `lang` attribute names a script's language — so a set one throws. */
+	dialect?: undefined;
 }
 
-/** Options accepted by `parse_typescript`: `locations`, and a settable `sourceType`. */
+/** Options accepted by `parse_typescript`: `locations`, and a settable `sourceType` and `dialect`. */
 export interface TypeScriptParseOptions {
 	/**
 	 * Add per-node `loc` (line/column) to the span-only tree, built in JS as the tape is
@@ -58,6 +60,14 @@ export interface TypeScriptParseOptions {
 	 * @default 'module'
 	 */
 	sourceType?: 'script' | 'module' | undefined;
+	/**
+	 * The language the source is read in, where JS and TypeScript give one text different
+	 * meanings: `f(a<b, c>(d))` passes two comparisons to `f` in JS, and one generic call
+	 * in TypeScript. A `.js`, `.mjs` or `.cjs` file is `'js'`. Type annotations are accepted
+	 * at either value.
+	 * @default 'ts'
+	 */
+	dialect?: 'js' | 'ts' | undefined;
 }
 
 /** Options accepted by `parse_css`: `locations` alone. */
@@ -70,6 +80,8 @@ export interface CssParseOptions {
 	locations?: boolean | undefined;
 	/** Not accepted here — CSS has no goal, so a set `sourceType` throws. */
 	sourceType?: undefined;
+	/** Not accepted here, as `sourceType`. */
+	dialect?: undefined;
 }
 
 /** A source that parsed: its tree. */
@@ -97,7 +109,7 @@ export type ParseResult<T> = ParseSuccess<T> | ParseFailure;
  * `{locations: true}` adds `loc` / `name_loc`.
  * @throws TypeError when `source` is not a well-formed UTF-16 string, `options` is not an
  *   object, or `options` carries an unknown key, a non-boolean `locations` or a set
- *   `sourceType`
+ *   `sourceType` or `dialect`
  * @throws Error when the source exceeds the 4 GiB size cap
  */
 export declare function parse_svelte(
@@ -109,8 +121,9 @@ export declare function parse_svelte(
  * Parse TypeScript (or JS) into its ESTree AST — the span-only tree
  * (`start`/`end` offsets); `{locations: true}` adds `loc`.
  * @throws TypeError when `source` is not a well-formed UTF-16 string, `options` is not an
- *   object, or `options` carries an unknown key, a non-boolean `locations` or a
- *   `sourceType` other than `'script'` or `'module'`
+ *   object, or `options` carries an unknown key, a non-boolean `locations`, a
+ *   `sourceType` other than `'script'` or `'module'`, or a `dialect` other than `'js'` or
+ *   `'ts'`
  * @throws Error when the source exceeds the 4 GiB size cap
  */
 export declare function parse_typescript(
@@ -123,7 +136,7 @@ export declare function parse_typescript(
  * `{locations: true}` adds `loc`.
  * @throws TypeError when `source` is not a well-formed UTF-16 string, `options` is not an
  *   object, or `options` carries an unknown key, a non-boolean `locations` or a set
- *   `sourceType`
+ *   `sourceType` or `dialect`
  * @throws Error when the source exceeds the 4 GiB size cap
  */
 export declare function parse_css(

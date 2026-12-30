@@ -46,16 +46,17 @@ import type { InitScope } from './types.ts';
 type ParseTapeFn = (
 	source: string,
 	source_type?: string,
+	dialect?: string,
 	into?: Buffer
 ) => number | Uint32Array | EngineFailure;
 
 /**
  * The N-API addon's exported functions (snake_case `js_name`s, matching WASM/FFI).
  *
- * One export per (language, operation), each taking the goal as a trailing
- * OPTIONAL argument (`'script'`/`'module'`; omitted = module) — there is no
- * goalless twin to pick between. Svelte and CSS REJECT a set goal rather than
- * ignoring it (`tsv_napi`'s `napi_source_type`), so `TsvBinding` withholds it for them.
+ * One export per (language, operation), each taking the goal (`'script'`/`'module'`; omitted =
+ * module) and the dialect (`'js'`/`'ts'`; omitted = TypeScript) as trailing OPTIONAL
+ * arguments — there is no goalless twin to pick between. Svelte and CSS REJECT a set one
+ * rather than ignoring it (`tsv_napi`'s `napi_reading`), so `TsvBinding` withholds it for them.
  *
  * `parse_internal_<lang>`, the parse that hands JS nothing, is present only in an addon built
  * with `tsv_napi`'s `bench` feature. No shipped build passes it, and so no bench build either:

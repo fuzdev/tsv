@@ -214,14 +214,16 @@ export function register_imports_api_suite(
 			});
 		}
 
-		it('takes a sourceType bag', () => {
+		it('takes a sourceType and dialect bag', () => {
 			const ok = { ok: true, hasModuleSyntax: false, records: [] };
-			for (const bag of [undefined, null, {}, { sourceType: undefined }]) {
+			for (const bag of [undefined, null, {}, { sourceType: undefined }, { dialect: undefined }]) {
 				assert.deepStrictEqual(call('typescript', 'let x;', bag), ok);
 				assert.deepStrictEqual(call('svelte', '<p>x</p>', bag), ok);
 			}
 			assert.deepStrictEqual(call('typescript', 'let x;', { sourceType: 'module' }), ok);
 			assert.deepStrictEqual(call('typescript', 'let x;', { sourceType: 'script' }), ok);
+			assert.deepStrictEqual(call('typescript', 'let x;', { dialect: 'js' }), ok);
+			assert.deepStrictEqual(call('typescript', 'let x;', { dialect: 'ts' }), ok);
 		});
 
 		it("throws a TypeError for argument misuse, in the facade's words", () => {
@@ -235,7 +237,7 @@ export function register_imports_api_suite(
 				[() => call('typescript', 'x', 'module'), 'imports options must be an object'],
 				[
 					() => call('typescript', 'x', { locations: true }),
-					"unknown imports option 'locations' (expected 'sourceType')"
+					"unknown imports option 'locations' (expected 'sourceType' or 'dialect')"
 				],
 				[
 					() => call('typescript', 'x', { sourceType: 'sloppy' }),

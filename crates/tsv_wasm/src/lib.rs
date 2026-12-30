@@ -21,12 +21,12 @@
 //! decodes into objects. No export emits the JSON wire, so the writers' JSON copies drop out at
 //! link time; the CLI, the C FFI and the Rust API keep it.
 //!
-//! Every export is flat, `(source, source_type?)`, and RETURNS a failure the source causes
-//! (a parse failure, a refusal) as `{ok: false, error}` in its product's place
-//! ([`failure_result`]) — only an argument refusal, the size cap or an internal failure throws (a
-//! WASM trap is the engine's own). The published
-//! packages wrap them in a hand-written JS facade (`npm/api.js`, shared with the native
-//! `@fuzdev/tsv`) that owns the options bag, its errors, and the `{locations: true}` sugar.
+//! Every export is flat, `(source, source_type?, dialect?)` (the strip takes no dialect), and
+//! RETURNS a failure the source causes (a parse failure, a refusal) as `{ok: false, error}` in its
+//! product's place ([`failure_result`]) — only an argument refusal, the size cap or an internal
+//! failure throws (a WASM trap is the engine's own). The published packages wrap them in a
+//! hand-written JS facade (`npm/api.js`, shared with the native `@fuzdev/tsv`) that owns the
+//! options bag, its errors, and the `{locations: true}` sugar.
 
 use wasm_bindgen::prelude::*;
 
@@ -56,7 +56,7 @@ use tsv_binding::parse_internal;
 #[cfg(feature = "parse")]
 use tsv_binding::parse_tape;
 #[cfg(any(feature = "parse", feature = "format", feature = "imports"))]
-use tsv_ts::__private::Reading;
+use tsv_ts::__private::{Dialect, Reading};
 
 // The one parse-error type, shared by every language crate: each re-exports
 // `tsv_lang::Error` (and the `ErrorReport` its `to_report` returns, whose span is two
@@ -271,8 +271,7 @@ fn position(point: tsv_ts::WirePoint) -> PlainObject {
 #[cfg(feature = "strip")]
 #[wasm_bindgen]
 pub fn strip_typescript(source: &str, source_type: JsValue) -> Result<JsValue, JsValue> {
-    let goal =
-        wasm_source_type(SourceTypeArg::read(&source_type), true, Family::Strip).map_err(err)?;
+    let goal = wasm_source_type(TextArg::read(&source_type), true, Family::Strip).map_err(err)?;
     tsv_ts::__private::with_stores(|stores| {
         match tsv_ts::__private::strip_into(source, goal, stores) {
             Ok(stripped) => Ok(JsValue::from_str(&stripped.code)),
@@ -300,19 +299,27 @@ pub fn strip_typescript(source: &str, source_type: JsValue) -> Result<JsValue, J
 /// for the facade to `JSON.parse`: `{hasModuleSyntax, imports}`, every offset a UTF-16 code
 /// unit (`tsv_ts::__private::write_imports_json_string`). The source type is read as
 /// `strip_typescript` reads it: omitted, the module grammar retried as a script; set, exact.
+/// The dialect is `format_typescript`'s.
 ///
 /// Returns the JSON string, or `{ok: false, error}` ([`failure_result`]) for a source that
 /// does not parse, as every parse export returns one. A source over the size cap throws.
 #[cfg(feature = "imports")]
 #[wasm_bindgen]
-pub fn parse_imports_typescript(source: &str, source_type: JsValue) -> Result<JsValue, JsValue> {
-    let goal =
-        wasm_source_type(SourceTypeArg::read(&source_type), true, Family::Imports).map_err(err)?;
+pub fn parse_imports_typescript(
+    source: &str,
+    source_type: JsValue,
+    dialect: JsValue,
+) -> Result<JsValue, JsValue> {
+    let reading = wasm_reading(
+        TextArg::read(&source_type),
+        TextArg::read(&dialect),
+        true,
+        Family::Imports,
+    )
+    .map_err(err)?;
     // One JSON string rather than objects built here: those would cost a property set per
     // field across the boundary, measured slower than the string plus the facade's `JSON.parse`.
-    match parse_imports_json!(goal, tsv_ts, source, Reading::ts(goal), |e| parse_failure(
-        &e
-    )) {
+    match parse_imports_json!(goal, tsv_ts, source, reading, |e| parse_failure(&e)) {
         Ok(json) => Ok(JsValue::from_str(&json)),
         Err(failure) => failure.into_return(),
     }
@@ -320,14 +327,23 @@ pub fn parse_imports_typescript(source: &str, source_type: JsValue) -> Result<Js
 
 /// The import records of a Svelte component (`tsv_svelte::parse_imports`) - both scripts,
 /// in source order, their offsets in Svelte's wire coordinates (a leading BOM elided) - as
-/// `parse_imports_typescript` returns them. A source type is refused: Svelte hard-wires
-/// `Module`.
+/// `parse_imports_typescript` returns them. A source type is refused, since Svelte hard-wires
+/// `Module`, and so is a dialect.
 #[cfg(feature = "imports")]
 #[wasm_bindgen]
-pub fn parse_imports_svelte(source: &str, source_type: JsValue) -> Result<JsValue, JsValue> {
-    let goal =
-        wasm_source_type(SourceTypeArg::read(&source_type), false, Family::Imports).map_err(err)?;
-    match parse_imports_json!(nogoal, tsv_svelte, source, Reading::ts(goal), |e| {
+pub fn parse_imports_svelte(
+    source: &str,
+    source_type: JsValue,
+    dialect: JsValue,
+) -> Result<JsValue, JsValue> {
+    let reading = wasm_reading(
+        TextArg::read(&source_type),
+        TextArg::read(&dialect),
+        false,
+        Family::Imports,
+    )
+    .map_err(err)?;
+    match parse_imports_json!(nogoal, tsv_svelte, source, reading, |e| {
         parse_failure(&e)
     }) {
         Ok(json) => Ok(JsValue::from_str(&json)),
@@ -582,7 +598,7 @@ impl IgnoreStack {
     }
 }
 
-/// What a flat export's `source_type` argument held, read off the raw `JsValue`.
+/// What a flat export's `source_type` or `dialect` argument held, read off the raw `JsValue`.
 ///
 /// The argument is a `JsValue` rather than an `Option<String>` because wasm-bindgen's
 /// release glue does not refuse a wrong-typed one: it coerces a number, a boolean or an
@@ -590,17 +606,17 @@ impl IgnoreStack {
 /// inside the glue, `arg.charCodeAt is not a function`). Read here, the type is named.
 #[cfg(feature = "_internal_exports")]
 #[derive(Debug, PartialEq, Eq)]
-enum SourceTypeArg {
+enum TextArg {
     /// Omitted, `undefined` or `null`.
     Unset,
-    /// A string, not yet checked against the two goals.
+    /// A string, not yet checked against the values the argument takes.
     Text(String),
     /// Any other value, by its kind (`typeof`, or `array`).
     Other(String),
 }
 
 #[cfg(feature = "_internal_exports")]
-impl SourceTypeArg {
+impl TextArg {
     fn read(value: &JsValue) -> Self {
         if value.is_null_or_undefined() {
             return Self::Unset;
@@ -614,6 +630,25 @@ impl SourceTypeArg {
             value.js_typeof().as_string().unwrap_or_default()
         };
         Self::Other(kind)
+    }
+
+    /// The argument's text, or the refusal of a value that is not a string: `key` is the
+    /// option it is spelled as, and `expected` its values.
+    fn text(self, key: &str, expected: &str) -> Result<Option<String>, String> {
+        match self {
+            Self::Unset => Ok(None),
+            Self::Text(text) => Ok(Some(text)),
+            Self::Other(kind) => {
+                let article = if kind.starts_with(['a', 'e', 'i', 'o', 'u']) {
+                    "an"
+                } else {
+                    "a"
+                };
+                Err(format!(
+                    "invalid {key}: expected a string ({expected}), got {article} {kind}"
+                ))
+            }
+        }
     }
 }
 
@@ -634,27 +669,33 @@ impl SourceTypeArg {
 /// (`tsv_ts::__private::parse_or_fallback_into`).
 #[cfg(feature = "_internal_exports")]
 fn wasm_source_type(
-    source_type: SourceTypeArg,
+    source_type: TextArg,
     allowed: bool,
     family: Family,
 ) -> Result<Option<tsv_ts::Goal>, String> {
-    let source_type = match source_type {
-        SourceTypeArg::Unset => None,
-        SourceTypeArg::Text(text) => Some(text),
-        SourceTypeArg::Other(kind) => {
-            let article = if kind.starts_with(['a', 'e', 'i', 'o', 'u']) {
-                "an"
-            } else {
-                "a"
-            };
-            return Err(format!(
-                "invalid sourceType: expected a string ('script' or 'module'), \
-                 got {article} {kind}"
-            ));
-        }
-    };
+    let source_type = source_type.text("sourceType", "'script' or 'module'")?;
     tsv_binding::decode_source_type(source_type.as_deref(), allowed, family, |source_type| {
         source_type.parse::<tsv_ts::Goal>().ok()
+    })
+}
+
+/// Decode the flat exports' optional `source_type` ([`wasm_source_type`]) and `dialect`
+/// (`"js"` / `"ts"`) arguments into how the source is read, the dialect refused as the source
+/// type is (`tsv_binding::decode_dialect`). An unset dialect is TypeScript.
+#[cfg(any(feature = "parse", feature = "format", feature = "imports"))]
+fn wasm_reading(
+    source_type: TextArg,
+    dialect: TextArg,
+    allowed: bool,
+    family: Family,
+) -> Result<Reading, String> {
+    let goal = wasm_source_type(source_type, allowed, family)?;
+    let dialect = dialect.text("dialect", "'js' or 'ts'")?;
+    let dialect =
+        tsv_binding::decode_dialect(dialect.as_deref(), allowed, family, Dialect::from_name)?;
+    Ok(Reading {
+        goal,
+        dialect: dialect.unwrap_or_default(),
     })
 }
 
@@ -701,9 +742,9 @@ fn tape_failure(e: tsv_binding::tape::SinkError) -> Failure {
 /// one language module. The parse exports are gated on `parse` (so the format-only build
 /// excludes the writers; `parse_internal_*` on `bench`, which implies it)
 /// and `format_*` on `format` (so the parse-only build drops the printers at
-/// link time). Every export shares one flat signature, `(source, source_type?)`
+/// link time). Every export shares one flat signature, `(source, source_type?, dialect?)`
 /// (the same one `tsv_napi`'s addon takes), with `$goalness` (`goal` / `nogoal`)
-/// selecting whether a source type is accepted. The options bag, the
+/// selecting whether a source type or a dialect is accepted. The options bag, the
 /// `{locations: true}` sugar and the published declarations are the npm
 /// packages' hand-written facade (`npm/api.js` + `facade_format.d.ts`), shared with the
 /// native `@fuzdev/tsv`; the declarations wasm-bindgen generates here type only the
@@ -717,29 +758,50 @@ macro_rules! lang_bindings {
     (
         $goalness:ident,
         $parse_internal_fn:ident,
+        $parse_internal_body:ident,
         $parse_tape_fn:ident,
         $format_fn:ident,
         $lang:ident $(,)?
     ) => {
+        /// `parse_internal_<lang>` over arguments already read off JS, its errors still Rust
+        /// values, so a native test can run it: the outer error is a refused argument.
+        #[cfg(feature = "bench")]
+        fn $parse_internal_body(
+            source: &str,
+            source_type: TextArg,
+            dialect: TextArg,
+        ) -> Result<Result<(), Error>, String> {
+            let reading = wasm_reading(
+                source_type,
+                dialect,
+                goal_allowed!($goalness),
+                Family::Parse,
+            )?;
+            Ok(parse_internal!(
+                $goalness,
+                $lang,
+                source,
+                reading,
+                |e: Error| e
+            ))
+        }
+
         /// Parse only, no serialization - the benchmark coverage/throughput probe:
         /// `undefined`, or the `{ok: false, error}` a parse failure is returned as. Compiled
         /// only under the `bench` feature, which no published package enables.
         #[cfg(feature = "bench")]
         #[wasm_bindgen]
-        pub fn $parse_internal_fn(source: &str, source_type: JsValue) -> Result<JsValue, JsValue> {
-            let goal = wasm_source_type(
-                SourceTypeArg::read(&source_type),
-                goal_allowed!($goalness),
-                Family::Parse,
-            )
-            .map_err(err)?;
-            let parsed: Result<(), Failure> =
-                parse_internal!($goalness, $lang, source, Reading::ts(goal), |e: Error| {
-                    parse_failure(&e)
-                });
+        pub fn $parse_internal_fn(
+            source: &str,
+            source_type: JsValue,
+            dialect: JsValue,
+        ) -> Result<JsValue, JsValue> {
+            let parsed =
+                $parse_internal_body(source, TextArg::read(&source_type), TextArg::read(&dialect))
+                    .map_err(err)?;
             match parsed {
                 Ok(()) => Ok(JsValue::UNDEFINED),
-                Err(failure) => failure.into_return(),
+                Err(e) => parse_failure(&e).into_return(),
             }
         }
 
@@ -750,9 +812,14 @@ macro_rules! lang_bindings {
         /// facade's `parse_<lang>` decodes it, and no published entry exports it.
         #[cfg(feature = "parse")]
         #[wasm_bindgen]
-        pub fn $parse_tape_fn(source: &str, source_type: JsValue) -> Result<JsValue, JsValue> {
-            let goal = wasm_source_type(
-                SourceTypeArg::read(&source_type),
+        pub fn $parse_tape_fn(
+            source: &str,
+            source_type: JsValue,
+            dialect: JsValue,
+        ) -> Result<JsValue, JsValue> {
+            let reading = wasm_reading(
+                TextArg::read(&source_type),
+                TextArg::read(&dialect),
                 goal_allowed!($goalness),
                 Family::Parse,
             )
@@ -761,7 +828,7 @@ macro_rules! lang_bindings {
                 $goalness,
                 $lang,
                 source,
-                Reading::ts(goal),
+                reading,
                 tape_words_at,
                 |e: Error| parse_failure(&e),
                 tape_failure
@@ -773,17 +840,23 @@ macro_rules! lang_bindings {
         /// Format source: the formatted string, or the `{ok: false, error}` a parse failure
         /// or a refusal is returned as. The source type shapes only the parse the formatter
         /// runs; omitted, it means none was named - the module grammar, retried as a script.
+        /// The dialect names the language the source is read in, TypeScript when omitted.
         #[cfg(feature = "format")]
         #[wasm_bindgen]
-        pub fn $format_fn(source: &str, source_type: JsValue) -> Result<JsValue, JsValue> {
-            let goal = wasm_source_type(
-                SourceTypeArg::read(&source_type),
+        pub fn $format_fn(
+            source: &str,
+            source_type: JsValue,
+            dialect: JsValue,
+        ) -> Result<JsValue, JsValue> {
+            let reading = wasm_reading(
+                TextArg::read(&source_type),
+                TextArg::read(&dialect),
                 goal_allowed!($goalness),
                 Family::Format,
             )
             .map_err(err)?;
             let formatted: Result<String, Failure> =
-                parse_format!($goalness, $lang, source, Reading::ts(goal), |e: Error| {
+                parse_format!($goalness, $lang, source, reading, |e: Error| {
                     parse_failure(&e)
                 });
             match formatted {
@@ -797,6 +870,7 @@ macro_rules! lang_bindings {
 lang_bindings!(
     nogoal,
     parse_internal_svelte,
+    parse_internal_svelte_body,
     parse_tape_svelte,
     format_svelte,
     tsv_svelte,
@@ -804,6 +878,7 @@ lang_bindings!(
 lang_bindings!(
     goal,
     parse_internal_typescript,
+    parse_internal_typescript_body,
     parse_tape_typescript,
     format_typescript,
     tsv_ts,
@@ -811,6 +886,7 @@ lang_bindings!(
 lang_bindings!(
     nogoal,
     parse_internal_css,
+    parse_internal_css_body,
     parse_tape_css,
     format_css,
     tsv_css,
@@ -830,10 +906,12 @@ mod layout;
     )
 ))]
 mod tests {
-    use super::{Family, SourceTypeArg, wasm_source_type};
+    use super::{Family, TextArg, wasm_source_type};
+    #[cfg(any(feature = "parse", feature = "format", feature = "imports"))]
+    use super::{Reading, wasm_reading};
 
-    fn text(value: &str) -> SourceTypeArg {
-        SourceTypeArg::Text(value.to_owned())
+    fn text(value: &str) -> TextArg {
+        TextArg::Text(value.to_owned())
     }
 
     /// The raw module's decoder: an unset source type stays unset (each family reads
@@ -842,11 +920,11 @@ mod tests {
     #[test]
     fn wasm_source_type_decodes_and_words_every_refusal() {
         assert_eq!(
-            wasm_source_type(SourceTypeArg::Unset, true, Family::Parse),
+            wasm_source_type(TextArg::Unset, true, Family::Parse),
             Ok(None)
         );
         assert_eq!(
-            wasm_source_type(SourceTypeArg::Unset, false, Family::Format),
+            wasm_source_type(TextArg::Unset, false, Family::Format),
             Ok(None)
         );
         assert_eq!(
@@ -858,7 +936,7 @@ mod tests {
             Ok(Some(tsv_ts::Goal::Module))
         );
         assert_eq!(
-            wasm_source_type(SourceTypeArg::Unset, true, Family::Strip),
+            wasm_source_type(TextArg::Unset, true, Family::Strip),
             Ok(None)
         );
         assert_eq!(
@@ -866,7 +944,7 @@ mod tests {
             Ok(Some(tsv_ts::Goal::Script))
         );
         assert_eq!(
-            wasm_source_type(SourceTypeArg::Unset, true, Family::Imports),
+            wasm_source_type(TextArg::Unset, true, Family::Imports),
             Ok(None)
         );
         assert_eq!(
@@ -915,11 +993,7 @@ mod tests {
         ] {
             for allowed in [true, false] {
                 assert_eq!(
-                    wasm_source_type(
-                        SourceTypeArg::Other(kind.to_owned()),
-                        allowed,
-                        Family::Parse
-                    ),
+                    wasm_source_type(TextArg::Other(kind.to_owned()), allowed, Family::Parse),
                     Err(format!(
                         "invalid sourceType: expected a string ('script' or 'module'), \
                          got {article} {kind}"
@@ -927,5 +1001,50 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// The dialect decodes beside the source type, and its refusals are worded as that one's.
+    #[test]
+    #[cfg(any(feature = "parse", feature = "format", feature = "imports"))]
+    fn wasm_reading_decodes_and_words_every_dialect_refusal() {
+        let read =
+            |dialect, allowed| wasm_reading(TextArg::Unset, dialect, allowed, Family::Format);
+        for allowed in [true, false] {
+            assert_eq!(read(TextArg::Unset, allowed), Ok(Reading::ts(None)));
+        }
+        assert_eq!(read(text("ts"), true), Ok(Reading::ts(None)));
+        assert_eq!(read(text("js"), true), Ok(Reading::js(None)));
+        assert_eq!(
+            wasm_reading(text("script"), text("js"), true, Family::Parse),
+            Ok(Reading::js(Some(tsv_ts::Goal::Script)))
+        );
+        for value in ["js", "ts"] {
+            assert_eq!(
+                read(text(value), false),
+                Err("format option 'dialect' is only supported for TypeScript".to_owned())
+            );
+        }
+        assert_eq!(
+            read(text("JS"), true),
+            Err("invalid dialect 'JS' (expected 'js' or 'ts')".to_owned())
+        );
+        assert_eq!(
+            read(TextArg::Other("object".to_owned()), true),
+            Err("invalid dialect: expected a string ('js' or 'ts'), got an object".to_owned())
+        );
+    }
+
+    /// `parse_internal_typescript` reads the language its `dialect` names: JS alone reads this
+    /// text.
+    #[test]
+    #[cfg(feature = "bench")]
+    fn typescript_dialect_switches_parse_internal() {
+        let read = |dialect| {
+            super::parse_internal_typescript_body("f(a < b, c >\n d);\n", TextArg::Unset, dialect)
+                .expect("the arguments are taken")
+        };
+        assert!(read(text("js")).is_ok());
+        assert!(read(text("ts")).is_err());
+        assert!(read(TextArg::Unset).is_err());
     }
 }

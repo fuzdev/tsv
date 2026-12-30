@@ -50,7 +50,7 @@ const result = format_svelte('<script>\nconst   x=1\n</script>');
 
 ### Options
 
-Each function also takes an optional trailing options object. Formatting itself is non-configurable, so the one option is TypeScript's parse goal, `format_typescript(source, {sourceType: 'script' | 'module'})`:
+Each function also takes an optional trailing options object. Formatting itself is non-configurable, so the options are about how TypeScript is read. `sourceType: 'script' | 'module'` is `format_typescript`'s parse goal:
 
 - `'module'` — the source is a module, always strict.
 - `'script'` — `await` is an ordinary identifier, `import`/`export` declarations, `import.meta` and a top-level `for await` are syntax errors, and the code is sloppy unless its own `"use strict"` prologue makes it strict (so `with` and legacy octal literals/escapes parse).
@@ -58,7 +58,9 @@ Each function also takes an optional trailing options object. Formatting itself 
 
 A set value is exact.
 
-`format_svelte`/`format_css` throw on a set `sourceType`. A supported key set to `undefined` reads as its default, so one options object forwards to every formatter. Argument errors are thrown `TypeError`s:
+`dialect: 'js' | 'ts'` (default `'ts'`) is the language `format_typescript` reads the source in, where the two give one text different meanings: `f(a<b, c>(d))` is two comparisons in JS and one generic call in TypeScript. Pass `'js'` for a `.js`, `.mjs` or `.cjs` file. Type annotations are accepted at either value.
+
+`format_svelte`/`format_css` throw on a set `sourceType` or `dialect`. A supported key set to `undefined` reads as its default, so one options object forwards to every formatter. Argument errors are thrown `TypeError`s:
 
 - an unknown key, whatever its value;
 - a wrong-typed or invalid value, or a source that is not a string or not well-formed UTF-16 (it holds a lone surrogate);

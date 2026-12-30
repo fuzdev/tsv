@@ -157,18 +157,61 @@ pub fn decode_source_type<G>(
     family: Family,
     parse_goal: impl FnOnce(&str) -> Option<G>,
 ) -> Result<Option<G>, String> {
-    let Some(source_type) = source_type else {
+    decode_option(
+        "sourceType",
+        "'script' or 'module'",
+        source_type,
+        allowed,
+        family,
+        parse_goal,
+    )
+}
+
+/// Decode a string-spelled dialect, the option beside the source type: `None` stays **unset**,
+/// which every family reads as TypeScript. `allowed` and both refusals are
+/// [`decode_source_type`]'s: the languages with no goal axis have no dialect to name either.
+/// `parse_dialect` is `tsv_ts::__private::Dialect::from_name`.
+///
+/// # Errors
+///
+/// The refusal message, for a dialect on another language or one naming neither.
+pub fn decode_dialect<D>(
+    dialect: Option<&str>,
+    allowed: bool,
+    family: Family,
+    parse_dialect: impl FnOnce(&str) -> Option<D>,
+) -> Result<Option<D>, String> {
+    decode_option(
+        "dialect",
+        "'js' or 'ts'",
+        dialect,
+        allowed,
+        family,
+        parse_dialect,
+    )
+}
+
+/// One TypeScript-only option, `key` in its refusals, whose values are `expected`.
+fn decode_option<T>(
+    key: &str,
+    expected: &str,
+    value: Option<&str>,
+    allowed: bool,
+    family: Family,
+    parse: impl FnOnce(&str) -> Option<T>,
+) -> Result<Option<T>, String> {
+    let Some(value) = value else {
         return Ok(None);
     };
     if !allowed {
         return Err(format!(
-            "{} option 'sourceType' is only supported for TypeScript",
+            "{} option '{key}' is only supported for TypeScript",
             family.noun()
         ));
     }
-    parse_goal(source_type).map(Some).ok_or_else(|| {
-        format!("invalid sourceType '{source_type}' (expected 'script' or 'module')")
-    })
+    parse(value)
+        .map(Some)
+        .ok_or_else(|| format!("invalid {key} '{value}' (expected {expected})"))
 }
 
 /// The per-language parse call behind each binding's uniform exports.
@@ -663,6 +706,39 @@ mod tests {
             decode_source_type(Some(""), true, Family::Parse, from),
             Err("invalid sourceType '' (expected 'script' or 'module')".to_owned())
         );
+    }
+
+    #[test]
+    fn decode_dialect_decodes_and_words_every_refusal() {
+        let from = |s: &str| match s {
+            "js" => Some("J"),
+            "ts" => Some("T"),
+            _ => None,
+        };
+        for allowed in [true, false] {
+            assert_eq!(decode_dialect(None, allowed, Family::Parse, from), Ok(None));
+        }
+        assert_eq!(
+            decode_dialect(Some("js"), true, Family::Parse, from),
+            Ok(Some("J"))
+        );
+        assert_eq!(
+            decode_dialect(Some("ts"), true, Family::Format, from),
+            Ok(Some("T"))
+        );
+        // `"ts"` is refused with the rest: the refusal is of the option
+        for value in ["js", "ts", "jsx"] {
+            assert_eq!(
+                decode_dialect(Some(value), false, Family::Imports, from),
+                Err("imports option 'dialect' is only supported for TypeScript".to_owned())
+            );
+        }
+        for value in ["JS", ""] {
+            assert_eq!(
+                decode_dialect(Some(value), true, Family::Parse, from),
+                Err(format!("invalid dialect '{value}' (expected 'js' or 'ts')"))
+            );
+        }
     }
 
     #[test]

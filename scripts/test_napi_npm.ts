@@ -84,7 +84,7 @@ import {
 import { npm_pack_reports, THIRD_PARTY_NOTICE } from './npm_metadata.ts';
 import { register_discovery_parity_suite } from './discovery_parity_suite.ts';
 import { register_dts_specifier_test } from './dts_specifiers.ts';
-import { register_facade_surface_suite } from './facade_surface_suite.ts';
+import { assert_dialect_axis, register_facade_surface_suite } from './facade_surface_suite.ts';
 import { loc_key_order } from './loc_key_order.ts';
 import {
 	register_strip_api_suite,
@@ -563,25 +563,28 @@ describe('@fuzdev/tsv loader (staged npm shape)', () => {
 		const fresh = addon.parse_tape_typescript(source);
 		assert.ok(fresh instanceof Uint32Array);
 		const into = Buffer.alloc(fresh.byteLength + 64, 0xab);
-		const count = addon.parse_tape_typescript(source, undefined, into);
+		const count = addon.parse_tape_typescript(source, undefined, undefined, into);
 		assert.equal(count, fresh.length);
 		assert.deepEqual(new Uint32Array(into.buffer, into.byteOffset, count), fresh);
 		assert.ok(into.subarray(fresh.byteLength).every((byte) => byte === 0xab));
 		// exactly the tape's size fits
 		const exact = Buffer.alloc(fresh.byteLength, 0xee);
-		assert.equal(addon.parse_tape_typescript(source, undefined, exact), fresh.length);
+		assert.equal(addon.parse_tape_typescript(source, undefined, undefined, exact), fresh.length);
 		assert.deepEqual(new Uint32Array(exact.buffer, exact.byteOffset, fresh.length), fresh);
 		// a buffer at an offset no word aligns to: the write is bytewise
 		const backing = Buffer.alloc(fresh.byteLength + 8, 0);
 		const unaligned = backing.subarray(1, 1 + fresh.byteLength);
-		assert.equal(addon.parse_tape_typescript(source, undefined, unaligned), fresh.length);
+		assert.equal(
+			addon.parse_tape_typescript(source, undefined, undefined, unaligned),
+			fresh.length
+		);
 		assert.ok(Buffer.from(fresh.buffer, fresh.byteOffset, fresh.byteLength).equals(unaligned));
 		assert.equal(backing[0], 0);
 		const small = Buffer.alloc(fresh.byteLength - 4, 0xcd);
-		assert.deepEqual(addon.parse_tape_typescript(source, undefined, small), fresh);
+		assert.deepEqual(addon.parse_tape_typescript(source, undefined, undefined, small), fresh);
 		assert.ok(small.every((byte) => byte === 0xcd));
 		assert.deepEqual(
-			addon.parse_tape_typescript('const = ;', undefined, into),
+			addon.parse_tape_typescript('const = ;', undefined, undefined, into),
 			addon.parse_tape_typescript('const = ;')
 		);
 	});
@@ -665,6 +668,10 @@ describe('@fuzdev/tsv loader (staged npm shape)', () => {
 		);
 	});
 
+	it('the TypeScript dialect axis reaches parse, format AND imports', () => {
+		assert_dialect_axis(api);
+	});
+
 	// The bag's full refusal set is graded word for word over a fake engine
 	// (`scripts/npm_api_test.ts`, gated in `check`); the loader ships that facade verbatim
 	// (next test). What is left to prove here is that the loader routes through it: one
@@ -673,7 +680,7 @@ describe('@fuzdev/tsv loader (staged npm shape)', () => {
 	it('the loader routes through the shared facade', () => {
 		throws_with(
 			() => api.parse_typescript('const x = 1;', { locatons: false }),
-			"unknown parse option 'locatons' (expected 'locations' or 'sourceType')"
+			"unknown parse option 'locatons' (expected 'locations', 'sourceType' or 'dialect')"
 		);
 		// every argument refusal is a TypeError, the class `read_source` throws too
 		assert.throws(() => api.format_typescript('x', { sourceType: 'sloppy' }), TypeError);
@@ -1226,7 +1233,7 @@ describe('imports engine parity: @fuzdev/tsv vs @fuzdev/tsv-wasm', () => {
 				const name = `parse_imports_${language}`;
 				const bags: Array<unknown> =
 					language === 'typescript'
-						? [undefined, { sourceType: 'module' }, { sourceType: 'script' }]
+						? [undefined, { sourceType: 'module' }, { sourceType: 'script' }, { dialect: 'js' }]
 						: [undefined];
 				for (const bag of bags) {
 					assert.deepStrictEqual(

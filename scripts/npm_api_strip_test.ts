@@ -174,6 +174,8 @@ test('strip: the options bag — the source type forwarded, unknown keys refused
 			{ sourceType: 'sloppy' },
 			"strip option 'sourceType' must be 'script' or 'module' (got 'sloppy')"
 		],
+		// a JS file has no types to strip, so the strip names no dialect
+		[{ dialect: 'js' }, "unknown strip option 'dialect' (expected 'sourceType')"],
 		[{ sourceType: 1 }, "strip option 'sourceType' must be 'script' or 'module' (got 1)"]
 	];
 	for (const [options, message] of refusals) {
