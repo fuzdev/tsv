@@ -471,7 +471,7 @@ pub async fn check() -> Result<VersionInfo, SidecarError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tsv_cli::cli::input::SourceReading;
+    use tsv_cli::cli::input::{NamedParser, SourceReading};
 
     /// prettier reads a JS path with babel, whatever its goal, and the rest by tsv's own name.
     #[test]
@@ -492,6 +492,18 @@ mod tests {
                     PrettierParser::Parser(name) if name == parser
                 ),
                 "{path}"
+            );
+        }
+        for (named, parser) in [
+            (NamedParser::Js, "babel"),
+            (NamedParser::TypeScript, "typescript"),
+        ] {
+            assert!(
+                matches!(
+                    PrettierParser::for_reading(named.into()),
+                    PrettierParser::Parser(name) if name == parser
+                ),
+                "{named:?}"
             );
         }
     }

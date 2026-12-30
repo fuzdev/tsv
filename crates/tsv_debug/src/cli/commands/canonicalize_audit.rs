@@ -183,9 +183,10 @@ enum Language {
 }
 
 impl Language {
+    /// The path's own, and TypeScript for an extension that names neither.
     fn of(path: &Path) -> Self {
         match Dialect::from_extension(path) {
-            Dialect::Js => Self::Js,
+            Some(Dialect::Js) => Self::Js,
             _ => Self::Ts,
         }
     }

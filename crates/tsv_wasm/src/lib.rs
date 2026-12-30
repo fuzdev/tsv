@@ -843,7 +843,7 @@ macro_rules! lang_bindings {
         /// Format source: the formatted string, or the `{ok: false, error}` a parse failure
         /// or a refusal is returned as. The source type shapes only the parse the formatter
         /// runs; omitted, it means none was named - the module grammar, retried as a script.
-        /// The dialect names the language the source is read in, TypeScript when omitted.
+        /// The dialect says whether the source is read as JS or TypeScript, `ts` when omitted.
         #[cfg(feature = "format")]
         #[wasm_bindgen]
         pub fn $format_fn(
@@ -1037,7 +1037,7 @@ mod tests {
         );
     }
 
-    /// `parse_internal_typescript` reads the language its `dialect` names: JS alone reads this
+    /// `parse_internal_typescript` reads the source in the dialect named: JS alone reads this
     /// text.
     #[test]
     #[cfg(feature = "bench")]

@@ -3,7 +3,7 @@ use crate::diff::{Color, ColorChoice, DiffOptions, diff_to_string};
 use crate::format_source::format_source;
 use crate::sidecar;
 use argh::FromArgs;
-use tsv_cli::cli::input::{Input, InputArgs, ParserType, SourceReading};
+use tsv_cli::cli::input::{Input, InputArgs, NamedParser, SourceReading};
 
 /// Compare our printer output with prettier (shows diff).
 // argh models each flag as an independent `#[argh(switch)]` bool — orthogonal
@@ -36,9 +36,9 @@ pub struct CompareCommand {
     #[argh(switch)]
     stdin: bool,
 
-    /// parser type: svelte | typescript | css
+    /// parser type: svelte | typescript | js | css
     #[argh(option)]
-    parser: Option<ParserType>,
+    parser: Option<NamedParser>,
 
     /// file path (parser auto-detected from extension)
     #[argh(positional)]

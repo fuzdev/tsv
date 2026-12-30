@@ -130,7 +130,7 @@ source is parsed as a **module, retried as a script** only if that fails — so 
 script yields its dynamic imports and import-equals, while a module-valid source is never
 reinterpreted ([strip.md §The parse goal](./strip.md#the-parse-goal), which states the rule for
 both, the depth refusal and the reported error included). A source is read as TypeScript unless the
-`dialect` option names JS; JSX is out of scope. A component's scripts are modules.
+`dialect` option says JS; JSX is out of scope. A component's scripts are modules.
 
 ## Coordinates
 

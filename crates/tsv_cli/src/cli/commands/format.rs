@@ -3,7 +3,7 @@ use crate::cli::discover::{
     path_from_sort_key,
 };
 use crate::cli::input::{
-    InputArgs, ParserType, ReadingFlags, ResolvedInput, SourceReading, refuse_conflicting_inputs,
+    InputArgs, NamedParser, ParserType, ResolvedInput, SourceReading, refuse_conflicting_inputs,
 };
 use crate::cli::out::{
     exit_with_error, exit_with_parse_error, path_bytes, path_text, write_stdout,
@@ -34,17 +34,13 @@ pub struct FormatCommand {
     #[argh(switch)]
     stdin: bool,
 
-    /// parser type
+    /// what to read the text as
     #[argh(option)]
-    parser: Option<ParserType>,
+    parser: Option<NamedParser>,
 
-    /// parse goal for TypeScript
+    /// parse goal for TypeScript and JS
     #[argh(option)]
     source_type: Option<String>,
-
-    /// language to read a TypeScript or JS source in (unset: ts)
-    #[argh(option)]
-    dialect: Option<String>,
 
     /// check instead of writing/printing
     #[argh(switch)]
@@ -141,10 +137,7 @@ impl FormatCommand {
             parser: self.parser,
             file: None,
         }
-        .resolve_with_flags(ReadingFlags {
-            source_type: self.source_type.as_deref(),
-            dialect: self.dialect.as_deref(),
-        })
+        .resolve_with_source_type(self.source_type.as_deref())
         .unwrap_or_else(|e| exit_with_error(2, format_args!("Error: {e}")));
         let formatted =
             format_one(input.content(), reading).unwrap_or_else(|e| exit_with_parse_error(2, &e));
@@ -182,13 +175,6 @@ impl FormatCommand {
             exit_with_error(
                 2,
                 "Error: --source-type applies to --content/--stdin; a file path's goal is its extension's (.mjs/.mts a module, any other JS/TS extension the module grammar retried as a script)",
-            );
-        }
-        // The dialect likewise: a path's extension names it, file by file.
-        if self.dialect.is_some() {
-            exit_with_error(
-                2,
-                "Error: --dialect applies to --content/--stdin; a file path's language is its extension's (.js/.mjs/.cjs JS, any other JS/TS extension TypeScript)",
             );
         }
         if self.list && self.check {

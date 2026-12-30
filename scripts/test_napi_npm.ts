@@ -1824,65 +1824,40 @@ const USAGE_ROWS: Array<{ args: Array<string>; exit: number; says: string }> = [
 		exit: 2,
 		says: "invalid --source-type 'bogus'"
 	},
-	// `--dialect` — the refusals `--source-type` has, each behind that flag's own; a strip
-	// takes no dialect, so there it is no flag at all
+	// `--parser js` — spelled only so; beside a path `format` refuses it as any parser, and
+	// `strip` takes none
 	...['format', 'parse'].flatMap((command) => [
-		{
-			args: [command, '--content', 'x', '--parser', 'ts', '--dialect', 'JS'],
+		...['JS', 'javascript', 'jsx', 'constructor'].map((value) => ({
+			args: [command, '--content', 'x', '--parser', value],
 			exit: 2,
-			says: "invalid --dialect 'JS' (expected 'js' or 'ts')"
+			says: `Unknown parser type: '${value}'. Valid types: svelte, typescript, js, css`
+		})),
+		{
+			args: [command, '--stdin'],
+			exit: 2,
+			says: '--stdin requires --parser <svelte|typescript|js|css>'
 		},
 		{
-			args: [command, '--content', 'x', '--parser', 'svelte', '--dialect', 'ts'],
+			args: [command, '--stdin', '--parser', 'svelte', '--source-type', 'script'],
 			exit: 2,
-			says: '--dialect is only supported for typescript'
+			says: '--source-type is only supported for typescript and js (the svelte parser'
 		},
 		{
-			args: [command, '--stdin', '--parser', 'css', '--dialect', 'js'],
-			exit: 2,
-			says: '--dialect is only supported for typescript'
-		},
-		{
-			args: [command, '--content', 'x', '--dialect', 'bogus', '--source-type', 'bogus'],
+			args: [command, '--content', 'x', '--parser', 'js', '--source-type', 'bogus'],
 			exit: 2,
 			says: "invalid --source-type 'bogus'"
 		},
 		{
-			args: [command, '--content', 'x', '--dialect', 'bogus'],
-			exit: 2,
-			says: "invalid --dialect 'bogus'"
-		},
-		{
-			args: [
-				...[command, '--content', 'x', '--parser', 'css'],
-				...['--dialect', 'js', '--source-type', 'script']
-			],
-			exit: 2,
-			says: '--source-type is only supported for typescript'
-		},
-		{ args: [command, '--dialect'], exit: 2, says: "No value provided for option '--dialect'." },
-		{
-			args: [command, '--dialect', 'js', '--dialect', 'ts'],
+			args: [command, '--content', 'x', '--parser', 'js', '--parser', 'ts'],
 			exit: 2,
 			says: 'duplicate values provided'
 		}
 	]),
-	{ args: ['parse', 'x.css', '--dialect', 'js'], exit: 2, says: '--dialect is only supported' },
-	{ args: ['format', '--dialect', 'js', 'x.ts'], exit: 2, says: '--dialect applies to' },
+	{ args: ['format', '--parser', 'js', 'x.js'], exit: 2, says: '--parser applies to' },
 	{
-		args: ['format', '--dialect', 'bogus', '--list', '--check', 'x.ts'],
+		args: ['strip', '--content', 'x', '--parser', 'js'],
 		exit: 2,
-		says: '--dialect applies to'
-	},
-	{
-		args: ['format', '--dialect', 'js', '--source-type', 'script', 'x.ts'],
-		exit: 2,
-		says: '--source-type applies to'
-	},
-	{
-		args: ['strip', '--content', 'x', '--dialect', 'js'],
-		exit: 2,
-		says: 'Unrecognized argument: --dialect'
+		says: 'Unrecognized argument: --parser'
 	},
 	// ONE INPUT — any two of a path, --content and --stdin, and all three, on every
 	// command; asked ahead of every other argument check
@@ -2227,42 +2202,58 @@ describe('message parity: the native CLI and cli.js refuse in the same order', (
 		}
 	});
 
-	// What a source is read as, on both bins: `--dialect` over a file's extension, the
-	// extension, then TypeScript.
-	it('both bins read a source in the language --dialect names', () => {
+	// What a source is read as, on both bins: what `--parser` names, whatever a file's
+	// extension, and the extension without it.
+	it('both bins read a source as --parser names', () => {
 		const source = 'f(a<b, c>(d));\n';
-		const dir = mkdtempSync(join(tmpdir(), 'tsv-dialect-'));
+		const dir = mkdtempSync(join(tmpdir(), 'tsv-parser-js-'));
 		try {
-			const same = (args: Array<string>): string => {
-				const native = run_native(args);
-				const mirror = run_mirror(args);
+			const same = (args: Array<string>, input?: string): string => {
+				const native = run_native(args, input);
+				const mirror = run_mirror(args, input);
 				assert.equal(native.status, 0, native.stderr);
 				assert.equal(mirror.status, 0, mirror.stderr);
 				assert.equal(mirror.stdout, native.stdout, args.join(' '));
 				return native.stdout;
 			};
 			const comparisons = (wire: string): number => wire.split('BinaryExpression').length - 1;
-			const flags: Array<[Array<string>, 'js' | 'ts' | undefined]> = [
-				[[], undefined],
-				[['--dialect', 'js'], 'js'],
-				[['--dialect', 'ts'], 'ts']
+			const parsers: Array<['js' | 'typescript' | 'ts', boolean]> = [
+				['js', true],
+				['typescript', false],
+				['ts', false]
 			];
-			for (const [flag, named] of flags) {
-				const text = ['--content', source, '--parser', 'ts', ...flag];
-				assert.equal(
-					same(['format', ...text]),
-					named === 'js' ? 'f(a < b, c > d);\n' : source,
-					String(named)
-				);
-				assert.equal(comparisons(same(['parse', ...text])), named === 'js' ? 2 : 0);
-				for (const extension of ['js', 'ts'] as const) {
-					const file = join(dir, `a.${extension}`);
+			const files: Array<[string, boolean | undefined]> = [
+				['a.js', true],
+				['a.mjs', true],
+				['a.cjs', true],
+				['a.ts', false],
+				['a.mts', false],
+				['a.cts', false],
+				// read only as `--parser` names
+				['a.txt', undefined],
+				['a.jsx', undefined]
+			];
+			for (const goal of [[], ['--source-type', 'script'], ['--source-type', 'module']]) {
+				for (const [parser, is_js] of parsers) {
+					const text = ['--content', source, '--parser', parser, ...goal];
+					const stdin = ['--stdin', '--parser', parser, ...goal];
+					const formatted = is_js ? 'f(a < b, c > d);\n' : source;
+					assert.equal(same(['format', ...text]), formatted, parser);
+					assert.equal(same(['format', ...stdin], source), formatted, parser);
+					assert.equal(comparisons(same(['parse', ...text])), is_js ? 2 : 0, parser);
+					assert.equal(comparisons(same(['parse', ...stdin], source)), is_js ? 2 : 0, parser);
+				}
+				for (const [name, is_js] of files) {
+					const file = join(dir, name);
 					writeFileSync(file, source);
-					for (const parser of [[], ['--parser', 'typescript']]) {
+					if (is_js !== undefined) {
+						assert.equal(comparisons(same(['parse', file, ...goal])), is_js ? 2 : 0, name);
+					}
+					for (const [parser, named_js] of parsers) {
 						assert.equal(
-							comparisons(same(['parse', file, ...parser, ...flag])),
-							(named ?? extension) === 'js' ? 2 : 0,
-							`${extension} as ${named}`
+							comparisons(same(['parse', file, '--parser', parser, ...goal])),
+							named_js ? 2 : 0,
+							`${name} as ${parser}`
 						);
 					}
 				}

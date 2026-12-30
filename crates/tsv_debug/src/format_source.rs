@@ -76,7 +76,7 @@ pub fn format_source(
 #[cfg(test)]
 mod tests {
     use super::{dump_extension, format_source, seed_reading};
-    use tsv_cli::cli::input::{ParserType, SourceReading};
+    use tsv_cli::cli::input::{NamedParser, ParserType, SourceReading};
     use tsv_ts::__private::Reading;
 
     #[test]
@@ -112,6 +112,10 @@ mod tests {
         assert_eq!(
             format_source(source, ParserType::TypeScript).as_deref(),
             Ok("f(a<x | y, c>(d));\n")
+        );
+        assert_eq!(
+            format_source(source, NamedParser::Js),
+            format_source(source, seed_reading("a.js"))
         );
     }
 }

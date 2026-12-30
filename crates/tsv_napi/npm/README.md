@@ -47,7 +47,7 @@ Directories recurse over the JS/TS family (`.ts`/`.mts`/`.cts`/`.js`/`.mjs`/`.cj
 - With no `.gitignore` in scope (in or out of a repo), discovery falls back to skipping hidden directories and `dist`/`build`/`target`. `node_modules` and VCS directories are always skipped by a walk.
 - A file or directory you name is still bounded by the ignore files, but not by the built-in skips; a named file's extension must be one tsv formats.
 
-`format --list` prints the in-scope files without formatting them. `--content <source>` / `--stdin` (with `--parser svelte|typescript|css`) format or parse a string to stdout. For TypeScript, `--source-type script|module` sets the parse goal and `--dialect js|ts` the language ([Formatting](#formatting)); `format <path>` reads the language off the extension, and so does `parse <file>` unless `--dialect` names one. `parse --locations` adds per-node `loc`. Exit codes — `format`: 0 clean, 1 would-change (`--check`), 2 errors; `parse`: 0 parsed, 1 the input does not parse, 2 a usage or read error.
+`format --list` prints the in-scope files without formatting them. `--content <source>` / `--stdin` (with `--parser svelte|typescript|js|css`) format or parse a string to stdout, read as the parser names; `format <path>` goes by the extension (`.js`, `.mjs` and `.cjs` are JS), and so does `parse <file>` unless `--parser` names something else. For TypeScript and JS, `--source-type script|module` sets the parse goal ([Formatting](#formatting)). `parse --locations` adds per-node `loc`. Exit codes — `format`: 0 clean, 1 would-change (`--check`), 2 errors; `parse`: 0 parsed, 1 the input does not parse, 2 a usage or read error.
 
 `strip` takes one TypeScript input — a `.ts`/`.mts`/`.cts` path, `--content`, or `--stdin` — and prints it as JS with every type blanked to whitespace ([Stripping types](#stripping-types)); `--check` prints nothing and only sets the exit code, for CI. Exit codes — `strip`: 0 stripped, 1 refused (TypeScript that type blanking cannot erase, such as an `enum`), 2 a parse error, an unreadable file or a usage error.
 
@@ -76,7 +76,7 @@ if (!parsed.ok) throw new Error(parsed.error.message);
 
 A set value is exact. `parse_typescript` has no such fallback; there an omitted `sourceType` means `'module'`.
 
-`dialect: 'js' | 'ts'` (default `'ts'`) is the language `format_typescript` reads the source in, where the two give one text different meanings: `f(a<b, c>(d))` is two comparisons in JS and one generic call in TypeScript. Pass `'js'` for a `.js`, `.mjs` or `.cjs` file, as the `tsv` command reads one. Type annotations are accepted at either value.
+`dialect: 'js' | 'ts'` (default `'ts'`) says whether `format_typescript` reads the source as JS or TypeScript, where the two give one text different meanings: `f(a<b, c>(d))` is two comparisons in JS and one generic call in TypeScript. Pass `'js'` for a `.js`, `.mjs` or `.cjs` file, as the `tsv` command reads one. Type annotations are accepted at either value.
 
 ### Parsing
 

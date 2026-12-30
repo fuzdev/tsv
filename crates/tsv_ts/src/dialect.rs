@@ -1,4 +1,4 @@
-//! Which language a text is written in: TypeScript, or plain JS.
+//! Which of its two dialects a text of this crate's language is written in: TypeScript, or JS.
 //!
 //! The two share most of a grammar, and where they part a text can be valid in both and mean
 //! different things: `f(a < b, c > (d))` calls a generic function in TypeScript and passes two
@@ -12,7 +12,7 @@ use std::fmt;
 use std::path::Path;
 use std::str::FromStr;
 
-/// The language a parse reads its text in ([Dialects](crate#dialects)).
+/// The dialect a parse reads its text in: TypeScript or JS ([Dialects](crate#dialects)).
 ///
 /// Defaults to [`Dialect::Ts`]. JS reads as JS wherever the two grammars would read one text
 /// apart: a `<` behind an operand is a comparison (a class's `extends B<T>` aside), the `:`
@@ -51,8 +51,11 @@ impl Dialect {
     }
 
     /// The dialect a path's extension names: JS for `.js`, `.mjs` and `.cjs`, so for a
-    /// `.svelte.js` too, and TypeScript for every other path. The `tsv` CLI reads its paths
-    /// through it.
+    /// `.svelte.js` too, and TypeScript for `.ts`, `.mts` and `.cts`. The `tsv` CLI reads its
+    /// paths through it.
+    ///
+    /// `None` for every other path, `.jsx` and `.tsx` included, leaving the caller's own default
+    /// in force.
     ///
     /// The extension is `Path::extension`'s, read without regard to ASCII case, as
     /// [`Goal::from_extension`] reads it.
@@ -60,27 +63,37 @@ impl Dialect {
     /// ```
     /// use tsv_ts::{Dialect, FormatOptions, format_with};
     ///
-    /// assert_eq!(Dialect::from_extension("src/a.JS"), Dialect::Js);
-    /// assert_eq!(Dialect::from_extension("a.svelte.js"), Dialect::Js);
-    /// assert_eq!(Dialect::from_extension("a.mts"), Dialect::Ts);
+    /// assert_eq!(Dialect::from_extension("src/a.JS"), Some(Dialect::Js));
+    /// assert_eq!(Dialect::from_extension("a.svelte.js"), Some(Dialect::Js));
+    /// assert_eq!(Dialect::from_extension("a.mts"), Some(Dialect::Ts));
+    /// // no extension this crate reads
+    /// assert_eq!(Dialect::from_extension("a.jsx"), None);
     ///
-    /// let options = FormatOptions::new().dialect(Dialect::from_extension("a.js"));
+    /// // TypeScript where the path names neither
+    /// let dialect = Dialect::from_extension("a.js").unwrap_or_default();
+    /// let options = FormatOptions::new().dialect(dialect);
     /// assert_eq!(format_with("f(a<b, c>(d))", options).unwrap(), "f(a < b, c > d);\n");
     /// ```
     #[must_use]
-    pub fn from_extension(path: impl AsRef<Path>) -> Self {
-        let js = path.as_ref().extension().is_some_and(|ext| {
-            ["js", "mjs", "cjs"]
+    pub fn from_extension(path: impl AsRef<Path>) -> Option<Self> {
+        let extension = path.as_ref().extension()?;
+        let is_any = |names: [&str; 3]| {
+            names
                 .iter()
-                .any(|name| ext.eq_ignore_ascii_case(name))
-        });
-        if js { Dialect::Js } else { Dialect::Ts }
+                .any(|name| extension.eq_ignore_ascii_case(name))
+        };
+        if is_any(["js", "mjs", "cjs"]) {
+            Some(Dialect::Js)
+        } else if is_any(["ts", "mts", "cts"]) {
+            Some(Dialect::Ts)
+        } else {
+            None
+        }
     }
 }
 
 /// Reads a dialect from the string its [`Display`](fmt::Display) writes (`"js"` / `"ts"`),
-/// case-sensitively: the vocabulary of the `tsv` CLI's `--dialect` and of the npm packages'
-/// `dialect` option.
+/// case-sensitively: the vocabulary of the npm packages' `dialect` option.
 ///
 /// ```
 /// use tsv_ts::Dialect;
@@ -89,8 +102,8 @@ impl Dialect {
 /// let error = "JS".parse::<Dialect>().unwrap_err();
 /// assert_eq!(error.to_string(), "expected 'js' or 'ts'");
 /// ```
-// The one reader of the vocabulary: the CLI's flag, the JS bindings' option and `tsv_debug`'s
-// requests all go through it, each with its own error text around it.
+// The one reader of the vocabulary: the JS bindings' option and `tsv_debug`'s requests both go
+// through it, each with its own error text around it.
 impl FromStr for Dialect {
     type Err = ParseDialectError;
 
@@ -124,7 +137,7 @@ impl fmt::Display for ParseDialectError {
 
 impl std::error::Error for ParseDialectError {}
 
-/// How a standalone source is read: the goal its caller named, if any, and its language.
+/// How a standalone source is read: the goal its caller named, if any, and its dialect.
 ///
 /// The default is a caller's that names neither: no goal, and TypeScript.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -133,7 +146,7 @@ pub struct Reading {
     /// a format, a strip and an imports parse as a module retried as a script, a parse to a
     /// tree as a module.
     pub goal: Option<Goal>,
-    /// The language. Both attempts of a goal's fallback read the source in it.
+    /// The dialect. Both attempts of a goal's fallback read the source in it.
     pub dialect: Dialect,
 }
 
@@ -158,12 +171,17 @@ impl Reading {
 
     /// What a path's extension settles: [`Goal::from_extension`] and
     /// [`Dialect::from_extension`].
+    ///
+    /// An extension that names no dialect (`.jsx`, `.txt`, none at all) is read as TypeScript: a
+    /// caller hands over a path it has already chosen to read as a JS or TypeScript source, so it
+    /// needs an answer. A caller that has to tell an unknown extension apart asks
+    /// [`Dialect::from_extension`].
     #[must_use]
     pub fn from_extension(path: impl AsRef<Path>) -> Self {
         let path = path.as_ref();
         Self {
             goal: Goal::from_extension(path),
-            dialect: Dialect::from_extension(path),
+            dialect: Dialect::from_extension(path).unwrap_or(Dialect::Ts),
         }
     }
 }
@@ -221,7 +239,7 @@ mod tests {
             "a.Mjs",
             "dir.ts/a.CJS",
         ] {
-            assert_eq!(Dialect::from_extension(path), Dialect::Js, "{path}");
+            assert_eq!(Dialect::from_extension(path), Some(Dialect::Js), "{path}");
         }
         for path in [
             "a.ts",
@@ -229,16 +247,16 @@ mod tests {
             "a.cts",
             "a.svelte.ts",
             "a.d.ts",
-            "a.svelte",
-            "a.css",
-            "a.jsx",
-            "a.json",
-            "dir.js/a",
-            ".js",
-            "js",
-            "",
+            "A.TS",
+            "a.Mts",
+            "dir.js/a.CTS",
         ] {
-            assert_eq!(Dialect::from_extension(path), Dialect::Ts, "{path}");
+            assert_eq!(Dialect::from_extension(path), Some(Dialect::Ts), "{path}");
+        }
+        for path in [
+            "a.svelte", "a.css", "a.jsx", "a.tsx", "a.md", "a.json", "dir.js/a", ".js", "js", "",
+        ] {
+            assert_eq!(Dialect::from_extension(path), None, "{path}");
         }
     }
 
@@ -250,7 +268,10 @@ mod tests {
         assert_eq!(Reading::from_extension("a.mjs"), Reading::js(module));
         assert_eq!(Reading::from_extension("a.ts"), Reading::ts(None));
         assert_eq!(Reading::from_extension("a.mts"), Reading::ts(module));
-        assert_eq!(Reading::from_extension("a.ts"), Reading::default());
+        // an extension that names no dialect is TypeScript's
+        for path in ["a.jsx", "a.tsx", "a.txt", "a"] {
+            assert_eq!(Reading::from_extension(path), Reading::ts(None), "{path}");
+        }
     }
 
     /// The program records the language its host named, whichever parse the driver keeps: the

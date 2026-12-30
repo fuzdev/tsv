@@ -18,12 +18,12 @@
 //! for (its wire's `Program.sourceType` is a claim one grammar has to produce), so
 //! a parse export refuses it.
 //!
-//! `dialect` is the language a TypeScript export reads the source in (`0` = ts, `1` = js),
-//! where the two give one text different meanings: `f(a<b, c>(d))` is two comparisons in JS
-//! and one generic call in TypeScript. Code `1` is no check that the source is JS: type
-//! annotations are still accepted. There is no unspecified code, since a caller with no
+//! `dialect` says whether a TypeScript export reads the source as TypeScript or JS (`0` = ts,
+//! `1` = js), where the two give one text different meanings: `f(a<b, c>(d))` is two
+//! comparisons in JS and one generic call in TypeScript. Code `1` is no check that the source
+//! is JS: type annotations are still accepted. There is no unspecified code, since a caller with no
 //! dialect to name gets TypeScript, which `0` says. Svelte and CSS *reject* code `1` as they
-//! do a script's: a Svelte document's scripts are in the language their `lang` names.
+//! do a script's: a Svelte document's own `lang` names its scripts' dialect.
 //!
 //! The source buffer is decoded first, then the source type, then the dialect: there is one
 //! error per call, and the earlier failure wins.
@@ -1338,7 +1338,7 @@ mod tests {
 
     // --- the dialect: JS and TypeScript read one text apart ---
 
-    /// Every TypeScript export reads the language its dialect code names.
+    /// Every TypeScript export reads the source in the dialect its code names.
     #[test]
     #[cfg(all(feature = "format", feature = "parse"))]
     fn every_typescript_export_reads_the_dialect_named() {

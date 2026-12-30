@@ -112,11 +112,12 @@
 //!
 //! ## Dialects
 //!
-//! JS and TypeScript give some texts different meanings: `f(a<b, c>(d))` passes two
+//! This crate reads one language in two dialects, JS and TypeScript, which give some texts
+//! different meanings: `f(a<b, c>(d))` passes two
 //! comparisons in JS and is one generic call in TypeScript. The text can't say which it is,
 //! so the caller does, with a [`Dialect`] beside the goal: the `dialect` of [`FormatOptions`]
 //! and [`ImportsOptions`], and `JsonOptions::dialect`. An entry point given none reads
-//! TypeScript, and [`Dialect::from_extension`] reads it off a path.
+//! TypeScript, and [`Dialect::from_extension`] reads it off a path that names one.
 //!
 //! ```
 //! # fn main() -> tsv_ts::Result<()> {
@@ -385,7 +386,7 @@ impl FormatOptions {
     }
 }
 
-/// [`format()`] under `options`: the goal it parses at, and the language it reads.
+/// [`format()`] under `options`: the goal it parses at, and the dialect it reads.
 ///
 /// ```
 /// # fn main() -> tsv_ts::Result<()> {
@@ -616,7 +617,7 @@ pub fn parse_to_json(source: &str) -> Result<String> {
     parse_to_json_with(source, JsonOptions::new())
 }
 
-/// [`parse_to_json`] under `options`: the goal it parses at (exact, no retry), the language it
+/// [`parse_to_json`] under `options`: the goal it parses at (exact, no retry), the dialect it
 /// reads, and whether the wire carries `loc`.
 ///
 /// ```

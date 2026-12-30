@@ -78,9 +78,9 @@ Svelte's spelling (`name_loc`). A new key follows this rule rather than the fuz-
   **for a parse** (the wire's `Program.sourceType` is a claim one settled grammar has to
   produce); the format, strip and imports exports read the same absence differently — see
   [Format Options](#format-options).
-- **`dialect`** (`'js'` / `'ts'`, unset meaning `'ts'`) is TypeScript-only too: the language the
-  source is read in, where one text means different things in the two (`f(a<b, c>(d))`). Every
-  TypeScript export but the strip takes it. It does not reach the wire.
+- **`dialect`** (`'js'` / `'ts'`, unset meaning `'ts'`) is TypeScript-only too: whether the
+  source is read as JS or TypeScript, where one text means different things in the two
+  (`f(a<b, c>(d))`). Every TypeScript export but the strip takes it. It does not reach the wire.
 - **Unknown keys always error**, whatever their value: a typo like `{locatons: true}` — or
   `{locatons: undefined}` — silently succeeding would hand back the default to a caller who
   believes they asked for more. A supported key explicitly set to `undefined` means that key's

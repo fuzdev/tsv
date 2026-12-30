@@ -1,5 +1,5 @@
 //! `tsv parse`: the content, stdin and file input arms, `--pretty`, `--locations`,
-//! the `--source-type` and `--dialect` axes, parser selection and the argument refusals.
+//! the `--source-type` axis, parser selection and the argument refusals.
 
 use std::fs;
 
@@ -510,7 +510,7 @@ fn test_parse_depth_refusal_prints_as_a_parse_error() {
 }
 
 #[test]
-fn test_parse_path_extension_settles_the_dialect() {
+fn test_parse_reads_a_path_as_its_extension_or_the_named_parser() {
     // `f(a < b, c > (d))` passes two arguments in JS and one in TypeScript.
     let dir = temp_dir("parse_path_dialect");
     let source = "f(a < b, c > (d));\n";
@@ -538,53 +538,35 @@ fn test_parse_path_extension_settles_the_dialect() {
         fs::write(&file, source).expect("write temp file");
         let path = file.to_str().expect("utf8 path");
         assert_eq!(arguments(&["parse", path]), Some(expected), "{name}");
-        // `--parser typescript` names the JS/TS family, and the extension the language in it
-        assert_eq!(
-            arguments(&["parse", path, "--parser", "typescript"]),
-            Some(expected),
-            "{name} with --parser"
-        );
         assert_eq!(
             arguments(&["parse", path, "--source-type", "script"]),
             Some(expected),
             "{name} as a script"
         );
-        // `--dialect` wins over the extension, beside `--parser` too
-        for (dialect, named) in [("js", 2), ("ts", 1)] {
-            assert_eq!(
-                arguments(&["parse", path, "--dialect", dialect]),
-                Some(named),
-                "{name} as {dialect}"
-            );
-            assert_eq!(
-                arguments(&["parse", path, "--dialect", dialect, "--parser", "ts"]),
-                Some(named),
-                "{name} as {dialect} with --parser"
-            );
+    }
+    // a named parser is what the source is read as, whatever the path and whatever the goal
+    for name in [
+        "a.js", "a.mjs", "a.ts", "a.mts", "a.svelte", "a.css", "a.jsx", "a.txt",
+    ] {
+        let file = dir.join(name);
+        fs::write(&file, source).expect("write temp file");
+        let path = file.to_str().expect("utf8 path");
+        for (parser, expected) in [("js", 2), ("typescript", 1), ("ts", 1)] {
+            for goal in [&[][..], &["--source-type", "script"][..]] {
+                let args = [&["parse", path, "--parser", parser][..], goal].concat();
+                assert_eq!(arguments(&args), Some(expected), "{args:?}");
+            }
         }
     }
-    // an extension that is neither is read as `--parser` says
-    let file = dir.join("a.txt");
-    fs::write(&file, source).expect("write temp file");
-    let path = file.to_str().expect("utf8 path");
-    assert_eq!(
-        arguments(&["parse", path, "--parser", "typescript"]),
-        Some(1)
-    );
-    assert_eq!(
-        arguments(&["parse", "--content", source, "--parser", "typescript"]),
-        Some(1)
-    );
-    assert_eq!(
-        arguments(&[
-            "parse",
-            "--content",
-            source,
-            "--parser",
-            "ts",
-            "--dialect",
-            "js"
-        ]),
-        Some(2)
-    );
+    for (parser, expected) in [("js", 2), ("typescript", 1), ("ts", 1)] {
+        assert_eq!(
+            arguments(&["parse", "--content", source, "--parser", parser]),
+            Some(expected),
+            "{parser}"
+        );
+        let output = tsv_stdin(&["parse", "--stdin", "--parser", parser], source);
+        let content = tsv(&["parse", "--content", source, "--parser", parser]);
+        assert_eq!(output.status.code(), Some(0), "{parser}");
+        assert_eq!(output.stdout, content.stdout, "{parser}");
+    }
 }

@@ -2,7 +2,7 @@ use crate::cli::CliError;
 use crate::diff::{digit_width, expand_tabs};
 use crate::sidecar::{PrettierParser, run_prettier};
 use argh::FromArgs;
-use tsv_cli::cli::input::{Input, InputArgs, ParserType, SourceReading};
+use tsv_cli::cli::input::{Input, InputArgs, NamedParser, SourceReading};
 use tsv_lang::TAB_WIDTH;
 
 /// Format code using prettier (with line width annotations by default).
@@ -21,9 +21,9 @@ pub struct FormatPrettierCommand {
     #[argh(switch)]
     stdin: bool,
 
-    /// parser type: svelte | typescript | css
+    /// parser type: svelte | typescript | js | css
     #[argh(option)]
-    parser: Option<ParserType>,
+    parser: Option<NamedParser>,
 
     /// file path (parser auto-detected from extension)
     #[argh(positional)]

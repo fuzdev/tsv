@@ -3,7 +3,6 @@ use std::io::{self, Read as _};
 use std::path::Path;
 use std::str::FromStr;
 use tsv_ts::__private::Reading;
-use tsv_ts::Dialect;
 
 /// Input source for parsing or formatting (just the content string)
 #[derive(Debug)]
@@ -73,7 +72,8 @@ fn read_stdin_to_string() -> io::Result<String> {
     })
 }
 
-/// Parser/formatter type
+/// Parser/formatter type, one per language. [`ParserType::TypeScript`] is JS's too: which of the
+/// two it reads is a [`Dialect`](tsv_ts::Dialect), carried beside it in a [`SourceReading`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ParserType {
     Svelte,
@@ -82,7 +82,7 @@ pub enum ParserType {
 }
 
 impl ParserType {
-    /// Canonical lowercase name — the `--parser` value and the
+    /// Canonical lowercase name — the language's `--parser` value and its
     /// `tsv_debug` sidecar tool key.
     pub const fn name(self) -> &'static str {
         match self {
@@ -133,23 +133,30 @@ pub struct SourceReading {
 impl SourceReading {
     /// What a path's extension settles: the parser, `.mjs` and `.mts` as modules
     /// (`tsv_ts::Goal::from_extension`), and JS for `.js`, `.mjs` and `.cjs`
-    /// (`Dialect::from_extension`), each without regard to ASCII case. `tsv format <path>` and
-    /// `tsv parse <path>` read a file as this says; `cli.js` mirrors it.
+    /// (`tsv_ts::Dialect::from_extension`), each without regard to ASCII case. `tsv format <path>`
+    /// and `tsv parse <path>` read a file as this says; `cli.js` mirrors it.
+    ///
+    /// An extension that names nothing is read as TypeScript, the last arm of the dispatch.
     #[must_use]
     pub fn from_path(path: impl AsRef<Path>) -> Self {
         let path = path.as_ref();
-        Self::from_path_with_parser(path, ParserType::from_extension(path))
-    }
-
-    /// [`from_path`](Self::from_path) with the parser named by the caller. `typescript` names
-    /// the JS/TS family, so the extension still picks the dialect within it.
-    #[must_use]
-    pub fn from_path_with_parser(path: impl AsRef<Path>, parser: ParserType) -> Self {
+        let parser = ParserType::from_extension(path);
         let reading = match parser {
             ParserType::TypeScript => Reading::from_extension(path),
             ParserType::Svelte | ParserType::Css => Reading::default(),
         };
         Self { parser, reading }
+    }
+
+    /// A file whose parser the caller named: the parser and the dialect are what was named,
+    /// whatever the extension. The goal, which `--parser` says nothing about, stays the
+    /// extension's.
+    fn from_path_as(path: &str, named: NamedParser) -> Self {
+        let mut source = Self::from(named);
+        if source.parser == ParserType::TypeScript {
+            source.reading.goal = tsv_ts::Goal::from_extension(path);
+        }
+        source
     }
 
     /// The same source with no goal named, so a TypeScript or JS one is parsed as a module and
@@ -181,16 +188,44 @@ impl From<ParserType> for SourceReading {
     }
 }
 
-impl FromStr for ParserType {
+/// What a `--parser` names, and so what the source is read as: a language, or `js`, which is the
+/// TypeScript parser in its JS dialect.
+///
+/// Apart from [`ParserType`] so that a command taking the flag gets the two together, through
+/// [`SourceReading`]'s `From`: one that took the parser alone would read `--parser js` as
+/// TypeScript. `cli.js` restates it as `NAMED_PARSERS`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NamedParser {
+    Svelte,
+    TypeScript,
+    Js,
+    Css,
+}
+
+/// A source with no path, read as `--parser` says: no goal named.
+impl From<NamedParser> for SourceReading {
+    fn from(named: NamedParser) -> Self {
+        let (parser, reading) = match named {
+            NamedParser::Svelte => (ParserType::Svelte, Reading::default()),
+            NamedParser::TypeScript => (ParserType::TypeScript, Reading::ts(None)),
+            NamedParser::Js => (ParserType::TypeScript, Reading::js(None)),
+            NamedParser::Css => (ParserType::Css, Reading::default()),
+        };
+        Self { parser, reading }
+    }
+}
+
+impl FromStr for NamedParser {
     type Err = String;
 
     fn from_str(s: &str) -> Result<Self, String> {
         match s {
-            "svelte" => Ok(ParserType::Svelte),
-            "typescript" | "ts" => Ok(ParserType::TypeScript),
-            "css" => Ok(ParserType::Css),
+            "svelte" => Ok(NamedParser::Svelte),
+            "typescript" | "ts" => Ok(NamedParser::TypeScript),
+            "js" => Ok(NamedParser::Js),
+            "css" => Ok(NamedParser::Css),
             _ => Err(format!(
-                "Unknown parser type: '{s}'. Valid types: svelte, typescript, css"
+                "Unknown parser type: '{s}'. Valid types: svelte, typescript, js, css"
             )),
         }
     }
@@ -199,33 +234,22 @@ impl FromStr for ParserType {
 /// Shared input arguments for commands that accept a file path, `--content`, or `--stdin`.
 ///
 /// Each command declares the four argh fields on its own struct and assembles an
-/// `InputArgs` to call [`InputArgs::resolve`] — or [`InputArgs::resolve_with_flags`]
-/// where the command also takes `--source-type` and `--dialect` (`tsv parse`,
-/// `tsv format --content`), which grades those flags against the parser ahead of the read.
+/// `InputArgs` to call [`InputArgs::resolve`] — or [`InputArgs::resolve_with_source_type`]
+/// where the command also takes `--source-type` (`tsv parse`, `tsv format --content`), which
+/// grades that flag against the parser ahead of the read.
 /// argh has no struct-flattening attribute, so the field declarations are repeated per command.
 #[derive(Debug)]
 pub struct InputArgs {
     pub content: Option<String>,
     pub stdin: bool,
-    pub parser: Option<ParserType>,
+    pub parser: Option<NamedParser>,
     pub file: Option<String>,
 }
 
-/// The flags that say how a TypeScript or JS source is read, each `None` where it isn't named:
-/// what [`InputArgs::resolve_with_flags`] grades. The two are both strings, so they are named
-/// here rather than passed by position.
-#[derive(Clone, Copy, Debug, Default)]
-pub(crate) struct ReadingFlags<'a> {
-    /// `--source-type`'s value.
-    pub source_type: Option<&'a str>,
-    /// `--dialect`'s value.
-    pub dialect: Option<&'a str>,
-}
-
-/// What [`InputArgs::resolve_with_flags`] settles: the input, and how it is read. The
+/// What [`InputArgs::resolve_with_source_type`] settles: the input, and how it is read. The
 /// goal is a `--source-type`'s, else the one a file's extension settles, else `None`, which each
 /// command reads its own way (`parse` as `Module`, `format` as the module-then-script
-/// fallback). The dialect is a `--dialect`'s, else a file's extension's, else TypeScript.
+/// fallback).
 #[derive(Debug)]
 pub struct ResolvedInput {
     pub input: Input,
@@ -260,8 +284,8 @@ impl InputArgs {
     /// Resolve to an `Input` + `SourceReading`: [`Self::source_reading`], then [`Self::read`].
     ///
     /// Exactly one of `--content`, `--stdin` and the file positional names the input
-    /// ([`refuse_conflicting_inputs`]). `--content` and `--stdin` require `--parser`. On a
-    /// file path, `--parser` overrides the extension-based detection when present; otherwise it's inferred from the
+    /// ([`refuse_conflicting_inputs`]). `--content` and `--stdin` require `--parser`. A file
+    /// is read as `--parser` names, whatever its extension, and with none named as its
     /// extension — which must then be one tsv handles. The dispatch behind a path has
     /// no unknown arm (everything that isn't `.svelte` or `.css` is TypeScript or JS), so
     /// without the check `tsv parse README.md` reports a baffling TypeScript syntax
@@ -269,30 +293,28 @@ impl InputArgs {
     /// `tsv format <file>` (`tsv_discover::unsupported_extension_error`), where it is an
     /// argument error for the same reason.
     pub fn resolve(self) -> Result<(Input, SourceReading), String> {
-        let ResolvedInput { input, reading } = self.resolve_with_flags(ReadingFlags::default())?;
+        let ResolvedInput { input, reading } = self.resolve_with_source_type(None)?;
         Ok((input, reading))
     }
 
-    /// [`Self::resolve`] for a command that also takes `--source-type` and `--dialect`:
-    /// conflicting inputs are refused first ([`refuse_conflicting_inputs`]), then each flag's
-    /// value is graded ([`parse_source_type_arg`], [`parse_dialect_arg`]), then the parser is
-    /// settled and the flags graded against it ([`check_flags_language`]), and only then is the
-    /// input read. A flag wins over what a file's extension settles.
+    /// [`Self::resolve`] for a command that also takes `--source-type`: conflicting inputs are
+    /// refused first ([`refuse_conflicting_inputs`]), then the flag's value is graded
+    /// ([`parse_source_type_arg`]), then the parser is settled and the flag graded against it
+    /// ([`check_source_type_language`]), and only then is the input read. The flag wins over
+    /// what a file's extension settles.
     /// The order is the point, and it is stated here so neither command restates it: a
     /// `--stdin` this turns away must not first wait on its writer (an open, empty stdin
     /// would hang the refusal), and a file arm's refusal does not turn on whether the file
     /// exists.
-    pub(crate) fn resolve_with_flags(
+    pub(crate) fn resolve_with_source_type(
         self,
-        flags: ReadingFlags<'_>,
+        source_type: Option<&str>,
     ) -> Result<ResolvedInput, String> {
         refuse_conflicting_inputs(self.content.is_some(), self.stdin, self.file.is_some())?;
-        let goal = parse_source_type_arg(flags.source_type)?;
-        let dialect = parse_dialect_arg(flags.dialect)?;
+        let goal = parse_source_type_arg(source_type)?;
         let mut reading = self.source_reading()?;
-        check_flags_language(flags, reading.parser)?;
+        check_source_type_language(goal, reading.parser)?;
         reading.reading.goal = goal.or(reading.reading.goal);
-        reading.reading.dialect = dialect.unwrap_or(reading.reading.dialect);
         Ok(ResolvedInput {
             input: self.read()?,
             reading,
@@ -300,7 +322,7 @@ impl InputArgs {
     }
 
     /// How the arguments say the input is read, decided before anything is read — so
-    /// [`Self::resolve_with_flags`] can grade a flag against it ahead of the read.
+    /// [`Self::resolve_with_source_type`] can grade a flag against it ahead of the read.
     /// Everything about the arguments themselves is graded here: a missing `--parser` on
     /// `--content`/`--stdin`, a directory named as the file, an extension tsv does not
     /// handle, no input at all.
@@ -308,11 +330,11 @@ impl InputArgs {
         if self.content.is_some() {
             self.parser
                 .map(SourceReading::from)
-                .ok_or_else(|| "--content requires --parser <svelte|typescript|css>".to_string())
+                .ok_or_else(|| "--content requires --parser <svelte|typescript|js|css>".to_string())
         } else if self.stdin {
             self.parser
                 .map(SourceReading::from)
-                .ok_or_else(|| "--stdin requires --parser <svelte|typescript|css>".to_string())
+                .ok_or_else(|| "--stdin requires --parser <svelte|typescript|js|css>".to_string())
         } else if let Some(path) = &self.file {
             // a directory is refused by name ahead of the parser choice: every command
             // resolving through here reads one file (`tsv parse`, the `tsv_debug` commands),
@@ -320,7 +342,7 @@ impl InputArgs {
             // one. Neutral wording for that reason; `cli.js` mirrors it word for word
             refuse_directory(path)?;
             match self.parser {
-                Some(parser) => Ok(SourceReading::from_path_with_parser(path, parser)),
+                Some(named) => Ok(SourceReading::from_path_as(path, named)),
                 None => match tsv_discover::unsupported_extension_error(path) {
                     Some(error) => Err(error),
                     None => Ok(SourceReading::from_path(path)),
@@ -377,41 +399,23 @@ pub(crate) fn parse_source_type_arg(
     }
 }
 
-/// Parse the `--dialect` argument into a [`Dialect`]. Absent stays **absent**: the caller
-/// takes the file's extension's, or TypeScript where no file is named.
-fn parse_dialect_arg(dialect: Option<&str>) -> Result<Option<Dialect>, String> {
-    match dialect {
-        None => Ok(None),
-        Some(s) => s
-            .parse::<Dialect>()
-            .map(Some)
-            .map_err(|e| format!("invalid --dialect '{s}' ({e})")),
-    }
-}
-
-/// Refuse a `--source-type` or a `--dialect` on a language that has neither axis. Svelte
-/// hard-wires `Module` and takes its scripts' language from their `lang`, and CSS has no goal
-/// and no dialect, so a caller naming one there asked for something
+/// Refuse a `--source-type` on a language that has no goal. Svelte hard-wires `Module` and CSS
+/// has no goal at all, so a caller naming one there asked for something
 /// that cannot be honored and must be told — the stance every binding takes
 /// (`tsv_wasm`'s `wasm_reading`, `tsv_ffi`'s `ffi_reading`, `tsv_napi`'s `napi_reading`), so the
 /// CLI is not the one surface where the flag is silently dropped — the JS mirror
 /// (`crates/tsv_wasm/npm/cli.js`, the bin of both npm CLIs) carries the same
-/// refusals word for word, so the two shipped `tsv` bins cannot drift. Shared by
-/// `parse` and `format`; the flags' *values* are validated ahead of this, so this only asks
-/// whether each was named at all.
-fn check_flags_language(flags: ReadingFlags<'_>, parser_type: ParserType) -> Result<(), String> {
-    if parser_type == ParserType::TypeScript {
-        return Ok(());
-    }
-    let parser = parser_type.name();
-    if flags.source_type.is_some() {
+/// refusal word for word, so the two shipped `tsv` bins cannot drift. Shared by
+/// `parse` and `format`; the flag's *value* is validated ahead of this, so this only asks
+/// whether it was named at all.
+fn check_source_type_language(
+    goal: Option<tsv_ts::Goal>,
+    parser_type: ParserType,
+) -> Result<(), String> {
+    if goal.is_some() && parser_type != ParserType::TypeScript {
         return Err(format!(
-            "--source-type is only supported for typescript (the {parser} parser has no source type)"
-        ));
-    }
-    if flags.dialect.is_some() {
-        return Err(format!(
-            "--dialect is only supported for typescript (the {parser} parser takes no dialect)"
+            "--source-type is only supported for typescript and js (the {} parser has no source type)",
+            parser_type.name()
         ));
     }
     Ok(())
@@ -419,7 +423,7 @@ fn check_flags_language(flags: ReadingFlags<'_>, parser_type: ParserType) -> Res
 
 #[cfg(test)]
 mod tests {
-    use super::{Dialect, InputArgs, ParserType, Reading, SourceReading};
+    use super::{InputArgs, NamedParser, ParserType, Reading, SourceReading};
     use tsv_ts::Goal;
 
     #[test]
@@ -450,41 +454,72 @@ mod tests {
         }
     }
 
+    /// A named parser settles the parser and the dialect whatever the path, and the goal stays
+    /// the extension's.
     #[test]
-    fn a_named_parser_leaves_the_dialect_to_the_path() {
-        let named = |parser| {
-            InputArgs {
-                content: None,
-                stdin: false,
-                parser: Some(parser),
-                file: Some("no_such_file.js".to_string()),
+    fn a_named_parser_is_what_a_path_is_read_as() {
+        let module = Some(Goal::Module);
+        for (path, goal) in [
+            ("no_such_file.js", None),
+            ("no_such_file.ts", None),
+            ("no_such_file.mjs", module),
+            ("no_such_file.mts", module),
+            ("no_such_file.svelte", None),
+            ("no_such_file.txt", None),
+        ] {
+            for (named, parser, reading) in [
+                (NamedParser::Js, ParserType::TypeScript, Reading::js(goal)),
+                (
+                    NamedParser::TypeScript,
+                    ParserType::TypeScript,
+                    Reading::ts(goal),
+                ),
+                (NamedParser::Svelte, ParserType::Svelte, Reading::default()),
+                (NamedParser::Css, ParserType::Css, Reading::default()),
+            ] {
+                let args = InputArgs {
+                    content: None,
+                    stdin: false,
+                    parser: Some(named),
+                    file: Some(path.to_string()),
+                };
+                assert_eq!(
+                    args.source_reading(),
+                    Ok(SourceReading { parser, reading }),
+                    "{path} as {named:?}"
+                );
             }
-            .source_reading()
-        };
-        assert_eq!(
-            named(ParserType::TypeScript).map(|named| named.reading.dialect),
-            Ok(Dialect::Js)
-        );
-        assert_eq!(
-            named(ParserType::Svelte),
-            Ok(SourceReading::from(ParserType::Svelte))
-        );
+        }
     }
 
     #[test]
-    fn content_with_no_path_is_typescript() {
-        let content = InputArgs {
-            content: Some(String::new()),
-            stdin: false,
-            parser: Some(ParserType::TypeScript),
-            file: None,
-        };
-        assert_eq!(
-            content.source_reading(),
-            Ok(SourceReading {
-                parser: ParserType::TypeScript,
-                reading: Reading::ts(None)
-            })
-        );
+    fn a_text_with_no_path_is_read_as_the_parser_named() {
+        for (value, parser, reading) in [
+            ("svelte", ParserType::Svelte, Reading::default()),
+            ("typescript", ParserType::TypeScript, Reading::ts(None)),
+            ("ts", ParserType::TypeScript, Reading::ts(None)),
+            ("js", ParserType::TypeScript, Reading::js(None)),
+            ("css", ParserType::Css, Reading::default()),
+        ] {
+            let content = InputArgs {
+                content: Some(String::new()),
+                stdin: false,
+                parser: value.parse().ok(),
+                file: None,
+            };
+            assert_eq!(
+                content.source_reading(),
+                Ok(SourceReading { parser, reading }),
+                "{value}"
+            );
+        }
+        for value in ["JS", "javascript", "jsx", "mjs", "tsx", ""] {
+            assert_eq!(
+                value.parse::<NamedParser>(),
+                Err(format!(
+                    "Unknown parser type: '{value}'. Valid types: svelte, typescript, js, css"
+                ))
+            );
+        }
     }
 }

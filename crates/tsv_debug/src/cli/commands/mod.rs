@@ -113,8 +113,8 @@ pub fn create_runtime() -> tokio::runtime::Runtime {
 /// such command, so the input contract documented in the root `CLAUDE.md` has one
 /// implementation rather than one per command.
 ///
-/// A named path settles its own parser, goal and dialect, as `tsv format <path>` reads it;
-/// a `--content` / `--stdin` input has no path, so it is TypeScript with no goal named.
+/// `--parser` says what the input is read as, a path's extension where it isn't given, as
+/// `tsv parse` reads its own. A `--content` / `--stdin` input has no path, so it names no goal.
 ///
 /// `fail` is the command's own failure variant: [`CliError::Failed`] for most, and
 /// [`CliError::Errored`] for `compile_compare`, whose `0` parity / `1` diff / `2` error

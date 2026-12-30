@@ -20,7 +20,7 @@ Every export that returns a payload takes the same six arguments, `(source_ptr, 
 
 - **There is no C header.** `benches/js/lib/ffi.ts` restates the symbol names, the argument list, the `SOURCE_TYPE_*` and `DIALECT_*` codes and `TSV_STATUS_OK` by hand, and nothing checks the argument list against this crate: change both.
 - **`source_type` is the parse goal**: `0` = module, `1` = script, `2` = unspecified; any other code is an error, never a silent default. **Code `2`** (no source type named) is accepted by the **format exports only**, and **Svelte and CSS REJECT code `1`** rather than ignoring it. Code `0` is accepted on every language: a `u32` argument can't be left out. The reasons are on `ffi_source_type`.
-- **`dialect` is the language a TypeScript export reads**: `0` = ts, `1` = js; any other code is an error. There is no unspecified code, since an unnamed dialect is TypeScript on every surface. **Svelte and CSS REJECT code `1`**, as they do a script goal: a Svelte document's scripts are in the language their `lang` names. Code `1` is no check that a source is JS: type annotations are still accepted.
+- **`dialect` says whether a TypeScript export reads TypeScript or JS**: `0` = ts, `1` = js; any other code is an error. There is no unspecified code, since an unnamed dialect is TypeScript on every surface. **Svelte and CSS REJECT code `1`**, as they do a script goal: a Svelte document's own `lang` names its scripts' dialect. Code `1` is no check that a source is JS: type annotations are still accepted.
 - The `loc`-bearing wire has no C-ABI export; the corpus tools ask `tsv_debug loc_wires --stdin` for it.
 
 ## Memory & Safety Contract

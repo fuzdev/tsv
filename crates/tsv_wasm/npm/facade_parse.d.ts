@@ -61,7 +61,7 @@ export interface TypeScriptParseOptions {
 	 */
 	sourceType?: 'script' | 'module' | undefined;
 	/**
-	 * The language the source is read in, where JS and TypeScript give one text different
+	 * Whether the source is read as JS or TypeScript, where the two give one text different
 	 * meanings: `f(a<b, c>(d))` passes two comparisons to `f` in JS, and one generic call
 	 * in TypeScript. A `.js`, `.mjs` or `.cjs` file is `'js'`. Type annotations are accepted
 	 * at either value.

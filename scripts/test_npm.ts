@@ -1954,8 +1954,7 @@ describe(`cli (cli.js): ${pkg_dir}`, { skip: variant !== 'all' }, () => {
 	it('a --stdin refusal does not wait for input', async () => {
 		for (const [args, code] of [
 			[['format', '--stdin', '--parser', 'css', '--source-type', 'module'], 2],
-			[['parse', '--stdin', '--parser', 'svelte', '--source-type', 'script'], 2],
-			[['format', '--stdin', '--parser', 'css', '--dialect', 'js'], 2]
+			[['parse', '--stdin', '--parser', 'svelte', '--source-type', 'script'], 2]
 		] as Array<[Array<string>, number]>) {
 			const child = spawn(process.execPath, [cli_path, ...args], {
 				stdio: ['pipe', 'pipe', 'pipe']
@@ -2275,7 +2274,10 @@ describe(`cli (cli.js): ${pkg_dir}`, { skip: variant !== 'all' }, () => {
 		for (const command of ['format', 'parse']) {
 			const result = run_cli([command, '--content', 'const x = 1;', '--parser', 'bogus']);
 			assert.equal(result.status, 2);
-			assert.match(result.stderr, /Unknown parser type/);
+			assert.match(
+				result.stderr,
+				/Unknown parser type: 'bogus'\. Valid types: svelte, typescript, js, css\n/
+			);
 		}
 	});
 
@@ -2466,7 +2468,7 @@ describe(`cli (cli.js): ${pkg_dir}`, { skip: variant !== 'all' }, () => {
 			] as const) {
 				const file = join(dir, name);
 				writeFileSync(file, source);
-				for (const args of [[], ['--parser', 'typescript'], ['--source-type', 'script']]) {
+				for (const args of [[], ['--source-type', 'script']]) {
 					const parsed = run_cli(['parse', file, ...args]);
 					assert.equal(parsed.status, 0, `${name} parses`);
 					assert.equal(
@@ -2475,17 +2477,18 @@ describe(`cli (cli.js): ${pkg_dir}`, { skip: variant !== 'all' }, () => {
 						`${name} ${args.join(' ')}`
 					);
 				}
-				// `--dialect` wins over the extension
-				for (const [dialect, count] of [
+				// a named parser wins over the extension
+				for (const [parser, count] of [
 					['js', 2],
+					['typescript', 1],
 					['ts', 1]
 				] as const) {
-					const parsed = run_cli(['parse', file, '--dialect', dialect]);
+					const parsed = run_cli(['parse', file, '--parser', parser]);
 					assert.equal(parsed.status, 0, parsed.stderr);
 					assert.equal(
 						JSON.parse(parsed.stdout).body[0].expression.arguments.length,
 						count,
-						`${name} --dialect ${dialect}`
+						`${name} --parser ${parser}`
 					);
 				}
 				const formatted = run_cli(['format', file]);
@@ -2502,11 +2505,10 @@ describe(`cli (cli.js): ${pkg_dir}`, { skip: variant !== 'all' }, () => {
 				assert.equal(run_cli(['format', join(dir, 'b.js')]).status, 0);
 				assert.equal(readFileSync(join(dir, 'b.js'), 'utf-8'), expected);
 			}
-			// no path names a language, so the text is TypeScript's unless `--dialect` says JS
-			const inline = ['format', '--content', source, '--parser', 'typescript'];
-			assert.equal(run_cli(inline).stdout, typed);
-			assert.equal(run_cli([...inline, '--dialect', 'ts']).stdout, typed);
-			assert.equal(run_cli([...inline, '--dialect', 'js']).stdout, 'f(a < (x | y), c > d);\n');
+			// no path names a dialect, so `--parser` does
+			const inline = ['format', '--content', source, '--parser'];
+			assert.equal(run_cli([...inline, 'typescript']).stdout, typed);
+			assert.equal(run_cli([...inline, 'js']).stdout, 'f(a < (x | y), c > d);\n');
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
 		}

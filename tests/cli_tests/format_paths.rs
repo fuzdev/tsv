@@ -1255,11 +1255,13 @@ fn test_format_path_extension_settles_the_dialect() {
         );
         fs::remove_file(&file).expect("remove temp file");
     }
-    // no path names a language, so the text is TypeScript's
+    // no path names a dialect, so `--parser` does
     let output = tsv(&["format", "--content", source, "--parser", "typescript"]);
     assert_eq!(String::from_utf8_lossy(&output.stdout), as_ts);
     let output = tsv_stdin(&["format", "--stdin", "--parser", "typescript"], source);
     assert_eq!(String::from_utf8_lossy(&output.stdout), as_ts);
+    let output = tsv(&["format", "--content", source, "--parser", "js"]);
+    assert_eq!(String::from_utf8_lossy(&output.stdout), as_js);
 }
 
 #[test]

@@ -201,7 +201,7 @@ without `parse_to_json*`.
 | ------------------------------------------------------ | -------------------------------------------------------------------------- |
 | `format_typescript(src)`                               | `tsv_ts::format(src)`                                                      |
 | `format_typescript(src, {sourceType: 'script'})`       | `tsv_ts::format_with(src, FormatOptions::new().goal(Goal::Script))`        |
-| `format_typescript(src, {dialect: 'js'})`              | -                                                                          |
+| `format_typescript(src, {dialect: 'js'})`              | `tsv_ts::format_with(src, FormatOptions::new().dialect(Dialect::Js))`      |
 | `format_css` / `format_svelte`                         | `tsv_css::format` / `tsv_svelte::format`                                   |
 | -                                                      | `Formatter::new()` then `.format(src)`, for many sources on one thread     |
 | `strip_typescript(src, {sourceType})`                  | `tsv_ts::strip` / `strip_with` with `StripOptions::goal`                   |

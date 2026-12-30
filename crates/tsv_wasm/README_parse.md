@@ -63,7 +63,7 @@ Every parser takes an optional acorn-style options object:
 
 - `locations` (default `false`) — add per-node `loc` (line/column), as acorn's `locations: true` does, and Svelte's `name_loc` ([below](#reconstructing-linecolumn)).
 - `sourceType` (TypeScript only; omitted means `'module'`) — the parse goal. At `'script'`, `await` is an ordinary identifier, `import`/`export`/`import.meta` and a top-level `for await` are syntax errors, and the code is sloppy unless a `"use strict"` prologue makes it strict; a module is always strict. `parse_svelte` and `parse_css` throw on a set `sourceType`.
-- `dialect` (TypeScript only; `'js'` or `'ts'`, default `'ts'`) — the language the source is read in, where the two give one text different meanings: `f(a<b, c>(d))` is two comparisons in JS and one generic call in TypeScript. Pass `'js'` for a `.js`, `.mjs` or `.cjs` file. Type annotations are accepted at either value. `parse_svelte` and `parse_css` throw on a set `dialect`.
+- `dialect` (TypeScript only; `'js'` or `'ts'`, default `'ts'`) — whether the source is read as JS or TypeScript, where the two give one text different meanings: `f(a<b, c>(d))` is two comparisons in JS and one generic call in TypeScript. Pass `'js'` for a `.js`, `.mjs` or `.cjs` file. Type annotations are accepted at either value. `parse_svelte` and `parse_css` throw on a set `dialect`.
 
 A supported key set to `undefined` reads as its default, so one options bag forwards to every parser. Argument errors are thrown `TypeError`s:
 

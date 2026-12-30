@@ -338,7 +338,7 @@ impl ImportsOptions {
     }
 }
 
-/// [`parse_imports`] under `options`: the goal it parses at, and the language it reads.
+/// [`parse_imports`] under `options`: the goal it parses at, and the dialect it reads.
 ///
 /// ```
 /// use tsv_ts::{Goal, ImportsOptions, parse_imports_with};

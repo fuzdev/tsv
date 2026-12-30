@@ -22,11 +22,12 @@ Each `## Unreleased` section must be non-empty and carry a
   formatting could rewrite into something else. Type arguments that JS has no reading for
   (`new Map<string, number>;`) now reject there. A `<script>` whose own `lang` or `type` says
   TypeScript is still read as TypeScript
-- feat: `dialect: 'js' | 'ts'` names the language a TypeScript or JS source is read in, `'ts'` by
+- feat: `dialect: 'js' | 'ts'` says whether a source is read as JS or TypeScript, `'ts'` by
   default: an option of the npm packages' `format_typescript`, `parse_typescript` and
-  `parse_imports_typescript`, `--dialect` in the CLIs' `format` (for `--content` and `--stdin`)
-  and `parse`, and in `tsv_ts` a `Dialect` that `FormatOptions`, `ImportsOptions` and
-  `JsonOptions` take
+  `parse_imports_typescript`, and in `tsv_ts` a `Dialect` that `FormatOptions`, `ImportsOptions`
+  and `JsonOptions` take, and that `Dialect::from_extension` reads off a path that names one
+- feat: `--parser js` reads the source as JS in both `tsv` CLIs, for `format` with `--content` or
+  `--stdin` and for `parse`; `tsv parse a.js --parser typescript` reads the file as TypeScript
 - fix: formatting a Svelte component no longer changes which language Svelte reads it in, by
   reordering its sections or requoting a string that holds a `<script lang=…>`
 - fix: formatting keeps parentheses that carry meaning in more places, such as around a

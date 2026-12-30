@@ -2,7 +2,7 @@
 
 The `tsv` command's contract and how it is built. Users and binding authors want the contract:
 [§Binary Structure](#binary-structure) (every way `tsv` ships), [§Input Handling](#input-handling)
-(inputs, `--source-type`, parse errors, exit codes), [§Stripping types](#stripping-types-tsv-strip),
+(inputs, languages and dialects, `--source-type`, parse errors, exit codes), [§Stripping types](#stripping-types-tsv-strip),
 [§Recursion Depth](#recursion-depth) and [§Multi-File Formatting](#multi-file-formatting)
 (discovery and ignore files). Contributors adding a command start at
 [§Command Pattern](#command-pattern) and [§Shared Infrastructure](#shared-infrastructure).
@@ -109,7 +109,7 @@ The CLI uses [argh](https://crates.io/crates/argh) for declarative arg parsing:
   the accept/reject table through both. Repetition needs no restatement:
   `cli.js` parses argv by a transcription of argh's grammar (`parse_argv`), so a
   second value for any value-taking flag (`--content`, `--parser`,
-  `--source-type`, `--dialect`, `--jobs`) is `duplicate values provided` on both, while
+  `--source-type`, `--jobs`) is `duplicate values provided` on both, while
   repeated SWITCHES stay fine on both (argh counts them).
 
   The bound does a different job here than natively: a JS worker is a whole V8
@@ -159,21 +159,21 @@ Versions are pinned exactly in `crates/tsv_debug/sidecar/package.json`, the sour
 All content-processing commands support three input methods (`strip`, TypeScript's alone,
 takes them without `--parser` — [§Stripping types](#stripping-types-tsv-strip)):
 
-- **File path**: `command <file>` - parser from the extension, and for the JS/TS family its language too (`.js`, `.mjs` and `.cjs` are read as JS, `.ts`, `.mts` and `.cts` as TypeScript: [§Multi-File Formatting](#multi-file-formatting)). The extension must be one tsv handles (the dispatch has no unknown arm, so a `.md` would otherwise parse as TypeScript); an unsupported one is an argument error (`format <file>`'s message) unless `--parser` names the grammar. A directory is refused by name ahead of either check (`<dir>: is a directory (one file is expected)`): every command resolving a file this way — `tsv_debug`'s too — reads one file, and the read would otherwise fail under a message calling it one
-- **Content**: `command --content <string> --parser <type>` - Requires explicit `--parser svelte|typescript|css` (`ts` is an alias of `typescript`). No path names a language, so `--parser typescript` reads the text as TypeScript, here and on stdin, unless `--dialect js` names JS
-- **Stdin**: `command --stdin --parser <type>` - Requires explicit `--parser svelte|typescript|css` (`ts` is an alias of `typescript`)
+- **File path**: `command <file>` - read as the extension says: `.svelte`, `.css`, `.js` `.mjs` `.cjs` as JS, `.ts` `.mts` `.cts` as TypeScript ([§Multi-File Formatting](#multi-file-formatting)). A command that takes `--parser` beside a file (`parse`, and `tsv_debug`'s own) reads it as that names, whatever the extension: `parse a.js --parser typescript` reads TypeScript, `parse a.ts --parser js` JS. The extension must be one tsv handles (the dispatch has no unknown arm, so a `.md` would otherwise parse as TypeScript); an unsupported one is an argument error (`format <file>`'s message) unless `--parser` is given. A directory is refused by name ahead of either check (`<dir>: is a directory (one file is expected)`): every command resolving a file this way — `tsv_debug`'s too — reads one file, and the read would otherwise fail under a message calling it one
+- **Content**: `command --content <string> --parser <type>` - Requires explicit `--parser svelte|typescript|js|css` (`ts` is an alias of `typescript`)
+- **Stdin**: `command --stdin --parser <type>` - Requires `--parser` as `--content` does
 
 A command takes **one** input: any two of a file path, `--content` and `--stdin` — or all
 three — is a usage error (exit 2), `Error: --content, --stdin and a file path are exclusive;
 give one`, the same sentence on every command and both `tsv` bins. No input wins silently:
 the second one named could only mean the caller lost track of the first. The check comes
-ahead of every other argument check (a missing `--parser`, a `--source-type` or `--dialect` value,
+ahead of every other argument check (a missing `--parser`, a `--source-type` value,
 `format`'s path-only `--jobs`/`--list`), and before anything is read, so a refused `--stdin`
 never waits on its writer. `tsv_debug`'s single-input commands resolve through the same
 `InputArgs` and refuse alike.
 
 `parse`, `format` and `strip` also take `--source-type script|module` — ESTree's own spelling, and
-the value the wire's `Program.sourceType` carries — for TypeScript only: naming one for a
+the value the wire's `Program.sourceType` carries — for TypeScript and JS only: naming one for a
 Svelte or CSS input is an error, as on every JS binding, never a silent drop (the C FFI
 alone accepts its module code `0` on every language, the neutral value of a required
 `u32`, while rejecting the script code there — `tsv_ffi`'s `lib.rs` states the
@@ -181,7 +181,8 @@ carve-out). It selects the parse goal: at `script`, `await` is an ordinary ident
 and `import`/`export` declarations, `import.meta` and a top-level `for await` are errors
 (a TypeScript namespace body keeps its `import`/`export`). Unset, `parse` uses `module`, while
 `format` and `strip` use `module` **retried as `script`** if that parse fails (see
-[§Multi-File Formatting](#multi-file-formatting)). For `format` and `strip` the flag applies to
+[§Multi-File Formatting](#multi-file-formatting)). It is independent of `--parser`: a module
+or a script is written in either of `typescript` and `js`. For `format` and `strip` the flag applies to
 `--content`/`--stdin` only — a path argument with `--source-type` is a usage error
 (exit 2), since a path's goal is its extension's (and in `format`'s path mode Svelte and
 CSS have no goal at all); `parse` honors `--source-type` on file paths too. The goal does not decide strictness:
@@ -194,16 +195,27 @@ Three constructs follow strictness rather than the goal: a `with` statement, a
 leading-zero numeric literal (`010`, `08`) and a legacy string escape (`'\7'`,
 `'\8'`) all parse in a sloppy script and are syntax errors in strict code.
 
-`parse` and `format` take `--dialect js|ts` too, the language a TypeScript-parser source is read
-in where JS and TypeScript give one text different meanings: `f(a<b, c>(d))` is two comparisons
-in JS and one generic call in TypeScript. Unset, a file is read in its extension's language
-([§Multi-File Formatting](#multi-file-formatting)) and `--content`/`--stdin` as TypeScript. The
-rules are `--source-type`'s: a value naming neither, or one named for a Svelte or CSS input, is a
-usage error; `format` takes it for `--content`/`--stdin` only and refuses it beside a path, whose
-extension names the language; `parse` honors it on a file, over the extension.
-(`--parser typescript` beside a file names the JS/TS family, so it doesn't override the
-extension.) `strip` has no `--dialect`, since it reads TypeScript. `--dialect js` is no check
-that a source is JS: type annotations are still accepted.
+### Languages and dialects
+
+A **language** is `svelte`, `typescript` or `css`: each has a parser and printer of its own.
+`typescript` covers TypeScript and JS, and the **dialect** says which of the two a source is read
+as, where they give one text different meanings: `f(a<b, c>(d))` is two comparisons in JS and one
+generic call in TypeScript. The dialect is no check that a source is JS: type annotations are
+still accepted.
+
+- The CLIs spell the two as one value, `--parser svelte|typescript|js|css`. `js` is the
+  `typescript` language in its JS dialect, and `typescript` the same in its TypeScript one.
+- The npm packages, the Rust options and the C ABI have a function per language, and take a
+  `dialect` (`'js'` or `'ts'`, TypeScript where it isn't given) on `typescript`'s.
+- A Svelte document's own `lang` names its scripts' dialect.
+
+`strip` takes no `--parser`, since it reads TypeScript: a JS source has no types to strip. In
+`tsv_debug`, `compare`, `format_prettier`, `canonical_parse` and `ast_diff` take `--parser js`.
+The first two read the oracle's side with Prettier's `babel` parser, which rejects a type
+annotation. The other two use acorn, and where it rejects the source acorn-typescript, which reads
+all of it as TypeScript: on a source holding both an annotation and a text the dialects read apart,
+`ast_diff` can report a difference that is the oracle's own. `fixture_init` refuses `js`, since no
+fixture input is JS.
 
 ### `--source-type` is a grammar input, not a style setting
 
@@ -215,8 +227,8 @@ selects is which grammar symbol the parse starts from: ecma262 gives `ParseScrip
 script is not a module with a setting flipped. The flag shapes only the parse the
 formatter runs; no `--source-type` value changes how anything is printed. The same axis appears on the bindings as the
 `sourceType` option (`tsv_wasm`, `@fuzdev/tsv`) and as the C-ABI source-type code
-(`tsv_ffi`). `--dialect` is a grammar input for the same reason, and the bindings take it as the
-`dialect` option and the C-ABI dialect code. There is no style knob on any of them either.
+(`tsv_ffi`). JS or TypeScript is a grammar input for the same reason: `--parser js` here, the
+`dialect` option and the C-ABI dialect code on the bindings. There is no style knob on any of them either.
 
 `parse` emits the span-only wire by default — `start`/`end` offsets but no per-node `loc`
 (line/column) object, and for Svelte no `name_loc` either — the same wire every binding
@@ -308,7 +320,7 @@ document whose own bytes do not parse reports that parse error first, exactly as
   error and a depth refusal (`Parse error: …`, above) and a source over the size cap
   (`Error: …`);
 - **2** — the command could not run: a malformed command line (as for every command), a
-  `--content`/`--stdin` without `--parser`, a `--source-type` or `--dialect` naming neither of its
+  `--content`/`--stdin` without `--parser`, a `--source-type` naming neither of its
   values or given for Svelte or CSS, no input, a directory, an unsupported extension, or a file or
   stdin that cannot be read or is not UTF-8.
 
@@ -879,7 +891,7 @@ margin itself is graded by `tests/depth_limit.rs`.
 
 - **Two extensions settle the goal themselves, and skip the retry.** `.mjs` and `.mts` are ES modules whatever any config says — Node loads a `.mjs` as ESM unconditionally, and TypeScript maps both to `ModuleKind.ESNext` with the extension overriding `module` — so a path with one of those names is parsed as a **module with no script retry** (`tsv_ts::Goal::from_extension`). The fallback above exists to reach a *legacy sloppy script*, and a file that is a module by its own name cannot be one; without the narrowing, `tsv format a.mjs` would format a `with` statement that no runtime would load. Nothing else settles a goal: `.js`/`.ts` are ambiguous by design, and `.cjs`/`.cts` are the CommonJS half of that same switch — script *code*, but nothing in tsv's output turns on it, so they keep the fallback with the rest. The narrowing can only ever *reject* a file the fallback would have formatted: the retry runs on a module-parse failure alone, so no module-valid source formats differently. Both `tsv` bins apply it — the native CLI per file in `format_file`, and `crates/tsv_wasm/npm/cli.js` from a hand-restated copy (as with `clamp_worker_count`), pinned on both sides. `parse <file>` reads no extension rule for the goal: with no flag every file parses as a module already, and an explicit `--source-type script` on a `.mts` is honored as the caller's exact claim rather than refused — the precedence prettier draws too (its `__babelSourceType` option beats `getSourceType(filepath)`), and the one parse takes on every surface, since the wire's `sourceType` is what was asked for.
 
-- **The extension settles the language: JS for `.js`, `.mjs` and `.cjs`, TypeScript for `.ts`, `.mts` and `.cts`.** The two grammars give one text different meanings: `f(a < b, c > (d))` passes two comparisons in JS and is one generic call in TypeScript. So a JS file is read as JS wherever they part (`tsv_ts::Dialect::from_extension`), a `.svelte.js` module and a file with a `@flow` pragma included, by `format` and by `parse <file>`, and both attempts of the script retry read the same language. A type argument list in an expression that JS has no reading for (`new A<B>`, `f<T>()`) is an error there. TypeScript that is no JS (a type annotation, an `interface`) is still accepted in a JS file and formatted as TypeScript formats it. `--parser typescript` beside a path names the JS/TS family, so the extension still picks the language. `--content` and `--stdin` name no file and are read as TypeScript unless `--dialect js` is given, and `parse` takes `--dialect` on a file over its extension ([§Input Handling](#input-handling)); a library caller names the language with the `dialect` option (`'js'` or `'ts'`). Both `tsv` bins apply the rule, `crates/tsv_wasm/npm/cli.js` from a hand-restated copy pinned on both sides.
+- **The extension settles the dialect: JS for `.js`, `.mjs` and `.cjs`, TypeScript for `.ts`, `.mts` and `.cts`.** The two give one text different meanings: `f(a < b, c > (d))` passes two comparisons in JS and is one generic call in TypeScript. So a JS file is read as JS wherever they part (`tsv_ts::Dialect::from_extension`), a `.svelte.js` module and a file with a `@flow` pragma included, by `format` and by `parse <file>`, and both attempts of the script retry read the same dialect. A type argument list in an expression that JS has no reading for (`new A<B>`, `f<T>()`) is an error there. TypeScript that is no JS (a type annotation, an `interface`) is still accepted in a JS file and formatted as TypeScript formats it. `--content` and `--stdin` name no file, so `--parser` says which, as it does for `parse <file>` over the extension ([§Languages and dialects](#languages-and-dialects)); a library caller says it with the `dialect` option (`'js'` or `'ts'`). Both `tsv` bins apply the rule, `crates/tsv_wasm/npm/cli.js` from a hand-restated copy pinned on both sides.
 
   An **editor** calls the binding with a buffer, so the caller has to hand over what the path would have settled: `sourceType: 'module'` for a `.mjs` or `.mts`, and `dialect: 'js'` for a JS document. A call that names neither reads TypeScript with the script fallback.
 - **Fail-fast args, isolated traversal**: path args that don't resolve to a file or directory fail the whole run before anything is written (every bad arg reported); traversal errors below a valid root (e.g. an unreadable subdirectory) report to stderr and discovery continues. A relative path argument, a directory root or a file, that cannot be made absolute — its working directory was deleted out from under the run — is such an error for that argument (`cannot resolve a relative path: the working directory is unavailable`) rather than a walk anchored on no format root, which would read none of its ancestors' ignore files.

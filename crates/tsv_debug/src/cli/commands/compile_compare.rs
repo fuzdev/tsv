@@ -3,7 +3,7 @@ use crate::cli::commands::{print_block, print_json_tabs};
 use crate::diff::{DiffOptions, diff_to_string};
 use crate::sidecar::{self, SvelteGenerate};
 use argh::FromArgs;
-use tsv_cli::cli::input::{InputArgs, ParserType};
+use tsv_cli::cli::input::{InputArgs, NamedParser};
 use tsv_svelte_compile::{
     CompileError, CompileOptions, Generate, Parity, canonicalize_js, compare_canonical, compile,
 };
@@ -77,7 +77,7 @@ impl CompileCompareCommand {
             InputArgs {
                 content: self.content,
                 stdin: self.stdin,
-                parser: Some(ParserType::Svelte),
+                parser: Some(NamedParser::Svelte),
                 file: self.file,
             },
             CliError::Errored,

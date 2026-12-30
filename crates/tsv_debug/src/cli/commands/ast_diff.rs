@@ -4,7 +4,7 @@ use crate::format_source::format_source;
 use crate::render_normalize::normalize_pair;
 use crate::sidecar;
 use argh::FromArgs;
-use tsv_cli::cli::input::{Input, InputArgs, ParserType, SourceReading};
+use tsv_cli::cli::input::{Input, InputArgs, NamedParser, SourceReading};
 
 /// Compare ASTs to verify semantic equivalence (round-trip or two-file).
 #[derive(FromArgs, Debug)]
@@ -18,9 +18,9 @@ pub struct AstDiffCommand {
     #[argh(switch)]
     stdin: bool,
 
-    /// parser type: svelte | typescript | css
+    /// parser type: svelte | typescript | js | css
     #[argh(option)]
-    parser: Option<ParserType>,
+    parser: Option<NamedParser>,
 
     /// normalize both ASTs per Svelte 5 render-time whitespace rules before
     /// comparing (confirms render-equivalence, e.g. for block-style content)

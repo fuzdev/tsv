@@ -1,4 +1,4 @@
-use crate::cli::input::{InputArgs, ParserType, ReadingFlags, ResolvedInput, SourceReading};
+use crate::cli::input::{InputArgs, NamedParser, ParserType, ResolvedInput, SourceReading};
 use crate::cli::out::{exit_with_error, exit_with_parse_error, write_stdout};
 use crate::json_utils::indent_json_with_tabs;
 use argh::FromArgs;
@@ -24,17 +24,13 @@ pub struct ParseCommand {
     #[argh(switch)]
     stdin: bool,
 
-    /// parser type
+    /// what to read the source as (unset: the extension's)
     #[argh(option)]
-    parser: Option<ParserType>,
+    parser: Option<NamedParser>,
 
-    /// parse goal for TypeScript (unset: module)
+    /// parse goal for TypeScript and JS (unset: module)
     #[argh(option)]
     source_type: Option<String>,
-
-    /// language to read a TypeScript or JS source in (unset: the extension's, else ts)
-    #[argh(option)]
-    dialect: Option<String>,
 
     /// emit per-node `loc` beside the offsets (the default wire is span-only)
     #[argh(switch)]
@@ -53,10 +49,7 @@ impl ParseCommand {
             parser: self.parser,
             file: self.file,
         }
-        .resolve_with_flags(ReadingFlags {
-            source_type: self.source_type.as_deref(),
-            dialect: self.dialect.as_deref(),
-        })
+        .resolve_with_source_type(self.source_type.as_deref())
         // an argument the command refuses, or an input it cannot read, is trouble running
         // it (2, the code `format` and `strip` give theirs); 1 is the verdict on the input
         .unwrap_or_else(|e| exit_with_error(2, format_args!("Error: {e}")));

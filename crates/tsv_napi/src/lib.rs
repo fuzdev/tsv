@@ -482,7 +482,7 @@ macro_rules! lang_bindings {
         /// Format source code and return the formatted string. The source type
         /// shapes only the parse the formatter runs; formatting is non-configurable.
         /// Omitted, it means none was named: the module grammar, retried as a script. The
-        /// dialect names the language the source is read in, TypeScript when omitted. A
+        /// dialect says whether the source is read as JS or TypeScript, `ts` when omitted. A
         /// parse failure or a refusal is RETURNED, as `{ok: false, error}`.
         #[cfg(feature = "format")]
         #[napi(js_name = $format_js, catch_unwind)]

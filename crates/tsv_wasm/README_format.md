@@ -58,7 +58,7 @@ Each function also takes an optional trailing options object. Formatting itself 
 
 A set value is exact.
 
-`dialect: 'js' | 'ts'` (default `'ts'`) is the language `format_typescript` reads the source in, where the two give one text different meanings: `f(a<b, c>(d))` is two comparisons in JS and one generic call in TypeScript. Pass `'js'` for a `.js`, `.mjs` or `.cjs` file. Type annotations are accepted at either value.
+`dialect: 'js' | 'ts'` (default `'ts'`) says whether `format_typescript` reads the source as JS or TypeScript, where the two give one text different meanings: `f(a<b, c>(d))` is two comparisons in JS and one generic call in TypeScript. Pass `'js'` for a `.js`, `.mjs` or `.cjs` file. Type annotations are accepted at either value.
 
 `format_svelte`/`format_css` throw on a set `sourceType` or `dialect`. A supported key set to `undefined` reads as its default, so one options object forwards to every formatter. Argument errors are thrown `TypeError`s:
 

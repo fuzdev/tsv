@@ -2,7 +2,7 @@ use crate::cli::CliError;
 use crate::cli::commands::{print_block, print_json_tabs};
 use crate::sidecar::{self, SvelteCompileOutput, SvelteGenerate};
 use argh::FromArgs;
-use tsv_cli::cli::input::{InputArgs, ParserType};
+use tsv_cli::cli::input::{InputArgs, NamedParser};
 
 /// Compile Svelte with the canonical Svelte compiler (the deterministic oracle).
 #[derive(FromArgs, Debug)]
@@ -46,7 +46,7 @@ impl CanonicalCompileCommand {
             InputArgs {
                 content: self.content,
                 stdin: self.stdin,
-                parser: Some(ParserType::Svelte),
+                parser: Some(NamedParser::Svelte),
                 file: self.file,
             },
             CliError::Failed,

@@ -1,5 +1,5 @@
 use crate::cli::input::{
-    InputArgs, ParserType, parse_source_type_arg, refuse_conflicting_inputs, refuse_directory,
+    InputArgs, NamedParser, parse_source_type_arg, refuse_conflicting_inputs, refuse_directory,
 };
 use crate::cli::out::{exit_with_error, exit_with_parse_error, write_stdout};
 use argh::FromArgs;
@@ -69,7 +69,7 @@ impl StripCommand {
         let (input, _) = InputArgs {
             content: self.content,
             stdin: self.stdin,
-            parser: Some(ParserType::TypeScript),
+            parser: Some(NamedParser::TypeScript),
             file: self.file,
         }
         .resolve()

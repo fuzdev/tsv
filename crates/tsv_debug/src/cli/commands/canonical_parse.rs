@@ -2,9 +2,9 @@ use crate::cli::CliError;
 use crate::json::to_json_with_tabs;
 use crate::sidecar;
 use argh::FromArgs;
-use tsv_cli::cli::input::{Input, InputArgs, ParserType, SourceReading};
+use tsv_cli::cli::input::{Input, InputArgs, NamedParser, SourceReading};
 
-/// Parse using canonical external parsers (Svelte, acorn+typescript, parseCss).
+/// Parse using canonical external parsers (Svelte, acorn-typescript, acorn for JS, parseCss).
 #[derive(FromArgs, Debug)]
 #[argh(subcommand, name = "canonical_parse")]
 pub struct CanonicalParseCommand {
@@ -16,9 +16,9 @@ pub struct CanonicalParseCommand {
     #[argh(switch)]
     stdin: bool,
 
-    /// parser type: svelte | typescript | css
+    /// parser type: svelte | typescript | js | css
     #[argh(option)]
-    parser: Option<ParserType>,
+    parser: Option<NamedParser>,
 
     /// file path (parser auto-detected from extension)
     #[argh(positional)]

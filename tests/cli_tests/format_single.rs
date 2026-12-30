@@ -1,5 +1,5 @@
 //! `tsv format` in single-input mode (`--content` / `--stdin`): the per-language
-//! routes, `--check`, the `--source-type` and `--dialect` axes and their refusals, the flags path
+//! routes, `--check`, `--parser js`, the `--source-type` axis and its refusals, the flags path
 //! mode owns, and the byte-level input contracts (empty input, CRLF folding, invalid
 //! UTF-8).
 
@@ -128,92 +128,102 @@ fn test_format_source_type_rejected_in_path_mode() {
     );
 }
 
-/// `--dialect` names the language `--content` and `--stdin` are read in, TypeScript where it
-/// isn't given, and `js` is no check that the source is JS.
+/// `--parser` names what `--content` and `--stdin` are read as, JS apart from TypeScript, with
+/// `--source-type` independent of it, and `js` is no check that the source is JS.
 #[test]
-fn test_format_dialect_names_the_language() {
+fn test_format_parser_names_js() {
     const SOURCE: &str = "f(a<b, c>(d));";
-    for (extra, expected) in [
-        (&["--dialect", "js"][..], "f(a < b, c > d);\n"),
-        (&["--dialect", "ts"][..], "f(a<b, c>(d));\n"),
-        (&[][..], "f(a<b, c>(d));\n"),
-        (
-            &["--dialect", "js", "--source-type", "script"][..],
-            "f(a < b, c > d);\n",
-        ),
+    const AS_JS: &str = "f(a < b, c > d);\n";
+    const AS_TS: &str = "f(a<b, c>(d));\n";
+    for (parser, source, expected) in [
+        ("js", SOURCE, AS_JS),
+        ("typescript", SOURCE, AS_TS),
+        ("ts", SOURCE, AS_TS),
+        ("js", "let a:T", "let a: T;\n"),
     ] {
-        let mut args = vec!["format", "--parser", "typescript"];
-        args.extend(extra);
-        let stdin = tsv_stdin(&[&args[..], &["--stdin"]].concat(), SOURCE);
-        let content = tsv(&[&args[..], &["--content", SOURCE]].concat());
-        for output in [stdin, content] {
-            assert!(output.status.success(), "{extra:?}");
-            assert_eq!(
-                String::from_utf8_lossy(&output.stdout),
-                expected,
-                "{extra:?}"
-            );
+        for goal in [
+            &[][..],
+            &["--source-type", "script"][..],
+            &["--source-type", "module"][..],
+        ] {
+            let args = [&["format", "--parser", parser][..], goal].concat();
+            let stdin = tsv_stdin(&[&args[..], &["--stdin"]].concat(), source);
+            let content = tsv(&[&args[..], &["--content", source]].concat());
+            for output in [stdin, content] {
+                assert_eq!(output.status.code(), Some(0), "{args:?}");
+                assert_eq!(
+                    String::from_utf8_lossy(&output.stdout),
+                    expected,
+                    "{args:?}"
+                );
+            }
+            let check = tsv(&[&args[..], &["--check", "--content", expected]].concat());
+            assert_eq!(check.status.code(), Some(0), "{args:?} --check");
         }
     }
-    let annotated = tsv(&[
-        "format",
-        "--parser",
-        "ts",
-        "--dialect",
-        "js",
-        "--content",
-        "let a:T",
-    ]);
-    assert_eq!(String::from_utf8_lossy(&annotated.stdout), "let a: T;\n");
+    // the goal is the flag's in JS too
+    let sloppy = "with (o) f(a < b, c > (d));";
+    let args = ["format", "--parser", "js", "--content", sloppy];
+    let unset = tsv(&args);
+    assert_eq!(unset.status.code(), Some(0));
+    assert_eq!(
+        String::from_utf8_lossy(&unset.stdout),
+        "with (o) f(a < b, c > d);\n"
+    );
+    let module = tsv(&[&args[..], &["--source-type", "module"]].concat());
+    assert_eq!(module.status.code(), Some(2));
 }
 
-/// `--dialect` is refused where `--source-type` is: a value naming neither language, a parser
-/// with no dialect, a path beside `format`, and `strip`, which has no such flag.
+/// The refusals around `--parser js`: any other spelling of it, a path beside `format`, a
+/// language with no source type, and `strip`, which takes no parser.
 #[test]
-fn test_dialect_refusals() {
-    for (args, expected) in [
-        (
-            &[
-                "format",
+fn test_parser_js_refusals() {
+    let unknown_parser = |value: &str| {
+        format!(
+            "Error parsing option '--parser' with value '{value}': Unknown parser type: '{value}'. Valid types: svelte, typescript, js, css\n\nRun tsv --help for more information.\n"
+        )
+    };
+    let mut rows: Vec<(Vec<&str>, String)> = Vec::new();
+    for command in ["format", "parse"] {
+        for value in ["JS", "javascript", "jsx", "mjs"] {
+            rows.push((
+                vec![command, "--content", "x", "--parser", value],
+                unknown_parser(value),
+            ));
+        }
+        rows.push((
+            vec![command, "--content", "x"],
+            "Error: --content requires --parser <svelte|typescript|js|css>\n".to_string(),
+        ));
+        rows.push((
+            vec![command, "--stdin"],
+            "Error: --stdin requires --parser <svelte|typescript|js|css>\n".to_string(),
+        ));
+        rows.push((
+            vec![
+                command,
                 "--content",
                 "x",
                 "--parser",
-                "ts",
-                "--dialect",
-                "JS",
-            ][..],
-            "Error: invalid --dialect 'JS' (expected 'js' or 'ts')\n",
-        ),
-        (
-            &["parse", "no_such_file.js", "--dialect", "tsx"][..],
-            "Error: invalid --dialect 'tsx' (expected 'js' or 'ts')\n",
-        ),
-        (
-            &[
-                "format",
-                "--content",
-                "x",
-                "--parser",
-                "svelte",
-                "--dialect",
-                "ts",
-            ][..],
-            "Error: --dialect is only supported for typescript (the svelte parser takes no dialect)\n",
-        ),
-        (
-            &["parse", "no_such_file.css", "--dialect", "js"][..],
-            "Error: --dialect is only supported for typescript (the css parser takes no dialect)\n",
-        ),
-        (
-            &["format", "--dialect", "js", "no_such_file.ts"][..],
-            "Error: --dialect applies to --content/--stdin; a file path's language is its extension's (.js/.mjs/.cjs JS, any other JS/TS extension TypeScript)\n",
-        ),
-        (
-            &["strip", "--content", "x", "--dialect", "js"][..],
-            "Unrecognized argument: --dialect\n\nRun tsv --help for more information.\n",
-        ),
-    ] {
-        let output = tsv(args);
+                "css",
+                "--source-type",
+                "script",
+            ],
+            "Error: --source-type is only supported for typescript and js (the css parser has no source type)\n"
+                .to_string(),
+        ));
+    }
+    rows.push((
+        vec!["format", "--parser", "js", "no_such_file.js"],
+        "Error: --parser applies to --content/--stdin; file paths use extension detection\n"
+            .to_string(),
+    ));
+    rows.push((
+        vec!["strip", "--content", "x", "--parser", "js"],
+        "Unrecognized argument: --parser\n\nRun tsv --help for more information.\n".to_string(),
+    ));
+    for (args, expected) in rows {
+        let output = tsv(&args);
         assert_eq!(output.status.code(), Some(2), "{args:?}");
         assert!(output.stdout.is_empty(), "{args:?}");
         assert_eq!(
@@ -315,10 +325,6 @@ fn test_stdin_source_type_refusal_does_not_wait_for_input() {
                 "--source-type",
                 "script",
             ][..],
-            2,
-        ),
-        (
-            &["format", "--stdin", "--parser", "css", "--dialect", "js"][..],
             2,
         ),
     ] {

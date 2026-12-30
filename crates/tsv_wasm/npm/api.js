@@ -67,8 +67,8 @@
  * `format_typescript(source)`, and strips through `strip_typescript(source)`, with no bag at
  * all.
  *
- * `dialect` (`'js'` / `'ts'`) is TypeScript's alone too, and names the language the source is
- * read in where the two give one text different meanings: `f(a<b, c>(d))` is one call to `f`
+ * `dialect` (`'js'` / `'ts'`) is TypeScript's alone too, and says which of the two the source is
+ * read as, where they give one text different meanings: `f(a<b, c>(d))` is one call to `f`
  * with two comparisons in JS, and with one generic call in TypeScript. Unset, every export
  * reads TypeScript. The strip has no such key: a JS file has no types to strip.
  *

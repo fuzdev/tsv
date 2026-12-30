@@ -230,7 +230,8 @@ fn write_goal_marker(dir: &Path, goal: Goal) -> Result<(), String> {
 ///
 /// # Errors
 ///
-/// Returns [`CliError::Failed`] when `--parser` names an unknown type.
+/// Returns [`CliError::Failed`] when `--parser` names an unknown type, or `js`, which no
+/// fixture input is.
 fn resolve_input_type(parser: Option<&str>, dir: &Path) -> Result<InputType, CliError> {
     // --parser flag takes priority
     if let Some(parser) = parser {
@@ -239,6 +240,13 @@ fn resolve_input_type(parser: Option<&str>, dir: &Path) -> Result<InputType, Cli
             "typescript" | "ts" => InputType::TypeScript,
             "css" => InputType::Css,
             "svelte-ts" | "svelte.ts" => InputType::SvelteTs,
+            // a parser elsewhere, so the refusal says why it is none here
+            "js" => {
+                eprintln!(
+                    "Error: fixture_init takes no js: a fixture input is .svelte, .ts, .css or .svelte.ts. Valid: svelte, typescript, css, svelte-ts"
+                );
+                return Err(CliError::Failed);
+            }
             _ => {
                 eprintln!(
                     "Unknown parser type: '{parser}'. Valid: svelte, typescript, css, svelte-ts"
@@ -344,5 +352,27 @@ fn print_line_width_summary(content: &str, dir_path: &str) {
         eprintln!(
             "⚠ Warning: directory name suggests a boundary test but max width is {max_width} (need ~{PRINT_WIDTH})"
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{CliError, InputType, Path, resolve_input_type};
+
+    /// No fixture is JS, so `js` is refused rather than written as a TypeScript one.
+    #[test]
+    fn a_js_parser_is_refused() {
+        let dir = Path::new("no_such_fixture");
+        assert_eq!(
+            resolve_input_type(Some("typescript"), dir),
+            Ok(InputType::TypeScript)
+        );
+        for parser in ["js", "bogus"] {
+            assert_eq!(
+                resolve_input_type(Some(parser), dir),
+                Err(CliError::Failed),
+                "{parser}"
+            );
+        }
     }
 }
