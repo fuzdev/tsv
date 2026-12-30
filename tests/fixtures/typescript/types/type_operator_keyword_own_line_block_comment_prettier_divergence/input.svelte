@@ -10,4 +10,9 @@
 
 	// readonly
 	type C = readonly /* c */ string[];
+
+	// a redundant paren pair around the operand: it strips, and a comment after the
+	// operand stays there
+	type D = keyof /* d1 */ E /* d2 */;
+	type F = readonly /* f1 */ G[] /* f2 */;
 </script>

@@ -40,4 +40,10 @@ closer when it breaks, and as the union shell's `)`, so the shell's closer sits
 in one place whether or not the object stayed flat. Every position is
 dual-stable in our formatter.
 
+A comment inside redundant parens around the intersection's **last member**
+(`a & ({ x: X } /* c */) | c`, `unformatted_ours_member_shell`) takes the same forms. Those
+parens strip and tsv adds the ones around the intersection, so the comment ends up inside
+them. Prettier keeps such a block comment inside the parens it adds, and moves it out on its
+next pass (`audit_signature_member_shell.txt`).
+
 See [conformance_prettier_ts_comments.md §Comment relocation](../../../../../docs/conformance_prettier_ts_comments.md#comment-relocation).

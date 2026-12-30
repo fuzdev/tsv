@@ -202,7 +202,7 @@ gaps no fixture covered were found BY HAND, all green on every gate). Pure Rust,
 snapshot of every shape `tests/fixtures` produces, every line a KNOWN BUG, the file shrinking
 is the goal. A shape not on the list, one on it that no longer fires, or any PANIC, FAILS.
 `--limit`/`--payload`/`--all-bytes`/a path narrow a run, so they skip the ratchet and refuse
-`--update`. ~165 s over `tests/fixtures` on a laptop.
+`--update`. A full run over `tests/fixtures` takes minutes.
 
 Three detectors ride the one format, all ratcheted: the ledger's DROPPED / DOUBLE-PRINTED; the
 swallow check's SWALLOW — lost CODE, to which the print-once ledger is structurally blind (the

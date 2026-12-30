@@ -23,4 +23,7 @@ still hangs the operand on its own line — a **glued** multiline block collapse
 inline ([keyword_value_glued_multiline_block_comment](../keyword_value_glued_multiline_block_comment/)).
 Covers `keyof`, `typeof` (a `TypeQuery` node), and `readonly`.
 
+A redundant paren pair around the operand strips to the same line, and a block after
+the operand stays after it: `keyof (⏎/* a */⏎B /* b */⏎)` → `keyof /* a */ B /* b */`.
+
 See [conformance_prettier_ts_comments.md §Comment relocation](../../../../../docs/conformance_prettier_ts_comments.md#comment-relocation).

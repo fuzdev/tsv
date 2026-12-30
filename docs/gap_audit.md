@@ -29,7 +29,7 @@ what a green run does *not* prove: see the module docs at the top of
 ## Running it
 
 ```bash
-npm run gaps:audit             # the gate: tests/fixtures, ~165 s on a laptop
+npm run gaps:audit             # the gate: tests/fixtures; takes minutes, not seconds
 npm run gaps:audit:update      # regenerate the snapshot after fixing a shape
 
 # Directly, against a real codebase — where the real yield is:
@@ -46,7 +46,7 @@ reported as the finding it is.
 | `--report` | per-shape detail: every pinned shape with kind, count, payloads, and a reproducer |
 | `--jobs N` | worker threads (default: available parallelism) |
 | `--limit N` | cap the seed files |
-| `--payload <one>` | `block` \| `line` \| `line_separator` \| `jsdoc_cast` \| `annotation` \| `multiline` |
+| `--payload <one>` | `block` \| `line` \| `line_separator` \| `jsdoc_cast` \| `annotation` \| `multiline` \| `own_line_block` |
 | `--all-bytes` | also inject strictly inside words — a diagnostic, not a stricter mode (comment interiors stay excluded) |
 | `--by-node` | also print the coarse by-`(node, edge)` rollup after the run (report-only; see [Reading a finding](#reading-a-finding)) |
 | `--rank` | print the top-N `(node, edge)` clusters as a paste-ready **markdown table** — the ranked burn-down work-list (report-only; `npm run gaps:audit:rank`) |

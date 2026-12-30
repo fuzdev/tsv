@@ -491,7 +491,8 @@ impl<'a> Printer<'a> {
     /// before, and the comment condition below is exactly the kind of clause that can only
     /// be added to one of two spellings.
     ///
-    /// A **line** comment in the opening's member gaps declines the layout: that opening is
+    /// A **line** comment in the opening's member gaps, or in the redundant shell around the
+    /// trailing object, declines the layout: that opening is
     /// fused text (`" & "`, `" & {"`) whose `{` cannot leave the `&`'s line, and a `//` runs
     /// to end-of-line. Declining hands the shell to the general retained-paren path, which
     /// already lays out exactly this — the same shape the no-trailing-object sibling
@@ -531,12 +532,21 @@ impl<'a> Printer<'a> {
         if intersection.types.len() < 2 {
             return None;
         }
-        let TSType::TypeLiteral(obj) = unwrap_parenthesized(
-            self.view,
-            self.view.ty(*self.view.ty_list(intersection.types).last()?),
-        ) else {
+        let last = self.view.ty(*self.view.ty_list(intersection.types).last()?);
+        let TSType::TypeLiteral(obj) = unwrap_parenthesized(self.view, last) else {
             return None;
         };
+        // The builder reads the object through its redundant shell, so the shell's leading
+        // gap (`(a & (⟨⟩{ x: X })) | c`) joins the window of its last `&`, which holds only
+        // comments that print inline. The member-gap gate below ends at the shell's `(` and
+        // cannot see in there: a `//` that reached the builder was dropped. The general path
+        // builds the shell as an ordinary member, which prints its own run.
+        if self
+            .comments_on_page_between(last.span().start, obj.span.start)
+            .any(|c| self.comment_isolated_on_its_line(c))
+        {
+            return None;
+        }
         // The shell's own `(` gap owns a redundant head shell's run (see the doc above);
         // resolved only where there IS such a gap, since the builder emits one only for a
         // paren it was handed.

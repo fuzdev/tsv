@@ -37,5 +37,10 @@ end-of-line, so the object cannot share that line and the shell expands with it.
 same gap, and its presence is what shows the divergence is about the comment's
 authored line, not about the gap.
 
+The comment prints the same where it was written inside redundant parens around the object
+(`a & (// c⏎{ x: X })`, `unformatted_ours_object_shell`), with or without the author's own
+parens around the intersection (`unformatted_ours_object_shell_no_pair`): the object's
+parens strip, and the comment is in the operator gap.
+
 See [conformance_prettier.md §Comment Position Philosophy](../../../../../docs/conformance_prettier.md#comment-position-philosophy)
 and [conformance_prettier_ts_comments.md §Comment relocation](../../../../../docs/conformance_prettier_ts_comments.md#comment-relocation).

@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 390,
+	"end": 553,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -45,17 +45,29 @@
 			"value": " Already parenthesized (preserved)",
 			"start": 320,
 			"end": 356
+		},
+		{
+			"type": "Line",
+			"value": " Object literal last",
+			"start": 382,
+			"end": 404
+		},
+		{
+			"type": "Line",
+			"value": " Intersection in a parameter and in a constraint",
+			"start": 437,
+			"end": 487
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 389,
+		"end": 552,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 380,
+			"end": 543,
 			"body": [
 				{
 					"type": "TSTypeAliasDeclaration",
@@ -551,6 +563,235 @@
 							"end": 356
 						}
 					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 406,
+					"end": 434,
+					"id": {
+						"type": "Identifier",
+						"start": 411,
+						"end": 412,
+						"name": "Z"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 415,
+						"end": 433,
+						"types": [
+							{
+								"type": "TSTypeReference",
+								"start": 415,
+								"end": 416,
+								"typeName": {
+									"type": "Identifier",
+									"start": 415,
+									"end": 416,
+									"name": "A"
+								}
+							},
+							{
+								"type": "TSParenthesizedType",
+								"start": 419,
+								"end": 433,
+								"typeAnnotation": {
+									"type": "TSIntersectionType",
+									"start": 420,
+									"end": 432,
+									"types": [
+										{
+											"type": "TSTypeReference",
+											"start": 420,
+											"end": 421,
+											"typeName": {
+												"type": "Identifier",
+												"start": 420,
+												"end": 421,
+												"name": "B"
+											}
+										},
+										{
+											"type": "TSTypeLiteral",
+											"start": 424,
+											"end": 432,
+											"members": [
+												{
+													"type": "TSPropertySignature",
+													"start": 426,
+													"end": 430,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 426,
+														"end": 427,
+														"name": "c"
+													},
+													"typeAnnotation": {
+														"type": "TSTypeAnnotation",
+														"start": 427,
+														"end": 430,
+														"typeAnnotation": {
+															"type": "TSTypeReference",
+															"start": 429,
+															"end": 430,
+															"typeName": {
+																"type": "Identifier",
+																"start": 429,
+																"end": 430,
+																"name": "C"
+															}
+														}
+													}
+												}
+											]
+										}
+									]
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Object literal last",
+							"start": 382,
+							"end": 404
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 489,
+					"end": 512,
+					"id": {
+						"type": "Identifier",
+						"start": 498,
+						"end": 499,
+						"name": "f"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 500,
+							"end": 508,
+							"name": "p",
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 501,
+								"end": 508,
+								"typeAnnotation": {
+									"type": "TSIntersectionType",
+									"start": 503,
+									"end": 508,
+									"types": [
+										{
+											"type": "TSTypeReference",
+											"start": 503,
+											"end": 504,
+											"typeName": {
+												"type": "Identifier",
+												"start": 503,
+												"end": 504,
+												"name": "A"
+											}
+										},
+										{
+											"type": "TSTypeReference",
+											"start": 507,
+											"end": 508,
+											"typeName": {
+												"type": "Identifier",
+												"start": 507,
+												"end": 508,
+												"name": "B"
+											}
+										}
+									]
+								}
+							}
+						}
+					],
+					"body": {
+						"type": "BlockStatement",
+						"start": 510,
+						"end": 512,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " Intersection in a parameter and in a constraint",
+							"start": 437,
+							"end": 487
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 514,
+					"end": 542,
+					"id": {
+						"type": "Identifier",
+						"start": 519,
+						"end": 520,
+						"name": "G"
+					},
+					"typeParameters": {
+						"type": "TSTypeParameterDeclaration",
+						"start": 520,
+						"end": 537,
+						"params": [
+							{
+								"type": "TSTypeParameter",
+								"start": 521,
+								"end": 536,
+								"name": "P",
+								"constraint": {
+									"type": "TSIntersectionType",
+									"start": 531,
+									"end": 536,
+									"types": [
+										{
+											"type": "TSTypeReference",
+											"start": 531,
+											"end": 532,
+											"typeName": {
+												"type": "Identifier",
+												"start": 531,
+												"end": 532,
+												"name": "A"
+											}
+										},
+										{
+											"type": "TSTypeReference",
+											"start": 535,
+											"end": 536,
+											"typeName": {
+												"type": "Identifier",
+												"start": 535,
+												"end": 536,
+												"name": "B"
+											}
+										}
+									]
+								}
+							}
+						]
+					},
+					"typeAnnotation": {
+						"type": "TSTypeReference",
+						"start": 540,
+						"end": 541,
+						"typeName": {
+							"type": "Identifier",
+							"start": 540,
+							"end": 541,
+							"name": "P"
+						}
+					}
 				}
 			],
 			"sourceType": "module"

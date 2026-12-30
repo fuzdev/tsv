@@ -110,8 +110,8 @@
 //! ## Attribution — where a bystander finding is filed
 //!
 //! Every injection perturbs one gap, but the ledger reports each finding by its comment's span
-//! in the **formatted input**. When the finding IS the injected comment (`injected`), that span
-//! starts at the injection offset and the two coincide. When it is a **bystander** — a
+//! in the **formatted input**. When the finding IS the injected comment (`injected`), it is filed
+//! at the injection offset and the two coincide. When it is a **bystander** — a
 //! pre-existing seed comment the injection knocked out — its span is somewhere else entirely,
 //! and after a width flip can be lines away. So a hit carries two seed offsets: the **injection
 //! offset** (what [`verify_example`] re-splices to reproduce the drop) and the **attribution
@@ -209,7 +209,7 @@ pub struct GapAuditCommand {
     all_bytes: bool,
 
     /// only inject this payload (block | line | line_separator | jsdoc_cast | annotation |
-    /// multiline); default: all of them
+    /// multiline | own_line_block); default: all of them
     #[argh(option)]
     payload: Option<String>,
 
@@ -266,16 +266,23 @@ enum Payload {
     /// A multi-line block comment — sets `Comment::multiline`, the precomputed flag every
     /// multi-line-block expansion gate reads.
     Multiline,
+    /// A single-line block comment alone on its line. The gap that prints a type's leading
+    /// comments takes over the ones inside stripped parens where one of them forces a break,
+    /// which no block payload above does and a `//` does by its own rule: a position that
+    /// takes over the comment and then prints only what stands ahead of the parens drops
+    /// this one alone (`(p: (⏎/* c */⏎A) & B)`).
+    OwnLineBlock,
 }
 
 impl Payload {
-    const ALL: [Payload; 6] = [
+    const ALL: [Payload; 7] = [
         Self::Block,
         Self::Line,
         Self::LineSeparator,
         Self::JsdocCast,
         Self::Annotation,
         Self::Multiline,
+        Self::OwnLineBlock,
     ];
 
     /// The exact text injected.
@@ -293,6 +300,21 @@ impl Payload {
             Self::JsdocCast => "/** @type {T} */",
             Self::Annotation => "/* @__PURE__ */",
             Self::Multiline => "/* a\nb */",
+            Self::OwnLineBlock => "\n/* c */\n",
+        }
+    }
+
+    /// Where the comment starts in [`Self::text`]: past the newline that puts it on its own
+    /// line, `0` for every other payload.
+    fn comment_start(self) -> usize {
+        match self {
+            Self::OwnLineBlock => 1,
+            Self::Line
+            | Self::LineSeparator
+            | Self::Block
+            | Self::JsdocCast
+            | Self::Annotation
+            | Self::Multiline => 0,
         }
     }
 
@@ -304,6 +326,7 @@ impl Payload {
             Self::JsdocCast => "jsdoc_cast",
             Self::Annotation => "annotation",
             Self::Multiline => "multiline",
+            Self::OwnLineBlock => "own_line_block",
         }
     }
 
@@ -784,13 +807,13 @@ fn audit_file(
             };
             tally.accepted += 1;
             for f in findings {
-                // The injected comment starts exactly at the injection point; anything else is
+                // The injected comment starts at its own offset in the payload; anything else is
                 // a bystander the injection knocked out. A bystander's finding span is in the
                 // INJECTED source's coordinates, so map it back across the splice to the seed —
                 // that seed offset is where the victim comment actually lived, and is what the
                 // shape / snippet / by-node must key on (not the perturbation site).
                 let victim_start = f.span.start as usize;
-                let injected = victim_start == offset;
+                let injected = victim_start == offset + payload.comment_start();
                 let attribution_offset = if injected {
                     offset
                 } else {

@@ -275,7 +275,7 @@ impl<'a> Printer<'a> {
                         // Build intersection with proper indentation for type annotation context:
                         // `: FirstType &` stays on the same line, continuation types are indented
                         // Extract comments between `:` and the intersection first
-                        self.build_intersection_type_annotation_doc(i, colon_end)
+                        self.build_intersection_type_annotation_doc(i, colon_end, type_start)
                     }
                     _ => self.build_simple_type_annotation_doc(
                         colon_end,
@@ -871,7 +871,7 @@ impl<'a> Printer<'a> {
 
         // Handle Intersection types - first member hugs `:`, continuations indented.
         if let TSType::Intersection(i) = value_type {
-            return self.build_intersection_type_annotation_doc(i, colon_end);
+            return self.build_intersection_type_annotation_doc(i, colon_end, value_type_start);
         }
 
         // Fall-through: reached on every simple annotation (`: string`, `: Foo`,
@@ -909,10 +909,15 @@ impl<'a> Printer<'a> {
     /// Line comments between members are delegated to `build_intersection_type_doc`
     /// (which owns the multiline-with-comments layout) — the continuation loop here
     /// has no line-comment handling and would otherwise drop them.
+    ///
+    /// `type_start` is the far end of the `:`→type gap, the caller's own window. It is past the
+    /// intersection's start where the caller claimed the run in the first member's stripped
+    /// shell (`: (⏎/* c */⏎A) & B`), which that shell then leaves to this gap.
     fn build_intersection_type_annotation_doc(
         &self,
         intersection: &ast::TSIntersectionType,
         colon_end: u32,
+        type_start: u32,
     ) -> DocId {
         let d = self.d();
         if intersection.types.is_empty() {
@@ -966,15 +971,13 @@ impl<'a> Printer<'a> {
         // continuations indent, exactly like the type-alias RHS — huggable boundaries,
         // the expanding-first hug, and block + line comments are all handled uniformly
         // there (a single source of truth; the bare and annotation contexts can't drift).
-        // Emit only the comment between `:` and the intersection's span start. A leading
-        // block comment INSIDE the intersection (`: & /* c */ A`, where the span starts at
-        // the leading `&`) is emitted by the bare printer, so bounding at `types[0]` here
-        // would double-emit it.
+        // Emit only the comment in the caller's own gap. A leading block comment INSIDE the
+        // intersection (`: & /* c */ A`, where the span starts at the leading `&`) is
+        // emitted by the bare printer, so bounding at `types[0]` here would double-emit it.
         let mut parts: DocBuf = smallvec![d.text(": ")];
-        if let Some(comments_doc) = self.build_inline_comments_between_doc_trailing_space_opt(
-            colon_end,
-            intersection.span.start,
-        ) {
+        if let Some(comments_doc) =
+            self.build_inline_comments_between_doc_trailing_space_opt(colon_end, type_start)
+        {
             parts.push(comments_doc);
         }
         parts.push(self.intersection_hanging_with_indent(intersection));

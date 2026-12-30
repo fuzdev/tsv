@@ -2,7 +2,7 @@
 	"css": null,
 	"js": [],
 	"start": 0,
-	"end": 609,
+	"end": 741,
 	"type": "Root",
 	"fragment": {
 		"type": "Fragment",
@@ -75,17 +75,29 @@
 			"value": " c ",
 			"start": 578,
 			"end": 585
+		},
+		{
+			"type": "Line",
+			"value": " an own-line block comment ahead of the trailing object keeps its own line",
+			"start": 601,
+			"end": 677
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 702,
+			"end": 709
 		}
 	],
 	"instance": {
 		"type": "Script",
 		"start": 0,
-		"end": 608,
+		"end": 740,
 		"context": "default",
 		"content": {
 			"type": "Program",
 			"start": 18,
-			"end": 599,
+			"end": 731,
 			"body": [
 				{
 					"type": "TSTypeAliasDeclaration",
@@ -681,6 +693,109 @@
 							"value": " the same shell as an optional tuple element",
 							"start": 514,
 							"end": 560
+						}
+					]
+				},
+				{
+					"type": "TSTypeAliasDeclaration",
+					"start": 679,
+					"end": 730,
+					"id": {
+						"type": "Identifier",
+						"start": 684,
+						"end": 686,
+						"name": "A7"
+					},
+					"typeAnnotation": {
+						"type": "TSUnionType",
+						"start": 691,
+						"end": 729,
+						"types": [
+							{
+								"type": "TSParenthesizedType",
+								"start": 693,
+								"end": 723,
+								"typeAnnotation": {
+									"type": "TSIntersectionType",
+									"start": 694,
+									"end": 722,
+									"types": [
+										{
+											"type": "TSTypeReference",
+											"start": 694,
+											"end": 695,
+											"typeName": {
+												"type": "Identifier",
+												"start": 694,
+												"end": 695,
+												"name": "a"
+											}
+										},
+										{
+											"type": "TSTypeLiteral",
+											"start": 714,
+											"end": 722,
+											"members": [
+												{
+													"type": "TSPropertySignature",
+													"start": 716,
+													"end": 720,
+													"computed": false,
+													"key": {
+														"type": "Identifier",
+														"start": 716,
+														"end": 717,
+														"name": "x"
+													},
+													"typeAnnotation": {
+														"type": "TSTypeAnnotation",
+														"start": 717,
+														"end": 720,
+														"typeAnnotation": {
+															"type": "TSTypeReference",
+															"start": 719,
+															"end": 720,
+															"typeName": {
+																"type": "Identifier",
+																"start": 719,
+																"end": 720,
+																"name": "X"
+															}
+														}
+													}
+												}
+											],
+											"leadingComments": [
+												{
+													"type": "Block",
+													"value": " c ",
+													"start": 702,
+													"end": 709
+												}
+											]
+										}
+									]
+								}
+							},
+							{
+								"type": "TSTypeReference",
+								"start": 728,
+								"end": 729,
+								"typeName": {
+									"type": "Identifier",
+									"start": 728,
+									"end": 729,
+									"name": "c"
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " an own-line block comment ahead of the trailing object keeps its own line",
+							"start": 601,
+							"end": 677
 						}
 					]
 				}

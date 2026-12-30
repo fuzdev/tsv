@@ -16,4 +16,11 @@
 
 	// Already parenthesized (preserved)
 	type Y = A | (B & C);
+
+	// Object literal last
+	type Z = A | (B & { c: C });
+
+	// Intersection in a parameter and in a constraint
+	function f(p: A & B) {}
+	type G<P extends A & B> = P;
 </script>

@@ -290,19 +290,28 @@ impl<'a> Printer<'a> {
         // comment-free shell the grammar made it wear) is substituted by its member
         // there, so building the original would print the head run this gap just
         // printed a second time. The required pair is re-added around the member
-        // exactly as around any bare operand.
-        let operand_doc = self.with_claimed_shell_leading_run(hang.claimed_shell, || {
-            if let Some(union_doc) = self.build_expanded_parenthesized_union_opt(operand_hang_type)
-            {
-                union_doc
-            } else if needs_parens {
-                self.build_required_paren_operand_doc(operand_hang_type, |operand| {
-                    d.concat(&[d.text("("), operand, d.text(")")])
-                })
-            } else {
-                self.build_type_doc(operand_hang_type)
-            }
-        });
+        // exactly as around any bare operand. A shell stripped for a single-line block on
+        // its own line (`keyof (⏎/* c */⏎A /* t */)`) comes this way too, so its trailing
+        // comments are lifted here as they are in the hang above.
+        let operand_doc = self.with_stripped_shell_value(
+            hang.claimed_shell,
+            operand_type,
+            operand_hang_type,
+            TrailingBlock::Inline,
+            || {
+                if let Some(union_doc) =
+                    self.build_expanded_parenthesized_union_opt(operand_hang_type)
+                {
+                    union_doc
+                } else if needs_parens {
+                    self.build_required_paren_operand_doc(operand_hang_type, |operand| {
+                        d.concat(&[d.text("("), operand, d.text(")")])
+                    })
+                } else {
+                    self.build_type_doc(operand_hang_type)
+                }
+            },
+        );
         parts.push(operand_doc);
         d.concat(&parts)
     }

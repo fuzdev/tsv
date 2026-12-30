@@ -14,4 +14,11 @@
 
 	// the same shell as an optional tuple element
 	type A6 = [(a & /* c */ { x: X })?];
+
+	// an own-line block comment ahead of the trailing object keeps its own line
+	type A7 =
+		| (a &
+				/* c */
+				{ x: X })
+		| c;
 </script>

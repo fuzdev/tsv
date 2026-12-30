@@ -839,6 +839,10 @@ impl<'a> Printer<'a> {
         // line it ends, and that break belongs to the enclosing union (which must expand
         // for the comment to keep its line), not to the object, which stays free to
         // print flat.
+        //
+        // The window ends at the author's own `)`. Where the pair is the printer's
+        // (`c | a & ({ x: X } /* c */)`), it ends with the intersection: the object's own
+        // redundant shell strips, and its trailing run has no other emitter.
         // A `//` runs to end-of-line, so the `)` has to leave that line — inline it
         // would be swallowed. Matches the union sibling's expanded shell, which
         // likewise drops its `)` to its own line. The `align(2)` lands it under the
@@ -852,9 +856,9 @@ impl<'a> Printer<'a> {
         // shell is RETAINED, so its doc regenerates identically on the reparse —
         // `flush_break` is only for stripped shells.
         let mut tail: DocBuf = DocBuf::new();
-        let broke = paren.is_some_and(|p| {
-            self.push_trailing_comments_in_range(&mut tail, trailing_obj.span.end, p.span.end - 1)
-        });
+        let tail_end = paren.map_or(intersection.span.end, |p| p.span.end - 1);
+        let broke =
+            self.push_trailing_comments_in_range(&mut tail, trailing_obj.span.end, tail_end);
         if broke {
             tail.push(d.hardline());
             tail.push(d.text(")"));

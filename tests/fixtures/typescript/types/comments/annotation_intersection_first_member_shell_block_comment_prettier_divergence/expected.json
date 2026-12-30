@@ -1,0 +1,702 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 630,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a block comment on its own line in the parens around the first member of an",
+			"start": 20,
+			"end": 98
+		},
+		{
+			"type": "Line",
+			"value": " intersection: the parens go, and the comment keeps its place after the `:`",
+			"start": 100,
+			"end": 177
+		},
+		{
+			"type": "Line",
+			"value": " a parameter",
+			"start": 180,
+			"end": 194
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 210,
+			"end": 217
+		},
+		{
+			"type": "Line",
+			"value": " a rest parameter",
+			"start": 230,
+			"end": 249
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 268,
+			"end": 275
+		},
+		{
+			"type": "Line",
+			"value": " a destructured parameter",
+			"start": 288,
+			"end": 315
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 335,
+			"end": 342
+		},
+		{
+			"type": "Line",
+			"value": " an index signature",
+			"start": 355,
+			"end": 376
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 407,
+			"end": 414
+		},
+		{
+			"type": "Line",
+			"value": " a comment ahead of the shell is in the same gap",
+			"start": 427,
+			"end": 477
+		},
+		{
+			"type": "Block",
+			"value": " b ",
+			"start": 493,
+			"end": 500
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 501,
+			"end": 508
+		},
+		{
+			"type": "Line",
+			"value": " the shell is around the first member's object type",
+			"start": 521,
+			"end": 574
+		},
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 590,
+			"end": 597
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 629,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 620,
+			"body": [
+				{
+					"type": "FunctionDeclaration",
+					"start": 196,
+					"end": 227,
+					"id": {
+						"type": "Identifier",
+						"start": 205,
+						"end": 206,
+						"name": "f"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 207,
+							"end": 223,
+							"name": "p",
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 208,
+								"end": 223,
+								"typeAnnotation": {
+									"type": "TSIntersectionType",
+									"start": 218,
+									"end": 223,
+									"types": [
+										{
+											"type": "TSTypeReference",
+											"start": 218,
+											"end": 219,
+											"typeName": {
+												"type": "Identifier",
+												"start": 218,
+												"end": 219,
+												"name": "A"
+											}
+										},
+										{
+											"type": "TSTypeReference",
+											"start": 222,
+											"end": 223,
+											"typeName": {
+												"type": "Identifier",
+												"start": 222,
+												"end": 223,
+												"name": "B"
+											}
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 210,
+											"end": 217
+										}
+									]
+								}
+							}
+						}
+					],
+					"body": {
+						"type": "BlockStatement",
+						"start": 225,
+						"end": 227,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a block comment on its own line in the parens around the first member of an",
+							"start": 20,
+							"end": 98
+						},
+						{
+							"type": "Line",
+							"value": " intersection: the parens go, and the comment keeps its place after the `:`",
+							"start": 100,
+							"end": 177
+						},
+						{
+							"type": "Line",
+							"value": " a parameter",
+							"start": 180,
+							"end": 194
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 251,
+					"end": 285,
+					"id": {
+						"type": "Identifier",
+						"start": 260,
+						"end": 261,
+						"name": "g"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "RestElement",
+							"start": 262,
+							"end": 281,
+							"argument": {
+								"type": "Identifier",
+								"start": 265,
+								"end": 266,
+								"name": "p"
+							},
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 266,
+								"end": 281,
+								"typeAnnotation": {
+									"type": "TSIntersectionType",
+									"start": 276,
+									"end": 281,
+									"types": [
+										{
+											"type": "TSTypeReference",
+											"start": 276,
+											"end": 277,
+											"typeName": {
+												"type": "Identifier",
+												"start": 276,
+												"end": 277,
+												"name": "A"
+											}
+										},
+										{
+											"type": "TSTypeReference",
+											"start": 280,
+											"end": 281,
+											"typeName": {
+												"type": "Identifier",
+												"start": 280,
+												"end": 281,
+												"name": "B"
+											}
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 268,
+											"end": 275
+										}
+									]
+								}
+							}
+						}
+					],
+					"body": {
+						"type": "BlockStatement",
+						"start": 283,
+						"end": 285,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a rest parameter",
+							"start": 230,
+							"end": 249
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 317,
+					"end": 352,
+					"id": {
+						"type": "Identifier",
+						"start": 326,
+						"end": 327,
+						"name": "h"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "ObjectPattern",
+							"start": 328,
+							"end": 348,
+							"properties": [
+								{
+									"type": "Property",
+									"start": 330,
+									"end": 331,
+									"method": false,
+									"shorthand": true,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 330,
+										"end": 331,
+										"name": "a"
+									},
+									"value": {
+										"type": "Identifier",
+										"start": 330,
+										"end": 331,
+										"name": "a"
+									},
+									"kind": "init"
+								}
+							],
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 333,
+								"end": 348,
+								"typeAnnotation": {
+									"type": "TSIntersectionType",
+									"start": 343,
+									"end": 348,
+									"types": [
+										{
+											"type": "TSTypeReference",
+											"start": 343,
+											"end": 344,
+											"typeName": {
+												"type": "Identifier",
+												"start": 343,
+												"end": 344,
+												"name": "A"
+											}
+										},
+										{
+											"type": "TSTypeReference",
+											"start": 347,
+											"end": 348,
+											"typeName": {
+												"type": "Identifier",
+												"start": 347,
+												"end": 348,
+												"name": "B"
+											}
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 335,
+											"end": 342
+										}
+									]
+								}
+							}
+						}
+					],
+					"body": {
+						"type": "BlockStatement",
+						"start": 350,
+						"end": 352,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a destructured parameter",
+							"start": 288,
+							"end": 315
+						}
+					]
+				},
+				{
+					"type": "TSInterfaceDeclaration",
+					"start": 378,
+					"end": 424,
+					"id": {
+						"type": "Identifier",
+						"start": 388,
+						"end": 389,
+						"name": "I"
+					},
+					"body": {
+						"type": "TSInterfaceBody",
+						"start": 390,
+						"end": 424,
+						"body": [
+							{
+								"type": "TSIndexSignature",
+								"start": 394,
+								"end": 421,
+								"parameters": [
+									{
+										"type": "Identifier",
+										"start": 395,
+										"end": 404,
+										"name": "k",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 396,
+											"end": 404,
+											"typeAnnotation": {
+												"type": "TSStringKeyword",
+												"start": 398,
+												"end": 404
+											}
+										}
+									}
+								],
+								"typeAnnotation": {
+									"type": "TSTypeAnnotation",
+									"start": 405,
+									"end": 420,
+									"typeAnnotation": {
+										"type": "TSIntersectionType",
+										"start": 415,
+										"end": 420,
+										"types": [
+											{
+												"type": "TSTypeReference",
+												"start": 415,
+												"end": 416,
+												"typeName": {
+													"type": "Identifier",
+													"start": 415,
+													"end": 416,
+													"name": "A"
+												}
+											},
+											{
+												"type": "TSTypeReference",
+												"start": 419,
+												"end": 420,
+												"typeName": {
+													"type": "Identifier",
+													"start": 419,
+													"end": 420,
+													"name": "B"
+												}
+											}
+										],
+										"leadingComments": [
+											{
+												"type": "Block",
+												"value": " c ",
+												"start": 407,
+												"end": 414
+											}
+										]
+									}
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " an index signature",
+							"start": 355,
+							"end": 376
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 479,
+					"end": 518,
+					"id": {
+						"type": "Identifier",
+						"start": 488,
+						"end": 489,
+						"name": "j"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 490,
+							"end": 514,
+							"name": "p",
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 491,
+								"end": 514,
+								"typeAnnotation": {
+									"type": "TSIntersectionType",
+									"start": 509,
+									"end": 514,
+									"types": [
+										{
+											"type": "TSTypeReference",
+											"start": 509,
+											"end": 510,
+											"typeName": {
+												"type": "Identifier",
+												"start": 509,
+												"end": 510,
+												"name": "A"
+											}
+										},
+										{
+											"type": "TSTypeReference",
+											"start": 513,
+											"end": 514,
+											"typeName": {
+												"type": "Identifier",
+												"start": 513,
+												"end": 514,
+												"name": "B"
+											}
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " b ",
+											"start": 493,
+											"end": 500
+										},
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 501,
+											"end": 508
+										}
+									]
+								}
+							}
+						}
+					],
+					"body": {
+						"type": "BlockStatement",
+						"start": 516,
+						"end": 518,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a comment ahead of the shell is in the same gap",
+							"start": 427,
+							"end": 477
+						}
+					]
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 576,
+					"end": 619,
+					"id": {
+						"type": "Identifier",
+						"start": 585,
+						"end": 586,
+						"name": "k"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [
+						{
+							"type": "Identifier",
+							"start": 587,
+							"end": 615,
+							"name": "p",
+							"typeAnnotation": {
+								"type": "TSTypeAnnotation",
+								"start": 588,
+								"end": 615,
+								"typeAnnotation": {
+									"type": "TSIntersectionType",
+									"start": 598,
+									"end": 615,
+									"types": [
+										{
+											"type": "TSIndexedAccessType",
+											"start": 598,
+											"end": 611,
+											"objectType": {
+												"type": "TSTypeLiteral",
+												"start": 598,
+												"end": 606,
+												"members": [
+													{
+														"type": "TSPropertySignature",
+														"start": 600,
+														"end": 604,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 600,
+															"end": 601,
+															"name": "x"
+														},
+														"typeAnnotation": {
+															"type": "TSTypeAnnotation",
+															"start": 601,
+															"end": 604,
+															"typeAnnotation": {
+																"type": "TSTypeReference",
+																"start": 603,
+																"end": 604,
+																"typeName": {
+																	"type": "Identifier",
+																	"start": 603,
+																	"end": 604,
+																	"name": "X"
+																}
+															}
+														}
+													}
+												]
+											},
+											"indexType": {
+												"type": "TSLiteralType",
+												"start": 607,
+												"end": 610,
+												"literal": {
+													"type": "Literal",
+													"start": 607,
+													"end": 610,
+													"value": "x",
+													"raw": "'x'"
+												}
+											}
+										},
+										{
+											"type": "TSTypeReference",
+											"start": 614,
+											"end": 615,
+											"typeName": {
+												"type": "Identifier",
+												"start": 614,
+												"end": 615,
+												"name": "B"
+											}
+										}
+									],
+									"leadingComments": [
+										{
+											"type": "Block",
+											"value": " c ",
+											"start": 590,
+											"end": 597
+										}
+									]
+								}
+							}
+						}
+					],
+					"body": {
+						"type": "BlockStatement",
+						"start": 617,
+						"end": 619,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " the shell is around the first member's object type",
+							"start": 521,
+							"end": 574
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

@@ -662,8 +662,18 @@ impl<'a> Printer<'a> {
             // gluing the run and hugging behind it (`union_hug_gap_block_comment_keyword`).
             // Asked ahead of the inline-block arm, whose glue is the wrong answer for
             // exactly that run; a union the seam still hugs falls through to it.
+            //
+            // Both arms below are reached through a stripped shell too, for a single-line
+            // block on its own line (`extends (⏎/* c */⏎A /* t */)`), so both owe it the same
+            // two things the hang above does: the shell's trailing comments, and its leading
+            // run silenced where this gap claimed it (`extends (⏎/* c */⏎A)[]`).
             if let Some(hanging) = self.build_union_hanging_indent_doc(keyword_end, value_type) {
-                parts.push(hanging);
+                parts.push(self.with_stripped_paren_trailing(
+                    hanging,
+                    head.child,
+                    value_type,
+                    TrailingBlock::Inline,
+                ));
                 return;
             }
             if let Some(comments) = self.build_comments_between_filtered_opt(
@@ -675,7 +685,13 @@ impl<'a> Printer<'a> {
                 parts.push(comments);
                 // Block comment present: keep the value inline after it.
                 parts.push(d.text(" "));
-                parts.push(self.build_type_doc(value_type));
+                parts.push(self.with_stripped_shell_value(
+                    head.claimed_shell,
+                    head.child,
+                    value_type,
+                    TrailingBlock::Inline,
+                    || self.build_type_doc(value_type),
+                ));
                 return;
             }
         }
