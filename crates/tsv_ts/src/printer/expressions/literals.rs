@@ -318,7 +318,12 @@ impl<'a> Printer<'a> {
     /// canonical float) and allocating only when normalization rewrites it.
     /// Mirrors [`Self::build_string_literal_doc`].
     pub(in crate::printer) fn build_number_literal_doc(&self, lit: &ast::Literal) -> DocId {
+        // Digits alone are canonical already, and most numeric literals are nothing else.
         let raw = lit.span.text(self.source);
+        if raw.bytes().all(|b| b.is_ascii_digit()) {
+            debug_assert_eq!(normalize_number_literal(raw), raw);
+            return self.verbatim_literal_doc(lit.span, true);
+        }
         match normalize_number_literal(raw) {
             // ⭐ A numeric literal is plain ASCII **by grammar**, so the verbatim arm
             // never measures: `NumericLiteral` admits digits, `.`, `_`, `e`/`E`, the
