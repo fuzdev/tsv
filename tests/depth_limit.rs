@@ -133,8 +133,7 @@ fn parse(lang: Lang, source: &str) -> Result<(), String> {
 fn wire_counts(lang: Lang, source: &str) -> WireCounts {
     let wire = match lang {
         Lang::Ts => tsv_ts::__private::convert_ast_json_bytes(
-            &tsv_ts::__private::parse_preserve_parens(source, tsv_ts::__private::Dialect::Ts)
-                .expect("parses"),
+            &tsv_ts::__private::parse_preserve_parens(source, tsv_ts::Dialect::Ts).expect("parses"),
             source,
         ),
         Lang::Css => tsv_css::__private::convert_ast_json_bytes(

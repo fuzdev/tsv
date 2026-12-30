@@ -63,7 +63,7 @@ use serde_json::Value;
 
 use crate::format_source::{format_source, seed_reading};
 use tsv_lang::source_scan::{TriviaProfile, skip_trivia};
-use tsv_ts::__private::Dialect;
+use tsv_ts::Dialect;
 
 use crate::audit::properties::Utf16ToByte;
 use crate::audit::vacuity::check_graded_nonzero;

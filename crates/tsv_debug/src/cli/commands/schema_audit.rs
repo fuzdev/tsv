@@ -1349,15 +1349,14 @@ impl SchemaAuditCommand {
                     // acorn-typescript. The writer emits one module shape, so this decides only
                     // the TypeScript-only fields' `vanilla_acorn` claims.
                     let vanilla = matches!(&parsed, ParsedInput::Svelte(ast)
-                        if ast.root.dialect == tsv_ts::__private::Dialect::Js);
+                        if ast.root.dialect == tsv_ts::Dialect::Js);
                     let typescript_scripts = match &parsed {
                         ParsedInput::Svelte(ast) => {
                             let root = &ast.root;
                             [("instance", &root.instance), ("module", &root.module)].map(
                                 |(key, script)| {
                                     let script = script.as_ref()?;
-                                    (script.content.dialect == tsv_ts::__private::Dialect::Ts)
-                                        .then_some(key)
+                                    (script.content.dialect == tsv_ts::Dialect::Ts).then_some(key)
                                 },
                             )
                         }

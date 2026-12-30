@@ -110,6 +110,29 @@
 //! from their typo. A module attempt the depth limit refused ([`ErrorKind::TooDeep`]) takes
 //! no retry: the limit is no verdict on the grammar.
 //!
+//! ## Dialects
+//!
+//! JS and TypeScript give some texts different meanings: `f(a<b, c>(d))` passes two
+//! comparisons in JS and is one generic call in TypeScript. The text can't say which it is,
+//! so the caller does, with a [`Dialect`] beside the goal: the `dialect` of [`FormatOptions`]
+//! and [`ImportsOptions`], and `JsonOptions::dialect`. An entry point given none reads
+//! TypeScript, and [`Dialect::from_extension`] reads it off a path.
+//!
+//! ```
+//! # fn main() -> tsv_ts::Result<()> {
+//! use tsv_ts::{Dialect, FormatOptions, format, format_with};
+//!
+//! let js = FormatOptions::new().dialect(Dialect::Js);
+//! assert_eq!(format_with("f(a<b, c>(d))", js)?, "f(a < b, c > d);\n");
+//! assert_eq!(format("f(a<b, c>(d))")?, "f(a<b, c>(d));\n");
+//! # Ok(())
+//! # }
+//! ```
+//!
+//! [`Dialect::Js`] is no check that a source is JS: type annotations and most other TypeScript
+//! are still accepted, and formatted as TypeScript formats them. The type strip takes no
+//! dialect, since it reads TypeScript.
+//!
 //! ## Memory
 //!
 //! The free functions — [`format()`], [`format_with`], [`strip()`], [`strip_with`],
@@ -182,7 +205,7 @@ mod parser;
 mod printer;
 mod strip;
 
-use __private::{Dialect, PrinterInputs, Reading, format_folded_in, parse_folded_into};
+use __private::{PrinterInputs, Reading, format_folded_in, parse_folded_into};
 use ast::{AstStores, AstView, ParsedTsRef, Program};
 use tsv_lang::doc::arena::{DocArena, DocId, OneShotDocArena, with_one_shot_doc_arena};
 use tsv_lang::is_format_ignore_directive;
@@ -201,6 +224,7 @@ use tsv_lang::{LeadingBom, LineRule, WireCoordinates};
 #[doc = include_str!("../README.md")]
 struct ReadmeDoctests;
 
+pub use dialect::{Dialect, ParseDialectError};
 pub use formatter::Formatter;
 pub use goal::{Goal, ParseGoalError};
 pub use imports::{
@@ -304,7 +328,7 @@ pub fn format(source: &str) -> Result<String> {
 /// How [`format_with`] and [`Formatter::format_with`] parse.
 ///
 /// The default is [`format()`]'s: no goal named, so `Module`, retried at `Script` only if
-/// that fails ([Goals](crate#goals)).
+/// that fails ([Goals](crate#goals)), and TypeScript ([Dialects](crate#dialects)).
 ///
 /// ```
 /// # fn main() -> tsv_ts::Result<()> {
@@ -322,7 +346,7 @@ pub struct FormatOptions {
 }
 
 impl FormatOptions {
-    /// The default options: no goal named.
+    /// The default options: no goal named, and [`Dialect::Ts`].
     #[must_use]
     pub const fn new() -> Self {
         Self {
@@ -340,9 +364,20 @@ impl FormatOptions {
         self
     }
 
-    /// The language the source is read in. Hidden: plumbing for the sibling crates.
-    /// Default: TypeScript.
-    #[doc(hidden)]
+    /// Read the source in `dialect`, in both attempts of the fallback too. Default
+    /// [`Dialect::Ts`] ([Dialects](crate#dialects)).
+    ///
+    /// ```
+    /// # fn main() -> tsv_ts::Result<()> {
+    /// use tsv_ts::{Dialect, FormatOptions, format, format_with};
+    ///
+    /// let source = "f(a<b, c>(d))";
+    /// let js = FormatOptions::new().dialect(Dialect::Js);
+    /// assert_eq!(format_with(source, js)?, "f(a < b, c > d);\n");
+    /// assert_eq!(format(source)?, "f(a<b, c>(d));\n");
+    /// # Ok(())
+    /// # }
+    /// ```
     #[must_use]
     pub const fn dialect(mut self, dialect: Dialect) -> Self {
         self.reading.dialect = dialect;
@@ -350,7 +385,7 @@ impl FormatOptions {
     }
 }
 
-/// [`format()`] under `options`: the goal it parses at.
+/// [`format()`] under `options`: the goal it parses at, and the language it reads.
 ///
 /// ```
 /// # fn main() -> tsv_ts::Result<()> {
@@ -471,8 +506,8 @@ fn format_program_in(
 
 /// How [`parse_to_json_with`] parses and what its wire carries.
 ///
-/// The default is [`parse_to_json`]'s: [`Goal::Module`], the span-only wire. The example's
-/// `locations` requires the `locations` feature.
+/// The default is [`parse_to_json`]'s: [`Goal::Module`], [`Dialect::Ts`], the span-only wire.
+/// The example's `locations` requires the `locations` feature.
 ///
 /// ```
 /// # fn main() -> tsv_ts::Result<()> {
@@ -500,7 +535,7 @@ pub struct JsonOptions {
 
 #[cfg(feature = "json")]
 impl JsonOptions {
-    /// The default options: [`Goal::Module`], the span-only wire.
+    /// The default options: [`Goal::Module`], [`Dialect::Ts`], the span-only wire.
     #[must_use]
     pub const fn new() -> Self {
         Self {
@@ -519,9 +554,8 @@ impl JsonOptions {
         self
     }
 
-    /// The language the source is read in. Hidden: plumbing for the sibling crates.
-    /// Default: TypeScript.
-    #[doc(hidden)]
+    /// Read the source in `dialect`. Default [`Dialect::Ts`]
+    /// ([Dialects](crate#dialects)).
     #[must_use]
     pub const fn dialect(mut self, dialect: Dialect) -> Self {
         self.dialect = dialect;
@@ -582,8 +616,8 @@ pub fn parse_to_json(source: &str) -> Result<String> {
     parse_to_json_with(source, JsonOptions::new())
 }
 
-/// [`parse_to_json`] under `options`: the goal it parses at (exact, no retry) and whether
-/// the wire carries `loc`.
+/// [`parse_to_json`] under `options`: the goal it parses at (exact, no retry), the language it
+/// reads, and whether the wire carries `loc`.
 ///
 /// ```
 /// # fn main() -> tsv_ts::Result<()> {

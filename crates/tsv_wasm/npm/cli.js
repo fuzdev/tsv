@@ -39,7 +39,7 @@
  * `strip` - 0 stripped, 1 refused, 2 a parse or usage error.
  * A malformed command line (argh's own refusals, `--version` beside a subcommand) exits 2
  * for every command, as every command's post-parse usage/validation errors (an invalid
- * `--source-type`, conflicting inputs) and read errors do.
+ * `--source-type` or `--dialect`, conflicting inputs) and read errors do.
  */
 
 import { Buffer } from 'node:buffer';
@@ -306,7 +306,7 @@ Exit codes:
 
 const FORMAT_HELP = `Usage: tsv format <paths...> [--check | --list] [--jobs <n>]
        tsv format (--content <s> | --stdin) --parser <p> [--source-type <t>]
-                  [--check]
+                  [--dialect <d>] [--check]
 
 Format source code in place (near-Prettier output).
 
@@ -334,6 +334,10 @@ Options:
                     module, retried as a script if that fails (a .mjs/.mts
                     path is a module by name). --content/--stdin only; an
                     error with svelte/css
+  --dialect <d>     language to read the text in: js | ts (default: ts). js is
+                    no check: type annotations are still accepted.
+                    --content/--stdin only, paths use the extension; an error
+                    with svelte/css
   --check           check instead of writing/printing: exit 1 if any input
                     would change
   --list            list the discovered in-scope files (one per line) without
@@ -345,10 +349,10 @@ Options:
 Exit codes: 0 clean, 1 would change (--check), 2 errors.
 `;
 
-const PARSE_HELP = `Usage: tsv parse <file> [--parser <p>] [--source-type <t>] [--pretty]
-                 [--locations]
-       tsv parse (--content <s> | --stdin) --parser <p> [--source-type <t>]
+const PARSE_HELP = `Usage: tsv parse <file> [--parser <p>] [--source-type <t>] [--dialect <d>]
                  [--pretty] [--locations]
+       tsv parse (--content <s> | --stdin) --parser <p> [--source-type <t>]
+                 [--dialect <d>] [--pretty] [--locations]
 
 Parse source code into AST JSON, printed to stdout. One input: a file,
 --content, or --stdin. A file's parser is picked from its extension unless
@@ -367,6 +371,10 @@ Options:
                     and a top-level for await are errors; the script is sloppy
                     unless a "use strict" directive prologue says otherwise. An
                     error with svelte/css
+  --dialect <d>     language to read the source in: js | ts. Unset: a file's
+                    is its extension's (.js/.mjs/.cjs js, else ts), and
+                    --content/--stdin are ts. js is no check: type annotations
+                    are still accepted. An error with svelte/css
   --pretty          pretty-print JSON output
   --locations       emit per-node loc (line/column) beside the start/end
                     offsets (svelte also name_loc). The default wire is
@@ -418,6 +426,7 @@ const FORMAT_ARGS = {
 		'--stdin': { switch: true },
 		'--parser': { parse: parser_type_from_str },
 		'--source-type': {},
+		'--dialect': {},
 		'--check': { switch: true },
 		'--list': { switch: true },
 		'--jobs': { parse: usize_from_str }
@@ -433,6 +442,7 @@ const PARSE_ARGS = {
 		'--stdin': { switch: true },
 		'--parser': { parse: parser_type_from_str },
 		'--source-type': {},
+		'--dialect': {},
 		'--locations': { switch: true }
 	},
 	positionals: 1,
@@ -654,18 +664,35 @@ function resolve_source_type(source_type) {
 	process.exit(2);
 }
 
-/** Refuse a `--source-type` on a language that has no goal axis, exit 2:
- * the native CLI's `check_source_type_language`, word for word. Svelte hard-wires
- * `Module` and css has no goal, so a caller naming one there asked for something
+/** Validate a `--dialect` value, or exit 2, as `resolve_source_type` does its own: the
+ * native `parse_dialect_arg`. Absent -> `undefined`, which leaves the choice to a file's
+ * extension, and to TypeScript where no file is named. */
+function resolve_dialect(dialect) {
+	if (dialect === undefined || dialect === 'js' || dialect === 'ts') return dialect;
+	eprint(`Error: invalid --dialect '${dialect}' (expected 'js' or 'ts')\n`);
+	process.exit(2);
+}
+
+/** Refuse a `--source-type` or a `--dialect` on a language that has neither axis, exit 2:
+ * the native CLI's `check_flags_language`, word for word. Svelte hard-wires `Module` and
+ * takes its scripts' language from their `lang`, and css has no goal and no dialect, so a
+ * caller naming one there asked for something
  * that cannot be honored and must be told; every binding takes that stance
  * (the npm facade's options reader throws on a set key), so this bin is not the one
  * surface that drops the flag silently. Called once the parser is resolved and
- * before the parse/format call, so `source_type` is thereafter `undefined` on
- * every goalless language and one options bag still serves whichever engine. */
-function refuse_source_type_language(parser, source_type) {
-	if (source_type !== undefined && parser !== 'typescript') {
+ * before the parse/format call, so both are thereafter `undefined` on
+ * every other language and one options bag still serves whichever engine. */
+function refuse_flags_language(parser, source_type, dialect) {
+	if (parser === 'typescript') return;
+	if (source_type !== undefined) {
 		eprint(
 			`Error: --source-type is only supported for typescript (the ${parser} parser has no source type)\n`
+		);
+		process.exit(2);
+	}
+	if (dialect !== undefined) {
+		eprint(
+			`Error: --dialect is only supported for typescript (the ${parser} parser takes no dialect)\n`
 		);
 		process.exit(2);
 	}
@@ -769,7 +796,7 @@ function source_type_from_extension(path) {
 }
 
 /** The dialect a path's own EXTENSION settles, restated by hand from the native
- * `tsv_ts::__private::Dialect::from_extension`: JS for `.js`, `.mjs` and `.cjs`, so for
+ * `tsv_ts::Dialect::from_extension`: JS for `.js`, `.mjs` and `.cjs`, so for
  * `.svelte.js` too, and TypeScript for any other. */
 function dialect_from_extension(path) {
 	return JS_EXTENSIONS.some((ext) => has_extension_ignoring_case(path, ext)) ? 'js' : 'ts';
@@ -809,22 +836,23 @@ function format_single(values) {
 			'Error: --list applies to file paths; --content/--stdin format a single input'
 		);
 	}
-	// --source-type is content/stdin-only and TypeScript-only; a bad value is a
-	// usage error (exit 2). Checked AFTER the --jobs/--list refusals, in the
+	// --source-type and --dialect are content/stdin-only and TypeScript-only; a bad value
+	// is a usage error (exit 2). Checked AFTER the --jobs/--list refusals, in the
 	// native CLI's order, so a doubly-bad invocation names the same error on both
-	// bins. Path mode rejects --source-type in format_paths.
+	// bins. Path mode rejects both in format_paths.
 	const source_type = resolve_source_type(values.source_type);
+	const dialect = resolve_dialect(values.dialect);
 	const flag = values.content !== undefined ? '--content' : '--stdin';
 	if (values.parser === undefined) {
 		exit_with_error(2, `Error: ${flag} requires --parser <svelte|typescript|css>`);
 	}
-	refuse_source_type_language(values.parser, source_type);
+	refuse_flags_language(values.parser, source_type, dialect);
 	const input = values.content !== undefined ? values.content : read_stdin();
 	let result;
 	try {
-		// one bag, handed to whichever formatter - the refusal above leaves
-		// `source_type` undefined on the goalless languages, which reads as the default
-		result = FORMATTERS[values.parser](input, { sourceType: source_type });
+		// one bag, handed to whichever formatter - the refusal above leaves both
+		// undefined on Svelte and css, which reads as the default
+		result = FORMATTERS[values.parser](input, { sourceType: source_type, dialect });
 	} catch (error) {
 		exit_with_error(2, single_input_failure(error));
 	}
@@ -860,6 +888,13 @@ async function format_paths(values, positionals) {
 		exit_with_error(
 			2,
 			"Error: --source-type applies to --content/--stdin; a file path's goal is its extension's (.mjs/.mts a module, any other JS/TS extension the module grammar retried as a script)"
+		);
+	}
+	// The dialect likewise: a path's extension names it, file by file.
+	if (values.dialect !== undefined) {
+		exit_with_error(
+			2,
+			"Error: --dialect applies to --content/--stdin; a file path's language is its extension's (.js/.mjs/.cjs JS, any other JS/TS extension TypeScript)"
 		);
 	}
 	if (values.list && values.check) {
@@ -1597,16 +1632,18 @@ function run_format_worker() {
 function run_parse({ values, positionals }, PARSERS) {
 	refuse_conflicting_inputs(values, positionals);
 	const flag_parser = values.parser;
-	// --source-type is validated upfront (exit 2) like the native CLI; it only
-	// affects the TypeScript parser (svelte is always a module, css has no goal).
+	// --source-type and --dialect are validated upfront (exit 2) like the native CLI; they
+	// only affect the TypeScript parser.
 	const source_type = resolve_source_type(values.source_type);
-	// The parser is settled - and `--source-type` graded against it - before the input
+	const flag_dialect = resolve_dialect(values.dialect);
+	// The parser is settled - and both flags graded against it - before the input
 	// is read, whichever arm picks it, as the native `InputArgs::parser_type` orders it: a
 	// `--stdin` this turns away never waits on its writer, and a file arm's refusal does
 	// not turn on whether the file exists. One arm at most is named, conflicting inputs
 	// having been refused above.
 	let parser;
-	// a file's extension settles its dialect; `--content` and `--stdin` are TypeScript
+	// a file's extension settles its dialect unless `--dialect` names one; `--content` and
+	// `--stdin` with none are TypeScript
 	let dialect;
 	let path;
 	if (values.content !== undefined) {
@@ -1650,10 +1687,10 @@ function run_parse({ values, positionals }, PARSERS) {
 	} else {
 		exit_with_error(2, 'Error: No input provided. Use a file path, --content, or --stdin');
 	}
-	refuse_source_type_language(parser, source_type);
+	refuse_flags_language(parser, source_type, flag_dialect);
+	dialect = flag_dialect ?? dialect;
 
 	// the read, from the one arm named above (`InputArgs::read`)
-	// (`InputArgs::read`)
 	let input;
 	if (values.content !== undefined) {
 		input = values.content;

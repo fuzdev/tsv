@@ -122,7 +122,7 @@ const _: () = {
 #[cfg(test)]
 mod tests {
     use super::Formatter;
-    use crate::__private::Dialect;
+    use crate::Dialect;
     use crate::{FormatOptions, Goal, format, format_with};
 
     /// A reused formatter answers every call as the one-shot functions do, across a failed

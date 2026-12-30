@@ -13,8 +13,9 @@
  * train), and `pgo.ts byteid-ffi` over the plain and the profile-guided library, whose
  * records must be identical.
  *
- * The goal is the bench rows' own: none named, so a parse reads TypeScript at the module
- * goal and a format reads it module-then-script, as every surface's bare call does.
+ * The goal and the dialect are the bench rows' own: neither named, so every JS and TS file is
+ * read as TypeScript, by a parse at the module goal and by a format module-then-script, as
+ * every surface's bare call does.
  *
  * Usage: deno run --no-lock --allow-ffi --allow-read --allow-write --allow-env
  *          scripts/pgo/ffi_ops.ts --lib <library> --list <list file> --out <out.ndjson>

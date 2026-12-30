@@ -1,9 +1,9 @@
-//! The language a source is read in, `tsv_ts::__private::Dialect`: one text can be valid in JS
+//! The language a source is read in, `tsv_ts::Dialect`: one text can be valid in JS
 //! and in TypeScript and mean different things, so each public entry point that takes an
 //! options struct reads the text in the language the options name, both attempts of the
 //! module-then-script fallback included.
 
-use tsv_ts::__private::Dialect;
+use tsv_ts::Dialect;
 use tsv_ts::{
     ErrorKind, FormatOptions, Formatter, Goal, ImportsOptions, JsonOptions, format, format_with,
     parse_imports_with, parse_to_json, parse_to_json_with,

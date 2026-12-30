@@ -15,7 +15,7 @@ use crate::language::DocumentLanguage;
 /// The Svelte compiler's collapsible-whitespace class and a text's edge run, which
 /// `tsv_debug`'s audits read — the crate's own `whitespace` module.
 pub use crate::whitespace::{is_collapsible_ws_char, text_edge_ws};
-use tsv_ts::__private::Dialect;
+use tsv_ts::Dialect;
 use tsv_ts::ast::AstStores;
 
 /// Parse a document the format path folded (`tsv_lang::printing::normalize_carriage_returns`)

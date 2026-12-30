@@ -294,7 +294,7 @@ fn collect(
     // Document language gate (reused verbatim). On refusal, treat the document
     // as non-TS for the rest of the pass (conservative).
     let ts_document = match refuse_unhandled_script_language(root, sv, source) {
-        Ok(()) => root.dialect == tsv_ts::__private::Dialect::Ts,
+        Ok(()) => root.dialect == tsv_ts::Dialect::Ts,
         Err(err) => {
             push_unsupported(found, err);
             false

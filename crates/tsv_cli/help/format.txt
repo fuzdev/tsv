@@ -1,6 +1,6 @@
 Usage: tsv format <paths...> [--check | --list] [--jobs <n>]
        tsv format (--content <s> | --stdin) --parser <p> [--source-type <t>]
-                  [--check]
+                  [--dialect <d>] [--check]
 
 Format source code in place (near-Prettier output).
 
@@ -28,6 +28,10 @@ Options:
                     module, retried as a script if that fails (a .mjs/.mts
                     path is a module by name). --content/--stdin only; an
                     error with svelte/css
+  --dialect <d>     language to read the text in: js | ts (default: ts). js is
+                    no check: type annotations are still accepted.
+                    --content/--stdin only, paths use the extension; an error
+                    with svelte/css
   --check           check instead of writing/printing: exit 1 if any input
                     would change
   --list            list the discovered in-scope files (one per line) without

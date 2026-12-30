@@ -68,7 +68,9 @@ use tsv_binding::parse_internal;
 #[cfg(feature = "parse")]
 use tsv_binding::parse_tape;
 #[cfg(any(feature = "parse", feature = "format", feature = "imports"))]
-use tsv_ts::__private::{Dialect, Reading};
+use tsv_ts::__private::Reading;
+#[cfg(any(feature = "parse", feature = "format", feature = "imports"))]
+use tsv_ts::Dialect;
 
 // The one parse-error type, shared by every language crate: each re-exports
 // `tsv_lang::Error` (and the `ErrorReport` its `to_report` returns, whose span is two
@@ -119,10 +121,11 @@ fn napi_reading(
     family: Family,
 ) -> Result<Reading, Failure> {
     let goal = napi_source_type(source_type, allowed, family)?;
-    let dialect =
-        tsv_binding::decode_dialect(dialect.as_deref(), allowed, family, Dialect::from_name)
-            .map_err(Failure::Plain)?
-            .unwrap_or_default();
+    let dialect = tsv_binding::decode_dialect(dialect.as_deref(), allowed, family, |dialect| {
+        dialect.parse::<Dialect>().ok()
+    })
+    .map_err(Failure::Plain)?
+    .unwrap_or_default();
     Ok(Reading { goal, dialect })
 }
 
@@ -341,7 +344,7 @@ fn tape_failure(e: tsv_binding::tape::SinkError) -> Failure {
 // `import.meta` and a top-level `for await`. See `tsv parse --source-type` and
 // `tsv_ts::__private::parse_as`.
 //
-// `tsv_ffi` spells the goal as a `u32` source-type code and takes no dialect, and `tsv_wasm` takes
+// `tsv_ffi` spells the goal and the dialect as `u32` codes, and `tsv_wasm` takes
 // the same optional strings this addon does; each binding's own
 // `lang_bindings!` builds its bodies from the SAME `tsv_binding` macros, over one
 // `goal_allowed!` tag, so which languages have a goal axis is one fact in one place

@@ -40,14 +40,16 @@ import type { InitScope } from './types.ts';
 // SAFETY finding by re-running the native format (see
 // `corpus_compare_format.ts`).
 // Every entry point has the same C signature — `(source_ptr, source_len, source_type,
-// out_len, out_status) -> payload_ptr` — so the table is one shape per name,
+// dialect, out_len, out_status) -> payload_ptr` — so the table is one shape per name,
 // with no goal-aware variants to keep in step. `source_type` is 0 = module,
 // 1 = script, 2 = unspecified (the format exports alone); Svelte and CSS reject code 1
-// rather than ignoring it. The tape family's
+// rather than ignoring it. `dialect` is 0 = ts, 1 = js, which Svelte and CSS reject too.
+// Nothing checks this list against the library, and a wrong count is no load error, so change
+// it with the crate. The tape family's
 // payloads (the tape, or its error) are word allocations freed by `tsv_free_tape`, every
 // other payload a byte allocation freed by `tsv_free` — `*out_len` a byte length either way.
 const ENTRY_POINT = {
-	parameters: ['pointer', 'usize', 'u32', 'pointer', 'pointer'],
+	parameters: ['pointer', 'usize', 'u32', 'u32', 'pointer', 'pointer'],
 	result: 'pointer'
 } as const;
 
@@ -112,10 +114,20 @@ const parse_source_type_code = (goal: string | undefined): number =>
 const format_source_type_code = (source_type: string | undefined): number =>
 	source_type === undefined ? GOAL_UNSPECIFIED : parse_source_type_code(source_type);
 
+/** The C-ABI dialect codes (`tsv_ffi`'s `DIALECT_*` consts). */
+const DIALECT_TS = 0;
+const DIALECT_JS = 1;
+
+/** The code for `dialect`, already graded to `'js'` or `'ts'` by the facade: an unset one is
+ * TypeScript, as on every surface. */
+const to_dialect_code = (dialect: string | undefined): number =>
+	dialect === 'js' ? DIALECT_JS : DIALECT_TS;
+
 type FfiFn = (
 	source: Deno.PointerValue,
 	len: number | bigint,
 	goal: number,
+	dialect: number,
 	out_len: Deno.PointerValue,
 	out_status: Deno.PointerValue
 ) => Deno.PointerValue;
@@ -234,22 +246,27 @@ export class NativeImplementation extends TsvBinding {
 			result_buffer: new Uint8Array(new ArrayBuffer(INITIAL_BUFFER_CAPACITY))
 		};
 
-		// Every entry point as a flat `(source, source_type?) => …` — the shape the other two
+		// Every entry point as a flat `(source, source_type?, dialect?) => …` — the shape the other two
 		// bindings export: the tape entry points as the words beneath the facade's
 		// `parse_<lang>`, the JSON ones (the span-only wire, as a string) as the engine's
 		// `parse_json`, which no package publishes. A `parse_internal` payload is empty.
 		const tape =
 			(fn: FfiFn): EngineFn<Uint32Array> =>
-			(source, source_type) =>
-				this.call_ffi_tape(fn, source, parse_source_type_code(source_type));
+			(source, source_type, dialect) =>
+				this.call_ffi_tape(
+					fn,
+					source,
+					parse_source_type_code(source_type),
+					to_dialect_code(dialect)
+				);
 		const parse =
 			(fn: FfiFn): EngineFn<string> =>
-			(source, source_type) =>
-				this.call_ffi(fn, source, parse_source_type_code(source_type));
+			(source, source_type, dialect) =>
+				this.call_ffi(fn, source, parse_source_type_code(source_type), to_dialect_code(dialect));
 		const format =
 			(fn: FfiFn): EngineFn<string> =>
-			(source, source_type) =>
-				this.call_ffi(fn, source, format_source_type_code(source_type));
+			(source, source_type, dialect) =>
+				this.call_ffi(fn, source, format_source_type_code(source_type), to_dialect_code(dialect));
 		this.bind({
 			parse_tape: {
 				svelte: tape(this.symbols.tsv_parse_tape_svelte as FfiFn),
@@ -282,8 +299,8 @@ export class NativeImplementation extends TsvBinding {
 	}
 
 	/**
-	 * Drive one byte-payload entry point at `goal` and return its payload as text, throwing
-	 * when the call reported an error.
+	 * Drive one byte-payload entry point at the goal and dialect the codes name and return its
+	 * payload as text, throwing when the call reported an error.
 	 *
 	 * The verdict comes from `out_status`, read as one typed-array load the moment
 	 * the call returns. It used to come from a `startsWith('{"error"')` test on the
@@ -291,8 +308,13 @@ export class NativeImplementation extends TsvBinding {
 	 * i.e. a correctness dependency on a STYLE setting, over a channel that carries
 	 * arbitrary formatted source (`lib/reject_probe.ts`).
 	 */
-	private call_ffi(fn: FfiFn, source: string, source_type_code: number): string {
-		const ptr = this.invoke(fn, source, source_type_code);
+	private call_ffi(
+		fn: FfiFn,
+		source: string,
+		source_type_code: number,
+		dialect_code: number
+	): string {
+		const ptr = this.invoke(fn, source, source_type_code, dialect_code);
 		const m = this._marshal!;
 		const status = m.out_status_buffer[0];
 		const len = m.out_len_buffer[0];
@@ -304,8 +326,8 @@ export class NativeImplementation extends TsvBinding {
 	}
 
 	/**
-	 * Drive one tape entry point (`tsv_parse_tape_<lang>`) at `goal` and return the tape's
-	 * words, throwing when the call reported an error.
+	 * Drive one tape entry point (`tsv_parse_tape_<lang>`) at the goal and dialect the codes
+	 * name and return the tape's words, throwing when the call reported an error.
 	 *
 	 * The payload is a word allocation of `ceil(len / 4)` words (`tsv_ffi`'s `words_to_ptr`),
 	 * `len` the tape's byte length, so the whole allocation is copied — the tape plus its
@@ -315,8 +337,13 @@ export class NativeImplementation extends TsvBinding {
 	 * An error's payload is the same `{"error": …}` JSON the other exports return, in a
 	 * word allocation too.
 	 */
-	private call_ffi_tape(fn: FfiFn, source: string, source_type_code: number): Uint32Array {
-		const ptr = this.invoke(fn, source, source_type_code);
+	private call_ffi_tape(
+		fn: FfiFn,
+		source: string,
+		source_type_code: number,
+		dialect_code: number
+	): Uint32Array {
+		const ptr = this.invoke(fn, source, source_type_code, dialect_code);
 		const m = this._marshal!;
 		const status = m.out_status_buffer[0];
 		const len = m.out_len_buffer[0];
@@ -339,7 +366,8 @@ export class NativeImplementation extends TsvBinding {
 	private invoke(
 		fn: FfiFn,
 		source: string,
-		source_type_code: number
+		source_type_code: number,
+		dialect_code: number
 	): NonNullable<Deno.PointerValue> {
 		const m = this._marshal;
 		if (!m) throw new Error('Native library not initialized');
@@ -360,7 +388,14 @@ export class NativeImplementation extends TsvBinding {
 		}
 
 		m.out_status_buffer[0] = STATUS_UNWRITTEN;
-		const ptr = fn(m.source_ptr, written, source_type_code, m.out_len_ptr, m.out_status_ptr);
+		const ptr = fn(
+			m.source_ptr,
+			written,
+			source_type_code,
+			dialect_code,
+			m.out_len_ptr,
+			m.out_status_ptr
+		);
 
 		if (ptr === null) {
 			throw new Error('FFI function returned null pointer');

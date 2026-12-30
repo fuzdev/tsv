@@ -1,5 +1,5 @@
 //! `tsv format` in single-input mode (`--content` / `--stdin`): the per-language
-//! routes, `--check`, the `--source-type` goal axis and its refusals, the flags path
+//! routes, `--check`, the `--source-type` and `--dialect` axes and their refusals, the flags path
 //! mode owns, and the byte-level input contracts (empty input, CRLF folding, invalid
 //! UTF-8).
 
@@ -128,6 +128,102 @@ fn test_format_source_type_rejected_in_path_mode() {
     );
 }
 
+/// `--dialect` names the language `--content` and `--stdin` are read in, TypeScript where it
+/// isn't given, and `js` is no check that the source is JS.
+#[test]
+fn test_format_dialect_names_the_language() {
+    const SOURCE: &str = "f(a<b, c>(d));";
+    for (extra, expected) in [
+        (&["--dialect", "js"][..], "f(a < b, c > d);\n"),
+        (&["--dialect", "ts"][..], "f(a<b, c>(d));\n"),
+        (&[][..], "f(a<b, c>(d));\n"),
+        (
+            &["--dialect", "js", "--source-type", "script"][..],
+            "f(a < b, c > d);\n",
+        ),
+    ] {
+        let mut args = vec!["format", "--parser", "typescript"];
+        args.extend(extra);
+        let stdin = tsv_stdin(&[&args[..], &["--stdin"]].concat(), SOURCE);
+        let content = tsv(&[&args[..], &["--content", SOURCE]].concat());
+        for output in [stdin, content] {
+            assert!(output.status.success(), "{extra:?}");
+            assert_eq!(
+                String::from_utf8_lossy(&output.stdout),
+                expected,
+                "{extra:?}"
+            );
+        }
+    }
+    let annotated = tsv(&[
+        "format",
+        "--parser",
+        "ts",
+        "--dialect",
+        "js",
+        "--content",
+        "let a:T",
+    ]);
+    assert_eq!(String::from_utf8_lossy(&annotated.stdout), "let a: T;\n");
+}
+
+/// `--dialect` is refused where `--source-type` is: a value naming neither language, a parser
+/// with no dialect, a path beside `format`, and `strip`, which has no such flag.
+#[test]
+fn test_dialect_refusals() {
+    for (args, expected) in [
+        (
+            &[
+                "format",
+                "--content",
+                "x",
+                "--parser",
+                "ts",
+                "--dialect",
+                "JS",
+            ][..],
+            "Error: invalid --dialect 'JS' (expected 'js' or 'ts')\n",
+        ),
+        (
+            &["parse", "no_such_file.js", "--dialect", "tsx"][..],
+            "Error: invalid --dialect 'tsx' (expected 'js' or 'ts')\n",
+        ),
+        (
+            &[
+                "format",
+                "--content",
+                "x",
+                "--parser",
+                "svelte",
+                "--dialect",
+                "ts",
+            ][..],
+            "Error: --dialect is only supported for typescript (the svelte parser takes no dialect)\n",
+        ),
+        (
+            &["parse", "no_such_file.css", "--dialect", "js"][..],
+            "Error: --dialect is only supported for typescript (the css parser takes no dialect)\n",
+        ),
+        (
+            &["format", "--dialect", "js", "no_such_file.ts"][..],
+            "Error: --dialect applies to --content/--stdin; a file path's language is its extension's (.js/.mjs/.cjs JS, any other JS/TS extension TypeScript)\n",
+        ),
+        (
+            &["strip", "--content", "x", "--dialect", "js"][..],
+            "Unrecognized argument: --dialect\n\nRun tsv --help for more information.\n",
+        ),
+    ] {
+        let output = tsv(args);
+        assert_eq!(output.status.code(), Some(2), "{args:?}");
+        assert!(output.stdout.is_empty(), "{args:?}");
+        assert_eq!(
+            String::from_utf8_lossy(&output.stderr),
+            expected,
+            "{args:?}"
+        );
+    }
+}
+
 #[test]
 fn test_format_missing_parser() {
     let output = tsv(&["format", "--content", "<div>test</div>"]);
@@ -221,6 +317,10 @@ fn test_stdin_source_type_refusal_does_not_wait_for_input() {
             ][..],
             2,
         ),
+        (
+            &["format", "--stdin", "--parser", "css", "--dialect", "js"][..],
+            2,
+        ),
     ] {
         let mut child = Command::new(built_tsv())
             .args(args)
@@ -245,7 +345,7 @@ fn test_stdin_source_type_refusal_does_not_wait_for_input() {
         assert_eq!(status.code(), Some(code), "{args:?}");
         assert!(
             String::from_utf8_lossy(&output.stderr)
-                .contains("--source-type is only supported for typescript"),
+                .contains(&format!("{} is only supported for typescript", args[4])),
             "{args:?}: {}",
             String::from_utf8_lossy(&output.stderr)
         );

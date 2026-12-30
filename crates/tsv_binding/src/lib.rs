@@ -168,9 +168,10 @@ pub fn decode_source_type<G>(
 }
 
 /// Decode a string-spelled dialect, the option beside the source type: `None` stays **unset**,
-/// which every family reads as TypeScript. `allowed` and both refusals are
-/// [`decode_source_type`]'s: the languages with no goal axis have no dialect to name either.
-/// `parse_dialect` is `tsv_ts::__private::Dialect::from_name`.
+/// which every family reads as TypeScript. `allowed` and both refusals work as
+/// [`decode_source_type`]'s do: a language with no goal axis has no dialect to name either. The
+/// C FFI and the CLI word their own.
+/// `parse_dialect` is the language crate's own `FromStr`, handed in as `parse_goal` is there.
 ///
 /// # Errors
 ///

@@ -8,10 +8,10 @@ use tsv_css::ast::CssStores;
 use tsv_lang::source_scan::OperandGrammar;
 use tsv_lang::store::{ListMark, Run, flush_run};
 use tsv_lang::{Comment, DepthBudget, DepthLimit, Error, ErrorKind, Span};
-#[cfg(debug_assertions)]
-use tsv_ts::__private::Dialect;
 use tsv_ts::__private::{IslandHost, PartialLevel, TopLevelAs, acorn_island_grammar};
 use tsv_ts::__private::{is_id_continue, is_id_start};
+#[cfg(debug_assertions)]
+use tsv_ts::Dialect;
 use tsv_ts::ast::TSTypeAnnotation;
 use tsv_ts::ast::{AstStores, AstView, ExprId, Expression, ExpressionKind};
 

@@ -164,7 +164,7 @@ tsv format .             # the repo's own TS/JS — tsv formats itself (`--check
 
 ### CLI Usage - Parse, Format & Strip
 
-`--content`/`--stdin` require `--parser svelte|typescript|css` for `parse` and `format`; a path's parser comes from its extension (`.js`/`.mjs`/`.cjs` are read as JS; JSX/TSX is out of scope), and `--parser typescript` reads the other two inputs as TypeScript. `format` writes paths **in place** and prints changed paths; `--content`/`--stdin` print to stdout.
+`--content`/`--stdin` require `--parser svelte|typescript|css` for `parse` and `format`; a path's parser comes from its extension (`.js`/`.mjs`/`.cjs` are read as JS; JSX/TSX is out of scope), and `--parser typescript` reads the other two inputs as TypeScript, or as JS with `--dialect js`. `format` writes paths **in place** and prints changed paths; `--content`/`--stdin` print to stdout.
 
 ```bash
 cargo run -p tsv_cli parse file.ts                                       # compact JSON (--pretty: formatted)
@@ -294,7 +294,7 @@ npm run perf:ab -- <base-ref> [<cand-ref>]  # tsv against itself, per language; 
 - `useTabs` (true), `singleQuote` (true)
 - `trailingComma` ('none') — no trailing comma even when a list breaks; with useTabs + singleQuote this matches the Svelte project's own `.prettierrc`
 
-**`--source-type` is a grammar input, not a style setting** — it names which grammar symbol the parse starts from (ecma262's `ParseScript` / `ParseModule` are two entry points, not two styles). Leaving it unset is not a *default style* either: in `format`, an unnamed goal parses at Module and retries at Script only on failure (a `.mjs`/`.mts` path is always a module, with no retry), so every valid script formats unconfigured and no module-valid file's output moves (./docs/cli.md §`--source-type` is a grammar input, not a style setting).
+**`--source-type` is a grammar input, not a style setting** — it names which grammar symbol the parse starts from (ecma262's `ParseScript` / `ParseModule` are two entry points, not two styles). Leaving it unset is not a *default style* either: in `format`, an unnamed goal parses at Module and retries at Script only on failure (a `.mjs`/`.mts` path is always a module, with no retry), so every valid script formats unconfigured and no module-valid file's output moves (./docs/cli.md §`--source-type` is a grammar input, not a style setting). `--dialect js|ts` is one too: it names the language a JS/TS source is read in, a path's extension otherwise.
 
 **The one carve-out is file *scope*, not style**: inside a git repo discovery honors `.gitignore`, `.formatignore` and `.prettierignore`, outside one `.formatignore` alone. The rules and their edge cases: ./docs/cli.md §Multi-File Formatting. The matcher is the `tsv_ignore` crate and the prune decision is `tsv_discover`, which the native CLI, the JS CLI, the VS Code extension and `@fuzdev/tsv` all call, so every surface agrees by construction: change a rule there, never in one surface.
 

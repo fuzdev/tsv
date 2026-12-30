@@ -38,7 +38,8 @@ use std::borrow::Cow;
 
 use tsv_lang::{Error, Span};
 
-use crate::__private::{Dialect, Reading};
+use crate::__private::Reading;
+use crate::Dialect;
 use crate::Goal;
 use crate::ast::{AstView, Program};
 use crate::strip::walk::{Mode, Walk};
@@ -303,7 +304,7 @@ pub fn parse_imports(source: &str) -> Result<Imports, Error> {
 /// How [`parse_imports_with`] parses.
 ///
 /// The default is [`parse_imports`]'s: no goal named, so `Module`, retried at `Script` only
-/// if that fails ([Goals](crate#goals)).
+/// if that fails ([Goals](crate#goals)), and TypeScript ([Dialects](crate#dialects)).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 #[non_exhaustive]
 pub struct ImportsOptions {
@@ -311,7 +312,7 @@ pub struct ImportsOptions {
 }
 
 impl ImportsOptions {
-    /// The default options: no goal named.
+    /// The default options: no goal named, and [`Dialect::Ts`].
     #[must_use]
     pub const fn new() -> Self {
         Self {
@@ -328,9 +329,8 @@ impl ImportsOptions {
         self
     }
 
-    /// The language the source is read in. Hidden: plumbing for the sibling crates.
-    /// Default: TypeScript.
-    #[doc(hidden)]
+    /// Read the source in `dialect`, in both attempts of the fallback too. Default
+    /// [`Dialect::Ts`] ([Dialects](crate#dialects)).
     #[must_use]
     pub const fn dialect(mut self, dialect: Dialect) -> Self {
         self.reading.dialect = dialect;
@@ -338,7 +338,7 @@ impl ImportsOptions {
     }
 }
 
-/// [`parse_imports`] under `options`: the goal it parses at.
+/// [`parse_imports`] under `options`: the goal it parses at, and the language it reads.
 ///
 /// ```
 /// use tsv_ts::{Goal, ImportsOptions, parse_imports_with};

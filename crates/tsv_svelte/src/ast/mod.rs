@@ -130,7 +130,7 @@ pub struct Root {
     /// once for the whole document, off its raw text ([`crate::language`]). A script's own is
     /// its [`Program::dialect`](tsv_ts::ast::Program::dialect), TypeScript in a JS
     /// document where its label says so. Not on the wire.
-    pub dialect: tsv_ts::__private::Dialect,
+    pub dialect: tsv_ts::Dialect,
     /// Whether another spelling of the document could be read in the other language
     /// (`DocumentLanguage::spelling_decides`), which is what makes the printer read its output's.
     pub(crate) spelling_decides_language: bool,
@@ -1625,12 +1625,12 @@ fn lang_label<'s, 'v>(
 /// A name tsv formats nothing under takes that reading too, which matters only to what is
 /// refused, since such a body prints as written.
 pub(crate) fn section_script_dialect<'v>(
-    document: tsv_ts::__private::Dialect,
+    document: tsv_ts::Dialect,
     attributes: &[AttributeNode],
     values: impl Fn(Run<AttributeValue>) -> &'v [AttributeValue],
     source: &str,
-) -> tsv_ts::__private::Dialect {
-    use tsv_ts::__private::Dialect;
+) -> tsv_ts::Dialect {
+    use tsv_ts::Dialect;
     if document == Dialect::Ts {
         return Dialect::Ts;
     }
@@ -1650,10 +1650,10 @@ pub(crate) fn nested_script_dialect(
     view: SvelteView<'_>,
     attributes: Run<AttributeNode>,
     source: &str,
-) -> tsv_ts::__private::Dialect {
+) -> tsv_ts::Dialect {
     match lang_attribute(view, attributes, source).as_deref() {
-        Some("ts" | "typescript") => tsv_ts::__private::Dialect::Ts,
-        _ => tsv_ts::__private::Dialect::Js,
+        Some("ts" | "typescript") => tsv_ts::Dialect::Ts,
+        _ => tsv_ts::Dialect::Js,
     }
 }
 

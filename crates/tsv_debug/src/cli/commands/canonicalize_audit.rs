@@ -2,7 +2,7 @@ use crate::cli::CliError;
 use argh::FromArgs;
 use std::path::Path;
 use tsv_svelte_compile::{CanonicalizeError, canonicalize_js};
-use tsv_ts::__private::Dialect;
+use tsv_ts::Dialect;
 
 use crate::audit::vacuity::check_graded_nonzero;
 
@@ -185,8 +185,8 @@ enum Language {
 impl Language {
     fn of(path: &Path) -> Self {
         match Dialect::from_extension(path) {
-            Dialect::Ts => Self::Ts,
             Dialect::Js => Self::Js,
+            _ => Self::Ts,
         }
     }
 

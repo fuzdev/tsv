@@ -179,7 +179,7 @@ impl PrettierParser<'static> {
     #[must_use]
     pub const fn for_reading(reading: tsv_cli::cli::input::SourceReading) -> Self {
         use tsv_cli::cli::input::ParserType;
-        use tsv_ts::__private::Dialect;
+        use tsv_ts::Dialect;
         Self::Parser(match (reading.parser, reading.reading.dialect) {
             (ParserType::TypeScript, Dialect::Js) => "babel",
             (parser, _) => parser.name(),
@@ -403,13 +403,13 @@ pub async fn parse_by_type(
     reading: impl Into<tsv_cli::cli::input::SourceReading>,
 ) -> Result<Value, SidecarError> {
     use tsv_cli::cli::input::ParserType;
-    use tsv_ts::__private::Dialect;
+    use tsv_ts::Dialect;
     let reading = reading.into();
     let goal = reading.reading.goal.unwrap_or_default();
     match (reading.parser, reading.reading.dialect) {
         (ParserType::Svelte, _) => parse_svelte(content).await,
-        (ParserType::TypeScript, Dialect::Ts) => parse_typescript_with_goal(content, goal).await,
         (ParserType::TypeScript, Dialect::Js) => parse_js_with_goal(content, goal).await,
+        (ParserType::TypeScript, _) => parse_typescript_with_goal(content, goal).await,
         (ParserType::Css, _) => parse_css(content).await,
     }
 }

@@ -80,7 +80,8 @@ use std::path::{Path, PathBuf};
 use std::pin::Pin;
 use tokio::task::JoinError;
 use tsv_cli::cli::input::{Input, InputArgs, SourceReading};
-use tsv_ts::__private::{Dialect, Reading};
+use tsv_ts::__private::Reading;
+use tsv_ts::Dialect;
 
 /// Create a tokio runtime for async operations.
 ///
@@ -163,8 +164,9 @@ fn request_reading(
     };
     let dialect = match dialect {
         None => Dialect::Ts,
-        Some(dialect) => Dialect::from_name(dialect)
-            .ok_or_else(|| format!("unknown dialect {dialect:?} in a {server} request"))?,
+        Some(dialect) => dialect
+            .parse::<Dialect>()
+            .map_err(|_| format!("unknown dialect {dialect:?} in a {server} request"))?,
     };
     Ok(Reading {
         goal: Some(goal),

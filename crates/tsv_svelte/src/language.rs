@@ -23,7 +23,7 @@ use crate::whitespace::{is_svelte_ws, name_run_end, skip_svelte_ws, svelte_ws_wi
 use smallvec::{SmallVec, smallvec};
 use tsv_lang::FxHashSet;
 use tsv_lang::swar::next_byte_of;
-use tsv_ts::__private::Dialect;
+use tsv_ts::Dialect;
 
 /// What a document's raw text says about the language it is read in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

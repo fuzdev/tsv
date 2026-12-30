@@ -49,8 +49,8 @@ import {
 /**
  * A flat engine export: the source, then the optional source type and dialect — each a
  * `string` because that is what the facade declares it hands over, though it grades the value
- * first, so an engine only ever sees one of the option's two strings or none. The C FFI takes
- * no dialect, so its wrapper reads every source as TypeScript.
+ * first, so an engine only ever sees one of the option's two strings or none. The C FFI
+ * takes each as a code, which its wrapper maps them to.
  */
 export type EngineFn<T> = (source: string, source_type?: string, dialect?: string) => T;
 
@@ -189,7 +189,7 @@ export abstract class TsvBinding extends BaseImplementation {
 	 * row's call still THROWS on a source tsv rejects (`lib/reject_probe.ts`), the
 	 * parse wire is the span-only one (`lib/locations_probe.ts`), and the parse runs
 	 * through the tape (`lib/tape_probe.ts`), decoding to the JSON wire's tree where the
-	 * binding emits one.
+	 * binding emits one. An unscoped init also checks that the dialect reaches the engine.
 	 * Through the wrapper's own methods, so each probes the call the rows make, facade
 	 * included.
 	 *
@@ -215,6 +215,8 @@ export abstract class TsvBinding extends BaseImplementation {
 		scope: InitScope | undefined
 	): void {
 		assert_binding_reports_rejection(binding, this, scope);
+		// the timed rows name no dialect, so a scoped process skips this
+		if (scope === undefined) this.#probe_dialect(binding);
 		if (scope === undefined || scope_call(scope) === 'parse') {
 			const languages = scope === undefined ? LANGUAGES : [scope.language];
 			assert_binding_emits_span_only(binding, artifact, this, languages);
@@ -226,6 +228,19 @@ export abstract class TsvBinding extends BaseImplementation {
 				scope === undefined ? publish_parse : null
 			);
 		}
+	}
+
+	/** The dialect reaches the engine: JS alone reads this text. */
+	#probe_dialect(binding: string): void {
+		const source = 'f(a < b, c >\n d);';
+		this.parse(source, 'typescript', undefined, 'js');
+		let refused = false;
+		try {
+			this.parse(source, 'typescript');
+		} catch {
+			refused = true;
+		}
+		if (!refused) throw new Error(`${binding}: parse() reads JS with no dialect named`);
 	}
 
 	/** Drop the engine. A wrapper holding more (a library handle) overrides and calls up. */

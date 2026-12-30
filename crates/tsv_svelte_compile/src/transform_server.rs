@@ -415,7 +415,7 @@ fn analyze(
     // document's language is the parser's answer, read off the raw source as the
     // oracle reads it — the module can set it.
     refuse_unhandled_script_language(root, sv, source)?;
-    let ts_document = root.dialect == tsv_ts::__private::Dialect::Ts;
+    let ts_document = root.dialect == tsv_ts::Dialect::Ts;
     // The oracle's parse-time `<script>` attribute-value rules (one source-order
     // loop, first-error-wins): a `context` attribute that isn't `context="module"`
     // (`script_invalid_context`) and a valued `module` attribute
@@ -1215,7 +1215,7 @@ pub(crate) fn compile_server(
         comments: Run::EMPTY,
         span: program_span,
         goal: tsv_ts::Goal::Module,
-        dialect: tsv_ts::__private::Dialect::Js,
+        dialect: tsv_ts::Dialect::Js,
     };
 
     // Hoistable top-level snippets print as their own comment-free program,
@@ -1229,7 +1229,7 @@ pub(crate) fn compile_server(
             comments: Run::EMPTY,
             span: program_span,
             goal: tsv_ts::Goal::Module,
-            dialect: tsv_ts::__private::Dialect::Js,
+            dialect: tsv_ts::Dialect::Js,
         })
     };
 
@@ -1252,7 +1252,7 @@ pub(crate) fn compile_server(
             comments: comment_run(&mut env.b, &module_comments),
             span: program_span,
             goal: tsv_ts::Goal::Module,
-            dialect: tsv_ts::__private::Dialect::Js,
+            dialect: tsv_ts::Dialect::Js,
         })
     };
 
@@ -1261,7 +1261,7 @@ pub(crate) fn compile_server(
         comments: comment_run(&mut env.b, &script_comments),
         span: program_span,
         goal: tsv_ts::Goal::Module,
-        dialect: tsv_ts::__private::Dialect::Js,
+        dialect: tsv_ts::Dialect::Js,
     };
 
     // 8b. The mandatory type-erasure self-check, run on the FINISHED program.

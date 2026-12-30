@@ -6,7 +6,7 @@
 //! fixtures `svelte/script/lang_*_prettier_divergence` and `svelte/script/ordering/lang` pin the
 //! printed forms of the usual shapes. Held here are the rest, one a document.
 
-use tsv_ts::__private::Dialect;
+use tsv_ts::Dialect;
 
 fn dialect(source: &str) -> Dialect {
     tsv_svelte::__private::parse(source)

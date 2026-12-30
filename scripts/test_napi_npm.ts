@@ -1824,6 +1824,66 @@ const USAGE_ROWS: Array<{ args: Array<string>; exit: number; says: string }> = [
 		exit: 2,
 		says: "invalid --source-type 'bogus'"
 	},
+	// `--dialect` — the refusals `--source-type` has, each behind that flag's own; a strip
+	// takes no dialect, so there it is no flag at all
+	...['format', 'parse'].flatMap((command) => [
+		{
+			args: [command, '--content', 'x', '--parser', 'ts', '--dialect', 'JS'],
+			exit: 2,
+			says: "invalid --dialect 'JS' (expected 'js' or 'ts')"
+		},
+		{
+			args: [command, '--content', 'x', '--parser', 'svelte', '--dialect', 'ts'],
+			exit: 2,
+			says: '--dialect is only supported for typescript'
+		},
+		{
+			args: [command, '--stdin', '--parser', 'css', '--dialect', 'js'],
+			exit: 2,
+			says: '--dialect is only supported for typescript'
+		},
+		{
+			args: [command, '--content', 'x', '--dialect', 'bogus', '--source-type', 'bogus'],
+			exit: 2,
+			says: "invalid --source-type 'bogus'"
+		},
+		{
+			args: [command, '--content', 'x', '--dialect', 'bogus'],
+			exit: 2,
+			says: "invalid --dialect 'bogus'"
+		},
+		{
+			args: [
+				...[command, '--content', 'x', '--parser', 'css'],
+				...['--dialect', 'js', '--source-type', 'script']
+			],
+			exit: 2,
+			says: '--source-type is only supported for typescript'
+		},
+		{ args: [command, '--dialect'], exit: 2, says: "No value provided for option '--dialect'." },
+		{
+			args: [command, '--dialect', 'js', '--dialect', 'ts'],
+			exit: 2,
+			says: 'duplicate values provided'
+		}
+	]),
+	{ args: ['parse', 'x.css', '--dialect', 'js'], exit: 2, says: '--dialect is only supported' },
+	{ args: ['format', '--dialect', 'js', 'x.ts'], exit: 2, says: '--dialect applies to' },
+	{
+		args: ['format', '--dialect', 'bogus', '--list', '--check', 'x.ts'],
+		exit: 2,
+		says: '--dialect applies to'
+	},
+	{
+		args: ['format', '--dialect', 'js', '--source-type', 'script', 'x.ts'],
+		exit: 2,
+		says: '--source-type applies to'
+	},
+	{
+		args: ['strip', '--content', 'x', '--dialect', 'js'],
+		exit: 2,
+		says: 'Unrecognized argument: --dialect'
+	},
 	// ONE INPUT — any two of a path, --content and --stdin, and all three, on every
 	// command; asked ahead of every other argument check
 	...['parse', 'format', 'strip'].flatMap((command) =>
@@ -2164,6 +2224,51 @@ describe('message parity: the native CLI and cli.js refuse in the same order', (
 				const span = ['parse', ...extra, '--content', source, '--parser', parser];
 				assert.equal(run_mirror(span).stdout, run_native(span).stdout, `${parser} default wire`);
 			}
+		}
+	});
+
+	// What a source is read as, on both bins: `--dialect` over a file's extension, the
+	// extension, then TypeScript.
+	it('both bins read a source in the language --dialect names', () => {
+		const source = 'f(a<b, c>(d));\n';
+		const dir = mkdtempSync(join(tmpdir(), 'tsv-dialect-'));
+		try {
+			const same = (args: Array<string>): string => {
+				const native = run_native(args);
+				const mirror = run_mirror(args);
+				assert.equal(native.status, 0, native.stderr);
+				assert.equal(mirror.status, 0, mirror.stderr);
+				assert.equal(mirror.stdout, native.stdout, args.join(' '));
+				return native.stdout;
+			};
+			const comparisons = (wire: string): number => wire.split('BinaryExpression').length - 1;
+			const flags: Array<[Array<string>, 'js' | 'ts' | undefined]> = [
+				[[], undefined],
+				[['--dialect', 'js'], 'js'],
+				[['--dialect', 'ts'], 'ts']
+			];
+			for (const [flag, named] of flags) {
+				const text = ['--content', source, '--parser', 'ts', ...flag];
+				assert.equal(
+					same(['format', ...text]),
+					named === 'js' ? 'f(a < b, c > d);\n' : source,
+					String(named)
+				);
+				assert.equal(comparisons(same(['parse', ...text])), named === 'js' ? 2 : 0);
+				for (const extension of ['js', 'ts'] as const) {
+					const file = join(dir, `a.${extension}`);
+					writeFileSync(file, source);
+					for (const parser of [[], ['--parser', 'typescript']]) {
+						assert.equal(
+							comparisons(same(['parse', file, ...parser, ...flag])),
+							(named ?? extension) === 'js' ? 2 : 0,
+							`${extension} as ${named}`
+						);
+					}
+				}
+			}
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
 		}
 	});
 

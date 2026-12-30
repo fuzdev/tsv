@@ -1954,7 +1954,8 @@ describe(`cli (cli.js): ${pkg_dir}`, { skip: variant !== 'all' }, () => {
 	it('a --stdin refusal does not wait for input', async () => {
 		for (const [args, code] of [
 			[['format', '--stdin', '--parser', 'css', '--source-type', 'module'], 2],
-			[['parse', '--stdin', '--parser', 'svelte', '--source-type', 'script'], 2]
+			[['parse', '--stdin', '--parser', 'svelte', '--source-type', 'script'], 2],
+			[['format', '--stdin', '--parser', 'css', '--dialect', 'js'], 2]
 		] as Array<[Array<string>, number]>) {
 			const child = spawn(process.execPath, [cli_path, ...args], {
 				stdio: ['pipe', 'pipe', 'pipe']
@@ -1977,7 +1978,7 @@ describe(`cli (cli.js): ${pkg_dir}`, { skip: variant !== 'all' }, () => {
 				child.on('error', reject);
 			});
 			assert.equal(status, code, stderr);
-			assert.match(stderr, /--source-type is only supported for typescript/);
+			assert.ok(stderr.includes(`${args[4]} is only supported for typescript`), stderr);
 		}
 	});
 
@@ -2474,6 +2475,19 @@ describe(`cli (cli.js): ${pkg_dir}`, { skip: variant !== 'all' }, () => {
 						`${name} ${args.join(' ')}`
 					);
 				}
+				// `--dialect` wins over the extension
+				for (const [dialect, count] of [
+					['js', 2],
+					['ts', 1]
+				] as const) {
+					const parsed = run_cli(['parse', file, '--dialect', dialect]);
+					assert.equal(parsed.status, 0, parsed.stderr);
+					assert.equal(
+						JSON.parse(parsed.stdout).body[0].expression.arguments.length,
+						count,
+						`${name} --dialect ${dialect}`
+					);
+				}
 				const formatted = run_cli(['format', file]);
 				assert.equal(formatted.status, 0, `${name} formats`);
 				assert.equal(readFileSync(file, 'utf-8'), is_js ? 'f(a < (x | y), c > d);\n' : typed, name);
@@ -2488,9 +2502,11 @@ describe(`cli (cli.js): ${pkg_dir}`, { skip: variant !== 'all' }, () => {
 				assert.equal(run_cli(['format', join(dir, 'b.js')]).status, 0);
 				assert.equal(readFileSync(join(dir, 'b.js'), 'utf-8'), expected);
 			}
-			// no path names a language, so the text is TypeScript's
-			const content = run_cli(['format', '--content', source, '--parser', 'typescript']);
-			assert.equal(content.stdout, typed);
+			// no path names a language, so the text is TypeScript's unless `--dialect` says JS
+			const inline = ['format', '--content', source, '--parser', 'typescript'];
+			assert.equal(run_cli(inline).stdout, typed);
+			assert.equal(run_cli([...inline, '--dialect', 'ts']).stdout, typed);
+			assert.equal(run_cli([...inline, '--dialect', 'js']).stdout, 'f(a < (x | y), c > d);\n');
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
 		}

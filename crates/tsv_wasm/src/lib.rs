@@ -56,7 +56,9 @@ use tsv_binding::parse_internal;
 #[cfg(feature = "parse")]
 use tsv_binding::parse_tape;
 #[cfg(any(feature = "parse", feature = "format", feature = "imports"))]
-use tsv_ts::__private::{Dialect, Reading};
+use tsv_ts::__private::Reading;
+#[cfg(any(feature = "parse", feature = "format", feature = "imports"))]
+use tsv_ts::Dialect;
 
 // The one parse-error type, shared by every language crate: each re-exports
 // `tsv_lang::Error` (and the `ErrorReport` its `to_report` returns, whose span is two
@@ -691,8 +693,9 @@ fn wasm_reading(
 ) -> Result<Reading, String> {
     let goal = wasm_source_type(source_type, allowed, family)?;
     let dialect = dialect.text("dialect", "'js' or 'ts'")?;
-    let dialect =
-        tsv_binding::decode_dialect(dialect.as_deref(), allowed, family, Dialect::from_name)?;
+    let dialect = tsv_binding::decode_dialect(dialect.as_deref(), allowed, family, |dialect| {
+        dialect.parse::<Dialect>().ok()
+    })?;
     Ok(Reading {
         goal,
         dialect: dialect.unwrap_or_default(),

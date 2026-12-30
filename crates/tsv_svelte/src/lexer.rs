@@ -1,7 +1,8 @@
 use std::fmt;
 use tsv_lang::Error;
 use tsv_lang::source_scan::OperandGrammar;
-use tsv_ts::__private::{Dialect, acorn_island_grammar};
+use tsv_ts::__private::acorn_island_grammar;
+use tsv_ts::Dialect;
 
 use crate::parser::scan_to_matching_brace;
 use crate::whitespace::{brace_interior_start, char_at, is_svelte_ws, skip_svelte_ws};

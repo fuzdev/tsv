@@ -1,5 +1,5 @@
 //! `tsv parse`: the content, stdin and file input arms, `--pretty`, `--locations`,
-//! the `--source-type` goal axis, parser selection and the argument refusals.
+//! the `--source-type` and `--dialect` axes, parser selection and the argument refusals.
 
 use std::fs;
 
@@ -549,6 +549,19 @@ fn test_parse_path_extension_settles_the_dialect() {
             Some(expected),
             "{name} as a script"
         );
+        // `--dialect` wins over the extension, beside `--parser` too
+        for (dialect, named) in [("js", 2), ("ts", 1)] {
+            assert_eq!(
+                arguments(&["parse", path, "--dialect", dialect]),
+                Some(named),
+                "{name} as {dialect}"
+            );
+            assert_eq!(
+                arguments(&["parse", path, "--dialect", dialect, "--parser", "ts"]),
+                Some(named),
+                "{name} as {dialect} with --parser"
+            );
+        }
     }
     // an extension that is neither is read as `--parser` says
     let file = dir.join("a.txt");
@@ -561,5 +574,17 @@ fn test_parse_path_extension_settles_the_dialect() {
     assert_eq!(
         arguments(&["parse", "--content", source, "--parser", "typescript"]),
         Some(1)
+    );
+    assert_eq!(
+        arguments(&[
+            "parse",
+            "--content",
+            source,
+            "--parser",
+            "ts",
+            "--dialect",
+            "js"
+        ]),
+        Some(2)
     );
 }

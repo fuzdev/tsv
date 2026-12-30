@@ -8,28 +8,40 @@
 //! [`Reading`] carries the two together.
 
 use crate::Goal;
+use std::fmt;
 use std::path::Path;
+use std::str::FromStr;
 
-/// The language a parse reads its text in.
+/// The language a parse reads its text in ([Dialects](crate#dialects)).
 ///
-/// Recorded on the parser and on the [`Program`](crate::ast::Program) it builds.
+/// Defaults to [`Dialect::Ts`]. JS reads as JS wherever the two grammars would read one text
+/// apart: a `<` behind an operand is a comparison (a class's `extends B<T>` aside), the `:`
+/// behind a parenthesized head in a conditional or a `case` clause is never a return type's, and
+/// `global {` opens no declaration.
 ///
-/// JS reads as JS wherever the two grammars would read one text apart: a `<`
-/// behind an operand is never a type-argument list's, the `:` behind a parenthesized head in a
-/// conditional or a `case` clause is never a return type's, and `global {` opens no
-/// declaration. **It doesn't yet refuse every TypeScript construct**: one that is no JS
-/// at all (`x as T`, `let a: T`, `enum E {}`) still parses under either.
+/// **[`Dialect::Js`] is no check that a source is JS.** Most TypeScript that is no JS
+/// (`let a: T`, `x as T`, `enum E {}`) is accepted under either; a type-argument list JS has no
+/// reading for (`f<T>()`) is an error.
+///
+/// It is orthogonal to the [`Goal`]: a module or a script is written in either.
+///
+/// A dialect may be added, so a match outside this crate carries a wildcard arm.
+// Recorded on the parser and on the `Program` it builds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[non_exhaustive]
 pub enum Dialect {
-    /// Plain JS.
+    /// JS: what a `.js`, `.mjs` or `.cjs` file holds.
     Js,
-    /// TypeScript, the default: a caller that names no language gets it.
+    /// TypeScript, the default: a caller that names no dialect gets it.
     #[default]
     Ts,
 }
 
 impl Dialect {
-    /// The dialect's name in the bindings' `dialect` option: `"js"` or `"ts"`.
+    /// The dialect's name, `"js"` or `"ts"`: the vocabulary its [`FromStr`] reads back and its
+    /// [`Display`](fmt::Display) writes. Hidden: those two are the public spelling; this is the
+    /// `const` form tsv's tooling reads.
+    #[doc(hidden)]
     #[must_use]
     pub const fn name(self) -> &'static str {
         match self {
@@ -38,19 +50,23 @@ impl Dialect {
         }
     }
 
-    /// The dialect [`name`](Self::name) names, case-sensitively, or `None` for any other text.
-    #[must_use]
-    pub fn from_name(name: &str) -> Option<Self> {
-        [Dialect::Js, Dialect::Ts]
-            .into_iter()
-            .find(|dialect| dialect.name() == name)
-    }
-
     /// The dialect a path's extension names: JS for `.js`, `.mjs` and `.cjs`, so for a
-    /// `.svelte.js` too, and TypeScript for every other path.
+    /// `.svelte.js` too, and TypeScript for every other path. The `tsv` CLI reads its paths
+    /// through it.
     ///
     /// The extension is `Path::extension`'s, read without regard to ASCII case, as
     /// [`Goal::from_extension`] reads it.
+    ///
+    /// ```
+    /// use tsv_ts::{Dialect, FormatOptions, format_with};
+    ///
+    /// assert_eq!(Dialect::from_extension("src/a.JS"), Dialect::Js);
+    /// assert_eq!(Dialect::from_extension("a.svelte.js"), Dialect::Js);
+    /// assert_eq!(Dialect::from_extension("a.mts"), Dialect::Ts);
+    ///
+    /// let options = FormatOptions::new().dialect(Dialect::from_extension("a.js"));
+    /// assert_eq!(format_with("f(a<b, c>(d))", options).unwrap(), "f(a < b, c > d);\n");
+    /// ```
     #[must_use]
     pub fn from_extension(path: impl AsRef<Path>) -> Self {
         let js = path.as_ref().extension().is_some_and(|ext| {
@@ -61,6 +77,52 @@ impl Dialect {
         if js { Dialect::Js } else { Dialect::Ts }
     }
 }
+
+/// Reads a dialect from the string its [`Display`](fmt::Display) writes (`"js"` / `"ts"`),
+/// case-sensitively: the vocabulary of the `tsv` CLI's `--dialect` and of the npm packages'
+/// `dialect` option.
+///
+/// ```
+/// use tsv_ts::Dialect;
+///
+/// assert_eq!("js".parse::<Dialect>(), Ok(Dialect::Js));
+/// let error = "JS".parse::<Dialect>().unwrap_err();
+/// assert_eq!(error.to_string(), "expected 'js' or 'ts'");
+/// ```
+// The one reader of the vocabulary: the CLI's flag, the JS bindings' option and `tsv_debug`'s
+// requests all go through it, each with its own error text around it.
+impl FromStr for Dialect {
+    type Err = ParseDialectError;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "js" => Ok(Dialect::Js),
+            "ts" => Ok(Dialect::Ts),
+            _ => Err(ParseDialectError),
+        }
+    }
+}
+
+/// Writes the dialect's name: `"js"` or `"ts"`.
+impl fmt::Display for Dialect {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.name())
+    }
+}
+
+/// The error [`Dialect`]'s [`FromStr`] returns for a string that names no dialect: anything but
+/// `"js"` or `"ts"`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub struct ParseDialectError;
+
+impl fmt::Display for ParseDialectError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("expected 'js' or 'ts'")
+    }
+}
+
+impl std::error::Error for ParseDialectError {}
 
 /// How a standalone source is read: the goal its caller named, if any, and its language.
 ///
@@ -132,7 +194,7 @@ impl IslandHost {
 
 #[cfg(test)]
 mod tests {
-    use super::{Dialect, IslandHost, Reading};
+    use super::{Dialect, IslandHost, ParseDialectError, Reading};
     use crate::__private::{acorn_island_grammar, operand_grammar};
     use crate::Goal;
     use crate::ast::AstStores;
@@ -140,10 +202,11 @@ mod tests {
     #[test]
     fn a_name_round_trips() {
         for dialect in [Dialect::Js, Dialect::Ts] {
-            assert_eq!(Dialect::from_name(dialect.name()), Some(dialect));
+            assert_eq!(dialect.name().parse(), Ok(dialect));
+            assert_eq!(dialect.to_string(), dialect.name());
         }
         for text in ["", "JS", "Ts", "javascript", "typescript", "tsx"] {
-            assert_eq!(Dialect::from_name(text), None, "{text}");
+            assert_eq!(text.parse::<Dialect>(), Err(ParseDialectError), "{text}");
         }
     }
 

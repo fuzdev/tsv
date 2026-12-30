@@ -422,7 +422,7 @@ pub(crate) struct Printer<'a> {
     pub(crate) view: AstView<'a>,
     /// The language the document's islands were parsed in ([`ast::Root::dialect`]), handed to
     /// `tsv_ts` via `ts_inputs()`.
-    dialect: tsv_ts::__private::Dialect,
+    dialect: tsv_ts::Dialect,
     /// Reads the stores of the top-level `<style>`'s stylesheet, for its format.
     pub(crate) css_view: CssView<'a>,
     /// Whether any of `comments` is owned by a node (`owned_by_node`). Computed once
@@ -682,7 +682,7 @@ impl<'a> Printer<'a> {
             source,
             comments,
             stores.view(),
-            tsv_ts::__private::Dialect::Ts,
+            tsv_ts::Dialect::Ts,
             EmbedContext::default(),
             line_breaks,
         )
@@ -703,7 +703,7 @@ impl<'a> Printer<'a> {
         source: &'a str,
         comments: &'a [Comment],
         svelte: SvelteView<'a>,
-        dialect: tsv_ts::__private::Dialect,
+        dialect: tsv_ts::Dialect,
         embed: EmbedContext,
         line_breaks: LineBreaks<'a>,
     ) -> Self {

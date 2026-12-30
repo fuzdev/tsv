@@ -1455,7 +1455,7 @@ mod tests {
                 format!("on:a|{c}"),
             ] {
                 let doc = format!("<div {name}=x>");
-                let mut lexer = Lexer::new(&doc, tsv_ts::__private::Dialect::Ts);
+                let mut lexer = Lexer::new(&doc, tsv_ts::Dialect::Ts);
                 lexer.inside_tag = true;
                 lexer.seek("<div ".len());
                 let mut token = Token {

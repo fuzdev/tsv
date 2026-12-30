@@ -1,7 +1,7 @@
-Usage: tsv parse <file> [--parser <p>] [--source-type <t>] [--pretty]
-                 [--locations]
-       tsv parse (--content <s> | --stdin) --parser <p> [--source-type <t>]
+Usage: tsv parse <file> [--parser <p>] [--source-type <t>] [--dialect <d>]
                  [--pretty] [--locations]
+       tsv parse (--content <s> | --stdin) --parser <p> [--source-type <t>]
+                 [--dialect <d>] [--pretty] [--locations]
 
 Parse source code into AST JSON, printed to stdout. One input: a file,
 --content, or --stdin. A file's parser is picked from its extension unless
@@ -20,6 +20,10 @@ Options:
                     and a top-level for await are errors; the script is sloppy
                     unless a "use strict" directive prologue says otherwise. An
                     error with svelte/css
+  --dialect <d>     language to read the source in: js | ts. Unset: a file's
+                    is its extension's (.js/.mjs/.cjs js, else ts), and
+                    --content/--stdin are ts. js is no check: type annotations
+                    are still accepted. An error with svelte/css
   --pretty          pretty-print JSON output
   --locations       emit per-node loc (line/column) beside the start/end
                     offsets (svelte also name_loc). The default wire is

@@ -3,6 +3,7 @@ use std::io::{self, Read as _};
 use std::path::Path;
 use std::str::FromStr;
 use tsv_ts::__private::Reading;
+use tsv_ts::Dialect;
 
 /// Input source for parsing or formatting (just the content string)
 #[derive(Debug)]
@@ -198,10 +199,10 @@ impl FromStr for ParserType {
 /// Shared input arguments for commands that accept a file path, `--content`, or `--stdin`.
 ///
 /// Each command declares the four argh fields on its own struct and assembles an
-/// `InputArgs` to call [`InputArgs::resolve`] — or [`InputArgs::resolve_with_source_type`]
-/// where the command also takes `--source-type` (`tsv parse`, `tsv format --content`), which
-/// grades that flag against the parser ahead of the read. argh has no struct-flattening
-/// attribute, so the field declarations are repeated per command.
+/// `InputArgs` to call [`InputArgs::resolve`] — or [`InputArgs::resolve_with_flags`]
+/// where the command also takes `--source-type` and `--dialect` (`tsv parse`,
+/// `tsv format --content`), which grades those flags against the parser ahead of the read.
+/// argh has no struct-flattening attribute, so the field declarations are repeated per command.
 #[derive(Debug)]
 pub struct InputArgs {
     pub content: Option<String>,
@@ -210,10 +211,21 @@ pub struct InputArgs {
     pub file: Option<String>,
 }
 
-/// What [`InputArgs::resolve_with_source_type`] settles: the input, and how it is read. The
+/// The flags that say how a TypeScript or JS source is read, each `None` where it isn't named:
+/// what [`InputArgs::resolve_with_flags`] grades. The two are both strings, so they are named
+/// here rather than passed by position.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct ReadingFlags<'a> {
+    /// `--source-type`'s value.
+    pub source_type: Option<&'a str>,
+    /// `--dialect`'s value.
+    pub dialect: Option<&'a str>,
+}
+
+/// What [`InputArgs::resolve_with_flags`] settles: the input, and how it is read. The
 /// goal is a `--source-type`'s, else the one a file's extension settles, else `None`, which each
 /// command reads its own way (`parse` as `Module`, `format` as the module-then-script
-/// fallback). The dialect is a file's extension's; `--content` and `--stdin` are TypeScript.
+/// fallback). The dialect is a `--dialect`'s, else a file's extension's, else TypeScript.
 #[derive(Debug)]
 pub struct ResolvedInput {
     pub input: Input,
@@ -257,27 +269,30 @@ impl InputArgs {
     /// `tsv format <file>` (`tsv_discover::unsupported_extension_error`), where it is an
     /// argument error for the same reason.
     pub fn resolve(self) -> Result<(Input, SourceReading), String> {
-        let ResolvedInput { input, reading } = self.resolve_with_source_type(None)?;
+        let ResolvedInput { input, reading } = self.resolve_with_flags(ReadingFlags::default())?;
         Ok((input, reading))
     }
 
-    /// [`Self::resolve`] for a command that also takes `--source-type`: conflicting inputs
-    /// are refused first ([`refuse_conflicting_inputs`]), then the flag's value is graded
-    /// ([`parse_source_type_arg`]), then the parser is settled and the flag graded against
-    /// it ([`check_source_type_language`]), and only then is the input read.
+    /// [`Self::resolve`] for a command that also takes `--source-type` and `--dialect`:
+    /// conflicting inputs are refused first ([`refuse_conflicting_inputs`]), then each flag's
+    /// value is graded ([`parse_source_type_arg`], [`parse_dialect_arg`]), then the parser is
+    /// settled and the flags graded against it ([`check_flags_language`]), and only then is the
+    /// input read. A flag wins over what a file's extension settles.
     /// The order is the point, and it is stated here so neither command restates it: a
     /// `--stdin` this turns away must not first wait on its writer (an open, empty stdin
     /// would hang the refusal), and a file arm's refusal does not turn on whether the file
     /// exists.
-    pub(crate) fn resolve_with_source_type(
+    pub(crate) fn resolve_with_flags(
         self,
-        source_type: Option<&str>,
+        flags: ReadingFlags<'_>,
     ) -> Result<ResolvedInput, String> {
         refuse_conflicting_inputs(self.content.is_some(), self.stdin, self.file.is_some())?;
-        let goal = parse_source_type_arg(source_type)?;
+        let goal = parse_source_type_arg(flags.source_type)?;
+        let dialect = parse_dialect_arg(flags.dialect)?;
         let mut reading = self.source_reading()?;
-        check_source_type_language(source_type, reading.parser)?;
+        check_flags_language(flags, reading.parser)?;
         reading.reading.goal = goal.or(reading.reading.goal);
+        reading.reading.dialect = dialect.unwrap_or(reading.reading.dialect);
         Ok(ResolvedInput {
             input: self.read()?,
             reading,
@@ -285,7 +300,7 @@ impl InputArgs {
     }
 
     /// How the arguments say the input is read, decided before anything is read — so
-    /// [`Self::resolve_with_source_type`] can grade a flag against it ahead of the read.
+    /// [`Self::resolve_with_flags`] can grade a flag against it ahead of the read.
     /// Everything about the arguments themselves is graded here: a missing `--parser` on
     /// `--content`/`--stdin`, a directory named as the file, an extension tsv does not
     /// handle, no input at all.
@@ -362,23 +377,41 @@ pub(crate) fn parse_source_type_arg(
     }
 }
 
-/// Refuse a `--source-type` on a language that has no goal axis. Svelte hard-wires
-/// `Module` and CSS has no goal, so a caller naming one there asked for something
+/// Parse the `--dialect` argument into a [`Dialect`]. Absent stays **absent**: the caller
+/// takes the file's extension's, or TypeScript where no file is named.
+fn parse_dialect_arg(dialect: Option<&str>) -> Result<Option<Dialect>, String> {
+    match dialect {
+        None => Ok(None),
+        Some(s) => s
+            .parse::<Dialect>()
+            .map(Some)
+            .map_err(|e| format!("invalid --dialect '{s}' ({e})")),
+    }
+}
+
+/// Refuse a `--source-type` or a `--dialect` on a language that has neither axis. Svelte
+/// hard-wires `Module` and takes its scripts' language from their `lang`, and CSS has no goal
+/// and no dialect, so a caller naming one there asked for something
 /// that cannot be honored and must be told — the stance every binding takes
-/// (`tsv_wasm`'s `wasm_source_type`, `tsv_ffi`'s `ffi_source_type`, `tsv_napi`), so the
+/// (`tsv_wasm`'s `wasm_reading`, `tsv_ffi`'s `ffi_reading`, `tsv_napi`'s `napi_reading`), so the
 /// CLI is not the one surface where the flag is silently dropped — the JS mirror
 /// (`crates/tsv_wasm/npm/cli.js`, the bin of both npm CLIs) carries the same
-/// refusal word for word, so the two shipped `tsv` bins cannot drift. Shared by
-/// `parse` and `format`; the flag's *value* is validated ahead of this by
-/// `parse_source_type_arg`, so this only asks whether it was named at all.
-pub(crate) fn check_source_type_language(
-    source_type: Option<&str>,
-    parser_type: ParserType,
-) -> Result<(), String> {
-    if source_type.is_some() && parser_type != ParserType::TypeScript {
+/// refusals word for word, so the two shipped `tsv` bins cannot drift. Shared by
+/// `parse` and `format`; the flags' *values* are validated ahead of this, so this only asks
+/// whether each was named at all.
+fn check_flags_language(flags: ReadingFlags<'_>, parser_type: ParserType) -> Result<(), String> {
+    if parser_type == ParserType::TypeScript {
+        return Ok(());
+    }
+    let parser = parser_type.name();
+    if flags.source_type.is_some() {
         return Err(format!(
-            "--source-type is only supported for typescript (the {} parser has no source type)",
-            parser_type.name()
+            "--source-type is only supported for typescript (the {parser} parser has no source type)"
+        ));
+    }
+    if flags.dialect.is_some() {
+        return Err(format!(
+            "--dialect is only supported for typescript (the {parser} parser takes no dialect)"
         ));
     }
     Ok(())
@@ -386,8 +419,7 @@ pub(crate) fn check_source_type_language(
 
 #[cfg(test)]
 mod tests {
-    use super::{InputArgs, ParserType, Reading, SourceReading};
-    use tsv_ts::__private::Dialect;
+    use super::{Dialect, InputArgs, ParserType, Reading, SourceReading};
     use tsv_ts::Goal;
 
     #[test]

@@ -6,8 +6,8 @@
 //!
 //! # The uniform signature
 //!
-//! Every export takes the same five arguments —
-//! `(source_ptr, source_len, source_type, out_len, out_status)` — and returns one
+//! Every export that returns a payload takes the same six arguments —
+//! `(source_ptr, source_len, source_type, dialect, out_len, out_status)` — and returns one
 //! `*mut u8`. One shape per language and operation: there is no goalless twin of
 //! a goal-aware export, and no arity that varies by language. `source_type` is the
 //! parse goal (`0` = module, `1` = script, `2` = unspecified); a language with no
@@ -16,9 +16,17 @@
 //! **format-only**: it says the caller named no source type, which a formatter
 //! answers with the module grammar retried as a script and a parser has no answer
 //! for (its wire's `Program.sourceType` is a claim one grammar has to produce), so
-//! a parse export refuses it. The source buffer is decoded
-//! first, so a call that is wrong in both ways reports the buffer, not the source type —
-//! there is one error per call and the earlier failure wins.
+//! a parse export refuses it.
+//!
+//! `dialect` is the language a TypeScript export reads the source in (`0` = ts, `1` = js),
+//! where the two give one text different meanings: `f(a<b, c>(d))` is two comparisons in JS
+//! and one generic call in TypeScript. Code `1` is no check that the source is JS: type
+//! annotations are still accepted. There is no unspecified code, since a caller with no
+//! dialect to name gets TypeScript, which `0` says. Svelte and CSS *reject* code `1` as they
+//! do a script's: a Svelte document's scripts are in the language their `lang` names.
+//!
+//! The source buffer is decoded first, then the source type, then the dialect: there is one
+//! error per call, and the earlier failure wins.
 //!
 //! # Errors: the status word, not the payload
 //!
@@ -70,6 +78,8 @@ use tsv_binding::{Family, goal_allowed};
 use tsv_binding::{parse_convert, parse_internal, parse_tape};
 #[cfg(any(feature = "parse", feature = "format"))]
 use tsv_ts::__private::Reading;
+#[cfg(any(feature = "parse", feature = "format"))]
+use tsv_ts::Dialect;
 
 /// `*out_status` for a call that produced its payload: the returned bytes are the
 /// wire JSON, the tape, the formatted source, or (for `tsv_parse_internal_*`) empty.
@@ -388,6 +398,14 @@ pub const SOURCE_TYPE_SCRIPT: u32 = 1;
 /// See [`SOURCE_TYPE_MODULE`].
 pub const SOURCE_TYPE_UNSPECIFIED: u32 = 2;
 
+/// The C-ABI dialect codes, the `u32` every entry point takes after its source type
+/// (restated by hand where the source-type codes are). `DIALECT_TS` reads the source as
+/// TypeScript, and is the code every other language takes; `DIALECT_JS` as JS, TypeScript
+/// exports only.
+pub const DIALECT_TS: u32 = 0;
+/// See [`DIALECT_TS`].
+pub const DIALECT_JS: u32 = 1;
+
 /// Map the C-ABI source-type code to `tsv_ts::Goal` ([`SOURCE_TYPE_MODULE`],
 /// [`SOURCE_TYPE_SCRIPT`]), or to **no** source type ([`SOURCE_TYPE_UNSPECIFIED`],
 /// format exports only).
@@ -440,6 +458,44 @@ fn ffi_source_type(
     }
 }
 
+/// Map the C-ABI dialect code to [`Dialect`] ([`DIALECT_TS`], [`DIALECT_JS`]).
+///
+/// `allowed` is [`ffi_source_type`]'s, and so is the stance: code `1` on a language that has no
+/// dialect to choose is an error, and code `0` is accepted on every one, since a `u32` can't be
+/// left out. No code says that the caller named none: every family reads that as TypeScript.
+#[cfg(any(feature = "parse", feature = "format"))]
+fn ffi_dialect(dialect: u32, allowed: bool) -> Result<Dialect, String> {
+    match dialect {
+        DIALECT_TS => Ok(Dialect::Ts),
+        DIALECT_JS if allowed => Ok(Dialect::Js),
+        DIALECT_JS => Err(
+            "dialect code 1 (js) is only supported for TypeScript (expected 0 = ts)".to_string(),
+        ),
+        other => Err(format!(
+            "invalid dialect code {other} (expected {})",
+            if allowed {
+                "0 = ts or 1 = js"
+            } else {
+                "0 = ts"
+            }
+        )),
+    }
+}
+
+/// How an export's two codes say its source is read: [`ffi_source_type`], then [`ffi_dialect`].
+#[cfg(any(feature = "parse", feature = "format"))]
+fn ffi_reading(
+    source_type: u32,
+    dialect: u32,
+    allowed: bool,
+    family: Family,
+) -> Result<Reading, String> {
+    Ok(Reading {
+        goal: ffi_source_type(source_type, allowed, family)?,
+        dialect: ffi_dialect(dialect, allowed)?,
+    })
+}
+
 /// Generate `tsv_parse_<lang>` / `tsv_parse_internal_<lang>` / `tsv_parse_tape_<lang>` /
 /// `tsv_format_<lang>` C FFI functions for one language module.
 ///
@@ -450,9 +506,9 @@ fn ffi_source_type(
 ///   properly aligned `u32`, each valid for writes and not overlapping the source
 /// - Caller must free returned pointer via `tsv_free(ptr, *out_len)`, or
 ///   `tsv_free_tape(ptr, *out_len)` for `tsv_parse_tape_<lang>`'s
-// One export per (language, operation) — every one taking the same five
-// arguments. The `$goalness` axis decides only whether a non-Module source-type CODE is
-// accepted, never the arity: an FFI host writes one call shape and one symbol
+// One export per (language, operation) — every one taking the same six
+// arguments. The `$goalness` axis decides only whether a non-Module source-type CODE and a
+// non-TypeScript dialect CODE are accepted, never the arity: an FFI host writes one call shape and one symbol
 // table, and there is no goalless twin to drift from its goal-aware sibling.
 //
 // At Script goal `await` is an ordinary identifier — so a top-level `await` with an
@@ -460,8 +516,8 @@ fn ffi_source_type(
 // `import.meta` and a top-level `for await`. See `tsv parse --source-type` /
 // `tsv format --source-type` and `tsv_ts::__private::parse_as`.
 //
-// `tsv_wasm` and `tsv_napi` spell the same axis as an optional string (the
-// npm facade over both turns it into a `{sourceType}` bag); each binding's own
+// `tsv_wasm` and `tsv_napi` spell the same axes as optional strings (the
+// npm facade over both turns them into a `{sourceType, dialect}` bag); each binding's own
 // `lang_bindings!` builds its bodies from the SAME `tsv_binding` macros, over one
 // `goal_allowed!` tag, so which languages have a goal axis is one fact in one place
 // rather than three that agree today. See
@@ -492,6 +548,7 @@ macro_rules! lang_bindings {
             source_ptr: *const u8,
             source_len: usize,
             source_type: u32,
+            dialect: u32,
             out_len: *mut usize,
             out_status: *mut u32,
         ) -> *mut u8 {
@@ -503,14 +560,18 @@ macro_rules! lang_bindings {
                     // a parse export refuses the unspecified code — the wire's
                     // `Program.sourceType` is a claim one settled grammar must produce —
                     // so the goal is always set here
-                    let goal =
-                        ffi_source_type(source_type, goal_allowed!($goalness), Family::Parse)?;
+                    let reading = ffi_reading(
+                        source_type,
+                        dialect,
+                        goal_allowed!($goalness),
+                        Family::Parse,
+                    )?;
                     parse_convert!(
                         $goalness,
                         $lang,
                         convert_ast_json_bytes,
                         source,
-                        Reading::ts(goal),
+                        reading,
                         |e| format!("{e:#}")
                     )
                 })
@@ -532,6 +593,7 @@ macro_rules! lang_bindings {
             source_ptr: *const u8,
             source_len: usize,
             source_type: u32,
+            dialect: u32,
             out_len: *mut usize,
             out_status: *mut u32,
         ) -> *mut u8 {
@@ -541,13 +603,15 @@ macro_rules! lang_bindings {
             unsafe {
                 with_source_string(source_ptr, source_len, out_len, out_status, |source| {
                     // parse export: the unspecified code is refused (see the first arm)
-                    let goal =
-                        ffi_source_type(source_type, goal_allowed!($goalness), Family::Parse)?;
+                    let reading = ffi_reading(
+                        source_type,
+                        dialect,
+                        goal_allowed!($goalness),
+                        Family::Parse,
+                    )?;
                     // success renders as an empty payload
-                    parse_internal!($goalness, $lang, source, Reading::ts(goal), |e| format!(
-                        "{e:#}"
-                    ))
-                    .map(|()| Vec::<u8>::new())
+                    parse_internal!($goalness, $lang, source, reading, |e| format!("{e:#}"))
+                        .map(|()| Vec::<u8>::new())
                 })
             }
         }
@@ -571,6 +635,7 @@ macro_rules! lang_bindings {
             source_ptr: *const u8,
             source_len: usize,
             source_type: u32,
+            dialect: u32,
             out_len: *mut usize,
             out_status: *mut u32,
         ) -> *mut u8 {
@@ -580,13 +645,17 @@ macro_rules! lang_bindings {
             unsafe {
                 with_source_tape(source_ptr, source_len, out_len, out_status, |source| {
                     // parse export: the unspecified code is refused (see the first arm)
-                    let goal =
-                        ffi_source_type(source_type, goal_allowed!($goalness), Family::Parse)?;
+                    let reading = ffi_reading(
+                        source_type,
+                        dialect,
+                        goal_allowed!($goalness),
+                        Family::Parse,
+                    )?;
                     parse_tape!(
                         $goalness,
                         $lang,
                         source,
-                        Reading::ts(goal),
+                        reading,
                         |words: &[u32], len: usize| (words.to_vec(), len),
                         |e| format!("{e:#}"),
                         tsv_binding::tape::tape_failure_message
@@ -595,7 +664,7 @@ macro_rules! lang_bindings {
             }
         }
 
-        /// Format source code. The source type shapes only the parse the formatter runs;
+        /// Format source code. The source type and dialect shape only the parse the formatter runs;
         /// formatting itself is non-configurable.
         ///
         /// # Safety
@@ -610,6 +679,7 @@ macro_rules! lang_bindings {
             source_ptr: *const u8,
             source_len: usize,
             source_type: u32,
+            dialect: u32,
             out_len: *mut usize,
             out_status: *mut u32,
         ) -> *mut u8 {
@@ -620,11 +690,13 @@ macro_rules! lang_bindings {
                 with_source_string(source_ptr, source_len, out_len, out_status, |source| {
                     // only a formatter can answer the unspecified code, with the module
                     // grammar retried as a script
-                    let goal =
-                        ffi_source_type(source_type, goal_allowed!($goalness), Family::Format)?;
-                    parse_format!($goalness, $lang, source, Reading::ts(goal), |e| format!(
-                        "{e:#}"
-                    ))
+                    let reading = ffi_reading(
+                        source_type,
+                        dialect,
+                        goal_allowed!($goalness),
+                        Family::Format,
+                    )?;
+                    parse_format!($goalness, $lang, source, reading, |e| format!("{e:#}"))
                 })
             }
         }
@@ -720,7 +792,7 @@ mod tests {
     use super::*;
 
     /// The uniform signature of every return-pointer FFI entry point.
-    type FfiFn = unsafe extern "C" fn(*const u8, usize, u32, *mut usize, *mut u32) -> *mut u8;
+    type FfiFn = unsafe extern "C" fn(*const u8, usize, u32, u32, *mut usize, *mut u32) -> *mut u8;
 
     const MODULE: u32 = SOURCE_TYPE_MODULE;
     #[cfg(feature = "parse")]
@@ -730,8 +802,16 @@ mod tests {
     /// Not a code at all — the "unknown" probe, kept one past the last real one.
     #[cfg(feature = "parse")]
     const UNKNOWN: u32 = SOURCE_TYPE_UNSPECIFIED + 1;
+    const TS: u32 = DIALECT_TS;
+    #[cfg(all(feature = "format", feature = "parse"))]
+    const JS: u32 = DIALECT_JS;
 
-    /// Drive an FFI entry point end to end at `goal`: pass the bytes, read the
+    /// [`call_raw_in`] as TypeScript.
+    fn call_raw(f: FfiFn, bytes: &[u8], goal: u32) -> (u32, String) {
+        call_raw_in(f, bytes, goal, TS)
+    }
+
+    /// Drive an FFI entry point end to end at `goal` and in `dialect`: pass the bytes, read the
     /// returned buffer back into a `String`, then free it via `tsv_free`,
     /// returning `(*out_status, payload)`. Every call exercises the real alloc →
     /// write `out_len`/`out_status` → free round-trip, so `tsv_free` is handed
@@ -752,7 +832,7 @@ mod tests {
     /// arbitrary source text, and asserting it *isn't* an error object would
     /// rebuild the content sniff this channel exists to retire.
     #[expect(unsafe_code, reason = "drives a raw C ABI export and frees its buffer")]
-    fn call_raw(f: FfiFn, bytes: &[u8], goal: u32) -> (u32, String) {
+    fn call_raw_in(f: FfiFn, bytes: &[u8], goal: u32, dialect: u32) -> (u32, String) {
         let mut out_len: usize = 0;
         // Never a valid status, so an export that writes neither out-param is a
         // failure here rather than an inherited verdict.
@@ -765,6 +845,7 @@ mod tests {
                 bytes.as_ptr(),
                 bytes.len(),
                 goal,
+                dialect,
                 &raw mut out_len,
                 &raw mut out_status,
             )
@@ -880,11 +961,17 @@ mod tests {
 
     // --- parse_tape: the writer's tape, in a word allocation ---
 
-    /// [`call_raw`] for a tape export: the payload's bytes, freed by `tsv_free_tape`, with
+    /// [`call_tape_raw_in`] as TypeScript.
+    #[cfg(feature = "parse")]
+    fn call_tape_raw(f: FfiFn, bytes: &[u8], goal: u32) -> (u32, Vec<u8>) {
+        call_tape_raw_in(f, bytes, goal, TS)
+    }
+
+    /// [`call_raw_in`] for a tape export: the payload's bytes, freed by `tsv_free_tape`, with
     /// the pointer's alignment checked — the word allocation is what lets a host view it.
     #[expect(unsafe_code, reason = "drives a raw C ABI export and frees its buffer")]
     #[cfg(feature = "parse")]
-    fn call_tape_raw(f: FfiFn, bytes: &[u8], goal: u32) -> (u32, Vec<u8>) {
+    fn call_tape_raw_in(f: FfiFn, bytes: &[u8], goal: u32, dialect: u32) -> (u32, Vec<u8>) {
         let mut out_len: usize = 0;
         let mut out_status: u32 = u32::MAX;
         // SAFETY: as in `call_raw` — a live slice, aligned disjoint out-params.
@@ -893,6 +980,7 @@ mod tests {
                 bytes.as_ptr(),
                 bytes.len(),
                 goal,
+                dialect,
                 &raw mut out_len,
                 &raw mut out_status,
             )
@@ -1248,6 +1336,107 @@ mod tests {
         }
     }
 
+    // --- the dialect: JS and TypeScript read one text apart ---
+
+    /// Every TypeScript export reads the language its dialect code names.
+    #[test]
+    #[cfg(all(feature = "format", feature = "parse"))]
+    fn every_typescript_export_reads_the_dialect_named() {
+        let source = "f(a<b, c>(d))";
+        for goal in [MODULE, SCRIPT, UNSPECIFIED] {
+            let format =
+                |dialect| call_raw_in(tsv_format_typescript, source.as_bytes(), goal, dialect);
+            assert_eq!(
+                format(JS),
+                (TSV_STATUS_OK, "f(a < b, c > d);\n".to_string())
+            );
+            assert_eq!(format(TS), (TSV_STATUS_OK, "f(a<b, c>(d));\n".to_string()));
+        }
+        let wire = |dialect| {
+            let (status, wire) =
+                call_raw_in(tsv_parse_typescript, source.as_bytes(), MODULE, dialect);
+            assert_eq!(status, TSV_STATUS_OK, "{wire}");
+            wire.matches("BinaryExpression").count()
+        };
+        assert_eq!((wire(JS), wire(TS)), (2, 0));
+        let tape = |dialect| {
+            call_tape_raw_in(
+                tsv_parse_tape_typescript,
+                source.as_bytes(),
+                MODULE,
+                dialect,
+            )
+        };
+        let ((js_status, js), (ts_status, ts)) = (tape(JS), tape(TS));
+        assert_eq!((js_status, ts_status), (TSV_STATUS_OK, TSV_STATUS_OK));
+        assert_eq!(ts, writer_tape("typescript", source));
+        assert_ne!(js, ts, "the tape export reads the dialect");
+        // parse_internal hands nothing back, so ask it of a text TypeScript refuses
+        let js_alone = b"f(a < b, c >\n d);";
+        let internal =
+            |dialect| call_raw_in(tsv_parse_internal_typescript, js_alone, MODULE, dialect).0;
+        assert_eq!(
+            (internal(JS), internal(TS)),
+            (TSV_STATUS_OK, TSV_STATUS_ERROR)
+        );
+    }
+
+    /// A dialect code naming nothing is refused by every export, and `1 = js` by every export
+    /// of a language with no dialect to choose. The source type's own refusal comes first.
+    #[test]
+    #[cfg(all(feature = "format", feature = "parse"))]
+    fn a_dialect_code_that_cannot_be_honored_is_refused() {
+        const JS_REFUSED: &str =
+            "dialect code 1 (js) is only supported for TypeScript (expected 0 = ts)";
+        let refusal = |f, tape: bool, source: &str, goal, dialect| {
+            let source = source.as_bytes();
+            let (status, payload) = if tape {
+                let (status, payload) = call_tape_raw_in(f, source, goal, dialect);
+                (
+                    status,
+                    String::from_utf8(payload).expect("an error payload is JSON"),
+                )
+            } else {
+                call_raw_in(f, source, goal, dialect)
+            };
+            assert_eq!(status, TSV_STATUS_ERROR, "{payload}");
+            error_message(&payload).expect("an error payload")
+        };
+        let typescript: [(FfiFn, bool); 4] = [
+            (tsv_parse_typescript, false),
+            (tsv_parse_internal_typescript, false),
+            (tsv_parse_tape_typescript, true),
+            (tsv_format_typescript, false),
+        ];
+        for (f, tape) in typescript {
+            for unknown in [2, 3, u32::MAX] {
+                assert_eq!(
+                    refusal(f, tape, "a;", MODULE, unknown),
+                    format!("invalid dialect code {unknown} (expected 0 = ts or 1 = js)")
+                );
+            }
+            assert!(refusal(f, tape, "a;", UNKNOWN, 2).starts_with("invalid source type code 3"));
+        }
+        let tapes: [(&str, FfiFn); 2] = [
+            ("svelte", tsv_parse_tape_svelte),
+            ("css", tsv_parse_tape_css),
+        ];
+        for (language, tape_fn) in tapes {
+            let exports = goalless_exports(language)
+                .map(|(_, f)| (f, false))
+                .into_iter()
+                .chain([(tape_fn, true)]);
+            for (f, tape) in exports {
+                assert_eq!(refusal(f, tape, "", MODULE, JS), JS_REFUSED, "{language}");
+                assert_eq!(
+                    refusal(f, tape, "", MODULE, 2),
+                    "invalid dialect code 2 (expected 0 = ts)",
+                    "{language}"
+                );
+            }
+        }
+    }
+
     // --- a panic inside a call is reported, and the thread still formats after it ---
 
     /// The contract `tsv_napi` proves end to end through its `panic_probe` export,
@@ -1400,6 +1589,7 @@ mod tests {
                 std::ptr::null(),
                 0,
                 MODULE,
+                TS,
                 &raw mut out_len,
                 &raw mut out_status,
             )
@@ -1421,6 +1611,7 @@ mod tests {
                 std::ptr::null(),
                 5,
                 MODULE,
+                TS,
                 &raw mut out_len,
                 &raw mut out_status,
             )

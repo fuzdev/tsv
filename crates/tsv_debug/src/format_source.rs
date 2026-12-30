@@ -26,7 +26,7 @@
 
 use std::path::Path;
 use tsv_cli::cli::input::{ParserType, SourceReading};
-use tsv_ts::__private::Dialect;
+use tsv_ts::Dialect;
 
 /// How an audit reads the file at `path`: the parser and dialect its extension settles, and no
 /// goal, so a `.mjs` / `.mts` takes the module-then-script fallback as every other seed does.
@@ -44,7 +44,7 @@ pub(crate) const fn dump_extension(reading: SourceReading) -> &'static str {
         ParserType::Css => "css",
         ParserType::TypeScript => match reading.reading.dialect {
             Dialect::Js => "js",
-            Dialect::Ts => "ts",
+            _ => "ts",
         },
     }
 }

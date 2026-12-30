@@ -257,8 +257,8 @@ Things the published numbers measure that aren't quite what they look like.
   also hands a `.js` / `.mjs` / `.cjs` file to the parsers with a JS mode (tsv, oxc, yuku, swc)
   **as JS**, in the coverage and must-reject sets alike: read as TypeScript, valid sloppy JS is
   refused for TypeScript's own rules (swc's and oxc's semantic pass on `with`, a `var` sharing a
-  function's name). acorn-typescript has one grammar for both, and so has tsv's C FFI row, which
-  takes no dialect; tsc's JS kind reaches the same verdicts. The perf surface reads every file as
+  function's name). acorn-typescript has one grammar for both;
+  tsc's JS kind reaches the same verdicts. The perf surface reads every file as
   TypeScript. The tsc corpus deliberately
   carries NO goal: tsc's module-vs-script reading is a semantic classification,
   not the ES `sourceType` switch, and mapping one onto the other scores a parser
