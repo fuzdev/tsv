@@ -761,6 +761,10 @@ fn measure(c: &Construct) -> ConstructResult {
 const FLAT_WIDE_PARAM_LITERAL: &str =
     "{ b: C; d: DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD }";
 
+/// A property that takes a flat object past half the print width on its own, so every level of
+/// a nest has the width-broken literal state.
+const WIDE_PROPERTY: &str = "p: 'pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp'";
+
 /// A block-bodied callback LAST argument whose sole parameter's object type is written flat
 /// and too wide (`f(lead, (a: { … }) => { f(lead, (b: { … }) => { … }); })`) — the
 /// width-broken literal's hug state (`calls::AssumedParamHug`), whose second printing of the
@@ -850,6 +854,47 @@ fn gen_ts_nested_type_arg_hug_chain_prefix(depth: usize) -> String {
         expr = format!("obj{i}.a({expr}).f<{{ k{i}: 1 }}>(x{i})");
     }
     format!("{expr};\n")
+}
+
+/// A flat object that is the LAST of a chain's last call's arguments, holding the next level's
+/// chain (`obj0.a().f(lead0, { k0: obj1.a().f(lead1, { … }) })`) — the chain's width-broken
+/// literal state, which rebuilds the literal under its assumed break. Every level has the
+/// state, so unshared each literal is rebuilt once per level above it.
+fn gen_ts_nested_width_broken_object_chain(depth: usize) -> String {
+    let mut expr = String::from("done");
+    for i in 0..depth {
+        expr = format!("obj{i}.a().f(lead{i}, {{ k{i}: {expr}, {WIDE_PROPERTY} }})");
+    }
+    format!("const v = {expr};\n")
+}
+
+/// The same object inside a call that is the chain's sole argument, on a line of its own.
+fn gen_ts_nested_width_broken_object_chain_call(depth: usize) -> String {
+    let mut expr = String::from("done");
+    for i in 0..depth {
+        expr = format!("obj{i}.a().f(g{i}({{ k{i}: {expr}, {WIDE_PROPERTY} }}))");
+    }
+    format!("const v = {expr};\n")
+}
+
+/// The same state for a type on a callback parameter that does not hug, nested in the
+/// callback's body.
+fn gen_ts_nested_width_broken_param_chain(depth: usize) -> String {
+    let mut body = String::from("done();");
+    for i in 0..depth {
+        body = format!("obj{i}.a().f((a{i}: {FLAT_WIDE_PARAM_LITERAL}, b{i}) => {{ {body} }});");
+    }
+    format!("{body}\n")
+}
+
+/// That callback nested in the parameter's own default value, which the state's gate also
+/// builds, to measure the parameter's line.
+fn gen_ts_nested_width_broken_param_default_chain(depth: usize) -> String {
+    let mut expr = String::from("done");
+    for i in 0..depth {
+        expr = format!("obj{i}.a().f((a{i}: {FLAT_WIDE_PARAM_LITERAL} = {expr}, b{i}) => a{i})");
+    }
+    format!("const v = {expr};\n")
 }
 
 /// Every construct the audit measures, with the depths it grows each one to.
@@ -1206,6 +1251,30 @@ const CONSTRUCTS: &[Construct] = &[
         name: "ts_nested_type_arg_hug_chain_prefix",
         parser: ParserType::TypeScript,
         generate: gen_ts_nested_type_arg_hug_chain_prefix,
+        depths: &[4, 8, 12],
+    },
+    Construct {
+        name: "ts_nested_width_broken_object_chain",
+        parser: ParserType::TypeScript,
+        generate: gen_ts_nested_width_broken_object_chain,
+        depths: &[4, 8, 12],
+    },
+    Construct {
+        name: "ts_nested_width_broken_object_chain_call",
+        parser: ParserType::TypeScript,
+        generate: gen_ts_nested_width_broken_object_chain_call,
+        depths: &[4, 8, 12],
+    },
+    Construct {
+        name: "ts_nested_width_broken_param_chain",
+        parser: ParserType::TypeScript,
+        generate: gen_ts_nested_width_broken_param_chain,
+        depths: &[4, 8, 12],
+    },
+    Construct {
+        name: "ts_nested_width_broken_param_default_chain",
+        parser: ParserType::TypeScript,
+        generate: gen_ts_nested_width_broken_param_default_chain,
         depths: &[4, 8, 12],
     },
 ];

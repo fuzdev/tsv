@@ -41,7 +41,7 @@ pub(in crate::printer) use hug::{SoleParamForm, SoleParamShape};
 pub(in crate::printer) use hug::SoleParamLiteral;
 pub(in crate::printer) use hug::{
     arrow_signature_refuses_hug, callback_signature_refuses_hug, flat_sole_param_literal,
-    function_return_hug_break, nested_member_lines, sole_param_literal,
+    function_return_hug_break, nested_member_lines, sole_param_literal, width_broken_param_types,
 };
 pub(in crate::printer) use signature::{arrow_signature_has_breaking_comments, arrow_token_end};
 

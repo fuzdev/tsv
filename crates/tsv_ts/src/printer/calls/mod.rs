@@ -42,6 +42,7 @@ pub(crate) use arg_comments::{
 };
 pub(in crate::printer) use arg_wrapping::{
     AssumedHugKind, AssumedParamHug, member_gated_contents, sole_template_on_its_own_line,
+    width_broken_object, width_broken_object_line,
 };
 pub(in crate::printer) use import_expr::{ImportOptionsArg, build_import_args_comment_layout};
 

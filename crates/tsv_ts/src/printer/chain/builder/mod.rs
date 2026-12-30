@@ -39,17 +39,18 @@ use super::types::{ChainGroup, ChainNode, ChainNodeVec};
 use crate::ast::{ArrowFunctionBody, CallExpression, Expression, ExpressionKind};
 use crate::printer::calls::{
     AssumedHugKind, AssumedParamHug, arrow_body_hugs_call_parens, is_memberish,
-    member_gated_contents,
+    member_gated_contents, width_broken_object, width_broken_object_line,
 };
 use crate::printer::expressions::functions::{
     flat_sole_param_literal, function_return_hug_break, nested_member_lines, sole_param_literal,
+    width_broken_param_types,
 };
 use crate::printer::{AssumedBreak, Printer, ShareTag};
 
 use smallvec::SmallVec;
 use smallvec::smallvec;
 use tsv_lang::doc::{DocBuf, arena::DocId};
-use tsv_lang::{ClassifiedComments, Span};
+use tsv_lang::{ClassifiedComments, PRINT_WIDTH, Span};
 
 /// Cutoff for short chains when groups should NOT be merged
 const SHORT_CHAIN_CUTOFF: usize = 2;
@@ -1004,6 +1005,11 @@ fn build_long_chain_doc<'a>(
     // expansion is the settled form from prettier's second pass when the type breaks for width
     // ([`build_type_arg_hug_state`]).
     //
+    // Where none of them answers, a literal the last call holds elsewhere can still settle on
+    // the flat chain: an object that is not the sole argument as such, or a type on a callback
+    // parameter that does not hug ([`build_width_broken_literal_states`]). A callback can have
+    // several such types, each with a state of its own.
+    //
     // Ahead of the middle state, and alongside it rather than one of its alternatives: a
     // `function` last argument whose hug is measured only to its return type's `{`
     // ([`build_return_hug_state`]).
@@ -1018,7 +1024,15 @@ fn build_long_chain_doc<'a>(
 
     let mut states: SmallVec<[DocId; 4]> = smallvec![on_line_doc];
     states.extend(return_hug_state);
-    states.extend(middle_state);
+    match middle_state {
+        Some(state) => states.push(state),
+        None => states.extend(build_width_broken_literal_states(
+            first_groups,
+            rest_groups,
+            &on_line,
+            printer,
+        )),
+    }
     states.push(expanded);
 
     // A last call whose callback's sole parameter takes the nested shape
@@ -1302,12 +1316,11 @@ fn build_prefix_flat_last_expanded_doc<'a>(
 /// - an ARRAY carries no authored-multiline re-read rule, so a flat-authored
 ///   array is stable at the broken chain in prettier (probed) — admitting a hug
 ///   would diverge;
-/// - a `new`/call wrapper reaches the settled form in two passes only when an
-///   object INSIDE it breaks, a deeper discriminator this gate cannot express —
-///   a known residual, left to the expanded fallback, which is prettier's own
-///   pass-1 output there (so tsv and prettier agree at every pass, and share the
-///   two-pass convergence). The settled form both keep is pinned by the
-///   `calls/chained/last_arg_wrapped_object` fixture.
+/// - an object that is not the sole argument as such — the last of several, under a cast,
+///   inside a `new`/call wrapper — settles with its own break assumed rather than the whole
+///   last group forced, on the line that holds it
+///   ([`build_width_broken_literal_states`]). The settled form of the wrapped kinds from a
+///   broken authoring is pinned by the `calls/chained/last_arg_wrapped_object` fixture.
 ///
 /// A `will_break` last group is outside the window — the same question prettier's
 /// `lastGroupWillBreakAndOtherCallsHaveFunctionArguments` asks
@@ -1332,9 +1345,6 @@ fn build_flat_object_hug_state<'a>(
         return None;
     }
     let arg = last_group_single_argument(printer.view, rest_groups)?;
-    // TODO: widen to a `new`/call wrapper whose own last argument is an object —
-    // the settled form there is the args-expanded shape, not this hug state, so it
-    // needs a second state rather than a wider kind test (`last_arg_wrapped_object`).
     let object_rooted = matches!(arg.kind, ExpressionKind::ObjectExpression(_))
         || is_arrow_with_paren_object_body(printer.view, arg);
     if !object_rooted {
@@ -1626,6 +1636,160 @@ fn build_type_arg_hug_state<'a>(
         d.line_probe(0, d.concat(&line))
     };
     Some(d.gated_state(probe, d.concat(&parts)))
+}
+
+/// Build the gated states for a literal the last call holds, written flat, that breaks for
+/// width inside the expanded chain and is no sole argument's own hug: an object the argument
+/// list ends in ([`width_broken_object`]; `docs/conformance_prettier_ts.md` §Member-chain
+/// wide-last-argument hug convergence), or the object or mapped type of a callback's
+/// parameter ([`width_broken_param_types`]; §Member-chain callback parameter type
+/// convergence).
+///
+/// Prettier's pass 1 reads the flat literal whole in the chain's one-line measurement,
+/// overflows, and expands the chain, the literal breaking for width on its line there too.
+/// Pass 2 re-reads that break as authored, truncates the one-line measurement at the first
+/// break it forces, and collapses the chain back to flat. Each state IS that settled form:
+/// the flat chain with the last group printed under the literal's break assumed
+/// ([`AssumedBreak`]), which is what pass 2's one-line state prints. It is admitted while the
+/// literal is what has to break on its line in the expanded chain:
+///
+/// - the line does not fit whole: the last call's line (the last group flat, the rest charged)
+///   for an object hugging the call's parentheses, the argument's or the arrow body's own line
+///   one level below for an object in a call there, and the parameter's line, a level below
+///   that, for a type;
+/// - nothing behind the literal on that line can break in its place. A cast's type or a
+///   parameter's default value that can break leaves the literal without a state, whether or
+///   not it would;
+/// - an object's line fits up to the `{`. Where it does not, the arguments ahead of the object
+///   break out, and it may fit on the line that gives it. The group built under the assumed
+///   break is that line: measured flat, it ends at the first break it forces. What stands
+///   ahead of a parameter's type cannot break.
+///
+/// Where several parameters' types overflow, each has a state gated on its own line: the
+/// first admitted holds the list open, and the others break there for width. Their lines are
+/// one level shallower there than in the expanded chain, so a literal that fits only on the
+/// shallower line stays flat, where prettier's pass 2 keeps the break pass 1 gave it.
+///
+/// Outside it: an earlier call taking a function argument has prettier's pass 2 force-expand
+/// the chain, which leaves pass 1 its fixed point; an object in a last group that already
+/// breaks re-reads as it is; and a comment in the last call's arguments keeps the object
+/// states out, since its own placement decides the layout. A comment elsewhere in a callback
+/// is in every candidate's build of the group, and the render prints one candidate.
+///
+/// Two costs bound this builder, which runs for every long chain no other state answers:
+///
+/// - a last group at most half the print width flat has no state. Its line in the expanded
+///   chain then fits unless the chain stands more than half the width in, where the flat
+///   authoring takes prettier's two passes instead;
+/// - the group's build is shared under the literal's own key
+///   ([`ShareTag::WidthBrokenLiteral`]). The literal is rebuilt for its assumption, and a
+///   chain inside it has a state of its own; shared, each level is rebuilt once however many
+///   levels hold it, so nesting costs a second build of each literal and not one per level.
+fn build_width_broken_literal_states<'a>(
+    first_groups: &[ChainGroup<'a>],
+    rest_groups: &[ChainGroup<'a>],
+    on_line: &[DocId],
+    printer: &Printer<'_>,
+) -> SmallVec<[DocId; 1]> {
+    const NEAR: usize = PRINT_WIDTH / 2;
+    let mut states = SmallVec::new();
+    let d = printer.arena();
+    let view = printer.view;
+    let (Some((&last_flat, prefix_flat)), Some(last)) = (on_line.split_last(), rest_groups.last())
+    else {
+        return states;
+    };
+    // The canonical reprint erases the authored break the assumed break stands in for.
+    if printer.canonical || d.flat_width_at_most(last_flat, NEAR) {
+        return states;
+    }
+    let Some((call, call_span)) = last.nodes.iter().rev().find_map(|node| match node {
+        ChainNode::Call { call, span, .. } => Some((*call, *span)),
+        _ => None,
+    }) else {
+        return states;
+    };
+    let args = view.expr_list(call.arguments);
+    let Some(last_arg) = args.last().map(|arg| view.expr(*arg)) else {
+        return states;
+    };
+
+    let object = (!d.will_break(last_flat))
+        .then(|| width_broken_object(printer, args))
+        .flatten()
+        .filter(|object| {
+            (!object.own_line
+                || !d.flat_width_at_most(width_broken_object_line(printer, last_arg), NEAR))
+                && !printer
+                    .has_comments_on_page_between(view.expr(call.callee).span().end, call_span.end)
+        });
+    let mut found: SmallVec<[_; 1]> = SmallVec::new();
+    if let Some(object) = &object {
+        found.push((
+            AssumedBreak::ObjectLiteral(object.literal),
+            printer.chain_share_key(last_arg, ShareTag::WidthBrokenLiteral),
+            if object.own_line {
+                d.line_probe(1, width_broken_object_line(printer, last_arg))
+            } else {
+                last_flat
+            },
+        ));
+    } else {
+        // The callback is the last argument, or the first of two.
+        let mut callback = last_arg;
+        let mut types = width_broken_param_types(printer, callback, args.len() == 1);
+        if types.is_empty()
+            && let [first, _] = args
+        {
+            callback = view.expr(*first);
+            types = width_broken_param_types(printer, callback, true);
+        }
+        found.extend(
+            types
+                .into_iter()
+                .filter(|(_, _, line)| !d.flat_width_at_most(*line, NEAR))
+                .map(|(assumed, ty, line)| {
+                    (
+                        assumed,
+                        printer.chain_share_key_of(
+                            ty,
+                            callback.span(),
+                            ShareTag::WidthBrokenLiteral,
+                        ),
+                        d.line_probe(2, line),
+                    )
+                }),
+        );
+    }
+    if found.is_empty() || other_calls_have_function_arguments(view, first_groups, rest_groups) {
+        return states;
+    }
+    for (assumed, key, probe) in found {
+        let last_assumed = printer.chain_shared_doc(key, || {
+            printer.with_assumed_break(assumed, || print_group(last, printer))
+        });
+        // The state stands for a break that ends the one-line measurement; a group whose
+        // layout does not carry the break has none to offer.
+        if !d.will_break(last_assumed) {
+            continue;
+        }
+        let mut parts: DocBuf = prefix_flat.iter().copied().collect();
+        parts.push(last_assumed);
+        let mut state = d.gated_state(probe, d.concat(&parts));
+        if let Some(object) = &object {
+            state = d.gated_state_when_fits(d.line_probe(0, last_assumed), state);
+            if object.own_line {
+                let key = printer.chain_share_key(last_arg, ShareTag::WidthBrokenLine);
+                let line = printer.chain_shared_doc(key, || {
+                    printer
+                        .with_assumed_break(assumed, || width_broken_object_line(printer, last_arg))
+                });
+                state = d.gated_state_when_fits(d.line_probe(1, line), state);
+            }
+        }
+        states.push(state);
+    }
+    states
 }
 
 /// The SOLE argument of the chain's last call — the one whose kind decides which

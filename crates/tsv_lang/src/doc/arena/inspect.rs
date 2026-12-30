@@ -1,10 +1,10 @@
 //! Tree inspection: reading a built doc without rendering it.
 
 use super::flatten::{FLATTEN_FRAMES, FlattenMode};
-use super::measure::LAYOUT_BREAKS_FORCED;
+use super::measure::{LAYOUT_BREAKS_FORCED, LAYOUT_WIDTH_MAX};
 #[cfg(debug_assertions)]
 use super::measure::{
-    LAYOUT_BREAKS_SOFT, LAYOUT_UNKNOWN, LAYOUT_WIDTH_MAX, line_subtree_layout, soften_forced_break,
+    LAYOUT_BREAKS_SOFT, LAYOUT_UNKNOWN, line_subtree_layout, soften_forced_break,
     text_subtree_layout,
 };
 use super::memo::WalkMemo;
@@ -27,6 +27,19 @@ impl DocArena {
         #[cfg(debug_assertions)]
         self.debug_assert_layout_cell(id);
         cell == LAYOUT_BREAKS_FORCED
+    }
+
+    /// Whether a doc holds no break and is at most `max` columns wide flat — `false` where it
+    /// has no flat width (a forced break, or a node only the fits walk can read).
+    ///
+    /// One load, as [`Self::will_break`]: a printer's cheap test ahead of building a state
+    /// only an overflowing doc needs.
+    #[inline]
+    pub fn flat_width_at_most(&self, id: DocId, max: usize) -> bool {
+        let cell = self.nodes.borrow().cells[id.index()];
+        #[cfg(debug_assertions)]
+        self.debug_assert_layout_cell(id);
+        cell <= LAYOUT_WIDTH_MAX && cell as usize <= max
     }
 
     /// Debug builds' oracle for the layout cells: assert the cell of `id` equals what the

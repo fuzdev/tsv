@@ -2,6 +2,7 @@
 // hugged
 
 use super::is_huggable_pattern;
+use super::params::SHORT_PARAM;
 use super::signature::{
     arrow_signature_has_breaking_comments, function_signature_has_breaking_comments,
 };
@@ -385,6 +386,95 @@ pub(in crate::printer) fn nested_member_lines(
         .filter(|(_, member)| type_element_holds_brace_type(printer.view, member))
         .map(|(i, _)| printer.type_member_line_doc(literal, i))
         .collect()
+}
+
+/// The parameters of the callback `arg` whose object or mapped type, written flat, breaks for
+/// width inside a broken-out parameter list: each with the break to assume
+/// ([`AssumedBreak`]), the type that names it, and the parameter's line in that list
+/// ([`Printer::param_line_doc`]). Empty for a callback without one.
+///
+/// Read only where the list itself breaks: a lone parameter that hugs the parentheses
+/// ([`Printer::hugs_sole_parameter`]) is [`sole_param_literal`]'s, and a `function` that is the
+/// call's only or first argument (`hugs_as_function`) hugs the call with its parameters broken
+/// inside it. A curried arrow lays its heads out apart, and is not read.
+///
+/// The type must annotate the parameter itself — an identifier, or one with a default value
+/// that cannot break, which would otherwise break in the type's place.
+/// A parameter shorter than [`SHORT_PARAM`] is passed over before a doc is built for it.
+pub(in crate::printer) fn width_broken_param_types<'a>(
+    printer: &Printer<'a>,
+    arg: &'a ast::Expression,
+    hugs_as_function: bool,
+) -> SmallVec<[(AssumedBreak, &'a ast::TSType, DocId); 1]> {
+    let mut found = SmallVec::new();
+    let view = printer.view;
+    let (params, open, body_start) = match arg.kind {
+        ast::ExpressionKind::ArrowFunctionExpression(arrow) => {
+            let arrow = view.arrow_fn(arrow);
+            if matches!(
+                &arrow.body,
+                ast::ArrowFunctionBody::Expression(body)
+                    if matches!(view.expr(*body).kind, ast::ExpressionKind::ArrowFunctionExpression(_))
+            ) {
+                return found;
+            }
+            // Without its own parentheses the arrow has one untyped parameter.
+            let Some(open) = arrow.params_start else {
+                return found;
+            };
+            (view.exprs(arrow.params), open, arrow.body.span(view).start)
+        }
+        ast::ExpressionKind::FunctionExpression(func) if !hugs_as_function => {
+            let func = view.fn_expr(func);
+            (
+                view.exprs(func.params),
+                func.params_start,
+                func.body.span.start,
+            )
+        }
+        _ => return found,
+    };
+    let close = || {
+        printer
+            .find_closing_paren(open, body_start)
+            .map(|after_paren| after_paren - 1)
+    };
+    for (i, param) in params.iter().enumerate() {
+        let (binding, default) = match &param.kind {
+            ast::ExpressionKind::AssignmentPattern(assign) => {
+                (view.expr(assign.left), Some(view.expr(assign.right)))
+            }
+            _ => (param, None),
+        };
+        let ast::ExpressionKind::Identifier(id) = &binding.kind else {
+            continue;
+        };
+        let Some(annotation) = id.type_annotation(view) else {
+            continue;
+        };
+        let ty = view.ty(annotation.type_annotation);
+        let assumed = match unwrap_parenthesized(view, ty) {
+            ast::TSType::TypeLiteral(literal) if !literal.members.is_empty() => {
+                AssumedBreak::TypeLiteral(literal.span.start)
+            }
+            ast::TSType::Mapped(mapped) => AssumedBreak::MappedType(mapped.span.start),
+            _ => continue,
+        };
+        let Span { start, end } = param.span();
+        if ((end - start) as usize) < SHORT_PARAM
+            || (params.len() == 1 && printer.hugs_sole_parameter(params, Some(open), close(), true))
+            || default.is_some_and(|value| {
+                let value = printer.build_arg_expression_doc(value);
+                printer.d().can_break(value)
+            })
+        {
+            continue;
+        }
+        if let Some(line) = printer.param_line_doc(params, i, Some(open), close) {
+            found.push((assumed, ty, line));
+        }
+    }
+    found
 }
 
 /// The break prettier's params group measures a `function`'s flat parameters up to, when that

@@ -2,8 +2,9 @@
 
 use crate::ast;
 use crate::printer::LeadingGlue;
-use crate::printer::{CommentVec, Printer};
+use crate::printer::{CommentVec, Printer, ShareTag};
 use smallvec::smallvec;
+use tsv_lang::PRINT_WIDTH;
 use tsv_lang::Span;
 use tsv_lang::doc::DocBuf;
 use tsv_lang::doc::arena::DocId;
@@ -83,6 +84,10 @@ impl ParamCommaGap {
     }
 }
 
+/// A parameter whose source is shorter than this is far from the print width on a line of its
+/// own, at any nesting a source file reaches.
+pub(super) const SHORT_PARAM: usize = PRINT_WIDTH / 4;
+
 impl<'a> Printer<'a> {
     /// A value-side parameter list item: the freeze-aware layer over
     /// `build_function_parameter_doc`. An alone-on-line format-ignore directive in
@@ -107,8 +112,71 @@ impl<'a> Printer<'a> {
         self.build_list_element_doc(param.span().start, || {
             self.build_frozen_param_binding_doc(param)
                 // FunctionParameter context for object patterns
-                .unwrap_or_else(|| self.build_function_parameter_doc(param))
+                .unwrap_or_else(|| self.build_shared_parameter_doc(param))
         })
+    }
+
+    /// `build_function_parameter_doc`, built once for every layout a member chain prints a
+    /// callback in and for the measurement of the parameter's own line
+    /// ([`Self::param_line_doc`]). A chain in the parameter's default value does the same for
+    /// its own callback, so unshared each level is rebuilt for every one above it.
+    ///
+    /// A short parameter is cheaper to build again than to look up.
+    fn build_shared_parameter_doc(&self, param: &ast::Expression) -> DocId {
+        let Span { start, end } = param.span();
+        let key = if ((end - start) as usize) < SHORT_PARAM {
+            None
+        } else {
+            self.chain_share_key(param, ShareTag::Parameter)
+        };
+        self.chain_shared_doc(key, || self.build_function_parameter_doc(param))
+    }
+
+    /// The line parameter `i` of a callback takes in its broken-out parameter list, for a
+    /// state's gate to measure flat: the comments ahead of a first parameter, the parameter,
+    /// and the comma another one puts behind it. Measured only, never rendered.
+    ///
+    /// `None` where another comment stands in or beside the parameter — its line is then the
+    /// list's to place — or where the parameter breaks on its own. `open` is the list's `(`;
+    /// `close` finds its `)`, asked only for a last parameter in a document with comments.
+    ///
+    /// The parameter's doc is the list's own ([`Self::build_shared_parameter_doc`]).
+    pub(super) fn param_line_doc(
+        &self,
+        params: &[ast::Expression],
+        i: usize,
+        open: Option<u32>,
+        close: impl FnOnce() -> Option<u32>,
+    ) -> Option<DocId> {
+        let d = self.d();
+        let param = &params[i];
+        let Span { start, end } = param.span();
+        let mut line = DocBuf::new();
+        if !self.comments.is_empty() {
+            let gap_end = match params.get(i + 1) {
+                Some(next) => next.span().start,
+                None => close().unwrap_or(end),
+            };
+            if self.has_comments_on_page_between(start, gap_end) {
+                return None;
+            }
+            if i == 0 {
+                line.push(self.build_leading_param_comments(
+                    open.unwrap_or(start),
+                    start,
+                    None,
+                    None,
+                ));
+            } else if self.has_comments_on_page_between(params[i - 1].span().end, start) {
+                return None;
+            }
+        }
+        line.push(self.build_shared_parameter_doc(param));
+        if i + 1 < params.len() {
+            line.push(d.text(","));
+        }
+        let line = d.concat(&line);
+        (!d.will_break(line)).then_some(line)
     }
 
     /// Shared implementation for building params doc with comment handling

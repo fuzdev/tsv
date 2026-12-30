@@ -179,6 +179,19 @@ pub(crate) enum ShareTag {
     UnforcedHugProbe = 13 * 4,
     /// [`Printer::build_array_element_doc`] — an array element.
     ArrayElement = 14 * 4,
+    /// `chain::builder`'s width-broken literal state — a chain's last group printed with a
+    /// literal of its last call assumed expanded, keyed on the node that names the literal:
+    /// the argument for an object, the parameter's type for a type. A chain nested in the
+    /// literal has the state too, so unshared each level's literal would be rebuilt once for
+    /// every level above it.
+    WidthBrokenLiteral = 15 * 4,
+    /// `Printer::build_shared_parameter_doc` — a callback's parameter, which every layout of
+    /// the chain prints in the callback's list and the width-broken literal state measures.
+    Parameter = 16 * 4,
+    /// `chain::builder`'s width-broken literal state — the call holding an object, printed on
+    /// its own line with the object assumed expanded, which the state's gate measures. Keyed on
+    /// the argument, as the group's own build is.
+    WidthBrokenLine = 17 * 4,
 }
 
 impl ShareTag {
@@ -207,6 +220,9 @@ const _: () = assert!(ShareTag::ChainParenBase as u8 & ShareTag::STATE_BITS == 0
 const _: () = assert!(ShareTag::UnforcedHugArg as u8 & ShareTag::STATE_BITS == 0);
 const _: () = assert!(ShareTag::UnforcedHugProbe as u8 & ShareTag::STATE_BITS == 0);
 const _: () = assert!(ShareTag::ArrayElement as u8 & ShareTag::STATE_BITS == 0);
+const _: () = assert!(ShareTag::WidthBrokenLiteral as u8 & ShareTag::STATE_BITS == 0);
+const _: () = assert!(ShareTag::Parameter as u8 & ShareTag::STATE_BITS == 0);
+const _: () = assert!(ShareTag::WidthBrokenLine as u8 & ShareTag::STATE_BITS == 0);
 
 /// One break a doc build reads as AUTHORED although the source does not hold it — the state
 /// [`Printer::assumed_break`] carries while a convergence state is built.
@@ -226,6 +242,8 @@ pub(crate) enum AssumedBreak {
     /// (`is_own_line_comment`) — prettier's newline BEFORE a comment, which decides both
     /// the hard separator after it and the break ahead of it.
     OwnLineComment(u32),
+    /// The object literal starting here breaks after its `{` (`build_object_doc_as`).
+    ObjectLiteral(u32),
 }
 
 impl AssumedBreak {
@@ -233,9 +251,10 @@ impl AssumedBreak {
     /// assumption can change, and inside no other.
     pub(crate) fn position(self) -> u32 {
         match self {
-            Self::TypeLiteral(start) | Self::MappedType(start) | Self::OwnLineComment(start) => {
-                start
-            }
+            Self::TypeLiteral(start)
+            | Self::MappedType(start)
+            | Self::OwnLineComment(start)
+            | Self::ObjectLiteral(start) => start,
         }
     }
 }

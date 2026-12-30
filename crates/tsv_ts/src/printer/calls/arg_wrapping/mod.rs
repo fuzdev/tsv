@@ -14,6 +14,7 @@
 // - broken_body.rs: States that drop an arrow's body to its own line, and where the call's `)` goes after it.
 // - arg_list.rs: Whole argument lists: joined with their comments and blank lines, fully expanded, empty, and the hook-with-deps form.
 // - templates.rs: The hug for a sole multiline template argument.
+// - width_broken_object.rs: The object literal in a chain's last call that breaks for width inside the expanded chain.
 
 mod arg_list;
 mod arrow_sig;
@@ -27,9 +28,11 @@ mod last_arg;
 mod lone_arg;
 mod opener;
 mod templates;
+mod width_broken_object;
 
 pub(in crate::printer) use assumed_hug::{AssumedHugKind, AssumedParamHug, member_gated_contents};
 pub(in crate::printer) use templates::sole_template_on_its_own_line;
+pub(in crate::printer) use width_broken_object::{width_broken_object, width_broken_object_line};
 
 pub(super) use arg_list::{
     ArgsJoin, append_type_args_with_gap_comments, build_args_joined_with_comments,

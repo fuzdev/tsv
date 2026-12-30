@@ -12,7 +12,7 @@ use crate::ast::{self, Expression, ExpressionKind, Literal, LiteralValue};
 use crate::printer::comments::ValueGap;
 use crate::printer::expressions::assignment::{AssignmentLeft, RhsCommentInfo};
 use crate::printer::expressions::literals::is_valid_js_identifier;
-use crate::printer::{CommentVec, Printer, StandaloneGlue};
+use crate::printer::{AssumedBreak, CommentVec, Printer, StandaloneGlue};
 use smallvec::{SmallVec, smallvec};
 use tsv_lang::Span;
 use tsv_lang::TAB_WIDTH;
@@ -191,10 +191,14 @@ impl<'a> Printer<'a> {
         //
         // A compound target takes the pattern's own break instead, which the same group
         // carries ([`compound_target_object_breaks`]).
+        //
+        // A convergence state's build reads the literal as broken after its `{` whatever the
+        // source holds ([`Printer::assumed_break`]), exactly as an authored break.
         let first_prop_start = properties[0].span().start;
         let has_source_newline = match role {
             LiteralRole::Expression => {
                 self.has_newline_between(obj_span.start + 1, first_prop_start)
+                    || self.assumed_break.get() == Some(AssumedBreak::ObjectLiteral(obj_span.start))
             }
             LiteralRole::CompoundTarget => compound_target_object_breaks(self.view, obj),
         };
