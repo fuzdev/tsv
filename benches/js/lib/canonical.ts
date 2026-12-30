@@ -4,12 +4,12 @@
  * Uses the same approach as tsv_debug's sidecar for consistency.
  */
 
-import { extname } from 'node:path';
 import { PrettierCache, prettier_cache_enabled } from './prettier_cache.ts';
 import {
 	BaseImplementation,
 	CANONICAL_PARSER_ROWS,
 	type InitScope,
+	is_js_path,
 	type Language,
 	LANGUAGE_EXTENSIONS,
 	LANGUAGE_PRETTIER_PARSERS,
@@ -72,6 +72,9 @@ export class CanonicalImplementation extends BaseImplementation {
 	#svelte_compiler: any = null;
 	// deno-lint-ignore no-explicit-any
 	#acorn_ts_parser: any = null;
+	/** Plain acorn, for a JS path (`parse`). */
+	// deno-lint-ignore no-explicit-any
+	#acorn_js_parser: any = null;
 	/**
 	 * Per-language parse entry points, built ONCE in `init()`.
 	 *
@@ -149,6 +152,7 @@ export class CanonicalImplementation extends BaseImplementation {
 		if (acorn_mod && acorn_ts_mod) {
 			// deno-lint-ignore no-explicit-any
 			this.#acorn_ts_parser = acorn_mod.Parser.extend(acorn_ts_mod.tsPlugin() as any);
+			this.#acorn_js_parser = acorn_mod.Parser;
 		}
 
 		// Build the parse table once — see `#parse_fns`. Each closure keeps its own
@@ -230,7 +234,25 @@ export class CanonicalImplementation extends BaseImplementation {
 		return this.#format_cache;
 	}
 
-	parse(source: string, language: Language, goal?: ParseGoal): unknown {
+	/**
+	 * Parse `source` with the language's oracle. A `source_path` that names JS is read by plain
+	 * acorn, where a `<` behind an operand is a comparison, and by acorn-typescript only where
+	 * acorn refuses it: tsv takes a type annotation in a `.js` file, which acorn can't grade.
+	 * A caller that passes no path, as every timed row does, gets acorn-typescript.
+	 */
+	parse(source: string, language: Language, goal?: ParseGoal, source_path?: string): unknown {
+		if (language === 'typescript' && source_path !== undefined && is_js_path(source_path)) {
+			if (!this.#acorn_js_parser) throw new Error('Acorn not initialized');
+			try {
+				return this.#acorn_js_parser.parse(source, {
+					sourceType: goal ?? 'module',
+					ecmaVersion: 2025,
+					locations: true
+				});
+			} catch {
+				// not JS to acorn: acorn-typescript's verdict and error below
+			}
+		}
 		// A test262 goal overrides the default module `sourceType` so acorn scores
 		// each script-goal file at its declared goal (e.g. `await` as an ordinary
 		// identifier), matching how tsv is measured — the fairness point of the
@@ -259,16 +281,14 @@ export class CanonicalImplementation extends BaseImplementation {
 
 		// Real prettier keys its parser off the file extension. The corpus collapses `.js`
 		// and `.ts` into one `typescript` Language (tsv formats both through its TS path), but
-		// real prettier-on-`.js` uses **babel** (which preserves JSDoc `@type` casts) where
-		// prettier-on-`.ts` uses **typescript** (which strips them). When the caller hands us
-		// the real path, route a `.js` file through `babel` so the oracle matches what a real
-		// on-disk `.js` run produces — otherwise every `.js` file carrying a JSDoc cast reads
+		// real prettier-on-`.js` (and `.mjs` / `.cjs`) uses **babel** (which preserves JSDoc
+		// `@type` casts) where prettier-on-`.ts` uses **typescript** (which strips them). When
+		// the caller hands us the real path, route a JS file through `babel` so the oracle
+		// matches what a real on-disk `.js` or `.mjs` run produces (a real `.cjs` is read as
+		// CommonJS only, `file.js` as a module first) — otherwise every one carrying a JSDoc cast reads
 		// as the `jsdoc_type_cast_parens` divergence against tsv's (correct) uniform
 		// preservation. `.ts`/`.svelte`/`.css` keep the synthetic `file.<ext>`.
-		const is_js =
-			language === 'typescript' &&
-			source_path !== undefined &&
-			extname(source_path).toLowerCase() === '.js';
+		const is_js = language === 'typescript' && source_path !== undefined && is_js_path(source_path);
 		const parser = is_js ? 'babel' : LANGUAGE_PRETTIER_PARSERS[language];
 		const ext = is_js ? '.js' : LANGUAGE_EXTENSIONS[language];
 
@@ -300,5 +320,6 @@ export class CanonicalImplementation extends BaseImplementation {
 		this.#prettier_svelte = null;
 		this.#svelte_compiler = null;
 		this.#acorn_ts_parser = null;
+		this.#acorn_js_parser = null;
 	}
 }

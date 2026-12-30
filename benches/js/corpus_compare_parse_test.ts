@@ -4,7 +4,7 @@
  * which the parse buckets alone would read as one more tsv-side parse failure.
  */
 
-import { ok, strictEqual } from 'node:assert';
+import { deepStrictEqual, ok, strictEqual } from 'node:assert';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -101,11 +101,14 @@ const fake_tsv_debug = (mode: Mode): TsvDebugProgram => ({
 });
 
 const fake_impls = (mode: Mode) => {
-	const state = { disposed: 0 };
+	const state = { disposed: 0, oracle_paths: [] as Array<string | undefined> };
 	const impls: CompareImplementations = {
 		canonical: {
 			format_async: async (source) => source,
-			parse: (source) => loc_ast(source),
+			parse: (source, _language, _goal, source_path) => {
+				state.oracle_paths.push(source_path);
+				return loc_ast(source);
+			},
 			enable_format_cache: () => null
 		},
 		native: {
@@ -126,7 +129,9 @@ const fake_impls = (mode: Mode) => {
 	return { state, impls };
 };
 
-const deps = (mode: Mode): { deps: CorpusCompareParseDeps; state: { disposed: number } } => {
+const deps = (
+	mode: Mode
+): { deps: CorpusCompareParseDeps; state: ReturnType<typeof fake_impls>['state'] } => {
 	const { state, impls } = fake_impls(mode);
 	return {
 		state,
@@ -180,6 +185,8 @@ test('the same run without the panic passes', async () => {
 	const { deps: d, state } = deps('parse');
 	strictEqual(await run_corpus_compare_parse(d, [corpus]), 0, lines.join('\n'));
 	strictEqual(state.disposed, 1);
+	// each file's path reaches the oracle, which reads a JS one with another parser
+	deepStrictEqual(state.oracle_paths.toSorted(), [join(corpus, 'a.ts'), join(corpus, 'b.ts')]);
 });
 
 test('a run where tsv rejects every file compares nothing and fails', async () => {

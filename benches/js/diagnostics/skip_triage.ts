@@ -1,6 +1,7 @@
 /**
  * Parse-parity gate: which corpus files does tsv fail to parse, and does the
- * canonical parser (svelte/compiler / acorn-typescript / parseCss) handle them?
+ * canonical parser (svelte/compiler / acorn-typescript, acorn first for a JS path /
+ * parseCss) handle them?
  *
  * The point is to **assert parity on failure, not count raw errors**. A parse
  * rejection is only interesting when it is *asymmetric* — the two parsers
@@ -277,7 +278,7 @@ async function triage(
 				tsv_err = first_line(e);
 			}
 			try {
-				impls.canonical.parse(f.content, lang);
+				impls.canonical.parse(f.content, lang, undefined, f.path);
 			} catch (e) {
 				canon_err = first_line(e);
 			}

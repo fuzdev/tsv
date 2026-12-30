@@ -10,15 +10,16 @@
  * code tsv was formatting correctly. See `canonical.ts` and prettier's
  * `shouldForceTrailingComma` in `src/language-js/print/type-parameters.js`.
  *
- * The second axis these tests pin is the `.js` → **babel** vs `.ts` →
+ * The second axis these tests pin is the `.js` / `.mjs` / `.cjs` → **babel** vs `.ts` →
  * **typescript** parser routing: the corpus collapses both into one `typescript`
  * Language, but real prettier-on-`.js` uses babel (preserves JSDoc `@type` casts)
  * while prettier-on-`.ts` uses typescript (strips them). tsv preserves casts
  * uniformly, so without the `.js` routing every `.js` file with a cast read as a
- * phantom `jsdoc_type_cast_parens` divergence. See `canonical.format_async`.
+ * phantom `jsdoc_type_cast_parens` divergence. See `canonical.format_async`. The parse side
+ * splits by the same paths, plain acorn against acorn-typescript (`canonical.parse`).
  */
 
-import { deepStrictEqual as assertEquals, ok as assert } from 'node:assert';
+import { deepStrictEqual as assertEquals, ok as assert, throws as assertThrows } from 'node:assert';
 import { test } from 'vitest';
 import { CanonicalImplementation } from './canonical.ts';
 import { load_all_versions } from './versions.ts';
@@ -56,12 +57,14 @@ test('canonical: `.js` path routes through babel and preserves a JSDoc `@type` c
 	try {
 		// babel (real prettier-on-`.js`) keeps the cast parens; tsv preserves them too, so
 		// passing the real `.js` path makes the oracle match tsv instead of a phantom divergence.
-		const out = await impl.format_async(
-			'const x = /** @type {string} */ (y);\n',
-			'typescript',
-			'foo.js'
-		);
-		assertEquals(out, 'const x = /** @type {string} */ (y);\n');
+		for (const path of ['foo.js', 'foo.mjs', 'foo.cjs', 'FOO.JS']) {
+			const out = await impl.format_async(
+				'const x = /** @type {string} */ (y);\n',
+				'typescript',
+				path
+			);
+			assertEquals(out, 'const x = /** @type {string} */ (y);\n', path);
+		}
 	} finally {
 		impl.dispose();
 	}
@@ -79,6 +82,37 @@ test('canonical: `.ts` path routes through typescript and strips a JSDoc `@type`
 			'foo.ts'
 		);
 		assertEquals(out, 'const x = /** @type {string} */ y;\n');
+	} finally {
+		impl.dispose();
+	}
+});
+
+test('canonical: a JS path parses with acorn, and with acorn-typescript where acorn refuses', async () => {
+	const impl = await make_canonical();
+	/** The type of the first argument of the call `source` is. */
+	const first_argument = (source: string, path?: string, goal?: 'module' | 'script'): string => {
+		// deno-lint-ignore no-explicit-any
+		const program = impl.parse(source, 'typescript', goal, path) as any;
+		return program.body[0].expression.arguments[0].type;
+	};
+	try {
+		// two comparisons in JS, one generic call in TypeScript
+		for (const goal of [undefined, 'module', 'script'] as const) {
+			for (const path of ['foo.js', 'foo.mjs', 'foo.cjs', 'foo.svelte.js']) {
+				assertEquals(first_argument('f(a < b, c > (d));', path, goal), 'BinaryExpression', path);
+			}
+			for (const path of ['foo.ts', 'foo.svelte.ts', undefined]) {
+				assertEquals(first_argument('f(a < b, c > (d));', path, goal), 'CallExpression', path);
+			}
+		}
+		// an annotation, which acorn refuses
+		assertEquals(first_argument('f((a: T) => a);', 'foo.js'), 'ArrowFunctionExpression');
+		// the script goal reaches acorn
+		assertEquals(
+			first_argument('f(a < b, c > (d), await);', 'foo.js', 'script'),
+			'BinaryExpression'
+		);
+		assertThrows(() => impl.parse('f(a <', 'typescript', undefined, 'foo.js'));
 	} finally {
 		impl.dispose();
 	}

@@ -55,7 +55,8 @@ export interface CompareReadDir {
 /** The canonical oracles a comparison run holds (`lib/canonical.ts`'s implementation). */
 export interface CanonicalEngine {
 	format_async(source: string, language: Language, source_path?: string): Promise<string>;
-	parse(source: string, language: Language, goal?: ParseGoal): unknown;
+	/** `source_path`, where it names JS, picks the oracle that reads JS as JS. */
+	parse(source: string, language: Language, goal?: ParseGoal, source_path?: string): unknown;
 	/** The prettier-output cache, or `null` when disabled; its `stats()` line is printed. */
 	enable_format_cache(): { stats(): string } | null;
 }

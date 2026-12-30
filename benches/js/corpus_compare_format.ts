@@ -558,7 +558,7 @@ export async function run_corpus_compare_format(
 		try {
 			// Format with both
 			const ours = format_ours();
-			// Pass the real path so the oracle routes `.js` → babel (preserves JSDoc casts)
+			// Pass the real path so the oracle routes a JS path → babel (preserves JSDoc casts)
 			// vs `.ts` → typescript — see `canonical.format_async`.
 			const prettier = await canonical.format_async(file.content, lang, file.path);
 

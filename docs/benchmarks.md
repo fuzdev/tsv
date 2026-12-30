@@ -717,10 +717,11 @@ prettier. Load-bearing on two axes:
   corpus divergences against code tsv formats correctly.
 - **`.js` vs `.ts` parser.** The corpus collapses `.js` and `.ts` into one
   `typescript` Language (tsv formats both through its TS path), but real
-  prettier-on-`.js` uses the **babel** parser (preserves JSDoc `@type` casts) where
+  prettier-on-`.js` (and `.mjs` / `.cjs`) uses the **babel** parser (preserves JSDoc `@type` casts) where
   prettier-on-`.ts` uses **typescript** (strips them). `format_async` takes the
-  real source path and routes a `.js` file through `babel` so the oracle matches a
-  real on-disk `.js` run — otherwise every `.js` file carrying a JSDoc cast reads
+  real source path and routes a JS file through `babel` as `file.js`, so the oracle matches a
+  real on-disk `.js` or `.mjs` run (prettier reads a real `.cjs` as CommonJS only, where
+  `file.js` tries a module first) — otherwise every `.js` file carrying a JSDoc cast reads
   as a phantom `jsdoc_type_cast_parens` divergence against tsv's (correct) uniform
   preservation. `corpus_compare_format.ts` passes `file.path` for this; the
   benchmark/smoke callers omit it and fall back to the synthetic `file.<ext>`.

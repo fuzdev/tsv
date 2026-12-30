@@ -219,7 +219,8 @@ only — never the bench (it times prettier), never the fixture validator (live 
 ## Parse Comparison
 
 Deep-diff tsv's parse output against the canonical parsers (acorn-typescript / `svelte.parse` /
-`parseCss`) — the parser-side sibling of the formatting comparison. This
+`parseCss`; for a JS path plain acorn, then acorn-typescript where acorn refuses the file) — the
+parser-side sibling of the formatting comparison. This
 is the external oracle the internal identity gates can't provide: fixtures cover curated cases and
 the wire-JSON writer is the sole emission path, so a writer bug (e.g. an untranslated position
 field) on an uncurated shape is invisible without a canonical-parser comparison at corpus scale.

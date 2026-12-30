@@ -1,6 +1,7 @@
 /**
  * Corpus parse comparison - deep-diffs tsv's shipped parse output against the
- * canonical parsers (acorn-typescript / svelte / parseCss) on real codebases.
+ * canonical parsers (acorn-typescript, acorn first for a JS path / svelte / parseCss) on
+ * real codebases.
  *
  * Why this exists: the fixture suite's expected.json files are
  * canonical-derived but cover only curated cases, and the wire-JSON writer is
@@ -570,8 +571,8 @@ function print_usage(): void {
 Usage: npm run corpus:compare:parse -- <path> [options]
        npm run corpus:compare:parse -- --all [options]
 
-Deep-diffs tsv's parse output against the canonical parsers (acorn-typescript /
-svelte / parseCss) on two arms: the shipped span-only wire (N-API) and the Rust \`loc\`
+Deep-diffs tsv's parse output against the canonical parsers (acorn-typescript, acorn
+first for a JS path / svelte / parseCss) on two arms: the shipped span-only wire (N-API) and the Rust \`loc\`
 emitter's wire (\`tsv_debug loc_wires --stdin\`). Raw diff first, documented-divergence
 classification at the reporting layer only.
 
@@ -909,7 +910,7 @@ export async function run_corpus_compare_parse(
 		let canonical_error: string | null = null;
 		let canonical_raw: unknown;
 		try {
-			canonical_raw = canonical.parse(file.content, lang, goal);
+			canonical_raw = canonical.parse(file.content, lang, goal, file.path);
 			// Serialize exactly like the fixture sidecar does (BigInt → string;
 			// RegExp values collapse to {}), so corpus and fixture semantics match — the span
 			// arm grades ours' acorn values against these (`ours_form: 'npm'`).

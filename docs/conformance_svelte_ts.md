@@ -1231,7 +1231,8 @@ follows tsc. The matcher keys on acorn's tell — a non-static, value-less field
 `static` whose span ends at its key (no `;`, which a written `static;` has) with a line
 break before the next member; a written `static static` ⏎ is a *static* field of that
 shape — and excuses that class body's members from it on, which the
-pairing renumbers. **Upstream candidate**: acorn-typescript class-field ASI for bare `static`.
+pairing renumbers. A `.js` file's ladder is graded by acorn, which reads it as tsv does.
+**Upstream candidate**: acorn-typescript class-field ASI for bare `static`.
 
 **extends instantiation line-break shape**
 (`extends_instantiation_linebreak`): with type arguments on the heritage and a

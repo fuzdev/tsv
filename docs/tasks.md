@@ -486,7 +486,7 @@ The JS suites beside their modules under `scripts/` and `benches/js/`, under Nod
 
 ## `test:node:canonical`
 
-The suites that load the bench install, under Node, typechecked by `tsc -p tsconfig.canonical.json` and run by `vitest.canonical.config.ts`: `benches/js/lib/canonical_test.ts` (the canonical prettier baseline's `filepath` hint and its `.js` → babel / `.ts` → typescript parser routing) and `benches/js/lib/compare_engines_test.ts` (the comparison tools load and guard the addon of one profile, and their roots name `corpus`). They reach prettier, `prettier-plugin-svelte`, Svelte and acorn, which resolve from `benches/js/node_modules` (the nearest `node_modules` above `benches/js/lib/`), so they need `npm run bench:install` and are not in `check`.
+The suites that load the bench install, under Node, typechecked by `tsc -p tsconfig.canonical.json` and run by `vitest.canonical.config.ts`: `benches/js/lib/canonical_test.ts` (the canonical prettier baseline's `filepath` hint and which oracle reads a JS path and which a TypeScript one: babel or typescript to format, acorn or acorn-typescript to parse) and `benches/js/lib/compare_engines_test.ts` (the comparison tools load and guard the addon of one profile, and their roots name `corpus`). They reach prettier, `prettier-plugin-svelte`, Svelte and acorn, which resolve from `benches/js/node_modules` (the nearest `node_modules` above `benches/js/lib/`), so they need `npm run bench:install` and are not in `check`.
 
 ## `test:audits`
 
