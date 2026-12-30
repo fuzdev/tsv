@@ -802,14 +802,49 @@ impl<'a> Printer<'a> {
         // claim SCAN's rule, not the anchor's.
         let stmt_end = self.statement_emitted_end(stmt, frozen);
         let gap = self.statement_gap(stmt, slots, index);
-        self.push_trailing_run(
-            parts,
-            stmt_end,
-            gap.next_start_or(list_end),
-            self.statement_claim_end_with(stmt, gap, None, || stmt_end),
-            self.printed_tail(stmt_end, gap.floor),
-            !frozen && self.handed_tail_closes_line(stmt.span().end),
-        )
+        let run = |parts: &mut DocBuf| {
+            self.push_trailing_run(
+                parts,
+                stmt_end,
+                gap.next_start_or(list_end),
+                self.statement_claim_end_with(stmt, gap, None, || stmt_end),
+                self.printed_tail(stmt_end, gap.floor),
+                !frozen && self.handed_tail_closes_line(stmt.span().end),
+            )
+        };
+        if self.no_comment_trails(stmt_end, gap) {
+            #[cfg(debug_assertions)]
+            {
+                let mut trailing = DocBuf::new();
+                let cursor = run(&mut trailing);
+                debug_assert!(cursor == stmt_end && trailing.is_empty());
+            }
+            return stmt_end;
+        }
+        run(parts)
+    }
+
+    /// Whether the next comment past `emitted_end` stands on a line below `gap`'s floor, or no
+    /// comment follows at all: the statement's trailing run is then empty and its cursor stays at
+    /// `emitted_end`. Nearly every statement answers here.
+    ///
+    /// The run stops at the first comment off its line, which is `emitted_end`'s line or, for a
+    /// comment past the floor, the floor's ([`Self::printed_tail`]). A comment past the floor and
+    /// below its line is on neither.
+    ///
+    /// ⚠️ Holds only where the gap runs forward. A program assembled from more than one stretch of
+    /// source can print a next statement that starts ahead of `emitted_end`, and the claim split
+    /// ([`Self::statement_claim_end_with`]) then pulls the cursor back to it.
+    #[inline]
+    fn no_comment_trails(&self, emitted_end: u32, gap: StatementGap) -> bool {
+        gap.floor >= emitted_end
+            && gap.next_start.is_none_or(|start| start >= gap.floor)
+            && self
+                .comment_free_gap
+                .next_comment_start(emitted_end)
+                .is_some_and(|next| {
+                    next == u32::MAX || (next >= gap.floor && !self.is_same_line(gap.floor, next))
+                })
     }
 
     /// Where the trailing run [`Self::push_statement_trailing_run`] prints behind an unfrozen
