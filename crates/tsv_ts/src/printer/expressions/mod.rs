@@ -1425,7 +1425,11 @@ impl<'a> Printer<'a> {
     ///
     /// Inlined to its kind test, so every argument that is no `as` / `satisfies` — nearly
     /// all of them, at every hug gate — pays no call.
-    #[inline]
+    #[expect(
+        clippy::inline_always,
+        reason = "a kind test: a call would only wrap it"
+    )]
+    #[inline(always)]
     pub(in crate::printer) fn cast_shell_run_leads(&self, arg: &Expression) -> bool {
         matches!(
             arg.kind,
@@ -1434,6 +1438,7 @@ impl<'a> Printer<'a> {
     }
 
     /// [`Self::cast_shell_run_leads`] past its kind test: the walk down the cast chain.
+    #[inline(never)]
     fn cast_shell_run_leads_walk(&self, arg: &Expression) -> bool {
         let mut node = arg;
         loop {

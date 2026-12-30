@@ -166,7 +166,29 @@ pub(in crate::printer::calls) fn is_sole_multiline_template_arg(
 /// block-only. It is the same near-miss the honored-directive conjunct in
 /// [`multiline_template_hug_applies`] documents, and the same one that makes a chain callee's
 /// DEFERRED `//` weld here (see `calls/mod.rs`'s bypass, which declines for it).
+///
+/// Inlined to the argument list's shape, which nearly no call has.
+#[expect(
+    clippy::inline_always,
+    reason = "an argument-count and kind test: a call would only wrap it"
+)]
+#[inline(always)]
 pub(in crate::printer::calls) fn try_hug_multiline_template_arg(
+    printer: &Printer<'_>,
+    callee: DocId,
+    args: &[ast::ExprId],
+    gap_start: u32,
+    paren_close: u32,
+) -> Option<DocId> {
+    if !is_sole_multiline_template_arg(printer.view, args) {
+        return None;
+    }
+    hug_multiline_template_arg(printer, callee, args, gap_start, paren_close)
+}
+
+/// [`try_hug_multiline_template_arg`] past the argument list's shape.
+#[inline(never)]
+fn hug_multiline_template_arg(
     printer: &Printer<'_>,
     callee: DocId,
     args: &[ast::ExprId],

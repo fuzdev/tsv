@@ -29,7 +29,27 @@ use tsv_lang::doc::arena::DocId;
 /// `import(…)` cannot use this — its AST carries `source` + `options` rather than a slice —
 /// and asks [`crate::printer::calls::arg_predicates::is_hook_callback_with_deps`] with its own two
 /// expressions instead.
+///
+/// Inlined to its argument count, so a call or `new` of any other count pays no call.
+#[expect(
+    clippy::inline_always,
+    reason = "an argument-count test: a call would only wrap it"
+)]
+#[inline(always)]
 pub(in crate::printer::calls) fn takes_hook_deps_layout(
+    printer: &Printer<'_>,
+    args: &[ast::ExprId],
+    paren_open: u32,
+    call_end: u32,
+    has_comments: bool,
+) -> bool {
+    matches!(args.len(), 2 | 3)
+        && takes_hook_deps_layout_by_arguments(printer, args, paren_open, call_end, has_comments)
+}
+
+/// [`takes_hook_deps_layout`] past its argument count.
+#[inline(never)]
+fn takes_hook_deps_layout_by_arguments(
     printer: &Printer<'_>,
     args: &[ast::ExprId],
     paren_open: u32,

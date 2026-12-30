@@ -254,7 +254,12 @@ pub(super) fn is_test_call(call: &ast::CallExpression, printer: &Printer<'_>) ->
     }
 
     match call.arguments.len() {
-        1 => is_setup_call_of_wrapper(call, printer),
+        // The argument's kind first, since most one-argument calls stop there.
+        1 => {
+            let argument = printer.view.expr(printer.view.expr_list(call.arguments)[0]);
+            matches!(argument.kind, ast::ExpressionKind::CallExpression(_))
+                && is_setup_call_of_wrapper(call, argument, printer)
+        }
         2 | 3 => is_test_call_by_arguments(call, printer),
         _ => false,
     }
@@ -263,16 +268,16 @@ pub(super) fn is_test_call(call: &ast::CallExpression, printer: &Printer<'_>) ->
 /// Whether `call`, of one argument, is a test framework's setup hook taking an Angular wrapper
 /// (`beforeEach(waitForAsync(() => {…}))`) — a hook taking a plain callback is an ordinary call.
 ///
-/// The argument's kind is asked first, since most calls stop there. Out of line for the reason
-/// [`is_test_call_by_arguments`] is.
+/// Out of line for the reason [`is_test_call_by_arguments`] is.
 #[inline(never)]
-fn is_setup_call_of_wrapper(call: &ast::CallExpression, printer: &Printer<'_>) -> bool {
-    let view = printer.view;
-    view.expr_list(call.arguments)
-        .first()
-        .is_some_and(|&argument| angular_test_wrapper(view.expr(argument), printer).is_some())
+fn is_setup_call_of_wrapper(
+    call: &ast::CallExpression,
+    argument: &ast::Expression,
+    printer: &Printer<'_>,
+) -> bool {
+    angular_test_wrapper(argument, printer).is_some()
         && identifier_is_one_of(
-            view.expr(call.callee),
+            printer.view.expr(call.callee),
             &["beforeEach", "beforeAll", "afterEach", "afterAll"],
             printer,
         )
@@ -330,8 +335,8 @@ fn identifier_is_one_of(expr: &ast::Expression, names: &[&str], printer: &Printe
 /// The rest of [`is_test_call`] for a non-optional call of two or three arguments: the
 /// argument shapes, then the callee's name.
 ///
-/// Out of line so the tests above, which read nothing through the view, are all that
-/// a call site carries: a call they refuse costs it no call.
+/// Out of line so a call site carries the tests above alone: a call they refuse costs it
+/// no call.
 #[inline(never)]
 fn is_test_call_by_arguments(call: &ast::CallExpression, printer: &Printer<'_>) -> bool {
     let arguments = printer.view.expr_list(call.arguments);
