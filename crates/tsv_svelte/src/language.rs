@@ -44,6 +44,21 @@ impl DocumentLanguage {
     /// Costs one search for `<` up to the first script that names a language, which is most
     /// often the document's first tag; a document that names none is searched to its end.
     pub(crate) fn of(source: &str) -> Self {
+        // The commonest opening, and the search's own answer for it: a first tag that names `ts` and
+        // closes behind the name.
+        if source.starts_with("<script lang=\"ts\">") {
+            let language = Self {
+                dialect: Dialect::Ts,
+                spelling_decides: true,
+            };
+            debug_assert_eq!(language, Self::search(source));
+            return language;
+        }
+        Self::search(source)
+    }
+
+    /// [`Self::of`] for any text.
+    fn search(source: &str) -> Self {
         let mut scan = LangScan::new(source);
         let first = scan.first_script_lang();
         Self {
@@ -349,7 +364,7 @@ impl<'s> LangScan<'s> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Dialect, LangScan, ScriptLang};
+    use super::{Dialect, DocumentLanguage, LangScan, ScriptLang};
 
     fn first_script_lang(source: &str) -> Option<ScriptLang> {
         LangScan::new(source).first_script_lang()
@@ -481,6 +496,9 @@ mod tests {
     #[test]
     fn matches_what_sveltes_pattern_does() {
         for &(source, expected) in CASES {
+            let ts = matches!(expected, Some((_, true)));
+            let dialect = DocumentLanguage::of(source).dialect;
+            assert_eq!(dialect == Dialect::Ts, ts, "{source:?}");
             let expected = expected.map(|(at, ts)| ScriptLang { at, ts });
             assert_eq!(first_script_lang(source), expected, "{source:?}");
         }
