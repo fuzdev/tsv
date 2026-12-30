@@ -65,7 +65,7 @@ jobs:
 
     # Bound the job to fail fast on a registry stall at an install or a hung sidecar
     # instead of running to the 6h default.
-    timeout-minutes: 30
+    timeout-minutes: 60
 
     steps:
       # persist-credentials: false keeps the GITHUB_TOKEN out of .git/config (no step here pushes via git).
