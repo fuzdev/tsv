@@ -182,7 +182,7 @@ mod parser;
 mod printer;
 mod strip;
 
-use __private::{PrinterInputs, format_folded_in, parse_folded_into};
+use __private::{Dialect, PrinterInputs, Reading, format_folded_in, parse_folded_into};
 use ast::{AstStores, AstView, ParsedTsRef, Program};
 use tsv_lang::doc::arena::{DocArena, DocId, OneShotDocArena, with_one_shot_doc_arena};
 use tsv_lang::is_format_ignore_directive;
@@ -298,7 +298,7 @@ fn with_doc_printer<'a, R>(
 ///
 /// A parse error under both goals (the one [Goals](crate#goals) picks).
 pub fn format(source: &str) -> Result<String> {
-    format_with_optional_goal(source, None)
+    format_as(source, Reading::default())
 }
 
 /// How [`format_with`] and [`Formatter::format_with`] parse.
@@ -318,14 +318,16 @@ pub fn format(source: &str) -> Result<String> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 #[non_exhaustive]
 pub struct FormatOptions {
-    goal: Option<Goal>,
+    reading: Reading,
 }
 
 impl FormatOptions {
     /// The default options: no goal named.
     #[must_use]
     pub const fn new() -> Self {
-        Self { goal: None }
+        Self {
+            reading: Reading::ts(None),
+        }
     }
 
     /// Parse at exactly `goal`, with no Module-to-Script fallback: a source the goal's
@@ -334,7 +336,16 @@ impl FormatOptions {
     /// [`Goal::Script`]). Default: none, the fallback of [Goals](crate#goals).
     #[must_use]
     pub const fn goal(mut self, goal: Goal) -> Self {
-        self.goal = Some(goal);
+        self.reading.goal = Some(goal);
+        self
+    }
+
+    /// The language the source is read in. Hidden: plumbing for the sibling crates.
+    /// Default: TypeScript.
+    #[doc(hidden)]
+    #[must_use]
+    pub const fn dialect(mut self, dialect: Dialect) -> Self {
+        self.reading.dialect = dialect;
         self
     }
 }
@@ -359,13 +370,13 @@ impl FormatOptions {
 /// A parse error at the options' goal, or under both goals when none is named (the one
 /// [Goals](crate#goals) picks).
 pub fn format_with(source: &str, options: FormatOptions) -> Result<String> {
-    format_with_optional_goal(source, options.goal)
+    format_as(source, options.reading)
 }
 
-fn format_with_optional_goal(source: &str, goal: Option<Goal>) -> Result<String> {
+fn format_as(source: &str, reading: Reading) -> Result<String> {
     ast::with_one_shot_stores(source.len(), |stores| {
         with_one_shot_doc_arena(|arena| {
-            format_in(source, goal, stores, move |folded| {
+            format_in(source, reading, stores, move |folded| {
                 OneShotDocArena::get(arena, folded)
             })
         })
@@ -379,7 +390,7 @@ fn format_with_optional_goal(source: &str, goal: Option<Goal>) -> Result<String>
 /// owned.
 pub(crate) fn format_in<D: std::borrow::Borrow<DocArena>>(
     source: &str,
-    goal: Option<Goal>,
+    reading: Reading,
     stores: &mut AstStores,
     doc_arena: impl FnOnce(&str) -> D,
 ) -> Result<String> {
@@ -388,7 +399,7 @@ pub(crate) fn format_in<D: std::borrow::Borrow<DocArena>>(
     // the finished string. `parse` deliberately does NOT do this: its offsets are a
     // drop-in contract over the author's own bytes.
     let folded = tsv_lang::printing::normalize_carriage_returns(source);
-    let program = parse_folded_into(&folded, goal, stores)?;
+    let program = parse_folded_into(&folded, reading, stores)?;
     let doc_arena = doc_arena(folded.text());
     let parsed = __private::parsed_ref(&program, stores);
     Ok(format_folded_in(parsed, &folded, doc_arena.borrow()))
@@ -482,6 +493,7 @@ fn format_program_in(
 #[non_exhaustive]
 pub struct JsonOptions {
     goal: Goal,
+    dialect: Dialect,
     #[cfg(feature = "locations")]
     locations: bool,
 }
@@ -493,6 +505,7 @@ impl JsonOptions {
     pub const fn new() -> Self {
         Self {
             goal: Goal::Module,
+            dialect: Dialect::Ts,
             #[cfg(feature = "locations")]
             locations: false,
         }
@@ -503,6 +516,15 @@ impl JsonOptions {
     #[must_use]
     pub const fn goal(mut self, goal: Goal) -> Self {
         self.goal = goal;
+        self
+    }
+
+    /// The language the source is read in. Hidden: plumbing for the sibling crates.
+    /// Default: TypeScript.
+    #[doc(hidden)]
+    #[must_use]
+    pub const fn dialect(mut self, dialect: Dialect) -> Self {
+        self.dialect = dialect;
         self
     }
 
@@ -582,7 +604,11 @@ pub fn parse_to_json(source: &str) -> Result<String> {
 #[cfg(feature = "json")]
 pub fn parse_to_json_with(source: &str, options: JsonOptions) -> Result<String> {
     ast::with_one_shot_stores(source.len(), |stores| {
-        let program = __private::parse_with_goal_into(source, options.goal, stores)?;
+        let reading = Reading {
+            goal: Some(options.goal),
+            dialect: options.dialect,
+        };
+        let program = __private::parse_as_into(source, reading, stores)?;
         let parsed = __private::parsed_ref(&program, stores);
         #[cfg(feature = "locations")]
         if options.locations {

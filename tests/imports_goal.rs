@@ -1,10 +1,10 @@
 //! `tsv_ts::parse_imports`'s parse goal: the unset goal is the strip's
-//! (`tsv_ts::__private::parse_with_goal_or_fallback` — a module, retried as a script only
+//! (`tsv_ts::__private::parse_or_fallback` — a module, retried as a script only
 //! if that fails), and `parse_imports_with` names one exactly. The import fixtures
 //! read every input at the unset goal, so they cannot pin a named one.
 
 use tsv_lang::{Error, ErrorKind, Span};
-use tsv_ts::__private::{WarmStores, parse_imports_into};
+use tsv_ts::__private::{Reading, WarmStores, parse_imports_into};
 use tsv_ts::{Goal, ImportRecordKind, Imports, ImportsOptions, parse_imports, parse_imports_with};
 
 fn imports(source: &str, goal: Option<Goal>) -> Imports {
@@ -82,7 +82,9 @@ fn the_warm_primitive_matches() {
         "with (o) { import('./w.js'); }\n",
     ] {
         for goal in [None, Some(Goal::Module), Some(Goal::Script)] {
-            let warm = outcome(stores.with(|stores| parse_imports_into(source, goal, stores)));
+            let warm = outcome(
+                stores.with(|stores| parse_imports_into(source, Reading::ts(goal), stores)),
+            );
             let one_shot = outcome(match goal {
                 Some(goal) => parse_imports_with(source, ImportsOptions::new().goal(goal)),
                 None => parse_imports(source),

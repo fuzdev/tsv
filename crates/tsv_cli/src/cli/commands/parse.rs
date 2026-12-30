@@ -128,7 +128,8 @@ fn parse_to_json(
             }
         }
         ParserType::TypeScript => {
-            let ast = tsv_ts::__private::parse_with_goal(source, goal)?;
+            let ast =
+                tsv_ts::__private::parse_as(source, tsv_ts::__private::Reading::ts(Some(goal)))?;
             if locations {
                 tsv_ts::__private::convert_ast_json_bytes_with_locations(&ast, source)
             } else {

@@ -4,8 +4,11 @@
 //! different things: `f(a < b, c > (d))` calls a generic function in TypeScript and passes two
 //! comparisons in JS. The text can't say which it is, so the caller does.
 //!
-//! The dialect is orthogonal to the [`Goal`](crate::Goal): a module or a script is written in
-//! either.
+//! The dialect is orthogonal to the [`Goal`]: a module or a script is written in either. A
+//! [`Reading`] carries the two together.
+
+use crate::Goal;
+use std::path::Path;
 
 /// The language a parse reads its text in.
 ///
@@ -23,6 +26,67 @@ pub enum Dialect {
     /// TypeScript, the default: a caller that names no language gets it.
     #[default]
     Ts,
+}
+
+impl Dialect {
+    /// The dialect a path's extension names: JS for `.js`, `.mjs` and `.cjs`, so for a
+    /// `.svelte.js` too, and TypeScript for every other path.
+    ///
+    /// The extension is `Path::extension`'s, read without regard to ASCII case, as
+    /// [`Goal::from_extension`] reads it.
+    #[must_use]
+    pub fn from_extension(path: impl AsRef<Path>) -> Self {
+        let js = path.as_ref().extension().is_some_and(|ext| {
+            ["js", "mjs", "cjs"]
+                .iter()
+                .any(|name| ext.eq_ignore_ascii_case(name))
+        });
+        if js { Dialect::Js } else { Dialect::Ts }
+    }
+}
+
+/// How a standalone source is read: the goal its caller named, if any, and its language.
+///
+/// The default is a caller's that names neither: no goal, and TypeScript.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub struct Reading {
+    /// The goal named, or `None` where none was, which each entry point reads its own way:
+    /// a format, a strip and an imports parse as a module retried as a script, a parse to a
+    /// tree as a module.
+    pub goal: Option<Goal>,
+    /// The language. Both attempts of a goal's fallback read the source in it.
+    pub dialect: Dialect,
+}
+
+impl Reading {
+    /// JS at `goal`.
+    #[must_use]
+    pub const fn js(goal: Option<Goal>) -> Self {
+        Self {
+            goal,
+            dialect: Dialect::Js,
+        }
+    }
+
+    /// TypeScript at `goal`.
+    #[must_use]
+    pub const fn ts(goal: Option<Goal>) -> Self {
+        Self {
+            goal,
+            dialect: Dialect::Ts,
+        }
+    }
+
+    /// What a path's extension settles: [`Goal::from_extension`] and
+    /// [`Dialect::from_extension`].
+    #[must_use]
+    pub fn from_extension(path: impl AsRef<Path>) -> Self {
+        let path = path.as_ref();
+        Self {
+            goal: Goal::from_extension(path),
+            dialect: Dialect::from_extension(path),
+        }
+    }
 }
 
 /// What an embedded parse takes from the document that holds its text.
@@ -51,9 +115,53 @@ impl IslandHost {
 
 #[cfg(test)]
 mod tests {
-    use super::{Dialect, IslandHost};
+    use super::{Dialect, IslandHost, Reading};
     use crate::__private::{acorn_island_grammar, operand_grammar};
+    use crate::Goal;
     use crate::ast::AstStores;
+
+    #[test]
+    fn an_extension_names_the_dialect_in_any_case() {
+        for path in [
+            "a.js",
+            "a.mjs",
+            "a.cjs",
+            "a.svelte.js",
+            "A.JS",
+            "a.Mjs",
+            "dir.ts/a.CJS",
+        ] {
+            assert_eq!(Dialect::from_extension(path), Dialect::Js, "{path}");
+        }
+        for path in [
+            "a.ts",
+            "a.mts",
+            "a.cts",
+            "a.svelte.ts",
+            "a.d.ts",
+            "a.svelte",
+            "a.css",
+            "a.jsx",
+            "a.json",
+            "dir.js/a",
+            ".js",
+            "js",
+            "",
+        ] {
+            assert_eq!(Dialect::from_extension(path), Dialect::Ts, "{path}");
+        }
+    }
+
+    #[test]
+    fn a_reading_takes_both_halves_off_the_path() {
+        let module = Some(Goal::Module);
+        assert_eq!(Reading::from_extension("a.js"), Reading::js(None));
+        assert_eq!(Reading::from_extension("a.cjs"), Reading::js(None));
+        assert_eq!(Reading::from_extension("a.mjs"), Reading::js(module));
+        assert_eq!(Reading::from_extension("a.ts"), Reading::ts(None));
+        assert_eq!(Reading::from_extension("a.mts"), Reading::ts(module));
+        assert_eq!(Reading::from_extension("a.ts"), Reading::default());
+    }
 
     /// The program records the language its host named, whichever parse the driver keeps: the
     /// first one, or the re-read with acorn's lists.

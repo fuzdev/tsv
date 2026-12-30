@@ -75,8 +75,8 @@ pub fn compare_canonical(ours: &str, oracle: &str) -> Parity {
     // Both strings are already canonical, so they parse; a parse failure here is a
     // genuine divergence (a corrupt reprint), not a comment-position difference.
     let (Ok(mut ours_parsed), Ok(mut oracle_parsed)) = (
-        tsv_ts::__private::parse_js_module(ours),
-        tsv_ts::__private::parse_js_module(oracle),
+        tsv_ts::__private::parse_as(ours, tsv_ts::__private::Reading::js(None)),
+        tsv_ts::__private::parse_as(oracle, tsv_ts::__private::Reading::js(None)),
     ) else {
         return Parity::Divergent;
     };

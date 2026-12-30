@@ -525,14 +525,22 @@ fn profile_once(
         (ParserType::TypeScript, None) => time_phases(
             source,
             &mut (),
-            |folded, ()| tsv_ts::__private::parse_folded(folded, None),
+            |folded, ()| {
+                tsv_ts::__private::parse_folded(folded, tsv_ts::__private::Reading::default())
+            },
             |ast, folded, ()| tsv_ts::__private::format_folded_in(ast, folded, doc_arena),
         ),
         (ParserType::TypeScript, Some(warm)) => warm.ts.with(|stores| {
             time_phases(
                 source,
                 stores,
-                |folded, stores| tsv_ts::__private::parse_folded_into(folded, None, stores),
+                |folded, stores| {
+                    tsv_ts::__private::parse_folded_into(
+                        folded,
+                        tsv_ts::__private::Reading::default(),
+                        stores,
+                    )
+                },
                 |program, folded, stores| {
                     let parsed = tsv_ts::__private::parsed_ref(program, stores);
                     tsv_ts::__private::format_folded_in(parsed, folded, doc_arena)

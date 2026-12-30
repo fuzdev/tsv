@@ -144,7 +144,7 @@ const driver_api_with = async (dir: FsDir, svelte_manifest: string): Promise<str
 };
 
 test(
-	'a tree whose tsv_svelte takes no bumpalo is the current generation, any other refused',
+	'a tree whose tsv_ts parse takes a reading is the current generation, one whose tsv_svelte takes no bumpalo the older, any other refused',
 	SLOW,
 	async () => {
 		clear_git_repo_env();
@@ -152,10 +152,20 @@ test(
 		await run_git(dir, ['init', '--quiet']);
 		await dir.mkdir('crates/tsv_svelte/src', { recursive: true });
 		const free = '[dependencies]\ntsv_lang.workspace = true\n';
-		strictEqual(await driver_api_with(dir, free), null);
+		strictEqual(await driver_api_with(dir, free), 'goal_option');
 		// a comment or a lookalike naming it is no dependency
-		strictEqual(await driver_api_with(dir, `# bumpalo.workspace = true\n${free}`), null);
-		strictEqual(await driver_api_with(dir, `${free}bumpalo_x.workspace = true\n`), null);
+		strictEqual(await driver_api_with(dir, `# bumpalo.workspace = true\n${free}`), 'goal_option');
+		strictEqual(await driver_api_with(dir, `${free}bumpalo_x.workspace = true\n`), 'goal_option');
+		// the declaration makes the current generation, a mention of it does not
+		await dir.mkdir('crates/tsv_ts/src', { recursive: true });
+		await dir.write(
+			'crates/tsv_ts/src/__private.rs',
+			'/// pub fn parse_or_fallback_into(\npub fn parse_or_fallback_into_all() {}\n'
+		);
+		strictEqual(await driver_api_with(dir, free), 'goal_option');
+		await dir.write('crates/tsv_ts/src/__private.rs', 'pub fn parse_or_fallback_into(\n) {}\n');
+		strictEqual(await driver_api_with(dir, free), null);
+		await dir.remove('crates/tsv_ts/src/__private.rs');
 		// a tree older than the parse stores is refused, in either spelling of the dependency
 		const refused = /of no generation the drivers have an arm for/;
 		await rejects(driver_api_with(dir, BUMPALO_MANIFEST), refused);
@@ -711,11 +721,12 @@ test(
 				['../target', 'unset']
 			]
 		);
-		// the scratch workspace's tsv_svelte takes no bumpalo, so each side is of the current generation
-		const current = DRIVER_APIS[0]!;
+		// the scratch workspace's tsv_svelte takes no bumpalo and its tsv_ts declares no parse that
+		// takes a reading, so each side is of the older generation
+		const older = DRIVER_APIS[1]!;
 		deepStrictEqual(
 			builds.map((line) => line.split('|')[0]),
-			[build_args('perf_ab', current).join(' '), build_args('perf_ab_strip', current).join(' ')]
+			[build_args('perf_ab', older).join(' '), build_args('perf_ab_strip', older).join(' ')]
 		);
 		// every counted run hands perf the driver's real path beneath the cache, after `--`
 		const counted = first.log.filter((line) =>

@@ -72,7 +72,7 @@ its own half, a TypeScript half and a CSS half), which names no store type, so t
 change beneath it without a driver change. Every parse takes its stores alone, and so does the
 strip. A side must have the parse stores (0.9.0 and later): an older tree is refused before it
 builds (`DRIVER_APIS` in `scripts/perf_ab.ts`). A change that moves an entry point a driver
-calls keeps the old calls as an arm under a new `perf_ab_api` cfg value — passed to the
+calls keeps what differs as an arm under a new `perf_ab_api` cfg value — passed to the
 example's own compilation (`cargo rustc … -- --cfg`, so no library is built differently) — adds
 the probe that tells the generations apart to `DRIVER_APIS`, and names the value in the
 workspace's `check-cfg` list; the report then names each side's generation.

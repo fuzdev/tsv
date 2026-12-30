@@ -3,7 +3,7 @@
 //! goal, stores)` beneath it.
 //!
 //! The strip reads the goal axis as the format path does
-//! (`tsv_ts::__private::parse_with_goal_or_fallback`): a named goal is exact, and `None` —
+//! (`tsv_ts::__private::parse_or_fallback`): a named goal is exact, and `None` —
 //! what `tsv_ts::strip` passes — parses at `Module` and retries at `Script` only if that
 //! fails. The retry's verdicts and error attribution are the unit tests' (`strip/mod.rs`);
 //! this file pins the named goals, which no fixture can (the strip fixtures carry no goal

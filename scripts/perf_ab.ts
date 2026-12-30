@@ -18,7 +18,7 @@
  * `tsv_css` each have a `__private::WarmStores`) takes before each timed region and parks after
  * it, as the CLI's `Formatter` keeps them in a slot it owns (`parse_folded_into`, then
  * `format_folded_in` through `parsed_ref`); the strip driver parses with
- * `parse_with_goal_or_fallback_into` and strips with `strip_into`, into TypeScript's warm
+ * `parse_or_fallback_into` and strips with `strip_into`, into TypeScript's warm
  * stores. Each side's tree is probed for the generation of entry points the drivers call
  * (`DRIVER_APIS`), and a tree older than the parse stores (before 0.9.0) is refused before it
  * builds. When a change moves an entry point, the old calls become an arm under a
@@ -234,6 +234,11 @@ function driver_of(lang: Lang, path: DriverPath): DriverKind {
  * declared, so a comment cannot answer for it. */
 const DEPENDS_ON_BUMPALO = '^bumpalo([.]|[[:space:]]*=)';
 
+/** The pattern (`git grep -E`) whose match in a tree's `crates/tsv_ts/src` says its parse takes a
+ * reading, the goal and the dialect together: the declaration the strip driver calls, anchored at
+ * the line start so a comment or a doc line naming it cannot answer for it. */
+const TS_PARSE_TAKES_READING = '^pub fn parse_or_fallback_into[<(]';
+
 /** One entry-point generation the drivers have an arm for: the `perf_ab_api` cfg value that
  * selects its arm (`null` for the current tree's, the unmarked arm), the `git grep -E` pattern
  * whose match in `path` says a tree is of it — with `absent`, a `path` with lines none of which
@@ -254,9 +259,14 @@ export interface DriverApi {
 export const DRIVER_APIS: ReadonlyArray<DriverApi> = [
 	{
 		cfg: null,
-		probe: { pattern: DEPENDS_ON_BUMPALO, path: 'crates/tsv_svelte/Cargo.toml', absent: true },
+		probe: { pattern: TS_PARSE_TAKES_READING, path: 'crates/tsv_ts/src' },
 		calls:
-			'warm stores: every language parses into stores a WarmStores handle of its own crate parks between iterations, with no Bump; the strip takes no Bump'
+			'warm stores: every language parses into stores a WarmStores handle of its own crate parks between iterations; the TypeScript parse takes a reading, its goal and dialect'
+	},
+	{
+		cfg: 'goal_option',
+		probe: { pattern: DEPENDS_ON_BUMPALO, path: 'crates/tsv_svelte/Cargo.toml', absent: true },
+		calls: 'warm stores: the same calls, the TypeScript parse taking an optional goal alone'
 	}
 ];
 

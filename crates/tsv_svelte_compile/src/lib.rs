@@ -238,7 +238,7 @@ pub fn compile(source: &str, options: &CompileOptions) -> Result<CompileOutput, 
 /// Split from [`compile`] so the corrupt-output path is unit-testable without
 /// weakening the public API (no test-only hooks on `compile` itself).
 fn validate_output_js(js: &str) -> Result<(), CompileError> {
-    match tsv_ts::__private::parse_js_module(js) {
+    match tsv_ts::__private::parse_as(js, tsv_ts::__private::Reading::js(None)) {
         Ok(_) => Ok(()),
         Err(err) => Err(CompileError::CorruptOutput(err)),
     }
@@ -282,9 +282,12 @@ pub fn canonicalize_js(source: &str) -> Result<String, CanonicalizeError> {
     // so it owes the same LF-only output as every other one. A parse error indexes the
     // folded text, so it is mapped back onto the caller's source before it leaves.
     let folded = tsv_lang::printing::normalize_carriage_returns(source);
-    let parsed = tsv_ts::__private::parse_js_module_folded(&folded)?;
+    let parsed = tsv_ts::__private::parse_folded(
+        &folded,
+        tsv_ts::__private::Reading::js(Some(tsv_ts::Goal::Module)),
+    )?;
     let output = tsv_ts::__private::format_canonical(&parsed, folded.text());
-    if let Err(err) = tsv_ts::__private::parse_js_module(&output) {
+    if let Err(err) = tsv_ts::__private::parse_as(&output, tsv_ts::__private::Reading::js(None)) {
         return Err(CanonicalizeError::CorruptOutput(err));
     }
     Ok(output)

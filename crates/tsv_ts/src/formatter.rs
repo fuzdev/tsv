@@ -1,8 +1,9 @@
 //! [`Formatter`]: [`format()`](crate::format) and [`format_with`](crate::format_with)
 //! over a doc arena and stores kept warm across calls.
 
+use crate::__private::Reading;
 use crate::ast::WarmStores;
-use crate::{FormatOptions, Goal, Result, format_in};
+use crate::{FormatOptions, Result, format_in};
 use tsv_lang::doc::arena::DocArena;
 
 /// Formats many TypeScript sources on one thread, reusing its allocations from one
@@ -74,7 +75,7 @@ impl Formatter {
     ///
     /// A parse error under both goals (the one [Goals](crate#goals) picks).
     pub fn format(&mut self, source: &str) -> Result<String> {
-        self.format_with_optional_goal(source, None)
+        self.format_as(source, Reading::default())
     }
 
     /// [`format_with`](crate::format_with) on this formatter's doc arena and stores: at the
@@ -84,10 +85,10 @@ impl Formatter {
     ///
     /// As [`format_with`](crate::format_with).
     pub fn format_with(&mut self, source: &str, options: FormatOptions) -> Result<String> {
-        self.format_with_optional_goal(source, options.goal)
+        self.format_as(source, options.reading)
     }
 
-    fn format_with_optional_goal(&mut self, source: &str, goal: Option<Goal>) -> Result<String> {
+    fn format_as(&mut self, source: &str, reading: Reading) -> Result<String> {
         // The rewind is the contract, and it sits ahead of the work: a caller that caught
         // a panic out of the previous call left this arena mid-document. Its rewind frees
         // nothing (its buffers keep their capacity), so it waits for the next call rather
@@ -95,7 +96,7 @@ impl Formatter {
         self.doc.reset();
         let doc = &self.doc;
         self.stores
-            .with(|stores| format_in(source, goal, stores, |_| doc))
+            .with(|stores| format_in(source, reading, stores, |_| doc))
     }
 }
 
@@ -121,10 +122,11 @@ const _: () = {
 #[cfg(test)]
 mod tests {
     use super::Formatter;
+    use crate::__private::Dialect;
     use crate::{FormatOptions, Goal, format, format_with};
 
     /// A reused formatter answers every call as the one-shot functions do, across a failed
-    /// parse, a goal change and a document much larger than the one before it.
+    /// parse, a goal or dialect change and a document much larger than the one before it.
     #[test]
     fn a_reused_formatter_matches_the_one_shot_functions() {
         let large = "const a = [1, 2, 3];\n".repeat(2_000);
@@ -133,6 +135,7 @@ mod tests {
             "const = ;",
             large.as_str(),
             "with (a) b;",
+            "f(a < (x | y), c > (d));",
             "let y\r\n= 1",
             "",
         ];
@@ -141,13 +144,16 @@ mod tests {
             let reused = formatter.format(source).map_err(|e| format!("{e:#}"));
             let fresh = format(source).map_err(|e| format!("{e:#}"));
             assert_eq!(reused, fresh, "{source:?}");
-            for goal in [Goal::Module, Goal::Script] {
-                let options = FormatOptions::new().goal(goal);
+            for options in [
+                FormatOptions::new().goal(Goal::Module),
+                FormatOptions::new().goal(Goal::Script),
+                FormatOptions::new().dialect(Dialect::Js),
+            ] {
                 let reused = formatter
                     .format_with(source, options)
                     .map_err(|e| format!("{e:#}"));
                 let fresh = format_with(source, options).map_err(|e| format!("{e:#}"));
-                assert_eq!(reused, fresh, "{source:?} at {goal:?}");
+                assert_eq!(reused, fresh, "{source:?} under {options:?}");
             }
         }
     }

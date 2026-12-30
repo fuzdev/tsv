@@ -116,7 +116,7 @@ pub(crate) fn source_has_ignore_directive(source: &str) -> bool {
 ///
 /// TypeScript is read **exactly as [`format_source`] reads it** — no source type
 /// named, so the module grammar with a script retry
-/// (`tsv_ts::__private::parse_with_goal_or_fallback`). Every caller here is an audit that
+/// (`tsv_ts::__private::parse_or_fallback`). Every caller here is an audit that
 /// paired this with a `format_source` call, and a re-read stricter than the
 /// formatter's own would report a sloppy script's perfectly good output as
 /// unreparseable. This is the audit substrate's reader, not the `parse` command's:
@@ -159,7 +159,9 @@ pub(crate) fn tsv_parse_to_value(source: &str, parser: ParserType) -> Option<Val
 pub(crate) fn tsv_parse_to_wire_bytes(source: &str, parser: ParserType) -> Option<Vec<u8>> {
     match parser {
         ParserType::TypeScript => {
-            let ast = tsv_ts::__private::parse_with_goal_or_fallback(source, None).ok()?;
+            let ast =
+                tsv_ts::__private::parse_or_fallback(source, tsv_ts::__private::Reading::default())
+                    .ok()?;
             Some(tsv_ts::__private::convert_ast_json_bytes(&ast, source))
         }
         ParserType::Svelte => {
@@ -188,7 +190,8 @@ pub(crate) fn tsv_parse_to_wire_bytes(source: &str, parser: ParserType) -> Optio
 pub(crate) fn tsv_parses(source: &str, parser: ParserType) -> bool {
     match parser {
         ParserType::TypeScript => {
-            tsv_ts::__private::parse_with_goal_or_fallback(source, None).is_ok()
+            tsv_ts::__private::parse_or_fallback(source, tsv_ts::__private::Reading::default())
+                .is_ok()
         }
         ParserType::Svelte => tsv_svelte::__private::parse(source).is_ok(),
         ParserType::Css => tsv_css::__private::parse(source).is_ok(),

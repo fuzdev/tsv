@@ -840,10 +840,13 @@ pub fn module_loader_violations(source: &str, unset: Option<&str>) -> (bool, Vec
     match tsv_ts::parse_imports_with(&code, tsv_ts::ImportsOptions::new().goal(Goal::Module)) {
         Ok(kept) => broken.extend(kept_imports_difference(source, &code, &imports, &kept)),
         Err(_) if strips_to_itself_as_js(&code) => {
-            if let Ok(js) = tsv_ts::__private::parse_js_module(&code) {
-                let kept =
-                    tsv_ts::__private::collect_imports(&[&js.program], js.stores.view(), &code);
-                broken.extend(kept_imports_difference(source, &code, &imports, &kept));
+            match tsv_ts::__private::parse_as(&code, tsv_ts::__private::Reading::js(None)) {
+                Ok(js) => {
+                    let kept =
+                        tsv_ts::__private::collect_imports(&[&js.program], js.stores.view(), &code);
+                    broken.extend(kept_imports_difference(source, &code, &imports, &kept));
+                }
+                Err(e) => broken.push(format!("the output's import parse fails in JS: {e}")),
             }
         }
         Err(e) => broken.push(format!("the output's import parse fails: {e}")),

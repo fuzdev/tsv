@@ -18,10 +18,10 @@
 //! in an `api` module, and everything else — the walk, the timing, the statistics — is shared.
 //! The task builds it only against trees with the parse stores (0.9.0 and later; it refuses an
 //! older side before it builds, `DRIVER_APIS` in the task). When a change moves an entry point
-//! the driver calls, the current module becomes an older generation's arm under a new
-//! `perf_ab_api` cfg value (the task passes it to this example's own compilation, `cargo rustc …
-//! -- --cfg`, after probing the side's tree for it, and the workspace's `check-cfg` declares
-//! it), and the unmarked module takes the new calls.
+//! the driver calls, what differs of the module (an item, or the whole module) stays as an older
+//! generation's arm under a new `perf_ab_api` cfg value (the task passes it to this example's own
+//! compilation, `cargo rustc … -- --cfg`, after probing the side's tree for it, and the workspace's
+//! `check-cfg` declares it), and the unmarked arm takes the new calls.
 //!
 //! The `api` module parses every language into warm stores through a handle of the language's
 //! own crate (`tsv_ts`, `tsv_svelte` and `tsv_css` each have a `__private::WarmStores`), which
@@ -37,7 +37,9 @@
 //!   reused across every file and iteration, reset or parked between them outside the timed
 //!   regions.
 //! - The file set is `profile`'s directory walk (the discovery prune policy, the formattable
-//!   extensions, `input_invalid_*` dropped), filtered to the files `--lang` parses with.
+//!   extensions, `input_invalid_*` dropped), filtered to the files `--lang` parses with. `ts`
+//!   reads every one of them as TypeScript, the JS files too, so both sides of an A/B read a
+//!   file with one grammar whatever each tree makes of its extension.
 //! - `--parse-only` skips the format, so an `instructions:u` count around this process splits by
 //!   phase (format = full − parse-only); `--iterations 0` reads the files and times nothing,
 //!   which is the run's fixed cost.
@@ -282,6 +284,13 @@ mod api {
     use super::{Timed, time_phases};
     use tsv_lang::doc::arena::DocArena;
 
+    /// How the TypeScript parse is asked to read: TypeScript, with no goal named.
+    #[cfg(not(perf_ab_api = "goal_option"))]
+    const TS_READING: tsv_ts::__private::Reading = tsv_ts::__private::Reading::ts(None);
+    /// The same, in a tree whose parse takes the goal alone.
+    #[cfg(perf_ab_api = "goal_option")]
+    const TS_READING: Option<tsv_ts::Goal> = None;
+
     /// The stores parked between iterations, rewound: a handle per language, each its own
     /// crate's. A run parses one language, so it warms one of them.
     #[derive(Default)]
@@ -302,7 +311,7 @@ mod api {
                 source,
                 parse_only,
                 stores,
-                |folded, stores| tsv_ts::__private::parse_folded_into(folded, None, stores),
+                |folded, stores| tsv_ts::__private::parse_folded_into(folded, TS_READING, stores),
                 |program, folded, stores| {
                     let parsed = tsv_ts::__private::parsed_ref(program, stores);
                     tsv_ts::__private::format_folded_in(parsed, folded, doc_arena)

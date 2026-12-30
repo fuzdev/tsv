@@ -37,8 +37,7 @@ mod type_members; // Type-literal / interface-body member grammar (property/meth
 mod types; // TypeScript type-syntax parsing (annotations, type expressions, type parameters)
 
 pub(crate) use entry::{
-    parse_retrying_acorn_followers, parse_typescript, parse_typescript_preserve_parens,
-    parse_typescript_with_goal,
+    parse_retrying_acorn_followers, parse_typescript_preserve_parens, parse_typescript_with_goal,
 };
 pub(crate) use expression::is_jsdoc_type_cast_comment;
 pub(crate) use expression_braced_operand::{
@@ -939,7 +938,7 @@ pub(crate) struct Parser<'a> {
     decorated_parameter_properties: Vec<u32>,
     /// The syntactic goal symbol (`Script` vs `Module`) this parse runs against.
     /// Fixed for the whole parse — embedders (Svelte) and the standalone
-    /// `parse`/`format` default to `Module`; `parse_with_goal` overrides it.
+    /// `parse`/`format` default to `Module`; a `Reading` that names one overrides it.
     goal: Goal,
     /// The language this parse reads its text in. Set once, at construction, so no
     /// speculation's checkpoint holds it. The [`Program`] built here records it, and the

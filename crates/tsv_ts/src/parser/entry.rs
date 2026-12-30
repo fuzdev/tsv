@@ -19,7 +19,7 @@ impl<'a> Parser<'a> {
     /// a name `await` (`await_name_operand`, noted by `parse_await_name_reference`) as a
     /// goal gate: the parse died there only because `await` is a name at this goal, so
     /// the source was written as a module and the format fallback reports the module
-    /// attempt's error (`parse_with_goal_or_fallback`). Applied once, here, rather than
+    /// attempt's error (`parse_or_fallback`). Applied once, here, rather than
     /// where the error is raised, because any kind of error can land on that token.
     fn mark_await_operand_gate(&self, error: Error) -> Error {
         if self.await_name_operand.is_some() && error.position() == self.await_name_operand {
@@ -276,15 +276,6 @@ impl<'a> Parser<'a> {
     }
 }
 
-/// Parse TypeScript source code into an AST in `stores`.
-pub(crate) fn parse_typescript(
-    source: &str,
-    dialect: Dialect,
-    stores: &mut AstStores,
-) -> Result<Program, Error> {
-    parse_typescript_with_goal(source, Goal::Module, dialect, stores)
-}
-
 /// Build a parser of `source` at `base_offset` against `goal`, prime it and run `f` — the
 /// driver every parse entry point runs through, standalone ([`parse_typescript_with_goal`])
 /// and embedded (`crate::with_embedding_parser`, which Svelte's entry points take). What
@@ -510,8 +501,7 @@ fn finish_driver_parse<T>(stores: &mut AstStores, outcome: Result<T, Error>) -> 
     outcome
 }
 
-/// [`parse_typescript`] against an explicit goal symbol. `parse_typescript` is
-/// the `Goal::Module` form.
+/// Parse a standalone source, in `dialect` at `goal`, into an AST in `stores`.
 // `Parser::parse` (clippy's method-path suggestion) fails the higher-ranked
 // lifetime check on `parse_retrying_acorn_followers`'s `f` bound; the closure infers it.
 #[expect(clippy::redundant_closure_for_method_calls)]
@@ -533,11 +523,11 @@ pub(crate) fn parse_typescript_with_goal(
     )
 }
 
-/// [`parse_typescript`] with grouping parens preserved as `ParenthesizedExpression`
-/// nodes (acorn's `preserveParens: true`). Standalone analog of
+/// [`parse_typescript_with_goal`] at `Goal::Module` with grouping parens preserved as
+/// `ParenthesizedExpression` nodes (acorn's `preserveParens: true`). Standalone analog of
 /// `crate::__private::parse_embedded_preserve_parens` — the binding audit
-/// (`tsv_debug binding_audit`) reparses formatted output this way so the paren
-/// structure a glued comment binds to is visible in the wire JSON.
+/// (`tsv_debug binding_audit`) reparses formatted output this way so the paren structure a glued
+/// comment binds to is visible in the wire JSON.
 pub(crate) fn parse_typescript_preserve_parens(
     source: &str,
     dialect: Dialect,

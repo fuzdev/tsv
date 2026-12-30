@@ -10,7 +10,7 @@
 //!
 //! - The file set is `perf_ab.rs`'s directory walk filtered to what a module loader strips —
 //!   `.ts` / `.mts` / `.cts`, no declaration file — `profile --strip`'s set.
-//! - Each iteration parses the source (`tsv_ts::__private::parse_with_goal_or_fallback_into`,
+//! - Each iteration parses the source (`tsv_ts::__private::parse_or_fallback_into`,
 //!   the goal read from the extension as `tsv strip` reads a path), then strips it
 //!   (`tsv_ts::__private::strip_into`, which parses again inside, into the same warm stores);
 //!   the strip column is the strip's time less the parse's — its walk and blank. Both read
@@ -194,6 +194,21 @@ fn timed<R>(f: impl FnOnce() -> R) -> (Duration, R) {
 mod api {
     use super::timed;
     use std::time::Duration;
+    #[cfg(not(perf_ab_api = "goal_option"))]
+    use tsv_ts::__private::parse_or_fallback_into as parse_ts;
+    #[cfg(perf_ab_api = "goal_option")]
+    use tsv_ts::__private::parse_with_goal_or_fallback_into as parse_ts;
+
+    /// How the parse is asked to read: TypeScript, at the goal the extension names.
+    #[cfg(not(perf_ab_api = "goal_option"))]
+    const fn reading(goal: Option<tsv_ts::Goal>) -> tsv_ts::__private::Reading {
+        tsv_ts::__private::Reading::ts(goal)
+    }
+    /// The same, in a tree whose parse takes the goal alone.
+    #[cfg(perf_ab_api = "goal_option")]
+    const fn reading(goal: Option<tsv_ts::Goal>) -> Option<tsv_ts::Goal> {
+        goal
+    }
 
     /// The stores parked between the timed calls, rewound.
     pub(super) type Warm = tsv_ts::__private::WarmStores;
@@ -204,11 +219,7 @@ mod api {
         goal: Option<tsv_ts::Goal>,
         warm: &mut Warm,
     ) -> (Duration, bool) {
-        warm.with(|stores| {
-            timed(|| {
-                tsv_ts::__private::parse_with_goal_or_fallback_into(source, goal, stores).is_ok()
-            })
-        })
+        warm.with(|stores| timed(|| parse_ts(source, reading(goal), stores).is_ok()))
     }
 
     /// The strip's wall, its own parse included, and what it returned.

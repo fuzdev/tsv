@@ -196,7 +196,10 @@ impl Language {
             Self::Js => canonicalize_js(source),
             Self::Ts => {
                 let folded = tsv_lang::printing::normalize_carriage_returns(source);
-                let parsed = tsv_ts::__private::parse_folded(&folded, Some(tsv_ts::Goal::Module))?;
+                let parsed = tsv_ts::__private::parse_folded(
+                    &folded,
+                    tsv_ts::__private::Reading::ts(Some(tsv_ts::Goal::Module)),
+                )?;
                 let output = tsv_ts::__private::format_canonical(&parsed, folded.text());
                 match tsv_ts::__private::parse(&output) {
                     Ok(_) => Ok(output),
@@ -252,7 +255,7 @@ fn comment_loss(language: Language, input: &str, output: &str) -> Option<String>
 /// `None` if the source doesn't parse as a strict module.
 fn comment_texts(language: Language, source: &str) -> Option<Vec<String>> {
     let program = match language {
-        Language::Js => tsv_ts::__private::parse_js_module(source),
+        Language::Js => tsv_ts::__private::parse_as(source, tsv_ts::__private::Reading::js(None)),
         Language::Ts => tsv_ts::__private::parse(source),
     }
     .ok()?;
@@ -277,4 +280,20 @@ fn truncate(text: &str) -> String {
     }
     let clipped: String = text.chars().take(MAX).collect();
     format!("{clipped:?}...")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Language, comment_texts};
+
+    /// The text is JS alone, and a comment list that is `None` reports no loss.
+    #[test]
+    fn comments_are_read_in_the_files_language() {
+        let source = "f(a < b, c >\n d); // x\n";
+        assert_eq!(
+            comment_texts(Language::Js, source),
+            Some(vec!["// x".to_owned()])
+        );
+        assert_eq!(comment_texts(Language::Ts, source), None);
+    }
 }

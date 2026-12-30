@@ -212,9 +212,13 @@ fn run_reuse(files: &[std::path::PathBuf], list_errors: bool) -> Result<(), CliE
         // the shipped format path: fold, parse the folded text, format it
         let folded = tsv_lang::printing::normalize_carriage_returns(&source);
         let formatted = match parser {
-            ParserType::TypeScript => tsv_ts::__private::parse_folded(&folded, None).map(|ast| {
-                let _ = tsv_ts::__private::format_folded_in(&ast, &folded, a);
-            }),
+            ParserType::TypeScript => {
+                tsv_ts::__private::parse_folded(&folded, tsv_ts::__private::Reading::default()).map(
+                    |ast| {
+                        let _ = tsv_ts::__private::format_folded_in(&ast, &folded, a);
+                    },
+                )
+            }
             ParserType::Svelte => tsv_svelte::__private::parse_folded(&folded).map(|ast| {
                 let _ = tsv_svelte::__private::format_folded_in(&ast, &folded, a);
             }),
@@ -278,7 +282,9 @@ fn collect_file(source: &str, parser: ParserType, stats: &mut Stats) -> Result<(
     let parse_error = |e: tsv_lang::Error| format!("{e:#}");
     let output = match parser {
         ParserType::TypeScript => {
-            let ast = tsv_ts::__private::parse_folded(&folded, None).map_err(parse_error)?;
+            let ast =
+                tsv_ts::__private::parse_folded(&folded, tsv_ts::__private::Reading::default())
+                    .map_err(parse_error)?;
             tsv_ts::__private::format_folded_in(&ast, &folded, &arena)
         }
         ParserType::Svelte => {

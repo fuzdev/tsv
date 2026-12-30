@@ -115,6 +115,15 @@ fn main() -> ExitCode {
     })
 }
 
+/// The parser for a file of the walk, as `perf_ab.rs` reads it.
+fn parser_of(path: &Path) -> ParserType {
+    match path.extension().and_then(|extension| extension.to_str()) {
+        Some(extension) if extension.eq_ignore_ascii_case("svelte") => ParserType::Svelte,
+        Some(extension) if extension.eq_ignore_ascii_case("css") => ParserType::Css,
+        _ => ParserType::TypeScript,
+    }
+}
+
 /// The files the warm driver for the language reads: `perf_ab.rs`'s walk, filtered as it
 /// filters it, or as `perf_ab_strip.rs` does for the strip.
 fn corpus_files(args: &Args) -> Vec<PathBuf> {
@@ -125,8 +134,7 @@ fn corpus_files(args: &Args) -> Vec<PathBuf> {
         let name = p.file_name().and_then(|n| n.to_str());
         match args.lang {
             Lang::Format(parser_type) => {
-                !name.is_some_and(|n| n.starts_with("input_invalid"))
-                    && ParserType::from_extension(&p.to_string_lossy()) == parser_type
+                !name.is_some_and(|n| n.starts_with("input_invalid")) && parser_of(p) == parser_type
             }
             Lang::Strip => {
                 name.is_some_and(|n| !n.starts_with("input_invalid") && is_strippable(n))

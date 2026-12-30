@@ -38,6 +38,7 @@ use std::borrow::Cow;
 
 use tsv_lang::{Error, Span};
 
+use crate::__private::{Dialect, Reading};
 use crate::Goal;
 use crate::ast::{AstView, Program};
 use crate::strip::walk::{Mode, Walk};
@@ -296,7 +297,7 @@ impl ImportPhase {
 /// A parse error, when `source` does not parse at either goal (the error reported is the
 /// one [Goals](crate#goals) picks).
 pub fn parse_imports(source: &str) -> Result<Imports, Error> {
-    parse_imports_one_shot(source, None)
+    parse_imports_one_shot(source, Reading::default())
 }
 
 /// How [`parse_imports_with`] parses.
@@ -306,14 +307,16 @@ pub fn parse_imports(source: &str) -> Result<Imports, Error> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 #[non_exhaustive]
 pub struct ImportsOptions {
-    goal: Option<Goal>,
+    reading: Reading,
 }
 
 impl ImportsOptions {
     /// The default options: no goal named.
     #[must_use]
     pub const fn new() -> Self {
-        Self { goal: None }
+        Self {
+            reading: Reading::ts(None),
+        }
     }
 
     /// Parse at exactly `goal`, with no Module-to-Script fallback: a source the goal's
@@ -321,7 +324,16 @@ impl ImportsOptions {
     /// the fallback of [Goals](crate#goals).
     #[must_use]
     pub const fn goal(mut self, goal: Goal) -> Self {
-        self.goal = Some(goal);
+        self.reading.goal = Some(goal);
+        self
+    }
+
+    /// The language the source is read in. Hidden: plumbing for the sibling crates.
+    /// Default: TypeScript.
+    #[doc(hidden)]
+    #[must_use]
+    pub const fn dialect(mut self, dialect: Dialect) -> Self {
+        self.reading.dialect = dialect;
         self
     }
 }
@@ -344,15 +356,15 @@ impl ImportsOptions {
 /// A parse error, when `source` does not parse at the options' goal (under both goals when
 /// none is named, as [`parse_imports`]).
 pub fn parse_imports_with(source: &str, options: ImportsOptions) -> Result<Imports, Error> {
-    parse_imports_one_shot(source, options.goal)
+    parse_imports_one_shot(source, options.reading)
 }
 
 /// The one-shot entry points: this thread's parked stores, or fresh ones sized for `source`
 /// ([`crate::ast::AstStores::for_source`]), parked back capped on return
 /// (`crate::ast::with_one_shot_stores`) — the [`Imports`] are owned.
-fn parse_imports_one_shot(source: &str, goal: Option<Goal>) -> Result<Imports, Error> {
+fn parse_imports_one_shot(source: &str, reading: Reading) -> Result<Imports, Error> {
     crate::ast::with_one_shot_stores(source.len(), |stores| {
-        parse_imports_into(source, goal, stores)
+        parse_imports_into(source, reading, stores)
     })
 }
 
@@ -360,18 +372,18 @@ fn parse_imports_one_shot(source: &str, goal: Option<Goal>) -> Result<Imports, E
 /// [`parse_imports`] and [`parse_imports_with`], for a warm path that keeps the stores
 /// across sources (the bindings' per-thread stores).
 ///
-/// The parse is `__private::parse_with_goal_or_fallback`'s, as the strip's: `Some(goal)`
-/// is exact, and `None` parses at `Module`, retried at `Script` only if that fails.
+/// The parse is `__private::parse_or_fallback`'s, as the strip's: a named goal
+/// is exact, and an unnamed one parses at `Module`, retried at `Script` only if that fails.
 ///
 /// # Errors
 ///
 /// As [`parse_imports`].
 pub fn parse_imports_into(
     source: &str,
-    goal: Option<Goal>,
+    reading: Reading,
     stores: &mut crate::ast::AstStores,
 ) -> Result<Imports, Error> {
-    let program = crate::__private::parse_with_goal_or_fallback_into(source, goal, stores)?;
+    let program = crate::__private::parse_or_fallback_into(source, reading, stores)?;
     Ok(collect_imports(&[&program], stores.view(), source))
 }
 

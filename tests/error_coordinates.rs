@@ -56,7 +56,10 @@ fn reference_point(source: &str, position: usize, language: Language) -> (u32, u
 /// it is compared with report from the same grammar.
 fn parse_error(source: &str, language: Language) -> Option<Error> {
     match language {
-        Language::TypeScript => tsv_ts::__private::parse_with_goal_or_fallback(source, None).err(),
+        Language::TypeScript => {
+            tsv_ts::__private::parse_or_fallback(source, tsv_ts::__private::Reading::default())
+                .err()
+        }
         Language::Svelte => tsv_svelte::__private::parse(source).err(),
         Language::Css => tsv_css::__private::parse(source).err(),
     }

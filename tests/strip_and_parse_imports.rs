@@ -8,7 +8,7 @@
 
 use std::path::{Path, PathBuf};
 
-use tsv_ts::__private::{WarmStores, parse_imports_into, strip_into};
+use tsv_ts::__private::{Reading, WarmStores, parse_imports_into, strip_into};
 use tsv_ts::{
     Goal, ImportsOptions, StripOptions, parse_imports, parse_imports_with, strip,
     strip_and_parse_imports, strip_and_parse_imports_with, strip_with,
@@ -75,7 +75,7 @@ fn the_combined_entry_is_its_two_halves() {
                 "{name}: the warm strip"
             );
             assert_eq!(
-                stores.with(|stores| parse_imports_into(&source, None, stores)),
+                stores.with(|stores| parse_imports_into(&source, Reading::default(), stores)),
                 parse_imports(&source),
                 "{name}: the warm imports"
             );

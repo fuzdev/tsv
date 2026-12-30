@@ -68,6 +68,8 @@ use tsv_binding::parse_format;
 use tsv_binding::{Family, goal_allowed};
 #[cfg(feature = "parse")]
 use tsv_binding::{parse_convert, parse_internal, parse_tape};
+#[cfg(any(feature = "parse", feature = "format"))]
+use tsv_ts::__private::Reading;
 
 /// `*out_status` for a call that produced its payload: the returned bytes are the
 /// wire JSON, the tape, the formatted source, or (for `tsv_parse_internal_*`) empty.
@@ -456,7 +458,7 @@ fn ffi_source_type(
 // At Script goal `await` is an ordinary identifier — so a top-level `await` with an
 // operand is a syntax error — and so are top-level `import`/`export` declarations,
 // `import.meta` and a top-level `for await`. See `tsv parse --source-type` /
-// `tsv format --source-type` and `tsv_ts::__private::parse_with_goal`.
+// `tsv format --source-type` and `tsv_ts::__private::parse_as`.
 //
 // `tsv_wasm` and `tsv_napi` spell the same axis as an optional string (the
 // npm facade over both turns it into a `{sourceType}` bag); each binding's own
@@ -508,7 +510,7 @@ macro_rules! lang_bindings {
                         $lang,
                         convert_ast_json_bytes,
                         source,
-                        goal,
+                        Reading::ts(goal),
                         |e| format!("{e:#}")
                     )
                 })
@@ -542,8 +544,10 @@ macro_rules! lang_bindings {
                     let goal =
                         ffi_source_type(source_type, goal_allowed!($goalness), Family::Parse)?;
                     // success renders as an empty payload
-                    parse_internal!($goalness, $lang, source, goal, |e| format!("{e:#}"))
-                        .map(|()| Vec::<u8>::new())
+                    parse_internal!($goalness, $lang, source, Reading::ts(goal), |e| format!(
+                        "{e:#}"
+                    ))
+                    .map(|()| Vec::<u8>::new())
                 })
             }
         }
@@ -582,7 +586,7 @@ macro_rules! lang_bindings {
                         $goalness,
                         $lang,
                         source,
-                        goal,
+                        Reading::ts(goal),
                         |words: &[u32], len: usize| (words.to_vec(), len),
                         |e| format!("{e:#}"),
                         tsv_binding::tape::tape_failure_message
@@ -618,7 +622,9 @@ macro_rules! lang_bindings {
                     // grammar retried as a script
                     let goal =
                         ffi_source_type(source_type, goal_allowed!($goalness), Family::Format)?;
-                    parse_format!($goalness, $lang, source, goal, |e| format!("{e:#}"))
+                    parse_format!($goalness, $lang, source, Reading::ts(goal), |e| format!(
+                        "{e:#}"
+                    ))
                 })
             }
         }

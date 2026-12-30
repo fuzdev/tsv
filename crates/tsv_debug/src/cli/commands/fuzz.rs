@@ -615,7 +615,9 @@ fn tape_check(src: &str, parser: ParserType) -> (bool, Option<String>) {
     let mut sink = tsv_lang::tape::TapeSink::new();
     let graded = match parser {
         ParserType::TypeScript => {
-            let Ok(ast) = tsv_ts::__private::parse_with_goal_or_fallback(src, None) else {
+            let Ok(ast) =
+                tsv_ts::__private::parse_or_fallback(src, tsv_ts::__private::Reading::default())
+            else {
                 return (false, None);
             };
             let json = tsv_ts::__private::convert_ast_json_bytes(&ast, src);
@@ -652,9 +654,11 @@ fn tape_check(src: &str, parser: ParserType) -> (bool, Option<String>) {
 /// their content over the fixtures).
 fn locations_wire(src: &str, parser: ParserType) -> bool {
     let wire = match parser {
-        ParserType::TypeScript => tsv_ts::__private::parse_with_goal_or_fallback(src, None)
-            .ok()
-            .map(|ast| tsv_ts::__private::convert_ast_json_bytes_with_locations(&ast, src)),
+        ParserType::TypeScript => {
+            tsv_ts::__private::parse_or_fallback(src, tsv_ts::__private::Reading::default())
+                .ok()
+                .map(|ast| tsv_ts::__private::convert_ast_json_bytes_with_locations(&ast, src))
+        }
         ParserType::Svelte => tsv_svelte::__private::parse(src)
             .ok()
             .map(|ast| tsv_svelte::__private::convert_ast_json_bytes_with_locations(&ast, src)),

@@ -437,7 +437,7 @@ fn grade_runs(content: &str, is_negative_parse: bool, runs: GradedRuns) -> TestR
 /// unit both `grade_runs` and `run_parse_test` grade.
 fn parse_run(source: &str, goal: tsv_ts::Goal) -> Option<String> {
     // test262 tests are pure ECMAScript, so we parse as TypeScript (a superset).
-    match tsv_ts::__private::parse_with_goal(source, goal) {
+    match tsv_ts::__private::parse_as(source, tsv_ts::__private::Reading::ts(Some(goal))) {
         Ok(_) => None,
         Err(error) => Some(format!("{error:?}")),
     }
@@ -499,7 +499,7 @@ pub struct ManifestEntry {
     pub strict: bool,
     /// What test262 expects: `accept` for positives, `reject` for parse negatives.
     pub expected: Verdict,
-    /// What `tsv_ts::__private::parse_with_goal` did on this row's source and goal.
+    /// What `tsv_ts::__private::parse_as` did on this row's source and goal.
     pub tsv: Verdict,
 }
 

@@ -174,25 +174,26 @@ pub fn decode_source_type<G>(
 /// The per-language parse call behind each binding's uniform exports.
 ///
 /// The `$goalness` tag is the language's goal axis, fixed at the
-/// `lang_bindings!` invocation: `goal` (TypeScript) threads the decoded goal
-/// into `__private::parse_with_goal_into`; `nogoal` (Svelte, CSS) ignores it and calls
-/// `__private::parse_into` — a set goal is already rejected by the binding's own goal
-/// decoder, which reads the same tag through [`goal_allowed!`].
+/// `lang_bindings!` invocation: `goal` (TypeScript) threads `$reading`, the source's
+/// `tsv_ts::__private::Reading`, into `__private::parse_as_into`; `nogoal` (Svelte, CSS)
+/// ignores it and calls `__private::parse_into` — a set goal is already rejected by the
+/// binding's own goal decoder, which reads the same tag through [`goal_allowed!`]. A parse
+/// reads an unset goal as the grammar's default, `Module`: it has no fallback to run, since its
+/// wire carries `Program.sourceType`, a claim one settled grammar has to produce.
 ///
 /// `$lang` resolves in the caller's scope, so this crate needs no dependency on the
 /// language crates. Every language parses into the stores [`with_lang_stores!`] hands over as
 /// `$stores`.
 ///
 /// ```ignore
-/// let ast = parse_ast!(goal, tsv_ts, source, goal, stores)?;
+/// let ast = parse_ast!(goal, tsv_ts, source, reading, stores)?;
 /// ```
 #[macro_export]
 macro_rules! parse_ast {
-    (goal, $lang:ident, $source:expr, $goal:expr, $stores:expr) => {{ $lang::__private::parse_with_goal_into($source, $goal, $stores) }};
-    (nogoal, $lang:ident, $source:expr, $goal:expr, $stores:expr) => {{
-        // Consume the (always-`Module`) goal so the binding stays used in every
-        // expansion.
-        let _ = $goal;
+    (goal, $lang:ident, $source:expr, $reading:expr, $stores:expr) => {{ $lang::__private::parse_as_into($source, $reading, $stores) }};
+    (nogoal, $lang:ident, $source:expr, $reading:expr, $stores:expr) => {{
+        // Consume the reading so the binding stays used in every expansion.
+        let _ = $reading;
         $lang::__private::parse_into($source, $stores)
     }};
 }
@@ -224,26 +225,24 @@ macro_rules! read_ast {
 /// and convert it with the language's `__private::$convert` writer (`convert_ast_json_bytes`), a
 /// parse error mapped through `$map_err`, the binding's own error type.
 ///
-/// `$goal` is the binding's decoded `Option` goal, and an unset one is read here as the
-/// grammar's default, `Module` (`Goal::default()`): a parse has no fallback to run, since
-/// its wire carries `Program.sourceType`, a claim one settled grammar has to produce.
-/// The parse reads the caller's own bytes — no line-terminator fold, unlike
-/// `parse_format!` — because the wire's offsets are a drop-in contract over them.
+/// `$reading` is the source's, its goal read as [`parse_ast!`] reads it. The parse reads the
+/// caller's own bytes — no line-terminator fold, unlike `parse_format!` — because the wire's
+/// offsets are a drop-in contract over them.
 ///
 /// Expands to `Result<_, _>` inside the caller's context, so the caller's `?`-conversion
 /// rules apply; `$lang` resolves in the caller's scope, as in [`parse_ast!`].
 ///
 /// ```ignore
-/// parse_convert!(goal, tsv_ts, convert_ast_json_string, source, goal, |e| format!("{e:#}"))
+/// parse_convert!(goal, tsv_ts, convert_ast_json_string, source, reading, |e| format!("{e:#}"))
 /// ```
 #[macro_export]
 macro_rules! parse_convert {
-    ($goalness:ident, $lang:ident, $convert:ident, $source:expr, $goal:expr, $map_err:expr) => {{
+    ($goalness:ident, $lang:ident, $convert:ident, $source:expr, $reading:expr, $map_err:expr) => {{
         let source = $source;
-        let goal = $goal.unwrap_or_default();
+        let reading = $reading;
         $crate::with_lang_stores!($lang, |stores| {
             let ast =
-                $crate::parse_ast!($goalness, $lang, source, goal, stores).map_err($map_err)?;
+                $crate::parse_ast!($goalness, $lang, source, reading, stores).map_err($map_err)?;
             let parsed = $crate::read_ast!($lang, ast, stores);
             Ok($lang::__private::$convert(parsed, source))
         })
@@ -253,7 +252,7 @@ macro_rules! parse_convert {
 /// [`parse_convert!`] without the convert: the benchmark-only `parse_internal_*` body,
 /// which parses and throws the AST away so the timing isolates the parse from the
 /// convert/serialize layers. Expands to `Result<(), _>`; the goal reads as
-/// [`parse_convert!`]'s does.
+/// [`parse_ast!`]'s does.
 ///
 /// `black_box(&ast)` sits *inside* the stores closure on purpose — that is the only scope
 /// where the AST still exists, so nothing further out can stand in for it. Drop it and
@@ -261,16 +260,16 @@ macro_rules! parse_convert {
 /// got faster by measuring nothing.
 ///
 /// ```ignore
-/// parse_internal!(goal, tsv_ts, source, goal, |e| format!("{e:#}"))
+/// parse_internal!(goal, tsv_ts, source, reading, |e| format!("{e:#}"))
 /// ```
 #[macro_export]
 macro_rules! parse_internal {
-    ($goalness:ident, $lang:ident, $source:expr, $goal:expr, $map_err:expr) => {{
+    ($goalness:ident, $lang:ident, $source:expr, $reading:expr, $map_err:expr) => {{
         let source = $source;
-        let goal = $goal.unwrap_or_default();
+        let reading = $reading;
         $crate::with_lang_stores!($lang, |stores| {
             let ast =
-                $crate::parse_ast!($goalness, $lang, source, goal, stores).map_err($map_err)?;
+                $crate::parse_ast!($goalness, $lang, source, reading, stores).map_err($map_err)?;
             ::std::hint::black_box(&ast);
             Ok(())
         })
@@ -290,7 +289,7 @@ macro_rules! parse_internal {
 /// `|words: &[u32], len: usize|`, `len` the tape's length in bytes — which takes what the
 /// binding hands its host: a copy it gives away whole, or the address a view over the parked
 /// buffer reads (valid until the thread's next tape). A parse error goes through `$map_err`,
-/// the goal read as [`parse_convert!`] reads it (unset is `Module`; no fallback, no fold); a
+/// the goal read as [`parse_ast!`] reads it (unset is `Module`; no fallback, no fold); a
 /// sink error (`tsv_lang::tape::SinkError`), through `$map_tape_err` — a tape the writers
 /// write is refused only on size (a source too long for a string ref's signed offset), or for
 /// a writer bug the sink caught. Expands to `Result<R, _>`, `R` what `$take` returns. Behind
@@ -301,7 +300,7 @@ macro_rules! parse_internal {
 ///     goal,
 ///     tsv_ts,
 ///     source,
-///     goal,
+///     reading,
 ///     |words: &[u32], _len: usize| words.to_vec(),
 ///     |e| Failure::parse(&e),
 ///     |e| internal(e)
@@ -310,12 +309,12 @@ macro_rules! parse_internal {
 #[cfg(feature = "tape")]
 #[macro_export]
 macro_rules! parse_tape {
-    ($goalness:ident, $lang:ident, $source:expr, $goal:expr, $take:expr, $map_err:expr, $map_tape_err:expr) => {{
+    ($goalness:ident, $lang:ident, $source:expr, $reading:expr, $take:expr, $map_err:expr, $map_tape_err:expr) => {{
         let source: &str = $source;
-        let goal = $goal.unwrap_or_default();
+        let reading = $reading;
         $crate::with_lang_stores!($lang, |stores| {
             let ast =
-                $crate::parse_ast!($goalness, $lang, source, goal, stores).map_err($map_err)?;
+                $crate::parse_ast!($goalness, $lang, source, reading, stores).map_err($map_err)?;
             let parsed = $crate::read_ast!($lang, ast, stores);
             $crate::tape::with_tape_sink(|sink| {
                 $lang::__private::write_tape(parsed, source, sink);
@@ -330,30 +329,29 @@ macro_rules! parse_tape {
 /// (`tsv_lang::printing::FoldedSource`): it calls the language's
 /// `__private::parse_folded_into`, which maps a parse error back onto the caller's own
 /// source — and, for Svelte, refuses the one lone `<CR>` the fold cannot rewrite without
-/// changing meaning (the doc of `tsv_svelte::__private::parse_folded` says why). The goal
-/// arrives as an `Option`, and an unset one means "no source type named" rather than `Module`.
+/// changing meaning (the doc of `tsv_svelte::__private::parse_folded` says why). An unset
+/// goal means "no source type named" here rather than `Module`.
 ///
 /// Every binding's format export reads its source type the same way — a caller
 /// that names one gets exactly that grammar, a caller that names none gets
-/// `tsv_ts::__private::parse_with_goal_or_fallback_into`'s module-then-script retry, which is what
+/// `tsv_ts::__private::parse_or_fallback_into`'s module-then-script retry, which is what
 /// lets `tsv format <path>` and an editor's bare `format_typescript(source)` format
-/// a legacy sloppy script. The parse exports keep [`parse_ast!`], whose goal is a
-/// settled `Goal`: their product is a wire carrying `Program.sourceType`, a claim
+/// a legacy sloppy script. The parse exports keep [`parse_ast!`], which settles one
+/// goal: their product is a wire carrying `Program.sourceType`, a claim
 /// no retry may make depend on the input.
 ///
-/// `nogoal` ignores the option exactly as [`parse_ast!`] ignores the goal — Svelte
+/// `nogoal` ignores the reading exactly as [`parse_ast!`] does — Svelte
 /// hard-wires `Module` and CSS has no goal axis, so neither has a fallback to run.
 ///
 /// ```ignore
-/// let ast = parse_ast_for_format!(goal, tsv_ts, &folded, source_type, stores)?;
+/// let ast = parse_ast_for_format!(goal, tsv_ts, &folded, reading, stores)?;
 /// ```
 #[macro_export]
 macro_rules! parse_ast_for_format {
-    (goal, $lang:ident, $folded:expr, $goal:expr, $stores:expr) => {{ $lang::__private::parse_folded_into($folded, $goal, $stores) }};
-    (nogoal, $lang:ident, $folded:expr, $goal:expr, $stores:expr) => {{
-        // Consume the (always-unset) goal so the binding stays used in every
-        // expansion.
-        let _ = $goal;
+    (goal, $lang:ident, $folded:expr, $reading:expr, $stores:expr) => {{ $lang::__private::parse_folded_into($folded, $reading, $stores) }};
+    (nogoal, $lang:ident, $folded:expr, $reading:expr, $stores:expr) => {{
+        // Consume the reading so the binding stays used in every expansion.
+        let _ = $reading;
         $lang::__private::parse_folded_into($folded, $stores)
     }};
 }
@@ -374,15 +372,15 @@ macro_rules! parse_ast_for_format {
 /// a drop-in contract over the author's own bytes.
 ///
 /// ```ignore
-/// parse_format!(goal, tsv_ts, source, source_type, |e| format!("{e:#}"))
+/// parse_format!(goal, tsv_ts, source, reading, |e| format!("{e:#}"))
 /// ```
 #[cfg(feature = "format")]
 #[macro_export]
 macro_rules! parse_format {
-    ($goalness:ident, $lang:ident, $source:expr, $goal:expr, $map_err:expr) => {{
+    ($goalness:ident, $lang:ident, $source:expr, $reading:expr, $map_err:expr) => {{
         let folded = $crate::__tsv_lang::printing::normalize_carriage_returns($source);
         $crate::with_lang_stores!($lang, |stores| {
-            let ast = $crate::parse_ast_for_format!($goalness, $lang, &folded, $goal, stores)
+            let ast = $crate::parse_ast_for_format!($goalness, $lang, &folded, $reading, stores)
                 .map_err($map_err)?;
             let parsed = $crate::read_ast!($lang, ast, stores);
             Ok($crate::__tsv_lang::doc::arena::with_doc_arena(
@@ -399,8 +397,8 @@ macro_rules! parse_format {
 /// through, in the language's own `WIRE_COORDINATES` — a parse error mapped through
 /// `$map_err`, the binding's own error type.
 ///
-/// `$goal` is the binding's decoded `Option` goal, read as the strip reads it: `goal`
-/// (TypeScript) hands it on, so an unset one is the module-then-script fallback; `nogoal`
+/// `$reading` is the source's, its goal read as the strip reads it: `goal` (TypeScript)
+/// hands it on, so an unset one is the module-then-script fallback; `nogoal`
 /// (Svelte, whose scripts are modules) ignores it — a set goal is already refused by the
 /// binding's own decoder ([`goal_allowed!`]). The source is the caller's own bytes, with no
 /// line-terminator fold, as a parse export's: the records' offsets index them.
@@ -409,15 +407,15 @@ macro_rules! parse_format {
 /// the caller's scope, as in [`parse_ast!`].
 ///
 /// ```ignore
-/// parse_imports_json!(goal, tsv_ts, source, goal, |e| Failure::parse(&e))
+/// parse_imports_json!(goal, tsv_ts, source, reading, |e| Failure::parse(&e))
 /// ```
 #[macro_export]
 macro_rules! parse_imports_json {
-    ($goalness:ident, $lang:ident, $source:expr, $goal:expr, $map_err:expr) => {{
+    ($goalness:ident, $lang:ident, $source:expr, $reading:expr, $map_err:expr) => {{
         let source = $source;
-        let goal = $goal;
+        let reading = $reading;
         $crate::with_lang_stores!($lang, |stores| {
-            $crate::parse_imports_json!(@collect $goalness, $lang, source, goal, stores)
+            $crate::parse_imports_json!(@collect $goalness, $lang, source, reading, stores)
                 .map(|imports| {
                     tsv_ts::__private::write_imports_json_string(
                         &imports,
@@ -428,12 +426,12 @@ macro_rules! parse_imports_json {
                 .map_err($map_err)
         })
     }};
-    (@collect goal, $lang:ident, $source:expr, $goal:expr, $stores:expr) => {{
-        $lang::__private::parse_imports_into($source, $goal, $stores)
+    (@collect goal, $lang:ident, $source:expr, $reading:expr, $stores:expr) => {{
+        $lang::__private::parse_imports_into($source, $reading, $stores)
     }};
-    (@collect nogoal, $lang:ident, $source:expr, $goal:expr, $stores:expr) => {{
-        // Consume the (always-unset) goal so the binding stays used in every expansion.
-        let _ = $goal;
+    (@collect nogoal, $lang:ident, $source:expr, $reading:expr, $stores:expr) => {{
+        // Consume the reading so the binding stays used in every expansion.
+        let _ = $reading;
         $lang::__private::parse_imports_into($source, $stores)
     }};
 }
@@ -468,8 +466,8 @@ mod tests {
     mod fake_lang {
         pub(super) mod __private {
             /// The goal-axis language parses into its stores alone.
-            pub(crate) fn parse_with_goal_into(source: &str, goal: &str, stores: &str) -> String {
-                format!("parse_with_goal_into({source}, {goal}, {stores})")
+            pub(crate) fn parse_as_into(source: &str, reading: &str, stores: &str) -> String {
+                format!("parse_as_into({source}, {reading}, {stores})")
             }
             /// The goal-axis language's format-path parse (`tsv_ts::__private::parse_folded`).
             pub(crate) fn parse_folded_into(
@@ -502,13 +500,13 @@ mod tests {
     fn parse_ast_dispatches_on_the_goalness_tag() {
         assert_eq!(
             parse_ast!(goal, fake_lang, "src", "script", "stores"),
-            "parse_with_goal_into(src, script, stores)",
-            "`goal` must thread the goal into `parse_with_goal_into`"
+            "parse_as_into(src, script, stores)",
+            "`goal` must thread the reading into `parse_as_into`"
         );
         assert_eq!(
             parse_ast!(nogoal, fake_goalless_lang, "src", "script", "stores"),
             "parse_into(src, stores)",
-            "`nogoal` must drop the goal and take the goalless entry point"
+            "`nogoal` must drop the reading and take the goalless entry point"
         );
     }
 
@@ -527,12 +525,12 @@ mod tests {
         assert_eq!(
             parse_ast_for_format!(nogoal, fake_goalless_lang, "folded", None::<&str>, "stores"),
             "parse_folded_into(folded, stores)",
-            "`nogoal` must drop the option and take the goalless entry point"
+            "`nogoal` must drop the reading and take the goalless entry point"
         );
     }
 
-    /// A language whose parse can fail, for the export-body macros: its goal type is `&str`,
-    /// whose `Default` (`""`) stands in for `Goal::Module`.
+    /// A language whose parse can fail, for the export-body macros: its reading type is
+    /// `Option<&str>`.
     mod fake_fallible_lang {
         pub(super) mod __private {
             /// What `with_lang_stores!` calls: hands over one marker.
@@ -541,18 +539,18 @@ mod tests {
             }
             /// The goalless language's parse.
             pub(crate) fn parse_into(source: &str, stores: &str) -> Result<String, String> {
-                parse_with_goal_into(source, "goalless", stores)
+                parse_as_into(source, Some("goalless"), stores)
             }
-            pub(crate) fn parse_with_goal_into(
+            pub(crate) fn parse_as_into(
                 source: &str,
-                goal: &str,
+                reading: Option<&str>,
                 stores: &str,
             ) -> Result<String, String> {
                 debug_assert_eq!(stores, "marker");
                 if source == "bad" {
-                    Err(format!("bad source at {goal:?}"))
+                    Err(format!("bad source at {reading:?}"))
                 } else {
-                    Ok(format!("ast({source}, {goal:?})"))
+                    Ok(format!("ast({source}, {reading:?})"))
                 }
             }
             /// What `read_ast!` calls: the tree, the stores spent.
@@ -579,17 +577,17 @@ mod tests {
         };
         assert_eq!(
             run("src", Some("script")),
-            Ok(r#"convert(ast(src, "script"), src)"#.to_owned()),
+            Ok(r#"convert(ast(src, Some("script")), src)"#.to_owned()),
             "a named goal threads through"
         );
         assert_eq!(
             run("src", None),
-            Ok(r#"convert(ast(src, ""), src)"#.to_owned()),
-            "an unset goal reads as the goal type's default (`Goal::Module`)"
+            Ok("convert(ast(src, None), src)".to_owned()),
+            "an unset goal is the language's to read"
         );
         assert_eq!(
             run("bad", None),
-            Err(r#"mapped bad source at """#.to_owned()),
+            Err("mapped bad source at None".to_owned()),
             "a parse error goes through `$map_err`"
         );
         let goalless: Result<String, String> = parse_convert!(
@@ -602,7 +600,7 @@ mod tests {
         );
         assert_eq!(
             goalless,
-            Ok(r#"convert(ast(src, "goalless"), src)"#.to_owned()),
+            Ok(r#"convert(ast(src, Some("goalless")), src)"#.to_owned()),
             "`nogoal` takes the goalless entry point, with the stores `with_stores` hands over"
         );
     }
@@ -613,7 +611,7 @@ mod tests {
             parse_internal!(goal, fake_fallible_lang, source, None::<&str>, |e| e)
         };
         assert_eq!(run("src"), Ok(()));
-        assert_eq!(run("bad"), Err(r#"bad source at """#.to_owned()));
+        assert_eq!(run("bad"), Err("bad source at None".to_owned()));
     }
 
     #[test]

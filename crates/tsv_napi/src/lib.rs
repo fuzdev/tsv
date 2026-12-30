@@ -67,6 +67,8 @@ use tsv_binding::parse_imports_json;
 use tsv_binding::parse_internal;
 #[cfg(feature = "parse")]
 use tsv_binding::parse_tape;
+#[cfg(any(feature = "parse", feature = "format", feature = "imports"))]
+use tsv_ts::__private::Reading;
 
 // The one parse-error type, shared by every language crate: each re-exports
 // `tsv_lang::Error` (and the `ErrorReport` its `to_report` returns, whose span is two
@@ -89,7 +91,7 @@ use tsv_ts::{ErrorReport, WirePoint};
 /// What an unset one means is the caller's: the parse exports read it as `Module`
 /// (their wire's `Program.sourceType` is a claim one settled grammar has to
 /// produce), the format exports, the strip and the imports parse as "none named", which
-/// `tsv_ts::__private::parse_with_goal_or_fallback_into` answers with the module grammar retried as
+/// `tsv_ts::__private::parse_or_fallback_into` answers with the module grammar retried as
 /// a script.
 #[cfg(feature = "_internal_exports")]
 fn napi_source_type(
@@ -319,7 +321,7 @@ fn tape_failure(e: tsv_binding::tape::SinkError) -> Failure {
 // At Script goal `await` is an ordinary identifier — so a top-level `await` with an
 // operand is a syntax error — and so are top-level `import`/`export` declarations,
 // `import.meta` and a top-level `for await`. See `tsv parse --source-type` and
-// `tsv_ts::__private::parse_with_goal`.
+// `tsv_ts::__private::parse_as`.
 //
 // `tsv_ffi` spells the same axis as a `u32` source-type code and `tsv_wasm` as the
 // same optional string this addon takes; each binding's own
@@ -348,7 +350,9 @@ macro_rules! lang_bindings {
                 source_type: Option<String>,
             ) -> Result<(), Failure> {
                 let goal = napi_source_type(source_type, goal_allowed!($goalness), Family::Parse)?;
-                parse_internal!($goalness, $lang, source, goal, |e| { Failure::parse(&e) })
+                parse_internal!($goalness, $lang, source, Reading::ts(goal), |e| {
+                    Failure::parse(&e)
+                })
             }
 
             /// The tape (`docs/tape_format.md`): the span-only wire as words — exactly the tape,
@@ -365,7 +369,7 @@ macro_rules! lang_bindings {
                     $goalness,
                     $lang,
                     source,
-                    goal,
+                    Reading::ts(goal),
                     |words: &[u32], _len: usize| take(words),
                     |e| Failure::parse(&e),
                     tape_failure
@@ -388,7 +392,9 @@ macro_rules! lang_bindings {
                 source_type: Option<String>,
             ) -> Result<String, Failure> {
                 let goal = napi_source_type(source_type, goal_allowed!($goalness), Family::Format)?;
-                parse_format!($goalness, $lang, source, goal, |e| { Failure::parse(&e) })
+                parse_format!($goalness, $lang, source, Reading::ts(goal), |e| {
+                    Failure::parse(&e)
+                })
             }
         }
 
@@ -533,7 +539,9 @@ fn parse_imports_typescript_engine(
     source_type: Option<String>,
 ) -> Result<String, Failure> {
     let goal = napi_source_type(source_type, true, Family::Imports)?;
-    parse_imports_json!(goal, tsv_ts, source, goal, |e| Failure::parse(&e))
+    parse_imports_json!(goal, tsv_ts, source, Reading::ts(goal), |e| Failure::parse(
+        &e
+    ))
 }
 
 /// The engine half of `parse_imports_svelte`: a component's import records, both scripts in
@@ -545,7 +553,9 @@ fn parse_imports_svelte_engine(
     source_type: Option<String>,
 ) -> Result<String, Failure> {
     let goal = napi_source_type(source_type, false, Family::Imports)?;
-    parse_imports_json!(nogoal, tsv_svelte, source, goal, |e| Failure::parse(&e))
+    parse_imports_json!(nogoal, tsv_svelte, source, Reading::ts(goal), |e| {
+        Failure::parse(&e)
+    })
 }
 
 /// The import records of TypeScript `source` (`tsv_ts::parse_imports`), as a JSON string
@@ -981,7 +991,7 @@ mod tests {
                     $lang,
                     convert_ast_json_string,
                     source,
-                    goal,
+                    Reading::ts(goal),
                     |e| Failure::parse(&e)
                 )
             }

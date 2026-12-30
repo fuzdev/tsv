@@ -20,7 +20,7 @@ pub use crate::ast::{
     WarmStores, park_stores, park_stores_capped, parked_stores_capacity, take_stores,
     take_stores_sized, with_stores,
 };
-pub use crate::dialect::{Dialect, IslandHost};
+pub use crate::dialect::{Dialect, IslandHost, Reading};
 pub use crate::imports::{collect_imports, parse_imports_into};
 #[cfg(feature = "json")]
 pub use crate::imports::{write_imports_json, write_imports_json_string};
@@ -141,25 +141,26 @@ impl<'a> PrinterInputs<'a> {
     }
 }
 
-/// [`parse_with_goal_or_fallback`] over a document the format path folded
+/// [`parse_or_fallback`] over a document the format path folded
 /// (`tsv_lang::printing::normalize_carriage_returns`) — the parse every TypeScript format
 /// entry point runs (the CLI, the bindings' `parse_format!`, [`format()`]), its error
 /// reported in the caller's own coordinates (`FoldedSource::parse_with`). The fold keeps
 /// meaning everywhere in TypeScript, whose line rule ends a line at a `<CR>` already, so
-/// this is the folded parse alone; `tsv_svelte::__private::parse_folded` is the sibling that is not.
-pub fn parse_folded(folded: &FoldedSource<'_>, goal: Option<Goal>) -> Result<ParsedTs> {
+/// this is the folded parse alone; `tsv_svelte::__private::parse_folded` is the sibling that is
+/// not.
+pub fn parse_folded(folded: &FoldedSource<'_>, reading: Reading) -> Result<ParsedTs> {
     parsed(folded.text().len(), |stores| {
-        parse_folded_into(folded, goal, stores)
+        parse_folded_into(folded, reading, stores)
     })
 }
 
 /// [`parse_folded`] into a caller's `stores`.
 pub fn parse_folded_into(
     folded: &FoldedSource<'_>,
-    goal: Option<Goal>,
+    reading: Reading,
     stores: &mut AstStores,
 ) -> Result<Program> {
-    folded.parse_with(|text| parse_with_goal_or_fallback_into(text, goal, stores))
+    folded.parse_with(|text| parse_or_fallback_into(text, reading, stores))
 }
 
 /// A warm parse's tree as a reading entry point takes it, read through `stores`.
@@ -2043,34 +2044,38 @@ pub fn parse(source: &str) -> Result<ParsedTs> {
 
 /// [`parse`] into a caller's `stores`, for a warm path that keeps them across documents.
 pub fn parse_into(source: &str, stores: &mut AstStores) -> Result<Program> {
-    Error::ensure_source_fits(source)?;
-    parser::parse_typescript(source, Dialect::Ts, stores)
-        .map_err(|e| e.with_context(source, WIRE_COORDINATES))
+    parse_as_into(source, Reading::default(), stores)
 }
 
 /// Parse TypeScript source against an explicit [`Goal`] (`Script` vs `Module`).
 ///
 /// [`parse`] is the `Goal::Module` form (the default, correct for Svelte
-/// `<script>` and ~all real TS). Pass `Goal::Script` to parse a standalone
-/// script, where `await` is an ordinary identifier and top-level `import`/`export`
-/// declarations, `import.meta`, and top-level `await` expressions are syntax
-/// errors — a TypeScript namespace body holds `import`/`export` at either goal, since
-/// tsc decides module-ness from top-level statements alone. The goal carries no
-/// strictness of its own past `Module`: a script is
-/// sloppy unless its directive prologue holds a `"use strict"`, so the strict-mode
-/// rules the parser enforces parse only under a directive-free `Script`. Which
-/// constructs those are is enumerated once, on the flag that gates them
-/// (`Parser::strict`).
+/// `<script>` and ~all real TS), and [`parse_as`] takes the language too. Pass `Goal::Script` to
+/// parse a standalone script, where `await` is an ordinary identifier and top-level
+/// `import`/`export` declarations, `import.meta`, and top-level `await` expressions are syntax
+/// errors — a TypeScript namespace body holds `import`/`export` at either goal, since tsc decides
+/// module-ness from top-level statements alone. The goal carries no strictness of its own past
+/// `Module`: a script is sloppy unless its directive prologue holds a `"use strict"`, so the
+/// strict-mode rules the parser enforces parse only under a directive-free `Script`. Which
+/// constructs those are is enumerated once, on the flag that gates them (`Parser::strict`).
 pub fn parse_with_goal(source: &str, goal: Goal) -> Result<ParsedTs> {
+    parse_as(source, Reading::ts(Some(goal)))
+}
+
+/// Parse a source as `reading` names it, at one settled goal: an unnamed one is
+/// [`Goal::Module`], with no retry. In [`Dialect::Js`] a `<` behind an operand is a comparison,
+/// so `f(a < b, c > (d))` passes two comparisons where TypeScript reads a generic call.
+pub fn parse_as(source: &str, reading: Reading) -> Result<ParsedTs> {
     parsed(source.len(), |stores| {
-        parse_with_goal_into(source, goal, stores)
+        parse_as_into(source, reading, stores)
     })
 }
 
-/// [`parse_with_goal`] into a caller's `stores`.
-pub fn parse_with_goal_into(source: &str, goal: Goal, stores: &mut AstStores) -> Result<Program> {
+/// [`parse_as`] into a caller's `stores`.
+pub fn parse_as_into(source: &str, reading: Reading, stores: &mut AstStores) -> Result<Program> {
     Error::ensure_source_fits(source)?;
-    parser::parse_typescript_with_goal(source, goal, Dialect::Ts, stores)
+    let goal = reading.goal.unwrap_or_default();
+    parser::parse_typescript_with_goal(source, goal, reading.dialect, stores)
         .map_err(|e| e.with_context(source, WIRE_COORDINATES))
 }
 
@@ -2080,31 +2085,11 @@ pub fn type_count(stores: &AstStores) -> usize {
     stores.tys.len()
 }
 
-/// Parse a JS module as JS ([`Dialect::Js`]) — text no TypeScript is read in, so
-/// `f(a < b, c > (d))` passes two comparisons, where [`parse_with_goal`] reads a generic call.
-pub fn parse_js_module(source: &str) -> Result<ParsedTs> {
-    parsed(source.len(), |stores| parse_js_module_into(source, stores))
-}
-
-/// [`parse_js_module`] over a document the format path folded, as [`parse_folded`] is
-/// [`parse_with_goal_or_fallback`].
-pub fn parse_js_module_folded(folded: &FoldedSource<'_>) -> Result<ParsedTs> {
-    parsed(folded.text().len(), |stores| {
-        folded.parse_with(|text| parse_js_module_into(text, stores))
-    })
-}
-
-fn parse_js_module_into(source: &str, stores: &mut AstStores) -> Result<Program> {
-    Error::ensure_source_fits(source)?;
-    parser::parse_typescript_with_goal(source, Goal::Module, Dialect::Js, stores)
-        .map_err(|e| e.with_context(source, WIRE_COORDINATES))
-}
-
-/// Parse TypeScript against `goal`, or — when the goal is unset — at `Module`
-/// with a `Script` retry.
+/// Parse a source at the goal `reading` names, or — when it names none — at `Module`
+/// with a `Script` retry, both attempts in its language.
 ///
-/// The **format** path's parse, and the type strip's ([`strip_into`]). `Some(goal)` is
-/// exact, the same parse [`parse_with_goal`] runs. `None` means the caller never named a
+/// The **format** path's parse, and the type strip's ([`strip_into`]). A named goal is
+/// exact, the same parse [`parse_as`] runs. An unnamed one means the caller never named a
 /// source type (`tsv format <path>`, an editor's `format_typescript(source)`): the bare-name
 /// tier of the crate docs' [Goals](crate#goals), which also states which error is reported
 /// when both attempts fail ([`Error::is_goal_gated`] marks a goal gate). Pinned by
@@ -2117,7 +2102,7 @@ fn parse_js_module_into(source: &str, stores: &mut AstStores) -> Result<Program>
 /// (`await <T>a` as `await < T > a`) — a reading chosen by the limit rather than by the
 /// source, which the same text one level shallower would never have been given.
 ///
-/// [`parse`] and [`parse_with_goal`] have no fallback: a parse hands back an AST
+/// [`parse`] and [`parse_as`] have no fallback: a parse hands back an AST
 /// whose `sourceType` is a claim about which grammar produced it, and a retry would
 /// make that claim depend on the input. Formatting exposes neither the AST nor the
 /// source type, and the printer never reads the goal, so the retry changes no output
@@ -2125,27 +2110,34 @@ fn parse_js_module_into(source: &str, stores: &mut AstStores) -> Result<Program>
 /// back JS text, and no verdict of its walk reads the goal. The retry parses into the same
 /// stores with no reset between the two attempts, so a script's high-water is the failed
 /// module attempt plus the script parse — an error-path cost only.
-pub fn parse_with_goal_or_fallback(source: &str, goal: Option<Goal>) -> Result<ParsedTs> {
+pub fn parse_or_fallback(source: &str, reading: Reading) -> Result<ParsedTs> {
     parsed(source.len(), |stores| {
-        parse_with_goal_or_fallback_into(source, goal, stores)
+        parse_or_fallback_into(source, reading, stores)
     })
 }
 
-/// [`parse_with_goal_or_fallback`] into a caller's `stores`. A script retry appends after
+/// [`parse_or_fallback`] into a caller's `stores`. A script retry appends after
 /// the failed module attempt's rows, which nothing names.
-pub fn parse_with_goal_or_fallback_into(
+pub fn parse_or_fallback_into(
     source: &str,
-    goal: Option<Goal>,
+    reading: Reading,
     stores: &mut AstStores,
 ) -> Result<Program> {
-    if let Some(goal) = goal {
-        return parse_with_goal_into(source, goal, stores);
+    if reading.goal.is_some() {
+        return parse_as_into(source, reading, stores);
     }
-    parse_with_goal_into(source, Goal::Module, stores).or_else(|module_error| {
+    let mut at = |goal| {
+        let reading = Reading {
+            goal: Some(goal),
+            ..reading
+        };
+        parse_as_into(source, reading, stores)
+    };
+    at(Goal::Module).or_else(|module_error| {
         if module_error.kind() == ErrorKind::TooDeep {
             return Err(module_error);
         }
-        parse_with_goal_into(source, Goal::Script, stores).map_err(|script_error| {
+        at(Goal::Script).map_err(|script_error| {
             // A goal gate proves the source a module; past that, the further error is
             // the file's own and a tie keeps the module's. The one positionless error a
             // TypeScript parse raises (`SourceTooLarge`) is raised by both attempts alike, so
@@ -2232,7 +2224,7 @@ pub fn convert_ast_json_string<'a>(parsed: impl Into<ParsedTsRef<'a>>, source: &
         .expect("writer emits valid UTF-8 (source slices + ASCII fragments)")
 }
 
-/// Parse standalone TypeScript with grouping parens preserved.
+/// Parse a standalone module with grouping parens preserved.
 ///
 /// Like [`parse`] but keeps `(expr)` as a `ParenthesizedExpression` node (acorn's
 /// `preserveParens: true`), so the paren structure is
@@ -2245,10 +2237,10 @@ pub fn convert_ast_json_string<'a>(parsed: impl Into<ParsedTsRef<'a>>, source: &
 /// answers no paren question about its position, so the printer refuses one in a debug
 /// build and prints its contents bare in a release one — dropping every pair the
 /// position needs (`(x + y) * 2` → `x + y * 2`). Format the [`parse`] tree instead.
-pub fn parse_preserve_parens(source: &str) -> Result<ParsedTs> {
+pub fn parse_preserve_parens(source: &str, dialect: Dialect) -> Result<ParsedTs> {
     parsed(source.len(), |stores| {
         Error::ensure_source_fits(source)?;
-        parser::parse_typescript_preserve_parens(source, Dialect::Ts, stores)
+        parser::parse_typescript_preserve_parens(source, dialect, stores)
             .map_err(|e| e.with_context(source, WIRE_COORDINATES))
     })
 }

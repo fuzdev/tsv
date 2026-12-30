@@ -75,7 +75,7 @@ impl<'a> Parser<'a> {
             // read off `in_await` as the `await` expression reads it. At `Script` goal a
             // position a module would take it in — the top level, and the blocks under it —
             // refuses it with a goal gate: only a module holds the loop there, so the format
-            // fallback reads the file as one (`parse_with_goal_or_fallback`). A non-async
+            // fallback reads the file as one (`parse_or_fallback`). A non-async
             // function body takes it at neither goal, a plain rejection. A class static
             // block is `[+Await]` and takes it; the bar there is the static-semantics early
             // error on any `await` in the block, deferred as `await x` there is.

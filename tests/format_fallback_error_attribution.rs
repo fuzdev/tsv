@@ -3,7 +3,7 @@
 //! attempt's when the script attempt died on a **goal gate**, else the one that reached
 //! **furthest into the source**, the module attempt's on a tie.
 //!
-//! `tsv_ts::__private::parse_with_goal_or_fallback(source, None, …)` parses at `Module` and
+//! `tsv_ts::__private::parse_or_fallback` with no goal named parses at `Module` and
 //! retries at `Script` only if that fails. A source both reject has two errors, and which one
 //! the user sees decides whether the diagnosis names the file's own mistake or the construct the
 //! retry exists to accept: a legacy sloppy script with a typo fails the module parse on its
@@ -44,7 +44,7 @@
 /// A positionless render carries no located line, so this panics rather than silently
 /// reading the message line as a location.
 fn fallback_error_at(source: &str) -> (usize, usize, String) {
-    let err = tsv_ts::__private::parse_with_goal_or_fallback(source, None)
+    let err = tsv_ts::__private::parse_or_fallback(source, tsv_ts::__private::Reading::default())
         .expect_err("the input must parse under neither goal");
     let rendered = format!("{err:#}");
     let mut lines = rendered.lines();
@@ -261,8 +261,11 @@ fn a_named_goal_reports_its_own_error() {
     let source = "with (o) {\n\ta.b = 1;\n}\nfunction f( {\n";
     let module = format!(
         "{:#}",
-        tsv_ts::__private::parse_with_goal_or_fallback(source, Some(tsv_ts::Goal::Module))
-            .expect_err("with rejects at Module")
+        tsv_ts::__private::parse_or_fallback(
+            source,
+            tsv_ts::__private::Reading::ts(Some(tsv_ts::Goal::Module))
+        )
+        .expect_err("with rejects at Module")
     );
     assert!(
         module.starts_with("The 'with' statement is not allowed in strict mode"),
@@ -270,8 +273,11 @@ fn a_named_goal_reports_its_own_error() {
     );
     let script = format!(
         "{:#}",
-        tsv_ts::__private::parse_with_goal_or_fallback(source, Some(tsv_ts::Goal::Script))
-            .expect_err("the typo rejects at Script")
+        tsv_ts::__private::parse_or_fallback(
+            source,
+            tsv_ts::__private::Reading::ts(Some(tsv_ts::Goal::Script))
+        )
+        .expect_err("the typo rejects at Script")
     );
     assert!(script.starts_with(TYPO_MESSAGE), "{script}");
 }

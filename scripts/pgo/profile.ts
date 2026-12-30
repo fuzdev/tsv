@@ -77,8 +77,8 @@ const EVERY = ['cli', 'napi', 'ffi'] as const;
  */
 export const HOT_FUNCTIONS: readonly HotFunction[] = [
 	{ path: 'tsv_lang::doc::arena_render::render_doc_iterative', per: 'files', worlds: EVERY },
-	{ path: 'tsv_ts::__private::parse_with_goal', per: 'typescript', worlds: ['cli'] },
-	{ path: 'tsv_ts::__private::parse_with_goal_into', per: 'typescript', worlds: ['napi', 'ffi'] },
+	{ path: 'tsv_ts::__private::parse_as', per: 'typescript', worlds: ['cli'] },
+	{ path: 'tsv_ts::__private::parse_as_into', per: 'typescript', worlds: ['napi', 'ffi'] },
 	{ path: 'tsv_ts::__private::parse_folded_into', per: 'typescript', worlds: EVERY },
 	{ path: 'tsv_svelte::__private::parse', per: 'svelte', worlds: ['cli'] },
 	{ path: 'tsv_svelte::__private::parse_into', per: 'svelte', worlds: ['napi', 'ffi'] },

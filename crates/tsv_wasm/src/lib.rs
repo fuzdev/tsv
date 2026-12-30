@@ -55,6 +55,8 @@ use tsv_binding::parse_imports_json;
 use tsv_binding::parse_internal;
 #[cfg(feature = "parse")]
 use tsv_binding::parse_tape;
+#[cfg(any(feature = "parse", feature = "format", feature = "imports"))]
+use tsv_ts::__private::Reading;
 
 // The one parse-error type, shared by every language crate: each re-exports
 // `tsv_lang::Error` (and the `ErrorReport` its `to_report` returns, whose span is two
@@ -308,7 +310,9 @@ pub fn parse_imports_typescript(source: &str, source_type: JsValue) -> Result<Js
         wasm_source_type(SourceTypeArg::read(&source_type), true, Family::Imports).map_err(err)?;
     // One JSON string rather than objects built here: those would cost a property set per
     // field across the boundary, measured slower than the string plus the facade's `JSON.parse`.
-    match parse_imports_json!(goal, tsv_ts, source, goal, |e| parse_failure(&e)) {
+    match parse_imports_json!(goal, tsv_ts, source, Reading::ts(goal), |e| parse_failure(
+        &e
+    )) {
         Ok(json) => Ok(JsValue::from_str(&json)),
         Err(failure) => failure.into_return(),
     }
@@ -323,7 +327,9 @@ pub fn parse_imports_typescript(source: &str, source_type: JsValue) -> Result<Js
 pub fn parse_imports_svelte(source: &str, source_type: JsValue) -> Result<JsValue, JsValue> {
     let goal =
         wasm_source_type(SourceTypeArg::read(&source_type), false, Family::Imports).map_err(err)?;
-    match parse_imports_json!(nogoal, tsv_svelte, source, goal, |e| parse_failure(&e)) {
+    match parse_imports_json!(nogoal, tsv_svelte, source, Reading::ts(goal), |e| {
+        parse_failure(&e)
+    }) {
         Ok(json) => Ok(JsValue::from_str(&json)),
         Err(failure) => failure.into_return(),
     }
@@ -625,7 +631,7 @@ impl SourceTypeArg {
 /// What an unset one means is the caller's: a parse reads it as `Module` (its wire's
 /// `Program.sourceType` is a claim one settled grammar has to produce), a format or the
 /// strip as "none named" - the module grammar retried as a script
-/// (`tsv_ts::__private::parse_with_goal_or_fallback_into`).
+/// (`tsv_ts::__private::parse_or_fallback_into`).
 #[cfg(feature = "_internal_exports")]
 fn wasm_source_type(
     source_type: SourceTypeArg,
@@ -728,7 +734,7 @@ macro_rules! lang_bindings {
             )
             .map_err(err)?;
             let parsed: Result<(), Failure> =
-                parse_internal!($goalness, $lang, source, goal, |e: Error| {
+                parse_internal!($goalness, $lang, source, Reading::ts(goal), |e: Error| {
                     parse_failure(&e)
                 });
             match parsed {
@@ -755,7 +761,7 @@ macro_rules! lang_bindings {
                 $goalness,
                 $lang,
                 source,
-                goal,
+                Reading::ts(goal),
                 tape_words_at,
                 |e: Error| parse_failure(&e),
                 tape_failure
@@ -777,7 +783,7 @@ macro_rules! lang_bindings {
             )
             .map_err(err)?;
             let formatted: Result<String, Failure> =
-                parse_format!($goalness, $lang, source, goal, |e: Error| {
+                parse_format!($goalness, $lang, source, Reading::ts(goal), |e: Error| {
                     parse_failure(&e)
                 });
             match formatted {

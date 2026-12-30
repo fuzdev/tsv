@@ -647,7 +647,7 @@ instead folds `<CR>` and `<CR><LF>` to `<LF>` *before* parsing
 (`tsv_lang::printing::normalize_carriage_returns`, called from each language crate's
 `format` and `Formatter` (the CLI's path), each binding's format export, and
 `tsv_svelte_compile`'s `canonicalize_js`, each then parsing the folded document through
-its language's `parse_folded`, the last through `parse_js_module_folded`), so tsv's
+its language's `parse_folded`, the last as JS), so tsv's
 output is LF-only, even inside the regions it copies verbatim — a frozen embedded body, a
 `format-ignore` region, a multi-line comment, a template literal. The fold returns a `FoldedSource`: the folded text plus
 the line verdict its one pass took (is every terminator left a `\n`?), which each

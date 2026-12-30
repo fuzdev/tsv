@@ -23,7 +23,7 @@ impl<'a> Parser<'a> {
     /// `Goal::Script`. Marked so the format
     /// fallback can read the script attempt's death here as proof the source is a
     /// module rather than as one more position to compare
-    /// (`Error::is_goal_gated`; `parse_with_goal_or_fallback`).
+    /// (`Error::is_goal_gated`; `parse_or_fallback`).
     pub(super) fn error_goal_gate_at(&self, message: &str, position: usize) -> Error {
         Error::goal_gate(message.to_string(), position)
     }

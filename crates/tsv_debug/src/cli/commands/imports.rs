@@ -86,11 +86,14 @@ fn imports_at_path(path: &Path, source: &str) -> Result<Vec<u8>, tsv_lang::Error
         })
     } else {
         let goal = tsv_ts::Goal::from_extension(path);
-        tsv_ts::__private::parse_imports_into(source, goal, &mut tsv_ts::ast::AstStores::new()).map(
-            |imports| {
-                tsv_ts::__private::write_imports_json(&imports, source, tsv_ts::WIRE_COORDINATES)
-            },
+        tsv_ts::__private::parse_imports_into(
+            source,
+            tsv_ts::__private::Reading::ts(goal),
+            &mut tsv_ts::ast::AstStores::new(),
         )
+        .map(|imports| {
+            tsv_ts::__private::write_imports_json(&imports, source, tsv_ts::WIRE_COORDINATES)
+        })
     }
 }
 

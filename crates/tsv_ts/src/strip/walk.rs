@@ -2489,8 +2489,9 @@ mod tests {
             ("let a = 1;\n", 0),
             ("let a: T = 1;\n", EDITS_FIRST_CAPACITY),
         ] {
-            let program = crate::__private::parse_with_goal_or_fallback(source, None)
-                .expect("the source parses");
+            let program =
+                crate::__private::parse_or_fallback(source, crate::__private::Reading::default())
+                    .expect("the source parses");
             let mut walk = Walk::new(source, Mode::Strip, program.view());
             walk.program(&program);
             let (edits, verdict) = walk.finish();
@@ -2507,8 +2508,9 @@ mod tests {
             ("let a = 1;\n", 0),
             ("import a from 'a';\n", RECORDS_FIRST_CAPACITY),
         ] {
-            let program = crate::__private::parse_with_goal_or_fallback(source, None)
-                .expect("the source parses");
+            let program =
+                crate::__private::parse_or_fallback(source, crate::__private::Reading::default())
+                    .expect("the source parses");
             let mut walk = Walk::new(source, Mode::Imports, program.view());
             walk.program(&program);
             let imports = walk.into_imports();
@@ -2521,8 +2523,9 @@ mod tests {
     #[test]
     fn an_imports_walk_allocates_no_edits() {
         let source = "let a: T = 1;\n".repeat(EDITS_FIRST_CAPACITY + 1);
-        let program = crate::__private::parse_with_goal_or_fallback(&source, None)
-            .expect("the source parses");
+        let program =
+            crate::__private::parse_or_fallback(&source, crate::__private::Reading::default())
+                .expect("the source parses");
         for (mode, len) in [(Mode::Strip, EDITS_FIRST_CAPACITY + 1), (Mode::Imports, 0)] {
             let mut walk = Walk::new(&source, mode, program.view());
             walk.program(&program);

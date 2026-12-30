@@ -865,7 +865,7 @@ pub type WarmStores = Warm<Box<AstStores>>;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::__private::parse_with_goal;
+    use crate::__private::{Reading, parse_with_goal};
     use crate::Goal;
     use crate::ast::{
         EmptyStatement, ExpressionKind, Span, StatementKind, TSEntityName, TSThisType,
@@ -923,14 +923,14 @@ mod tests {
     #[test]
     fn a_flagged_closer_sets_the_document_bit_and_a_reset_clears_it() {
         let mut stores = AstStores::new();
-        crate::__private::parse_with_goal_into("a > b; f(a, b > c);", Goal::Module, &mut stores)
+        crate::__private::parse_as_into("a > b; f(a, b > c);", Reading::default(), &mut stores)
             .unwrap();
         assert!(
             !stores.holds_type_argument_closer,
             "a `>` behind no `<` closes nothing"
         );
         stores.reset();
-        crate::__private::parse_with_goal_into("f(a < b, c > d);", Goal::Module, &mut stores)
+        crate::__private::parse_as_into("f(a < b, c > d);", Reading::default(), &mut stores)
             .unwrap();
         assert!(
             stores.holds_type_argument_closer,
@@ -1737,7 +1737,7 @@ type U = V | W;
 #[cfg(test)]
 mod one_shot_tests {
     use super::*;
-    use crate::Goal;
+    use crate::__private::Reading;
     use tsv_lang::doc::arena::parked_doc_arena_capacity;
     use tsv_lang::store::ONE_SHOT_PARK_CAP_BYTES;
 
@@ -1820,8 +1820,8 @@ mod one_shot_tests {
     fn a_nested_call_takes_fresh_stores_and_leaves_the_outer_ones_alone() {
         let source = "let a = [1, 2];";
         let outer_json = with_one_shot_stores(source.len(), |outer| {
-            let program = crate::__private::parse_with_goal_into(source, Goal::Module, outer)
-                .expect("parses");
+            let program =
+                crate::__private::parse_as_into(source, Reading::default(), outer).expect("parses");
             // a free call while the outer stores are taken: the slot is empty, so it runs on
             // fresh stores and parks those
             assert_eq!(crate::format("let  b").unwrap(), "let b;\n");
@@ -1840,7 +1840,7 @@ mod one_shot_tests {
         assert!(parked_stores_capacity().is_some());
         let caught = std::panic::catch_unwind(|| {
             with_one_shot_stores(SMALL.len(), |stores| {
-                let _ = crate::__private::parse_with_goal_into(SMALL, Goal::Module, stores);
+                let _ = crate::__private::parse_as_into(SMALL, Reading::default(), stores);
                 panic!("boom");
             })
         });

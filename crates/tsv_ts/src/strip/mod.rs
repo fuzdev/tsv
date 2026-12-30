@@ -78,6 +78,8 @@ use std::ops::Range;
 
 use tsv_lang::{Error, ErrorKind, ErrorReport, Span};
 
+use crate::__private::Reading;
+use crate::Goal;
 use crate::ast::{AstView, Program};
 use crate::imports::Imports;
 
@@ -135,7 +137,7 @@ pub fn strip(source: &str) -> Result<Stripped, StripError> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 #[non_exhaustive]
 pub struct StripOptions {
-    goal: Option<crate::Goal>,
+    goal: Option<Goal>,
 }
 
 impl StripOptions {
@@ -149,7 +151,7 @@ impl StripOptions {
     /// grammar rejects is a [`StripError::Parse`] even when the other goal would accept it.
     /// Default: none, the fallback of [Goals](crate#goals).
     #[must_use]
-    pub const fn goal(mut self, goal: crate::Goal) -> Self {
+    pub const fn goal(mut self, goal: Goal) -> Self {
         self.goal = Some(goal);
         self
     }
@@ -184,9 +186,9 @@ pub fn strip_with(source: &str, options: StripOptions) -> Result<Stripped, Strip
 /// ([`crate::ast::AstStores::for_source`]), parked back capped on return
 /// (`crate::ast::with_one_shot_stores`) — the [`Stripped`] output is owned. The walk's edit
 /// list is a fresh one, which leaves [`strip_into`]'s parked list alone.
-fn strip_one_shot(source: &str, goal: Option<crate::Goal>) -> Result<Stripped, StripError> {
+fn strip_one_shot(source: &str, goal: Option<Goal>) -> Result<Stripped, StripError> {
     crate::ast::with_one_shot_stores(source.len(), |stores| {
-        let program = crate::__private::parse_with_goal_or_fallback_into(source, goal, stores)
+        let program = crate::__private::parse_or_fallback_into(source, Reading::ts(goal), stores)
             .map_err(StripError::Parse)?;
         strip_program(source, &program, stores.view(), Vec::new()).1
     })
@@ -196,7 +198,8 @@ fn strip_one_shot(source: &str, goal: Option<crate::Goal>) -> Result<Stripped, S
 /// a `<` behind an operand is a comparison. TypeScript that parse still takes is blanked or
 /// refused as [`strip`] does, so text the strip made of TypeScript comes back unchanged.
 pub fn strip_js_module(source: &str) -> Result<Stripped, StripError> {
-    let parsed = crate::__private::parse_js_module(source).map_err(StripError::Parse)?;
+    let parsed = crate::__private::parse_as(source, Reading::js(Some(Goal::Module)))
+        .map_err(StripError::Parse)?;
     strip_program(source, &parsed.program, parsed.stores.view(), Vec::new()).1
 }
 
@@ -279,10 +282,10 @@ pub fn strip_and_parse_imports_with(
 /// [`strip_into`]'s.
 fn strip_and_parse_imports_one_shot(
     source: &str,
-    goal: Option<crate::Goal>,
+    goal: Option<Goal>,
 ) -> Result<(Stripped, Imports), StripError> {
     crate::ast::with_one_shot_stores(source.len(), |stores| {
-        let program = crate::__private::parse_with_goal_or_fallback_into(source, goal, stores)
+        let program = crate::__private::parse_or_fallback_into(source, Reading::ts(goal), stores)
             .map_err(StripError::Parse)?;
         let mut walk = walk::Walk::new(source, walk::Mode::StripAndParseImports, stores.view());
         walk.program(&program);
@@ -298,7 +301,7 @@ fn strip_and_parse_imports_one_shot(
 /// stripping source after source allocates it once; the one-shot pair walks into a fresh
 /// list and leaves the parked one alone.
 ///
-/// The parse is `__private::parse_with_goal_or_fallback`'s: `Some(goal)` is exact, and
+/// The parse is `__private::parse_or_fallback`'s: `Some(goal)` is exact, and
 /// `None` parses at `Module`, retried at `Script` only if that fails.
 ///
 /// # Errors
@@ -306,10 +309,10 @@ fn strip_and_parse_imports_one_shot(
 /// As [`strip`].
 pub fn strip_into(
     source: &str,
-    goal: Option<crate::Goal>,
+    goal: Option<Goal>,
     stores: &mut crate::ast::AstStores,
 ) -> Result<Stripped, StripError> {
-    let program = crate::__private::parse_with_goal_or_fallback_into(source, goal, stores)
+    let program = crate::__private::parse_or_fallback_into(source, Reading::ts(goal), stores)
         .map_err(StripError::Parse)?;
     let edits = PARKED_EDITS.try_with(Cell::take).unwrap_or_default();
     let (edits, result) = strip_program(source, &program, stores.view(), edits);
@@ -597,7 +600,7 @@ impl std::error::Error for StripError {
 
 #[cfg(test)]
 mod tests {
-    use super::{StripError, StripRefusedConstruct, strip};
+    use super::{Reading, StripError, StripRefusedConstruct, strip};
     use tsv_lang::Span;
 
     /// A strip collecting the records blanks what the strip's walk blanks — the mode adds
@@ -613,7 +616,7 @@ mod tests {
             "const f = <T,>(a: T) => import.meta.url as string;",
             "let a: { [import('./t')]: number } = {};\nexport default a!;",
         ] {
-            let program = crate::__private::parse_with_goal_or_fallback(source, None)
+            let program = crate::__private::parse_or_fallback(source, Reading::default())
                 .expect("the source parses");
             let edits = |mode| {
                 let mut walk = super::walk::Walk::new(source, mode, program.view());
