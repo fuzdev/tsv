@@ -1,0 +1,297 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 315,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " tsc reads a `{}` directly behind `extends` as the class body, so the pair stays",
+			"start": 20,
+			"end": 102
+		},
+		{
+			"type": "Line",
+			"value": " a non-empty object is read as the heritage",
+			"start": 228,
+			"end": 273
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 314,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 305,
+			"body": [
+				{
+					"type": "ClassDeclaration",
+					"start": 104,
+					"end": 129,
+					"id": {
+						"type": "Identifier",
+						"start": 110,
+						"end": 111,
+						"name": "A"
+					},
+					"superClass": {
+						"type": "MemberExpression",
+						"start": 121,
+						"end": 125,
+						"object": {
+							"type": "ObjectExpression",
+							"start": 121,
+							"end": 123,
+							"properties": []
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 124,
+							"end": 125,
+							"name": "b"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"body": {
+						"type": "ClassBody",
+						"start": 127,
+						"end": 129,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " tsc reads a `{}` directly behind `extends` as the class body, so the pair stays",
+							"start": 20,
+							"end": 102
+						}
+					]
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 132,
+					"end": 159,
+					"id": {
+						"type": "Identifier",
+						"start": 138,
+						"end": 139,
+						"name": "B"
+					},
+					"superClass": {
+						"type": "CallExpression",
+						"start": 149,
+						"end": 155,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 149,
+							"end": 153,
+							"object": {
+								"type": "ObjectExpression",
+								"start": 149,
+								"end": 151,
+								"properties": []
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 152,
+								"end": 153,
+								"name": "b"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"body": {
+						"type": "ClassBody",
+						"start": 157,
+						"end": 159,
+						"body": []
+					}
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 162,
+					"end": 188,
+					"id": {
+						"type": "Identifier",
+						"start": 168,
+						"end": 169,
+						"name": "C"
+					},
+					"superClass": {
+						"type": "MemberExpression",
+						"start": 179,
+						"end": 184,
+						"object": {
+							"type": "ObjectExpression",
+							"start": 179,
+							"end": 181,
+							"properties": []
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 182,
+							"end": 183,
+							"name": "b"
+						},
+						"computed": true,
+						"optional": false
+					},
+					"body": {
+						"type": "ClassBody",
+						"start": 186,
+						"end": 188,
+						"body": []
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 191,
+					"end": 225,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 197,
+							"end": 224,
+							"id": {
+								"type": "Identifier",
+								"start": 197,
+								"end": 198,
+								"name": "d"
+							},
+							"init": {
+								"type": "ClassExpression",
+								"start": 201,
+								"end": 224,
+								"id": null,
+								"superClass": {
+									"type": "MemberExpression",
+									"start": 216,
+									"end": 220,
+									"object": {
+										"type": "ObjectExpression",
+										"start": 216,
+										"end": 218,
+										"properties": []
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 219,
+										"end": 220,
+										"name": "b"
+									},
+									"computed": false,
+									"optional": false
+								},
+								"body": {
+									"type": "ClassBody",
+									"start": 222,
+									"end": 224,
+									"body": []
+								}
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ClassDeclaration",
+					"start": 275,
+					"end": 304,
+					"id": {
+						"type": "Identifier",
+						"start": 281,
+						"end": 282,
+						"name": "E"
+					},
+					"superClass": {
+						"type": "MemberExpression",
+						"start": 291,
+						"end": 301,
+						"object": {
+							"type": "ObjectExpression",
+							"start": 291,
+							"end": 299,
+							"properties": [
+								{
+									"type": "Property",
+									"start": 293,
+									"end": 297,
+									"method": false,
+									"shorthand": false,
+									"computed": false,
+									"key": {
+										"type": "Identifier",
+										"start": 293,
+										"end": 294,
+										"name": "a"
+									},
+									"value": {
+										"type": "Literal",
+										"start": 296,
+										"end": 297,
+										"value": 1,
+										"raw": "1"
+									},
+									"kind": "init"
+								}
+							]
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 300,
+							"end": 301,
+							"name": "a"
+						},
+						"computed": false,
+						"optional": false
+					},
+					"body": {
+						"type": "ClassBody",
+						"start": 302,
+						"end": 304,
+						"body": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a non-empty object is read as the heritage",
+							"start": 228,
+							"end": 273
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

@@ -1551,7 +1551,9 @@ merely redundant tsv drops them and the directive leads the statement, matching 
   the directive out before the `(` and glues the frozen slice back inside parens on one line.
   On the leftmost-token case it also drops the shell, emitting `{ bbb:  2 }.ccc;`, which does
   not reparse —
-  [paren head](../tests/fixtures/typescript/statements/expression_statement_prettier_ignore_head_prettier_divergence/)
+  [paren head](../tests/fixtures/typescript/statements/expression_statement_prettier_ignore_head_prettier_divergence/),
+  [function callee](../tests/fixtures/typescript/statements/expression_statement_prettier_ignore_function_callee_prettier_divergence/),
+  [function callee, default export](../tests/fixtures/typescript/modules/exports/default_prettier_ignore_function_callee_prettier_divergence/)
 - **`export`→class gap of a decorator-FIRST class** — ◆comment_preservation
   ◆content_preservation — `@dec⏎export⏎// c⏎class C {}`. The declaration's span opens at the
   decorator, so this gap is *inside* it, and a directive there freezes nothing in either tool —
@@ -1592,12 +1594,14 @@ only the directive's own line is new there. Inside a whitespace-significant elem
 - **Block heads** — ◆comment_preservation — the `}` dangle is the block layout tsv already
   takes for a broken head ([§Svelte: Blocks](./conformance_prettier_svelte.md#svelte-blocks)) —
   [block heads](../tests/fixtures/svelte/blocks/head_prettier_ignore_prettier_divergence/)
-- **A frozen sequence ahead of an `{#each}`'s `as`** — ◆comment_preservation ◆prettier_bug —
+- **A frozen sequence ahead of an `{#each}`'s `as` or an `{#await}`'s `then`** — ◆comment_preservation ◆prettier_bug —
   the slice is the sequence's own span, so the pair a sequence prints for itself stays outside
   it, kept as around an unfrozen sequence. Bare, a `lang="ts"` component reads an `as` on the
   sequence's last line (inside a `<pre>`) into the last operand, and tsv does not read a bare
-  sequence holding a type assertion there. Prettier keeps the pair and drops the directive —
-  [each head sequence](../tests/fixtures/svelte/blocks/each/head_prettier_ignore_sequence_prettier_divergence/)
+  sequence holding a type assertion there; a `then` behind a last operand that ends on an
+  instantiation's `>` does not parse either. Prettier keeps the pair and drops the directive —
+  [each head sequence](../tests/fixtures/svelte/blocks/each/head_prettier_ignore_sequence_prettier_divergence/),
+  [await head sequence](../tests/fixtures/svelte/blocks/await/head_prettier_ignore_sequence_prettier_divergence/)
 - **A frozen head whose value takes clarity parens** — ◆comment_preservation ◆prettier_bug —
   an assignment value is parenthesized by the printer (`{@html (a = b)}`), and those parens
   stay **outside** the verbatim slice, like the prefix and the `}`. The rule keys on the

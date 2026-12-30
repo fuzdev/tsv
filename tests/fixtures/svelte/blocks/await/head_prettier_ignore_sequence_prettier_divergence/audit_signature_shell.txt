@@ -1,0 +1,43 @@
+# Auto-generated prettier chain signature. Do not edit manually.
+# Regenerate: npm run fixtures:update:formatted -- <pattern>
+#
+# Each %%PASS=N%% section is exactly prettier^N(unformatted_ours_<suffix>.<ext>),
+# the same-suffix source beside this file. It exists when prettier's output from
+# that source is claimed by no single-form marker — a chain with two or more
+# distinct intermediates, or a fixed point no documented stable form holds.
+# See docs/fixture_overview.md (rule N12) and crates/tsv_debug/src/fixtures/audit_signature.rs.
+
+%%PASS=1%%
+<script lang="ts">
+	let a;
+</script>
+
+<!-- a frozen sequence keeps its pair ahead of `then`, as it does ahead of `as` -->
+<pre>{#await // prettier-ignore
+	(a  +  b, f<T>) then c}{c}{/await}</pre>
+
+<p>
+	{#await // prettier-ignore
+	(a  +  b, f<T>) then c}
+		{c}
+	{/await}
+</p>
+
+<pre>{#each // prettier-ignore
+	(a  +  b, f<T>) as c}{c}{/each}</pre>
+
+%%PASS=2 (fixed point)%%
+<script lang="ts">
+	let a;
+</script>
+
+<!-- a frozen sequence keeps its pair ahead of `then`, as it does ahead of `as` -->
+<pre>{#await (a + b, f<T>) then c}{c}{/await}</pre>
+
+<p>
+	{#await (a + b, f<T>) then c}
+		{c}
+	{/await}
+</p>
+
+<pre>{#each (a + b, f<T>) as c}{c}{/each}</pre>

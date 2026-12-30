@@ -37,6 +37,26 @@ fn a_format_reads_the_language_named() {
     );
 }
 
+/// A pair TypeScript's reading alone needs is printed in TypeScript and not in JS.
+#[test]
+fn a_pair_typescript_needs_is_not_printed_in_js() {
+    for (source, as_js, as_ts) in [
+        (
+            "new (import.meta.A)();\n",
+            "new import.meta.A();\n",
+            "new (import.meta.A)();\n",
+        ),
+        (
+            "class A extends ({}).b {}\n",
+            "class A extends {}.b {}\n",
+            "class A extends ({}.b) {}\n",
+        ),
+    ] {
+        assert_eq!(format_with(source, js()).as_deref(), Ok(as_js));
+        assert_eq!(format(source).as_deref(), Ok(as_ts));
+    }
+}
+
 /// The goal and the language are set apart, in either order.
 #[test]
 fn a_named_goal_keeps_the_language() {

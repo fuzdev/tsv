@@ -1319,3 +1319,37 @@ fn a_union_first_members_pair_is_charged_once_whatever_the_lists_length() {
         "a bare first member is charged as the pair the author could write"
     );
 }
+
+/// A bare empty-object heritage takes one pair in TypeScript (`extends ({})`), whichever of
+/// the two rules that ask for it answers first, and is charged one.
+#[test]
+fn an_empty_object_heritage_is_charged_one_pair() {
+    let accepts = |heritage: &str, n: usize| {
+        let source = format!(
+            "x = {}class extends {heritage} {{}}{};\n",
+            rep("[", n),
+            rep("]", n)
+        );
+        on_thread(
+            format!("heritage {heritage}"),
+            SEARCH_STACK,
+            move || match verdict(Lang::Ts, &source) {
+                Verdict::Accepted => true,
+                Verdict::TooDeep(_) => false,
+                Verdict::Invalid(error) => panic!("n={n} does not parse:\n{error}"),
+            },
+        )
+    };
+    let deepest = |heritage: &str| {
+        (0..NESTING_LIMIT as usize)
+            .rev()
+            .find(|&n| accepts(heritage, n))
+    };
+    for heritage in ["{}", "{}!", "{}`a`"] {
+        assert_eq!(
+            deepest(heritage),
+            deepest(&format!("({heritage})")),
+            "{heritage}: a bare heritage is charged as the pair the author could write"
+        );
+    }
+}

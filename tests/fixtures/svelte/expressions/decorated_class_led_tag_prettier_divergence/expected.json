@@ -1,0 +1,720 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 687,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": [
+			{
+				"type": "Text",
+				"start": 59,
+				"end": 61,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 61,
+				"end": 153,
+				"data": " a tag whose expression prints a decorated class first keeps a pair around the class "
+			},
+			{
+				"type": "Text",
+				"start": 153,
+				"end": 154,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 154,
+				"end": 194,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 159,
+							"end": 161,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 161,
+							"end": 187,
+							"expression": {
+								"type": "MemberExpression",
+								"start": 162,
+								"end": 186,
+								"object": {
+									"type": "ClassExpression",
+									"start": 166,
+									"end": 181,
+									"decorators": [
+										{
+											"type": "Decorator",
+											"start": 166,
+											"end": 170,
+											"expression": {
+												"type": "Identifier",
+												"start": 167,
+												"end": 170,
+												"name": "dec"
+											}
+										}
+									],
+									"id": null,
+									"superClass": null,
+									"body": {
+										"type": "ClassBody",
+										"start": 179,
+										"end": 181,
+										"body": []
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 185,
+									"end": 186,
+									"name": "b"
+								},
+								"computed": false,
+								"optional": false
+							}
+						},
+						{
+							"type": "Text",
+							"start": 187,
+							"end": 188,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 194,
+				"end": 196,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 196,
+				"end": 234,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 201,
+							"end": 203,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 203,
+							"end": 227,
+							"expression": {
+								"type": "ClassExpression",
+								"start": 208,
+								"end": 223,
+								"decorators": [
+									{
+										"type": "Decorator",
+										"start": 208,
+										"end": 212,
+										"expression": {
+											"type": "Identifier",
+											"start": 209,
+											"end": 212,
+											"name": "dec"
+										}
+									}
+								],
+								"id": null,
+								"superClass": null,
+								"body": {
+									"type": "ClassBody",
+									"start": 221,
+									"end": 223,
+									"body": []
+								}
+							}
+						},
+						{
+							"type": "Text",
+							"start": 227,
+							"end": 228,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 234,
+				"end": 236,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 236,
+				"end": 286,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 241,
+							"end": 243,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 243,
+							"end": 279,
+							"expression": {
+								"type": "ConditionalExpression",
+								"start": 244,
+								"end": 278,
+								"test": {
+									"type": "ClassExpression",
+									"start": 248,
+									"end": 263,
+									"decorators": [
+										{
+											"type": "Decorator",
+											"start": 248,
+											"end": 252,
+											"expression": {
+												"type": "Identifier",
+												"start": 249,
+												"end": 252,
+												"name": "dec"
+											}
+										}
+									],
+									"id": null,
+									"superClass": null,
+									"body": {
+										"type": "ClassBody",
+										"start": 261,
+										"end": 263,
+										"body": []
+									}
+								},
+								"consequent": {
+									"type": "Identifier",
+									"start": 271,
+									"end": 272,
+									"name": "c"
+								},
+								"alternate": {
+									"type": "Identifier",
+									"start": 277,
+									"end": 278,
+									"name": "d"
+								}
+							}
+						},
+						{
+							"type": "Text",
+							"start": 279,
+							"end": 280,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 286,
+				"end": 288,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 288,
+				"end": 323,
+				"data": " so does an attribute value "
+			},
+			{
+				"type": "Text",
+				"start": 323,
+				"end": 324,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 324,
+				"end": 370,
+				"name": "div",
+				"attributes": [
+					{
+						"type": "Attribute",
+						"start": 330,
+						"end": 362,
+						"name": "title",
+						"value": {
+							"type": "ExpressionTag",
+							"start": 336,
+							"end": 362,
+							"expression": {
+								"type": "MemberExpression",
+								"start": 337,
+								"end": 361,
+								"object": {
+									"type": "ClassExpression",
+									"start": 341,
+									"end": 356,
+									"decorators": [
+										{
+											"type": "Decorator",
+											"start": 341,
+											"end": 345,
+											"expression": {
+												"type": "Identifier",
+												"start": 342,
+												"end": 345,
+												"name": "dec"
+											}
+										}
+									],
+									"id": null,
+									"superClass": null,
+									"body": {
+										"type": "ClassBody",
+										"start": 354,
+										"end": 356,
+										"body": []
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 360,
+									"end": 361,
+									"name": "b"
+								},
+								"computed": false,
+								"optional": false
+							}
+						}
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 370,
+				"end": 372,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 372,
+				"end": 408,
+				"data": " so does a directive's value "
+			},
+			{
+				"type": "Text",
+				"start": 408,
+				"end": 409,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 409,
+				"end": 466,
+				"name": "div",
+				"attributes": [
+					{
+						"start": 415,
+						"end": 458,
+						"type": "OnDirective",
+						"name": "click",
+						"expression": {
+							"type": "MemberExpression",
+							"start": 428,
+							"end": 455,
+							"object": {
+								"type": "ClassExpression",
+								"start": 433,
+								"end": 449,
+								"decorators": [
+									{
+										"type": "Decorator",
+										"start": 433,
+										"end": 437,
+										"expression": {
+											"type": "Identifier",
+											"start": 434,
+											"end": 437,
+											"name": "dec"
+										}
+									}
+								],
+								"id": null,
+								"superClass": null,
+								"body": {
+									"type": "ClassBody",
+									"start": 447,
+									"end": 449,
+									"body": []
+								}
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 454,
+								"end": 455,
+								"name": "b"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"modifiers": []
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 466,
+				"end": 468,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 468,
+				"end": 524,
+				"name": "input",
+				"attributes": [
+					{
+						"start": 476,
+						"end": 521,
+						"type": "BindDirective",
+						"name": "value",
+						"expression": {
+							"type": "MemberExpression",
+							"start": 491,
+							"end": 518,
+							"object": {
+								"type": "ClassExpression",
+								"start": 496,
+								"end": 512,
+								"decorators": [
+									{
+										"type": "Decorator",
+										"start": 496,
+										"end": 500,
+										"expression": {
+											"type": "Identifier",
+											"start": 497,
+											"end": 500,
+											"name": "dec"
+										}
+									}
+								],
+								"id": null,
+								"superClass": null,
+								"body": {
+									"type": "ClassBody",
+									"start": 510,
+									"end": 512,
+									"body": []
+								}
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 517,
+								"end": 518,
+								"name": "b"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"modifiers": []
+					}
+				],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": []
+				}
+			},
+			{
+				"type": "Text",
+				"start": 524,
+				"end": 526,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "Comment",
+				"start": 526,
+				"end": 605,
+				"data": " a prefixed tag is no such position, and neither is one a comment opens "
+			},
+			{
+				"type": "Text",
+				"start": 605,
+				"end": 606,
+				"raw": "\n",
+				"data": "\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 606,
+				"end": 644,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 611,
+							"end": 613,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "HtmlTag",
+							"start": 613,
+							"end": 637,
+							"expression": {
+								"type": "MemberExpression",
+								"start": 620,
+								"end": 636,
+								"object": {
+									"type": "ClassExpression",
+									"start": 620,
+									"end": 634,
+									"decorators": [
+										{
+											"type": "Decorator",
+											"start": 620,
+											"end": 624,
+											"expression": {
+												"type": "Identifier",
+												"start": 621,
+												"end": 624,
+												"name": "dec"
+											}
+										}
+									],
+									"id": null,
+									"superClass": null,
+									"body": {
+										"type": "ClassBody",
+										"start": 632,
+										"end": 634,
+										"body": []
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 635,
+									"end": 636,
+									"name": "b"
+								},
+								"computed": false,
+								"optional": false
+							}
+						},
+						{
+							"type": "Text",
+							"start": 637,
+							"end": 638,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			},
+			{
+				"type": "Text",
+				"start": 644,
+				"end": 646,
+				"raw": "\n\n",
+				"data": "\n\n"
+			},
+			{
+				"type": "RegularElement",
+				"start": 646,
+				"end": 686,
+				"name": "div",
+				"attributes": [],
+				"fragment": {
+					"type": "Fragment",
+					"nodes": [
+						{
+							"type": "Text",
+							"start": 651,
+							"end": 653,
+							"raw": "\n\t",
+							"data": "\n\t"
+						},
+						{
+							"type": "ExpressionTag",
+							"start": 653,
+							"end": 679,
+							"expression": {
+								"type": "MemberExpression",
+								"start": 662,
+								"end": 678,
+								"object": {
+									"type": "ClassExpression",
+									"start": 662,
+									"end": 676,
+									"decorators": [
+										{
+											"type": "Decorator",
+											"start": 662,
+											"end": 666,
+											"expression": {
+												"type": "Identifier",
+												"start": 663,
+												"end": 666,
+												"name": "dec"
+											}
+										}
+									],
+									"id": null,
+									"superClass": null,
+									"body": {
+										"type": "ClassBody",
+										"start": 674,
+										"end": 676,
+										"body": []
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 677,
+									"end": 678,
+									"name": "b"
+								},
+								"computed": false,
+								"optional": false,
+								"leadingComments": [
+									{
+										"type": "Block",
+										"value": " c ",
+										"start": 654,
+										"end": 661
+									}
+								]
+							}
+						},
+						{
+							"type": "Text",
+							"start": 679,
+							"end": 680,
+							"raw": "\n",
+							"data": "\n"
+						}
+					]
+				}
+			}
+		]
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Block",
+			"value": " c ",
+			"start": 654,
+			"end": 661
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 59,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 50,
+			"body": [
+				{
+					"type": "ImportDeclaration",
+					"start": 20,
+					"end": 49,
+					"importKind": "value",
+					"specifiers": [
+						{
+							"type": "ImportSpecifier",
+							"start": 29,
+							"end": 32,
+							"imported": {
+								"type": "Identifier",
+								"start": 29,
+								"end": 32,
+								"name": "dec"
+							},
+							"local": {
+								"type": "Identifier",
+								"start": 29,
+								"end": 32,
+								"name": "dec"
+							},
+							"importKind": "value"
+						}
+					],
+					"source": {
+						"type": "Literal",
+						"start": 40,
+						"end": 48,
+						"value": "./a.js",
+						"raw": "'./a.js'"
+					}
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

@@ -287,10 +287,10 @@ fn an_accepted_instantiation_assertion_keeps_both_pairs() {
 
 /// A sequence a directive freezes takes its pair ahead of an `{#each}`'s `as`: bare, tsv does not
 /// read one holding a type assertion, and inside a `<pre>`, where the `as` stays on the
-/// sequence's last line, Svelte reads it into the last operand. An `{#await}` head's `then` is no
-/// part of the last operand's type assertion, so the slice stands bare there.
+/// sequence's last line, Svelte reads it into the last operand. Ahead of an `{#await}` head's
+/// `then` it takes the pair too, whatever the last operand is.
 #[test]
-fn a_frozen_sequence_keeps_its_pair_ahead_of_the_as() {
+fn a_frozen_sequence_keeps_its_pair_ahead_of_the_head_keyword() {
     for (authored, printed) in [
         (
             "{#each (\n// prettier-ignore\na  +  b, c as T) as d}x{/each}\n",
@@ -302,7 +302,7 @@ fn a_frozen_sequence_keeps_its_pair_ahead_of_the_as() {
         ),
         (
             "{#await (\n// prettier-ignore\na  +  b, c as T) then d}x{/await}\n",
-            "{#await\n\t// prettier-ignore\n\ta  +  b, c as T\nthen d}\n\tx\n{/await}\n",
+            "{#await\n\t// prettier-ignore\n\t(a  +  b, c as T)\nthen d}\n\tx\n{/await}\n",
         ),
     ] {
         let head = "<script lang=\"ts\"></script>\n\n";

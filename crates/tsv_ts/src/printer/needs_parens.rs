@@ -23,6 +23,7 @@ use crate::ast::{
     Expression, ExpressionKind, LiteralValue, TSInstantiationExpression, UnaryOperator,
     UpdateOperator,
 };
+use crate::dialect::Dialect;
 use crate::printer::chain::child_stops_optional_chain;
 use crate::printer::class_expr_has_decorators;
 use crate::printer::comments::{paren_shell_close_after, printed_left_spine_step};
@@ -1095,19 +1096,21 @@ pub(crate) fn leftmost_no_lookahead<'a>(view: AstView<'a>, expr: &'a Expression)
 
 /// Which text a leftmost walk reads the first token of.
 ///
-/// The two differ at one node: a function or class dividend ([`is_function_dividend`]),
-/// whose pair the binary's own builder supplies — and a verbatim slice has no builder.
-// TODO: the walks' older stops — an IIFE callee or tag, a non-LHS assignment target — rest
-// on a printed pair too, and still stand under `Frozen`: `(⏎// prettier-ignore⏎function ()
-// {}()⏎);` freezes to a line that opens on `function`.
+/// The two differ at a function or class whose pair its parent's builder supplies: a dividend
+/// ([`is_function_dividend`]), and the function a call or a tag calls. A verbatim slice has no
+/// builder.
+// TODO: a non-LHS assignment target's stop rests on a printed pair too, and still stands under
+// `Frozen`.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum LeftmostText {
     /// The printed form: a function or class dividend takes its own pair, so the division
-    /// opens on that `(` and the walk stops there — descending would wrap it twice.
+    /// opens on that `(` and the walk stops there — descending would wrap it twice. So does
+    /// a function called or tagging.
     Printed,
     /// A format-ignore freeze of the walked expression: its verbatim slice stands in for
     /// the builders, so a dividend opens on a pair only where the author wrote one. A bare
-    /// one (`function () {}   / 2`) opens on its keyword, and the walk reads through to it.
+    /// one (`function () {}   / 2`, `function  () {}()`) opens on its keyword, and the walk
+    /// reads through to it.
     Frozen,
 }
 
@@ -1183,20 +1186,22 @@ pub(crate) fn leftmost_no_lookahead_reached<'a>(
                 // IIFEs (`(function () {})()` / `` (function () {})`x` ``) are already
                 // parenthesized by their callee/tag, so prettier stops the walk there.
                 ExpressionKind::CallExpression(call) => {
-                    if matches!(
-                        view.expr(call.callee).kind,
-                        ExpressionKind::FunctionExpression(_)
-                    ) {
+                    let callee = view.expr(call.callee);
+                    if matches!(callee.kind, ExpressionKind::FunctionExpression(_))
+                        && child_opens_on_its_pair(expr, callee, text)
+                    {
                         return (expr, computed_member_object);
                     }
-                    (view.expr(call.callee), false)
+                    (callee, false)
                 }
                 &ExpressionKind::TaggedTemplateExpression(t) => {
-                    let t = view.tagged_tpl(t);
-                    if matches!(view.expr(t.tag).kind, ExpressionKind::FunctionExpression(_)) {
+                    let tag = view.expr(view.tagged_tpl(t).tag);
+                    if matches!(tag.kind, ExpressionKind::FunctionExpression(_))
+                        && child_opens_on_its_pair(expr, tag, text)
+                    {
                         return (expr, computed_member_object);
                     }
-                    (view.expr(t.tag), false)
+                    (tag, false)
                 }
                 // Postfix update (`x++`) prints its argument first; prefix (`++x`) does not.
                 ExpressionKind::UpdateExpression(u) if !u.prefix => (view.expr(u.argument), false),
@@ -1269,6 +1274,52 @@ fn assignment_value_needs_parens(expr: &Expression) -> bool {
     matches!(expr.kind, ExpressionKind::AssignmentExpression(_))
 }
 
+/// Whether a `new` callee may hold a call no pair closes off, or an `import.meta` in
+/// TypeScript — the parser's reading of `Printer::new_callee_holds_bare_call`, asked of a
+/// callee whose span opens it. It reads past the pairs that question stops at, so it may
+/// answer for a pair the output lacks, never miss one it holds.
+pub(crate) fn new_callee_may_hold_bare_call(
+    view: AstView<'_>,
+    callee: &Expression,
+    dialect: Dialect,
+) -> bool {
+    let mut callee = callee;
+    loop {
+        callee = view.expr(match callee.kind {
+            ExpressionKind::CallExpression(_) | ExpressionKind::ImportExpression(_) => return true,
+            // told from `new.target` by its keyword's width: an embedded parser's source is
+            // not the text its spans index
+            ExpressionKind::MetaProperty(meta) => {
+                let keyword = view.meta_prop(meta).meta.span;
+                return dialect == Dialect::Ts
+                    && keyword.end - keyword.start == "import".len() as u32;
+            }
+            ExpressionKind::MemberExpression(ref member) => member.object,
+            ExpressionKind::TSNonNullExpression(ref non_null) => non_null.expression,
+            ExpressionKind::TaggedTemplateExpression(tagged) => view.tagged_tpl(tagged).tag,
+            ExpressionKind::TSInstantiationExpression(ref inst) => inst.expression,
+            _ => return false,
+        });
+    }
+}
+
+/// Whether a superclass keeps a pair because it opens on an empty object literal
+/// (`extends ({}.a) {}`): tsc reads a `{}` directly behind `extends`
+/// as the class body unless a `{`, a `,` or another heritage keyword follows it, and a chain
+/// follows this one. It reads an object with a member as the heritage, and in JS the bare
+/// form is legal, so neither keeps one.
+pub(crate) fn super_class_opens_on_empty_object(
+    view: AstView<'_>,
+    super_class: &Expression,
+    dialect: Dialect,
+) -> bool {
+    dialect == Dialect::Ts
+        && matches!(
+            export_default_leftmost(view, super_class, LeftmostText::Printed).kind,
+            ExpressionKind::ObjectExpression(ref object) if object.properties.is_empty()
+        )
+}
+
 fn export_default_leftmost<'a>(
     view: AstView<'a>,
     mut expr: &'a Expression,
@@ -1277,6 +1328,9 @@ fn export_default_leftmost<'a>(
     // A loop down the leftmost spine, not a recursion: a chain is as long as the spine limit
     // lets it be, and a frame per link is what the stack contract prices
     loop {
+        let child_guards = |child: &Expression, context: ParenContext| {
+            needs_parens(view, child, context, false) && child_opens_on_its_pair(expr, child, text)
+        };
         expr = match &expr.kind {
             // A division whose function or class dividend opens on its own pair starts with
             // that `(`, like the paren-aware descents below: the walk stops at the division.
@@ -1300,28 +1354,22 @@ fn export_default_leftmost<'a>(
             ExpressionKind::TSNonNullExpression(e) => view.expr(e.expression),
             ExpressionKind::TSInstantiationExpression(e) => view.expr(e.expression),
             // Descents that cross a would-be-parenthesized child: stop there, since its
-            // leading `(` already guards any inner keyword.
+            // leading `(` already guards any inner keyword. A frozen slice has that `(` only
+            // where the author wrote it ([`child_opens_on_its_pair`]).
             ExpressionKind::MemberExpression(m)
-                if !needs_parens(view, view.expr(m.object), ParenContext::ChainBase, false) =>
+                if !child_guards(view.expr(m.object), ParenContext::ChainBase) =>
             {
                 view.expr(m.object)
             }
             ExpressionKind::CallExpression(call)
-                if !needs_parens(
-                    view,
-                    view.expr(call.callee),
-                    ParenContext::callee_of(call),
-                    false,
-                ) =>
+                if !child_guards(view.expr(call.callee), ParenContext::callee_of(call)) =>
             {
                 view.expr(call.callee)
             }
             &ExpressionKind::TaggedTemplateExpression(t)
-                if !needs_parens(
-                    view,
+                if !child_guards(
                     view.expr(view.tagged_tpl(t).tag),
                     ParenContext::TaggedTemplateTag,
-                    false,
                 ) =>
             {
                 view.expr(view.tagged_tpl(t).tag)
@@ -1362,20 +1410,28 @@ fn is_function_dividend(expr: &Expression, parent_op: BinaryOperator) -> bool {
 /// would wrap it a second time (`((function () {})) / 2;`, `export default ((function () {})
 /// / 2);`).
 ///
-/// The printed form always has that pair. A frozen slice has it where the author wrote it,
-/// which the spans say: the division's begins at the `(` the parser erased from its left
-/// operand, so a dividend starting later than its division sits inside one.
+/// Whether the text has that pair is [`child_opens_on_its_pair`]'s.
 fn dividend_opens_on_its_pair(
     view: AstView<'_>,
     expr: &Expression,
     binary: &BinaryExpression,
     text: LeftmostText,
 ) -> bool {
-    is_function_dividend(view.expr(binary.left), binary.operator)
-        && match text {
-            LeftmostText::Printed => true,
-            LeftmostText::Frozen => view.expr(binary.left).span().start > expr.span().start,
-        }
+    let left = view.expr(binary.left);
+    is_function_dividend(left, binary.operator) && child_opens_on_its_pair(expr, left, text)
+}
+
+/// Whether `expr` opens on the `(` of a pair around `child`, its first-printed child, whose
+/// pair `expr`'s builder always prints.
+///
+/// The printed form therefore has it. A frozen slice has it where the author wrote it, which
+/// the spans say: `expr` begins at the `(` the parser erased, so a child starting later than
+/// its parent sits inside one.
+fn child_opens_on_its_pair(expr: &Expression, child: &Expression, text: LeftmostText) -> bool {
+    match text {
+        LeftmostText::Printed => true,
+        LeftmostText::Frozen => child.span().start > expr.span().start,
+    }
 }
 
 /// Why a binary operand prints in a paren pair ([`binary_operand_pair`]).

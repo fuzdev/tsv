@@ -164,11 +164,12 @@ impl<'a> Printer<'a> {
         frozen: bool,
         embed: EmbedContext,
     ) -> DocId {
-        let let_pair = self.tag_let_pair.take();
+        let pair_target = self.tag_pair_target.take();
         if frozen {
             self.build_frozen_node_doc(expr.span())
-        } else if let Some(target) = let_pair {
-            // a leading `let` keeps its pair, which the printer places — so no source span
+        } else if let Some(target) = pair_target {
+            // a leading `let` or decorated class keeps its pair, which the printer places — so no
+            // source span
             tsv_ts::__private::build_expression_doc_with_paren_target(
                 self.d(),
                 expr,

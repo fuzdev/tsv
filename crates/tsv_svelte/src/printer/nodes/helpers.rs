@@ -1237,11 +1237,9 @@ impl<'a> Printer<'a> {
         // differently from anywhere else, the head needs none.
         let expr_doc = if tail == HeadTail::CommentlessDelimiter {
             inner_doc
-        } else if (frozen
-            && tail == HeadTail::As
-            && matches!(expr.kind, ExpressionKind::SequenceExpression(_)))
-            || (matches!(tail, HeadTail::Keyword | HeadTail::As)
-                && tsv_ts::__private::prints_ending_on_instantiation_close(self.view, expr))
+        } else if matches!(tail, HeadTail::Keyword | HeadTail::As)
+            && ((frozen && matches!(expr.kind, ExpressionKind::SequenceExpression(_)))
+                || tsv_ts::__private::prints_ending_on_instantiation_close(self.view, expr))
         {
             // The slice of a frozen sequence ends inside the pair the sequence prints itself.
             d.parens(inner_doc)

@@ -214,7 +214,7 @@ pub(crate) fn leading_regex_start(view: AstView<'_>, expr: &ast::Expression) -> 
 /// operand asks of an authored pair around its leftmost class
 /// ([`Printer::yield_operand_class_pair_target`]): a pair the operand prints anyway ahead of
 /// the `@` already guards it, so the class takes none of its own there.
-pub(in crate::printer) fn leading_decorated_class<'e>(
+pub(crate) fn leading_decorated_class<'e>(
     view: AstView<'e>,
     expr: &'e ast::Expression,
 ) -> Option<&'e ast::Expression> {

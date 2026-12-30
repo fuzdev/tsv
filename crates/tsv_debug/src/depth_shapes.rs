@@ -922,6 +922,16 @@ fn construct_shapes() -> Vec<Shape> {
         ts_paired_nesting("ts_spread_logical", "[...a || ", "a", "]"),
         ts_nesting("ts_typeof", "x = ", "typeof ", "a", "", ";\n"),
         ts_nesting("ts_new", "x = ", "new ", "A", "()", ";\n"),
+        // the pair the printer writes around a whole `new` callee headed by an `import.meta`
+        // or a call, bare or with the author's pair around that head alone
+        ts_paired_nesting("ts_new_import_meta", "new import.meta[", "a", "]()"),
+        ts_paired_nesting(
+            "ts_new_import_meta_own_pair",
+            "new (import.meta)[",
+            "a",
+            "]()",
+        ),
+        ts_paired_nesting("ts_new_call_own_pair", "new (f())[", "a", "]()"),
         // an argument is its list's level alone, the `new` charging only its callee
         ts_nesting("ts_new_argument", "x = ", "new A(", "a", ")", ";\n"),
         // a parameter property's binding is a level of its own, and its decorators sit on
@@ -966,6 +976,19 @@ fn construct_shapes() -> Vec<Shape> {
             "A",
             " {}",
             ";\n",
+        ),
+        // the pair the printer writes around a heritage that opens on an empty object
+        ts_paired_nesting(
+            "ts_class_heritage_empty_object",
+            "class extends {}[",
+            "a",
+            "] {}",
+        ),
+        ts_paired_nesting(
+            "ts_class_heritage_empty_object_own_pair",
+            "class extends ({})[",
+            "a",
+            "] {}",
         ),
         // a class heritage that is a call, each `extends` a level and its argument list
         // another

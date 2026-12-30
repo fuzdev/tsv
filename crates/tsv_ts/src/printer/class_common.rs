@@ -18,6 +18,7 @@ use crate::printer::CommentSpacing;
 use crate::printer::HeritageKeyword;
 use crate::printer::Printer;
 use crate::printer::class_expr_has_decorators;
+use crate::printer::super_class_opens_on_empty_object;
 use crate::printer::types::ShiftRescan;
 use smallvec::smallvec;
 use tsv_lang::doc::DocBuf;
@@ -386,9 +387,15 @@ impl<'a> Printer<'a> {
     /// gap ahead of the comments written after the shell, as the bare spelling's does. The
     /// superclass's own doc claims the region ([`Self::build_super_class_doc`]).
     fn super_class_gap_start(&self, super_class: &ast::Expression) -> u32 {
-        self.required_pair_gap_start(super_class, || {
-            self.needs_parens(super_class, super::ParenContext::SuperClass)
-        })
+        self.required_pair_gap_start(super_class, || self.super_class_needs_parens(super_class))
+    }
+
+    /// Whether the superclass prints in a pair: prettier's heritage rule
+    /// ([`super::ParenContext::SuperClass`]), and an empty object it would open on
+    /// ([`super_class_opens_on_empty_object`]), where prettier prints the bare form.
+    fn super_class_needs_parens(&self, super_class: &ast::Expression) -> bool {
+        self.needs_parens(super_class, super::ParenContext::SuperClass)
+            || super_class_opens_on_empty_object(self.view, super_class, self.dialect)
     }
 
     /// Render the superclass expression, wrapping it in parens when prettier's
@@ -412,7 +419,7 @@ impl<'a> Printer<'a> {
                 self.build_expression_doc(super_class)
             })
         };
-        if self.needs_parens(super_class, super::ParenContext::SuperClass)
+        if self.super_class_needs_parens(super_class)
             || (super_type_parameters.is_some()
                 && self.instantiation_keeps_pair(super_class, super::SecondTypeArgs::Heritage))
         {

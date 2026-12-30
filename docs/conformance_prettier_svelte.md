@@ -955,6 +955,20 @@ and both formatters agree there.
 
 - Text-position `{…}` tags — [regex_led_tag](../tests/fixtures/svelte/expressions/regex_led_tag_prettier_divergence/)
 
+## Svelte: Decorated-class-led expression tag
+
+**◆parser_compat ◆prettier_bug.** An unprefixed `{…}` whose expression prints first a decorated
+class keeps a pair around the class in tsv: `{(⏎\t@dec⏎\tclass {}⏎).b}`. prettier-plugin-svelte
+strips it, and its `{@dec⏎class {}.b}` does not parse: in text and in an attribute or directive
+value alike Svelte reads `{@` as a tag's opener. The pair stands around the class alone and breaks
+open, the form the same class takes at the start of a statement or of an arrow's body
+([conformance_prettier_ts.md §TypeScript](./conformance_prettier_ts.md#typescript), "Arrow-body
+leftmost decorated class parens"). A pair the expression prints first anyway, a comment ahead of
+the class, and a prefixed tag (`{@html @dec class {}}`) keep the `@` off the brace already, and both
+formatters agree there.
+
+- Text tags and attribute values — [decorated_class_led_tag](../tests/fixtures/svelte/expressions/decorated_class_led_tag_prettier_divergence/)
+
 ## Svelte: empty destructuring brace spacing
 
 **◆design_choice.** Non-empty object-destructure patterns in `{#each … as}`, `{#await … then}`, `{:then}`, and `{:catch}` binding positions space their braces in both formatters (`{a}` → `{ a }`), matching prettier-plugin-svelte under `bracketSpacing`. The lone divergence is the **empty** pattern: tsv keeps tight braces (`{}`), prettier-plugin-svelte inserts a space (`{ }`). tsv's empty object braces stay tight everywhere — `bracketSpacing` only spaces braces around content, and an empty pattern has none — so this binding position follows the same universal empty-braces rule as an empty object literal (`{}`) and a TypeScript empty destructure (`const {} = x`, where both formatters already agree on `{}`).

@@ -1,0 +1,550 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 465,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " tsc ends a bare `new import.meta` at its `.`, so the pair stays",
+			"start": 20,
+			"end": 86
+		},
+		{
+			"type": "Line",
+			"value": " a pair the callee already prints needs no second one",
+			"start": 253,
+			"end": 308
+		},
+		{
+			"type": "Line",
+			"value": " `new.target` needs none",
+			"start": 367,
+			"end": 393
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 464,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 455,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 88,
+					"end": 108,
+					"expression": {
+						"type": "NewExpression",
+						"start": 88,
+						"end": 107,
+						"callee": {
+							"type": "MetaProperty",
+							"start": 93,
+							"end": 104,
+							"meta": {
+								"type": "Identifier",
+								"start": 93,
+								"end": 99,
+								"name": "import"
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 100,
+								"end": 104,
+								"name": "meta"
+							}
+						},
+						"arguments": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " tsc ends a bare `new import.meta` at its `.`, so the pair stays",
+							"start": 20,
+							"end": 86
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 111,
+					"end": 133,
+					"expression": {
+						"type": "NewExpression",
+						"start": 111,
+						"end": 132,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 116,
+							"end": 129,
+							"object": {
+								"type": "MetaProperty",
+								"start": 116,
+								"end": 127,
+								"meta": {
+									"type": "Identifier",
+									"start": 116,
+									"end": 122,
+									"name": "import"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 123,
+									"end": 127,
+									"name": "meta"
+								}
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 128,
+								"end": 129,
+								"name": "A"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": []
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 136,
+					"end": 161,
+					"expression": {
+						"type": "NewExpression",
+						"start": 136,
+						"end": 160,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 141,
+							"end": 156,
+							"object": {
+								"type": "MemberExpression",
+								"start": 141,
+								"end": 154,
+								"object": {
+									"type": "MetaProperty",
+									"start": 141,
+									"end": 152,
+									"meta": {
+										"type": "Identifier",
+										"start": 141,
+										"end": 147,
+										"name": "import"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 148,
+										"end": 152,
+										"name": "meta"
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 153,
+									"end": 154,
+									"name": "a"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 155,
+								"end": 156,
+								"name": "B"
+							},
+							"computed": false,
+							"optional": false
+						},
+						"arguments": [
+							{
+								"type": "Identifier",
+								"start": 158,
+								"end": 159,
+								"name": "b"
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 164,
+					"end": 187,
+					"expression": {
+						"type": "NewExpression",
+						"start": 164,
+						"end": 186,
+						"callee": {
+							"type": "MemberExpression",
+							"start": 169,
+							"end": 183,
+							"object": {
+								"type": "MetaProperty",
+								"start": 169,
+								"end": 180,
+								"meta": {
+									"type": "Identifier",
+									"start": 169,
+									"end": 175,
+									"name": "import"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 176,
+									"end": 180,
+									"name": "meta"
+								}
+							},
+							"property": {
+								"type": "Literal",
+								"start": 181,
+								"end": 182,
+								"value": 0,
+								"raw": "0"
+							},
+							"computed": true,
+							"optional": false
+						},
+						"arguments": []
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 190,
+					"end": 224,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 196,
+							"end": 223,
+							"id": {
+								"type": "Identifier",
+								"start": 196,
+								"end": 197,
+								"name": "a"
+							},
+							"init": {
+								"type": "MemberExpression",
+								"start": 200,
+								"end": 223,
+								"object": {
+									"type": "NewExpression",
+									"start": 200,
+									"end": 221,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 205,
+										"end": 218,
+										"object": {
+											"type": "MetaProperty",
+											"start": 205,
+											"end": 216,
+											"meta": {
+												"type": "Identifier",
+												"start": 205,
+												"end": 211,
+												"name": "import"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 212,
+												"end": 216,
+												"name": "meta"
+											}
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 217,
+											"end": 218,
+											"name": "A"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": []
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 222,
+									"end": 223,
+									"name": "b"
+								},
+								"computed": false,
+								"optional": false
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 227,
+					"end": 250,
+					"expression": {
+						"type": "NewExpression",
+						"start": 227,
+						"end": 249,
+						"callee": {
+							"type": "TSNonNullExpression",
+							"start": 232,
+							"end": 246,
+							"expression": {
+								"type": "MemberExpression",
+								"start": 232,
+								"end": 245,
+								"object": {
+									"type": "MetaProperty",
+									"start": 232,
+									"end": 243,
+									"meta": {
+										"type": "Identifier",
+										"start": 232,
+										"end": 238,
+										"name": "import"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 239,
+										"end": 243,
+										"name": "meta"
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 244,
+									"end": 245,
+									"name": "A"
+								},
+								"computed": false,
+								"optional": false
+							}
+						},
+						"arguments": []
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 310,
+					"end": 334,
+					"expression": {
+						"type": "NewExpression",
+						"start": 310,
+						"end": 333,
+						"callee": {
+							"type": "CallExpression",
+							"start": 315,
+							"end": 330,
+							"callee": {
+								"type": "MemberExpression",
+								"start": 315,
+								"end": 328,
+								"object": {
+									"type": "MetaProperty",
+									"start": 315,
+									"end": 326,
+									"meta": {
+										"type": "Identifier",
+										"start": 315,
+										"end": 321,
+										"name": "import"
+									},
+									"property": {
+										"type": "Identifier",
+										"start": 322,
+										"end": 326,
+										"name": "meta"
+									}
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 327,
+									"end": 328,
+									"name": "a"
+								},
+								"computed": false,
+								"optional": false
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"arguments": []
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a pair the callee already prints needs no second one",
+							"start": 253,
+							"end": 308
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 337,
+					"end": 364,
+					"expression": {
+						"type": "NewExpression",
+						"start": 337,
+						"end": 363,
+						"callee": {
+							"type": "TSAsExpression",
+							"start": 342,
+							"end": 360,
+							"expression": {
+								"type": "MetaProperty",
+								"start": 342,
+								"end": 353,
+								"meta": {
+									"type": "Identifier",
+									"start": 342,
+									"end": 348,
+									"name": "import"
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 349,
+									"end": 353,
+									"name": "meta"
+								}
+							},
+							"typeAnnotation": {
+								"type": "TSAnyKeyword",
+								"start": 357,
+								"end": 360
+							}
+						},
+						"arguments": []
+					}
+				},
+				{
+					"type": "FunctionDeclaration",
+					"start": 395,
+					"end": 454,
+					"id": {
+						"type": "Identifier",
+						"start": 404,
+						"end": 405,
+						"name": "f"
+					},
+					"expression": false,
+					"generator": false,
+					"async": false,
+					"params": [],
+					"body": {
+						"type": "BlockStatement",
+						"start": 408,
+						"end": 454,
+						"body": [
+							{
+								"type": "ExpressionStatement",
+								"start": 412,
+								"end": 429,
+								"expression": {
+									"type": "NewExpression",
+									"start": 412,
+									"end": 428,
+									"callee": {
+										"type": "MetaProperty",
+										"start": 416,
+										"end": 426,
+										"meta": {
+											"type": "Identifier",
+											"start": 416,
+											"end": 419,
+											"name": "new"
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 420,
+											"end": 426,
+											"name": "target"
+										}
+									},
+									"arguments": []
+								}
+							},
+							{
+								"type": "ExpressionStatement",
+								"start": 432,
+								"end": 451,
+								"expression": {
+									"type": "NewExpression",
+									"start": 432,
+									"end": 450,
+									"callee": {
+										"type": "MemberExpression",
+										"start": 436,
+										"end": 448,
+										"object": {
+											"type": "MetaProperty",
+											"start": 436,
+											"end": 446,
+											"meta": {
+												"type": "Identifier",
+												"start": 436,
+												"end": 439,
+												"name": "new"
+											},
+											"property": {
+												"type": "Identifier",
+												"start": 440,
+												"end": 446,
+												"name": "target"
+											}
+										},
+										"property": {
+											"type": "Identifier",
+											"start": 447,
+											"end": 448,
+											"name": "A"
+										},
+										"computed": false,
+										"optional": false
+									},
+									"arguments": []
+								}
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " `new.target` needs none",
+							"start": 367,
+							"end": 393
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

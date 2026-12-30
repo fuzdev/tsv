@@ -13,7 +13,7 @@ use crate::ast::{
 };
 use crate::dialect::Dialect;
 use crate::lexer::{KeywordKind, TokenKind};
-use crate::printer::{CallShape, ParenContext};
+use crate::printer::{CallShape, ParenContext, new_callee_may_hold_bare_call};
 use tsv_lang::printing::visual_width;
 use tsv_lang::source_scan;
 use tsv_lang::store::push_row;
@@ -3856,6 +3856,12 @@ impl<'a> Parser<'a> {
         // a level of the output's nesting
         if self.expr(callee).span().start == callee_start {
             self.count_operand_pairs(Some((callee, ParenContext::NewCallee)), None)?;
+            // and the one around a callee that holds a call, or an `import.meta` in
+            // TypeScript: an author's pair around that head alone (`new (f())[a]()`) moves
+            // out around the whole callee, a level over what the chain holds
+            if new_callee_may_hold_bare_call(self.stores.view(), self.expr(callee), self.dialect) {
+                self.printer_pair()?;
+            }
         }
 
         let type_args = type_arguments.map(|t| self.push_type_args(t));

@@ -25,6 +25,7 @@ use super::arg_wrapping::{
 };
 use super::expand_last::{ArgOwner, try_expand_last_arg};
 use crate::ast;
+use crate::dialect::Dialect;
 use crate::printer::chain::{child_stops_optional_chain, tag_paren_leading_start};
 use crate::printer::expressions::functions::{arrow_signature_refuses_hug, prepend_leading};
 use crate::printer::needs_parens::instantiation_operand_is_sealed_chain;
@@ -882,6 +883,10 @@ impl<'a> Printer<'a> {
     /// production, which `new MemberExpression Arguments` cannot take): `new (import(a))()`,
     /// `new (import(a).B)()` — bare, `new import(a)()` is a syntax error.
     ///
+    /// So is an `import.meta` in a TypeScript document: tsc reads the `import` of a bare
+    /// `new import.meta.A()` as an import call's and reports it (TS1109). In JS the bare form
+    /// is legal and stays, and `new new.target()` is read everywhere.
+    ///
     /// The walk goes on through an instantiation expression's operand, where prettier's
     /// stops: `new (f()<T>)()` printed bare is `new f()<T>()`, a call — with the type
     /// arguments — on the constructed `f`.
@@ -903,6 +908,10 @@ impl<'a> Printer<'a> {
         loop {
             let (holds, next) = match &callee.kind {
                 E::CallExpression(_) | E::ImportExpression(_) => return true,
+                E::MetaProperty(_) => {
+                    return self.dialect == Dialect::Ts
+                        && callee.span.text(self.source).starts_with("import");
+                }
                 E::MemberExpression(member) => (
                     !self.needs_parens(self.view.expr(member.object), ParenContext::ChainBase)
                         && !child_stops_optional_chain(

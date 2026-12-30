@@ -1861,6 +1861,17 @@ pub fn leading_regex_start(view: AstView<'_>, expression: &Expression) -> Option
     printer::leading_regex_start(view, expression)
 }
 
+/// The span of the decorated class `expression` PRINTS FIRST, or `None` when a kept pair or any
+/// other token comes first — [`leading_regex_start`]'s question for a class's `@`.
+///
+/// An embedder asks it where its own syntax reads a leading `@` another way: Svelte reads `{@`
+/// as a tag's opener, so `{@dec class {}.a}` does not parse. `tsv_svelte` keeps the class's pair
+/// there through [`build_expression_doc_with_paren_target`].
+#[must_use]
+pub fn leading_decorated_class_span(view: AstView<'_>, expression: &Expression) -> Option<Span> {
+    printer::leading_decorated_class(view, expression).map(Expression::span)
+}
+
 /// The TypeScript grammar's answers to the operand ends a raw byte scan cannot read
 /// (whether a `>` closes a type-argument list, whether a `)` or an `of` precedes an operand, and
 /// the grammar's reading of a `}`), each read off one forward walk of the scan's region that

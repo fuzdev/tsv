@@ -9,7 +9,7 @@ use crate::ast::{
     TSTypeParameterInstantiation,
 };
 use crate::lexer::{KeywordKind, TokenKind};
-use crate::printer::ParenContext;
+use crate::printer::{ParenContext, printer_adds_operand_pair, super_class_opens_on_empty_object};
 use tsv_lang::store::{flush_run, push_row, push_spanned};
 use tsv_lang::{Error, Span};
 
@@ -495,7 +495,18 @@ impl<'a> Parser<'a> {
         if self.expr(expr).span().start as usize == heritage_start
             && self.expr(expr).span().end as usize == self.prev_token_end()
         {
-            self.count_operand_pairs(Some((expr, ParenContext::SuperClass)), None)?;
+            // one pair whichever rule asks for it (`super_class_needs_parens`)
+            let view = self.stores.view();
+            let superclass = view.expr(expr);
+            if printer_adds_operand_pair(
+                view,
+                superclass,
+                ParenContext::SuperClass,
+                self.in_for_header,
+            ) || super_class_opens_on_empty_object(view, superclass, self.dialect)
+            {
+                self.printer_pair()?;
+            }
         }
         let type_args = self.parse_optional_type_arguments()?;
         Ok((Some(expr), type_args))

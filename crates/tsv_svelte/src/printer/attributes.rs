@@ -1374,6 +1374,9 @@ impl<'a> Printer<'a> {
         let frozen = self.honored_directive_in_gap(gap_start, value_start);
 
         let leading_comments = self.leading_comment_docs(gap_start, value_start);
+        if let Some(class) = self.brace_led_decorated_class(expr, gap_start) {
+            self.tag_pair_target.set(Some(class));
+        }
         let expr_doc = self.build_unprefixed_value_doc(expr, frozen, host);
         // Every arm the caller can pick indents the content when this is true — the
         // block-wrapping ones by their own structure, the hugging ones by paying
@@ -1401,6 +1404,23 @@ impl<'a> Printer<'a> {
             // ([`Printer::wrap_hanging_head_braces`]).
             owes_continuation_indent: layout == HeadLayout::HangsAfterOpen && !host.always_block(),
         }
+    }
+
+    /// The decorated class an unprefixed `{…}` would open on, which keeps a pair around it:
+    /// Svelte reads `{@` as the opener of a tag such as `{@html}`, in text and in an attribute
+    /// value alike. `None` where a pair or a comment already prints ahead of the `@`.
+    /// See `docs/conformance_prettier_svelte.md` §Svelte: Decorated-class-led expression tag.
+    fn brace_led_decorated_class(&self, expr: &Expression, gap_start: u32) -> Option<Span> {
+        // The value of such a head starts on the `@`, or on the author's `(` ahead of it.
+        if !matches!(
+            self.source.as_bytes().get(expr.span().start as usize),
+            Some(b'(' | b'@')
+        ) || Self::value_takes_clarity_parens(expr)
+        {
+            return None;
+        }
+        tsv_ts::__private::leading_decorated_class_span(self.view, expr)
+            .filter(|class| !self.has_comments_on_page_between(gap_start, class.start))
     }
 
     /// The [`HeadLayout::HangsAfterOpen`] twin of [`Self::wrap_in_block_structure`], for the
@@ -1809,7 +1829,7 @@ impl<'a> Printer<'a> {
                 tsv_ts::__private::leading_let_span(self.view, self.source, expression)
             && !self.has_comments_on_page_between(tag.span.start + 1, target.start)
         {
-            self.tag_let_pair.set(Some(target));
+            self.tag_pair_target.set(Some(target));
         }
         // The same value-head content every unprefixed `{…}` builds — the tag always has its
         // braces, so the span is never absent. Only the assembly below is the tag's own: it
@@ -1821,8 +1841,8 @@ impl<'a> Printer<'a> {
             UnprefixedHost::Tag,
         );
         debug_assert!(
-            self.tag_let_pair.get().is_none(),
-            "the tag's value doc took its `let` pair"
+            self.tag_pair_target.get().is_none(),
+            "the tag's value doc took its pair"
         );
         // A value that takes the host's clarity pair already opens on its `(`.
         if site == TagSite::Text

@@ -75,7 +75,7 @@ use comments::{
     MemberAnchor, MemberBlankScan, MemberBody, MemberFloor, MemberGap, MemberSeam, RunLeadingBlank,
     ShellLeadingRun, ShellPair, StandaloneGlue, next_significant_byte, paren_shell_close_after,
 };
-pub(crate) use comments::{leading_regex_start, left_spine_has_no_shell};
+pub(crate) use comments::{leading_decorated_class, leading_regex_start, left_spine_has_no_shell};
 use decorators::class_expr_has_decorators;
 pub(crate) use decorators::decorator_takes_pair;
 pub use expressions::assignment::AssignmentLayout;
@@ -89,7 +89,8 @@ pub(crate) use expressions::conditional::{ternary_branch_takes_pair, ternary_tes
 pub(crate) use needs_parens::{
     CallShape, ParenContext, binary_left_operand_reenters, ends_with_instantiation_close,
     flattened_left_operand, instantiates_optional_chain, leftmost_no_lookahead,
-    operator_operand_takes_no_pair, printer_adds_operand_pair, printer_parenthesizes_chain_base,
+    new_callee_may_hold_bare_call, operator_operand_takes_no_pair, printer_adds_operand_pair,
+    printer_parenthesizes_chain_base, super_class_opens_on_empty_object,
 };
 use needs_parens::{
     SecondTypeArgs, any_node_opening_close_operand, clarity_pairs_behind_region_close,

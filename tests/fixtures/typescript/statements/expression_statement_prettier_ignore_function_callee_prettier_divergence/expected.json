@@ -1,0 +1,316 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 406,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [
+		{
+			"type": "Line",
+			"value": " a frozen statement that opens on `function` keeps the pair around it",
+			"start": 20,
+			"end": 91
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 97,
+			"end": 115
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 146,
+			"end": 164
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 196,
+			"end": 214
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 249,
+			"end": 267
+		},
+		{
+			"type": "Line",
+			"value": " a pair inside the frozen text already guards the keyword",
+			"start": 294,
+			"end": 353
+		},
+		{
+			"type": "Line",
+			"value": " prettier-ignore",
+			"start": 355,
+			"end": 373
+		}
+	],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 405,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 396,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 93,
+					"end": 139,
+					"expression": {
+						"type": "CallExpression",
+						"start": 118,
+						"end": 135,
+						"callee": {
+							"type": "FunctionExpression",
+							"start": 118,
+							"end": 133,
+							"id": null,
+							"expression": false,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "BlockStatement",
+								"start": 131,
+								"end": 133,
+								"body": []
+							}
+						},
+						"arguments": [],
+						"optional": false,
+						"leadingComments": [
+							{
+								"type": "Line",
+								"value": " prettier-ignore",
+								"start": 97,
+								"end": 115
+							}
+						]
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a frozen statement that opens on `function` keeps the pair around it",
+							"start": 20,
+							"end": 91
+						}
+					]
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 142,
+					"end": 189,
+					"expression": {
+						"type": "TaggedTemplateExpression",
+						"start": 167,
+						"end": 185,
+						"tag": {
+							"type": "FunctionExpression",
+							"start": 167,
+							"end": 182,
+							"id": null,
+							"expression": false,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "BlockStatement",
+								"start": 180,
+								"end": 182,
+								"body": []
+							}
+						},
+						"quasi": {
+							"type": "TemplateLiteral",
+							"start": 182,
+							"end": 185,
+							"expressions": [],
+							"quasis": [
+								{
+									"type": "TemplateElement",
+									"start": 183,
+									"end": 184,
+									"value": {
+										"raw": "t",
+										"cooked": "t"
+									},
+									"tail": true
+								}
+							]
+						},
+						"leadingComments": [
+							{
+								"type": "Line",
+								"value": " prettier-ignore",
+								"start": 146,
+								"end": 164
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 192,
+					"end": 242,
+					"expression": {
+						"type": "BinaryExpression",
+						"start": 217,
+						"end": 238,
+						"left": {
+							"type": "CallExpression",
+							"start": 217,
+							"end": 234,
+							"callee": {
+								"type": "FunctionExpression",
+								"start": 217,
+								"end": 232,
+								"id": null,
+								"expression": false,
+								"generator": false,
+								"async": false,
+								"params": [],
+								"body": {
+									"type": "BlockStatement",
+									"start": 230,
+									"end": 232,
+									"body": []
+								}
+							},
+							"arguments": [],
+							"optional": false
+						},
+						"operator": "+",
+						"right": {
+							"type": "Literal",
+							"start": 237,
+							"end": 238,
+							"value": 1,
+							"raw": "1"
+						},
+						"leadingComments": [
+							{
+								"type": "Line",
+								"value": " prettier-ignore",
+								"start": 196,
+								"end": 214
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 245,
+					"end": 291,
+					"expression": {
+						"type": "MemberExpression",
+						"start": 270,
+						"end": 287,
+						"object": {
+							"type": "FunctionExpression",
+							"start": 270,
+							"end": 285,
+							"id": null,
+							"expression": false,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "BlockStatement",
+								"start": 283,
+								"end": 285,
+								"body": []
+							}
+						},
+						"property": {
+							"type": "Identifier",
+							"start": 286,
+							"end": 287,
+							"name": "a"
+						},
+						"computed": false,
+						"optional": false,
+						"leadingComments": [
+							{
+								"type": "Line",
+								"value": " prettier-ignore",
+								"start": 249,
+								"end": 267
+							}
+						]
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 375,
+					"end": 395,
+					"expression": {
+						"type": "CallExpression",
+						"start": 375,
+						"end": 394,
+						"callee": {
+							"type": "FunctionExpression",
+							"start": 376,
+							"end": 391,
+							"id": null,
+							"expression": false,
+							"generator": false,
+							"async": false,
+							"params": [],
+							"body": {
+								"type": "BlockStatement",
+								"start": 389,
+								"end": 391,
+								"body": []
+							}
+						},
+						"arguments": [],
+						"optional": false
+					},
+					"leadingComments": [
+						{
+							"type": "Line",
+							"value": " a pair inside the frozen text already guards the keyword",
+							"start": 294,
+							"end": 353
+						},
+						{
+							"type": "Line",
+							"value": " prettier-ignore",
+							"start": 355,
+							"end": 373
+						}
+					]
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
