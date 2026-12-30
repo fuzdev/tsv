@@ -260,6 +260,13 @@ fn the_pair_ahead_of_an_arrow_body_follows_what_commits_the_list() {
         "e > (5).d()",
         "e > // k\nh",
         "e > /* k */ h",
+        // A name tsc reads as an operator there.
+        "e > as",
+        "e > (as)",
+        "e > satisfies",
+        "e > as.k",
+        "e > as(f)",
+        "e > as + 1",
         "k || e > (f, g)",
         "{ k: e > (f, g) }",
         // In a call's arguments, where tsc's recovery reads on past the call's `(`.

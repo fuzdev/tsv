@@ -729,7 +729,8 @@ impl<'a> Printer<'a> {
     }
 
     /// Whether what prints behind the `>` of `close` may commit a type-argument list for one of
-    /// the parsers: a `(`, a template, a regex, or a line break, which a comment brings there
+    /// the parsers: a `(`, a template, a regex, a name `as` or `satisfies`, which tsc reads as
+    /// an operator there, or a line break, which a comment brings there
     /// (`ChainOperator::leads_line`) or a decorated class, whose decorators print on a line of
     /// their own. The region's marks are not set yet, so a pair it keeps is read off the source.
     ///
@@ -764,6 +765,9 @@ impl<'a> Printer<'a> {
                         parent.is_some_and(|parent| takes_type_arguments(view, parent))
                     }
                     ExpressionKind::TemplateLiteral(_) | ExpressionKind::RegexLiteral(_) => true,
+                    ExpressionKind::Identifier(name) => {
+                        matches!(name.name(self.source, view), "as" | "satisfies")
+                    }
                     ExpressionKind::ClassExpression(class) => {
                         class_expr_has_decorators(view, view.class_expr(class))
                     }

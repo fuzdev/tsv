@@ -603,8 +603,9 @@ author's was none, so prettier's `fn(a < b, () => { return (x, y); }, e > (f, g)
 call to tsc, to acorn-typescript and to tsv's own parse. With the comparison in a pair no list
 runs on to the body, so tsv prints `fn((a < b), () => { return (x, y); }, e > (f, g))`, whether or
 not the author wrote the pair and whatever the body holds. It adds the pair where a later `>`
-may commit the list: a `(`, a template, a regex or a comment stands behind it. Ahead of a name, a
-number, a string or `this` the line prints bare. It does too where the `>` stands in a call's
+may commit the list: a `(`, a template, a regex, a comment, or a name `as` or `satisfies`, which
+tsc reads as an operator, stands behind it. Ahead of any other name, a number, a string or `this`
+the line prints bare. It does too where the `>` stands in a call's
 arguments (`h(e > (f, g))`), as no type runs on past the call's `(`, unless tsc's recovering parse
 reads on: in a call in an array, an object, a sequence or a `new` callee, and behind a callee that
 prints like a parameter list (`(k, l)(e > (f, g))`). An arrow function passed to a call
