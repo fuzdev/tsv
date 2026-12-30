@@ -560,6 +560,23 @@ impl TrailingLineRef {
     }
 }
 
+/// Whether `gap` holds a blank line, where it is made of spaces, tabs and `\n` alone: two `\n` are
+/// one, since nothing that could stand between them is content, and no paren shell stands ahead of
+/// what follows. `None` at any other byte ahead of the second `\n`, which leaves the answer open.
+#[inline]
+fn whitespace_gap_has_blank_line(gap: &[u8]) -> Option<bool> {
+    let mut past_newline = false;
+    for &b in gap {
+        match b {
+            b'\n' if past_newline => return Some(true),
+            b'\n' => past_newline = true,
+            b' ' | b'\t' => {}
+            _ => return None,
+        }
+    }
+    Some(false)
+}
+
 impl<'a> Printer<'a> {
     /// Where a conditional branch's value sits below the comment `run` in its gap — the one
     /// producer of a [`ConditionalBranchPlacement`], for both conditional gap emitters
@@ -1073,10 +1090,10 @@ impl<'a> Printer<'a> {
     /// side of it then read as an author blank line, one is emitted, and the next pass reads it
     /// back as real.
     ///
-    /// The line-break table is the fast reject — fewer than two newlines is conclusive — so
-    /// only the rare positive pays the byte scan ([`printing::has_blank_line_between_strict`]),
-    /// over a gap that is whitespace and at most a delimiter or two. It is a *layout* read, so
-    /// the answer is erased with the table in the canonical reprint ([`Self::set_canonical`]).
+    /// Nearly every gap asked about is spaces, tabs and `\n` and nothing else, and one short walk
+    /// answers it ([`whitespace_gap_has_blank_line`]). Any other byte leaves the gap to
+    /// [`Self::mixed_gap_has_blank_line`]. It is a *layout* read, so the canonical reprint gets
+    /// `false` ([`Self::set_canonical`]).
     ///
     /// ⚠️ **A stripped paren's HEAD in front of content is not part of the gap.** When `next`
     /// is where content starts rather than a comment, the `(` run directly ahead of it is a
@@ -1091,20 +1108,37 @@ impl<'a> Printer<'a> {
     /// (`fn(/* c */⏎(⏎⏎b))`), a ternary broke — each form its own fixed point.
     #[inline]
     pub(crate) fn has_blank_line_between(&self, from: u32, next: u32) -> bool {
+        // Two newlines need two bytes, and the canonical reprint has erased them all.
+        if next.saturating_sub(from) < 2 || self.canonical {
+            return false;
+        }
+        let answer = self
+            .source
+            .as_bytes()
+            .get(from as usize..next as usize)
+            .and_then(whitespace_gap_has_blank_line)
+            .unwrap_or_else(|| self.mixed_gap_has_blank_line(from, next));
+        debug_assert_eq!(answer, self.mixed_gap_has_blank_line(from, next));
+        answer
+    }
+
+    /// [`Self::has_blank_line_between`] for a gap that holds more than spaces, tabs and `\n`.
+    #[cold]
+    #[inline(never)]
+    fn mixed_gap_has_blank_line(&self, from: u32, next: u32) -> bool {
         self.spans_two_newlines(from, next)
-            // An empty line right behind `from`, the common gap, needs neither walk.
-            && (self.source.as_bytes()[from as usize..].starts_with(b"\n\n")
-                || printing::has_blank_line_between_strict(
-                    self.source,
-                    from,
-                    self.shell_head_start(from, next),
-                ))
+            && printing::has_blank_line_between_strict(
+                self.source,
+                from,
+                self.shell_head_start(from, next),
+            )
     }
 
     /// Whether two newlines or more stand in `[from, next)`, whatever stands between them. No
     /// blank-line question, for which there is [`Self::has_blank_line_between`]: a comment, a `)`
     /// or a `;` on a line of its own meets this as an empty line does. It answers for a gap that a
-    /// comment on its own line opens too (a member chain's), and is that method's fast reject.
+    /// comment on its own line opens too (a member chain's), and is
+    /// [`Self::mixed_gap_has_blank_line`]'s fast reject.
     /// A *layout* read, as that one is.
     #[inline]
     pub(crate) fn spans_two_newlines(&self, from: u32, next: u32) -> bool {

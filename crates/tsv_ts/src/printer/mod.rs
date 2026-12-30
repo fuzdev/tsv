@@ -354,9 +354,10 @@ pub(crate) struct Printer<'a> {
     /// The document's line table (`tsv_lang::printing::LineTable` — a bounded scan of
     /// the source, its on-demand table as the fallback) — the *layout* table.
     ///
-    /// Backs every newline-derived **layout** read: blank-line preservation
-    /// (`has_blank_line_between`) and expansion intent (`has_newline_between`); every
-    /// such read goes through those two wrappers, nothing reads the table directly.
+    /// Backs the newline-derived **layout** reads: expansion intent
+    /// (`has_newline_between`), and blank-line preservation (`has_blank_line_between`)
+    /// for a gap that its own scan of the source leaves open. Every such read goes
+    /// through a wrapper, nothing reads the table directly.
     /// The canonical reprint path (`crate::__private::format_canonical`) erases this table via
     /// [`Self::set_canonical`] so those reads collapse (nothing is "on a new line", no
     /// blank lines), erasing authoring intent.
@@ -379,8 +380,8 @@ pub(crate) struct Printer<'a> {
     /// (see `crate::__private::format_canonical`).
     ///
     /// Gates the direct source-newline scans — the ones that read `self.source`
-    /// instead of a line-break table (type-literal brace + first member, own-line
-    /// decorators). Those need an explicit flag because, unlike a table read, they
+    /// instead of a line-break table (`has_blank_line_between`, type-literal brace +
+    /// first member, own-line decorators). Those need an explicit flag because, unlike a table read, they
     /// are **not** self-stabilizing across canonical passes: emptying the table
     /// makes every table read return the same answer for any input, but a raw
     /// source scan sees a newline in pass 1 (the original source) and none in
@@ -1408,10 +1409,10 @@ impl<'a> Printer<'a> {
 
     /// Switch this printer into the intent-erased *canonical* reprint mode.
     ///
-    /// Empties the layout line-break table (so `has_blank_line_between` /
-    /// `has_newline_between` and every direct `*_fast` reader collapse — no blank
-    /// lines, nothing forced multiline by a source newline) and sets the
-    /// `canonical` flag that gates the direct source-newline scans. Comment
+    /// Empties the layout line-break table (so `has_newline_between` and every direct
+    /// `*_fast` reader collapse — nothing forced multiline by a source newline) and sets
+    /// the `canonical` flag that gates the direct source-newline scans
+    /// (`has_blank_line_between` is one — no blank lines). Comment
     /// classification keeps the real `comment_line_breaks` table, so comments are
     /// preserved losslessly (merely re-placed deterministically). Cold path:
     /// called once, right after construction, before any doc is built.
