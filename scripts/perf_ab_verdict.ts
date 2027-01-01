@@ -1,7 +1,7 @@
 /**
  * The pure half of `perf:ab` (`scripts/perf_ab.ts`): round statistics, the per-row
  * verdict, the rounds policy, the file-set and cache-eviction decisions, `perf stat` output
- * parsing, and the table. No I/O, so every rule is unit-tested (`perf_ab_verdict_test.ts`).
+ * parsing, and the tables. No I/O, so every rule is unit-tested (`perf_ab_verdict_test.ts`).
  *
  * The rule, per language × phase row: a candidate whose wall-clock exceeds the base's by more
  * than `WALL_REGRESSION_PCT` FAILS, unless its retired user instructions (`instructions:u`)
@@ -15,7 +15,8 @@
  * added work, not noise, and a wall that happened to stay under its threshold does not excuse
  * it.
  * Without instruction counts there is no layout escape and no instruction gate, so the wall
- * alone decides.
+ * alone decides. A counts-only run (`--counts`, `count_row`) is the reverse: no wall, and the two
+ * instruction thresholds alone decide.
  *
  * A row that FAILS on its wall while its instructions sit inside the WARN band, and whose wall
  * exceeds what its instructions explain by no more than a layout move (`SIGN_OFF_EXCESS_PCT`),
@@ -267,6 +268,45 @@ export function ab_row(lang: Lang, phase: Phase, base: RowSamples, cand: RowSamp
 	};
 }
 
+/** One row of a counts-only run (`--counts`): its instructions per iteration on each side. */
+export interface CountRow {
+	lang: Lang;
+	phase: Phase;
+	base_instructions: number;
+	cand_instructions: number;
+	instructions_pct: number;
+	verdict: CountVerdict;
+}
+
+/** `RowVerdict` without `layout`, which reads a wall. */
+export type CountVerdict = Exclude<RowVerdict, 'layout'>;
+
+/** Grade one row on its instruction counts alone, by the same two instruction thresholds as
+ * `row_verdict`. Throws on a count that is not a positive finite number: each is a difference of
+ * two process totals, so that means the subtraction went wrong. */
+export function count_row(lang: Lang, phase: Phase, base: number, cand: number): CountRow {
+	for (const value of [base, cand]) {
+		if (!(Number.isFinite(value) && value > 0)) {
+			throw new RangeError(`${lang} ${phase}: an instruction sample of ${value} per iteration`);
+		}
+	}
+	const instructions_pct = pct_delta(base, cand);
+	const verdict =
+		instructions_pct > INSTRUCTIONS_REGRESSION_PCT
+			? 'fail'
+			: instructions_pct >= INSTRUCTIONS_LAYOUT_PCT
+				? 'warn'
+				: 'pass';
+	return {
+		lang,
+		phase,
+		base_instructions: base,
+		cand_instructions: cand,
+		instructions_pct,
+		verdict
+	};
+}
+
 /** Whether a verdict is a wall FAIL with instructions inside the WARN band and a wall no more
  * than `SIGN_OFF_EXCESS_PCT` beyond them — the one failure the instruction column neither
  * excuses (as LAYOUT) nor decides on its own. Such a row still fails, but its wall delta near
@@ -307,7 +347,7 @@ export function layout_reading(rows: ReadonlyArray<AbRow>): AbRow | null {
 }
 
 /** The run fails when any row does. */
-export function overall_passes(rows: ReadonlyArray<AbRow>): boolean {
+export function overall_passes(rows: ReadonlyArray<{ verdict: RowVerdict }>): boolean {
 	return rows.every((row) => row.verdict !== 'fail');
 }
 
@@ -560,6 +600,31 @@ export function render_table(
 		row.instructions_pct === null ? '—' : format_pct(row.instructions_pct),
 		verdict_cell(row)
 	]);
+	return markdown_table(header, body);
+}
+
+/** A counts-only run's table, in `render_table`'s shape without the wall columns. */
+export function render_count_table(
+	rows: ReadonlyArray<CountRow>,
+	options: { informational?: boolean } = {}
+): string {
+	const labels = options.informational ? INFORMATIONAL_LABELS : VERDICT_LABELS;
+	return markdown_table(
+		['row', 'base instr/iter', 'cand instr/iter', 'Δ instr', 'verdict'],
+		rows.map((row) => [
+			`${LANG_LABELS[row.lang]} ${row.phase}`,
+			format_instructions(row.base_instructions),
+			format_instructions(row.cand_instructions),
+			format_pct(row.instructions_pct),
+			labels[row.verdict]
+		])
+	);
+}
+
+function markdown_table(
+	header: ReadonlyArray<string>,
+	body: ReadonlyArray<ReadonlyArray<string>>
+): string {
 	const widths = header.map((h, i) => Math.max(h.length, ...body.map((cells) => cells[i]!.length)));
 	const line = (cells: ReadonlyArray<string>): string =>
 		`| ${cells.map((cell, i) => cell.padEnd(widths[i]!)).join(' | ')} |`;

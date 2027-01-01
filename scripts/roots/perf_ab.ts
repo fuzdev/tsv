@@ -9,9 +9,9 @@
  *   when missing), symlinks followed, read and written beneath its handle
  * - each driver a run builds, run beneath that one handle (`spawn.program_in`), made once its
  *   binary is in place, with gro's base environment alone (`DRIVER_PASS_ENV`)
- * - `perf` and `pgrep` when on `PATH` (a run without `perf` grades the wall alone), `perf` with
- *   the drivers' environment, since it passes its own to the driver it counts, `pgrep` with gro's
- *   base environment
+ * - `perf` and `pgrep` when on `PATH` (without `perf` a run grades the wall alone, and a
+ *   `--counts` run exits 2), `perf` with the drivers' environment, since it passes its own to the
+ *   driver it counts, `pgrep` with gro's base environment
  * - `git` with git's local variables (`GIT_LOCAL_PASS_ENV`), and for the working-tree snapshot
  *   with `GIT_INDEX_FILE` naming a copy of the index in the cache; `tar` with gro's base
  *   environment

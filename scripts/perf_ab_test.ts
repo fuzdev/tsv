@@ -44,6 +44,7 @@ import type { CollectionRow } from './perf_ab_collections.ts';
 import {
 	type AbRow,
 	build_inputs_of,
+	type CountRow,
 	row_is_ambiguous,
 	row_is_settleable
 } from './perf_ab_verdict.ts';
@@ -647,7 +648,8 @@ const run_over_fakes = async (
 	tools: FsDir,
 	cache_dir: FsDir,
 	args: ReadonlyArray<string>,
-	with_perf: boolean
+	with_perf: boolean,
+	measure: ReadonlyArray<string> = ['--rounds', '2', '--iterations', '3']
 ): Promise<FakeRun> => {
 	const out: Array<string> = [];
 	const err: Array<string> = [];
@@ -681,10 +683,7 @@ const run_over_fakes = async (
 		tools.path,
 		'--cache',
 		cache_dir.path,
-		'--rounds',
-		'2',
-		'--iterations',
-		'3'
+		...measure
 	]);
 	vi.restoreAllMocks();
 	const log = (await tools.read_text_if_exists('log')) ?? '';
@@ -849,6 +848,11 @@ test('usage errors exit 2 with the usage, --help exits 0, before anything is ope
 		[odd.code, odd.err],
 		[2, ['perf:ab: error: --rounds 3: takes an even count, so each side goes first equally often']]
 	);
+	const counts = await capture(['HEAD', '--counts', '--rounds', '2']);
+	deepStrictEqual(
+		[counts.code, counts.err],
+		[2, ['perf:ab: error: --counts runs one round: it takes no --rounds']]
+	);
 	const home = await capture(['HEAD', '--corpus', '.']);
 	deepStrictEqual([home.code, home.err], [2, ['perf:ab: error: HOME is not set']]);
 });
@@ -941,6 +945,175 @@ test('each side is graded on the samples its own binary measured', SLOW, async (
 	strictEqual(run.code, 0, run.err);
 	strictEqual(parse.cand_wall_us, 3 * parse.base_wall_us, JSON.stringify(parse));
 });
+
+test(
+	'--counts runs one round of one iteration and grades the instructions, never the wall',
+	SLOW,
+	async () => {
+		clear_git_repo_env();
+		await using workspace = await make_workspace();
+		await workspace.write('src/lib.rs', '// the candidate\n');
+		await commit_all(workspace);
+		await using tools = await make_tools();
+		const log = `${tools.path}/log`;
+		// the candidate's walls are ten times the base's, which a run with a wall fails
+		await tools.write(
+			'driver.sh',
+			driver_script(log)
+				.replace(
+					'iterations=0;',
+					`parse_us=100; grep -q candidate "$(dirname "$0")/src/src/lib.rs" && parse_us=1000\niterations=0;`
+				)
+				.replace('\\"parse_us\\":100', '\\"parse_us\\":$parse_us'),
+			{ mode: 0o755 }
+		);
+		await tools.write('build.sh', stamping_build_script(`${tools.path}/driver.sh`), {
+			mode: 0o755
+		});
+		await using cache = await fs.temp_dir('perf_ab_test_cache-');
+		const counts = (args: ReadonlyArray<string>, with_perf = true) =>
+			run_over_fakes(
+				workspace,
+				tools,
+				cache,
+				['HEAD~1', 'HEAD', '--counts', ...args],
+				with_perf,
+				[]
+			);
+
+		const tie = await counts([]);
+		strictEqual(tie.code, 0, tie.err);
+		ok(tie.out.endsWith('perf:ab: PASS on counts alone'), tie.out);
+		ok(!tie.out.includes('wall (paired)'), tie.out);
+		ok(!tie.err.includes('load'), tie.err);
+		// a full, a parse-only and a zero-iteration run, once a side
+		const ts = tie.log.filter((line) => line.startsWith('perf ') && line.includes('--lang ts '));
+		deepStrictEqual(
+			ts.map((line) => line.slice(line.indexOf('--iterations'))),
+			[
+				'--iterations 1',
+				'--iterations 1 --parse-only',
+				'--iterations 0',
+				'--iterations 1',
+				'--iterations 1 --parse-only',
+				'--iterations 0'
+			]
+		);
+
+		// the candidate's full runs count more: its format row fails, its parse row ties
+		await tools.write(
+			'perf',
+			perf_script(log).replace(
+				'*) n=5000 ;;',
+				`*) n=5000; for a in "$@"; do [ -f "$a" ] && grep -q candidate "$(dirname "$a")/src/src/lib.rs" 2>/dev/null && n=5100; done ;;`
+			),
+			{ mode: 0o755 }
+		);
+		const risen = await counts(['--json']);
+		strictEqual(risen.code, 1, risen.err);
+		const json = JSON.parse(risen.out) as {
+			counts: boolean;
+			passes: boolean;
+			rows: Array<CountRow>;
+		};
+		deepStrictEqual([json.counts, json.passes], [true, false]);
+		deepStrictEqual(
+			json.rows
+				.filter((row) => row.lang === 'ts')
+				.map((row) => [row.phase, row.base_instructions, row.cand_instructions, row.verdict]),
+			[
+				['parse', 1000, 1000, 'pass'],
+				['format', 3000, 3100, 'fail']
+			]
+		);
+
+		const risen_text = await counts(['--iterations', '3']);
+		strictEqual(risen_text.code, 1, risen_text.err);
+		ok(risen_text.out.endsWith('FAIL — a row regressed on instructions'), risen_text.out);
+		ok(
+			risen_text.log.some((line) => line.includes('--lang ts --iterations 3')),
+			risen_text.log.join('\n')
+		);
+
+		// with nothing to count there is no verdict to give
+		const blind = await counts([], false);
+		strictEqual(blind.code, 2);
+		ok(
+			blind.err.includes('--counts has nothing to count with: `perf` is not installed'),
+			blind.err
+		);
+		deepStrictEqual(blind.log, []);
+	}
+);
+
+test(
+	'--counts names an absent language, grades no one-shot row, and refuses sides that read different files',
+	SLOW,
+	async () => {
+		clear_git_repo_env();
+		await using workspace = await make_workspace();
+		await workspace.write('crates/tsv_debug/examples/perf_ab_one_shot.rs', 'fn main() {}\n');
+		await workspace.write('src/lib.rs', '// the candidate\n');
+		await commit_all(workspace);
+		await using tools = await make_tools();
+		const log = `${tools.path}/log`;
+		const is_cand = `grep -q candidate "$(dirname "$0")/src/src/lib.rs"`;
+		/** A driver that finds no CSS, and whose candidate fails to parse `errors` files. */
+		const write_driver = (errors: string) =>
+			tools.write(
+				'driver.sh',
+				driver_script(log)
+					.replace(
+						'iterations=0;',
+						`files=2; case " $* " in *" --lang css "*) files=0 ;; esac\nerrors=0; ${is_cand} && errors=${errors}\niterations=0;`
+					)
+					.replace('\\"files\\":2', '\\"files\\":$files')
+					.replace('\\"errors\\":0', '\\"errors\\":$errors'),
+				{ mode: 0o755 }
+			);
+		await write_driver('0');
+		await tools.write('build.sh', stamping_build_script(`${tools.path}/driver.sh`), {
+			mode: 0o755
+		});
+		// the candidate's one-shot full runs count more, which no verdict reads
+		await tools.write(
+			'perf',
+			perf_script(log).replace(
+				'*) n=5000 ;;',
+				`*) n=5000; case "$1" in *perf_ab_one_shot*) grep -q candidate "$(dirname "$1")/src/src/lib.rs" && n=6000 ;; esac ;;`
+			),
+			{ mode: 0o755 }
+		);
+		const args = ['HEAD~1', 'HEAD', '--counts', '--one-shot'];
+		await using cache = await fs.temp_dir('perf_ab_test_cache-');
+
+		const text = await run_over_fakes(workspace, tools, cache, args, true, []);
+		strictEqual(text.code, 0, text.err);
+		ok(text.out.includes('(ts 2, svelte 2, strip 2 files; no css files)'), text.out);
+		ok(/^\| TS json +\|.*\| \(pass\) +\|$/m.test(text.out), text.out);
+		ok(/^\| TS format +\|.*\| \(FAIL\) +\|$/m.test(text.out), text.out);
+		const json = JSON.parse(
+			(await run_over_fakes(workspace, tools, cache, [...args, '--json'], true, [])).out
+		) as { absent: Array<string>; passes: boolean; one_shot_rows: Array<CountRow> };
+		deepStrictEqual([json.absent, json.passes], [['css'], true]);
+		deepStrictEqual(
+			json.one_shot_rows
+				.filter((row) => row.lang === 'ts')
+				.map((row) => [row.phase, row.cand_instructions, row.verdict]),
+			[
+				['json', 1000, 'pass'],
+				['format', 4000, 'fail']
+			]
+		);
+
+		await write_driver('1');
+		await using fresh = await fs.temp_dir('perf_ab_test_cache-');
+		const moved = await run_over_fakes(workspace, tools, fresh, args, true, []);
+		strictEqual(moved.code, 2);
+		ok(moved.err.includes('ts: the sides measured different file sets'), moved.err);
+		strictEqual(moved.out, '');
+	}
+);
 
 test(
 	'without --one-shot the one-shot driver is neither read, built nor run, and the JSON holds the keys it always has',

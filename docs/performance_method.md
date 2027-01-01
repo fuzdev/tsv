@@ -38,6 +38,7 @@ counting instructions at commits between the two refs. Detail: docs/tasks.md §`
 ```bash
 npm run perf:ab -- <release-tag>    # the last release vs the working tree (HEAD + uncommitted changes)
 npm run perf:ab -- HEAD             # a change in progress vs the commit it sits on
+npm run perf:ab -- HEAD --counts    # the same, instructions alone: seconds once built, on a busy machine too
 npm run perf:ab -- <base> <cand>    # two refs; also --rounds N (even, 6), --iterations N (10), --corpus DIR, --one-shot, --json
 ```
 
@@ -169,7 +170,14 @@ cost the count does not see (cache or branch misses), not a layout draw. Every o
 settled in one sitting: flat instructions pass either way, a rise over 1.5% fails either way,
 and a wall failure at fallen instructions, or with none counted, is no small-rise reading.
 
-**The layout reading.** Every run prints the widest wall move among its flat-instruction rows
+**Counts alone.** `--counts` runs one round of one iteration and grades only the instruction
+column, by the same two thresholds (over 1.5% fails, 0.5% or more warns). A count doesn't move
+with the machine's load, so it needs no quiet machine, and its deltas match the full run's to
+about a hundredth of a point. Use it while working. It sees no cost but instructions: a change
+can slow the wall through cache or branch misses at a flat count, so a claim about time still
+takes the full run. It takes no `--rounds`, splits no collections, and exits 2 without `perf`.
+
+**The layout reading.** Every full run prints the widest wall move among its flat-instruction rows
 (|Δ instr| under 0.5%): what code placement alone gave this pair of builds. It is the context a
 sign-off is read in — a +1.6% wall at +0.8% instructions beside a −1.9% layout reading is a
 small real cost on a noisy axis — and not a gate input: layout moves per function, so one row's
@@ -221,7 +229,7 @@ CSS rows grade a small absolute amount of work — the CSS corpus is small, and 
 is what remains after the fixed cost — so their percentages, wall and instructions alike, move
 on small absolute changes; read a CSS failure against its absolute numbers as well.
 
-Without `perf` the run says so loudly and grades wall alone — no layout escape, no instruction
+Without `perf` a full run says so loudly and grades wall alone — no layout escape, no instruction
 gate — so any row over the wall threshold fails. Exit codes: 0 pass, 1 a row regressed, 2 a harness
 error — a build or driver failure (a formatter panic included), a missing corpus, a language with
 files on one side only, file sets (count, bytes, parse failures) that differ between the sides or

@@ -108,6 +108,13 @@
  * escape, so any wall move over the threshold fails, and no instruction gate — rather than
  * refusing: a strict wall verdict is still a verdict.
  *
+ * ## Counts alone
+ *
+ * `--counts` runs one round of one iteration (`COUNTS_ITERATIONS`) and grades the instruction column
+ * alone, by its two thresholds: no wall, so no quiet machine, no load reading, no extra rounds
+ * and no collections. It is the check to run while working; what it can't see (cache and branch
+ * misses, layout) is the full run's. It needs `perf`, and exits 2 without it.
+ *
  * ## One-shot rows
  *
  * `--one-shot` also times the public free functions a library caller reaches, each a whole call
@@ -173,6 +180,8 @@ import {
 	type CachedTree,
 	DEFAULT_ROUNDS,
 	type DriverPath,
+	count_row,
+	type CountRow,
 	file_set_mismatch,
 	type FileSet,
 	format_pct,
@@ -192,6 +201,7 @@ import {
 	parse_perf_stat_instructions,
 	phase_instructions,
 	type Phase,
+	render_count_table,
 	render_table,
 	row_is_ambiguous,
 	row_is_settleable,
@@ -271,6 +281,10 @@ export const DRIVER_APIS: ReadonlyArray<DriverApi> = [
 ];
 
 const DEFAULT_ITERATIONS = 10;
+
+/** `--counts`' default: a count repeats from run to run, so more iterations move a delta by
+ * hundredths of a point at most. */
+const COUNTS_ITERATIONS = 1;
 
 /** What the one-shot rows are, printed above their table and kept in the JSON beside them. */
 const ONE_SHOT_NOTE =
@@ -360,6 +374,8 @@ interface Options {
 	/** The snapshot cache, or null for the default under `~/.cache/tsv/perf_ab`. */
 	cache: string | null;
 	json: boolean;
+	/** Whether to count instructions alone, in one round, with no wall verdict. */
+	counts: boolean;
 	/** Whether to time the one-shot public functions too (informational rows). */
 	one_shot: boolean;
 }
@@ -372,17 +388,20 @@ const USAGE = `usage: npm run perf:ab -- <base-ref> [<cand-ref>] [--rounds N] [-
   --corpus DIR    corpus directory (default ${CORPORA_COLLECTIONS})
   --one-shot      also time the public one-shot functions (a whole call each): informational
                   rows in a table of their own, never graded
+  --counts        instructions alone: one round, --iterations ${COUNTS_ITERATIONS} by default, no wall verdict, so it
+                  needs \`perf\` but no quiet machine; takes no --rounds
   --json          print the result as JSON instead of the table, every collection's rows included`;
 
 /** The options `args` give, `'help'` for `--help`; relative paths resolve against `checkout`. */
 function parse_options(args: ReadonlyArray<string>, checkout: string): Options | 'help' {
 	const positional: Array<string> = [];
-	let rounds = DEFAULT_ROUNDS;
-	let iterations = DEFAULT_ITERATIONS;
+	let rounds: number | null = null;
+	let iterations: number | null = null;
 	let corpus = CORPORA_COLLECTIONS;
 	let cache: string | null = null;
 	let json = false;
 	let one_shot = false;
+	let counts = false;
 	const count = (flag: string, value: string | undefined): number => {
 		const n = Number(value);
 		if (!Number.isInteger(n) || n < 1) throw new HarnessError(`${flag} takes a positive integer`);
@@ -403,6 +422,7 @@ function parse_options(args: ReadonlyArray<string>, checkout: string): Options |
 			cache = value;
 		} else if (arg === '--json') json = true;
 		else if (arg === '--one-shot') one_shot = true;
+		else if (arg === '--counts') counts = true;
 		else if (arg === '--help' || arg === '-h') return 'help';
 		else if (arg.startsWith('-')) throw new HarnessError(`unknown flag ${arg}`);
 		else positional.push(arg);
@@ -410,7 +430,10 @@ function parse_options(args: ReadonlyArray<string>, checkout: string): Options |
 	if (positional.length < 1 || positional.length > 2) {
 		throw new HarnessError('expected <base-ref> and an optional <cand-ref>');
 	}
-	if (rounds % 2 !== 0) {
+	if (counts && rounds !== null) {
+		throw new HarnessError('--counts runs one round: it takes no --rounds');
+	}
+	if (rounds !== null && rounds % 2 !== 0) {
 		throw new HarnessError(
 			`--rounds ${rounds}: takes an even count, so each side goes first equally often`
 		);
@@ -418,11 +441,12 @@ function parse_options(args: ReadonlyArray<string>, checkout: string): Options |
 	return {
 		base_ref: positional[0]!,
 		cand_ref: positional[1] ?? null,
-		rounds,
-		iterations,
+		rounds: counts ? 1 : (rounds ?? DEFAULT_ROUNDS),
+		iterations: iterations ?? (counts ? COUNTS_ITERATIONS : DEFAULT_ITERATIONS),
 		corpus: resolve(checkout, corpus),
 		cache: cache === null ? null : resolve(checkout, cache),
 		json,
+		counts,
 		one_shot
 	};
 }
@@ -1130,6 +1154,66 @@ function grade(
 	return rows;
 }
 
+/** Refuse a language whose sides measured different files, and name the files both left out. */
+function check_file_sets(
+	langs: ReadonlyArray<Lang>,
+	samples: ReadonlyArray<Record<Lang, SideSamples>>,
+	one_shot_samples: ReadonlyArray<Record<Lang, SideSamples>> | null
+): void {
+	for (const lang of langs) {
+		const [b, c] = [samples[0]![lang].file_set!, samples[1]![lang].file_set!];
+		const mismatch = file_set_mismatch(b, c);
+		if (mismatch !== null) {
+			throw new HarnessError(
+				`${lang}: the sides measured different file sets (base, then cand: ${mismatch}) — ` +
+					`a medians sum over different files is not an A/B`
+			);
+		}
+		if (b.errors > 0) {
+			console.error(
+				`perf:ab: ⚠️  ${lang}: ${b.errors} files failed to parse on both sides (left out)`
+			);
+		}
+		if (one_shot_samples !== null) {
+			const [ob, oc] = [one_shot_samples[0]![lang].file_set!, one_shot_samples[1]![lang].file_set!];
+			const one_shot_mismatch = file_set_mismatch(ob, oc);
+			if (one_shot_mismatch !== null) {
+				throw new HarnessError(
+					`${lang} one-shot: the sides measured different file sets (base, then cand: ${one_shot_mismatch})`
+				);
+			}
+			if (ob.errors > 0) {
+				console.error(
+					`perf:ab: ${lang} one-shot: ${ob.errors} files failed to parse on both sides (left out)` +
+						(lang === 'ts'
+							? ` — \`parse_to_json\` parses a module and never retries as a script`
+							: '')
+				);
+			}
+		}
+	}
+}
+
+/** `grade` for a counts-only run, whose one round holds one count a side. */
+function grade_counts(
+	langs: ReadonlyArray<Lang>,
+	samples: ReadonlyArray<Record<Lang, SideSamples>>,
+	phases: Readonly<Record<Lang, readonly [Phase, Phase]>> = LANG_PHASES
+): Array<CountRow> {
+	return langs.flatMap((lang) => {
+		const [b, c] = [samples[0]![lang], samples[1]![lang]];
+		const [parse_phase, work_phase] = phases[lang];
+		const row = (phase: Phase, base: RowSamples, cand: RowSamples): CountRow => {
+			try {
+				return count_row(lang, phase, base.instructions[0]!, cand.instructions[0]!);
+			} catch (err) {
+				throw new HarnessError(err instanceof Error ? err.message : String(err));
+			}
+		};
+		return [row(parse_phase, b.parse, c.parse), row(work_phase, b.work, c.work)];
+	});
+}
+
 /** Every row of `langs` split by collection, read from the walls alone. */
 function read_collection_rows(
 	langs: ReadonlyArray<Lang>,
@@ -1272,6 +1356,92 @@ export async function run_perf_ab_command(
 	}
 }
 
+/** A side with the sha256 of each of its drivers' binaries, as the JSON output names it. */
+type ReportedSide = Side & {
+	binary_sha256: { format: string; strip: string; one_shot?: string };
+};
+
+/** The two report lines naming a side: its tree and binaries, then the calls its drivers make. */
+function side_lines(name: 'base' | 'cand', side: ReportedSide): string {
+	const { format, strip, one_shot } = side.binary_sha256;
+	return (
+		`${name}: ${side.label}, binary sha256 ${format}, strip ${strip}` +
+		(one_shot === undefined ? '' : `, one-shot ${one_shot}`) +
+		`\n      driver: ${side.api.calls}`
+	);
+}
+
+/** The report line naming the corpus and the files each language measured. */
+function corpus_line(
+	corpus: string,
+	files: Readonly<Record<string, FileSet>>,
+	absent: ReadonlyArray<Lang>
+): string {
+	const measured = Object.entries(files).map(([lang, set]) => `${lang} ${set.files}`);
+	return (
+		`corpus: ${corpus} (${measured.join(', ')} files` +
+		(absent.length > 0 ? `; no ${absent.join(', ')} files` : '') +
+		')'
+	);
+}
+
+/** Print a counts-only run's report.
+ * @returns the exit code: 0 every graded row passes, 1 a row's instructions regressed */
+function report_counts(
+	options: Options,
+	sides: ReadonlyArray<ReportedSide>,
+	files: Readonly<Record<string, FileSet>>,
+	absent: ReadonlyArray<Lang>,
+	rows: ReadonlyArray<CountRow>,
+	one_shot_rows: ReadonlyArray<CountRow> | null
+): number {
+	const passes = overall_passes(rows);
+	const [base, cand] = [sides[0]!, sides[1]!];
+	if (options.json) {
+		console.log(
+			JSON.stringify(
+				{
+					counts: true,
+					base,
+					cand,
+					corpus: options.corpus,
+					iterations: options.iterations,
+					thresholds: {
+						instructions_warn_pct: INSTRUCTIONS_LAYOUT_PCT,
+						instructions_regression_pct: INSTRUCTIONS_REGRESSION_PCT
+					},
+					files,
+					absent,
+					rows,
+					passes,
+					...(one_shot_rows === null ? {} : { one_shot_rows, one_shot_note: ONE_SHOT_NOTE })
+				},
+				null,
+				'\t'
+			)
+		);
+	} else {
+		console.log(`${side_lines('base', base)}\n${side_lines('cand', cand)}`);
+		console.log(corpus_line(options.corpus, files, absent));
+		console.log(
+			`counts alone, --iterations ${options.iterations}: instr = instructions:u per iteration, ` +
+				`fixed cost removed. Cache and branch misses don't show here; a run without --counts reads the wall.\n`
+		);
+		console.log(render_count_table(rows));
+		console.log(
+			`\nrule: Δ instr > ${INSTRUCTIONS_REGRESSION_PCT}% fails, ≥ ${INSTRUCTIONS_LAYOUT_PCT}% warns`
+		);
+		if (one_shot_rows !== null) {
+			console.log(`\none-shot rows — ${ONE_SHOT_NOTE}\n`);
+			console.log(render_count_table(one_shot_rows, { informational: true }));
+		}
+		console.log(
+			passes ? 'perf:ab: PASS on counts alone' : 'perf:ab: FAIL — a row regressed on instructions'
+		);
+	}
+	return passes ? 0 : 1;
+}
+
 async function perf_ab(deps: PerfAbDeps, args: ReadonlyArray<string>): Promise<number> {
 	const options = parse_options(args, deps.checkout.path);
 	if (options === 'help') {
@@ -1303,6 +1473,9 @@ async function perf_ab(deps: PerfAbDeps, args: ReadonlyArray<string>): Promise<n
 	const load_before = deps.load_1m();
 	const perf_problem = await probe_perf(deps.perf);
 	const use_perf = perf_problem === null;
+	if (options.counts && !use_perf) {
+		throw new HarnessError(`--counts has nothing to count with: ${perf_problem}`);
+	}
 	if (!use_perf) {
 		console.error(
 			`perf:ab: ⚠️ ⚠️  NO INSTRUCTION COUNTS — ${perf_problem}.\n` +
@@ -1373,9 +1546,6 @@ async function perf_ab(deps: PerfAbDeps, args: ReadonlyArray<string>): Promise<n
 		console.error(`perf:ab: ${lang}: no files in the corpus — not measured, no rows`);
 	}
 
-	// Read before building, so this run's own build is not what it reports; the heavy-process
-	// check runs now, when that build has exited.
-	await report_load(deps.pgrep, 'before', load_before, LOAD_WARN);
 	const side_samples = (): Array<Record<Lang, SideSamples>> =>
 		sides.map(() => ({
 			ts: empty_samples(),
@@ -1387,6 +1557,23 @@ async function perf_ab(deps: PerfAbDeps, args: ReadonlyArray<string>): Promise<n
 	const one_shot_samples = options.one_shot ? side_samples() : null;
 	const round = (n: number): Promise<void> =>
 		run_round(n, langs, binaries, sides, samples, one_shot_samples, runner, use_perf);
+
+	if (options.counts) {
+		await round(0);
+		check_file_sets(langs, samples, one_shot_samples);
+		return report_counts(
+			options,
+			sides.map((side, i) => ({ ...side, binary_sha256: binary_sha256[i]! })),
+			Object.fromEntries(langs.map((lang) => [lang, samples[0]![lang].file_set!])),
+			absent,
+			grade_counts(langs, samples),
+			one_shot_samples === null ? null : grade_counts(langs, one_shot_samples, ONE_SHOT_PHASES)
+		);
+	}
+
+	// Read before building, so this run's own build is not what it reports; the heavy-process
+	// check runs now, when that build has exited.
+	await report_load(deps.pgrep, 'before', load_before, LOAD_WARN);
 	let rounds = 0;
 	while (rounds < options.rounds) {
 		await round(rounds++);
@@ -1414,38 +1601,7 @@ async function perf_ab(deps: PerfAbDeps, args: ReadonlyArray<string>): Promise<n
 	const load_after = deps.load_1m();
 	await report_load(deps.pgrep, 'after', load_after, LOAD_WARN_AFTER);
 
-	for (const lang of langs) {
-		const [b, c] = [samples[0]![lang].file_set!, samples[1]![lang].file_set!];
-		const mismatch = file_set_mismatch(b, c);
-		if (mismatch !== null) {
-			throw new HarnessError(
-				`${lang}: the sides measured different file sets (base, then cand: ${mismatch}) — ` +
-					`a medians sum over different files is not an A/B`
-			);
-		}
-		if (b.errors > 0) {
-			console.error(
-				`perf:ab: ⚠️  ${lang}: ${b.errors} files failed to parse on both sides (left out)`
-			);
-		}
-		if (one_shot_samples !== null) {
-			const [ob, oc] = [one_shot_samples[0]![lang].file_set!, one_shot_samples[1]![lang].file_set!];
-			const one_shot_mismatch = file_set_mismatch(ob, oc);
-			if (one_shot_mismatch !== null) {
-				throw new HarnessError(
-					`${lang} one-shot: the sides measured different file sets (base, then cand: ${one_shot_mismatch})`
-				);
-			}
-			if (ob.errors > 0) {
-				console.error(
-					`perf:ab: ${lang} one-shot: ${ob.errors} files failed to parse on both sides (left out)` +
-						(lang === 'ts'
-							? ` — \`parse_to_json\` parses a module and never retries as a script`
-							: '')
-				);
-			}
-		}
-	}
+	check_file_sets(langs, samples, one_shot_samples);
 	// informational: graded by the same rule for the table, never part of the verdict
 	const one_shot_rows =
 		one_shot_samples === null ? null : grade(langs, one_shot_samples, ONE_SHOT_PHASES);
@@ -1531,20 +1687,12 @@ async function perf_ab(deps: PerfAbDeps, args: ReadonlyArray<string>): Promise<n
 			)
 		);
 	} else {
-		const sha_text = (sha: { format: string; strip: string; one_shot?: string }): string =>
-			`binary sha256 ${sha.format}, strip ${sha.strip}` +
-			(sha.one_shot === undefined ? '' : `, one-shot ${sha.one_shot}`);
 		console.log(
-			`base: ${base.label}, ${sha_text(binary_sha256[0]!)}\n` +
-				`      driver: ${base.api.calls}\n` +
-				`cand: ${cand.label}, ${sha_text(binary_sha256[1]!)}\n` +
-				`      driver: ${cand.api.calls}`
+			`${side_lines('base', { ...base, binary_sha256: binary_sha256[0]! })}\n` +
+				side_lines('cand', { ...cand, binary_sha256: binary_sha256[1]! })
 		);
-		console.log(
-			`corpus: ${options.corpus} (${langs.map((lang) => `${lang} ${samples[0]![lang].file_set!.files}`).join(', ')} files` +
-				(absent.length > 0 ? `; no ${absent.join(', ')} files` : '') +
-				')'
-		);
+		const files = Object.fromEntries(langs.map((lang) => [lang, samples[0]![lang].file_set!]));
+		console.log(corpus_line(options.corpus, files, absent));
 		console.log(
 			`${rounds} interleaved rounds${rounds > options.rounds ? ` (${options.rounds} + ${rounds - options.rounds} for an ambiguous row)` : ''} × ` +
 				`--iterations ${options.iterations}. wall = median across rounds, ± = its median absolute deviation; ` +

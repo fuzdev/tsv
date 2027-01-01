@@ -7,6 +7,7 @@ import {
 	build_inputs_of,
 	build_recipe_text,
 	CACHE_DIR_PATTERN,
+	count_row,
 	DEFAULT_ROUNDS,
 	file_set_mismatch,
 	format_instructions,
@@ -30,6 +31,7 @@ import {
 	parse_perf_stat_instructions,
 	pct_delta,
 	phase_instructions,
+	render_count_table,
 	render_table,
 	row_is_ambiguous,
 	row_is_settleable,
@@ -254,6 +256,41 @@ test('a sign-off row still fails the run, and says so', () => {
 		{ wall_us: [101.6, 101.6], instructions: [1000, 1000] }
 	);
 	deepStrictEqual(plain.sign_off, false);
+});
+
+test('count_row grades the instruction delta alone, by the two instruction thresholds', () => {
+	const verdict_of = (cand: number) => count_row('ts', 'parse', 100_000, cand).verdict;
+	deepStrictEqual(verdict_of(90_000), 'pass');
+	deepStrictEqual(verdict_of(100_499), 'pass');
+	deepStrictEqual(verdict_of(100_500), 'warn');
+	deepStrictEqual(verdict_of(101_500), 'warn');
+	deepStrictEqual(verdict_of(101_501), 'fail');
+	for (const bad of [0, -1, Number.NaN, Infinity]) {
+		throws(() => count_row('ts', 'parse', bad, 1), /an instruction sample of/);
+		throws(() => count_row('ts', 'parse', 1, bad), /an instruction sample of/);
+	}
+});
+
+test('render_count_table prints no wall column, and an informational verdict in parentheses', () => {
+	const rows = [count_row('css', 'format', 1e9, 1.1e9)];
+	const cells = (text: string): Array<Array<string>> =>
+		text.split('\n').map((line) => line.split('|').map((cell) => cell.trim()));
+	const graded = cells(render_count_table(rows));
+	deepStrictEqual(graded[0]!.slice(1, -1), [
+		'row',
+		'base instr/iter',
+		'cand instr/iter',
+		'Δ instr',
+		'verdict'
+	]);
+	deepStrictEqual(graded[2]!.slice(1, -1), [
+		'CSS format',
+		'1000.00M',
+		'1100.00M',
+		'+10.000%',
+		'FAIL'
+	]);
+	deepStrictEqual(cells(render_count_table(rows, { informational: true }))[2]!.at(-2), '(FAIL)');
 });
 
 test('layout_reading takes the widest wall move among flat-instruction rows', () => {
