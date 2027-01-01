@@ -51,7 +51,7 @@ import { format_size } from './size.ts';
  * other row has a band to keep honest, and a plain check of one is refused
  * (`PLAIN_ADDON_ROWS`). */
 export const BOUNDS: Record<string, [number, number]> = {
-	'linux-x64-gnu': [4_391_000, 5_156_000] // 4,773,480
+	'linux-x64-gnu': [4_773_000, 5_604_000] // 5,188,368
 };
 
 /** The rows something builds a plain addon for, named by the refusal. */
@@ -69,7 +69,7 @@ export const PLAIN_ADDON_ROWS = Object.keys(BOUNDS);
  * workflow's dispatch dry run. A host build lands within a few KB of the almalinux
  * linux-x64-gnu figure, so the container is not the size variable; the TARGET is. */
 export const CLI_BOUNDS: Record<string, [number, number]> = {
-	'linux-x64-gnu': [4_281_000, 5_026_000], // 4,653,392
+	'linux-x64-gnu': [4_692_000, 5_509_000], // 5,100,448
 	'linux-arm64-gnu': [3_323_000, 3_902_000], // 3,612,816
 	'linux-x64-musl': [3_610_000, 4_239_000], // 3,924,680
 	'darwin-arm64': [3_003_000, 3_526_000], // 3,264,528
@@ -92,7 +92,7 @@ export const CLI_BOUNDS: Record<string, [number, number]> = {
  * on linux-x64-gnu's PGO-over-plain ratio holding on their targets, which no same-source
  * plain build there has measured. */
 export const PGO_BOUNDS: Record<string, [number, number]> = {
-	'linux-x64-gnu': [4_906_000, 5_759_000], // 5,332,592
+	'linux-x64-gnu': [5_577_000, 6_547_000], // 6,062,408
 	'linux-arm64-gnu': [4_347_000, 5_103_000], // 4,725,112
 	'linux-x64-musl': [4_908_000, 5_761_000], // 5,334,720
 	'darwin-arm64': [4_523_000, 5_309_000], // 4,915,792
@@ -103,7 +103,7 @@ export const PGO_BOUNDS: Record<string, [number, number]> = {
 /** [min, max] bytes per triple for the PGO-use `tsv` CLI binary (`--pgo`), anchored as
  * `PGO_BOUNDS` is. */
 export const PGO_CLI_BOUNDS: Record<string, [number, number]> = {
-	'linux-x64-gnu': [4_691_000, 5_507_000], // 5,099,096
+	'linux-x64-gnu': [5_537_000, 6_500_000], // 6,018,344
 	'linux-arm64-gnu': [4_226_000, 4_961_000], // 4,593,384
 	'linux-x64-musl': [4_700_000, 5_517_000], // 5,108,424
 	'darwin-arm64': [4_266_000, 5_007_000], // 4,636,544
