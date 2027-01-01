@@ -10,30 +10,10 @@ active.
 
 ## `format-ignore`
 
-Put a `format-ignore` comment immediately before a construct, or at the end of a
-TypeScript/JS statement's line, to emit that construct or statement verbatim instead of
-formatting it. The marked construct keeps its original spacing, line
-breaks, and alignment; everything else in the file is formatted normally.
-
-"Verbatim" covers the frozen construct, not the file's line terminators: a format
-run folds every `<CR>` to `<LF>` before it parses (the same fold, in the same place,
-prettier and the HTML and CSS tokenizers do), so a frozen region in a CRLF file comes
-out LF-terminated like the rest. (The one lone `<CR>` the fold cannot take is refused instead — see
-[cli.md §Parse errors](./cli.md#parse-errors).)
-
-Nor is it verbatim about where the construct ends up. A frozen Svelte template text
-that the section reorder moves to the very end of the file (a `<script>` or
-`<svelte:options>` followed it, and no `<style>` follows the template) would lose a
-trailing non-breaking space, U+FEFF, form feed or other character Svelte's parser trims
-from the end of a file but renders anywhere else, so that one character is written as a
-character reference (`&#xA0;`), which renders the same. Nothing else inside the region
-moves.
-
-Whitespace at the trailing edge of a frozen Svelte node is boundary, not construct: a
-frozen text's trailing run, and the run in front of an end tag an element leaves implied
-(`<li>a⏎</ul>`), give way where the printer owns the boundary after them, and it prints
-that boundary once, at its own indentation (inside a `<pre>`, where the run is content,
-the slice keeps it and the implied end tags are written out after it).
+Put a `format-ignore` comment on the line above a construct to emit that construct verbatim instead of
+formatting it. In TypeScript/JS the comment can also go at the end of a statement's line, where it
+freezes that statement. The frozen construct keeps its original spacing, line breaks and alignment.
+Everything else in the file is formatted normally.
 
 ```svelte
 <script lang="ts">
@@ -54,125 +34,143 @@ the slice keeps it and the implied end tags are written out after it).
 <div    class="a"    data-attr="value" />
 ```
 
-The comment delimiters follow the host language — `//` or `/* … */` in
-TypeScript, `/* … */` in CSS, and `<!-- … -->` in Svelte templates.
+The comment delimiters follow the host language: `//` or `/* … */` in TypeScript, `/* … */` in CSS, and
+`<!-- … -->` in Svelte templates.
+
+"Verbatim" has three limits:
+
+- **Line terminators are folded.** A format run folds every `<CR>` to `<LF>` before it parses, as prettier
+  and the HTML and CSS tokenizers do in the same place. A frozen region in a CRLF file therefore comes out
+  LF-terminated like the rest. The one lone `<CR>` the fold cannot take is refused instead (see
+  [cli.md §Parse errors](./cli.md#parse-errors)).
+- **Whitespace at the trailing edge of a frozen Svelte node belongs to the boundary, not the node.** This is a
+  frozen text's trailing run, or the run in front of an end tag an element leaves implied (`<li>a⏎</ul>`).
+  Where the printer owns the boundary after the node, that run gives way, and the printer prints the boundary
+  once, at its own indentation. Inside a `<pre>` the run is content, so the slice keeps it and the implied end
+  tags are written out after it.
+- **One character can become a character reference.** When the section reorder moves a frozen Svelte template
+  text to the very end of the file (a `<script>` or `<svelte:options>` followed it, and no `<style>` follows
+  the template), a trailing non-breaking space, U+FEFF, form feed or similar would be lost. Svelte's parser
+  trims those from the end of a file but renders them anywhere else. So that one character is written as a
+  reference (`&#xA0;`), which renders the same. Nothing else inside the region moves.
 
 ### Placement
 
-Where the comment sits decides what it freezes. In TypeScript/JS and CSS —
-where a comment is trivia attached to a line — the rule is line-based:
+To freeze a construct, put the directive alone on the line above it.
 
-- **On its own line** (the only thing on its line, whitespace aside): the
-  directive freezes the construct that follows it.
-- **Trailing a statement** (TypeScript/JS): the directive freezes the statement
+In TypeScript/JS and CSS, where a comment is trivia attached to a line, the line a directive sits on decides
+what it freezes:
+
+- **On its own line** (the only thing on its line, whitespace aside): it freezes the construct that follows.
+- **Trailing a statement** (TypeScript/JS): it freezes the statement
   ([On trailing directives](#on-trailing-directives)).
-- **Anywhere else it is inert.** A directive sharing its line with anything
-  else — trailing a rule's `}`, a list member, a separator, an opening `{` or `(`
-  (`function f() { // format-ignore`, `f( /* format-ignore */`; a CSS block's `{` is
-  the carve-out below), or a declaration head
-  (`type A = // format-ignore`), or glued directly before a value
-  (`let v: /* format-ignore */ {…}`) — is an ordinary comment: the surrounding
-  code formats normally, and the formatter keeps the comment on that line rather than
-  moving it onto one of its own, where it would freeze on the next pass.
+- **Anywhere else it is inert**, an ordinary comment, and the surrounding code formats normally. That is a
+  directive sharing its line with anything else:
+  - after a rule's `}`, a list member or a separator;
+  - after an opening `{` or `(` (`function f() { // format-ignore`, `f( /* format-ignore */`), except a
+    [CSS block's `{`](#css-placement);
+  - after a declaration head (`type A = // format-ignore`);
+  - glued directly before a value (`let v: /* format-ignore */ {…}`).
 
-In a statement list, a `;` that ends no statement prints nothing, so it is not something else on the
-line, and one between a directive and the statement below it changes nothing
+The formatter keeps an inert directive on its line, since moving it onto one of its own would freeze something
+on the next pass. A directive that freezes what follows it stays alone on its line: a comment written ahead of it
+never glues onto it, even where only a comma stood between them (`b⏎/* t */,⏎// format-ignore⏎c` prints `b,⏎/* t */⏎// format-ignore⏎c`).
+
+A Svelte template has [its own rule](#svelte-template-placement), since there a directive is a node.
+
+**Where a line starts.** A Svelte `<script>` or `<style>` body is its own document to this rule, as it is to
+prettier, which formats the body as its own text. The tag ahead of it on the physical line does not count, so
+a directive glued to the tag (`<script>// format-ignore`) opens a line and freezes the statement below it, at
+the top level and nested in markup alike. At the start of a file, spaces or tabs before a directive leave it
+alone on its line. A leading byte-order mark counts as text ahead of it, so in a file that begins
+`\uFEFF// prettier-ignore` the directive is inert (prettier honors it).
+
+#### Semicolons and placement
+
+These rules are for TypeScript and JS.
+
+**A `;` that ends no statement** prints nothing in a statement list, so it is not something else on the line.
+One between a directive and the statement below it changes nothing
 ([typescript/syntax/asi/prettier_ignore_guard_semicolon](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon/)).
-A directive that shares its line with only such a `;` is printed on a line of its own and freezes the
-statement that follows, unless it trails the statement above, which is what `fn(a);⏎; // format-ignore`
-does. A `//` that already ends that statement's line (`fn(a); // c⏎; // format-ignore`) leaves it
-nothing to trail.
+A directive that shares its line with only such a `;` is printed on a line of its own and freezes the statement
+that follows, unless it trails the statement above, as `fn(a);⏎; // format-ignore` does. A `//` that already ends
+that statement's line (`fn(a); // c⏎; // format-ignore`) leaves it nothing to trail.
 
-A `;` that does end the construct above it, on a line below the directive, changes nothing either: the
-directive freezes the statement after that `;`, below most statements, a header's or label's body or an
-exported declaration
-([typescript/syntax/asi/prettier_ignore_guard_semicolon_body](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon_body/)),
-and in a class body the member after a property's
-([typescript/syntax/asi/prettier_ignore_guard_semicolon_class_property](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon_class_property/)).
+**A `;` that ends the construct above it**, on a line below the directive, changes nothing either. The directive
+freezes what comes after that `;`:
+
+- the next statement, below most statements, a header's or label's body, or an exported declaration
+  ([typescript/syntax/asi/prettier_ignore_guard_semicolon_body](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon_body/));
+- the next member, below a property in a class body
+  ([typescript/syntax/asi/prettier_ignore_guard_semicolon_class_property](../tests/fixtures/typescript/syntax/asi/prettier_ignore_guard_semicolon_class_property/)).
+
 The limits:
 
 - In a semicolon-free style the guard of `;[a, b]` often **ends** the statement above
-  (`fn(a)⏎/* format-ignore */ ;[a, b]`). There it is that statement's own `;`, and a directive on its
-  line stays inert. Give the directive a line of its own.
+  (`fn(a)⏎/* format-ignore */ ;[a, b]`). There it is that statement's own `;`, and a directive on its line stays
+  inert. Give the directive a line of its own.
 - The `;` that ends a type alias, a function or a method with no body, `import a = b`, `export =`,
-  `export as namespace A`, `declare module 'a'` or an index signature takes the directive above it:
-  the construct after it is formatted.
+  `export as namespace A`, `declare module 'a'` or an index signature takes the directive above it: the construct
+  after it is formatted.
 - A class body is not a statement list: a directive on a stray `;`'s line there freezes nothing.
-- A string that only the `;` keeps out of a directive prologue is not frozen, since without the `;` it
-  would become a directive.
+- A string that only the `;` keeps out of a directive prologue is not frozen, since without the `;` it would become
+  a directive.
 
-**CSS carve-out: a directive on a block's opening `{` line.** To prettier a CSS comment inside a
-block is a node of that block, so it honors a `prettier-ignore` written right after the `{`
-(`a { /* prettier-ignore */⏎b:   c;`) on its first pass. The formatter does the same, in either
-spelling: it moves the directive onto its own line ahead of the block's first item and freezes
-that item — a rule's, a nested rule's or an at-rule's block alike — so the first pass already
-prints the own-line form and a second changes nothing
-([css/syntax/comments/prettier_ignore_brace_line](../tests/fixtures/css/syntax/comments/prettier_ignore_brace_line/)).
-A line holding only comments counts as the directive's own line in CSS: a run like
-`/* x */ /* prettier-ignore */` stays on one line, as prettier keeps it, and freezes the
-construct after it, at the top level and in a block body alike
-([css/tokens/comments/same_line_run_in_block](../tests/fixtures/css/tokens/comments/same_line_run_in_block/)).
-Where in the run the directive sits does not matter — the comments after it are notes under
-the same intent, the reading
-[conformance_prettier_ignore.md](./conformance_prettier_ignore.md#format-ignore-directive) catalogs
-for a directive with comments between it and its construct.
-A CSS directive glued before the construct on its line (`/* prettier-ignore */ a > b {…}`, or
-before a declaration or at-rule in a block body) is likewise not the inert glued case of the bullet
-above: there is nothing ahead of it on the line, so it freezes that construct, as prettier does,
-and both formatters move the directive onto a line of its own, so a second pass changes nothing
-([css/syntax/comments/prettier_ignore_glued](../tests/fixtures/css/syntax/comments/prettier_ignore_glued/)).
-A frozen CSS declaration keeps its `;` as written: the gap ahead of it, a `;` on a line of its own,
-and no `;` at all behind the last declaration of a block
-([css/syntax/comments/prettier_ignore_semicolon](../tests/fixtures/css/syntax/comments/prettier_ignore_semicolon/)).
-A CSS directive trailing a declaration's `;` or a rule's `}` stays inert, as the bullet above
-says, though prettier freezes the declaration or rule after it: here a construct precedes the
-directive on its line, and freezing the one below would point the opposite way to a directive
-trailing a TypeScript statement
+#### CSS placement
+
+CSS follows the line rule, with these differences:
+
+- **A directive right after a block's opening `{` freezes the block's first item.** To prettier a comment inside a
+  block is a node of that block, so it honors a `prettier-ignore` there (`a { /* prettier-ignore */⏎b:   c;`) on its
+  first pass. tsv does the same, in either spelling, for a rule's, a nested rule's or an at-rule's block. It moves
+  the directive onto its own line ahead of the item, so a second pass changes nothing
+  ([css/syntax/comments/prettier_ignore_brace_line](../tests/fixtures/css/syntax/comments/prettier_ignore_brace_line/)).
+- **A line holding only comments counts as the directive's own line.** A run like `/* x */ /* prettier-ignore */`
+  stays on one line, as prettier keeps it, and freezes the construct after it, at the top level and in a block body
+  alike
+  ([css/tokens/comments/same_line_run_in_block](../tests/fixtures/css/tokens/comments/same_line_run_in_block/)).
+  Where in the run the directive sits does not matter: the comments after it are notes under the same intent, the
+  reading [conformance_prettier_ignore.md](./conformance_prettier_ignore.md#format-ignore-directive) catalogs for a
+  directive with comments between it and its construct.
+- **A directive glued before a construct, with nothing ahead of it on the line, freezes that construct**
+  (`/* prettier-ignore */ a > b {…}`, or before a declaration or at-rule in a block body), as in prettier. Both
+  formatters move the directive onto a line of its own, so a second pass changes nothing
+  ([css/syntax/comments/prettier_ignore_glued](../tests/fixtures/css/syntax/comments/prettier_ignore_glued/)).
+- **A frozen declaration keeps its `;` as written**: the gap ahead of it, a `;` on a line of its own, and no `;` at
+  all behind the last declaration of a block
+  ([css/syntax/comments/prettier_ignore_semicolon](../tests/fixtures/css/syntax/comments/prettier_ignore_semicolon/)).
+
+A directive trailing a declaration's `;` or a rule's `}` stays inert, though prettier freezes the declaration or rule
+after it. A construct precedes that directive on its line, and freezing the one below would point the opposite way to
+a directive trailing a TypeScript statement
 ([conformance_prettier_ignore.md](./conformance_prettier_ignore.md#format-ignore-directive)).
 
-A Svelte `<script>` or `<style>` body is its own document to this rule, as it is to
-prettier, which formats the body as its own text: the tag ahead of it on the physical line
-does not count, so a directive glued to the tag (`<script>// format-ignore`) opens a line
-and freezes the statement below it, at the top level and nested in markup alike. Likewise
-only spaces or tabs between a directive and the start of a file leave it alone on its
-line — a leading byte-order mark still counts as text ahead of it, so in a file that begins
-`\uFEFF// prettier-ignore` the directive is inert (prettier honors it).
+#### Svelte template placement
 
-The formatter keeps a directive that freezes what follows it alone on its line: a comment written ahead of it
-never glues onto it, even where only a comma stood between them
-(`b⏎/* t */,⏎// format-ignore⏎c` prints `b,⏎/* t */⏎// format-ignore⏎c`).
+In a Svelte template a `<!-- format-ignore -->` is a *node*, not trivia attached to a line, so the line rule doesn't
+apply. It freezes the next sibling node wherever it was authored. A whitespace-only run between the two is skipped,
+and a text after the directive is the node it freezes.
 
-In a **Svelte template**, a `<!-- format-ignore -->` is a *node*, not
-line-attached trivia, so the line test doesn't apply: a directive comment node
-freezes the next sibling node wherever it was authored, and the formatter puts
-the directive on its own line wherever the author left whitespace to reshape —
-so the output normally reads as the own-line form.
+**The output normally has the directive on its own line.** The formatter puts it there wherever the author left
+whitespace to reshape.
 
-⚠️ It stops at a **glued** boundary. A directive written with no whitespace at
-all between it and the node it freezes stays welded to it, on both sides: there
-is no whitespace there to re-spell, so breaking would inject a rendered space
-the source does not have. An authored gap is kept for the same reason — inline
-it survives as the one space it renders as. The gap in front of a frozen node is
+⚠️ **A glued directive stays glued.** With no whitespace at all between the directive and the node it freezes, breaking
+the line would inject a rendered space the source does not have. So the two stay welded, on both sides. An authored gap
+is kept for the same reason: inline, it survives as the one space it renders as. The gap in front of a frozen node is
 the author's: printed once, never invented, never eaten.
 
-A frozen template node whose bytes span lines is content that renders over
-several lines, so the element or block holding it lays out over several lines
-too: its content moves to its own indented line, as it would around any other
-multi-line content, while the frozen bytes print exactly as written.
+**A frozen node that spans lines makes its parent span lines.** The element or block holding it moves its content to its
+own indented line, as it would around any other multi-line content. The frozen bytes print exactly as written.
 
-Inside a `<pre>` — directly, or nested in any element, component, special element or block
-there — a directive freezes the next node the same way, but no whitespace around the node
-moves: the whitespace there is rendered text, printed exactly as written with or without a
-freeze, so the directive stays wherever the author put it. As everywhere, a whitespace-only run
-between the directive and the node is skipped, and a text after it is the node it freezes.
+**Inside a `<pre>`** (directly, or nested in any element, component, special element or block there) a directive freezes
+the next node the same way, but no whitespace around the node moves. The whitespace there is rendered text, printed as
+written with or without a freeze, so the directive stays wherever the author put it.
 
-A template directive directly above a `<script>` or `<style>` freezes that section alone,
-wherever the canonical section order prints it: the section below keeps its source text, and
-the next section is formatted as usual, whichever order the sections were written in. Above
-`<svelte:options>` a directive freezes nothing — the options tag is always normalized — and it
-does not reach past it to the section that follows.
+**Above a `<script>` or `<style>`**, a directive freezes that section alone, wherever the canonical section order prints
+it. The section keeps its source text, and the next section is formatted as usual, whichever order they were written in.
 
-To freeze any construct, put the directive alone on the line above it.
+**Above `<svelte:options>`** a directive freezes nothing, since the options tag is always normalized. It does not reach
+past the tag to the section that follows.
 
 ### On trailing directives
 

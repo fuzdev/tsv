@@ -12,33 +12,50 @@ the fixtures that define them are [tests/fixtures_imports/](../tests/fixtures_im
 
 ## Surfaces
 
-- **Rust**: `tsv_ts::parse_imports(source) -> Result<Imports, Error>`, the unset goal, and
-  `tsv_ts::parse_imports_with(source, ImportsOptions)`, exact under `ImportsOptions::goal`; `tsv_svelte::parse_imports(source)`
-  for a component. Each parses into the thread's parked stores, parked back after the call
-  while they hold at most 1 MiB (the crate docs' §Memory; the bindings' warm per-thread
-  stores reach the same walk through the hidden `__private::parse_imports_into`). `Imports` holds
-  `records: Vec<ImportRecord>`, in source order, and `has_module_syntax`. An `ImportRecord` is
-  `Copy`: spans into the source (`Span` — `tsv_lang`'s, re-exported by every language crate, the
-  type `Error::span` returns too — UTF-8 byte offsets, `span.text(source)` the slice),
-  never a copy of its text; `specifier_value(source)` decodes the specifier when asked,
-  borrowing from the source when there is nothing to decode — `None` only for a record with no
-  specifier, and a panic, as `span.text(source)` panics, when `source` is not the text the
-  record came from. The error is the parse's
-  `tsv_lang::Error`, as `parse_to_json` returns it. `tsv_ts::strip_and_parse_imports(source)` (and
-  `strip_and_parse_imports_with`) is the type strip and `parse_imports` from one parse and one
-  walk — Rust only, no binding exposes it ([strip.md §Surfaces](./strip.md#surfaces)).
-- **npm**: `parse_imports_typescript(source, options?)` and `parse_imports_svelte(source,
-  options?)` in `@fuzdev/tsv-wasm` and the native `@fuzdev/tsv` — the `imports` cargo feature
-  of `tsv_wasm` and `tsv_napi`, in each crate's default set, which the format-only and
-  parse-only wasm packages build without. Each returns a result instead of throwing for what it
-  finds in the source, as every facade export does: `{ok: true, hasModuleSyntax, records}` or
-  `{ok: false, error}`, the error `parse_<lang>` returns. The TypeScript bag takes `sourceType`
-  as a strip's does and `dialect` as a format's does; the Svelte bag takes neither (a `<script>`
-  is always a module, in the language its `lang` names). Argument misuse
-  throws a `TypeError`, as on every export
-  ([crates/tsv_wasm/CLAUDE.md §The npm Facade](../crates/tsv_wasm/CLAUDE.md#the-npm-facade-options--typed-returns)).
-- **CLI**: none. `tsv_debug imports <file>` prints one file's records, as a binding returns
-  them, for triage.
+### npm
+
+`parse_imports_typescript(source, options?)` and `parse_imports_svelte(source, options?)` are in
+`@fuzdev/tsv-wasm` and the native `@fuzdev/tsv`. The format-only and parse-only wasm packages don't have
+them. (They are the `imports` cargo feature of `tsv_wasm` and `tsv_napi`, in each crate's default set,
+which those two packages build without.)
+
+Each returns a result instead of throwing for what it finds in the source, as every facade export does:
+`{ok: true, hasModuleSyntax, records}` or `{ok: false, error}`, where the error is the one `parse_<lang>`
+returns. Argument misuse throws a `TypeError`, as on every export
+([crates/tsv_wasm/CLAUDE.md §The npm Facade](../crates/tsv_wasm/CLAUDE.md#the-npm-facade-options--typed-returns)).
+
+The TypeScript `options` take `sourceType` as a strip's do and `dialect` as a format's do. The Svelte
+`options` take neither: a `<script>` is always a module, in the language its `lang` names.
+
+### Rust
+
+- `tsv_ts::parse_imports(source) -> Result<Imports, Error>` names no goal, so the
+  source is read as a module, retried as a script if that fails ([§The parse goal](#the-parse-goal)).
+- `tsv_ts::parse_imports_with(source, ImportsOptions)` is exact under `ImportsOptions::goal`.
+- `tsv_svelte::parse_imports(source)` reads a component.
+
+`Imports` holds `records: Vec<ImportRecord>`, in source order, and `has_module_syntax`. The error is the
+parse's `tsv_lang::Error`, as `parse_to_json` returns it.
+
+**An `ImportRecord` is `Copy`**: it holds spans into the source, never a copy of its text. A `Span` is a
+range of UTF-8 byte offsets, and `span.text(source)` is the slice. It is `tsv_lang`'s type, re-exported by
+every language crate, and the one `Error::span` returns too.
+
+**`specifier_value(source)` decodes the specifier when asked**, borrowing from the source when there is
+nothing to decode. It is `None` only for a record with no specifier. It panics, as `span.text(source)`
+does, when `source` is not the text the record came from.
+
+**With the type strip.** `tsv_ts::strip_and_parse_imports(source)` (and `strip_and_parse_imports_with`) is
+the type strip and `parse_imports` from one parse and one walk. It is Rust only: no binding exposes it
+([strip.md §Surfaces](./strip.md#surfaces)).
+
+**Memory.** Each of these parses into the thread's parked stores. The stores are parked back after the
+call while they hold at most 1 MiB (the crate docs' §Memory). The bindings' warm per-thread stores reach
+the same walk through the hidden `__private::parse_imports_into`.
+
+### CLI
+
+None. For triage, `tsv_debug imports <file>` prints one file's records as a binding returns them.
 
 ## The record
 

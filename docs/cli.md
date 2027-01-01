@@ -28,123 +28,152 @@ The CLI uses [argh](https://crates.io/crates/argh) for declarative arg parsing:
 
 ## Binary Structure
 
-- **`tsv` (production)**: Pure Rust, no external tool dependencies
-  - Crates: `tsv_cli`
-  - Commands: `parse`, `format`, `strip` (plus the top-level `--version` switch)
-- **`tsv` npm bin, native (`@fuzdev/tsv`)**: the production `tsv` binary
-  itself, shipped inside each `@fuzdev/tsv-<triple>` platform package and
-  exec'd by the loader's `crates/tsv_napi/npm/bin.cjs` dispatcher (argv as
-  Node decodes it — a non-UTF-8 argument arrives U+FFFD-spelled,
-  [§Multi-File Formatting](#multi-file-formatting) — and stdio, exit codes,
-  and signals forwarded) — so `npx tsv` on the native package has this CLI's
-  exact contract, real `--jobs` parallelism included. When no binary is reachable the dispatcher falls back to the JS
-  mirror below. The prebuilt binary is **profile-guided**: built from the `release`
-  profile, trained on its own target over the author's own code, and rebuilt with that
-  profile — faster, larger, and gated byte-identical in output to a plain `release`
-  build (`scripts/pgo/pgo.ts`; the N-API addon beside it is built the same way).
-- **`tsv` GitHub Release asset**: the same production binary, one per platform
-  package (`tsv-<triple>`, `tsv-win32-x64.exe`), attached to each
-  [GitHub Release](https://github.com/fuzdev/tsv/releases) beside a
-  `SHA512SUMS` (`sha512sum -c`) and the binaries' third-party `NOTICE`, for use
-  without npm (`curl` + `chmod +x`).
-  Pulled back from the npm registry at release time, so it is byte-identical to
-  the binary the platform package ships; every asset carries a build provenance
-  attestation (`gh attestation verify <file> -R fuzdev/tsv`). The checksum file
-  and the attestation are this channel's whole integrity story; it has no
-  signed release log of its own.
-- **`tsv` via `cargo binstall tsv_cli`**: the GitHub Release asset above, chosen by
-  the installing machine's Rust target (`tsv_cli`'s `[package.metadata.binstall]` maps
-  each one the release ships to its asset); the musl asset is left unmapped (it links
-  musl dynamically, and binstall also tries a musl target as a glibc host's fallback,
-  where it could not start), so a musl target, like any target with no asset, builds
-  from source as below, never from a third-party prebuilt.
-- **`tsv` from crates.io (`cargo install --locked tsv_cli`)**: the same source,
-  built on the installing machine. A workspace's `[profile]` tables do not travel
-  with a published crate, so this build takes cargo's default `release` profile
-  rather than the workspace's: no LTO, `panic = "unwind"`, and no profile-guided
-  pass. It runs slower than the prebuilt binary, and a formatter panic in path mode is caught as that file's
-  error (exit 2) where the prebuilt binary aborts. A stack overflow aborts either
-  way ([Recursion Depth](#recursion-depth)).
-- **`tsv` npm bin, WASM (`@fuzdev/tsv-wasm`)**: `crates/tsv_wasm/npm/cli.js`
-  — a hand-written Node mirror of this CLI's contract (subcommands, flags,
-  exit codes, output streams, traversal rules). The help it prints is not a copy: both
-  bins print the hand-written `crates/tsv_cli/help/*.txt` byte for byte, the native one
-  through `include_str!` and `cli.js` from a region generated from the same files
-  (`npm run help:update` rewrites it; a test in `tests/cli_tests`, in `check`, holds it
-  fresh). argh decides whether an argv asks for help (`cli.js`'s `parse_argv` copies argh's rules) (`--help` or `help`,
-  wherever argh's grammar reads one); only the text is tsv's. `--jobs` is real: path mode
-  fans onto `node:worker_threads`, spawning `cli.js` as its own worker. Its two
-  **defaults** are both smaller than the native CLI's:
-  - **When to pool at all.** A pool costs tens of milliseconds to bring up here
-    against the native pool's near-free thread spawn, so with no `--jobs` given
-    the run stays single-threaded until the in-scope file count clears a
-    threshold — measured per engine (lower on N-API than on WASM), with the
-    shipped constants set above each so a pool is only taken where it clearly
-    pays.
-  - **How wide.** Not the native `min(logical, ceil(1.5 × physical))`. That
-    rule assumes an idle machine, and on the WASM engine V8's own wasm tier-up
-    is already using part of one before the first worker exists — so
-    the pool peaks at half the physical cores and *regresses* past it. The
-    N-API mirror has no compiler thread to compete with and peaks at the
-    physical core count.
+`tsv` ships in several forms. Each has the same commands (`parse`, `format` and `strip`, plus the
+top-level `--version` switch), flags and exit codes. The differences are noted under each form.
 
-  An explicit `--jobs N` is held to the native CLI's `4 × logical` ceiling,
-  warned about on stderr when it bites (see
-  [§Multi-File Formatting](#multi-file-formatting)'s parallelism note; `cli.js`
-  restates the native `clamp_worker_count` by hand — same constant, same
-  message, so both surfaces refuse the same numbers). The logical count under
-  that ceiling, and under both default widths, is Rust's `available_parallelism`
-  on either side: the affinity mask capped by the cgroup CPU quota. A JS
-  runtime's `availableParallelism()` can leave the quota out (Node's does where
-  `/proc/self/cgroup` lists a v1 controller first), so `cli.js` reads it itself
-  (`cgroup_cpu_quota`, a transcription of std's) —
-  under a `--cpus` or `CPUQuota=` limit every runtime names the native CLI's
-  ceiling rather than one sized past the quota.
+- **npm, native (`@fuzdev/tsv`)**: each `@fuzdev/tsv-<triple>` platform package holds the production
+  `tsv` binary, and `npx tsv` runs it. The native package therefore has this CLI's exact contract,
+  real `--jobs` parallelism included. Arguments arrive as Node decodes them, so a non-UTF-8 argument
+  arrives with U+FFFD in place of the invalid bytes ([§Paths in output](#paths-in-output)). Where the
+  platform package has no binary, or the binary can't be started, the package falls back to the
+  [JS mirror](#the-js-mirror), with a warning if a binary was there. Where the platform package itself is
+  missing, the run fails with an error that says what to install.
+- **npm, WASM (`@fuzdev/tsv-wasm`)**: the [JS mirror](#the-js-mirror), a Node program with this CLI's
+  contract.
+- **GitHub Release asset**: the same production binary, for use without npm (`curl` + `chmod +x`).
+  Each [GitHub Release](https://github.com/fuzdev/tsv/releases) has one per platform package
+  (`tsv-<triple>`, `tsv-win32-x64.exe`), beside a `SHA512SUMS` (`sha512sum -c`) and the binaries'
+  third-party `NOTICE`. The release pulls each binary back from the npm registry, so an asset is
+  byte-identical to the binary in its platform package. Every asset carries a build provenance
+  attestation (`gh attestation verify <file> -R fuzdev/tsv`). The checksum file and the attestation
+  are this channel's whole integrity story: it has no signed release log of its own.
+- **`cargo binstall tsv_cli`**: the GitHub Release asset for the installing machine's Rust target.
+  A target with no asset builds from source, as `cargo install` does, and never takes a third-party
+  prebuilt. So does a musl target, although the release has a musl asset.
+- **crates.io (`cargo install --locked tsv_cli`)**: the same source, built on the installing machine.
+  This build runs slower than the prebuilt binary. A formatter panic in path mode is also handled
+  differently: this build reports it as that file's error (exit 2), where the prebuilt binary aborts.
+  A stack overflow aborts either way ([Recursion Depth](#recursion-depth)).
 
-  Both also ACCEPT the same values, which takes its own restatement: the flag's
-  value is parsed as a Rust `usize` on one side and by a hand transcription of
-  `usize::from_str` on the other (`usize_from_str`) — ASCII digits, an optional
-  leading `+`, nothing past `usize::MAX`, refused in `ParseIntError`'s own words
-  — and `scripts/test_napi_npm.ts`, the only place both bins exist at once, runs
-  the accept/reject table through both. Repetition needs no restatement:
-  `cli.js` parses argv by a transcription of argh's grammar (`parse_argv`), so a
-  second value for any value-taking flag (`--content`, `--parser`,
-  `--source-type`, `--jobs`) is `duplicate values provided` on both, while
-  repeated SWITCHES stay fine on both (argh counts them).
+### How each form is built
 
-  The bound does a different job here than natively: a JS worker is a whole V8
-  isolate (megabytes resident on either engine, where the native thread's
-  reservation is lazily committed and costs almost nothing), so an unbounded width on a
-  large tree hits the machine's *memory* — ending in an uncatchable OOM SIGKILL
-  — long before the OS refuses a thread, and the file-count clamp bounds nothing
-  on exactly the trees large enough to matter. An explicit width remains the
-  only way to compare the two paths at a given size, which calibrating those
-  defaults needed; every size that calibration uses is far under the ceiling on
-  both.
+The production binary is the `tsv_cli` crate: pure Rust, with no external tool dependencies.
 
-  `--content`, `--stdin`, `--list` and `--jobs 1` are single-threaded on both
-  CLIs — except the native directory walk, which `--list` runs on a few threads and
-  which runs beside `--jobs 1`'s one worker over a single directory root, and except `--jobs 1` in `cli.js` over the N-API engine, a pool of one
-  worker, since a native overflow on the main thread is a `SIGSEGV` no catch
-  survives and only a pool worker carries the reserved stack (§Recursion Depth).
-  The parallel and single-threaded paths report identically (same sorted stdout,
-  summary and exit code), so the split is a cost decision, not a contract one.
+**The prebuilt binary is profile-guided.** It is built from the `release` profile, trained on its own
+target over the author's own code, and rebuilt with that training profile. The result is faster and
+larger than a plain `release` build, and is gated to give byte-identical output to one
+(`scripts/pgo/pgo.ts`). The N-API addon beside it is built the same way.
 
-  One source: `cli.js` imports its engine from `./index.js`, so the copy staged
-  into the native `@fuzdev/tsv` (as the dispatcher's fallback) binds to the
-  N-API engine with no adapter — its workers, having no compiled module to
-  inherit, load that engine themselves, while WASM workers take the main
-  thread's module through the package's `./worker` entry and recompile nothing.
-  Behavioral changes to `format`/`parse`/`strip` in either CLI must be mirrored in the
-  other and in the CLI tests of `scripts/test_npm.ts` (wasm) and
-  `scripts/test_napi_npm.ts` (native) — `strip`'s rows in `scripts/strip_suite.ts`, which both run.
-- **`tsv_debug` (development)**: Uses a Node sidecar for external tools
-  - Reuses `tsv_cli` infrastructure
-  - Commands, by family (the full catalog is `cargo run -p tsv_debug -- --help` and [audits.md](audits.md), not duplicated here; the ones for a formatting question, with their traps, are in the root [CLAUDE.md §Debug Tooling](../CLAUDE.md#debug-tooling)): fixtures (`fixture_init`, `fixtures_validate`, `fixtures_update*`, `fixtures_audit`), oracles (`check`, `compare`, `ast_diff`, `canonical_parse`, `format_prettier`, `test262`, `tsc_conformance` — see [typechecker.md](typechecker.md)), the standing audit family (`comment_audit`, `gap_audit`, `census_audit`, …), the compiler harnesses (`compile_*`, `canonical_compile`, `render_compare`), the type strip (`strip`, its `--stdin` the strip-corpus side), and profiling/metrics (`profile`, `json_profile`, `arena_stats`, `buffer_sizes`, `metrics`, `line_width`, `lex_diff`)
+**A crates.io build takes cargo's default `release` profile**, since a workspace's `[profile]` tables
+do not travel with a published crate. It has no LTO, no profile-guided pass, and `panic = "unwind"`,
+which is why it can catch a formatter panic.
+
+**The native npm package starts at a dispatcher**, `crates/tsv_napi/npm/bin.cjs`. Where Node's
+`process.execve` throws on failure (26.1 and up, not on Windows), the binary replaces the dispatcher's
+process. Elsewhere it runs as a child, and the dispatcher passes on its argv, stdio, and exit code or
+signal death. The fallback is a copy of the JS mirror staged into the package.
+
+**`cargo binstall` finds its asset through `tsv_cli`'s `[package.metadata.binstall]`**, which maps
+each Rust target the release ships to that target's asset. The musl asset is left unmapped on purpose.
+It links musl dynamically, and binstall also tries a musl target as a glibc host's fallback, where the
+asset could not start.
+
+### The JS mirror
+
+`crates/tsv_wasm/npm/cli.js` is a hand-written Node mirror of this CLI's contract: subcommands, flags,
+exit codes, output streams and traversal rules. A behavioral change to `format`, `parse` or `strip` in
+either CLI must be mirrored in the other. It also goes in the CLI tests of `scripts/test_npm.ts` (WASM)
+and `scripts/test_napi_npm.ts` (native). `strip`'s rows are in `scripts/strip_suite.ts`, which both
+run.
+
+**One source serves both engines.** `cli.js` imports its engine from `./index.js`, so the copy staged
+into the native `@fuzdev/tsv` binds to the N-API engine with no adapter. A WASM worker takes the main
+thread's compiled module through the package's `./worker` entry and recompiles nothing. An N-API worker
+has no compiled module to inherit, so it loads the engine itself.
+
+**Help comes from one set of files.** Both bins print the hand-written `crates/tsv_cli/help/*.txt` byte
+for byte. The native one takes them through `include_str!`, and `cli.js` from a region generated from
+the same files. `npm run help:update` rewrites that region, and a test in `tests/cli_tests`, in `check`,
+holds it fresh. argh decides whether an argv asks for help: `--help` or `help`, wherever its grammar
+reads one. `cli.js`'s `parse_argv` copies those rules.
+
+**Both bins parse flags and their values alike.**
+
+- A `--jobs` value is parsed as a Rust `usize` on one side and by a hand transcription of
+  `usize::from_str` on the other (`usize_from_str`). Both take ASCII digits and an optional leading
+  `+`, take nothing past `usize::MAX`, and refuse in `ParseIntError`'s own words.
+  `scripts/test_napi_npm.ts`, the only place both bins exist at once, runs the accept/reject table
+  through both.
+- A repeated flag is handled by argh's grammar, which `parse_argv` transcribes. A second value for any
+  value-taking flag (`--content`, `--parser`, `--source-type`, `--jobs`) is `duplicate values provided`
+  on both. A repeated switch is fine on both, since argh counts them.
+
+#### `--jobs` in the mirror
+
+`--jobs` is real here too: path mode fans onto `node:worker_threads`, spawning `cli.js` as its own
+worker. With no `--jobs` given, two **defaults** are smaller than the native CLI's:
+
+- **When to pool at all.** A pool costs tens of milliseconds to bring up here, where the native pool's
+  thread spawn is nearly free. So the run stays single-threaded until the in-scope file count clears a
+  threshold. The point where a pool breaks even is measured per engine, and is lower on N-API than on
+  WASM. Each shipped threshold sits above it, so a pool is only taken where it clearly pays.
+- **How wide.** The native `min(logical, ceil(1.5 × physical))` assumes an idle machine. On the WASM
+  engine, V8's own wasm tier-up is already using part of the machine before the first worker exists, so
+  the pool peaks at half the physical cores and *regresses* past it. The N-API mirror has no compiler
+  thread to compete with, and peaks at the physical core count.
+
+**An explicit `--jobs N` is held to the native CLI's `4 × logical` ceiling**, with a warning on stderr
+when it bites ([§Parallelism](#parallelism)). `cli.js` restates the native `clamp_worker_count` by hand,
+with the same constant and the same message, so both refuse the same numbers.
+
+The ceiling does a different job here than natively. A JS worker is a whole V8 isolate, with megabytes
+resident on either engine, where the native thread's reservation is lazily committed and costs almost
+nothing. An unbounded width on a large tree therefore runs out of *memory* long before the OS refuses a
+thread, and ends in an OOM SIGKILL that can't be caught. Clamping the width to the file count bounds
+nothing on exactly the trees large enough to matter. An explicit width is still the only way to compare
+the pooled and single-threaded paths at a given size, which calibrating the defaults needed. Every size
+that calibration uses is far under the ceiling on both CLIs.
+
+**The logical count is Rust's `available_parallelism` on both sides**: the affinity mask capped by the
+cgroup CPU quota. It sits under the ceiling and under both default widths. A JS runtime's
+`availableParallelism()` can leave the quota out, as Node's does where `/proc/self/cgroup` lists a v1
+controller first. So `cli.js` reads the quota itself (`cgroup_cpu_quota`, a transcription of std's).
+Under a `--cpus` or `CPUQuota=` limit, every runtime then names the native CLI's ceiling rather than one
+sized past the quota.
+
+**`--content`, `--stdin`, `--list` and `--jobs 1` are single-threaded on both CLIs**, with two
+exceptions:
+
+- The native directory walk. `--list` runs it on a few threads, and with `--jobs 1` over a single
+  directory root it runs beside the one worker.
+- `--jobs 1` in `cli.js` over the N-API engine, which is a pool of one worker. A native overflow on the
+  main thread is a `SIGSEGV` no catch survives, and only a pool worker carries the reserved stack
+  ([§Recursion Depth](#recursion-depth)).
+
+The parallel and single-threaded paths report identically: the same sorted stdout, summary and exit
+code. The split is a cost decision, not a contract one.
+
+### `tsv_debug`
+
+`tsv_debug` is the development binary. It reuses `tsv_cli`'s infrastructure and reaches external tools
+through a Node sidecar. Its full catalog is `cargo run -p tsv_debug -- --help` and
+[audits.md](audits.md). The commands for a formatting question, with their traps, are in the root
+[CLAUDE.md §Debug Tooling](../CLAUDE.md#debug-tooling). By family:
+
+- **fixtures**: `fixture_init`, `fixtures_validate`, `fixtures_update*`, `fixtures_audit`
+- **oracles**: `check`, `compare`, `ast_diff`, `canonical_parse`, `format_prettier`, `test262`,
+  `tsc_conformance` (see [typechecker.md](typechecker.md))
+- **standing audits**: `comment_audit`, `gap_audit`, `census_audit`, …
+- **compiler harnesses**: `compile_*`, `canonical_compile`, `render_compare`
+- **type strip**: `strip`, whose `--stdin` is the strip-corpus side
+- **profiling and metrics**: `profile`, `json_profile`, `arena_stats`, `buffer_sizes`, `metrics`,
+  `line_width`, `lex_diff`
 
 ### External Tools (via the Sidecar)
 
-`tsv_debug` calls these external tools via a sidecar, Node processes running `crates/tsv_debug/sidecar/sidecar.ts` in place (spawned lazily on first use; bulk commands spawn a small pool of sidecar processes — see `crates/tsv_debug/CLAUDE.md`):
+`tsv_debug` calls these external tools via a sidecar: Node processes running
+`crates/tsv_debug/sidecar/sidecar.ts` in place. They are spawned lazily on first use, and bulk commands
+spawn a small pool of them (see `crates/tsv_debug/CLAUDE.md`).
 
 | tool | used by | purpose |
 | --- | --- | --- |
@@ -152,56 +181,51 @@ The CLI uses [argh](https://crates.io/crates/argh) for declarative arg parsing:
 | **svelte** | `canonical_parse`, `ast_diff`, fixture management | parse Svelte code with the official compiler |
 | **acorn** + **@sveltejs/acorn-typescript** | `canonical_parse`, `ast_diff`, fixture management | parse TypeScript code (matches Svelte's TS parser), and a JS path by acorn, then acorn-typescript where acorn refuses it |
 
-Versions are pinned exactly in `crates/tsv_debug/sidecar/package.json`, the source of truth (not repeated here), and the whole tree in its `package-lock.json`; `benches/js/package.json` pins the same versions for the bench harness — keep the two in sync (`npm run pins:audit` gates it).
+`crates/tsv_debug/sidecar/package.json` pins each version exactly and is the source of truth, so the
+versions aren't repeated here. Its `package-lock.json` pins the whole tree. `benches/js/package.json`
+pins the same versions for the bench harness: keep the two in sync (`npm run pins:audit` gates it).
 
 ## Input Handling
 
-All content-processing commands support three input methods (`strip`, TypeScript's alone,
-takes them without `--parser` — [§Stripping types](#stripping-types-tsv-strip)):
+`parse`, `format` and `strip` each take input in one of three ways:
 
-- **File path**: `command <file>` - read as the extension says: `.svelte`, `.css`, `.js` `.mjs` `.cjs` as JS, `.ts` `.mts` `.cts` as TypeScript ([§Multi-File Formatting](#multi-file-formatting)). A command that takes `--parser` beside a file (`parse`, and `tsv_debug`'s own) reads it as that names, whatever the extension: `parse a.js --parser typescript` reads TypeScript, `parse a.ts --parser js` JS. The extension must be one tsv handles (the dispatch has no unknown arm, so a `.md` would otherwise parse as TypeScript); an unsupported one is an argument error (`format <file>`'s message) unless `--parser` is given. A directory is refused by name ahead of either check (`<dir>: is a directory (one file is expected)`): every command resolving a file this way — `tsv_debug`'s too — reads one file, and the read would otherwise fail under a message calling it one
-- **Content**: `command --content <string> --parser <type>` - Requires explicit `--parser svelte|typescript|js|css` (`ts` is an alias of `typescript`)
-- **Stdin**: `command --stdin --parser <type>` - Requires `--parser` as `--content` does
+- **File path**: `command <file>`. The extension says how the file is read: `.svelte`, `.css`, `.js`
+  `.mjs` `.cjs` as JS, and `.ts` `.mts` `.cts` as TypeScript. `format` takes any number of files and
+  directories ([§Multi-File Formatting](#multi-file-formatting)), and refuses `--parser` beside them.
+- **Content**: `command --content <string> --parser <type>`
+- **Stdin**: `command --stdin --parser <type>`
 
-A command takes **one** input: any two of a file path, `--content` and `--stdin` — or all
-three — is a usage error (exit 2), `Error: --content, --stdin and a file path are exclusive;
-give one`, the same sentence on every command and both `tsv` bins. No input wins silently:
-the second one named could only mean the caller lost track of the first. The check comes
-ahead of every other argument check (a missing `--parser`, a `--source-type` value,
-`format`'s path-only `--jobs`/`--list`), and before anything is read, so a refused `--stdin`
-never waits on its writer. `tsv_debug`'s single-input commands resolve through the same
-`InputArgs` and refuse alike.
+`--content` and `--stdin` require `--parser svelte|typescript|js|css` (`ts` is an alias of
+`typescript`). `strip` is the exception: it reads TypeScript alone, so it takes no `--parser`
+([§Stripping types](#stripping-types-tsv-strip)).
 
-`parse`, `format` and `strip` also take `--source-type script|module` — ESTree's own spelling, and
-the value the wire's `Program.sourceType` carries — for TypeScript and JS only: naming one for a
-Svelte or CSS input is an error, as on every JS binding, never a silent drop (the C FFI
-alone accepts its module code `0` on every language, the neutral value of a required
-`u32`, while rejecting the script code there — `tsv_ffi`'s `lib.rs` states the
-carve-out). It selects the parse goal: at `script`, `await` is an ordinary identifier,
-and `import`/`export` declarations, `import.meta` and a top-level `for await` are errors
-(a TypeScript namespace body keeps its `import`/`export`). Unset, `parse` uses `module`, while
-`format` and `strip` use `module` **retried as `script`** if that parse fails (see
-[§Multi-File Formatting](#multi-file-formatting)). It is independent of `--parser`: a module
-or a script is written in either of `typescript` and `js`. For `format` and `strip` the flag applies to
-`--content`/`--stdin` only — a path argument with `--source-type` is a usage error
-(exit 2), since a path's goal is its extension's (and in `format`'s path mode Svelte and
-CSS have no goal at all); `parse` honors `--source-type` on file paths too. The goal does not decide strictness:
-Module code is strict, Script code is strict only once a `"use strict"` directive
-prologue says so (see
-[CLAUDE.md §Strictness](../CLAUDE.md#strictness-module-strict-script-by-directive); the
-goal axis itself is
-[conformance_test262.md §Module Strict, Script by Directive](./conformance_test262.md#design-decision-module-strict-script-by-directive-annex-b-out)).
-Three constructs follow strictness rather than the goal: a `with` statement, a
-leading-zero numeric literal (`010`, `08`) and a legacy string escape (`'\7'`,
-`'\8'`) all parse in a sloppy script and are syntax errors in strict code.
+**The three don't combine.** Any two of a file path, `--content` and `--stdin`, or all three, is a
+usage error (exit 2): `Error: --content, --stdin and a file path are exclusive; give one`. Naming a
+second could only mean the caller lost track of the first, so no input wins silently. The sentence is
+the same on every command and both `tsv` bins. This check comes ahead of every other argument check (a
+missing `--parser`, a `--source-type` value, `format`'s path-only `--jobs`/`--list`), and before
+anything is read, so a refused `--stdin` never waits on its writer.
+
+**`parse` reads one file**, and can be told how:
+
+- **With `--parser`**, the file is read as that names, whatever its extension.
+  `parse a.js --parser typescript` reads TypeScript, and `parse a.ts --parser js` reads JS.
+- **Without it**, the extension must be one tsv handles. An unsupported one is an argument error, in
+  the words `format <file>` uses. Without this check a `.md` would parse as TypeScript, since the
+  dispatch behind a path has no unknown arm.
+- **A directory** is refused by name, ahead of either case:
+  `<dir>: is a directory (one file is expected)`. The read would otherwise fail under a message calling
+  it a file.
+
+`tsv_debug`'s single-input commands resolve through the same `InputArgs` as `parse`, so they read a
+file, and refuse, in the same ways.
 
 ### Languages and dialects
 
 A **language** is `svelte`, `typescript` or `css`: each has a parser and printer of its own.
-`typescript` covers TypeScript and JS, and the **dialect** says which of the two a source is read
-as, where they give one text different meanings: `f(a<b, c>(d))` is two comparisons in JS and one
-generic call in TypeScript. The dialect is no check that a source is JS: type annotations are
-still accepted.
+`typescript` covers TypeScript and JS. The **dialect** says which of the two a source is read as, where
+they give one text different meanings: `f(a<b, c>(d))` is two comparisons in JS and one generic call in
+TypeScript. The dialect is no check that a source is JS: type annotations are still accepted.
 
 - The CLIs spell the two as one value, `--parser svelte|typescript|js|css`. `js` is the
   `typescript` language in its JS dialect, and `typescript` the same in its TypeScript one.
@@ -209,56 +233,88 @@ still accepted.
   `dialect` (`'js'` or `'ts'`, TypeScript where it isn't given) on `typescript`'s.
 - A Svelte document's own `lang` names its scripts' dialect.
 
-`strip` takes no `--parser`, since it reads TypeScript: a JS source has no types to strip. In
-`tsv_debug`, `compare`, `format_prettier`, `canonical_parse` and `ast_diff` take `--parser js`.
-The first two read the oracle's side with Prettier's `babel` parser, which rejects a type
-annotation. The other two use acorn, and where it rejects the source acorn-typescript, which reads
-all of it as TypeScript: on a source holding both an annotation and a text the dialects read apart,
+`strip` takes no `--parser`, since it reads TypeScript: a JS source has no types to strip.
+
+In `tsv_debug`, `compare`, `format_prettier`, `canonical_parse` and `ast_diff` take `--parser js`. The
+first two read the oracle's side with Prettier's `babel` parser, which rejects a type annotation. The
+other two use acorn, and acorn-typescript where acorn rejects the source. acorn-typescript reads all of
+it as TypeScript, so on a source holding both an annotation and a text the dialects read apart,
 `ast_diff` can report a difference that is the oracle's own. `fixture_init` refuses `js`, since no
 fixture input is JS.
 
 ### `--source-type` is a grammar input, not a style setting
 
-tsv is non-configurable by design — "no config files, CLI flags, or runtime options"
-([CLAUDE.md §Configuration](../CLAUDE.md#configuration)) — and `--source-type` is no
-exception, because the contract governs **style**. What this flag
-selects is which grammar symbol the parse starts from: ecma262 gives `ParseScript` and
-`ParseModule` as two separate entry points over the same text, and a source that is a
-script is not a module with a setting flipped. The flag shapes only the parse the
-formatter runs; no `--source-type` value changes how anything is printed. The same axis appears on the bindings as the
-`sourceType` option (`tsv_wasm`, `@fuzdev/tsv`) and as the C-ABI source-type code
-(`tsv_ffi`). JS or TypeScript is a grammar input for the same reason: `--parser js` here, the
-`dialect` option and the C-ABI dialect code on the bindings. There is no style knob on any of them either.
+`parse`, `format` and `strip` take `--source-type script|module`, which selects the parse goal for
+TypeScript and JS. The values are ESTree's own spelling, the ones the wire's `Program.sourceType`
+carries.
 
-`parse` emits the span-only wire by default — `start`/`end` offsets but no per-node `loc`
-(line/column) object, and for Svelte no `name_loc` either — the same wire every binding
-emits; `loc` is derivable from the offsets plus source, so nothing is lost for a consumer
-that has the source. `--locations` adds it, through the Rust `loc` emitter (the one
-product surface that writer has; it mirrors acorn's `locations: true`): the line (1-based)
-and column (0-based, UTF-16 code units) of each object's own `start`/`end`, on every object
-that carries them — CSS's included, which `parseCss` itself leaves bare — under the
-document's line rule (ECMAScript's terminators for TypeScript, LF alone for Svelte and
-everything in it, and for CSS). The JS mirror's `parse` (`npm/cli.js`) prints
-`JSON.stringify` of the tree the packages' `parse_<lang>` decodes from the engine's tape, its
-two values JSON cannot hold (a regex literal's `RegExp`, a BigInt literal's `bigint` — acorn's,
-docs/tape_format.md §The JS values JSON cannot hold) spelled as the wire spells them, `{}` and
-the digits — byte for byte the native wire, `--pretty`'s tab indent included (the package suite holds the
-two bins to it, the deepest tree the parser accepts included); a tree too deep for
-`JSON.stringify`'s recursion on the JS stack is serialized from an explicit stack instead, to
-the same bytes. Its `parse --locations` gets the same `loc` from the packages'
-`{locations: true}` — the tape decoder's loc mode, which builds each `loc` right after `end`
-and each Svelte `name_loc` right after `name`, as the native writer does — so it is the native
-`--locations` wire byte for byte too.
-Orthogonal to `--source-type` (the source type drives the parser, `--locations` the writer), so
-the two compose.
+- **At `script`**, `await` is an ordinary identifier. `import`/`export` declarations, `import.meta` and
+  a top-level `for await` are errors, except that a TypeScript namespace body keeps its
+  `import`/`export`.
+- **Unset**, `parse` uses `module`. `format` and `strip` use `module` too, **retried as `script`** if
+  that parse fails ([§How each file is read](#how-each-file-is-read)).
+- **For a Svelte or CSS input** it is an error, as on every JS binding, never a silent drop. The C FFI
+  alone accepts its module code `0` on every language, as the neutral value of a required `u32`, and
+  rejects the script code there. `tsv_ffi`'s `lib.rs` states that carve-out.
+- **Beside a path**, `parse` honors it. In `format` and `strip` it is a usage error (exit 2), since
+  there a path's goal is its extension's, and Svelte and CSS files have no goal at all.
+- **It is independent of `--parser`**: a module or a script is written in either of `typescript` and
+  `js`.
 
-Implemented in `tsv_cli/src/cli/input.rs`
+**The goal does not decide strictness.** Module code is strict, and Script code is strict only once a
+`"use strict"` directive prologue says so. Three constructs follow strictness rather than the goal: a
+`with` statement, a leading-zero numeric literal (`010`, `08`) and a legacy string escape (`'\7'`,
+`'\8'`). All three parse in a sloppy script and are syntax errors in strict code. See
+[CLAUDE.md §Strictness](../CLAUDE.md#strictness-module-strict-script-by-directive) for strictness, and
+[conformance_test262.md §Module Strict, Script by Directive](./conformance_test262.md#design-decision-module-strict-script-by-directive-annex-b-out)
+for the goal axis itself.
+
+**The flag is no exception to tsv's being non-configurable** ("no config files, CLI flags, or runtime
+options", [CLAUDE.md §Configuration](../CLAUDE.md#configuration)), because that contract governs
+**style**. The flag selects which grammar symbol the parse starts from. ecma262 gives `ParseScript` and
+`ParseModule` as two separate entry points over the same text, so a script is not a module with a
+setting flipped. No `--source-type` value changes how anything is printed.
+
+The bindings have the same axis as the `sourceType` option (`tsv_wasm`, `@fuzdev/tsv`) and the C-ABI
+source-type code (`tsv_ffi`). JS or TypeScript is a grammar input for the same reason: `--parser js`
+here, and the `dialect` option or the C-ABI dialect code on the bindings. None of them has a style knob
+either.
+
+### `tsv parse` output
+
+`parse` prints the AST as JSON. By default this is the span-only wire every binding emits: each node has
+`start`/`end` offsets but no `loc` (line/column) object, and Svelte's has no `name_loc` either. `loc` is
+derivable from the offsets plus the source, so a consumer that has the source loses nothing.
+
+**`--locations` adds `loc`**, as acorn's `locations: true` does:
+
+- It holds the line (1-based) and column (0-based, UTF-16 code units) of the object's own `start`/`end`.
+- It is on every object that carries those offsets. That includes CSS's, which `parseCss` itself leaves
+  bare.
+- Lines follow the document's line rule: ECMAScript's terminators for TypeScript, and LF alone for CSS
+  and for Svelte and everything in it.
+- It composes with `--source-type`, which drives the parser where `--locations` drives the writer.
+
+**`--pretty`** indents the JSON with tabs.
+
+The JS mirror prints the same bytes as the native CLI, with and without either flag. The package suite
+holds the two bins to it, on the deepest tree the parser accepts too. The two produce the JSON
+differently:
+
+- **Native**: the Rust writer emits it directly. Its `loc` emitter is used by no other product surface.
+- **Mirror** (`npm/cli.js`): `JSON.stringify` of the tree the packages' `parse_<lang>` decodes from the
+  engine's tape. The tree holds two values JSON cannot, acorn's own: a regex literal's `RegExp` and a
+  BigInt literal's `bigint` (docs/tape_format.md §The JS values JSON cannot hold). They are spelled as
+  the wire spells them, `{}` and the digits. A tree too deep for `JSON.stringify`'s recursion on the JS
+  stack is serialized from an explicit stack instead. For `--locations`, the packages'
+  `{locations: true}` builds each `loc` right after `end` and each Svelte `name_loc` right after `name`,
+  as the native writer does.
+
+Implemented in `tsv_cli/src/cli/input.rs` (the input) and `tsv_cli/src/cli/commands/parse.rs`.
 
 ### Parse errors
 
-A source that does not parse is reported as the message, a located line, and a caret — after
-`Parse error: ` from `parse` and from `format --content`/`--stdin`, and after `error: <path>: `
-from a path-mode `format`:
+A source that does not parse is reported as a message, a located line and a caret:
 
 ```
 Parse error: Expected identifier or destructuring pattern, found '='
@@ -266,75 +322,88 @@ Parse error: Expected identifier or destructuring pattern, found '='
           ^ here
 ```
 
-The `line:col` header is the error's point in the **wire's coordinates** — the `loc` a node
-at the error would carry, under the same definition as `--locations` (above): the line
-(1-based) under the document's line rule, and the column counted in UTF-16 code units,
-printed 1-based. A
-leading byte-order mark is counted on line 1 for TypeScript and elided for Svelte and CSS, as
-their wires do. `format` reports the point in the file's own coordinates: its parse reads the
-CR-folded text (see [CLAUDE.md §Line Terminators](../CLAUDE.md#line-terminators-parse-preserves-format-folds)),
-and the error is mapped back onto the file's own bytes before it prints, so for the same error
-it prints exactly what `parse` does. The same *error* is not guaranteed: with no
-`--source-type` named, a TypeScript `format` retries a failed module parse as a script
-([§Multi-File Formatting](#multi-file-formatting)) and can report the script attempt's error
-where a module-only `parse` reports the module's — at one goal the two agree. The excerpt is a
-display line, bounded by every ECMAScript terminator whatever the language, since a raw CR,
-U+2028 or U+2029 printed mid-line garbles the text the caret points into; it never echoes a
-leading byte-order mark, in any language (the header alone carries the wire's reading of one).
-A line reaching more than 120 characters either side of the error's character — minified code, a generated
-bundle — is cut to that window, each cut end marked with a `…`, so an error on a megabyte line
-is not a megabyte; the header still prints the true point.
-The caret is padded by the display width of what the excerpt prints ahead of it (a tab echoed
-as a tab), so it sits under the error's character even where the header's UTF-16 column and
-the screen column differ. The text is `tsv_lang`'s `Error` in its full (`{:#}`) form and is
-the same on both bins and in every package — where the `{kind: 'parse'}` error the facade
-returns (`{kind: 'too_deep'}` for a [depth refusal](#the-depth-limits)) carries it split in two, the first line as `message` (`Error::message`) and the header,
-excerpt and caret lines as `frame` (so `` `${message}\n${frame}` `` is the text), beside a
-`start` / `end` / `loc` span over the same point (`crates/tsv_wasm/npm/api.js`).
+`parse`, `strip` and `format --content`/`--stdin` print it after `Parse error: `. A path-mode `format`
+prints it after `error: <path>: `.
 
-Two errors are not parse errors, and a single input prints them after `Error: ` rather than
-`Parse error: ` (a path-mode `format` names the file either way): a source over the 4 GiB
-size cap the parsers' `u32` offsets index, and a `format` refusal. Neither is a located
-error (`Error::kind` is `TooLarge` / `Refusal`, not `Syntax` / `TooDeep`), which is how the
-native bin tells them from a parse error (`cli::out::exit_with_parse_error`, which prints
-the error's full `{:#}` form); `cli.js` tells them by the facade: the size cap throws,
-and the refusal is a returned error of `kind` `'refused'` where a parse failure's is `'parse'`
-(or `'too_deep'`, which it prints as a parse error too).
+**The header, `line:col`**, is the error's point in the **wire's coordinates**: the `loc` a node there
+would carry under `--locations` (above), except that the column is printed 1-based. The line is counted
+under the document's line rule and the column in UTF-16 code units. A leading byte-order mark counts on
+line 1 for TypeScript and not for Svelte and CSS, as in their wires.
 
-The refusal: a Svelte document holding a lone CR (not part of a CRLF) with comment text after
-it inside a `//` comment between a tag's attributes. Svelte ends that comment at LF alone, so
-the CR is comment text, and the format path's CR fold would end the comment there and print
-the rest of its line as markup. (A CR with only whitespace after it, as in a doubled
-`CR CR LF` ending, ends the comment where the fold does, and formats.) The message names the
-CR's `line:col`; `parse` accepts the same bytes. It is a per-file error (exit 2) like any
-other, and in the packages a returned `{kind: 'refused', message, frame, start, end, loc}`
-error spanning the CR rather than a `kind: 'parse'` one (`tsv_svelte::__private::parse_folded`). A
-document whose own bytes do not parse reports that parse error first, exactly as `parse` does.
+**The excerpt** is a display line. It ends at any ECMAScript terminator whatever the language, since a
+raw CR, U+2028 or U+2029 printed mid-line garbles the text the caret points into. It never echoes a
+leading byte-order mark, in any language. Where the line reaches more than 120 characters either side of
+the error's character, as in minified code or a generated bundle, it is cut to that window and each cut
+end is marked with a `…`. The header still prints the true point.
+
+**The caret** sits under the error's character even where the header's UTF-16 column and the screen
+column differ. It is padded by the display width of what the excerpt prints ahead of it, with a tab
+echoed as a tab.
+
+**`format` and `parse` print the same text for the same error.** `format` parses the CR-folded text
+([CLAUDE.md §Line Terminators](../CLAUDE.md#line-terminators-parse-preserves-format-folds)), and maps the
+error back onto the file's own bytes before printing it. They can still report different *errors*. With
+no `--source-type`, a TypeScript `format` retries a failed module parse as a script
+([§How each file is read](#how-each-file-is-read)) and can report the script attempt's error, where
+`parse` reports the module's. At one goal the two agree.
+
+**In the packages** the text is the same, split in two on the `{kind: 'parse'}` error the facade returns
+(`{kind: 'too_deep'}` for a [depth refusal](#the-depth-limits)). `message` is the first line, and `frame`
+is the header, excerpt and caret lines, so `` `${message}\n${frame}` `` is the whole. A
+`start` / `end` / `loc` span over the same point comes beside them (`crates/tsv_wasm/npm/api.js`). In
+Rust the text is `tsv_lang`'s `Error` in its full (`{:#}`) form, and `Error::message` is the first line.
+
+#### Errors that are not parse errors
+
+Two errors print after `Error: ` rather than `Parse error: ` on a single input. A path-mode `format`
+names the file either way. (`strip`'s own refusal is in [§Stripping types](#stripping-types-tsv-strip).)
+
+- **A source over the 4 GiB size cap**, which is what the parsers' `u32` offsets can index.
+- **A `format` refusal**: a Svelte document with a lone CR (not part of a CRLF) inside a `//` comment
+  between a tag's attributes, where comment text follows the CR. The message names the CR's `line:col`.
+  `parse` accepts the same bytes.
+
+`format` refuses because Svelte ends that comment at LF alone, so the CR is comment text. The format
+path's CR fold would end the comment there and print the rest of its line as markup. A CR with only
+whitespace after it, as in a doubled `CR CR LF` ending, ends the comment where the fold does, and
+formats. A document whose own bytes do not parse reports that parse error first, exactly as `parse`
+does.
+
+A refusal is a per-file error (exit 2) like any other. In the packages it is a returned
+`{kind: 'refused', message, frame, start, end, loc}` error spanning the CR, rather than a
+`kind: 'parse'` one (`tsv_svelte::__private::parse_folded`).
+
+The native bin tells these two from a parse error by `Error::kind`, which is `TooLarge` or `Refusal`
+rather than `Syntax` or `TooDeep` (`cli::out::exit_with_parse_error`). `cli.js` tells them by the facade:
+the size cap throws, and a refusal is a returned error of `kind` `'refused'`.
 
 ### `tsv parse` exit codes
 
-`parse` exits as `grep` does — a verdict on the input, or trouble running:
+`parse` exits as `grep` does: with a verdict on the input, or with trouble running.
 
-- **0** — parsed; the wire is on stdout;
-- **1** — the input does not parse: every error the parse itself returns, which is a syntax
-  error and a depth refusal (`Parse error: …`, above) and a source over the size cap
-  (`Error: …`);
-- **2** — the command could not run: a malformed command line (as for every command), a
-  `--content`/`--stdin` without `--parser`, a `--source-type` naming neither of its
-  values or given for Svelte or CSS, no input, a directory, an unsupported extension, or a file or
-  stdin that cannot be read or is not UTF-8.
+- **0**: parsed; the wire is on stdout.
+- **1**: the input does not parse. This is every error the parse itself returns: a syntax error or a
+  depth refusal (`Parse error: …`, above), and a source over the size cap (`Error: …`).
+- **2**: the command could not run. The causes are:
+  - a malformed command line, as for every command;
+  - no input, or more than one;
+  - a `--content`/`--stdin` without `--parser`;
+  - a `--source-type` naming neither of its values, or given for Svelte or CSS;
+  - a directory, or an unsupported extension;
+  - a file or stdin that cannot be read or is not UTF-8.
 
-`format` and `strip` report the same parse failures as 2, their error code, because each
-spends 1 on a verdict of its own (would change, refused); the usage and read errors are 2
-in all three. A closed stdout changes none of these
-([§Multi-File Formatting](#multi-file-formatting)). The JS mirror (`npm/cli.js`) answers every row alike,
-and has rows of its own where its engine meets a JS limit the native bin does not: a
-trap or stack overflow inside the engine is the input's nesting, a failed parse (1), as the
-native depth refusal is; an output past the JS string ceiling (Node's `ERR_STRING_TOO_LONG`
-decoding the engine's wire, or V8's `Invalid string length`), or `--pretty` / `--locations` on
-a tree the engine parsed but too deep for `JSON.stringify` on the JS stack, is no verdict on
-the input (2) — the native bin writes and re-indents the wire's bytes without reading them
-back, so it never meets either limit.
+`format` and `strip` report the same parse failures as 2, their error code, because each spends 1 on a
+verdict of its own (would change, refused). The usage and read errors are 2 in all three. A closed
+stdout changes none of these ([§Piped output](#piped-output)).
+
+The JS mirror (`npm/cli.js`) answers every row alike, and adds two for limits the native bin does not
+meet:
+
+- **1** for a trap or stack overflow inside the engine. That is the input's nesting, so it is a failed
+  parse, as the native depth refusal is.
+- **2** for an output past the JS string ceiling: Node's `ERR_STRING_TOO_LONG` decoding the engine's
+  wire, or V8's `Invalid string length`. That is no verdict on the input. The native bin writes and
+  re-indents the wire's bytes without reading them back, so it has no such ceiling.
 
 Implemented in `tsv_cli/src/cli/commands/parse.rs`
 
@@ -767,151 +836,575 @@ margin itself is graded by `tests/depth_limit.rs`.
 
 ## Multi-File Formatting
 
-`tsv format` accepts any mix of files and directories:
+`tsv format <paths...>` formats any mix of files and directories. Give it at least one path: `tsv format .`
+formats the current directory, and `tsv format` alone is a usage error.
 
-- **Discovery**: directories recurse over the JS/TS family (`.ts`/`.mts`/`.cts`/`.js`/`.mjs`/`.cjs` — `.jsx`/`.tsx` are out of scope), `.svelte`, and `.css` (compound forms like `.svelte.ts` included), each extension read ASCII-case-insensitively (`A.TS`, `styles.CSS`), as prettier infers a parser from the lowercased name — a walk, a named path, the parser dispatch, the JS/TS language and the `.mjs`/`.mts` goal all read it the same way, on both bins.
+- **Writes are in place**, and only where the output differs, so an already formatted file keeps its
+  mtime. The write is a plain truncate-and-write, as prettier's is, which keeps the inode, its mode and
+  any hard link to it. A process killed or a disk filled mid-write can therefore leave the file
+  truncated. (An atomic temp-file-and-rename would swap the inode and break hard links; not planned.)
+- **The changed paths print to stdout**, sorted. Errors, warnings and the summary line go to stderr.
+- **A file's error stops that file alone.** A read, parse or write error is reported to stderr and the
+  run continues.
+- **`--check`** writes nothing, and lists the files that would change. It is for CI.
+- **`--list`** prints the files in scope, one per line, without formatting them. It shows the set
+  `format` would touch once the ignore files are applied, for debugging those files or scripting over
+  the set. It can't be combined with `--check` or `--jobs`.
+- **There are no per-file options**: the style is fixed
+  ([CLAUDE.md §Configuration](../CLAUDE.md#configuration)). In particular
+  `<svelte:options preserveWhitespace />` is not detected. Whitespace handling is uniform, and only
+  `<pre>`/`<textarea>` content is whitespace-sensitive
+  ([conformance_svelte.md §Template Whitespace](./conformance_svelte.md#template-whitespace-clean_nodes)).
 
-  The **safety nets** `.git`, `node_modules`, `.sl`, `.hg`, `.svn`, `.jj` are always pruned. **A path an argument names is bounded by the ignore files alone.** The safety nets and the build-output heuristic prune what a walk *discovers* — they are tsv's guesses about a tree, and a guess never overrides a path someone typed — so they grade neither a named path nor its ancestors: `tsv format node_modules/pkg`, `dist/sub` or `.cache/x` walks what naming its parent walks there, and below the named root they classify every child as usual. An ignore rule, which the user or their repo wrote, bounds a named path — file or directory — exactly as it bounds the walk that would have reached it, through an ancestor or at the path itself: naming `pkg/dist` doesn't override a `dist/` rule, nor naming `vendor/x.ts` a `vendor/` one, the line prettier, ESLint, oxfmt and deno fmt draw too. Such a path is skipped.
+With `--content` or `--stdin`, `format` prints the formatted source to stdout. `--check` works there too,
+for editor integrations: nothing prints to stdout, and the exit code is the API. `--list` and `--jobs`
+are usage errors there.
 
-  A named **file** a `.formatignore` or `.prettierignore` rule excludes is skipped quietly, as prettier skips it, whether or not a `.gitignore` excludes it too — at the file or an ancestor, and even where that `.gitignore` rule sits above the override rule and bounds the path on its own, the case the directory warning below names both blockers for: those files exist to say what not to format, the rule is the author's verdict on the file however the path is bounded, and a pre-commit hook handing over its staged files names such a file on every commit that touches one (ESLint, which warns there, ships `--no-warn-ignored` for exactly that noise; tsv has no flags to offer).
+### Exit codes
 
-  Every other exclusion prints a stderr **warning** naming the file the excluding rule sits in and how to undo it — a `.gitignore` rule is about version control, so one excluding a named file is a surprise, and a named directory is a scope someone typed. A path only a `.gitignore` excludes gets the lines that re-include it and nothing beside it, for the repo root's own override file (read after every `.gitignore`, so its `!` wins): `!/src/a.gen.ts` for a path the rule matched itself, and for one under an excluded directory that directory re-included, its contents excluded again, and so on one level at a time down to the path (`!/build/`, `/build/*`, `!/build/a.ts`) — every line anchored with a leading `/`, without which a one-segment pattern matches at every depth, and spelling its path literally (each `*`, `?`, `[`, `]`, `\` and trailing space escaped), so a `[slug]` directory names itself rather than a character class. A path holding a control character other than a tab — a line feed, which splits any line; a carriage return at a file name's end, which a line's end drops; or any other, which an ignore file could hold only raw and the warning will not print — gets no lines, and the warning says to narrow the rule instead. The file named is the one the root reads: its `.prettierignore` where it has no `.formatignore`, since a `.formatignore` created beside it would shadow every rule in it.
+- **0**: clean. Warnings do not change it.
+- **1**: with `--check` only, at least one file would change.
+- **2**: an error. This covers a bad argument, a file that could not be read, parsed or written, a
+  directory that could not be read, and an empty scope. It takes precedence over 1.
 
-  For a named directory, the rule named is the shallowest exclusion's — a `.formatignore`/`.prettierignore` rule over a `.gitignore` rule at the same prefix, the `.gitignore` rule where it excludes an ancestor above the override rule's — and the remedy turns on what *else* excludes the path. Only override rules: the rule is the user's own to narrow or negate. A `.gitignore` rule anywhere at or below the named one: narrowing an override rule would leave it standing, and every `!` under an excluded directory is inert, so the warning gives the lines that re-include the path level by level from the shallowest exclusion down, for the repo-root override file — "after that rule" when the named rule is a root override rule (a later line wins there), "which also override" a root override rule below a named `.gitignore` one — while an override rule in a *deeper* file, read after the root's lines, stays the user's to narrow and is named as the second blocker: one warning stating both, not one per rerun — wherever that deeper file was read. No ignore file inside a directory a rule excludes is read for a named path, as the walk that prunes the directory reads none — so nothing in one is warned about, and a rule in one is named, and can exclude the path, only once the directory is re-included and the path named again.
+**An empty scope is an error** (`No files to format`), with one exception. A run whose every argument was
+an excluded **file** exits 0, since that is what a pre-commit hook hands over when only ignored files
+are staged. A run left empty by an excluded **directory** is still the error, so a mis-scoped command
+fails loudly.
 
-  A run whose every argument was an excluded **file** exits 0 rather than failing with `No files to format` — what a pre-commit hook hands over when only ignored files are staged — while a run left empty by an excluded **directory** is still that error, so a mis-scoped command fails loudly.
+`--list` differs: an empty scope is a valid answer there (exit 0, no output). A bad argument or a
+traversal error still exits 2.
 
-  File arguments share one ignore scope, moved from each argument's directory to the next's (popping back to their common ancestor and pushing down), so the ignore files above many named files are read and parsed once rather than once per directory holding one.
+**Bad arguments fail the whole run before anything is written**, and every bad one is reported. A path is
+a bad argument when it is neither a file nor a directory, or is a file whose extension tsv does not
+format. An error below a valid root, such as an unreadable subdirectory, is a **traversal error**: it is
+reported and discovery continues. So is a relative path that cannot be made absolute because the working
+directory was deleted during the run (`cannot resolve a relative path: the working directory is
+unavailable`). Walking it anyway would read none of its ancestors' ignore files.
 
-  A file arg is held to the extension check first — the parser dispatch behind a path has no unknown arm (everything that isn't `.svelte` or `.css` goes to the TypeScript parser), so a named `.json`/`.md`/extensionless file would be parsed as TypeScript: usually a baffling syntax error, and occasionally a *successful* rewrite of a file tsv doesn't support (a top-level-array `.json` reprints as a TS expression statement, semicolon and all, which is no longer valid JSON). Naming one is an **argument** error instead — reported alongside the unresolvable-path errors, failing the run upfront with nothing written, the same line prettier draws with "No parser could be inferred". A **directory** arg is a scope rather than a target, so the check doesn't apply to it: unsupported files inside are filtered out by the walk. A shell glob (`tsv format *`) names such directories as well: a safety-net or heuristic one (`node_modules`, `dist`) it walks, and one an ignore file excludes it skips, with the directory warning.
+### What a directory brings in
 
-  Symlinks inside directories are not followed; pass them explicitly — and a passed one is graded **where it was typed**: a path argument that is itself a symbolic link is bounded by the ignore files at its own path (its parent canonicalized, its name kept, the repo root found from there), as `git check-ignore` and prettier read it, not where it points — a `.gitignore` naming `link.ts` excludes it, a link into a gitignored `build/` is not under `build/`, and a linked directory root is bounded by the rules of the repo it sits in even when it points outside that repo; only the overlap dedup below reads the link's target. And it is graded **as the link it is**, whatever it points at, as git grades it: a directory-only rule (`foo/`) does not match a symlinked directory argument (`git check-ignore foo` says not ignored), the link is walked as a directory once it is in scope, a warning's re-include names it as a file (`!/foo`, since a `!/foo/` reaches no link), and one a rule does exclude counts as an excluded *file* argument — a run naming only such links exits 0.
+A directory is searched recursively for these files:
 
-  Hard links are not detected either: two names for one inode are two files in scope, each read and formatted by its own name — a `--check` lists both, and a format rewrites the inode through whichever name it reaches first and finds the other already formatted, so it reports one name or both (the same bytes either way; under a parallel run the second name can also read the first's write in flight, the exposure any process writing a file while tsv reads it has).
-- **Ignore files (two regimes, keyed on `.git`)**: for each directory root, the **format root** — the scope boundary, derived from the argument, never the cwd — is the **repo root** inside a git tree (a hard stop where the upward walk ends, so nothing above the repo is read and `--check` is reproducible) or the **filesystem root** outside one. The regime is decided **once at the target root**, and any ignored directory is pruned (its whole subtree is skipped).
-  - **Inside a repo**, discovery honors, relative to the repo root:
-    - **`.gitignore`** — hierarchical and repo-rooted exactly like git ([gitignore syntax](https://git-scm.com/docs/gitignore#_pattern_format), matched against `git check-ignore` on case-sensitive filesystems). The few places the matcher differs from git are listed in the `tsv_ignore` crate docs, §Differences from git. This goes beyond Prettier, which reads only one `.gitignore` and one `.prettierignore`, both relative to its own directory (the cwd by default), and ignores nested ones entirely.
-    - **`.formatignore`** — hierarchical (one per directory from the repo root down, deeper wins), applied after `.gitignore` so its `!` can re-include a gitignore'd path (subject to git's parent-directory rule). It and `.prettierignore` (below) are the **override layers**, one file per directory, read after every `.gitignore`.
-    - **`.prettierignore`** — drop-in compat, honored **hierarchically** the same way, read as the override-layer fallback in any directory with no `.formatignore` of its own; a *sibling* `.formatignore` shadows it per-directory (used alone when present, even if that `.formatignore` is present-but-unreadable — a read error can't silently demote tsv's native file to prettier's). Like the hierarchical `.gitignore` above, this goes beyond Prettier's single cwd-relative `.prettierignore` — so a monorepo that runs `prettier` per-package (each package with its own `.prettierignore`) is honored from one repo-root tsv invocation. Because the shadow silently drops the sibling `.prettierignore`'s rules for that directory (Prettier applies *both* files), tsv emits a non-fatal stderr warning wherever a `.formatignore` shadows a `.prettierignore`, pointing at merging the patterns into `.formatignore`. **Compat caveat:** as an override layer a `.prettierignore` `!` can re-include a path `.gitignore` excluded (subject to git's parent-directory rule), whereas Prettier treats `.gitignore` and `.prettierignore` as independent sources OR'd together, where a `.prettierignore` `!` can't rescue a gitignore'd file — tsv's model is the more powerful superset, and the divergence only surfaces for a `.prettierignore` `!` targeting a gitignore'd path (rare). And tsv matches case-sensitively on every filesystem, where prettier's `ignore` matches case-insensitively, so a rule spelled in another case than the path applies in prettier and not in tsv.
-  - **Outside a repo**, `.gitignore` and `.prettierignore` are not read (as git itself does); only `.formatignore` governs, hierarchically from the filesystem root down — so a `~/.formatignore` is global config for loose files. A `.prettierignore` in the **target root** (the directory tsv was pointed at, where prettier would have read it) raises a non-fatal stderr warning — rename it to `.formatignore`, or `git init` — without changing what gets formatted. The warning is bounded to the target root: outside a repo tsv's regime is `.formatignore`-only at every depth, so this is one courtesy heads-up at the entry point (not a per-directory scan), and an ancestor of a subdirectory target has no repo boundary to anchor on.
-  - **Heuristic fallback**: a `.gitignore` in scope is **authoritative** and turns the heuristic off; with no `.gitignore`, the heuristic — hidden directories plus `dist`/`build`/`target` — is the fallback "not source" guess, except that an explicit override-layer `!` re-include overrides it.
-  - **Re-include idiom**: to selectively re-include under a pruned (or otherwise ignored) directory, re-include the directory itself first — `!/dist/` admits the whole directory, then `/dist/*` + `!/dist/keep.ts` narrows it back to just the files you want. The leading `/` anchors each line to the directory of the ignore file holding it; without it a one-segment `!dist/` re-includes a `dist` at every depth. A bare `!dist/keep.ts` (without the directory re-include) is a **no-op** — the heuristic prunes `dist` before descending, mirroring git's parent-directory rule, and a gitignored (or tsv-excluded) `dist/` blocks a later `!dist/keep.ts` the same way.
+- the JS/TS family: `.ts`, `.mts`, `.cts`, `.js`, `.mjs`, `.cjs` (`.jsx` and `.tsx` are out of scope);
+- `.svelte`;
+- `.css`.
 
-    tsv emits a **stderr warning** in either case (non-fatal — no effect on the exit code, stdout, or `--list`/`--check` output), once per pruned directory, saying what pruned it (the heuristic, or the rule and its file), naming the file the re-include was written in, and spelling the lines that reach what the rule named, for that file — anchored and relative to its directory, since a line spelled from the repo root does nothing in a nested file, and outside a repo, where the format root is the filesystem root, in any file: `!/dist/`, `/dist/*`, `!/dist/keep.ts` for `!dist/keep.ts`, with `!/dist/sub/`, `/dist/sub/*` between for a nested `!dist/sub/keep.ts` (every directory down to the target has to be opened, and a `/dist/*` alone would close `dist/sub` again), the last lines being every re-include written under the directory, each the author's own pattern anchored (a `/dist/*` line would silence any it did not re-spell after it) — so a glob (`!dist/*.ts`) keeps its glob, and a rule reaching below the directory (`!dist/**/keep.ts`) opens it with `/dist/**` + `!/dist/**/` in place of `/dist/*`, git's idiom for every directory and no file. An override layer is read after every `.gitignore` and a later line wins within a file, so the lines override the excluding rule wherever it sits, except an override rule in a file *deeper* than the re-include's, which is read after it and which the warning says to narrow or negate instead — beside the lines that pass a `.gitignore` rule standing behind it, which narrowing alone would leave in force.
-  - **Subdirectory invocation**: because the boundary is found by walking up, the repo-root rules apply even from a subdirectory, and a subdirectory named directly is bounded by the same ignore rules as when it is reached via an ancestor — only the safety nets and the heuristic, which grade no named path, can tell the two apart. But a tree that *contains* repos (a non-repo directory with `.git` subdirectories below it) does not honor the inner repos' `.gitignore`s — run tsv per repo.
-  - **Unreadable ignore files**: a `.gitignore`/`.formatignore`/`.prettierignore` that is present but can't be read (invalid UTF-8 — read strictly, as in the invalid-UTF-8 bullet below — or a permission error) is **not** silently treated as absent: tsv emits a non-fatal stderr warning and drops that file's rules (so an unreadable `.gitignore` also leaves the build-output heuristic *on* for its subtree). A file that genuinely isn't there, or is deleted between the directory listing and the read, stays silent. This is also a `--check` reproducibility hazard — surfacing it is the point. *Present* means a regular file, reached through a symlink when the name is one; a directory of that name is not an ignore file and stays silent — the same rule in a walked directory and a preloaded ancestor. The one exception is `.gitignore`, which git never reads through a symbolic link in a working tree (gitignore(5)): a symlinked `.gitignore` is not applied — so the build-output heuristic stays on for its subtree, as for an unreadable one — and warns, by the same rule in both walks. `.formatignore` and `.prettierignore` keep reading through links, as prettier does.
-  - **`--check` reproducibility** assumes the ignore files are **committed**: a local/uncommitted `.formatignore` or `.prettierignore` (or git's unread `.git/info/exclude` / `core.excludesFile`) makes a clean CI checkout disagree.
-  - **Shared by construction**: the matcher is the `tsv_ignore` crate's `IgnoreStack`; the per-directory prune/descend policy (heuristic, safety nets, the shadow warning) is the `tsv_discover` crate's verdict. The WASM CLI, the native npm package, and editors call into the same two crates, so every surface agrees rather than hand-mirroring the logic. See `cli/discover.rs`.
-- **Piped output — a closed consumer is not a failure.** `tsv format . | head`
-  fills the 64 KiB pipe buffer on any tree whose changed-path report exceeds
-  it, so `head` has exited by the time the rest is written. **Both bins stop
-  writing and finish the run on their own terms**: the exit code still reports
-  the work (0 clean, 1 `--check` would-change, 2 errors) and the stderr summary
-  still prints when stderr is not the closed fd, so `tsv format . | head` stays
-  informative. The rule covers **both fds** — `2>&1 | head` closes the same
-  pipe for both, and a stdout-only rule would just move the failure one line
-  down, onto the summary.
+Compound forms like `.svelte.ts` are included. An extension is read ASCII-case-insensitively (`A.TS`,
+`styles.CSS`), as prettier infers a parser from the lowercased name. A walk, a named path and every choice
+made from an extension read it the same way, on both bins.
 
-  Why not the two alternatives, since this is a shipped exit-code contract:
-  **141** (what a tool killed by `SIGPIPE` reports) and **restoring `SIGPIPE`
-  to `SIG_DFL`** both replace the 0/1/2 verdict with "the reader left", and for
-  `--check` the exit code *is* the API. Exiting 0 is also the honest answer for
-  `format`, whose stdout is a *report* of files already rewritten rather than
-  the product: a reader that left does not un-format them. And only this answer
-  is one both bins can give identically — Node ignores `SIGPIPE` too, so
-  `cli.js` could never die by the signal, only fake a code where the native
-  side died by one. Any **other** write error still aborts loudly on both: a
-  report truncated by a full disk, with nothing said about it, is worse than a
-  crash.
+A walk then skips, in every directory it reaches:
 
-  The mechanism differs because the two runtimes fail differently. Native: Rust
-  sets `SIGPIPE` to `SIG_IGN` at startup, so the write returns `EPIPE` and
-  `println!`/`eprintln!` panic on it — every byte therefore goes through
-  `cli/out.rs` (`write_stdout` / `write_stderr`, and the `out_line!` / `err_line!`
-  macros over them), which absorbs `BrokenPipe`, waits out `WouldBlock` (a backoff
-  capped at a millisecond, partial writes honored), and panics on anything else.
-  `WouldBlock` is reachable because the fd's blocking-ness belongs to the open
-  file description a child shares with its parent: a Node parent that opens its
-  own piped `process.stdout` after spawning `tsv` asynchronously (a task runner
-  logging beside it) flips that description to non-blocking under the running
-  child — libuv resets fds 0–2 to blocking at the spawn itself, so the
-  `@fuzdev/tsv` loader, waiting in `spawnSync`, never does. `parse` rides the same
-  writer, so a closed reader there does not report `1`, its parse-error code.
+- **The safety nets**, always: `.git`, `node_modules`, `.sl`, `.hg`, `.svn`, `.jj`.
+- **What an [ignore file](#ignore-files) excludes.** An excluded directory is pruned with its whole
+  subtree.
+- **What looks like build output, where no `.gitignore` is in scope**: hidden directories, and
+  directories named `dist`, `build` or `target`. A `.gitignore` in any directory from the repo root down to
+  the one being searched is **authoritative** and turns this heuristic off, even if the file is empty. An explicit
+  `!` re-include in a `.formatignore` or `.prettierignore` overrides the heuristic for that directory.
+- **Symbolic links.** Name one explicitly to format what it points at.
 
-  `cli.js` writes both fds **synchronously** (an async `process.stdout.write`
-  before `process.exit` truncates), which is only safe while the fd stays blocking
-  — and it takes that away from itself: spawning the worker pool pipes the
-  workers' stdio through the parent, which flips fd 1 to non-blocking. Its
-  `write_fd` therefore loops over `writeSync`, honors partial writes, sleeps 1 ms
-  and retries on `EAGAIN`, goes quiet on `EPIPE`, and on any other error prints
-  `failed printing to stdout: …` and exits with the shipped native binary's abort
-  status (134) — never a verdict code, since an uncaught throw's 1 reads as
-  `--check`'s would-change. The two bins reach `EAGAIN` by different roads —
-  `cli.js` flips its own fd, the native CLI inherits a flipped one — and answer it
-  alike.
+Hard links are not detected. Two names for one inode are two files in scope, each read and formatted by
+its own name, so `--check` lists both. A format rewrites the inode through whichever name it reaches
+first and finds the other already formatted, so it reports one name or both, with the same bytes either
+way. In a parallel run the second name can also read the first's write in flight, as it could any other
+process's write.
 
-  **The read side takes the same rule**: a parent that opens its own piped
-  `process.stdin` flips fd 0 the same way, and `--stdin` on either bin
-  (`Input::from_stdin`, `cli.js`'s `read_fd_to_end`) waits out `EAGAIN` there too
-  rather than reporting a slow writer as a read error the moment the pipe is
-  momentarily empty.
+### Paths you name
 
-  A consumer that is merely **slow** gets every line on both bins: `EPIPE`
-  ends the output, `EAGAIN` is waited out, and any other write error is a
-  failure. Pinned by `tests/cli_tests/` (`*_closed_pipe_*`, `*_slow_pipe_*`,
-  `*_non_blocking_stdout_*`) and `scripts/test_npm.ts`'s twin rows.
-- **A non-UTF-8 file NAME**: the native walk joins each entry's raw bytes, so a file or directory whose name is not UTF-8 is discovered, formatted, and listed by its own bytes on unix (the changed-path report and `--list` print paths as bytes there, `cli::out::path_bytes`; elsewhere the U+FFFD spelling is all there is). A stderr diagnostic spells such a name with U+FFFD on every platform (`cli::out::path_text`), deliberately: a diagnostic is prose for a reader and a script reads stdout, and a byte-faithful stderr would put raw non-UTF-8 into the one channel every consumer reads as text.
+**A named file must have an extension tsv formats.** Naming a `.json`, a `.md` or an extensionless file is
+a bad argument, the line prettier draws with "No parser could be inferred". This check comes before the
+ignore files. Without it the file would be parsed as TypeScript, which is usually a baffling syntax error
+and occasionally a *successful* rewrite of a file tsv doesn't support: a top-level-array `.json` reprints
+as a TS expression statement, semicolon and all, which is no longer valid JSON. A **directory** is a scope
+rather than a target, so the check doesn't apply to it, and the walk filters out the unsupported files
+inside.
 
-  Two limits: such a name reaches the matcher in its lossy spelling, so a `?` or class counts one U+FFFD where git counts each byte (the multibyte edge in the `tsv_ignore` crate docs, §Differences from git, by which git parity holds for ASCII names only), and a non-UTF-8 path given as an *argument* is refused at the argv boundary (`Invalid utf8: …`, exit 2 — argh reads `&str`), so it is reachable only through a directory.
+**Beyond that, only the ignore files bound a named path.** The safety nets and the build-output heuristic
+prune what a walk *discovers*. They are tsv's guesses about a tree, and a guess never overrides a path
+someone typed. They grade neither a named path nor its ancestors, so `tsv format node_modules/pkg`,
+`dist/sub` or `.cache/x` walks the directory. Below it they classify every child as usual.
 
-  That argv refusal — any argument, not only a path — is the binary's when it is run directly. Node decodes argv into strings, an invalid byte becoming U+FFFD, before any JS runs, and exposes it only as those strings, so `cli.js` and the `@fuzdev/tsv` dispatcher (which hands the binary Node's decoded argv) never see the bytes: a path argument names no file (exit 2, the read or argument error of whichever command), and a `--content` value is processed as substituted (exit 0 when it still parses or formats). A deliberate, permanent split, as for walked names below.
+**A path an ignore file excludes is skipped, even when you name it.** The user or their repo wrote that
+rule. It bounds a named file or directory exactly as it bounds the walk that would have reached it,
+through an ancestor or at the path itself. Naming `pkg/dist` doesn't override a `dist/` rule, nor naming
+`vendor/x.ts` a `vendor/` one. prettier, ESLint, oxfmt and deno fmt draw the same line.
 
-  `cli.js` sees such a name only as Node spells it, lossily, on every route, so it reports the file as unreadable rather than formatting it — a deliberate, permanent split: Node hands the bytes back only as `Buffer`s (`readdir`'s `encoding: 'buffer'`), which would have to travel as a second path type through the walk, the ignore-file reads, the sort, the canonical-path dedup (`realpathSync` resolves a `Buffer` path through its lossy spelling and fails), the worker handoff and the report, for a name no published repo holds.
-- **A path holding a control character or a double quote is printed C-quoted, as git prints one.** One rule for every path either bin prints — the `--list` and changed-path lines on stdout, the per-file `error:` lines, the traversal errors, the ignore-file warnings and the warning naming an excluded argument, a bad path argument, `parse`'s read failure — stated once in `tsv_discover::quote_path` (the warnings are built there already; the native CLI routes its own paths through `cli::out::path_bytes` / `path_text`, and `cli.js` restates the rule by hand, as it does `clamp_worker_count`): a path prints verbatim unless it holds a control character (U+0000–U+001F, U+007F) or a double quote, in which case the whole path is wrapped in double quotes and C-escaped the way `git ls-files` prints such a name under `core.quotePath=false` — `\a` `\b` `\t` `\n` `\v` `\f` `\r` `\"` `\\` by name, any other control character as three octal digits (`"r\033s.ts"`), every other byte as itself (a character outside ASCII prints raw even inside the quotes, as git prints it, and so does a non-UTF-8 byte on a unix stdout listing; a stderr diagnostic spells that byte as U+FFFD, above). A backslash escapes inside a quoted path but does not trigger the quoting on its own — every Windows path holds one — so a quoted path unquotes exactly as git's does while a plain `src\a.ts` prints as it is. Two things follow. A diagnostic that names such a path stays one line (raw, a line feed in the name would split the `warning:` line in two and a carriage return garble the terminal). And the stdout listings stay parseable by whatever already reads `git ls-files` or `git status`: a line beginning with `"` is a quoted path, any other line names the file exactly, so a script over `tsv format --list` or the changed-path report can unquote with the routine it uses for git (or treat the leading `"` as the tell that a name needs it).
+The skip is quiet or comes with a warning on stderr:
 
-  The one text that stays literal is a re-include **pattern** a warning offers (`` `!/build/n<TAB>o.ts` ``): it is meant to be pasted into an ignore file, which reads no escapes, so it is spelled as the file must hold it — and a pattern that would hold any control character but a tab is not offered at all, as above (a tab is spelled raw: it renders as the whitespace it is, and the pasted line reads it back as the file holds it). The ignore-file names in prose (`the repo-root .gitignore`) hold nothing to quote.
+- **Quiet: a named file that a `.formatignore` or `.prettierignore` rule excludes**, as in prettier. Those
+  files exist to say what not to format, and a pre-commit hook names such a file on every commit that
+  touches one. (ESLint warns there, and ships `--no-warn-ignored` for exactly that noise; tsv has no flag
+  to offer.) It stays quiet whether or not a `.gitignore` excludes the file too, and whichever rule sits
+  higher.
+- **Warned: everything else.** A `.gitignore` rule is about version control, so one excluding a named file
+  is a surprise, and a named directory is a scope someone typed.
+  [Warnings about excluded paths](#warnings-about-excluded-paths) says what the warning offers.
 
-  Pinned by `tests/cli_tests/` (`test_format_quotes_a_path_holding_a_control_character_wherever_it_prints_it`, `test_argument_errors_quote_a_path_holding_a_control_character`) and `scripts/test_npm.ts`'s twin row; the spellings themselves by `tsv_discover`'s `quote_path_*` tests, taken from git 2.47's own output.
-- **Invalid UTF-8 in a source file**: reading is **strict UTF-8 on both CLIs**
-  — the native one because Rust's `read_to_string` refuses invalid bytes, and
-  `cli.js` because it decodes through `TextDecoder(..., {fatal: true})` rather
-  than `readFileSync(path, 'utf-8')`, which would substitute U+FFFD. The
-  distinction is not cosmetic on the format path: a stray byte inside a string
-  literal still parses after substitution, so a lossy reader would write the
-  repaired text back over the author's file and call it formatted. Both bins
-  instead report `read failed: stream did not contain valid UTF-8`, count the
-  file as an error, and leave every byte in place. The same strict-UTF-8 rule holds
-  for `--stdin` and for `parse`, each with its own message (`Error reading from
-  stdin: …`, `Error reading file <path>: …`).
-- **Source type: module, retried as a script.** Path mode names no source type — a directory can hold Svelte and CSS beside JS/TS, and there is no one grammar to declare for the run — so each JS/TS file is parsed as a **module**, and only if that parse *fails* is it retried as a **script** — on the grammar: a module the depth limit refuses takes no retry, since the limit is no verdict on the grammar and the script grammar could accept the text only by reading `await` as a name (`await <T>a` as `await < T > a`), so the refusal stands ([§Recursion Depth](#recursion-depth)). That is what lets a legacy sloppy script (a `with` statement, a leading-zero literal or escape, `await` as an ordinary name) format from a bare path. The retry runs on the error path only, so nothing the module grammar already accepts is ever reinterpreted, and the printer never reads the goal — no formatted output changes for any module-valid file.
+A shell glob (`tsv format *`) names directories as well. It walks a safety-net or heuristic one
+(`node_modules`, `dist`), and skips one an ignore file excludes, with the directory warning.
 
-  When **both** grammars reject the file, the reported error is the attempt's whose grammar the file was written against, decided in two steps. A script retry that died on a **goal gate** — a top-level `import`/`export`, an `import.meta`, a top-level `for await`, or the operand a module reads after a top-level `await`, the constructs only a module holds — has proved the file a module wherever that construct sits, so the module error is reported: a broken module's script attempt dies there even when its real error comes first (definitions first, `export` at the bottom — position alone would blame the valid `export` line). Otherwise the error that reached **further into the source** is reported, the module's on a tie: a broken *sloppy script*'s module attempt dies early at its first `with`/legacy literal/`await` name — the construct the retry exists to admit — so the script error (the typo) is reported rather than a pointer at a line tsv accepts. prettier's babel parser reaches the same answer by tolerating those strict-mode productions at the module goal (`allowedReasonCodes`). Pinned by `tests/format_fallback_error_attribution.rs`.
+**A named symbolic link is graded where it was typed**, by the ignore files at its own path, as
+`git check-ignore` and prettier read it. Where it points does not matter:
 
-  An explicit `--source-type` is **exact** — `--source-type module` refuses a script-only source rather than retrying — which is why it is a usage error in path mode rather than a per-run override. `parse` has no fallback at either surface: its wire's `Program.sourceType` is a claim about which grammar produced the AST, and one settled goal has to produce it. The same rule reaches every format surface that takes no source type from its caller: the JS CLI's path mode, an editor's `format_typescript(source)`, and the `format_*` exports of all three bindings called with no `sourceType`, and the type strip — `tsv strip` and `strip_typescript` read an unset goal the same way ([strip.md §The parse goal](./strip.md#the-parse-goal)).
+- A `.gitignore` naming `link.ts` excludes the link, and a link into a gitignored `build/` is not under
+  `build/`.
+- A linked directory is bounded by the rules of the repo the link sits in, even when it points outside
+  that repo.
 
-- **Two extensions settle the goal themselves, and skip the retry.** `.mjs` and `.mts` are ES modules whatever any config says — Node loads a `.mjs` as ESM unconditionally, and TypeScript maps both to `ModuleKind.ESNext` with the extension overriding `module` — so a path with one of those names is parsed as a **module with no script retry** (`tsv_ts::Goal::from_extension`). The fallback above exists to reach a *legacy sloppy script*, and a file that is a module by its own name cannot be one; without the narrowing, `tsv format a.mjs` would format a `with` statement that no runtime would load. Nothing else settles a goal: `.js`/`.ts` are ambiguous by design, and `.cjs`/`.cts` are the CommonJS half of that same switch — script *code*, but nothing in tsv's output turns on it, so they keep the fallback with the rest. The narrowing can only ever *reject* a file the fallback would have formatted: the retry runs on a module-parse failure alone, so no module-valid source formats differently. Both `tsv` bins apply it — the native CLI per file in `format_file`, and `crates/tsv_wasm/npm/cli.js` from a hand-restated copy (as with `clamp_worker_count`), pinned on both sides. `parse <file>` reads no extension rule for the goal: with no flag every file parses as a module already, and an explicit `--source-type script` on a `.mts` is honored as the caller's exact claim rather than refused — the precedence prettier draws too (its `__babelSourceType` option beats `getSourceType(filepath)`), and the one parse takes on every surface, since the wire's `sourceType` is what was asked for.
+Only the last part of the path is read this way. A link earlier in it is resolved first, so `link/a.ts` is
+graded where the link's target sits.
 
-- **The extension settles the dialect: JS for `.js`, `.mjs` and `.cjs`, TypeScript for `.ts`, `.mts` and `.cts`.** The two give one text different meanings: `f(a < b, c > (d))` passes two comparisons in JS and is one generic call in TypeScript. So a JS file is read as JS wherever they part (`tsv_ts::Dialect::from_extension`), a `.svelte.js` module and a file with a `@flow` pragma included, by `format` and by `parse <file>`, and both attempts of the script retry read the same dialect. A type argument list in an expression that JS has no reading for (`new A<B>`, `f<T>()`) is an error there. TypeScript that is no JS (a type annotation, an `interface`) is still accepted in a JS file and formatted as TypeScript formats it. `--content` and `--stdin` name no file, so `--parser` says which, as it does for `parse <file>` over the extension ([§Languages and dialects](#languages-and-dialects)); a library caller says it with the `dialect` option (`'js'` or `'ts'`). Both `tsv` bins apply the rule, `crates/tsv_wasm/npm/cli.js` from a hand-restated copy pinned on both sides.
+A named link is also graded **as a link**, whatever it points at, as git grades it. A directory-only rule (`foo/`)
+does not match a symlinked directory (`git check-ignore foo` says not ignored), and the link is walked as a
+directory once it is in scope. One that a rule does exclude counts as an excluded *file*, so a run naming
+only such links exits 0.
 
-  An **editor** calls the binding with a buffer, so the caller has to hand over what the path would have settled: `sourceType: 'module'` for a `.mjs` or `.mts`, and `dialect: 'js'` for a JS document. A call that names neither reads TypeScript with the script fallback.
-- **Fail-fast args, isolated traversal**: path args that don't resolve to a file or directory fail the whole run before anything is written (every bad arg reported); traversal errors below a valid root (e.g. an unreadable subdirectory) report to stderr and discovery continues. A relative path argument, a directory root or a file, that cannot be made absolute — its working directory was deleted out from under the run — is such an error for that argument (`cannot resolve a relative path: the working directory is unavailable`) rather than a walk anchored on no format root, which would read none of its ancestors' ignore files.
-- **No per-file options**: formatting style is fixed (see [CLAUDE.md §Configuration](../CLAUDE.md#configuration)). In particular `<svelte:options preserveWhitespace />` is not detected — whitespace handling is uniform, with only `<pre>`/`<textarea>` content whitespace-sensitive; see [conformance_svelte.md §Template Whitespace](./conformance_svelte.md#template-whitespace-clean_nodes).
-- **Deduplication**: with multiple path args, overlapping spellings of the same file (`src` vs `./src`, absolute vs relative, symlink aliases) dedupe by canonical path, keeping the first spelling in sorted order. Only arguments that can overlap pay for it — a file argument among them, or one directory root an ancestor-or-self of another; a single root or disjoint roots can't produce duplicates, so the per-file canonicalization is skipped.
+**A file reached twice is formatted once.** Overlapping spellings (`src` and `./src`, absolute and
+relative, symlink aliases) dedupe by canonical path, keeping the first spelling in sorted order. Unlike
+the grading above, this reads a link's target.
 
-  Discovery's **warnings and traversal errors** collapse the same way: an ignore-file warning (a shadowed `.prettierignore`, an unreadable ignore file, a `.prettierignore` outside a repo) and a traversal error (an unreadable directory) name their directory by its absolute path, whichever root or argument spelling reached it, so `tsv format . sub` — the repo root walked as `.` and preloaded as `sub`'s ancestor — and `tsv format . ./` each warn once, and `tsv format t ./t` reports an unreadable `t/locked` once.
+Traversal errors and warnings about an ignore file itself (a shadowed `.prettierignore`, an unreadable
+file, a `.prettierignore` outside a repo) collapse the same way. Each names its directory by absolute path,
+whichever argument reached it. So `tsv format . sub` and `tsv format . ./` warn once about a directory, and
+`tsv format t ./t` reports an unreadable `t/locked` once.
 
-  Every canonical path the native walk takes — the dedup key, the working directory, a named path's parent — is read through one `canonicalize` that strips the verbatim prefix Windows' `fs::canonicalize` returns (`\\?\C:\…` → `C:\…`, `\\?\UNC\s\v` → `\\s\v`; a no-op on unix), so a diagnostic naming the format root outside a repo prints `C:\`, and one argument whose parent would not canonicalize (spelled by the lexical fallback) does not read as a different format root from its neighbor that did. Verified against std's own Windows path code rather than on a Windows runner: every fs call re-adds the prefix itself where a path is long enough to need it (`maybe_verbatim`, behind `read_dir`, `metadata`, and the `File::open` under `read_to_string` and `write`), and passes a shorter absolute path to Win32 as spelled — the spelling every walked path, joined from the argument, already takes — so the strip opens no access path the walk did not already use. The one residual is a name only a verbatim path reaches, a trailing dot or space Win32 normalizes away or a reserved device name, which git refuses to check out on Windows and which the walk never reached through the argument's spelling either. Node's `realpathSync` never returns the prefix, so `cli.js` needs no strip.
-- **In-place writes**: files are rewritten only when output differs (no mtime churn), in place — a plain truncate-and-write, as prettier does, which keeps the inode, its mode and any hard link to it, and means a process killed or a disk filled mid-write can leave the file truncated (an atomic temp-file-and-rename would swap the inode and break hard links; not planned). `--content`/`--stdin` keep printing to stdout.
-- **`--check`**: lists files that would change without writing; exits 1 if any would. For CI. Also works with `--content`/`--stdin` (nothing printed to stdout; the exit code is the API) for editor integrations.
-- **`--list`**: prints the discovered in-scope files (one per line, C-quoted by the path-quoting rule above where a name needs it) without formatting — a read-only view of the set `format` would touch, after the ignore files are applied. Path mode only (errors with `--content`/`--stdin`), mutually exclusive with `--check`, and takes no `--jobs` (it spawns no pool, so a width there is refused as it is with `--content`). Unlike the format action, an empty scope is a valid answer (exit 0, no output) rather than the "no supported files" error; traversal errors still exit 2. Useful for debugging ignore-file scoping and for scripting over the set.
-- **Parallelism**: files format concurrently on `std::thread::scope` workers claiming one file at a time from a shared queue — dynamic load balancing with no thread-pool dependency. `--jobs N` overrides the worker count, floored at 1 (`--jobs 0` is a width, not an opt-out — it means `--jobs 1`) and clamped to the file count where that is known up front — explicit file arguments and multiple roots; a single directory root streams (below) and cannot know the count before it walks, so it spawns the full width, and a worker with no file to claim helps the walk or parks; path mode only, an error with `--content`/`--stdin`. Each worker reserves the same stack every other tsv thread runs on (`STACK_SIZE`, `cli/stack.rs`), so the pool is not a route with a depth ceiling of its own — see [§Recursion Depth](#recursion-depth).
+### Ignore files
 
-  **An explicit `--jobs` is held to `4 × logical CPUs`**, warned about on stderr when it bites. Four per core is far past what the workload can use — the *default* lands at or below the logical count (below) — so the ceiling is about blast radius, not throughput: each worker reserves `STACK_SIZE` of address space, and an unbounded count takes task slots until the OS refuses, which on a systemd machine is the login session's whole `TasksMax` and wedges every other process on it.
+Which ignore files count depends on whether the target is in a git repo. tsv decides that once for each
+path you name, from the path itself and never from the cwd.
 
-  **And a `--jobs` the OS still won't give narrows the pool rather than failing the run.** The count is a user-supplied number, so a refused thread is an ordinary outcome of an ordinary argument, and the work is *claimed* rather than partitioned — however many workers exist drain the whole list between them. tsv warns (`warning: only N of M format workers started`) and formats the tree; if not one thread could be started, it says so and formats on the calling thread. Both messages are the JS CLI's, word for word.
+**Inside a repo**, it reads all three, from the repo root down. The repo root is a hard stop: nothing above
+it is read, so `--check` is reproducible.
 
-  The default is **`min(logical CPUs, ceil(1.5 × physical cores))`**, not one worker per logical CPU. This workload barely scales onto SMT siblings — the per-file work is memory-bound — so the rule gives up a little wall time for a larger saving in CPU time and memory; `--jobs` overrides it. The SMT width is read once from `/sys/devices/system/cpu/cpu0/topology/thread_siblings_list`; where that is unavailable (no SMT, or a non-Linux platform) the cap is inert and the default is the logical count, so it can only ever lower the worker count.
-- **Streaming discovery**: a single directory root — the common invocation — feeds the workers *as the walk finds files*, so the directory walk runs beside the first files' parse+format rather than in front of an idle pool. A worker with no file ready walks a directory instead of waiting, so where the walk outlasts the files it is shared too. It is worth having: the walk is a small share of the wall on an application repo and a large one on a repo with a large tree and few files to format. Other argument shapes (explicit files, multiple roots) discover the whole set first, because the canonical-path dedup above is set-wide. The set of files formatted is identical either way, as is the reporting order below — only the order work is handed out differs.
-- **Error isolation**: a per-file read/parse/write error (or panic, caught via `catch_unwind` — effective only in builds with `panic = "unwind"`: the prebuilt binaries use `panic = "abort"`, a `cargo install` build unwinds — [Binary Structure](#binary-structure)) reports to stderr and processing continues.
-- **Deterministic reporting**: changed paths print to stdout in sorted-path order regardless of completion order — component-wise, each component by code point, the order a path's UTF-8 bytes sort in, and the same order on both bins (`cli.js` compares code points rather than UTF-16 units, which would put an astral-plane name ahead of U+E000..U+FFFF) — each spelled by the path-quoting rule above; errors (traversal and per-file) and the summary line go to stderr.
-- **Exit codes**: 0 clean, 1 would-change (`--check` only), 2 errors.
+- **`.gitignore`** is hierarchical and repo-rooted exactly like git
+  ([gitignore syntax](https://git-scm.com/docs/gitignore#_pattern_format), matched against
+  `git check-ignore` on case-sensitive filesystems). The few places the matcher differs from git are
+  listed in the `tsv_ignore` crate docs, §Differences from git.
+- **`.formatignore`** is tsv's own. It is hierarchical too, one per directory, and a deeper one wins. It is
+  applied after every `.gitignore`, so its `!` can re-include a gitignored path (subject to git's
+  parent-directory rule, [below](#re-including-a-path)).
+- **`.prettierignore`** is read for drop-in compatibility, in any directory that has no `.formatignore` of
+  its own. There it works as a `.formatignore` would.
+
+`.formatignore` and `.prettierignore` are the **override layers**: one file per directory, read after every
+`.gitignore`.
+
+**Outside a repo**, only `.formatignore` is read, from the filesystem root down. A `~/.formatignore` is
+therefore global config for loose files. git reads no `.gitignore` there either, and with none in scope
+the build-output heuristic is on. A `.prettierignore` in the **target root**, the directory tsv was pointed
+at, raises a warning where no `.formatignore` sits beside it: rename it to `.formatignore`, or `git init`.
+The warning doesn't change what gets formatted. It is one heads-up at the entry point, so a
+`.prettierignore` in an ancestor or a subdirectory raises none.
+
+**From a subdirectory**, the repo root's rules still apply, because tsv walks up to find them. Naming a
+subdirectory gives the same ignore rules as reaching it from above. Only the safety nets and the
+heuristic, which grade no named path, can tell the two apart.
+
+**A tree that *contains* repos** (a non-repo directory with `.git` subdirectories below it) does not honor
+the inner repos' `.gitignore`s. Run tsv per repo.
+
+**`--check` is reproducible only if the ignore files are committed.** A local, uncommitted `.formatignore`
+or `.prettierignore` makes a clean CI checkout disagree. So do git's `.git/info/exclude` and
+`core.excludesFile`, which tsv does not read.
+
+#### Where this differs from Prettier
+
+- **Nested files count.** Prettier reads one `.gitignore` and one `.prettierignore`, both relative to its
+  own directory (the cwd by default), and ignores nested ones entirely. A monorepo that runs `prettier`
+  per package, each with its own `.prettierignore`, is therefore honored from one tsv run at the repo root.
+- **A `.formatignore` shadows the `.prettierignore` beside it**, where Prettier applies its ignore files
+  together. The `.prettierignore`'s rules are dropped for that directory, so tsv warns wherever this
+  happens and points at merging the patterns into `.formatignore`. The shadow holds even if the
+  `.formatignore` can't be read, so that a read error can't silently demote tsv's native file to
+  prettier's.
+- **A `.prettierignore` `!` can re-include a path `.gitignore` excluded**, subject to git's
+  parent-directory rule. Prettier treats the two files as independent sources OR'd together, so there the
+  `!` can't rescue a gitignored file.
+- **Matching is case-sensitive on every filesystem.** Prettier's `ignore` matches case-insensitively, so a
+  rule spelled in another case than the path applies in prettier and not in tsv.
+
+#### Re-including a path
+
+To format something under a directory that the heuristic or an ignore rule prunes, re-include the directory
+first, in an override layer. `!/dist/` admits the whole directory, and two more lines narrow it to the files
+you want:
+
+```
+!/dist/
+/dist/*
+!/dist/keep.ts
+```
+
+A bare `!dist/keep.ts` does **nothing**, whether the heuristic or an ignore rule prunes `dist`. tsv skips
+the directory before looking inside, which mirrors git's parent-directory rule. The leading `/` anchors a
+line to the directory of the ignore file holding it. Without it, a one-segment `!dist/` re-includes a
+`dist` at every depth. A safety net can't be re-included.
+
+tsv warns on stderr about a re-include like that bare one, once per pruned directory. The warning says what
+pruned the directory, names the file the re-include was written in, and gives the lines to add to that file.
+It has no effect on stdout or the exit code. [Re-include lines](#re-include-lines) says how the lines are
+built.
+
+#### Ignore files that can't be read
+
+A file that is present but unreadable (invalid UTF-8, or a permission error) is **not** silently treated as
+absent. tsv warns on stderr and drops that file's rules. An unreadable `.gitignore` therefore leaves the
+build-output heuristic *on* for its subtree. This is a `--check` reproducibility hazard, and surfacing it
+is the point.
+
+- A file that isn't there, or is deleted between the directory listing and the read, is silent.
+- *Present* means a regular file, or a symlink to one. A directory of that name is not an ignore file and
+  is silent.
+- **A symlinked `.gitignore` is the exception.** git never reads one through a link in a working tree
+  (gitignore(5)), so tsv doesn't apply it either. It warns, and the heuristic stays on, as for an
+  unreadable one. `.formatignore` and `.prettierignore` are read through links, as in prettier.
+
+### Warnings about excluded paths
+
+The warning for an excluded argument names the file the excluding rule sits in and says how to undo it.
+Two cases cover most of them:
+
+- **Only a `.formatignore` or `.prettierignore` rule excludes the path** (a named directory, since a named
+  file is quiet there): narrow or negate that rule.
+- **Only a `.gitignore` rule does**: add the lines the warning gives to the repo root's own override file.
+  That file is read after every `.gitignore`, so its `!` wins. The lines re-include the path and nothing
+  beside it.
+
+The root's override file is its `.formatignore`, existing or new, unless the root has only a
+`.prettierignore`. Then it is that file, since a `.formatignore` created beside it would shadow every rule in
+it.
+
+**Where both kinds of rule exclude a named directory**, one warning states both, so you don't meet them one
+rerun at a time. It names the shallowest rule, and the override rule where both sit at the same level.
+Narrowing an override rule isn't enough while a `.gitignore` rule at or below it still applies, and a `!`
+under an excluded directory does nothing. So the warning gives lines for the root's override file that
+re-include the path level by level, from the shallowest exclusion down. What it says
+about the override rule depends on where that rule is:
+
+- **In the root's override file, and named**: the lines go "after that rule", since a later line wins
+  there.
+- **In the root's override file, below a named `.gitignore` rule**: the lines "also override" it.
+- **In a deeper file**: that file is read after the root's lines, so the rule stays yours to narrow. The warning
+  says to do that as well as add the lines.
+
+No ignore file inside an excluded directory is read for a named path, just as the walk that prunes the
+directory reads none. Nothing in one is warned about. A rule in one can exclude the path only once the
+directory is re-included and the path is named again.
+
+#### Re-include lines
+
+For a path the `.gitignore` rule matched itself, the line is `!/src/a.gen.ts`. For one under an excluded
+directory, the directory is re-included, its contents are excluded again, and so on one level at a time down
+to the path: `!/build/`, `/build/*`, `!/build/a.ts`.
+
+- Every line is anchored with a leading `/`, without which a one-segment pattern matches at every depth.
+- Every line spells its path literally, with each `*`, `?`, `[`, `]`, `\` and trailing space escaped. A
+  `[slug]` directory then names itself rather than a character class.
+- A symlinked directory is named as a file (`!/foo`), since a `!/foo/` reaches no link.
+- A path holding a control character other than a tab gets no lines, and the warning says to narrow the rule
+  instead. A line feed splits any line, a carriage return at a file name's end is dropped with the line's
+  end, and the others could only be held raw, which the warning will not print.
+
+The warning about [a re-include that does nothing](#re-including-a-path) builds its lines the same way, with
+these differences:
+
+- **The lines are for the file the re-include was written in**, relative to its directory. A line spelled
+  from the repo root does nothing in a nested file. Outside a repo, one spelled from the format root, which
+  is the filesystem root there, does nothing in any file.
+- **Every directory down to the target is opened.** `!dist/keep.ts` gets `!/dist/`, `/dist/*`,
+  `!/dist/keep.ts`. A nested `!dist/sub/keep.ts` gets `!/dist/sub/`, `/dist/sub/*` between, since a `/dist/*`
+  alone would close `dist/sub` again.
+- **The last lines are every re-include written under the directory**, since a `/dist/*` line would silence
+  any it did not re-spell after it. Each is the author's own pattern, anchored, so a glob (`!dist/*.ts`)
+  keeps its glob.
+- **A rule reaching below the directory** (`!dist/**/keep.ts`) opens it with `/dist/**` + `!/dist/**/` in
+  place of `/dist/*`, git's idiom for every directory and no file.
+- **Where no line can spell the re-include**, because it holds such a control character, the warning offers
+  `!/dist/` alone, or no line at all where the directory can't be spelled either.
+- **A deeper override rule is the exception.** The lines override the excluding rule wherever it sits, except
+  an override rule in a file deeper than the re-include's, which is read after it. The warning says to
+  narrow or negate that rule instead. Where a `.gitignore` rule stands behind it, the warning gives the
+  lines that pass that one too, since narrowing alone would leave it in force.
+
+### How each file is read
+
+**A JS/TS file is parsed as a module, and retried as a script only if that fails.** Path mode takes no
+`--source-type`: a directory can hold Svelte and CSS beside JS/TS, so no one grammar fits the run. The retry
+is what lets a legacy sloppy script format from a bare path (a `with` statement, a leading-zero literal or
+escape, `await` as an ordinary name). Nothing the module grammar already accepts is ever reinterpreted, so
+no module-valid file's output changes.
+
+- **`.mjs` and `.mts` are modules, with no retry.** They are ES modules whatever any config says: Node loads
+  a `.mjs` as ESM unconditionally, and TypeScript maps both to `ModuleKind.ESNext` with the extension
+  overriding `module`. With a retry, `tsv format a.mjs` would format a `with` statement that no runtime
+  would load.
+- **A module the depth limit refuses takes no retry** ([§Recursion Depth](#recursion-depth)). The limit is no
+  verdict on the grammar, and the script grammar could accept the text only by reading `await` as a name
+  (`await <T>a` as `await < T > a`).
+- **When both grammars reject the file**, the error shown is the one for the grammar the file was written
+  against ([Which error is reported](#which-error-is-reported)).
+
+**The extension settles the dialect**: JS for `.js`, `.mjs` and `.cjs`, and TypeScript for `.ts`, `.mts` and
+`.cts` ([§Languages and dialects](#languages-and-dialects)). `f(a < b, c > (d))` passes two comparisons in
+JS and is one generic call in TypeScript, so a JS file is read as JS wherever the two part. This holds for a
+`.svelte.js` module and a file with a `@flow` pragma, and for both attempts of the script retry. A type
+argument list in an expression that JS has no reading for (`new A<B>`, `f<T>()`) is an error there. TypeScript
+that is no JS (a type annotation, an `interface`) is still accepted in a JS file, and formatted as TypeScript
+formats it.
+
+**A source file must be valid UTF-8.** An invalid one is reported as
+`read failed: stream did not contain valid UTF-8`, counts as an error, and keeps every byte. Substituting
+U+FFFD instead would not be cosmetic: a stray byte inside a string literal still parses after substitution,
+so the repaired text would be written back over the author's file and called formatted. The same rule holds
+for `--stdin` and for `parse`, each with its own message (`Error reading from stdin: …`,
+`Error reading file <path>: …`).
+
+**Calling tsv without a path** leaves the caller to say what the path would have settled. `--content` and
+`--stdin` take `--parser` and `--source-type`. A library caller takes the `dialect` (`'js'` or `'ts'`) and
+`sourceType` options. An **editor** passes `sourceType: 'module'` for a `.mjs` or `.mts`, and `dialect: 'js'`
+for a JS document. A call that names neither reads TypeScript with the script fallback.
+
+**`parse <file>` takes its dialect from the extension too**, unless `--parser` names one, but has no script
+retry. Its wire's `Program.sourceType` is a claim about which grammar produced the AST, so one settled goal
+has to produce it: a module unless `--source-type` says otherwise. An explicit `--source-type script` on a
+`.mts` is honored rather than refused.
+
+### Paths in output
+
+**Order.** Changed paths and `--list` print in sorted-path order, regardless of the order files finish in.
+Paths sort component by component, each component by code point, which is the order a path's UTF-8 bytes sort
+in. Both bins give the same order.
+
+**Quoting.** A path prints verbatim unless it holds a control character (U+0000–U+001F, U+007F) or a double
+quote. Then the whole path is wrapped in double quotes and C-escaped, the way `git ls-files` prints such a
+name under `core.quotePath=false`:
+
+- `\a` `\b` `\t` `\n` `\v` `\f` `\r` `\"` `\\` are escaped by name, and any other control character as three
+  octal digits (`"r\033s.ts"`).
+- Every other byte is itself. A character outside ASCII prints raw even inside the quotes, as git prints it.
+- A backslash does not trigger the quoting on its own, since every Windows path holds one: a plain `src\a.ts`
+  prints as it is.
+
+One rule covers every path either bin prints, on stdout and stderr. A diagnostic that names such a path
+therefore stays one line, where a raw line feed in the name would split the `warning:` line in two and a
+carriage return garble the terminal. The stdout listings stay parseable by whatever already reads
+`git ls-files` or `git status`: a line beginning with `"` is a quoted path, and any other line names the file
+exactly. A script over `tsv format --list` or the changed paths can unquote with the routine it uses for git.
+
+The one text that stays literal is a re-include **pattern** a warning offers (`` `!/build/n<TAB>o.ts` ``). It
+is meant to be pasted into an ignore file, which reads no escapes, so it is spelled as the file must hold it,
+a tab included.
+
+**A non-UTF-8 file NAME.** On unix the native CLI discovers, formats and lists such a file or directory by its
+own bytes, so the changed paths and `--list` print it raw. Elsewhere the U+FFFD spelling is all there is. A
+stderr diagnostic spells the name with U+FFFD on every platform: a diagnostic is prose for a reader, and a
+script reads stdout.
+
+- **The matcher sees the U+FFFD spelling**, so a `?` or a character class counts one U+FFFD where git counts
+  each byte. (This is the multibyte edge in the `tsv_ignore` crate docs, §Differences from git, by which git
+  parity holds for ASCII names only.)
+- **Such a path can't be given as an argument.** The binary refuses any non-UTF-8 argument, a path or not
+  (`Invalid utf8: …`, exit 2), so the file is reachable only through a directory.
+- **Through npm the refusal differs.** Node decodes argv into strings, an invalid byte becoming U+FFFD, before
+  any JS runs, so `cli.js` and the `@fuzdev/tsv` dispatcher never see the bytes. A path argument then names no
+  file (exit 2, the read or argument error of whichever command). A `--content` value is processed as
+  substituted (exit 0 when it still parses or formats).
+- **The JS mirror can't format such a file.** It sees the name only as Node spells it, so it reports the file
+  as unreadable.
+
+Both npm differences are deliberate and permanent.
+
+### Piped output
+
+**A consumer that closes the pipe is not a failure.** `tsv format . | head` fills the 64 KiB pipe buffer on any
+tree whose changed-path report exceeds it, so `head` has exited by the time the rest is written. **Both bins
+stop writing and finish the run on their own terms.** The exit code still reports the work (0 clean, 1
+`--check` would-change, 2 errors), and the stderr summary still prints when stderr is not the closed fd. The
+rule covers **both fds**, since `2>&1 | head` closes the same pipe for both. It covers `parse` too, where a
+closed reader does not report `1`, its parse-error code.
+
+**A slow consumer gets every line**, on both bins. **Any other write error is a failure** and aborts loudly: a
+report truncated by a full disk, with nothing said about it, is worse than a crash.
+
+### Parallelism
+
+Files format concurrently. `--jobs N` sets the number of workers:
+
+- **The default is `min(logical CPUs, ceil(1.5 × physical cores))`**, not one worker per logical CPU. The
+  per-file work is memory-bound and barely scales onto SMT siblings, so the rule gives up a little wall time
+  for a larger saving in CPU time and memory. The JS mirror has
+  [defaults of its own](#--jobs-in-the-mirror).
+- **`--jobs 0` means `--jobs 1`.** It is a width, not an opt-out.
+- **The most is `4 × logical CPUs`**, with a warning on stderr when it bites. That is far past what the
+  workload can use, so the ceiling is about blast radius, not throughput. Each worker reserves `STACK_SIZE` of
+  address space, and an unbounded count takes task slots until the OS refuses. On a systemd machine that is the
+  login session's whole `TasksMax`, which wedges every other process on it.
+- **If the OS refuses a thread, the run narrows instead of failing.** tsv warns
+  (`warning: only N of M format workers started`) and formats the tree with the workers it has. If not one could
+  be started, it says so and formats on the calling thread. Both messages are the JS CLI's, word for word.
+
+`--jobs` applies to paths alone. With `--content`, `--stdin` or `--list` it is an error.
+
+### How path mode works
+
+This section is for contributors.
+
+**Discovery is shared by construction.** The matcher is the `tsv_ignore` crate's `IgnoreStack`. The
+per-directory prune/descend policy (the heuristic, the safety nets, the shadow warning) is the `tsv_discover`
+crate's verdict. The WASM CLI, the native npm package and editors call into the same two crates rather than
+hand-mirroring the logic, so every surface agrees. See `cli/discover.rs`.
+
+**The format root** is the scope boundary the ignore files are read from: the repo root inside a git tree, or
+the filesystem root outside one. File arguments share one ignore scope, which moves from each argument's
+directory to the next's by popping back to their common ancestor and pushing down. The ignore files above many
+named files are then read and parsed once, rather than once per directory holding one.
+
+**Streaming discovery.** A single directory root, the common invocation, feeds the workers *as the walk finds
+files*. The walk runs beside the first files' parse and format rather than in front of an idle pool. A worker
+with no file ready walks a directory instead of waiting, so a walk that outlasts the files is shared too. This
+is worth having because the walk is a small share of the wall on an application repo, and a large one on a repo
+with a large tree and few files to format. Other argument shapes (explicit files, multiple roots) discover the
+whole set first, because the canonical-path dedup is set-wide. The set of files and the reporting order are
+identical either way.
+
+**The pool** is `std::thread::scope` workers claiming one file at a time from a shared queue: dynamic load
+balancing with no thread-pool dependency. Work is *claimed* rather than partitioned, so however many workers
+exist drain the whole list between them.
+
+- The width is clamped to the file count where that is known up front, for explicit files and multiple roots. A
+  streaming root can't know the count before it walks, so it spawns the full width, and a worker with no file to
+  claim helps the walk or parks.
+- Each worker reserves the same stack every other tsv thread runs on (`STACK_SIZE`, `cli/stack.rs`), so the pool
+  has no depth ceiling of its own ([§Recursion Depth](#recursion-depth)).
+- The default's SMT width is read once from `/sys/devices/system/cpu/cpu0/topology/thread_siblings_list`. Where
+  that is unavailable (no SMT, or a non-Linux platform) the cap is inert and the default is the logical count,
+  so it can only ever lower the worker count.
+
+**Panics.** A formatter panic is caught per file by `catch_unwind`, which works only in a build with
+`panic = "unwind"`. A `cargo install` build unwinds, and the prebuilt binaries use `panic = "abort"`
+([Binary Structure](#binary-structure)).
+
+**Deduplication costs only what can overlap.** The per-file canonicalization runs only when a file argument is
+among several, or when one directory root is an ancestor-or-self of another. A single root or disjoint roots
+can't produce duplicates, so they skip it.
+
+**Canonical paths on Windows.** Every canonical path the native walk takes (the dedup key, the working directory,
+a named path's parent) is read through one `canonicalize`, which strips the verbatim prefix Windows'
+`fs::canonicalize` returns: `\\?\C:\…` becomes `C:\…`, and `\\?\UNC\s\v` becomes `\\s\v`. It is a no-op on unix.
+
+- A diagnostic naming the format root outside a repo then prints `C:\`. And an argument whose parent would not
+  canonicalize, spelled by the lexical fallback, does not read as a different format root from a neighbor whose
+  parent did.
+- The strip opens no access path the walk did not already use. This was verified against std's own Windows path
+  code rather than on a Windows runner. Every fs call re-adds the prefix itself where a path is long enough to
+  need it (`maybe_verbatim`, behind `read_dir`, `metadata`, and the `File::open` under `read_to_string` and
+  `write`). It passes a shorter absolute path to Win32 as spelled, which is the spelling every walked path,
+  joined from the argument, already takes.
+- The one residual is a name only a verbatim path reaches: a trailing dot or space Win32 normalizes away, or a
+  reserved device name. git refuses to check those out on Windows, and the walk never reached them through the
+  argument's spelling either.
+- Node's `realpathSync` never returns the prefix, so `cli.js` needs no strip.
+
+**The goal and the dialect from an extension** are `tsv_ts::Goal::from_extension` and
+`tsv_ts::Dialect::from_extension`. The native CLI applies them per file in `format_file`, and
+`crates/tsv_wasm/npm/cli.js` from a hand-restated copy, pinned on both sides.
+
+- `.js` and `.ts` are ambiguous by design, so they settle no goal. `.cjs` and `.cts` are the CommonJS half of
+  the same switch: script *code*, but nothing in tsv's output turns on it, so they keep the fallback with the
+  rest.
+- The `.mjs`/`.mts` narrowing can only ever *reject* a file the fallback would have formatted. The retry runs on
+  a module-parse failure alone, and the printer never reads the goal, so no module-valid source formats
+  differently.
+- An explicit `--source-type` is **exact**: `--source-type module` refuses a script-only source rather than
+  retrying. That is why it is a usage error in path mode rather than a per-run override.
+- For `parse`, an explicit goal beats the extension's, the precedence prettier draws too (its `__babelSourceType`
+  option beats `getSourceType(filepath)`).
+- The fallback reaches every format surface that takes no source type from its caller: the JS CLI's path mode, an
+  editor's `format_typescript(source)`, and the `format_*` exports of all three bindings called with no
+  `sourceType`. The type strip reads an unset goal the same way, in `tsv strip` and `strip_typescript`
+  ([strip.md §The parse goal](./strip.md#the-parse-goal)).
+
+#### Which error is reported
+
+When both the module and the script attempt fail, the reported error is decided in two steps:
+
+1. **A script retry that died on a goal gate proves the file a module, so the module error is reported.** A goal
+   gate is a construct only a module holds: a top-level `import`/`export`, an `import.meta`, a top-level
+   `for await`, or the operand a module reads after a top-level `await`. It counts wherever it sits. In a broken
+   module with definitions first and `export` at the bottom, the script attempt dies at the `export` even though
+   the real error comes earlier, and position alone would blame the valid `export` line.
+2. **Otherwise the error that reached further into the source is reported**, the module's on a tie. A broken
+   *sloppy script*'s module attempt dies early, at its first `with`, legacy literal or `await` name, which is the
+   construct the retry exists to admit. The script error, the real typo, is reported rather than a pointer at a
+   line tsv accepts.
+
+prettier's babel parser reaches the same answer by tolerating those strict-mode productions at the module goal
+(`allowedReasonCodes`). Pinned by `tests/format_fallback_error_attribution.rs`.
+
+#### Strict reads
+
+The native CLI refuses invalid UTF-8 because Rust's `read_to_string` does. `cli.js` decodes through
+`TextDecoder(..., {fatal: true})` rather than `readFileSync(path, 'utf-8')`, which would substitute U+FFFD.
+
+#### How paths are printed
+
+The quoting rule is stated once, in `tsv_discover::quote_path`. The warnings are built in that crate already. The
+native CLI routes its own paths through `cli::out::path_bytes` (stdout) and `path_text` (stderr), and `cli.js`
+restates the rule by hand, as it does `clamp_worker_count`. It applies to the `--list` and changed-path lines on
+stdout, the per-file `error:` lines, the traversal errors, the ignore-file warnings and the warning naming an
+excluded argument, a bad path argument, and `parse`'s read failure. The ignore-file names in prose
+(`the repo-root .gitignore`) hold nothing to quote.
+
+`cli.js` sorts by code point rather than by UTF-16 unit, which would put an astral-plane name ahead of
+U+E000..U+FFFF.
+
+`cli.js` could reach a non-UTF-8 name only as a `Buffer` (`readdir`'s `encoding: 'buffer'`). That would have to
+travel as a second path type through the walk, the ignore-file reads, the sort, the canonical-path dedup
+(`realpathSync` resolves a `Buffer` path through its lossy spelling and fails), the worker handoff and the report,
+for a name no published repo holds.
+
+Pinned by `tests/cli_tests/` (`test_format_quotes_a_path_holding_a_control_character_wherever_it_prints_it`,
+`test_argument_errors_quote_a_path_holding_a_control_character`) and `scripts/test_npm.ts`'s twin row. The
+spellings themselves are pinned by `tsv_discover`'s `quote_path_*` tests, taken from git 2.47's own output.
+
+#### How a closed or slow pipe is handled
+
+**Why the exit code ignores the reader.** Exiting **141** (what a tool killed by `SIGPIPE` reports) and
+**restoring `SIGPIPE` to `SIG_DFL`** both replace the 0/1/2 verdict with "the reader left", and for `--check` the
+exit code *is* the API. Exiting 0 is also the honest answer for `format`, whose stdout is a *report* of files
+already rewritten rather than the product: a reader that left does not un-format them. And only this answer is one
+both bins can give identically. Node ignores `SIGPIPE` too, so `cli.js` could never die by the signal, only fake a
+code where the native side died by one.
+
+**Native.** Rust sets `SIGPIPE` to `SIG_IGN` at startup, so the write returns `EPIPE`, and `println!`/`eprintln!`
+panic on it. Every byte therefore goes through `cli/out.rs` (`write_stdout` / `write_stderr`, and the `out_line!` /
+`err_line!` macros over them), which does three things:
+
+- absorbs `BrokenPipe`;
+- waits out `WouldBlock`, with a backoff capped at a millisecond and partial writes honored;
+- panics on anything else.
+
+`WouldBlock` is reachable because whether an fd blocks belongs to the open file description, which a child shares
+with its parent. A Node parent that opens its own piped `process.stdout` after spawning `tsv` asynchronously, such
+as a task runner logging beside it, flips that description to non-blocking under the running child. The
+`@fuzdev/tsv` dispatcher never does. Either the binary has replaced it, or libuv reset fds 0–2 to blocking at the
+spawn and it is waiting in `spawnSync`.
+
+**`cli.js`** writes both fds **synchronously**, because an async `process.stdout.write` before `process.exit`
+truncates. That is only safe while the fd stays blocking, and `cli.js` takes that away from itself: spawning the
+worker pool pipes the workers' stdio through the parent, which flips fd 1 to non-blocking. Its `write_fd` therefore
+loops over `writeSync` and honors partial writes:
+
+- on `EAGAIN` it sleeps 1 ms and retries;
+- on `EPIPE` it goes quiet;
+- on any other error it prints `failed printing to stdout: …` and exits with the shipped native binary's abort
+  status (134). It never exits with a verdict code, since an uncaught throw's 1 reads as `--check`'s would-change.
+
+**The read side takes the same rule.** A parent that opens its own piped `process.stdin` flips fd 0 the same way.
+`--stdin` on either bin (`Input::from_stdin`, `cli.js`'s `read_fd_to_end`) waits out `EAGAIN` there too, rather than
+reporting a slow writer as a read error the moment the pipe is momentarily empty.
+
+Pinned by `tests/cli_tests/` (`*_closed_pipe_*`, `*_slow_pipe_*`, `*_non_blocking_stdout_*`) and
+`scripts/test_npm.ts`'s twin rows.

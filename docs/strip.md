@@ -10,36 +10,59 @@ and Node's `module.stripTypeScriptTypes` share. The implementation is `tsv_ts::s
 
 ## Surfaces
 
-- **Rust**: `tsv_ts::strip(source) -> Result<Stripped, StripError>`, the unset goal, and
-  `tsv_ts::strip_with(source, StripOptions)`, exact under `StripOptions::goal`; each parses into the thread's parked
-  stores, parked back after the call while they hold at most 1 MiB (the crate docs'
-  §Memory). (The bindings' warm per-thread stores reach the same strip through the hidden
-  `__private::strip_into(source, Option<Goal>, &mut stores)`.) `Stripped.code` is an owned
-  `String`, the source as is when nothing is type-only. `StripError::Parse` carries the
-  `Error`; `StripError::Refused { construct, error }` the refused construct
-  (`StripRefusedConstruct::as_str` is its snake_case wire name) and the refusal as an `Error`
-  of `ErrorKind::Refusal`, its span the refused bytes. Either way `StripError::error` is a
-  `tsv_lang::Error`, so `{:#}` renders it as the CLI prints it, `message()` gives its one
-  line, `span()` its byte span (a `Span`), and `to_report()` splits it — message, frame, span — as the
-  packages return it; `tsv_ts::Error` implements `From<StripError>`, so `?` carries a
-  strip's failure into `tsv_ts::Result`. `tsv_ts::strip_and_parse_imports(source) -> Result<(Stripped, Imports),
-  StripError>` (and `strip_and_parse_imports_with`) is the strip and `parse_imports` from one parse and
-  one walk: over a source the strip accepts, exactly what the two return apart; over one
-  it refuses, the strip's error and no records. Plain `strip` collects no records. Rust
-  only — no binding or CLI flag exposes it.
-- **npm**: `strip_typescript(source, options?)` in `@fuzdev/tsv-wasm` and the native
-  `@fuzdev/tsv` — the `strip` cargo feature of `tsv_wasm` and `tsv_napi`, in each crate's
-  default set, which the format-only and parse-only wasm packages build without. It
-  returns a result instead of throwing for what it finds in the source, as every facade
-  export does: `{ok: true, code}` or `{ok: false, error}` with `error.kind` `'parse'` (the
-  error `parse_typescript` returns for the goal the error belongs to), `'too_deep'` (a
-  source past the depth limits, as a parse returns one) or `'refused'`, a format's refusal's
-  kind (`construct`, a one-line `message` and its `frame`, and the span as `start` / `end` /
-  `loc: {start, end}`). The bag takes `sourceType` as a format's does. Argument misuse throws a
-  `TypeError`, as on every export ([crates/tsv_wasm/CLAUDE.md §The npm Facade](../crates/tsv_wasm/CLAUDE.md#the-npm-facade-options--typed-returns)).
-- **CLI**: `tsv strip <file> | --content <s> | --stdin [--source-type <t>] [--check]`, in the
-  native binary and
-  the JS mirror alike ([cli.md §Stripping types](./cli.md#stripping-types-tsv-strip)).
+### CLI
+
+`tsv strip <file> | --content <s> | --stdin [--source-type <t>] [--check]`, in the native binary and
+the JS mirror alike ([cli.md §Stripping types](./cli.md#stripping-types-tsv-strip)).
+
+### npm
+
+`strip_typescript(source, options?)` is in `@fuzdev/tsv-wasm` and the native `@fuzdev/tsv`. The
+format-only and parse-only wasm packages don't have it. (It is the `strip` cargo feature of `tsv_wasm`
+and `tsv_napi`, in each crate's default set, which those two packages build without.)
+
+`options` takes `sourceType` as a format's does.
+
+It returns a result instead of throwing for what it finds in the source, as every facade export does:
+`{ok: true, code}` or `{ok: false, error}`. `error.kind` is one of:
+
+- `'parse'`: the error `parse_typescript` returns for the goal the error belongs to.
+- `'too_deep'`: a source past the depth limits, as a parse returns one.
+- `'refused'`: TypeScript the strip cannot erase, under the kind a format's refusal has. It carries the
+  `construct`, a one-line `message` and its `frame`, and the span as `start` / `end` /
+  `loc: {start, end}`.
+
+Argument misuse throws a `TypeError`, as on every export
+([crates/tsv_wasm/CLAUDE.md §The npm Facade](../crates/tsv_wasm/CLAUDE.md#the-npm-facade-options--typed-returns)).
+
+### Rust
+
+- `tsv_ts::strip(source) -> Result<Stripped, StripError>` names no goal, so the source
+  is read as a module, retried as a script if that fails ([§The parse goal](#the-parse-goal)).
+- `tsv_ts::strip_with(source, StripOptions)` is exact under `StripOptions::goal`.
+
+`Stripped.code` is an owned `String`, the source as is when nothing is type-only.
+
+**Errors.** `StripError::Parse` carries the `Error`. `StripError::Refused { construct, error }` carries
+the refused construct (`StripRefusedConstruct::as_str` is its snake_case wire name) and the refusal, an
+`Error` of `ErrorKind::Refusal` whose span is the refused bytes. Either way `StripError::error` is a
+`tsv_lang::Error`:
+
+- `{:#}` renders it as the CLI prints it.
+- `message()` gives its one line, and `span()` its byte span (a `Span`).
+- `to_report()` splits it into message, frame and span, as the packages return it.
+
+`tsv_ts::Error` implements `From<StripError>`, so `?` carries a strip's failure into `tsv_ts::Result`.
+
+**With the import records.** `tsv_ts::strip_and_parse_imports(source) -> Result<(Stripped, Imports),
+StripError>` (and `strip_and_parse_imports_with`) gives the strip and `parse_imports` from one parse and
+one walk. Over a source the strip accepts, it returns exactly what the two return apart. Over one it
+refuses, it returns the strip's error and no records. It is Rust only: no binding or CLI flag exposes it.
+Plain `strip` collects no records.
+
+**Memory.** Each of these parses into the thread's parked stores. The stores are parked back after the
+call while they hold at most 1 MiB (the crate docs' §Memory). The bindings' warm per-thread stores reach
+the same strip through the hidden `__private::strip_into(source, Option<Goal>, &mut stores)`.
 
 ## The parse goal
 
@@ -63,31 +86,39 @@ ts-blank-space blanks an overload plain and hands the next statement to the `wit
 
 ## The position invariant
 
-Every surviving character keeps its line and its UTF-16 column, which is what an engine
-reports in a stack trace:
+Every surviving character keeps its line and its UTF-16 column, which is what an engine reports in a
+stack trace.
 
-- a blanked character becomes one space per UTF-16 unit (two for an astral character), so
-  UTF-16 offsets never move and the output is never longer than the input — byte offsets
-  shift only after non-ASCII text inside a blanked range;
-- every ECMAScript line terminator inside a blanked range is kept verbatim — LF, CR (so
-  CRLF), U+2028, U+2029 — as Node keeps them, where ts-blank-space blanks U+2028 / U+2029
-  to a space;
-- a leading byte-order mark and a hashbang are kept, and a type-free source comes back as
-  the same string.
+- **A blanked character becomes one space per UTF-16 unit** (two for an astral character). UTF-16 offsets
+  never move, and the output is never longer than the input. Byte offsets shift only after non-ASCII text
+  inside a blanked range.
+- **Every ECMAScript line terminator inside a blanked range is kept verbatim**: LF, CR (so CRLF), U+2028
+  and U+2029. Node keeps them too, where ts-blank-space blanks U+2028 / U+2029 to a space.
+- **A leading byte-order mark and a hashbang are kept**, and a type-free source comes back as the same
+  string.
 
-The only other bytes the strip writes are single `;`, `(` or `)` substitutions inside a
-blanked range, where pure blanking would let the next line continue the expression: a `;`
-starting a statement or member blanked whole after JS that does not end in one
-(`let x = y⏎type T = 1⏎(z)`), in place of a statement-final `as` / `satisfies`
-(`let x = y as T⏎(z)`), in place of a kept member's first blanked modifier before a computed
-key, a generator's `*` or a key named `in` / `instanceof` (`a = x⏎private in`), in place of
-the first blanked `?` / `!` or `:` of a field named `get`, `set` or `static` with no
-initializer (`get: T⏎foo() {}`), or before a blanked overload signature statement after a
-statement left open;
-a `)` moved to the end of an arrow's blanked return type when a line break precedes the
-`=>`; and a `(` moved to the start of blanked type parameters when a line break precedes
-the parameters' `(`. A line break here is any ECMAScript line terminator. The module doc of
-`crates/tsv_ts/src/strip/mod.rs` lists each case.
+The only other bytes the strip writes are single `;`, `(` or `)` substitutions inside a blanked range.
+Each goes where pure blanking would change the parse. A line break here is any
+ECMAScript line terminator.
+
+A `;` is written:
+
+- at the start of a statement or member blanked whole, after JS that does not end in one
+  (`let x = y⏎type T = 1⏎(z)`);
+- for a statement blanked whole as the lone body of an `if`, a loop, a label or a `with`, always;
+- in place of a statement-final `as` / `satisfies` (`let x = y as T⏎(z)`);
+- in place of a kept member's first blanked modifier, before a computed key, a generator's `*` or a key
+  named `in` / `instanceof` (`a = x⏎private in`);
+- in place of the first blanked `?` / `!` or `:` of a field named `get`, `set` or `static` with no
+  initializer (`get: T⏎foo() {}`);
+- before a blanked overload signature statement, after a statement left open.
+
+A parenthesis is moved:
+
+- a `)` to the end of an arrow's blanked return type, when a line break precedes the `=>`;
+- a `(` to the start of blanked type parameters, when a line break precedes the parameters' `(`.
+
+The module doc of `crates/tsv_ts/src/strip/mod.rs` lists each case.
 
 ## Verdicts
 
