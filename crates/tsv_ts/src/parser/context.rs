@@ -6,7 +6,7 @@ use crate::dialect::Dialect;
 use tsv_lang::DepthLimit;
 use tsv_lang::Error;
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     /// Enter a grouping delimiter — `(…)`, `[…]`, `{…}`, `${…}` — having just
     /// consumed its opener. Pairs with [`Parser::exit_grouping`] on the closer.
     ///
@@ -227,6 +227,7 @@ impl<'a> Parser<'a> {
             had_line_terminator: self.had_line_terminator,
             peek_had_line_terminator: self.peek_had_line_terminator,
             prev_end: self.prev_end,
+            marks: self.marks,
             grouping_depth: self.grouping_depth,
             depth: self.depth,
             spine: self.spine,
@@ -258,6 +259,7 @@ impl<'a> Parser<'a> {
             had_line_terminator,
             peek_had_line_terminator,
             prev_end,
+            marks,
             grouping_depth,
             depth,
             spine,
@@ -289,6 +291,7 @@ impl<'a> Parser<'a> {
         self.had_line_terminator = had_line_terminator;
         self.peek_had_line_terminator = peek_had_line_terminator;
         self.prev_end = prev_end;
+        self.marks = marks;
         self.grouping_depth = grouping_depth;
         self.depth = depth;
         self.spine = spine;

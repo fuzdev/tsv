@@ -26,7 +26,7 @@ const _: () = assert!(
     tsv_lang::store::STORE_CHECK || size_of::<Result<TyRet, Error>>() == 2 * size_of::<usize>()
 );
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     /// Parse a `: Type` annotation when the next token is a `:`, else `None` —
     /// the optional-annotation guard shared by variable declarations, class
     /// properties, and type members. Sites whose missing `:` is an error (e.g.
@@ -358,6 +358,9 @@ impl<'a> Parser<'a> {
                 return self.parse_type_reference();
             }
             self.advance();
+            if matches!(ts_kind, TSKeywordKind::Void) && self.check(&TokenKind::BracketOpen) {
+                self.mark_odd();
+            }
             return Ok(self.push_ty_ret(TSType::Keyword(TSKeywordType::new(ts_kind, span))));
         }
 
@@ -377,6 +380,8 @@ impl<'a> Parser<'a> {
                     let this_name = self.current_ident_name();
                     self.advance(); // past `this`
                     self.advance(); // past `is`
+                    // as an operand or a member it takes a pair, which the kind alone doesn't say
+                    self.mark_odd();
                     let type_node = self.nested(1, Self::parse_type)?.id();
                     let type_end = self.ty(type_node).span().end;
                     let predicate = TSTypePredicate {
@@ -398,6 +403,7 @@ impl<'a> Parser<'a> {
             // `const` keyword in type context (for `as const`)
             // Treated as a type reference with name "const"
             TokenKind::Keyword(KeywordKind::Const) => {
+                self.mark_type_name();
                 let (start, end) = self.current_pos();
                 let name = self.current_ident_name();
                 self.advance();
@@ -514,6 +520,12 @@ impl<'a> Parser<'a> {
     fn parse_type_operator(&mut self, operator: TSTypeOperatorKind) -> Result<TyRet, Error> {
         let start = self.current_pos().0;
         self.advance(); // consume the operator keyword (keyof, unique, readonly)
+        if !matches!(
+            self.current.kind,
+            TokenKind::Identifier | TokenKind::Keyword(_)
+        ) {
+            self.mark_odd();
+        }
 
         // Parse the type being operated on (including array/indexed access suffixes).
         // A type-operator operand is not a full-type position: function/constructor
@@ -922,6 +934,7 @@ impl<'a> Parser<'a> {
     /// head must be a word. Leaving even that to the callers is how `typeof 5` came to
     /// parse as an `Identifier` NAMED `"5"` — a fabricated node acorn rejects outright.
     pub(crate) fn parse_type_entity_name(&mut self) -> Result<TSEntityName, Error> {
+        self.mark_type_name();
         self.parse_entity_name_inner(true)
     }
 
@@ -1091,6 +1104,7 @@ impl<'a> Parser<'a> {
             // one wire level: the `TSParenthesizedType` (the depth limit's count)
             let inner_type = self.nested(1, Self::parse_type)?.id();
             self.expect(&TokenKind::ParenClose)?;
+            self.mark_odd();
             let span = Span::new(start as u32, self.prev_token_end() as u32);
             self.type_shell = span;
 
@@ -1361,6 +1375,7 @@ impl<'a> Parser<'a> {
         // computed-key members (`{ [expr]: V }`) both flow through the general
         // member loop below, where `parse_type_element` handles the `readonly`
         // modifier, index signatures, and arbitrary computed-key expressions.
+        self.mark_odd();
         if self.is_mapped_type_start() {
             return self.parse_mapped_type_body(start);
         }
@@ -1849,10 +1864,12 @@ impl<'a> Parser<'a> {
                     }
 
                     // Use lexer to continue template from }
+                    self.mark_template_brace();
                     let token = self
                         .lexer
                         .continue_template_from_brace(self.current_raw_end())?;
                     self.update_current(token);
+                    self.mark_template_part();
 
                     match *self.current_kind() {
                         TokenKind::TemplateTail => {
@@ -2213,7 +2230,7 @@ fn type_takes_pair(view: AstView<'_>, ty: &TSType, position: TypePairPosition) -
     }
 }
 
-impl Parser<'_> {
+impl<const V: bool> Parser<'_, V> {
     /// Count the pair the printer adds around a bare union or intersection `member` that
     /// binds looser than its neighbours ([`TypePairPosition::Member`]), a level of the
     /// output's nesting.

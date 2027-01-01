@@ -23,7 +23,7 @@ struct TypeSpecifierParts {
     end: usize,
 }
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     /// An **exported** `global` augmentation must carry its body: `export global { }`
     /// and `export declare global { }` are declarations, `export global;` and
     /// `export declare global;` are not.
@@ -1229,6 +1229,9 @@ impl<'a> Parser<'a> {
             }
             self.advance();
 
+            if default_specifier.is_some() && self.check(&TokenKind::BraceClose) {
+                self.pending_odd();
+            }
             while !matches!(self.current_kind(), TokenKind::BraceClose | TokenKind::Eof) {
                 let (spec_start, _) = self.current_pos();
 

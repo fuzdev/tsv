@@ -990,7 +990,7 @@ mod tests {
             crate::__private::IslandHost::default(),
             &mut stores,
             "end of input",
-            |_, _| Ok(()),
+            &|_, _| Ok(()),
         )
         .expect("expression should parse")
         .0;

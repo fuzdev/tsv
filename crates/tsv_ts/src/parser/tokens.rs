@@ -5,7 +5,7 @@ use crate::ast::*;
 use crate::lexer::{KeywordKind, TokenKind};
 use tsv_lang::Error;
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     // Error construction helpers - reduce boilerplate for common error patterns
 
     /// Create an error with custom message at current position
@@ -177,10 +177,12 @@ impl<'a> Parser<'a> {
         match self.current.kind {
             TokenKind::GreaterThan => {
                 // Normal case: single `>`
+                self.mark_type_args_close();
                 self.advance();
                 Ok(())
             }
             TokenKind::RightShift => {
+                self.mark_type_args_close();
                 // `>>` - split into `>` + `>`
                 // Consume first `>` by advancing start position. The split
                 // only narrows the current token — `current.end` and every
@@ -195,6 +197,7 @@ impl<'a> Parser<'a> {
                 Ok(())
             }
             TokenKind::UnsignedRightShift => {
+                self.mark_type_args_close();
                 // `>>>` - split into `>` + `>>`
                 // Consume first `>` by advancing start position; the cached
                 // peek stays valid (see the `>>` arm).
@@ -210,6 +213,7 @@ impl<'a> Parser<'a> {
                 // The remainder might combine with subsequent chars (e.g., `>=` -> `=>`)
                 let new_start = self.current.start as usize + 1;
                 self.prev_end = new_start;
+                self.mark_odd();
                 // Drop comments drained by a discarded peek — the seek below
                 // re-lexes that region, and they'd be collected twice.
                 //
@@ -269,6 +273,7 @@ impl<'a> Parser<'a> {
     pub(super) fn expect_less_than_in_type(&mut self) -> Result<(), Error> {
         match self.current.kind {
             TokenKind::LessThan => {
+                self.mark_type_args_open();
                 self.advance();
                 Ok(())
             }
@@ -280,6 +285,8 @@ impl<'a> Parser<'a> {
                 self.current.start += 1;
                 self.prev_end = self.current.start as usize;
                 self.current.kind = TokenKind::LessThan;
+                // judged as a shift, with a space due on each side
+                self.mark_odd();
                 Ok(())
             }
             _ => Err(Error::unexpected_token(

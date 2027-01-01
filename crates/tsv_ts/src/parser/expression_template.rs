@@ -73,7 +73,7 @@ fn normalize_template_cr(text: &str) -> Option<String> {
     Some(out)
 }
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     /// Build the cooked value for the current template token.
     ///
     /// The lexer reports `decoded == None` both for a segment with no escapes and
@@ -147,6 +147,9 @@ impl<'a> Parser<'a> {
         // `has_newline` asks about the SOURCE bytes — the printer walks
         // `raw_span` — so it stays on `content` under either arm below.
         let has_newline = content.contains('\n');
+        if has_newline || self.current_decoded.is_some() {
+            self.pending_odd();
+        }
 
         let Some(trv) = normalize_template_cr(content) else {
             return Ok(TemplateElement {
@@ -199,8 +202,10 @@ impl<'a> Parser<'a> {
     /// frame and widen it.
     #[inline(never)]
     fn continue_template_after_brace(&mut self, raw_brace_end: usize) -> Result<(), Error> {
+        self.mark_template_brace();
         let next_token = self.lexer.continue_template_from_brace(raw_brace_end)?;
         self.update_current(next_token);
+        self.mark_template_part();
         Ok(())
     }
 
@@ -254,6 +259,8 @@ impl<'a> Parser<'a> {
                 // siblings (`ListFrame`)
                 let mark = self.stores.expr_list_scratch.mark();
                 let mut frame = self.list_frame();
+                let outer = self.template_indent();
+                self.mark_template_text(token, outer);
                 loop {
                     let len = self.stores.expr_list_scratch.len_since(mark);
                     frame.element(self, len);
@@ -291,6 +298,7 @@ impl<'a> Parser<'a> {
                             // More interpolations to come: }content${
                             let token = Span::new(elem_start as u32, elem_end as u32);
                             let element = self.template_element(token, false, tagged)?;
+                            self.mark_template_text(token, outer);
 
                             self.advance();
 
@@ -315,6 +323,7 @@ impl<'a> Parser<'a> {
                     }
                 }
                 frame.close(self);
+                self.mark_template_end(outer);
 
                 self.exit_grouping();
 

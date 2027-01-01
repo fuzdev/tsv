@@ -160,7 +160,27 @@ pub fn parse_folded_into(
     reading: Reading,
     stores: &mut AstStores,
 ) -> Result<Program> {
-    folded.parse_with(|text| parse_or_fallback_into(text, reading, stores))
+    parse_for_format(
+        stores,
+        |stores| stores,
+        |stores| folded.parse_with(|text| parse_or_fallback_into(text, reading, stores)),
+    )
+}
+
+/// Run `parse`, a format's parse into `stores`, whose programs keep the proof of which
+/// statements print as their own source (`parser/verbatim.rs`). `ts` is where `stores` keep
+/// this crate's.
+pub fn parse_for_format<S, T>(
+    stores: &mut S,
+    ts: impl Fn(&mut S) -> &mut AstStores,
+    parse: impl FnOnce(&mut S) -> T,
+) -> T {
+    if tsv_lang::verbatim_probe::proofs() {
+        ts(stores).proving = Some(parser::parse_proving);
+    }
+    let parsed = parse(stores);
+    ts(stores).proving = None;
+    parsed
 }
 
 /// A warm parse's tree as a reading entry point takes it, read through `stores`.
@@ -299,6 +319,9 @@ pub fn parse_embedded(
     host: IslandHost,
     stores: &mut AstStores,
 ) -> Result<Program> {
+    if let Some(parse) = stores.proving {
+        return parse(source, base_offset, host, Goal::Module, stores, true);
+    }
     with_embedding_parser(
         source,
         base_offset,
@@ -378,7 +401,7 @@ pub fn parse_expression(
     host: IslandHost,
     stores: &mut AstStores,
     end: &str,
-    host_check: impl Fn(AstView<'_>, ExprId) -> Result<()>,
+    host_check: &dyn Fn(AstView<'_>, ExprId) -> Result<()>,
 ) -> Result<(ExprId, Run<ast::Comment>)> {
     with_embedding_parser(
         source,
@@ -512,7 +535,7 @@ fn assert_slice_parse_builds_island(
         host,
         &mut scratch,
         "'}'",
-        |_, _| Ok(()),
+        &|_, _| Ok(()),
     )
     .expect("an island parsed to its `}` parses as the slice ending there");
     assert_eq!(
@@ -824,7 +847,7 @@ fn assert_parse_builds_tree(
         host,
         &mut scratch,
         "end of input",
-        |_, _| Ok(()),
+        &|_, _| Ok(()),
     )
     .expect("a bare name island parses");
     assert_eq!(
@@ -1167,7 +1190,7 @@ pub fn parse_expression_partial(
     stores: &mut AstStores,
     top_level_as: TopLevelAs,
     level: PartialLevel,
-    host_check: impl Fn(AstView<'_>, ExprId, usize) -> Result<()>,
+    host_check: &dyn Fn(AstView<'_>, ExprId, usize) -> Result<()>,
 ) -> Result<(ExprId, usize, Run<ast::Comment>)> {
     with_embedding_parser(
         source,
@@ -1281,7 +1304,7 @@ pub fn parse_statement(
     base_offset: usize,
     host: IslandHost,
     stores: &mut AstStores,
-    host_check: impl Fn(AstView<'_>, &Statement) -> Result<()>,
+    host_check: &dyn Fn(AstView<'_>, &Statement) -> Result<()>,
 ) -> Result<(Statement, Run<ast::Comment>)> {
     with_embedding_parser(
         source,

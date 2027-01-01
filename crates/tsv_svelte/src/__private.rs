@@ -48,7 +48,11 @@ pub fn parse_folded_into(
     if folded.folded_lone_cr() {
         refuse_lone_cr_in_tag_line_comment(folded.original())?;
     }
-    folded.parse_with(|text| parse_into(text, stores))
+    tsv_ts::__private::parse_for_format(
+        stores,
+        |stores| &mut stores.ts,
+        |stores| folded.parse_with(|text| parse_into(text, stores)),
+    )
 }
 
 /// A warm parse's tree as a reading entry point takes it, read through `stores`.

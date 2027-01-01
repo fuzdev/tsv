@@ -59,7 +59,7 @@ pub(crate) enum ModuleItemContext {
     NamespaceBody,
 }
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     /// Parse a `ModuleItem`: an import/export declaration or any
     /// `StatementListItem`. Import/export declarations are valid only here — at the
     /// module top level (`parse`'s loop) and inside a TS `namespace`/`module` body, as
@@ -69,6 +69,15 @@ impl<'a> Parser<'a> {
     /// "'import' and 'export' may only appear at the top level"). `import(…)` /
     /// `import.meta` are expressions and are left to `parse_statement`.
     pub(crate) fn parse_module_item(
+        &mut self,
+        context: ModuleItemContext,
+    ) -> Result<Statement, Error> {
+        let statement = self.parse_module_item_unmarked(context)?;
+        self.note_verbatim(&statement);
+        Ok(statement)
+    }
+
+    fn parse_module_item_unmarked(
         &mut self,
         context: ModuleItemContext,
     ) -> Result<Statement, Error> {
@@ -131,7 +140,9 @@ impl<'a> Parser<'a> {
     /// them counts once ([`Parser::statement_list`]) and [`Parser::parse_single_statement`]
     /// counts for the one statement it takes.
     pub(crate) fn parse_statement(&mut self) -> Result<Statement, Error> {
-        self.parse_statement_at(StatementPosition::List, None)
+        let statement = self.parse_statement_at(StatementPosition::List, None)?;
+        self.note_verbatim(&statement);
+        Ok(statement)
     }
 
     /// Parse the single `Statement` an `if` arm, a `while` / `do` / `for` body or a

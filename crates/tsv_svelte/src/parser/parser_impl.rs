@@ -921,7 +921,7 @@ impl<'a> SvelteParser<'a> {
                 this.island_host(),
                 stores,
                 end,
-                |view, expr| host_check(this, view, expr),
+                &|view, expr| host_check(this, view, expr),
             )
         })?;
         self.merge_island_comments(comments);
@@ -962,7 +962,7 @@ impl<'a> SvelteParser<'a> {
                 stores,
                 top_level_as,
                 level,
-                |view, expr, end_pos| host_check(this, view, expr, end_pos),
+                &|view, expr, end_pos| host_check(this, view, expr, end_pos),
             )
         })?;
         self.merge_island_comments(comments);
@@ -1152,7 +1152,7 @@ impl<'a> SvelteParser<'a> {
                 base_offset,
                 this.island_host(),
                 stores,
-                |view, stmt| host_check(this, view, stmt),
+                &|view, stmt| host_check(this, view, stmt),
             )
         })?;
         self.merge_island_comments(comments);

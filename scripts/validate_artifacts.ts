@@ -105,8 +105,9 @@ export function artifact_freshness_checks(built: ReadonlySet<WasmVariant>): Arra
 	);
 }
 
-// Centers (the npm staging's `.wasm`, measured on one tree): format 3,257,604 B, parse
-// 1,170,946 B, all 3,537,265 B. The parse feature links the wire writers' tape copies (each
+// Centers (the npm staging's `.wasm`, measured on one tree): format 3,475,446 B, parse
+// 1,145,140 B, all 3,755,462 B. A format links the TypeScript parser twice, once keeping the
+// proof of which statements print as their own source, and a parse-only build links it once. The parse feature links the wire writers' tape copies (each
 // language crate's `_tape` feature) alone, and the JSON copies, which no export reaches, drop
 // out at link time. All carries the type strip and the import records (the `strip` and
 // `imports` features, which the umbrella alone builds). Bounds are ±8% of each. The import
@@ -120,9 +121,9 @@ export function artifact_freshness_checks(built: ReadonlySet<WasmVariant>): Arra
 // named in the commit. The retired centers and what moved them are recorded
 // elsewhere, not here.
 export const BOUNDS = {
-	format: { min: 2_997_000, max: 3_518_000 },
-	parse: { min: 1_077_000, max: 1_265_000 },
-	all: { min: 3_254_000, max: 3_820_000 }
+	format: { min: 3_197_000, max: 3_753_000 },
+	parse: { min: 1_054_000, max: 1_237_000 },
+	all: { min: 3_455_000, max: 4_056_000 }
 };
 
 // all = format + parse. `all − format` is what the parse feature adds (parser
@@ -140,10 +141,10 @@ export const BOUNDS = {
 // feature's tape copies, and no JSON copy) count in `all − format` alone, which the JSON
 // copies' drop moved by ~267 KB while `all − parse` held.
 //
-// At the current centers: `all − format` 279,661 B; `all − parse` 2,366,319 B.
+// At the current centers: `all − format` 280,016 B; `all − parse` 2,610,322 B.
 export const DELTAS = {
-	format: { min: 257_000, max: 302_000 }, // all − format
-	parse: { min: 2_177_000, max: 2_556_000 } // all − parse
+	format: { min: 258_000, max: 302_000 }, // all − format
+	parse: { min: 2_401_000, max: 2_819_000 } // all − parse
 };
 
 /**

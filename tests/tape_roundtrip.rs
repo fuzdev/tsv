@@ -286,7 +286,7 @@ fn comment_islands_write_their_tape_directly() {
                 tsv_ts::__private::IslandHost::default(),
                 &mut stores,
                 "",
-                |_, _| Ok(()),
+                &|_, _| Ok(()),
             )
             .unwrap_or_else(|e| panic!("{source:?} parses: {e:#}"));
             let view = stores.view();

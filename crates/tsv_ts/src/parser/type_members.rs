@@ -10,7 +10,7 @@ use tsv_lang::{Error, Span};
 
 use super::Parser;
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     /// Parse the body of an index signature after `[identifier` has been consumed.
     /// Expects current token to be `:` (the colon after the parameter name).
     /// Returns the completed `TSTypeElement::IndexSignature`.

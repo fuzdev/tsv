@@ -8,7 +8,7 @@ use tsv_lang::{Error, Span};
 
 use super::{Checkpoint, Parser};
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     /// Parse a simple parameter: identifier with optional `?`, type annotation, and default value.
     ///
     /// Accepts both regular identifiers and contextual keywords (`from`, `as`, etc.).

@@ -298,7 +298,7 @@ pub(super) enum DirectivePrologue {
     Absent,
 }
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     /// Parse an expression using Pratt parsing for operator precedence
     ///
     /// This is the top-level entry point that handles ALL expression forms including
@@ -754,7 +754,9 @@ impl<'a> Parser<'a> {
         // `yield ? b : c` are syntax errors. (Both parsers reject the yield form;
         // for the arrow form acorn over-leniently accepts it — a cataloged
         // `tsv_rejects` divergence, see conformance_svelte_ts.md.)
-        if !leading_bare_head && min_bp <= BP_ASSIGNMENT && self.eat(TokenKind::Question)? {
+        if !leading_bare_head && min_bp <= BP_ASSIGNMENT && self.check(&TokenKind::Question) {
+            self.mark_infix();
+            self.advance();
             left = self.parse_conditional_step(left, expr_start)?.id();
         }
 
@@ -1023,7 +1025,14 @@ impl<'a> Parser<'a> {
         let (_, paren_end) = self.current_pos();
         self.expect(&TokenKind::ParenClose)?;
         self.exit_grouping();
-        Ok((self.flush_expr_list(mark), paren_end))
+        let list = self.flush_expr_list(mark);
+        if V && list.len() > 1 {
+            let view = self.stores.view();
+            if crate::printer::is_function_composition_args(view, view.expr_list(list)) {
+                self.mark_odd();
+            }
+        }
+        Ok((list, paren_end))
     }
 
     /// Parse the expression part of a decorator (the `expr` in `@expr`), per the
@@ -1287,6 +1296,7 @@ impl<'a> Parser<'a> {
                 self.expr(left).kind,
                 ExpressionKind::ObjectExpression(_) | ExpressionKind::ArrayExpression(_)
             ) {
+            self.mark_odd();
             left
         } else {
             self.refine_assignment_target(left)?.id()
@@ -1369,6 +1379,7 @@ impl<'a> Parser<'a> {
         self.conditional_head_pairs(left, expr_start, consequent, consequent_start)?;
 
         // Expect ':'
+        self.mark_infix();
         self.expect(&TokenKind::Colon)?;
 
         // Parse alternate (else branch) - use BP_ASSIGNMENT to exclude comma operator
@@ -1481,6 +1492,12 @@ impl<'a> Parser<'a> {
 
         // one link of the operator chain, which nests to the left
         self.spine_link(self.binary_link_units(operator, left))?;
+        if matches!(
+            operator,
+            BinaryOperator::LessThan | BinaryOperator::GreaterThan
+        ) {
+            self.mark_infix();
+        }
         self.advance(); // consume operator
 
         // A `<<` opens regions as a `<` does — tsc re-scans it to one where it looks
@@ -1524,6 +1541,7 @@ impl<'a> Parser<'a> {
             self.binary_operand_pairs(operator, left, right, expr_start)?;
         }
         if operator == BinaryOperator::In && self.in_for_header {
+            self.mark_odd();
             self.self_pair(expr_start)?;
         }
 
@@ -2138,6 +2156,7 @@ impl<'a> Parser<'a> {
                     "regex relex with populated peek cache"
                 );
                 let lexer_start = self.current.start as usize;
+                self.pending_odd();
                 // `prev_end` is still the end of the token before the `/`.
                 self.note_slash(true);
                 let (regex_token, pattern_end) = self.lexer.read_regex_literal(lexer_start)?;
@@ -2172,6 +2191,7 @@ impl<'a> Parser<'a> {
                 // Update ASI state - line terminators after regex enable semicolon insertion
                 self.had_line_terminator = self.lexer.had_line_terminator();
                 self.collect_comments();
+                self.mark_token();
 
                 Ok(self.push_ret(Expression { kind: ExpressionKind::RegexLiteral(RegexLiteral {
                         pattern_span,
@@ -2280,6 +2300,7 @@ impl<'a> Parser<'a> {
         // Capture the end position of ')' before consuming it
         let (_, paren_end) = self.current_pos();
         self.expect(&TokenKind::ParenClose)?; // consume ')'
+        self.mark_odd();
         // The one delimiter the printer may strip, so a `<` region opened inside it is
         // not closed by this `)`.
         self.exit_stripped_grouping();
@@ -2568,6 +2589,8 @@ impl<'a> Parser<'a> {
         // Parse <Type> (`<<` splits when the assertion type is a generic
         // function type: `<<T>() => R>x`)
         self.expect_less_than_in_type()?; // consume '<'
+        // judged as a type-argument list, which is glued to what it follows
+        self.mark_odd();
         let type_annotation = self.parse_type()?.id();
         self.expect(&TokenKind::GreaterThan)?; // consume '>'
         let operand_token = self.current_pos().0;

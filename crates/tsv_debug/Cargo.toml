@@ -87,8 +87,9 @@ _internal_ast_census = [
 # compile it saves, beyond the check itself.
 # Forwards to each member's fan-out (no need to also name `tsv_lang/_internal_audits` —
 # `_internal_swallow_check`+`_internal_comment_check`+`_internal_fanout_check`+`_internal_store_check`
-# already cover its members).
-_internal_audits = ["_internal_swallow_check", "_internal_comment_check", "_internal_fanout_check", "_internal_store_check"]
+# +`_internal_verbatim_check` already cover its members).
+_internal_verbatim_check = ["tsv_lang/_internal_verbatim_check"]
+_internal_audits = ["_internal_swallow_check", "_internal_comment_check", "_internal_fanout_check", "_internal_store_check", "_internal_verbatim_check"]
 
 [dependencies]
 tsv_cli = { path = "../tsv_cli" }

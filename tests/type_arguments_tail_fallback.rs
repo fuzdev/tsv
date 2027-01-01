@@ -1169,7 +1169,7 @@ fn an_embedded_parse_reports_the_further_error_too() {
         tsv_ts::__private::IslandHost::default(),
         &mut tsv_ts::ast::AstStores::new(),
         "end of input",
-        |_, _| Ok(()),
+        &|_, _| Ok(()),
     )
     .expect_err("the island must not parse");
     // past the `)`, in the host's coordinates — not at the `+` the list stopped on

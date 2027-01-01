@@ -9,7 +9,7 @@ use crate::lexer::TokenKind;
 use tsv_lang::DepthBudget;
 use tsv_lang::{Error, Span};
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     pub(crate) fn parse(&mut self) -> Result<Program, Error> {
         self.parse_program()
             .map_err(|error| self.mark_await_operand_gate(error))
@@ -340,14 +340,14 @@ impl<'a> Parser<'a> {
 // Every argument is a distinct input of the one driver both parses share; bundling two of
 // them into a struct would only move the count.
 #[expect(clippy::too_many_arguments)]
-pub(crate) fn parse_retrying_acorn_followers<T>(
+pub(crate) fn parse_retrying_acorn_followers<T, const V: bool>(
     source: &str,
     base_offset: usize,
     host: IslandHost,
     goal: Goal,
     stores: &mut AstStores,
     embedded: bool,
-    f: impl Fn(&mut Parser<'_>) -> Result<T, Error>,
+    f: impl Fn(&mut Parser<'_, V>) -> Result<T, Error>,
     host_check: impl Fn(AstView<'_>, &T) -> Result<(), Error>,
 ) -> Result<T, Error> {
     #[cfg(feature = "_internal_ast_census")]
@@ -382,10 +382,36 @@ pub(crate) fn parse_retrying_acorn_followers<T>(
     .0
 }
 
+/// The parse a format's program takes: [`parse_proving`]'s type.
+pub(crate) type ProvingParse =
+    fn(&str, usize, IslandHost, Goal, &mut AstStores, bool) -> Result<Program, Error>;
+
+/// Parse a program, keeping the proof of which statements print as their own source
+/// (`parser/verbatim.rs`).
+pub(crate) fn parse_proving(
+    source: &str,
+    base_offset: usize,
+    host: IslandHost,
+    goal: Goal,
+    stores: &mut AstStores,
+    embedded: bool,
+) -> Result<Program, Error> {
+    parse_retrying_acorn_followers(
+        source,
+        base_offset,
+        host,
+        goal,
+        stores,
+        embedded,
+        |parser: &mut Parser<'_, true>| parser.parse(),
+        |_, _| Ok(()),
+    )
+}
+
 /// [`parse_retrying_acorn_followers`] in one tier of the depth count (`exact`), with
 /// whether either parse refused a depth in the cheap tier.
 #[expect(clippy::too_many_arguments)]
-fn parse_in_tier<T>(
+fn parse_in_tier<T, const V: bool>(
     source: &str,
     base_offset: usize,
     host: IslandHost,
@@ -393,7 +419,7 @@ fn parse_in_tier<T>(
     stores: &mut AstStores,
     embedded: bool,
     exact: bool,
-    f: &impl Fn(&mut Parser<'_>) -> Result<T, Error>,
+    f: &impl Fn(&mut Parser<'_, V>) -> Result<T, Error>,
     host_check: &impl Fn(AstView<'_>, &T) -> Result<(), Error>,
 ) -> (Result<T, Error>, bool) {
     // Each failure carries whether the host refused it (`true`) or the parse itself did.
@@ -412,7 +438,10 @@ fn parse_in_tier<T>(
     );
     #[cfg(feature = "_internal_ast_census")]
     let ast_census_mark = tsv_lang::ast_census_probe::mark();
-    let mut parser = Parser::new(source, base_offset, goal, host.dialect, stores);
+    if V {
+        stores.clear_verbatim(base_offset, base_offset + source.len());
+    }
+    let mut parser = Parser::<V>::new(source, base_offset, goal, host.dialect, stores);
     parser.depth = DepthBudget::at(host.nesting);
     if exact {
         parser.count_depth_exactly();
@@ -445,7 +474,10 @@ fn parse_in_tier<T>(
     let ast_census_retry_mark = tsv_lang::ast_census_probe::mark();
     // No rewind of the stores between the two parses: the first's rows stay valid, since
     // its result is kept when the second one fails.
-    let mut retry = Parser::new(source, base_offset, goal, host.dialect, stores);
+    if V {
+        stores.clear_verbatim(base_offset, base_offset + source.len());
+    }
+    let mut retry = Parser::<V>::new(source, base_offset, goal, host.dialect, stores);
     retry.depth = DepthBudget::at(host.nesting);
     if exact {
         retry.count_depth_exactly();
@@ -511,10 +543,14 @@ pub(crate) fn parse_typescript_with_goal(
     dialect: Dialect,
     stores: &mut AstStores,
 ) -> Result<Program, Error> {
-    parse_retrying_acorn_followers(
+    let host = IslandHost::standalone(dialect);
+    if let Some(parse) = stores.proving {
+        return parse(source, 0, host, goal, stores, false);
+    }
+    parse_retrying_acorn_followers::<_, false>(
         source,
         0,
-        IslandHost::standalone(dialect),
+        host,
         goal,
         stores,
         false,
@@ -533,7 +569,7 @@ pub(crate) fn parse_typescript_preserve_parens(
     dialect: Dialect,
     stores: &mut AstStores,
 ) -> Result<Program, Error> {
-    parse_retrying_acorn_followers(
+    parse_retrying_acorn_followers::<_, false>(
         source,
         0,
         IslandHost::standalone(dialect),

@@ -22,7 +22,7 @@
 // - **chain_args.rs**: Chain-specific argument building
 
 mod arg_comments;
-pub(in crate::printer) mod arg_predicates;
+pub(crate) mod arg_predicates;
 mod arg_wrapping;
 mod call_formatting;
 mod chain_args;

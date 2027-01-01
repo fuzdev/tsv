@@ -146,7 +146,7 @@ impl CoverHead {
     }
 }
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     /// Convert an expression to an assignable pattern (cover grammar)
     ///
     /// This implements the ECMAScript "cover grammar" for assignment targets.
@@ -329,13 +329,17 @@ impl<'a> Parser<'a> {
                     mark,
                 );
 
+                let pattern = ObjectPattern {
+                    properties,
+                    optional: false,
+                    extra: None,
+                };
+                if V && crate::printer::object_pattern_nests(self.stores.view(), &pattern) {
+                    self.mark_odd();
+                }
                 Ok(Some(Expression {
                     span,
-                    kind: ExpressionKind::ObjectPattern(ObjectPattern {
-                        properties,
-                        optional: false,
-                        extra: None,
-                    }),
+                    kind: ExpressionKind::ObjectPattern(pattern),
                 }))
             }
 

@@ -8,7 +8,7 @@ use crate::lexer::{KeywordKind, TokenKind};
 use tsv_lang::store::PoolText;
 use tsv_lang::{Error, Span};
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     /// Convert a raw `source`-relative offset into an absolute `Span` coordinate:
     /// `base_offset`-shifted and narrowed to `u32`. Raw offsets index `self.source`
     /// (e.g. `self.current.start as usize`, a captured scan position); `Span` fields

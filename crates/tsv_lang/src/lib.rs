@@ -32,6 +32,7 @@
 // - `Comment` - shared comment type
 // - `census` - opt-in perf census counters (`_internal_census` feature)
 // - `comment_ledger` - print-once comment ledger (`_internal_comment_check` feature)
+// - `verbatim_probe` - opt-in switch and counter for the verbatim audit (`_internal_verbatim_check` feature)
 // - `fanout_probe` - opt-in work counters for the fanout audit (`_internal_fanout_check` feature)
 // - `ast_census_probe` - opt-in parser allocation-demand counters (`_internal_ast_census` feature)
 // - `phase_timing` - opt-in render timing for `tsv_debug profile` (`_internal_phase_timing` feature)
@@ -103,6 +104,8 @@ pub mod swar;
 pub mod tape;
 #[doc(hidden)]
 pub mod value_runs;
+#[doc(hidden)]
+pub mod verbatim_probe;
 mod whitespace;
 #[cfg(feature = "_json")]
 mod wire_sink;

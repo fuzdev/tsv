@@ -27,6 +27,7 @@ The Svelte compiler's *sidecar-dependent* harnesses — the corpus comparison, t
 | [Print width](#print-width-audit-widthaudit) | `width:audit` | a new KIND of over-width output line — the shape a hard-limit bug takes | `npm run check` (ratchet) |
 | [Ignore honoring](#ignore-directive-honoring-audit-ignoreaudit) | `ignore:audit` | `prettier-ignore` positions that silently reformat an ignored node, misbind a trailing directive, over-freeze, or lose the freeze on pass 2 | `npm run check` (ratchet) |
 | [Build fanout](#build-fanout-audit-fanoutaudit) | `fanout:audit` | exponential doc-node rebuild in nested layout candidates; a node built many times, a doc that outgrows its source, or doc-walk / source-scan / printer-predicate work growing faster than quadratic in nesting or than linear in a sibling run — over the depth gate's whole sweep, the known-bug shapes and flat runs | `npm run check` (ratchet) |
+| [Verbatim](#verbatim-audit-verbatimaudit) | `verbatim:audit` | a one-line statement the parser proved verbatim, and so printed from its source, where the printer would have written it otherwise | `npm run check` |
 | [Raw-find scan](#raw-find-scan-audit-scanaudit) | `scan:audit` | new raw substring scans over source (comment-blind delimiter matching) | `npm run check` |
 | [Self-format](#self-format-audit-formataudit) | `format:audit` | tsv failing to format its OWN TS/JS — a would-change file (non-idempotency) or a parse error (over-rejection) | `npm run check` |
 | [Discovery parity](#corpus-discovery-parity-audit-discoveryaudit) | `discovery:audit` | `tsv format --list` over the `../corpora` snapshot naming a different file set than the snapshot's committed tree holds in tsv's extensions — a discovery prune firing on real code, or an extension drift | `npm run check` (when `../corpora` is present) |
@@ -2397,6 +2398,23 @@ compiler prints something acorn can't parse (TS it doesn't erase, a comment wher
 takes none), the key comes from acorn's tokenizer alone, which guesses whether a `/` opens a regex:
 a wrong guess usually leaves the component without a key, counted as compile-blind, but one that
 doesn't can misgrade either way.
+
+## Verbatim Audit (`verbatim:audit`)
+
+```bash
+npm run verbatim:audit                                                    # tests/fixtures
+npm run verbatim:audit -- --mutations 300 --seed 7                        # a wider search
+npm run verbatim:audit -- --mutations 8 ../corpora/collections            # real code
+```
+
+A format's TypeScript parse proves that a one-line statement prints as its own source, and the printer emits the slice without building a doc (`crates/tsv_ts/src/parser/verbatim.rs`). The proof restates the printer's rules, so **a printer rule it doesn't know is wrong output that is valid, and its own fixed point**: no idempotency or round-trip audit sees it, and a fixture does only if one holds the shape. The audit formats each input with the proofs and without them (`tsv_lang::verbatim_probe`, the `_internal_verbatim_check` feature) and fails where the two differ. The printer is the oracle, so a red run never says the printer is wrong.
+
+It formats every seed file; every distinct one-line statement of them, as it is, with each gap changed in turn, and through `--mutations` seeded variations of its tokens, nesting, width and line; and, whole, the margins a random search seldom meets (each comment or stray `;` that can share the line, each host, and a template at each indent of its text, at every width around the limit). Each seed file also adds `--programs` generated ones: bodies nested at random, several statements to each, for a rule that takes several parts together or a statement that changes another. A run is repeatable whatever the job count.
+
+- **When it fails**, teach the parser the rule, or have it refuse the statement: a refusal costs speed, never output. Add the shape to `SHAPES` if few fixtures hold it.
+- **A new printer rule is its blind spot until a shape reaches it**: the variations only recombine the tokens of `OPERANDS`, `TAILS`, `WORDS` and the seeds. A rule on new syntax wants a `SHAPES` entry with it.
+- It reads nothing of the Svelte template's expressions, whose parses keep no proof.
+- It fails if no input was printed from a proof, since the two formats are then one path.
 
 ## Layout-Neutrality Audit (`neutrality_audit`)
 

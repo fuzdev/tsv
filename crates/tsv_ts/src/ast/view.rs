@@ -163,6 +163,16 @@ impl<'a> AstView<'a> {
         &self.stores.runs
     }
 
+    /// Whether the parser proved that the statement at `start` prints as its own source
+    /// (`parser/verbatim.rs`).
+    #[inline]
+    pub(crate) fn is_verbatim(self, start: u32) -> bool {
+        self.stores
+            .verbatim
+            .get(start as usize / 64)
+            .is_some_and(|word| (word >> (start % 64)) & 1 != 0)
+    }
+
     /// Whether the document holds a binary the parser flagged `may_close_type_arguments`
     /// (`BinaryExpression::may_close_type_arguments`), which no JS document does.
     /// Every type-argument region the printer's region rules look for ends at one, so where

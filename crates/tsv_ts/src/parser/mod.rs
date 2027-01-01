@@ -35,9 +35,11 @@ mod statement; // Statement parsing (refactored into submodules)
 mod tokens; // Token matching: error construction, operator reads and expectations
 mod type_members; // Type-literal / interface-body member grammar (property/method/signature elements)
 mod types; // TypeScript type-syntax parsing (annotations, type expressions, type parameters)
+mod verbatim; // The proof that a one-line statement prints as its own source
 
 pub(crate) use entry::{
-    parse_retrying_acorn_followers, parse_typescript_preserve_parens, parse_typescript_with_goal,
+    ProvingParse, parse_proving, parse_retrying_acorn_followers, parse_typescript_preserve_parens,
+    parse_typescript_with_goal,
 };
 pub(crate) use expression::is_jsdoc_type_cast_comment;
 pub(crate) use expression_braced_operand::{
@@ -319,7 +321,7 @@ impl StatementFrame {
     /// every statement ([`DepthBudget::take_peak`]), so a chain is charged its own
     /// statement's, whatever came before it.
     #[inline]
-    pub(super) fn next(&mut self, parser: &mut Parser<'_>) {
+    pub(super) fn next<const V: bool>(&mut self, parser: &mut Parser<'_, V>) {
         parser.grouping_parens.truncate(self.grouping_mark);
         self.closed += 1;
         if self.closed > ListFrame::SUMMED || parser.spine_runs_long() {
@@ -351,7 +353,7 @@ impl ListFrame {
     /// Open the frame of element `index` (0-based), closing the one before it — its spine
     /// count and its deepest nesting ([`DepthBudget::take_peak`]) alike.
     #[inline]
-    pub(super) fn element(&mut self, parser: &mut Parser<'_>, index: usize) {
+    pub(super) fn element<const V: bool>(&mut self, parser: &mut Parser<'_, V>, index: usize) {
         if index >= Self::SUMMED {
             self.greatest = self.greatest.max(parser.spine.take());
             self.peak = self.peak.max(parser.depth.take_peak(parser.grouping_depth));
@@ -361,7 +363,7 @@ impl ListFrame {
     /// Close the list: the enclosing frame takes the greatest of the elements' frames —
     /// the first of them holding what the frame counted before the list.
     #[inline]
-    pub(super) fn close(self, parser: &mut Parser<'_>) {
+    pub(super) fn close<const V: bool>(self, parser: &mut Parser<'_, V>) {
         if !self.greatest.is_empty() {
             parser.spine.fold(self.greatest);
         }
@@ -580,6 +582,7 @@ pub(super) struct Checkpoint {
     had_line_terminator: bool,
     peek_had_line_terminator: bool,
     prev_end: usize,
+    marks: verbatim::Marks,
     grouping_depth: u32,
     depth: DepthBudget,
     spine: SpineCount,
@@ -600,7 +603,7 @@ pub(super) struct Checkpoint {
 pub(crate) type BraceIsland = (ExprId, usize, bool, Run<Comment>);
 
 #[expect(clippy::struct_excessive_bools)]
-pub(crate) struct Parser<'a> {
+pub(crate) struct Parser<'a, const V: bool> {
     /// The document's expression, statement, type, payload and value-run stores, its text
     /// pool and its comments, shared by every parser of the document. `'a` is the source's
     /// lifetime, which the `&mut` borrow shares.
@@ -662,6 +665,7 @@ pub(crate) struct Parser<'a> {
     /// True if a line terminator occurred between the previous token and current token.
     /// Used for ASI (Automatic Semicolon Insertion).
     had_line_terminator: bool,
+    marks: verbatim::Marks,
     /// End position of the previous token (before current). Used for span calculation
     /// when ASI inserts a semicolon.
     prev_end: usize,
@@ -1066,7 +1070,7 @@ pub(crate) struct Parser<'a> {
     glued_block_seen: bool,
 }
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     /// Push a finished expression and mint its id — the tail of every node builder on the
     /// expression ladder (see §The expression ladder's return currency in `expression.rs`).
     #[inline]
@@ -1374,6 +1378,7 @@ impl<'a> Parser<'a> {
             comment_mark,
             had_line_terminator: false, // No line terminator before first token
             prev_end: 0,
+            marks: verbatim::Marks::default(),
             top_level_as_is_assertion: true, // Enable by default (TypeScript context)
             host_as_from: 0,                 // Every host-owned `as` the host's
             grouping_depth: 0,               // Not inside any grouping delimiters
@@ -1449,6 +1454,7 @@ impl<'a> Parser<'a> {
         }
         self.current_decoded = self.current_decoded_to_pool();
         self.collect_comments();
+        self.mark_token();
         self.had_line_terminator = false;
     }
 
@@ -1548,6 +1554,7 @@ impl<'a> Parser<'a> {
         }
 
         self.collect_comments();
+        self.mark_token();
     }
 
     /// Drain any `Comment` tokens at the current position into the ledger, leaving the current

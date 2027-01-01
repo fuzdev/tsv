@@ -93,7 +93,7 @@ struct ClassHead {
     body: ClassBody,
 }
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     pub(super) fn parse_class_declaration(&mut self) -> Result<Statement, Error> {
         let class = self.parse_class_declaration_inner(true, false)?;
         let (span, class) = push_spanned(&mut self.stores.payloads.class_decls, class, |x| x.span);

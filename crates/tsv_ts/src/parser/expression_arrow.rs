@@ -14,7 +14,7 @@ use tsv_lang::{Error, Span};
 use super::expression_lookahead::{ArrowHead, scan_arrow_after_identifier};
 use super::{ExprRet, Parser};
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     /// A value run of the one parameter of a parenless arrow.
     #[inline]
     fn single_param_run(&mut self, param: Expression) -> Run<Expression> {
@@ -294,6 +294,12 @@ impl<'a> Parser<'a> {
             // a bare body the printer parenthesizes — a conditional (`() => (a ? b : c)`),
             // or one its position takes a pair around (`() => (@dec class {})`, asked of
             // the printer's predicate) — a level of the output's nesting
+            if V && matches!(
+                self.expr(body).kind,
+                ExpressionKind::ArrowFunctionExpression(_)
+            ) {
+                self.mark_odd();
+            }
             let view = self.stores.view();
             let body_node = view.expr(body);
             if body_node.span().start as usize == body_start

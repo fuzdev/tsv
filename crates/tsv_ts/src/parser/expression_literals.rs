@@ -9,7 +9,7 @@ use tsv_lang::{Error, Span};
 use super::Parser;
 use crate::printer::ParenContext;
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     /// Parse object literal: `{ prop: value, ... }`
     ///
     /// Supports all JS/TypeScript object literal features:
@@ -457,6 +457,15 @@ impl<'a> Parser<'a> {
         }
 
         frame.close(self);
+        if V && self.stores.expr_opt_scratch.len_since(mark) > 1
+            && let Some(Some(first)) = self.stores.expr_opt_scratch.frame(mark).first()
+            && matches!(
+                self.expr(*first).kind,
+                ExpressionKind::ArrayExpression(_) | ExpressionKind::ObjectExpression(_)
+            )
+        {
+            self.mark_odd();
+        }
         let (_, end) = self.current_pos();
         self.expect(&TokenKind::BracketClose)?; // consume ']'
         self.exit_grouping();

@@ -162,7 +162,7 @@ fn plain_identifier_under_a_comment_attach_emits_its_comments() {
         crate::__private::IslandHost::default(),
         &mut stores,
         "end of input",
-        |_, _| Ok(()),
+        &|_, _| Ok(()),
     )
     .expect("parses");
     let ast::ExpressionKind::Identifier(id) = &stores.view().expr(expression).kind else {

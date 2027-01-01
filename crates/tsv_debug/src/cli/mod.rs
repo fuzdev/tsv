@@ -177,6 +177,9 @@ pub enum Subcommand {
     TsFixtureAudit(TsFixtureAuditCommand),
     TypeSizes(TypeSizesCommand),
     VariantAudit(VariantAuditCommand),
+    // Requires the `_internal_verbatim_check` feature, whose switch it formats by.
+    #[cfg(feature = "_internal_verbatim_check")]
+    VerbatimAudit(commands::verbatim_audit::VerbatimAuditCommand),
     WidthAudit(WidthAuditCommand),
 }
 
@@ -258,6 +261,8 @@ impl TopLevel {
             Subcommand::TsFixtureAudit(c) => c.run(),
             Subcommand::TypeSizes(c) => c.run(),
             Subcommand::VariantAudit(c) => c.run(),
+            #[cfg(feature = "_internal_verbatim_check")]
+            Subcommand::VerbatimAudit(c) => c.run(),
             Subcommand::WidthAudit(c) => c.run(),
         }
     }

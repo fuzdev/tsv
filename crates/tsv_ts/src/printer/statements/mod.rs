@@ -235,6 +235,14 @@ impl<'a> Printer<'a> {
         statement: &Statement,
         ctx: StatementContext,
     ) -> DocId {
+        if ctx.clause_tail_dedent.is_none()
+            && ctx.tail_reaches_list
+            && !self.canonical
+            && self.view.is_verbatim(statement.span.start)
+        {
+            tsv_lang::verbatim_probe::count();
+            return self.d().source_span(statement.span, self.source);
+        }
         tsv_lang::fanout_probe::build(
             tsv_lang::fanout_probe::Build::Statement,
             &statement.kind,

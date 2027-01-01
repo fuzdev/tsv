@@ -59,6 +59,7 @@ use super::{
     TSTypeParameter, TSTypeParameterInstantiation, TaggedTemplateExpression, TemplateElement,
     TryStatement, VariableDeclarator,
 };
+use crate::parser::ProvingParse;
 
 /// A handle to one [`Expression`] row.
 pub type ExprId = Id<Expression>;
@@ -329,6 +330,34 @@ pub struct AstStores {
     /// One-sided: an abandoned speculation's flagged row leaves it set, which only costs the
     /// walks it would have skipped.
     pub(crate) holds_type_argument_closer: bool,
+    /// One bit per document byte, set where a statement that prints as its source starts.
+    pub(crate) verbatim: Vec<u64>,
+    /// The parse a format's programs take, which fills `verbatim`, while a format parses
+    /// (`parser::ProvingParse`). Only a format's entry names that function, so a build with no
+    /// format links one copy of the parser.
+    pub(crate) proving: Option<ProvingParse>,
+}
+
+impl AstStores {
+    /// Drop the marks of an earlier reading of `[from, to)`.
+    pub(crate) fn clear_verbatim(&mut self, from: usize, to: usize) {
+        for at in from..to.min(self.verbatim.len() * 64) {
+            self.verbatim[at / 64] &= !(1 << (at % 64));
+        }
+    }
+
+    #[inline]
+    pub(crate) fn mark_verbatim(&mut self, start: u32, proven: bool) {
+        let word = start as usize / 64;
+        if word >= self.verbatim.len() {
+            if !proven {
+                return;
+            }
+            self.verbatim.resize(word + 1, 0);
+        }
+        let bit = 1 << (start % 64);
+        self.verbatim[word] = self.verbatim[word] & !bit | if proven { bit } else { 0 };
+    }
 }
 
 impl AstStores {
@@ -447,6 +476,8 @@ impl AstStores {
             comments: _,
             comment_scratch,
             holds_type_argument_closer: _,
+            verbatim: _,
+            proving: _,
         } = self;
         expr_scratch.reset();
         expr_list_scratch.reset();
@@ -487,6 +518,8 @@ impl AstStores {
             comments: _,
             comment_scratch,
             holds_type_argument_closer: _,
+            verbatim: _,
+            proving: _,
         } = self;
         expr_scratch.is_empty()
             && expr_list_scratch.is_empty()
@@ -519,6 +552,8 @@ impl AstStores {
             comments: Store::new(),
             comment_scratch: ListBuf::new(),
             holds_type_argument_closer: false,
+            verbatim: Vec::new(),
+            proving: None,
         }
     }
 
@@ -583,7 +618,11 @@ impl AstStores {
             comments,
             comment_scratch,
             holds_type_argument_closer,
+            verbatim,
+            proving,
         } = self;
+        verbatim.clear();
+        *proving = None;
         exprs.reset();
         expr_lists.reset();
         expr_opt_lists.reset();
@@ -628,8 +667,11 @@ impl AstStores {
             comments,
             comment_scratch,
             holds_type_argument_closer: _,
+            verbatim,
+            proving: _,
         } = self;
-        exprs.capacity_bytes()
+        verbatim.capacity() * size_of::<u64>()
+            + exprs.capacity_bytes()
             + expr_lists.capacity_bytes()
             + expr_opt_lists.capacity_bytes()
             + expr_scratch.capacity_bytes()
@@ -674,6 +716,8 @@ impl AstStores {
             comments,
             comment_scratch: _,
             holds_type_argument_closer: _,
+            verbatim: _,
+            proving: _,
         } = self;
         exprs.holds_address(address)
             || expr_lists.holds_address(address)
@@ -710,6 +754,8 @@ impl AstStores {
             comments,
             comment_scratch,
             holds_type_argument_closer: _,
+            verbatim: _,
+            proving: _,
         } = self;
         let mut out = vec![
             FieldShape::store("exprs", exprs),

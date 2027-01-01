@@ -791,7 +791,7 @@ pub(super) fn is_function_composition_call(
 /// parens under the `!` are gone from the tree already (`(find(cb))!`).
 ///
 /// This triggers `allArgsBrokenOut()` in Prettier to expand all arguments.
-fn is_function_composition_args(view: AstView<'_>, arguments: &[ExprId]) -> bool {
+pub(crate) fn is_function_composition_args(view: AstView<'_>, arguments: &[ExprId]) -> bool {
     if arguments.len() <= 1 {
         return false;
     }
@@ -841,7 +841,7 @@ mod tests {
             crate::__private::IslandHost::default(),
             &mut stores,
             "end of input",
-            |_, _| Ok(()),
+            &|_, _| Ok(()),
         )
         .expect("expression should parse");
         let view = stores.view();

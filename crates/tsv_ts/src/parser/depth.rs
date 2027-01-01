@@ -12,7 +12,7 @@ use std::ops::ControlFlow;
 use tsv_lang::Error;
 use tsv_lang::{DepthLimit, SpineCount};
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     /// Run `f` `units` wire levels deeper — the nesting half of the depth limit
     /// ([`DepthBudget`](tsv_lang::DepthBudget)), refused at the current token where it would pass
     /// `tsv_lang::NESTING_LIMIT`. `units` is at least the number of wire nodes the step puts
@@ -120,6 +120,13 @@ impl<'a> Parser<'a> {
     /// ([`Parser::count_operand_pairs`], [`Parser::self_pair`]).
     #[inline]
     pub(super) fn printer_pair(&mut self) -> Result<(), Error> {
+        self.mark_odd();
+        self.printer_pair_if_broken()
+    }
+
+    /// [`Parser::printer_pair`] for a pair the printer writes only where the node breaks.
+    #[inline]
+    pub(super) fn printer_pair_if_broken(&mut self) -> Result<(), Error> {
         self.spine
             .try_pair(&self.depth)
             .map_err(|limit| self.too_deep(limit))
@@ -406,7 +413,7 @@ impl<'a> Parser<'a> {
         if matches!(argument.kind, ExpressionKind::BinaryExpression(_))
             && argument.span().start as usize == argument_token
         {
-            self.printer_pair()
+            self.printer_pair_if_broken()
         } else {
             Ok(())
         }

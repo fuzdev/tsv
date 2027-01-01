@@ -7,7 +7,7 @@ use crate::lexer::is_es_line_terminator;
 use crate::lexer::{KeywordKind, TokenKind};
 use tsv_lang::{Error, Span};
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     // Peek helpers for lookahead (needed for type annotations, operators, etc.)
     // Lazily computes peek token on first access.
     // Stores lexer errors to be returned on next advance() call.

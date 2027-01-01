@@ -678,12 +678,15 @@ fn wire_string(bytes: Vec<u8>) -> String {
 /// the host's to take: `source` is a slice of that document, so a context taken over it
 /// would read a host-absolute position against the wrong text and clamp it to a
 /// plausible-but-wrong point. The host fills it over the whole document instead.
+///
+/// Every `pub` function over this takes its `host_check` as a `&dyn Fn`: `Parser` is generic,
+/// so a function another crate instantiates compiles the whole parser again there.
 fn with_embedding_parser<T>(
     source: &str,
     base_offset: usize,
     host: __private::IslandHost,
     stores: &mut AstStores,
-    f: impl Fn(&mut parser::Parser<'_>) -> std::result::Result<T, Error>,
+    f: impl Fn(&mut parser::Parser<'_, false>) -> std::result::Result<T, Error>,
     host_check: impl Fn(AstView<'_>, &T) -> std::result::Result<(), Error>,
 ) -> Result<T> {
     parser::parse_retrying_acorn_followers(

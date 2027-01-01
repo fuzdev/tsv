@@ -19,7 +19,7 @@ fn module_body_end<'a>(view: AstView<'a>, body: &TSModuleDeclarationBody) -> u32
     }
 }
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     pub(super) fn parse_type_alias_declaration(&mut self) -> Result<Statement, Error> {
         let (start, _) = self.current_pos();
 
@@ -575,6 +575,7 @@ impl<'a> Parser<'a> {
 
                 // Consume 'is' keyword
                 self.advance();
+                self.mark_predicate_type();
 
                 // Parse the type; two wire levels: the `TSTypePredicate` and the
                 // `TSTypeAnnotation` its type sits in

@@ -19,7 +19,7 @@ use smallvec::SmallVec;
 use tsv_lang::NESTING_LIMIT;
 use tsv_lang::source_scan::{TriviaProfile, skip_trivia};
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     /// Check if current position starts type arguments: `<Type, ...>`
     ///
     /// Uses lookahead to distinguish from the comparison operator, dispatching on the

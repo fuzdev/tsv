@@ -38,7 +38,7 @@ enum DeclaratorSite {
     ForHead,
 }
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     /// Variable kind from the current `const`/`let`/`var` keyword token.
     pub(super) fn current_variable_kind(&self) -> VariableDeclarationKind {
         match self.current_kind() {
@@ -136,6 +136,7 @@ impl<'a> Parser<'a> {
         // the declarators are siblings (`ListFrame`); the first is already counted
         let mut frame = self.list_frame();
         while self.eat(TokenKind::Comma)? {
+            self.mark_odd();
             let len = self.stores.runs.declarator_scratch.len_since(mark);
             frame.element(self, len);
             let declarator = self.nested(1, |p| p.parse_declarator(site))?;
@@ -167,7 +168,17 @@ impl<'a> Parser<'a> {
         ) {
             // Destructuring patterns don't support definite assignment. No
             // optional `?`: `const []? = x` is invalid (rejected by both parsers).
-            let pattern = self.parse_destructured_binding(false)?;
+            // A head's pattern keeps `in` as an operator (its defaults stand in braces), but
+            // the printer pairs each one it holds, as it does through the whole init.
+            let pattern = if site == DeclaratorSite::ForHead {
+                self.with_context_flag(
+                    |p| &mut p.in_for_header,
+                    true,
+                    |p| p.parse_destructured_binding(false),
+                )?
+            } else {
+                self.parse_destructured_binding(false)?
+            };
             // `BindingPattern Initializer`: a statement's pattern takes an initializer outside
             // an ambient context (a `declare` declaration, or anything inside a `declare`
             // namespace, module or global, has none to give — tsc TS1182 elsewhere). A `for`

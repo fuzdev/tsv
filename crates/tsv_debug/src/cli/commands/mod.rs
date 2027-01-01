@@ -70,6 +70,8 @@ pub mod ts_fixture_audit;
 pub mod tsc_conformance;
 pub mod type_sizes;
 pub mod variant_audit;
+#[cfg(feature = "_internal_verbatim_check")]
+pub mod verbatim_audit;
 pub mod width_audit;
 
 use crate::cli::CliError;

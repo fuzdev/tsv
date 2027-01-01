@@ -7,7 +7,7 @@ use tsv_lang::{Error, Span};
 
 use super::super::{Parser, RootEnd};
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     /// Parse if statement: `if (test) consequent` or `if (test) consequent else alternate`
     pub(super) fn parse_if_statement(&mut self) -> Result<Statement, Error> {
         let (start, _) = self.current_pos();
@@ -543,7 +543,9 @@ impl<'a> Parser<'a> {
         // `}`/EOF lookahead, so this never errors. Consume an explicit `;` if
         // present; otherwise insert one implicitly. Local to do-while, so the
         // shared `semicolon()` helper stays restricted.
-        self.eat(TokenKind::Semicolon)?;
+        if !self.eat(TokenKind::Semicolon)? {
+            self.mark_do_while_end();
+        }
         let end = self.prev_token_end() as u32;
 
         Ok(Statement {

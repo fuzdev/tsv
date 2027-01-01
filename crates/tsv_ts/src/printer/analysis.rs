@@ -357,6 +357,11 @@ pub(crate) fn object_pattern_should_expand(
     }
 }
 
+/// Whether `properties` hold a nested pattern.
+pub(crate) fn object_pattern_nests(view: AstView<'_>, obj: &ast::ObjectPattern) -> bool {
+    pattern_nesting_depth(view, obj) >= 2
+}
+
 /// Calculate the maximum nesting depth of an object pattern
 /// Depth 1 = simple pattern like {a}
 /// Depth 2 = one level of nesting like {a: {b}}

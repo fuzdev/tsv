@@ -7,7 +7,7 @@ use tsv_lang::{Error, Span};
 
 use super::super::{ExprRet, Parser};
 
-impl<'a> Parser<'a> {
+impl<'a, const V: bool> Parser<'a, V> {
     pub(super) fn parse_return_statement(&mut self) -> Result<Statement, Error> {
         let (start, _) = self.current_pos();
 
