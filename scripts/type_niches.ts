@@ -16,18 +16,27 @@
  *
  * Two dev builds of `tsv_svelte` (which links every language crate) with
  * `-Zprint-type-sizes`, one per target, each into its own directory under
- * `target/type-niches/`. rustc prints the sizes only for the crates it compiles in that run, so
- * each directory is cleared first, and the build runs one job at a time so two crates' lines
- * never interleave. Layout does not depend on the optimization level or target features.
+ * `target/type-niches/`. rustc names a crate's own types without the crate (`ast::Color`), and
+ * cargo's JSON messages say which crate that is: its `compiler-artifact` message follows the
+ * crate's lines. rustc prints only for the crates it compiles in that run, so each directory
+ * is cleared first, and the build runs one job at a time so two crates' lines never
+ * interleave. A language crate that printed nothing fails the sweep. Layout does not depend on
+ * the optimization level or target features.
+ *
+ * The board names each enum `<crate>::<path>`, private ones included, by its path in the crate
+ * that declares it. One that only a dependent lays out (an instantiation of a generic, say) is
+ * named as that dependent prints it, with the dependent after it: `tsv_lang::Foo<…> (in tsv_ts)`.
  *
  * ## Blind spots
  *
- * The test is a heuristic over rustc's printout: at least three variants, at least two carrying
- * a payload, and no `discriminant` line. Only types whose printed name starts with `tsv_` or
- * `ast::` are read; rustc prints a crate's own types crate-relative and again by full path from
- * its dependents (re-exported, so the module path can differ), so a crate-relative row whose
- * type name and variants match a full-path row is dropped. Only `tsv_svelte`'s default
- * features are built.
+ * The test is a heuristic over rustc's printout: at least three variants, one of them carrying
+ * a payload, and no `discriminant` line. Two variants are left out, as telling them apart is
+ * one comparison under either encoding. A type no crate lays out is not printed: one behind a
+ * feature that is off (only `tsv_svelte`'s default features are built), or one nothing uses. A
+ * crate's top-level module that shares a name with a dependency or a std crate reads as foreign.
+ * An instantiation only a dependent lays out gets no row of its own on a target where an enum of
+ * the same name and layout already has one, so its row from the other target shows `-` there. Two
+ * enums a crate prints by one path (locals of two blocks in one function) are read as the last.
  *
  * ## Reach
  *
@@ -50,6 +59,9 @@ export interface TypeLayout {
 	variants: Array<{ name: string; size: number }>;
 }
 
+/** Each compiled crate's printed types, by the crate's name. */
+export type CrateTypes = ReadonlyMap<string, ReadonlyMap<string, TypeLayout>>;
+
 /** One niche-tagged enum, its layout on each target (`null` where that target lacks the type). */
 export interface NicheRow {
 	name: string;
@@ -62,6 +74,18 @@ export const NICHE_TARGETS = [
 	{ key: 'host', args: [] },
 	{ key: 'wasm32', args: ['--target', 'wasm32-unknown-unknown'] }
 ] as const;
+
+/** The crates whose enums are swept. */
+export const LANGUAGE_CRATES: ReadonlyArray<string> = [
+	'tsv_lang',
+	'tsv_html',
+	'tsv_ts',
+	'tsv_css',
+	'tsv_svelte'
+];
+
+/** The crates of std that rustc's type names start with, which cargo does not build. */
+const STD_CRATES: ReadonlyArray<string> = ['std', 'core', 'alloc', 'hashbrown', 'unwind'];
 
 /** What a niche sweep's `cargo` child must be given, fixed when its handle is made. */
 export const TYPE_NICHES_CARGO_ENV: Readonly<Record<string, string>> = {
@@ -96,39 +120,88 @@ export const parse_type_sizes = (text: string): Map<string, TypeLayout> => {
 	return types;
 };
 
-/** Whether `layout` is an enum of at least three variants, two with a payload, and no tag of its own. */
+/**
+ * Splits a `--message-format json-render-diagnostics` build's stdout into each crate's types: the
+ * lines ahead of a crate's `compiler-artifact` message are that crate's.
+ */
+export const parse_crate_types = (stdout: string): Map<string, Map<string, TypeLayout>> => {
+	const crates = new Map<string, Map<string, TypeLayout>>();
+	let printed: Array<string> = [];
+	for (const line of stdout.split('\n')) {
+		if (!line.startsWith('{')) {
+			printed.push(line);
+			continue;
+		}
+		const message = JSON.parse(line) as { reason: string; target?: { name: string } };
+		if (message.reason !== 'compiler-artifact') continue;
+		crates.set(message.target!.name, parse_type_sizes(printed.join('\n')));
+		printed = [];
+	}
+	return crates;
+};
+
+/** The language crates with no printed type, whose enums a board would silently lack. */
+export const unprinted_crates = (crates: CrateTypes): Array<string> =>
+	LANGUAGE_CRATES.filter((name) => !crates.get(name)?.size);
+
+/** Whether `layout` is an enum of at least three variants, one with a payload, and no tag of its own. */
 export const is_niche_tagged = (layout: TypeLayout): boolean =>
 	layout.variants.length >= 3 &&
 	layout.discriminant === null &&
-	layout.variants.filter((v) => v.size > 0).length >= 2;
+	layout.variants.some((v) => v.size > 0);
 
-const is_swept_name = (name: string): boolean =>
-	name.startsWith('tsv_') || name.startsWith('ast::');
+/** The first segment of a type's path. */
+const path_head = (name: string): string => name.slice(0, Math.max(0, name.indexOf('::')));
 
-/** A type's last path segment and its variants' names, which a re-exported path keeps. */
-const layout_key = (layout: TypeLayout): string =>
-	`${layout.name.slice(layout.name.lastIndexOf('::') + 2)}|${layout.variants.map((v) => v.name).join(',')}`;
+/** What a type keeps under every path it is printed by: its own name, without arguments, and its layout. */
+const layout_key = (layout: TypeLayout): string => {
+	let path = layout.name.replaceAll('->', '');
+	// innermost first, as an enum local to a method is printed `a::<impl a::X>::f::Step`
+	while (/<[^<>]*>/.test(path)) path = path.replace(/<[^<>]*>/g, '');
+	return JSON.stringify([path.split('::').at(-1), { ...layout, name: '' }]);
+};
 
-/** The niche-tagged enums on either target, by name, crate-relative duplicates dropped. */
-export const niche_rows = (
-	host: Map<string, TypeLayout>,
-	wasm32: Map<string, TypeLayout>
-): Array<NicheRow> => {
+/** One target's enums of the language crates, by their names on the board (module doc). */
+const language_enums = (crates: CrateTypes): Map<string, TypeLayout> => {
+	const foreign = new Set([...STD_CRATES, ...crates.keys()]);
+	const enums = new Map<string, TypeLayout>();
+	const keys = new Set<string>();
+	const from_dependents: Array<[name: string, layout: TypeLayout]> = [];
+	for (const crate of LANGUAGE_CRATES) {
+		for (const layout of crates.get(crate)?.values() ?? []) {
+			if (layout.variants.length === 0) continue;
+			const head = path_head(layout.name);
+			if (!foreign.has(head)) {
+				enums.set(`${crate}::${layout.name}`, layout);
+				keys.add(layout_key(layout));
+			} else if (LANGUAGE_CRATES.includes(head)) {
+				from_dependents.push([`${layout.name} (in ${crate})`, layout]);
+			}
+		}
+	}
+	// a dependent can print a type by a path re-exported from another crate, so its own is found by key
+	for (const [name, layout] of from_dependents) {
+		const key = layout_key(layout);
+		if (keys.has(key)) continue;
+		keys.add(key);
+		enums.set(name, layout);
+	}
+	return enums;
+};
+
+/** The language crates' enums that are niche-tagged on either target, by name. */
+export const niche_rows = (host: CrateTypes, wasm32: CrateTypes): Array<NicheRow> => {
+	const host_enums = language_enums(host);
+	const wasm32_enums = language_enums(wasm32);
 	const rows: Array<NicheRow> = [];
-	for (const name of [...new Set([...host.keys(), ...wasm32.keys()])].sort()) {
-		if (!is_swept_name(name)) continue;
-		const h = host.get(name) ?? null;
-		const w = wasm32.get(name) ?? null;
+	for (const name of [...new Set([...host_enums.keys(), ...wasm32_enums.keys()])].sort()) {
+		const h = host_enums.get(name) ?? null;
+		const w = wasm32_enums.get(name) ?? null;
 		if ((h && is_niche_tagged(h)) || (w && is_niche_tagged(w))) {
 			rows.push({ name, host: h, wasm32: w });
 		}
 	}
-	const full = new Set(
-		rows.filter((r) => r.name.startsWith('tsv_')).map((r) => layout_key((r.host ?? r.wasm32)!))
-	);
-	return rows.filter(
-		(r) => r.name.startsWith('tsv_') || !full.has(layout_key((r.host ?? r.wasm32)!))
-	);
+	return rows;
 };
 
 const encoding = (layout: TypeLayout | null): string =>
@@ -165,10 +238,10 @@ export interface TypeNichesDeps {
 
 /**
  * The sweep (module doc), printing the board to stdout.
- * @returns the exit code: `1` when a build fails, else `0`
+ * @returns the exit code: `1` when a build fails or a language crate printed no types, else `0`
  */
 export const run_type_niches = async (deps: TypeNichesDeps): Promise<number> => {
-	const boards = new Map<string, Map<string, TypeLayout>>();
+	const boards = new Map<string, CrateTypes>();
 	for (const target of NICHE_TARGETS) {
 		const dir = `${TYPE_NICHES_DIR}/${target.key}`;
 		await deps.target.remove(dir, { recursive: true, missing_ok: true });
@@ -182,7 +255,9 @@ export const run_type_niches = async (deps: TypeNichesDeps): Promise<number> => 
 				'--target-dir',
 				`${deps.target.path}/${dir}`,
 				'--jobs',
-				'1'
+				'1',
+				'--message-format',
+				'json-render-diagnostics'
 			],
 			{ cwd: deps.checkout, max_bytes: 512 * 1024 * 1024 }
 		);
@@ -191,7 +266,13 @@ export const run_type_niches = async (deps: TypeNichesDeps): Promise<number> => 
 			console.error(`✗ the ${target.key} build failed`);
 			return 1;
 		}
-		boards.set(target.key, parse_type_sizes(result.stdout));
+		const crates = parse_crate_types(result.stdout);
+		const unprinted = unprinted_crates(crates);
+		if (unprinted.length > 0) {
+			console.error(`✗ the ${target.key} build printed no types for ${unprinted.join(', ')}`);
+			return 1;
+		}
+		boards.set(target.key, crates);
 	}
 	const rows = niche_rows(boards.get('host')!, boards.get('wasm32')!);
 	console.log(format_niche_board(rows));

@@ -1331,9 +1331,11 @@ For any change to a row, a store or an accessor:
    `layout.rs` for wasm32); check every `Option<Id>` / `Option<Run>` / `Option<PoolText>`
    keeps its niche; and run `npm run type-niches` before and after and diff the boards — a
    narrowing that hands an enum that **holds** the narrowed type its tag niche costs a decode on
-   every `match`, at an unchanged size no pin sees. The explicit tags pinned today:
-   `ExpressionKind`, `TSType`, `StatementKind`, `CssBlockChild`, `CssValue` and
-   `AttributeNode` (every target), `FragmentNode` (64-bit only); each enum's doc comment says why.
+   every `match`, at an unchanged size no pin sees. The board covers the lexers', parsers' and
+   printers' enums too, so run it when one of those gains or widens a payload. The explicit
+   tags pinned today: `ExpressionKind`, `TSType`, `StatementKind`, `CssBlockChild`, `CssValue`
+   and `AttributeNode` (every target), `FragmentNode` (64-bit only); each enum's doc comment
+   says why.
 7. **Gates beyond `check`** (which runs `fuzz:audit:debug`, `scan:audit` and `test:depth`, whose
    margin shrinks when a frame grows) for a parse- or wire-path change:
    `build:packages` + `validate:artifacts` (the wasm size bands), and `perf:ab` with its one-shot rows — plus, for a
