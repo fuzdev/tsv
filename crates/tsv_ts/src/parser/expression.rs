@@ -4154,6 +4154,10 @@ impl<'a, const V: bool> Parser<'a, V> {
     ) -> Result<(Run<StmtId>, Span), Error> {
         let (start, _) = self.current_pos();
         self.expect(&TokenKind::BraceOpen)?; // consume '{'
+        // a block that holds anything prints over lines of its own
+        if V && !self.had_line_terminator && !self.check(&TokenKind::BraceClose) {
+            self.mark_odd();
+        }
 
         // Parse statements until we hit '}', `levels` wire levels deep
         let body = self.statement_list(levels, |p, frame| {

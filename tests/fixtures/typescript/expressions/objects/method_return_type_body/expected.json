@@ -1,0 +1,384 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 200,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 199,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 190,
+			"body": [
+				{
+					"type": "VariableDeclaration",
+					"start": 20,
+					"end": 65,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 26,
+							"end": 64,
+							"id": {
+								"type": "Identifier",
+								"start": 26,
+								"end": 27,
+								"name": "a"
+							},
+							"init": {
+								"type": "ObjectExpression",
+								"start": 30,
+								"end": 64,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 34,
+										"end": 61,
+										"method": true,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 34,
+											"end": 37,
+											"name": "fn1"
+										},
+										"value": {
+											"type": "FunctionExpression",
+											"start": 37,
+											"end": 61,
+											"id": null,
+											"expression": false,
+											"generator": false,
+											"async": false,
+											"params": [],
+											"returnType": {
+												"type": "TSTypeAnnotation",
+												"start": 39,
+												"end": 42,
+												"typeAnnotation": {
+													"type": "TSTypeReference",
+													"start": 41,
+													"end": 42,
+													"typeName": {
+														"type": "Identifier",
+														"start": 41,
+														"end": 42,
+														"name": "A"
+													}
+												}
+											},
+											"body": {
+												"type": "BlockStatement",
+												"start": 43,
+												"end": 61,
+												"body": [
+													{
+														"type": "ReturnStatement",
+														"start": 48,
+														"end": 57,
+														"argument": {
+															"type": "Identifier",
+															"start": 55,
+															"end": 56,
+															"name": "b"
+														}
+													}
+												]
+											}
+										},
+										"kind": "init"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 67,
+					"end": 110,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 73,
+							"end": 109,
+							"id": {
+								"type": "Identifier",
+								"start": 73,
+								"end": 74,
+								"name": "c"
+							},
+							"init": {
+								"type": "ObjectExpression",
+								"start": 77,
+								"end": 109,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 81,
+										"end": 106,
+										"method": true,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 81,
+											"end": 84,
+											"name": "fn2"
+										},
+										"value": {
+											"type": "FunctionExpression",
+											"start": 84,
+											"end": 106,
+											"id": null,
+											"expression": false,
+											"generator": false,
+											"async": false,
+											"params": [],
+											"returnType": {
+												"type": "TSTypeAnnotation",
+												"start": 86,
+												"end": 92,
+												"typeAnnotation": {
+													"type": "TSVoidKeyword",
+													"start": 88,
+													"end": 92
+												}
+											},
+											"body": {
+												"type": "BlockStatement",
+												"start": 93,
+												"end": 106,
+												"body": [
+													{
+														"type": "ExpressionStatement",
+														"start": 98,
+														"end": 102,
+														"expression": {
+															"type": "CallExpression",
+															"start": 98,
+															"end": 101,
+															"callee": {
+																"type": "Identifier",
+																"start": 98,
+																"end": 99,
+																"name": "b"
+															},
+															"arguments": [],
+															"optional": false
+														}
+													}
+												]
+											}
+										},
+										"kind": "init"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 112,
+					"end": 161,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 118,
+							"end": 160,
+							"id": {
+								"type": "Identifier",
+								"start": 118,
+								"end": 119,
+								"name": "d"
+							},
+							"init": {
+								"type": "ObjectExpression",
+								"start": 122,
+								"end": 160,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 126,
+										"end": 157,
+										"method": false,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 130,
+											"end": 131,
+											"name": "e"
+										},
+										"kind": "get",
+										"value": {
+											"type": "FunctionExpression",
+											"start": 131,
+											"end": 157,
+											"id": null,
+											"expression": false,
+											"generator": false,
+											"async": false,
+											"params": [],
+											"returnType": {
+												"type": "TSTypeAnnotation",
+												"start": 133,
+												"end": 138,
+												"typeAnnotation": {
+													"type": "TSTypeReference",
+													"start": 135,
+													"end": 138,
+													"typeName": {
+														"type": "TSQualifiedName",
+														"start": 135,
+														"end": 138,
+														"left": {
+															"type": "Identifier",
+															"start": 135,
+															"end": 136,
+															"name": "A"
+														},
+														"right": {
+															"type": "Identifier",
+															"start": 137,
+															"end": 138,
+															"name": "B"
+														}
+													}
+												}
+											},
+											"body": {
+												"type": "BlockStatement",
+												"start": 139,
+												"end": 157,
+												"body": [
+													{
+														"type": "ReturnStatement",
+														"start": 144,
+														"end": 153,
+														"argument": {
+															"type": "Identifier",
+															"start": 151,
+															"end": 152,
+															"name": "b"
+														}
+													}
+												]
+											}
+										}
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 163,
+					"end": 189,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 169,
+							"end": 188,
+							"id": {
+								"type": "Identifier",
+								"start": 169,
+								"end": 170,
+								"name": "f"
+							},
+							"init": {
+								"type": "ObjectExpression",
+								"start": 173,
+								"end": 188,
+								"properties": [
+									{
+										"type": "Property",
+										"start": 175,
+										"end": 186,
+										"method": true,
+										"shorthand": false,
+										"computed": false,
+										"key": {
+											"type": "Identifier",
+											"start": 175,
+											"end": 178,
+											"name": "fn3"
+										},
+										"value": {
+											"type": "FunctionExpression",
+											"start": 178,
+											"end": 186,
+											"id": null,
+											"expression": false,
+											"generator": false,
+											"async": false,
+											"params": [],
+											"returnType": {
+												"type": "TSTypeAnnotation",
+												"start": 180,
+												"end": 183,
+												"typeAnnotation": {
+													"type": "TSTypeReference",
+													"start": 182,
+													"end": 183,
+													"typeName": {
+														"type": "Identifier",
+														"start": 182,
+														"end": 183,
+														"name": "A"
+													}
+												}
+											},
+											"body": {
+												"type": "BlockStatement",
+												"start": 184,
+												"end": 186,
+												"body": []
+											}
+										},
+										"kind": "init"
+									}
+								]
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}
