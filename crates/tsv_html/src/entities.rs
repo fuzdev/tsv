@@ -14,7 +14,9 @@
 //! - <https://html.spec.whatwg.org/multipage/named-characters.html#named-character-references>
 //! - <https://html.spec.whatwg.org/multipage/parsing.html#named-character-reference-state>
 
-use crate::entities_table::{ENTITIES, ENTITY_DISPLACEMENTS, ENTITY_SEED, LONGEST_ENTITY_NAME};
+use crate::entities_table::{
+    ENTITY_DISPLACEMENTS, ENTITY_ROWS, ENTITY_SEED, ENTITY_TEXT, LONGEST_ENTITY_NAME,
+};
 
 /// A named character reference [`match_named_character_reference`] found: a row of the
 /// spec's [named character references][table] table, its **name** and the **characters** it
@@ -128,7 +130,7 @@ pub fn match_named_character_reference(input: &str) -> Option<NamedCharacterRefe
 /// semicolon if it has one), or `None` when no reference has that name. The row's name is the
 /// table's `'static` copy, byte-equal to `name`.
 ///
-/// [`ENTITIES`] is a perfect hash table, in the hash-and-displace shape (CHD) `phf` builds:
+/// [`ENTITY_ROWS`] is a perfect hash table, in the hash-and-displace shape (CHD) `phf` builds:
 /// the hash picks a bucket, the bucket's displacement pair picks the one slot a name of that
 /// hash can occupy, and the slot's name is compared with `name`. One hash and one compare,
 /// whether or not `name` is a reference — [`match_named_character_reference`]'s prefix search
@@ -136,16 +138,26 @@ pub fn match_named_character_reference(input: &str) -> Option<NamedCharacterRefe
 /// (`entities_table_is_fresh`) searches the seed and the displacements, through this same
 /// [`entity_hash`] and [`entity_slot`]. Marked `#[inline]`, like the hash beneath it, so the
 /// whole lookup compiles into a caller in another crate.
+///
+/// A row is offsets into [`ENTITY_TEXT`], not a pair of `&str`: a pointer in a static is a
+/// relocation the loader applies at every start of a position-independent binary.
 #[inline]
 fn entity(name: &str) -> Option<NamedCharacterReference> {
-    let (name_slot, characters) = *ENTITIES.get(entity_slot(entity_hash(name.as_bytes())))?;
+    let &(start, name_len, characters_len) =
+        ENTITY_ROWS.get(entity_slot(entity_hash(name.as_bytes())))?;
+    if usize::from(name_len) != name.len() {
+        return None;
+    }
+    let start = usize::from(start);
+    let end = start + name.len() + usize::from(characters_len);
+    let (name_slot, characters) = ENTITY_TEXT.get(start..end)?.split_at_checked(name.len())?;
     (name_slot == name).then_some(NamedCharacterReference {
         name: name_slot,
         characters,
     })
 }
 
-/// The slot of [`ENTITIES`] a name with hash `hash` can occupy: phf's `get_index` over the
+/// The slot of [`ENTITY_ROWS`] a name with hash `hash` can occupy: phf's `get_index` over the
 /// three fields [`entity_hash`] packs, a bucket and the two displacement coefficients.
 #[inline]
 pub(crate) fn entity_slot(hash: u64) -> usize {
@@ -155,7 +167,8 @@ pub(crate) fn entity_slot(hash: u64) -> usize {
         // unreachable: the index is reduced modulo the length
         return usize::MAX;
     };
-    (d2.wrapping_add(f1.wrapping_mul(d1)).wrapping_add(f2) as usize) % ENTITIES.len()
+    let (d1, d2) = (u32::from(d1), u32::from(d2));
+    (d2.wrapping_add(f1.wrapping_mul(d1)).wrapping_add(f2) as usize) % ENTITY_ROWS.len()
 }
 
 /// The three fields of a name's hash: its bucket, then the two coefficients its bucket's
@@ -201,6 +214,38 @@ mod tests {
         NamedCharacterReference { name, characters }
     }
 
+    /// Each slot's name and characters, in slot order. Panics on a row out of the text's bounds
+    /// or off a character boundary.
+    fn entries() -> impl Iterator<Item = (&'static str, &'static str)> {
+        ENTITY_ROWS
+            .iter()
+            .map(|&(start, name_len, characters_len)| {
+                let start = usize::from(start);
+                let name_end = start + usize::from(name_len);
+                let end = name_end + usize::from(characters_len);
+                (&ENTITY_TEXT[start..name_end], &ENTITY_TEXT[name_end..end])
+            })
+    }
+
+    /// The rows cut [`ENTITY_TEXT`] end to end, in slot order: no gap, no overlap, nothing left
+    /// over. [`entity`] answers `None` for a row it cannot slice, so a bad row would otherwise
+    /// read as a missing name.
+    #[test]
+    fn test_entity_rows_cover_the_text() {
+        let mut end = 0;
+        for (slot, &(start, name_len, characters_len)) in ENTITY_ROWS.iter().enumerate() {
+            assert_eq!(usize::from(start), end, "slot {slot}");
+            assert!(name_len > 0 && characters_len > 0, "slot {slot}");
+            let name_end = end + usize::from(name_len);
+            end = name_end + usize::from(characters_len);
+            assert!(
+                ENTITY_TEXT.is_char_boundary(name_end) && ENTITY_TEXT.is_char_boundary(end),
+                "slot {slot}"
+            );
+        }
+        assert_eq!(end, ENTITY_TEXT.len());
+    }
+
     /// The generated table's shape, which [`match_named_character_reference`] reads as a given:
     /// a name is an ASCII run with at most a trailing semicolon (its byte scan ends every name
     /// run on `is_ascii_alphanumeric`, and slices by byte), and a value is the one or two
@@ -210,7 +255,7 @@ mod tests {
     #[test]
     fn test_entity_table_shape() {
         let mut two_character = 0;
-        for &(name, characters) in &ENTITIES {
+        for (name, characters) in entries() {
             let bare = name.strip_suffix(';').unwrap_or(name);
             assert!(
                 !bare.is_empty() && bare.bytes().all(|b| b.is_ascii_alphanumeric()),
@@ -222,7 +267,7 @@ mod tests {
                 n => panic!("{name:?} stands for {n} characters"),
             }
         }
-        assert_eq!(ENTITIES.len(), 2231);
+        assert_eq!(ENTITY_ROWS.len(), 2231);
         assert_eq!(two_character, 93);
     }
 
@@ -232,7 +277,7 @@ mod tests {
     /// match.
     #[test]
     fn test_legacy_names_have_semicolon_twins() {
-        for &(name, characters) in &ENTITIES {
+        for (name, characters) in entries() {
             if !name.ends_with(';') {
                 assert_eq!(
                     entity(&format!("{name};")).map(NamedCharacterReference::characters),
@@ -246,7 +291,7 @@ mod tests {
     /// [`entity`] finds every name in the table, each in its own slot, and nothing else.
     #[test]
     fn test_entity_table_lookup() {
-        for (slot, &(name, characters)) in ENTITIES.iter().enumerate() {
+        for (slot, (name, characters)) in entries().enumerate() {
             assert_eq!(entity_slot(entity_hash(name.as_bytes())), slot, "{name:?}");
             assert_eq!(entity(name), Some(reference(name, characters)), "{name:?}");
         }
@@ -260,7 +305,7 @@ mod tests {
     #[test]
     fn test_longest_entity_name() {
         assert_eq!(
-            ENTITIES.iter().map(|(name, _)| name.len()).max(),
+            entries().map(|(name, _)| name.len()).max(),
             Some(LONGEST_ENTITY_NAME)
         );
         let longest = match_named_character_reference("CounterClockwiseContourIntegral;");
@@ -275,7 +320,7 @@ mod tests {
     /// name, the longest match still wins.
     #[test]
     fn test_match_every_name() {
-        for &(name, characters) in &ENTITIES {
+        for (name, characters) in entries() {
             assert_eq!(
                 match_named_character_reference(name),
                 Some(reference(name, characters)),

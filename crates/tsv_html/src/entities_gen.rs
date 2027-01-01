@@ -129,24 +129,21 @@ fn render(table: &Table<'_>) -> String {
     out.push_str("/// Each bucket's displacement pair, applied by `entity_slot`.\n");
     writeln!(
         out,
-        "pub(crate) static ENTITY_DISPLACEMENTS: [(u32, u32); {}] = [",
+        "pub(crate) static ENTITY_DISPLACEMENTS: [(u16, u16); {}] = [",
         table.displacements.len()
     )
     .unwrap();
-    for (d1, d2) in &table.displacements {
+    for &(d1, d2) in &table.displacements {
+        let d1 = u16::try_from(d1).expect("a displacement fits its column");
+        let d2 = u16::try_from(d2).expect("a displacement fits its column");
         writeln!(out, "    ({d1}, {d2}),").unwrap();
     }
     out.push_str("];\n\n");
     out.push_str(
-        "/// Every named character reference, name (without its `&`) to the characters it stands\n\
-         /// for, each in the one slot `entity_slot` computes for its name.\n",
+        "/// Every named character reference, each its name (without its `&`) then the characters\n\
+         /// it stands for, end to end in slot order. [`ENTITY_ROWS`] cuts it.\n\
+         pub(crate) const ENTITY_TEXT: &str = concat!(\n",
     );
-    writeln!(
-        out,
-        "pub(crate) static ENTITIES: [(&str, &str); {}] = [",
-        table.slots.len()
-    )
-    .unwrap();
     for (name, characters) in &table.slots {
         // Names are ASCII. The characters are escaped: one can be a combining mark or a
         // variation selector, which would be invisible in the source.
@@ -158,7 +155,28 @@ fn render(table: &Table<'_>) -> String {
                 write!(escaped, "\\u{{{:x}}}", c as u32).unwrap();
             }
         }
-        writeln!(out, "    (\"{name}\", \"{escaped}\"),").unwrap();
+        writeln!(out, "    \"{name}{escaped}\",").unwrap();
+    }
+    out.push_str(");\n\n");
+    out.push_str(
+        "/// Each reference's place in [`ENTITY_TEXT`], in the one slot `entity_slot` computes for\n\
+         /// its name: the byte its name starts at, its name's byte length, and the byte length of\n\
+         /// the characters after it.\n",
+    );
+    writeln!(
+        out,
+        "pub(crate) static ENTITY_ROWS: [(u16, u8, u8); {}] = [",
+        table.slots.len()
+    )
+    .unwrap();
+    let mut start = 0;
+    for (name, characters) in &table.slots {
+        let row_start = u16::try_from(start).expect("a row's start fits its column");
+        let name_len = u8::try_from(name.len()).expect("a name's length fits its column");
+        let characters_len =
+            u8::try_from(characters.len()).expect("the characters' length fits its column");
+        writeln!(out, "    ({row_start}, {name_len}, {characters_len}),").unwrap();
+        start += name.len() + characters.len();
     }
     out.push_str("];\n\n");
     let longest = table
@@ -168,7 +186,7 @@ fn render(table: &Table<'_>) -> String {
         .max()
         .unwrap();
     out.push_str(
-        "/// The byte length of the longest name in [`ENTITIES`] — no reference is longer, so a\n\
+        "/// The byte length of the longest name in the table — no reference is longer, so a\n\
          /// name search need not look past it.\n",
     );
     writeln!(

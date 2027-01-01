@@ -39,9 +39,13 @@ named-reference match).
   `entities_table_is_fresh` unit test (`src/entities_gen.rs`), which fails when the committed
   file is stale, so `npm run test` gates it.
 - **No build script, and no code generator, JSON parser or `phf` in a consumer's build.** The
-  table is laid out as a `phf` map is, but is not a `phf::Map`: a consumer can turn on `phf`'s
+  table is addressed as a `phf` map is, but is not a `phf::Map`: a consumer can turn on `phf`'s
   `ptrhash` feature, which changes that type, and a committed `phf::Map` literal would then
   stop compiling.
+- **The table holds no pointers.** Every name and its characters sit end to end in one string,
+  and a slot's row is a byte offset and two lengths: a `&str` in a static is a relocation the
+  loader applies at every start of a position-independent binary. The generator fails on a
+  value its column cannot hold.
 - **Every legacy (semicolon-less) name has a twin with its `;`**, a table fact a unit test pins
   and the decoder's `;` handling rests on.
 - **The license is the crate's own.** The list is WHATWG's
