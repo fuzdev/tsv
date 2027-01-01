@@ -29,15 +29,24 @@ use crate::lexer::{is_ascii_css_whitespace, string_end, url_arg_is_quoted, url_t
 #[inline(always)]
 pub(crate) fn opens_url(text: &str, open: usize) -> bool {
     debug_assert_eq!(text.as_bytes().get(open), Some(&b'('));
-    // The last byte of every spelling of an `l`: itself, the end of its hex code point
-    // (`\6c` / `\4C`), or the whitespace that ends such an escape.
-    open > 0
-        && matches!(
-            text.as_bytes()[open - 1],
-            b'l' | b'L' | b'c' | b'C' | b' ' | b'\t' | b'\n' | b'\r' | b'\x0C'
-        )
-        && names_url(text, open)
+    open > 0 && MAY_END_L[text.as_bytes()[open - 1] as usize] && names_url(text, open)
 }
+
+/// The bytes that can end a spelling of an `l`: itself, the end of its hex code point
+/// (`\6c` / `\4C`), or the whitespace that ends such an escape.
+///
+/// A table, since every scanner's loop holds this test inline, where a `matches!` costs more.
+/// Testing both bytes of [`may_end_url`] there costs more than the calls it saves.
+const MAY_END_L: [bool; 256] = {
+    let mut table = [false; 256];
+    let mut i = 0;
+    while i < 256 {
+        let b = i as u8;
+        table[i] = matches!(b, b'l' | b'L' | b'c' | b'C') || b.is_ascii_whitespace();
+        i += 1;
+    }
+    table
+};
 
 /// The rest of [`opens_url`], past its test of the last byte.
 #[inline(never)]
