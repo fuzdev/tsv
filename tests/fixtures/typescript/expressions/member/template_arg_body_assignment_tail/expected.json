@@ -1,0 +1,395 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 441,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 440,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 431,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 20,
+					"end": 150,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 20,
+						"end": 149,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 20,
+							"end": 21,
+							"name": "a"
+						},
+						"right": {
+							"type": "MemberExpression",
+							"start": 24,
+							"end": 149,
+							"object": {
+								"type": "CallExpression",
+								"start": 24,
+								"end": 51,
+								"callee": {
+									"type": "Identifier",
+									"start": 24,
+									"end": 26,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "TemplateLiteral",
+										"start": 27,
+										"end": 50,
+										"expressions": [
+											{
+												"type": "ArrowFunctionExpression",
+												"start": 31,
+												"end": 48,
+												"id": null,
+												"expression": false,
+												"generator": false,
+												"async": false,
+												"params": [],
+												"body": {
+													"type": "BlockStatement",
+													"start": 37,
+													"end": 48,
+													"body": [
+														{
+															"type": "ExpressionStatement",
+															"start": 40,
+															"end": 46,
+															"expression": {
+																"type": "AssignmentExpression",
+																"start": 40,
+																"end": 45,
+																"operator": "=",
+																"left": {
+																	"type": "Identifier",
+																	"start": 40,
+																	"end": 41,
+																	"name": "b"
+																},
+																"right": {
+																	"type": "Identifier",
+																	"start": 44,
+																	"end": 45,
+																	"name": "c"
+																}
+															}
+														}
+													]
+												}
+											}
+										],
+										"quasis": [
+											{
+												"type": "TemplateElement",
+												"start": 28,
+												"end": 29,
+												"value": {
+													"raw": "\n",
+													"cooked": "\n"
+												},
+												"tail": false
+											},
+											{
+												"type": "TemplateElement",
+												"start": 49,
+												"end": 49,
+												"value": {
+													"raw": "",
+													"cooked": ""
+												},
+												"tail": true
+											}
+										]
+									}
+								],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 52,
+								"end": 149,
+								"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+							},
+							"computed": false,
+							"optional": false
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 152,
+					"end": 286,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 152,
+						"end": 285,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 152,
+							"end": 153,
+							"name": "a"
+						},
+						"right": {
+							"type": "MemberExpression",
+							"start": 156,
+							"end": 285,
+							"object": {
+								"type": "CallExpression",
+								"start": 156,
+								"end": 187,
+								"callee": {
+									"type": "Identifier",
+									"start": 156,
+									"end": 158,
+									"name": "fn"
+								},
+								"arguments": [
+									{
+										"type": "TemplateLiteral",
+										"start": 159,
+										"end": 186,
+										"expressions": [
+											{
+												"type": "ArrowFunctionExpression",
+												"start": 163,
+												"end": 184,
+												"id": null,
+												"expression": false,
+												"generator": false,
+												"async": false,
+												"params": [],
+												"body": {
+													"type": "BlockStatement",
+													"start": 169,
+													"end": 184,
+													"body": [
+														{
+															"type": "ExpressionStatement",
+															"start": 172,
+															"end": 182,
+															"expression": {
+																"type": "CallExpression",
+																"start": 172,
+																"end": 181,
+																"callee": {
+																	"type": "Identifier",
+																	"start": 172,
+																	"end": 175,
+																	"name": "fn1"
+																},
+																"arguments": [
+																	{
+																		"type": "Identifier",
+																		"start": 176,
+																		"end": 177,
+																		"name": "b"
+																	},
+																	{
+																		"type": "Identifier",
+																		"start": 179,
+																		"end": 180,
+																		"name": "c"
+																	}
+																],
+																"optional": false
+															}
+														}
+													]
+												}
+											}
+										],
+										"quasis": [
+											{
+												"type": "TemplateElement",
+												"start": 160,
+												"end": 161,
+												"value": {
+													"raw": "\n",
+													"cooked": "\n"
+												},
+												"tail": false
+											},
+											{
+												"type": "TemplateElement",
+												"start": 185,
+												"end": 185,
+												"value": {
+													"raw": "",
+													"cooked": ""
+												},
+												"tail": true
+											}
+										]
+									}
+								],
+								"optional": false
+							},
+							"property": {
+								"type": "Identifier",
+								"start": 188,
+								"end": 285,
+								"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+							},
+							"computed": false,
+							"optional": false
+						}
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 288,
+					"end": 430,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 294,
+							"end": 429,
+							"id": {
+								"type": "Identifier",
+								"start": 294,
+								"end": 295,
+								"name": "x"
+							},
+							"init": {
+								"type": "MemberExpression",
+								"start": 298,
+								"end": 429,
+								"object": {
+									"type": "CallExpression",
+									"start": 298,
+									"end": 331,
+									"callee": {
+										"type": "Identifier",
+										"start": 298,
+										"end": 300,
+										"name": "fn"
+									},
+									"arguments": [
+										{
+											"type": "TemplateLiteral",
+											"start": 301,
+											"end": 330,
+											"expressions": [
+												{
+													"type": "ArrowFunctionExpression",
+													"start": 305,
+													"end": 328,
+													"id": null,
+													"expression": false,
+													"generator": false,
+													"async": false,
+													"params": [],
+													"body": {
+														"type": "BlockStatement",
+														"start": 311,
+														"end": 328,
+														"body": [
+															{
+																"type": "VariableDeclaration",
+																"start": 314,
+																"end": 326,
+																"declarations": [
+																	{
+																		"type": "VariableDeclarator",
+																		"start": 320,
+																		"end": 325,
+																		"id": {
+																			"type": "Identifier",
+																			"start": 320,
+																			"end": 321,
+																			"name": "b"
+																		},
+																		"init": {
+																			"type": "Identifier",
+																			"start": 324,
+																			"end": 325,
+																			"name": "c"
+																		}
+																	}
+																],
+																"kind": "const"
+															}
+														]
+													}
+												}
+											],
+											"quasis": [
+												{
+													"type": "TemplateElement",
+													"start": 302,
+													"end": 303,
+													"value": {
+														"raw": "\n",
+														"cooked": "\n"
+													},
+													"tail": false
+												},
+												{
+													"type": "TemplateElement",
+													"start": 329,
+													"end": 329,
+													"value": {
+														"raw": "",
+														"cooked": ""
+													},
+													"tail": true
+												}
+											]
+										}
+									],
+									"optional": false
+								},
+								"property": {
+									"type": "Identifier",
+									"start": 332,
+									"end": 429,
+									"name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+								},
+								"computed": false,
+								"optional": false
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

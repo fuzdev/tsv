@@ -1,0 +1,3 @@
+<script>
+	import * as a {} from './a';
+</script>

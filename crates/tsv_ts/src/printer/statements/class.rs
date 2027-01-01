@@ -306,6 +306,7 @@ impl<'a> Printer<'a> {
         // body all sub-queries are provably empty/false. Blank-line preservation is
         // comment-independent and stays.
         let mut member_parts = d.pooled_docbuf();
+        let outer = self.enter_body();
         self.build_member_list_docs_into(
             &mut member_parts,
             self.view.class_members(body.body),
@@ -325,6 +326,7 @@ impl<'a> Printer<'a> {
             },
             |member, _deferred| self.build_class_member_doc(member),
         );
+        self.leave_body(outer);
 
         // Wrap body content in indent
         self.build_delimited_doc(

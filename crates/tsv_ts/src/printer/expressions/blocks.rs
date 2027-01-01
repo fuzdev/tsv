@@ -343,6 +343,16 @@ pub(in crate::printer) struct StatementListTail {
     pub run_tail_blank: bool,
 }
 
+/// The printer's per-node marks as they stood ahead of a body ([`Printer::enter_body`]).
+pub(in crate::printer) struct EnclosingMarks {
+    in_stacked_arrow_chain: bool,
+    inline_member_call_tail: Option<Span>,
+    inline_every_member_lookup: Option<Span>,
+    assignment_value_target: Option<Span>,
+    flat_chain_target: Option<Span>,
+    jsdoc_cast_value_gap_target: Option<Span>,
+}
+
 impl<'a> Printer<'a> {
     /// The **content-end** arm of [`StatementBlankScan::blank_before`]: did the author leave
     /// a blank line inside the statement's own tail — between where its content ends
@@ -856,7 +866,8 @@ impl<'a> Printer<'a> {
         // comment-independent and stay outside the gate. Canonical reference:
         // `build_params_doc_with_comments`.
         let body_has_comments = self.has_comments_on_page_between(body_span.start, body_span.end);
-        if self.statement_list_may_freeze(body_has_comments) {
+        let outer = self.enter_body();
+        let tail = if self.statement_list_may_freeze(body_has_comments) {
             self.build_statement_list_docs_walk::<true>(
                 body_parts,
                 body,
@@ -876,7 +887,39 @@ impl<'a> Printer<'a> {
                 host,
                 body_has_comments,
             )
+        };
+        self.leave_body(outer);
+        tail
+    }
+
+    /// Enter a statement list or a class body, whose contents answer to nothing the construct
+    /// around it is building: a curried chain the body sits in forces no arrow of its own open,
+    /// and a span mark set for a node around the body is still to be read once it is built
+    /// ([`Self::leave_body`]), which an assignment inside it would overwrite.
+    pub(in crate::printer) fn enter_body(&self) -> EnclosingMarks {
+        EnclosingMarks {
+            in_stacked_arrow_chain: self.in_stacked_arrow_chain.replace(false),
+            inline_member_call_tail: self.inline_member_call_tail.get(),
+            inline_every_member_lookup: self.inline_every_member_lookup.get(),
+            assignment_value_target: self.assignment_value_target.get(),
+            flat_chain_target: self.flat_chain_target.get(),
+            jsdoc_cast_value_gap_target: self.jsdoc_cast_value_gap_target.get(),
         }
+    }
+
+    /// Put back what [`Self::enter_body`] took.
+    pub(in crate::printer) fn leave_body(&self, outer: EnclosingMarks) {
+        self.in_stacked_arrow_chain
+            .set(outer.in_stacked_arrow_chain);
+        self.inline_member_call_tail
+            .set(outer.inline_member_call_tail);
+        self.inline_every_member_lookup
+            .set(outer.inline_every_member_lookup);
+        self.assignment_value_target
+            .set(outer.assignment_value_target);
+        self.flat_chain_target.set(outer.flat_chain_target);
+        self.jsdoc_cast_value_gap_target
+            .set(outer.jsdoc_cast_value_gap_target);
     }
 
     /// [`Self::build_statement_list_docs_into`]'s walk, monomorphized on whether the list can

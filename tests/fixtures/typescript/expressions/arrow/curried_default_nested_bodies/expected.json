@@ -1,0 +1,695 @@
+{
+	"css": null,
+	"js": [],
+	"start": 0,
+	"end": 378,
+	"type": "Root",
+	"fragment": {
+		"type": "Fragment",
+		"nodes": []
+	},
+	"options": null,
+	"comments": [],
+	"instance": {
+		"type": "Script",
+		"start": 0,
+		"end": 377,
+		"context": "default",
+		"content": {
+			"type": "Program",
+			"start": 18,
+			"end": 368,
+			"body": [
+				{
+					"type": "ExpressionStatement",
+					"start": 20,
+					"end": 106,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 20,
+						"end": 105,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 20,
+							"end": 21,
+							"name": "a"
+						},
+						"right": {
+							"type": "ArrowFunctionExpression",
+							"start": 26,
+							"end": 105,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "AssignmentPattern",
+									"start": 27,
+									"end": 33,
+									"left": {
+										"type": "Identifier",
+										"start": 27,
+										"end": 28,
+										"name": "x"
+									},
+									"right": {
+										"type": "ObjectExpression",
+										"start": 31,
+										"end": 33,
+										"properties": []
+									}
+								}
+							],
+							"body": {
+								"type": "ArrowFunctionExpression",
+								"start": 40,
+								"end": 105,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 41,
+										"end": 42,
+										"name": "y"
+									}
+								],
+								"body": {
+									"type": "ObjectExpression",
+									"start": 48,
+									"end": 104,
+									"properties": [
+										{
+											"type": "Property",
+											"start": 53,
+											"end": 100,
+											"method": true,
+											"shorthand": false,
+											"computed": false,
+											"key": {
+												"type": "Identifier",
+												"start": 53,
+												"end": 55,
+												"name": "fn"
+											},
+											"value": {
+												"type": "FunctionExpression",
+												"start": 55,
+												"end": 100,
+												"id": null,
+												"expression": false,
+												"generator": false,
+												"async": false,
+												"params": [],
+												"body": {
+													"type": "BlockStatement",
+													"start": 58,
+													"end": 100,
+													"body": [
+														{
+															"type": "ExpressionStatement",
+															"start": 64,
+															"end": 77,
+															"expression": {
+																"type": "AssignmentExpression",
+																"start": 64,
+																"end": 76,
+																"operator": "=",
+																"left": {
+																	"type": "Identifier",
+																	"start": 64,
+																	"end": 65,
+																	"name": "b"
+																},
+																"right": {
+																	"type": "ArrowFunctionExpression",
+																	"start": 68,
+																	"end": 76,
+																	"id": null,
+																	"expression": true,
+																	"generator": false,
+																	"async": false,
+																	"params": [
+																		{
+																			"type": "Identifier",
+																			"start": 69,
+																			"end": 70,
+																			"name": "c"
+																		}
+																	],
+																	"body": {
+																		"type": "Identifier",
+																		"start": 75,
+																		"end": 76,
+																		"name": "d"
+																	}
+																}
+															}
+														},
+														{
+															"type": "ExpressionStatement",
+															"start": 82,
+															"end": 95,
+															"expression": {
+																"type": "CallExpression",
+																"start": 82,
+																"end": 94,
+																"callee": {
+																	"type": "Identifier",
+																	"start": 82,
+																	"end": 85,
+																	"name": "fn1"
+																},
+																"arguments": [
+																	{
+																		"type": "ArrowFunctionExpression",
+																		"start": 86,
+																		"end": 93,
+																		"id": null,
+																		"expression": true,
+																		"generator": false,
+																		"async": false,
+																		"params": [],
+																		"body": {
+																			"type": "Identifier",
+																			"start": 92,
+																			"end": 93,
+																			"name": "e"
+																		}
+																	}
+																],
+																"optional": false
+															}
+														}
+													]
+												}
+											},
+											"kind": "init"
+										}
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 108,
+					"end": 187,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 108,
+						"end": 186,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 108,
+							"end": 109,
+							"name": "a"
+						},
+						"right": {
+							"type": "ArrowFunctionExpression",
+							"start": 114,
+							"end": 186,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "AssignmentPattern",
+									"start": 115,
+									"end": 121,
+									"left": {
+										"type": "Identifier",
+										"start": 115,
+										"end": 116,
+										"name": "x"
+									},
+									"right": {
+										"type": "ObjectExpression",
+										"start": 119,
+										"end": 121,
+										"properties": []
+									}
+								}
+							],
+							"body": {
+								"type": "ArrowFunctionExpression",
+								"start": 128,
+								"end": 186,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 129,
+										"end": 130,
+										"name": "y"
+									}
+								],
+								"body": {
+									"type": "ObjectExpression",
+									"start": 136,
+									"end": 185,
+									"properties": [
+										{
+											"type": "Property",
+											"start": 141,
+											"end": 181,
+											"method": false,
+											"shorthand": false,
+											"computed": false,
+											"key": {
+												"type": "Identifier",
+												"start": 141,
+												"end": 143,
+												"name": "fn"
+											},
+											"value": {
+												"type": "FunctionExpression",
+												"start": 145,
+												"end": 181,
+												"id": null,
+												"expression": false,
+												"generator": false,
+												"async": false,
+												"params": [],
+												"body": {
+													"type": "BlockStatement",
+													"start": 157,
+													"end": 181,
+													"body": [
+														{
+															"type": "ExpressionStatement",
+															"start": 163,
+															"end": 176,
+															"expression": {
+																"type": "AssignmentExpression",
+																"start": 163,
+																"end": 175,
+																"operator": "=",
+																"left": {
+																	"type": "Identifier",
+																	"start": 163,
+																	"end": 164,
+																	"name": "b"
+																},
+																"right": {
+																	"type": "ArrowFunctionExpression",
+																	"start": 167,
+																	"end": 175,
+																	"id": null,
+																	"expression": true,
+																	"generator": false,
+																	"async": false,
+																	"params": [
+																		{
+																			"type": "Identifier",
+																			"start": 168,
+																			"end": 169,
+																			"name": "c"
+																		}
+																	],
+																	"body": {
+																		"type": "Identifier",
+																		"start": 174,
+																		"end": 175,
+																		"name": "d"
+																	}
+																}
+															}
+														}
+													]
+												}
+											},
+											"kind": "init"
+										}
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"type": "ExpressionStatement",
+					"start": 189,
+					"end": 292,
+					"expression": {
+						"type": "AssignmentExpression",
+						"start": 189,
+						"end": 291,
+						"operator": "=",
+						"left": {
+							"type": "Identifier",
+							"start": 189,
+							"end": 190,
+							"name": "a"
+						},
+						"right": {
+							"type": "ArrowFunctionExpression",
+							"start": 195,
+							"end": 291,
+							"id": null,
+							"expression": true,
+							"generator": false,
+							"async": false,
+							"params": [
+								{
+									"type": "AssignmentPattern",
+									"start": 196,
+									"end": 202,
+									"left": {
+										"type": "Identifier",
+										"start": 196,
+										"end": 197,
+										"name": "x"
+									},
+									"right": {
+										"type": "ObjectExpression",
+										"start": 200,
+										"end": 202,
+										"properties": []
+									}
+								}
+							],
+							"body": {
+								"type": "ArrowFunctionExpression",
+								"start": 209,
+								"end": 291,
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 210,
+										"end": 211,
+										"name": "y"
+									}
+								],
+								"body": {
+									"type": "ArrayExpression",
+									"start": 216,
+									"end": 291,
+									"elements": [
+										{
+											"type": "ClassExpression",
+											"start": 221,
+											"end": 287,
+											"id": null,
+											"superClass": null,
+											"body": {
+												"type": "ClassBody",
+												"start": 227,
+												"end": 287,
+												"body": [
+													{
+														"type": "MethodDefinition",
+														"start": 233,
+														"end": 264,
+														"static": false,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 233,
+															"end": 235,
+															"name": "fn"
+														},
+														"kind": "method",
+														"value": {
+															"type": "FunctionExpression",
+															"start": 235,
+															"end": 264,
+															"id": null,
+															"expression": false,
+															"generator": false,
+															"async": false,
+															"params": [],
+															"body": {
+																"type": "BlockStatement",
+																"start": 238,
+																"end": 264,
+																"body": [
+																	{
+																		"type": "ExpressionStatement",
+																		"start": 245,
+																		"end": 258,
+																		"expression": {
+																			"type": "AssignmentExpression",
+																			"start": 245,
+																			"end": 257,
+																			"operator": "=",
+																			"left": {
+																				"type": "Identifier",
+																				"start": 245,
+																				"end": 246,
+																				"name": "b"
+																			},
+																			"right": {
+																				"type": "ArrowFunctionExpression",
+																				"start": 249,
+																				"end": 257,
+																				"id": null,
+																				"expression": true,
+																				"generator": false,
+																				"async": false,
+																				"params": [
+																					{
+																						"type": "Identifier",
+																						"start": 250,
+																						"end": 251,
+																						"name": "c"
+																					}
+																				],
+																				"body": {
+																					"type": "Identifier",
+																					"start": 256,
+																					"end": 257,
+																					"name": "d"
+																				}
+																			}
+																		}
+																	}
+																]
+															}
+														}
+													},
+													{
+														"type": "PropertyDefinition",
+														"start": 269,
+														"end": 282,
+														"static": false,
+														"computed": false,
+														"key": {
+															"type": "Identifier",
+															"start": 269,
+															"end": 270,
+															"name": "p"
+														},
+														"value": {
+															"type": "ArrowFunctionExpression",
+															"start": 273,
+															"end": 281,
+															"id": null,
+															"expression": true,
+															"generator": false,
+															"async": false,
+															"params": [
+																{
+																	"type": "Identifier",
+																	"start": 274,
+																	"end": 275,
+																	"name": "c"
+																}
+															],
+															"body": {
+																"type": "Identifier",
+																"start": 280,
+																"end": 281,
+																"name": "d"
+															}
+														}
+													}
+												]
+											}
+										}
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"type": "VariableDeclaration",
+					"start": 294,
+					"end": 367,
+					"declarations": [
+						{
+							"type": "VariableDeclarator",
+							"start": 300,
+							"end": 366,
+							"id": {
+								"type": "Identifier",
+								"start": 300,
+								"end": 303,
+								"name": "fn2"
+							},
+							"init": {
+								"type": "ArrowFunctionExpression",
+								"start": 308,
+								"end": 366,
+								"returnType": {
+									"type": "TSTypeAnnotation",
+									"start": 314,
+									"end": 317,
+									"typeAnnotation": {
+										"type": "TSTypeReference",
+										"start": 316,
+										"end": 317,
+										"typeName": {
+											"type": "Identifier",
+											"start": 316,
+											"end": 317,
+											"name": "B"
+										}
+									}
+								},
+								"id": null,
+								"expression": true,
+								"generator": false,
+								"async": false,
+								"params": [
+									{
+										"type": "Identifier",
+										"start": 309,
+										"end": 313,
+										"name": "x",
+										"typeAnnotation": {
+											"type": "TSTypeAnnotation",
+											"start": 310,
+											"end": 313,
+											"typeAnnotation": {
+												"type": "TSTypeReference",
+												"start": 312,
+												"end": 313,
+												"typeName": {
+													"type": "Identifier",
+													"start": 312,
+													"end": 313,
+													"name": "A"
+												}
+											}
+										}
+									}
+								],
+								"body": {
+									"type": "ArrowFunctionExpression",
+									"start": 323,
+									"end": 366,
+									"id": null,
+									"expression": true,
+									"generator": false,
+									"async": false,
+									"params": [
+										{
+											"type": "Identifier",
+											"start": 324,
+											"end": 325,
+											"name": "y"
+										}
+									],
+									"body": {
+										"type": "ArrowFunctionExpression",
+										"start": 332,
+										"end": 366,
+										"id": null,
+										"expression": false,
+										"generator": false,
+										"async": false,
+										"params": [],
+										"body": {
+											"type": "BlockStatement",
+											"start": 338,
+											"end": 366,
+											"body": [
+												{
+													"type": "VariableDeclaration",
+													"start": 343,
+													"end": 362,
+													"declarations": [
+														{
+															"type": "VariableDeclarator",
+															"start": 349,
+															"end": 361,
+															"id": {
+																"type": "Identifier",
+																"start": 349,
+																"end": 350,
+																"name": "b"
+															},
+															"init": {
+																"type": "ArrowFunctionExpression",
+																"start": 353,
+																"end": 361,
+																"id": null,
+																"expression": true,
+																"generator": false,
+																"async": false,
+																"params": [
+																	{
+																		"type": "Identifier",
+																		"start": 354,
+																		"end": 355,
+																		"name": "c"
+																	}
+																],
+																"body": {
+																	"type": "Identifier",
+																	"start": 360,
+																	"end": 361,
+																	"name": "d"
+																}
+															}
+														}
+													],
+													"kind": "const"
+												}
+											]
+										}
+									}
+								}
+							}
+						}
+					],
+					"kind": "const"
+				}
+			],
+			"sourceType": "module"
+		},
+		"attributes": [
+			{
+				"type": "Attribute",
+				"start": 8,
+				"end": 17,
+				"name": "lang",
+				"value": [
+					{
+						"start": 14,
+						"end": 16,
+						"type": "Text",
+						"raw": "ts",
+						"data": "ts"
+					}
+				]
+			}
+		]
+	}
+}

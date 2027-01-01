@@ -1217,6 +1217,9 @@ impl<'a> Parser<'a> {
                     local,
                     span: Span::new(ns_start as u32, local_end),
                 }));
+            if self.check(&TokenKind::BraceOpen) {
+                return Err(self.error_expected_after("'from'", "namespace import"));
+            }
         }
 
         // Parse named imports: `import { a, b as c } from "y"`
