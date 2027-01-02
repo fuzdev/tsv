@@ -808,7 +808,10 @@ impl<'a, const V: bool> Parser<'a, V> {
         }
         // Starting at `{`, an `ObjectExpression` result is the literal itself, never a
         // parenthesized or composed one (`{…}.a`, `{…} = b` are other kinds).
+        let start = self.current_pos().0;
         let options = self.parse_assignment_expression()?.id();
+        // the types around it indent it further than they nest
+        self.refuse_since(start);
         let view = self.stores.view();
         let refuse = |at: u32| Err(self.error_msg_at(MESSAGE, at as usize));
         let ExpressionKind::ObjectExpression(object) = &view.expr(options).kind else {
@@ -1295,7 +1298,11 @@ impl<'a, const V: bool> Parser<'a, V> {
             ) {
                 // one wire level: the pattern under the `RestElement` (the depth limit's
                 // count)
-                self.nested(1, Self::parse_binding_pattern)?
+                let start = self.current_pos().0;
+                let pattern = self.nested(1, Self::parse_binding_pattern)?;
+                // the types around it indent a function body in it further than they nest
+                self.refuse_since(start);
+                pattern
             } else {
                 let (id_start, id_end) = self.current_pos();
                 let name = self
@@ -1325,7 +1332,11 @@ impl<'a, const V: bool> Parser<'a, V> {
             self.current_kind(),
             TokenKind::BracketOpen | TokenKind::BraceOpen
         ) {
-            return self.parse_destructured_binding(true);
+            let start = self.current_pos().0;
+            let pattern = self.parse_destructured_binding(true)?;
+            // as for a rest parameter's
+            self.refuse_since(start);
+            return Ok(pattern);
         }
 
         let (id_start, id_end) = self.current_pos();

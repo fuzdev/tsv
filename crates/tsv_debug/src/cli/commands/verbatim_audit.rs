@@ -29,6 +29,10 @@
 //! thing that can share a statement's line, each host, and each indent of a template's text, at
 //! every width around the limit.
 //!
+//! The statements over several lines that a file's print holds at its margin, and those of
+//! [`LINES`], go through `--lines` variations of their lines ([`vary_lines`]): a proven line stands
+//! among others there, in a layout its neighbors settle.
+//!
 //! And each file adds `--programs` generated ones ([`program`]), for what one varied statement in
 //! a fixed host can't show: a rule that needs several parts together, a statement that changes
 //! its neighbour or the one around it, and a body in an unusual place. They hold generated
@@ -73,6 +77,10 @@ pub struct VerbatimAuditCommand {
     /// generated programs for each file (default: 4)
     #[argh(option, default = "4")]
     programs: usize,
+
+    /// variations of each statement over several lines (default: 12)
+    #[argh(option, default = "12")]
+    lines: usize,
 
     /// seed of the variations (default: 0)
     #[argh(option, default = "0")]
@@ -128,6 +136,7 @@ impl Tally {
         // the shortest, whichever worker met them
         self.findings
             .sort_by(|a, b| (a.source.len(), a).cmp(&(b.source.len(), b)));
+        self.findings.dedup();
         self.findings.truncate(SHOWN);
     }
 
@@ -181,8 +190,11 @@ impl Tally {
         let printed = verbatim_probe::indents(|| {
             let _ = catch_unwind(AssertUnwindSafe(|| format_source(output, reading).ok()));
         });
-        // a statement is paired with its print by its place among them
-        if printed.len() != bounds.len() {
+        // a statement is paired with its print by its place among them, and a frozen one keeps its
+        // indent
+        if printed.len() != bounds.len()
+            || (output.contains("format-ignore") || output.contains("prettier-ignore"))
+        {
             return None;
         }
         // a Svelte document's scripts print ahead of its template, whose snippets hold statements
@@ -254,6 +266,9 @@ impl VerbatimAuditCommand {
                 let mutations = SHAPE_MUTATIONS * self.mutations;
                 self.audit_line(shape, PROPERTY, mutations, &mut shapes);
             }
+            for shape in LINES {
+                self.audit_lines(shape, 20 * SHAPE_MUTATIONS * self.lines, &mut shapes);
+            }
         }
         let seen = Mutex::new(FxHashSet::default());
         let mut tally = {
@@ -268,7 +283,7 @@ impl VerbatimAuditCommand {
         tally.merge(shapes);
 
         println!(
-            "verbatim audit — {} files and {} distinct one-line statements and properties: {} inputs compared, \
+            "verbatim audit — {} files and {} distinct statements and properties: {} inputs compared, \
              {} of them printed from a proof, {} indents held to their bound",
             tally.files, tally.statements, tally.compared, tally.proven, tally.indents
         );
@@ -313,6 +328,11 @@ impl VerbatimAuditCommand {
         for _ in 0..self.programs {
             tally.compare(&program(&own, &mut rng), ParserType::TypeScript.into());
         }
+        for lines in statements_over_lines(&source, seed_reading(path)) {
+            if seen.lock().is_ok_and(|mut seen| seen.insert(lines.clone())) {
+                self.audit_lines(&lines, self.lines, tally);
+            }
+        }
         for line in source.lines() {
             let line = line.trim();
             let (line, slots) = if is_statement(line) {
@@ -330,6 +350,24 @@ impl VerbatimAuditCommand {
                 continue;
             }
             self.audit_line(line, slots, self.mutations, tally);
+        }
+    }
+
+    /// `lines` is a statement over several lines, as it prints at the margin.
+    fn audit_lines(&self, lines: &str, variations: usize, tally: &mut Tally) {
+        tally.statements += 1;
+        for host in STATEMENT.iter().chain(HOSTS) {
+            tally.compare(
+                &format!("{}{lines}{}", host.open, host.close),
+                ParserType::TypeScript.into(),
+            );
+        }
+        let mut hasher = FxHasher::default();
+        (lines, self.seed).hash(&mut hasher);
+        let mut rng = Rng::new(hasher.finish());
+        for _ in 0..variations {
+            let (source, reading) = vary_lines(lines, &mut rng);
+            tally.compare(&source, reading);
         }
     }
 
@@ -355,6 +393,44 @@ impl VerbatimAuditCommand {
         }
     }
 }
+
+/// The statements over several lines a file's print holds at its margin, or at a Svelte script's.
+fn statements_over_lines(source: &str, reading: SourceReading) -> Vec<String> {
+    verbatim_probe::set_proofs(false);
+    let printed = catch_unwind(AssertUnwindSafe(|| format_source(source, reading).ok()));
+    verbatim_probe::set_proofs(true);
+    let Some(printed) = printed.ok().flatten() else {
+        return Vec::new();
+    };
+    let margin = usize::from(printed.contains("<script"));
+    let mut found = Vec::new();
+    let mut lines: Vec<&str> = Vec::new();
+    for line in printed.lines().chain([";"]) {
+        // a line short of the margin is the document's own, not a script's
+        let line = line
+            .get(margin..)
+            .or_else(|| line.is_empty().then_some(""))
+            .unwrap_or(";");
+        if line.is_empty() || line.starts_with(['\t', '}', ')', ']']) {
+            lines.push(line);
+            continue;
+        }
+        while lines.last().is_some_and(|last| last.is_empty()) {
+            lines.pop();
+        }
+        if (2..=MOST_LINES).contains(&lines.len())
+            && lines.last().is_some_and(|last| last.ends_with([';', '}']))
+        {
+            found.push(lines.join("\n"));
+        }
+        lines.clear();
+        lines.push(line);
+    }
+    found
+}
+
+/// The lines of the longest statement the audit varies.
+const MOST_LINES: usize = 60;
 
 /// Whether a file's line reads as a whole statement.
 fn is_statement(line: &str) -> bool {
@@ -658,6 +734,10 @@ const STATEMENT: &[Host] = &[host("", "", 0)];
 const PROPERTY: &[Host] = &[
     host("x = {\n", "\n};", 1),
     host("x = {\n", ",\n};", 1),
+    host("x = {\n", "\u{c},/* ccccccc */\nz\n};", 1),
+    host("x = {\n", "\u{c}\n,/* ccccccc */\nz\n};", 1),
+    host("x = {\n", ",\n\u{c}/* ccccccc */ // c\nz\n};", 1),
+    host("x = {\n", ",\n\u{a0}/* ccccccc */ // c\nz\n};", 1),
     host("x = {\nz,\n", ",\nz: 1\n};", 1),
     host("x = { z,\n", ",\nz: 1 };", 1),
     host("x = { z: { z },\n", ",\n...z };", 1),
@@ -712,6 +792,7 @@ const BEFORE: &[&str] = &[
     "/* ccccccc */\u{c}",
     "/* ccccccc */\u{2028}",
     "/* ccccccc */\u{2028}\n",
+    "/* ccccccc */\u{c}\n",
     "/* ccccccc */\n\u{2028}",
     "// c\u{2028}",
     "/* c\n*/ ",
@@ -1052,6 +1133,226 @@ fn vary(line: &str, slots: &[Host], rng: &mut Rng) -> (String, SourceReading) {
         _ => (s, ParserType::TypeScript.into()),
     }
 }
+
+/// One variation of `lines`, a statement over several lines, and how to read it.
+fn vary_lines(lines: &str, rng: &mut Rng) -> (String, SourceReading) {
+    let mut lines: Vec<String> = lines.lines().map(str::to_string).collect();
+    let hosts: Vec<&Host> = (0..[0, 0, 0, 1, 1, 2, 3, 6][rng.below(8)])
+        .map(|_| &HOSTS[rng.below(HOSTS.len())])
+        .collect();
+    let levels = hosts.iter().map(|h| h.levels).sum::<usize>();
+    for _ in 0..[0, 1, 1, 1, 2, 3][rng.below(6)] {
+        vary_line(&mut lines, levels, rng);
+    }
+    let mut s = lines.join("\n");
+    if rng.below(4) == 0 {
+        mutate(&mut s, rng);
+    }
+    if rng.below(8) == 0 {
+        s.insert_str(0, pick(rng, BEFORE));
+    }
+    if rng.below(8) == 0 {
+        s.push_str(pick(rng, AFTER));
+    }
+    // as its host's statements stand, or as it was
+    if rng.below(2) == 0 {
+        let indent = "\t".repeat(if rng.below(4) == 0 {
+            rng.below(5)
+        } else {
+            levels
+        });
+        s = s
+            .split('\n')
+            .map(|line| {
+                if line.is_empty() {
+                    String::new()
+                } else {
+                    format!("{indent}{line}")
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+    }
+    for host in &hosts {
+        s = format!("{}{s}{}", host.open, host.close);
+    }
+    match rng.below(12) {
+        0 => (s, seed_reading("a.js")),
+        1 => (
+            format!("<script lang=\"ts\">\n{s}\n</script>\n"),
+            ParserType::Svelte.into(),
+        ),
+        _ => (s, ParserType::TypeScript.into()),
+    }
+}
+
+/// Change one line of `lines`, or the break past it.
+fn vary_line(lines: &mut Vec<String>, levels: usize, rng: &mut Rng) {
+    let at = rng.below(lines.len());
+    let indent = lines[at].len() - lines[at].trim_start_matches('\t').len();
+    let tabs = |n: usize| "\t".repeat(n);
+    match rng.below(14) {
+        0..=2 => {
+            // to the print width, or a little to either side of it
+            let mut text = lines[at][indent..].to_string();
+            let width = (PRINT_WIDTH + 4).saturating_sub(2 * (levels + indent) + rng.below(9));
+            pad(&mut text, width, rng);
+            lines[at] = tabs(indent) + &text;
+        }
+        3 | 4 if at + 1 < lines.len() => {
+            let next = lines.remove(at + 1);
+            let gap = if rng.below(3) == 0 { "" } else { " " };
+            lines[at] = format!("{}{gap}{}", lines[at], next.trim_start_matches('\t'));
+        }
+        5 | 6 => {
+            let text = lines[at].clone();
+            let cut = edge(&text, rng);
+            lines[at] = text[..cut].trim_end_matches(' ').to_string();
+            let rest = text[cut..].trim_start_matches(' ');
+            let deeper = indent + rng.below(2);
+            lines.insert(at + 1, tabs(deeper) + rest);
+        }
+        7 => lines.insert(at, String::new()),
+        8 => {
+            let comment = pick(
+                rng,
+                &[
+                    "// c",
+                    "/* c */",
+                    "/** c */",
+                    "/**\n * c\n */",
+                    "/*\n c\n*/",
+                    "// c ",
+                    "//",
+                ],
+            );
+            let indent = (indent + rng.below(3)).saturating_sub(1);
+            for (i, line) in comment.split('\n').enumerate() {
+                lines.insert(at + i, tabs(indent) + line);
+            }
+        }
+        9 => lines[at].push_str(pick(
+            rng,
+            &[
+                " // c", " /* c */", "// c", " ", ";", ",", " // c ", "  // c",
+            ],
+        )),
+        10 => {
+            if rng.below(2) == 0 {
+                lines[at].insert(0, '\t');
+            } else if indent > 0 {
+                lines[at].remove(0);
+            }
+        }
+        11 => {
+            let copied = lines[at].clone();
+            let to = rng.below(lines.len() + 1);
+            lines.insert(to, copied);
+        }
+        12 => {
+            lines.remove(at);
+            if lines.is_empty() {
+                lines.push("a;".to_string());
+            }
+        }
+        _ => {
+            let mut text = lines[at][indent..].to_string();
+            if !text.is_empty() {
+                mutate(&mut text, rng);
+            }
+            lines[at] = tabs(indent) + &text;
+        }
+    }
+}
+
+/// Statements over several lines, for what the proof reads of where one breaks.
+const LINES: &[&str] = &[
+    "a(() => {\n\tb;\n});",
+    "a('b', async () => {\n\tawait c();\n\n\tif (d) return;\n});",
+    "a(b, (c, d) => {\n\te;\n\tf(() => {\n\t\tg;\n\t});\n});",
+    "a(b, function (c) {\n\treturn c;\n});",
+    "a((b) => c, (d) => {\n\te;\n});",
+    "a({ b }, {\n\tc\n});",
+    "a([b], {\n\tc: d,\n\t...e,\n\tf\n});",
+    "a(b, {\n\t'c-d': e,\n\tf: {\n\t\tg: h\n\t}\n});",
+    "a({\n\tb: () => {\n\t\tc;\n\t},\n\td() {\n\t\te;\n\t},\n\tget f() {\n\t\treturn g;\n\t}\n});",
+    "a.b(c).d(() => {\n\te;\n});",
+    "a.b((c) => d).e((f) => {\n\tg;\n});",
+    "a.b({ c }).d({\n\te: f\n});",
+    "a(b).c({\n\td\n});",
+    "a(b)({\n\tc\n});",
+    "a.b.c(() => {\n\td;\n}).e;",
+    "a.b(c)[d](() => {\n\te;\n});",
+    "a(b(() => {\n\tc;\n}));",
+    "a(() => ({\n\tb\n}));",
+    "await a(b, {\n\tc\n});",
+    "(await a)({\n\tb\n});",
+    "void a(() => {\n\tb;\n});",
+    "a = {\n\tb: c\n};",
+    "a.b = () => {\n\tc;\n};",
+    "a = b = {\n\tc\n};",
+    "a = b || {\n\tc\n};",
+    "a = [{\n\tb\n}];",
+    "a = ({\n\tb\n});",
+    "a = {\n\tb\n} as C;",
+    "const a = {\n\tb: { c, d: 1 },\n\t[e]: f\n};",
+    "const a = (b, { c }) => {\n\treturn b;\n};",
+    "const a = async ({ b: { c } }) => {\n\td;\n};",
+    "const a = (b) => (c) => {\n\td;\n};",
+    "const a = function () {\n\tb;\n};",
+    "const a = new B({\n\tc\n});",
+    "const { a, b } = c({\n\td\n});",
+    "const { a = 1, b = 2, c } = d(() => {\n\te;\n});",
+    "const a: B<C, D> = {\n\te\n};",
+    "const a = b<C>({\n\td\n});",
+    "const a = {\n\tb\n}, c = d;",
+    "export const a = {\n\tb\n};",
+    "export default {\n\ta: b\n};",
+    "export default function a() {\n\tb;\n}",
+    "export function a(b: C, d = 1): E {\n\treturn f;\n}",
+    "async function a({ b }: { b: C }) {\n\td;\n}",
+    "function a() {\n\t/** b */\n\tc;\n\n\t// d\n\te; // f\n}",
+    "if (a) {\n\tb;\n}",
+    "if (a && b) {\n\tc;\n} else if (d) {\n\te;\n} else {\n\tf;\n}",
+    "if (a) {\n\tb;\n} else {\n}",
+    "if (a) {\n\tb;\n} else c;",
+    "if (a) b;\nelse c;",
+    "if (a) b;",
+    "if (a) return;",
+    "if (a(() => {\n\tb;\n})) {\n\tc;\n}",
+    "for (const a of b) {\n\tc;\n}",
+    "for (const a in b) {\n\tc;\n}",
+    "for (let a = 0; a < b; a++) {\n\tc;\n}",
+    "while (a) {\n\tb;\n}",
+    "do {\n\ta;\n} while (b);",
+    "try {\n\ta;\n} catch (b) {\n\tc;\n} finally {\n\td;\n}",
+    "try {\n\ta;\n} catch {}",
+    "switch (a) {\n\tcase b: {\n\t\tc;\n\t}\n}",
+    "class A {\n\tb() {\n\t\tc;\n\t}\n}",
+    "a: for (const b of c) {\n\td;\n}",
+    "{\n\ta;\n}",
+    "return {\n\ta,\n\tb: c\n};",
+    "return a(b, () => {\n\tc;\n});",
+    "return () => {\n\ta;\n};",
+    "return function a() {\n\tb;\n};",
+    "throw new A({\n\tb\n});",
+    "({\n\ta\n}).b;",
+    "x = a ? {\n\tb\n} : c;",
+    "x = `${a(() => {\n\tb;\n})}`;",
+    "import('a').then(({ b }) => {\n\tc;\n});",
+    "a?.(() => {\n\tb;\n});",
+    "a!.b(() => {\n\tc;\n});",
+    "a.b().c().d(() => {\n\te;\n});",
+    "type A = import('./bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', {\n\twith: { type: 'json' }\n});",
+    "type A = import('./b', {\n\twith: { type: 'json', b: c }\n}) | C;",
+    "type A = typeof import('./b', {\n\twith: { type: 'json', b: c }\n}) | C;",
+    "type A = C extends b ? A : import('./b', {\n\twith: { type: 'json', b: c }\n}) extends C ? C : D;",
+    "foo(x as import('./b', {\n\twith: { type: 'json', b: c }\n}) | C, b);",
+    "type A = { [K in A as { [K in A as (({ z = () => {\nfoo('json', b);\n} }: G) => F) | D]: B } | A]: C };",
+    "type A = { [K in A as { [K in A as { m({ z = () => {\nfoo('json', b);\n} }: G): F } | D]: B } | A]: C };",
+    "type A = { [K in A as { [K in A as { new ({ z = () => {\nfoo('json', b);\n} }: G): F } | D]: B } | A]: C };",
+    "type A = { [K in A as { [K in A as ((...[z = () => {\nfoo('json', b);\n}]: G) => F) | D]: B } | A]: C };",
+];
 
 /// Widen `s` to about `width` bytes, in a name or in a string.
 fn pad(s: &mut String, width: usize, rng: &mut Rng) {

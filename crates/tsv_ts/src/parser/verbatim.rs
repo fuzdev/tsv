@@ -586,7 +586,19 @@ impl<'a, const V: bool> Parser<'a, V> {
                 .take_while(|b| matches!(b, b' ' | b'\t' | b'\r' | b'\n'))
                 .count();
         let past_comma = past + usize::from(bytes.get(past) == Some(&b','));
-        self.block_comment_past(past_comma) || self.block_comment_ahead_of_property(start)
+        self.block_comment_past(past_comma)
+            || self.odd_gap_past(past_comma)
+            || self.block_comment_ahead_of_property(start)
+    }
+
+    /// Whether what follows `end`, on its line or a later one, is a space other than the plain
+    /// two: the printer reads a comment behind one as no line's own, and may print it on the line
+    /// ahead.
+    fn odd_gap_past(&self, end: usize) -> bool {
+        self.source[end..]
+            .chars()
+            .find(|c| !matches!(c, ' ' | '\t' | '\r' | '\n'))
+            .is_some_and(|c| c.is_whitespace() || c == '\u{feff}')
     }
 
     /// Whether the line at `span`, `tail` columns printed past it, holds nothing that prints
@@ -809,9 +821,10 @@ impl<'a, const V: bool> Parser<'a, V> {
         let (mut same_line, mut past_semicolon) = (true, false);
         for (i, b) in bytes[..start].iter().enumerate().rev() {
             match b {
-                b' ' | b'\t' | 0x0B | 0x0C => {}
+                b' ' | b'\t' => {}
                 b'\n' => same_line = false,
-                b';' => past_semicolon = true,
+                // the printer reads no line break past a comment that one of these follows
+                b';' | 0x0B | 0x0C => past_semicolon = true,
                 b'/' => return (same_line || past_semicolon) && i > 0 && bytes[i - 1] == b'*',
                 b if b.is_ascii() => return false,
                 _ => {
@@ -834,9 +847,9 @@ impl<'a, const V: bool> Parser<'a, V> {
         let (mut same_line, mut moves) = (true, false);
         for (i, b) in bytes[..start].iter().enumerate().rev() {
             match b {
-                b' ' | b'\t' | 0x0B | 0x0C => {}
+                b' ' | b'\t' => {}
                 b'\n' => same_line = false,
-                b',' | b')' => moves = true,
+                b',' | b')' | 0x0B | 0x0C => moves = true,
                 b'/' if i > 0 && bytes[i - 1] == b'*' => {
                     return same_line || moves || !self.comment_has_its_line(i + 1);
                 }

@@ -337,7 +337,11 @@ impl<'a, const V: bool> Parser<'a, V> {
     /// it is charged where it is parsed: a pattern's own levels, a rest parameter's
     /// pattern at the rest, a parameter property's binding inside the property.
     pub(super) fn parse_signature_parameter_list(&mut self) -> Result<Run<Expression>, Error> {
-        self.parse_parameter_list_inner(false, 0)
+        let start = self.current_pos().0;
+        let params = self.parse_parameter_list_inner(false, 0)?;
+        // the types around it indent a function body in a default further than they nest
+        self.refuse_since(start);
+        Ok(params)
     }
 
     /// Shared parameter-list body. `allow_decorators` gates whether a leading `@` on
