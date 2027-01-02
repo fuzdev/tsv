@@ -1343,6 +1343,9 @@ impl<'a, const V: bool> Parser<'a, V> {
         // operand: a spine link, which every walk takes by re-entering its printer
         // (`((a ? b : c) ? d : e)` nests a conditional per grouping paren)
         self.spine_link(LINK_REENTRY)?;
+        self.refuse_since(expr_start);
+        // a branch's own lines stand an indent past the branch
+        self.add_indents(1);
         // Parse consequent (then branch) - use BP_ASSIGNMENT to exclude comma operator
         // This ensures (a ? b : c, d) parses as ((a ? b : c), d) not (a ? b : (c, d))
         // The consequent is `AssignmentExpression[+In]` — `in` is always the
@@ -1387,6 +1390,7 @@ impl<'a, const V: bool> Parser<'a, V> {
         let alternate = self
             .nested(1, |p| p.parse_expression_bp(BP_ASSIGNMENT))?
             .id();
+        self.add_indents(-1);
         self.ternary_branch_pair(alternate, alternate_start)?;
 
         let span = Span::new(expr_start as u32, self.prev_token_end() as u32);
@@ -1426,6 +1430,7 @@ impl<'a, const V: bool> Parser<'a, V> {
             self.stores.expr_list_scratch.push(next);
         }
         frame.close(self);
+        self.refuse_since(expr_start);
         // the pair the printer writes around it (`(a, b);`), a level of the output's
         // nesting
         self.sequence_pair(expr_start)?;
@@ -1492,6 +1497,7 @@ impl<'a, const V: bool> Parser<'a, V> {
 
         // one link of the operator chain, which nests to the left
         self.spine_link(self.binary_link_units(operator, left))?;
+        self.refuse_since(expr_start);
         if matches!(
             operator,
             BinaryOperator::LessThan | BinaryOperator::GreaterThan
@@ -1710,7 +1716,18 @@ impl<'a, const V: bool> Parser<'a, V> {
         // tagged template (`a?.b`x`` is a syntax error); a parenthesized chain
         // (`(a?.b)`x``) seals it and is valid. Mirrors acorn's `optionalChained`.
         let mut optional_chained = false;
+        // what a link past the chain's first member holds may stand an indent further in
+        let mut links_indent = 0;
         loop {
+            if V && links_indent == 0
+                && matches!(
+                    self.current_kind(),
+                    TokenKind::Dot | TokenKind::QuestionDot | TokenKind::BracketOpen
+                )
+            {
+                links_indent = 1;
+                self.add_indents(1);
+            }
             match self.current_kind() {
                 TokenKind::Dot => {
                     // Member access: obj.prop or obj.#private
@@ -1876,6 +1893,7 @@ impl<'a, const V: bool> Parser<'a, V> {
                 _ => break,
             }
         }
+        self.add_indents(-links_indent);
 
         Ok(ExprRet::wrap(left))
     }
@@ -4132,7 +4150,7 @@ impl<'a, const V: bool> Parser<'a, V> {
     /// block, a `catch` or `finally` clause's ([`Parser::nested`]). A block STATEMENT is
     /// counted as the statement it is ([`Parser::parse_bare_block_statement`]).
     pub(super) fn parse_block_statement(&mut self) -> Result<BlockStatement, Error> {
-        self.nested(1, Self::parse_bare_block_statement)
+        self.indented(-1, |p| p.nested(1, Self::parse_bare_block_statement))
     }
 
     /// A `{ … }` block, with no depth level of its own: a block statement, whose level
@@ -4159,24 +4177,26 @@ impl<'a, const V: bool> Parser<'a, V> {
             self.mark_odd();
         }
 
-        // Parse statements until we hit '}', `levels` wire levels deep
-        let body = self.statement_list(levels, |p, frame| {
-            let mark = p.stores.stmt_list_scratch.mark();
-            let mut in_prologue = prologue == DirectivePrologue::Present;
-            while !p.check(&TokenKind::BraceClose) {
-                if p.check(&TokenKind::Eof) {
-                    return Err(p.error_msg("Unexpected end of input in block"));
-                }
+        // Parse statements until we hit '}', `levels` wire levels deep and one indent
+        let body = self.indented(1 - levels as i32, |p| {
+            p.statement_list(levels, |p, frame| {
+                let mark = p.stores.stmt_list_scratch.mark();
+                let mut in_prologue = prologue == DirectivePrologue::Present;
+                while !p.check(&TokenKind::BraceClose) {
+                    if p.check(&TokenKind::Eof) {
+                        return Err(p.error_msg("Unexpected end of input in block"));
+                    }
 
-                let mut stmt = p.parse_statement()?;
-                frame.next(p);
-                if in_prologue {
-                    in_prologue = p.note_directive(&mut stmt, mark)?;
+                    let mut stmt = p.parse_statement()?;
+                    frame.next(p);
+                    if in_prologue {
+                        in_prologue = p.note_directive(&mut stmt, mark)?;
+                    }
+                    let id = p.push_stmt(stmt);
+                    p.stores.stmt_list_scratch.push(id);
                 }
-                let id = p.push_stmt(stmt);
-                p.stores.stmt_list_scratch.push(id);
-            }
-            Ok(p.flush_stmt_list(mark))
+                Ok(p.flush_stmt_list(mark))
+            })
         })?;
 
         let (_, end) = self.current_pos();

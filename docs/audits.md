@@ -2405,6 +2405,7 @@ doesn't can misgrade either way.
 npm run verbatim:audit                                                    # tests/fixtures
 npm run verbatim:audit -- --mutations 300 --seed 7                        # a wider search
 npm run verbatim:audit -- --mutations 8 ../corpora/collections            # real code
+npm run verbatim:audit -- --whole ../corpora/collections                  # each file as it is, in seconds
 ```
 
 A format's TypeScript parse proves that a one-line statement prints as its own source, and the printer emits the slice without building a doc (`crates/tsv_ts/src/parser/verbatim.rs`). The proof restates the printer's rules, so **a printer rule it doesn't know is wrong output that is valid, and its own fixed point**: no idempotency or round-trip audit sees it, and a fixture does only if one holds the shape. The audit formats each input with the proofs and without them (`tsv_lang::verbatim_probe`, the `_internal_verbatim_check` feature) and fails where the two differ. The printer is the oracle, so a red run never says the printer is wrong.
@@ -2413,6 +2414,7 @@ It formats every seed file; every distinct one-line statement of them, as it is,
 
 - **When it fails**, teach the parser the rule, or have it refuse the statement: a refusal costs speed, never output. Add the shape to `SHAPES` if few fixtures hold it.
 - **A new printer rule is its blind spot until a shape reaches it**: the variations only recombine the tokens of `OPERANDS`, `TAILS`, `WORDS` and the seeds. A rule on new syntax wants a `SHAPES` entry with it.
+- **A statement's indent is checked apart from its width.** The parser proves a statement only if it fits at the deepest indent its place can print at (`Parser::indent_bound`), and few inputs are just the width that shows a bound too small. So each statement's bound, proven or not, is held to the indent its print has, and a layout that indents a body further than the parser counts fails at any width. The printer's indents the depth count has no level for are `Parser::indented`, `Parser::refuse_since` and, for a comment in a head, `Heads`.
 - It reads nothing of the Svelte template's expressions, whose parses keep no proof.
 - It fails if no input was printed from a proof, since the two formats are then one path.
 

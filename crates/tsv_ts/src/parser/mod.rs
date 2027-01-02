@@ -1596,6 +1596,7 @@ impl<'a, const V: bool> Parser<'a, V> {
                 self.had_line_terminator = true;
             }
             self.stores.comment_scratch.push(comment);
+            self.mark_comment();
             let token = match self.lexer.next_token() {
                 Ok(token) => token,
                 Err(err) => {

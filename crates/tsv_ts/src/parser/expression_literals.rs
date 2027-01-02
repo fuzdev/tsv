@@ -52,9 +52,11 @@ impl<'a, const V: bool> Parser<'a, V> {
         // Parse properties, siblings each (`ListFrame`)
         let mark = self.stores.runs.obj_prop_scratch.mark();
         let mut frame = self.list_frame();
+        let heads = self.open_items();
         loop {
             let len = self.stores.runs.obj_prop_scratch.len_since(mark);
             frame.element(self, len);
+            self.open_item();
             let prop_start = self.current_pos().0;
 
             // Check for spread: { ...obj }
@@ -267,7 +269,8 @@ impl<'a, const V: bool> Parser<'a, V> {
                     true,
                 )
             } else if self.eat(TokenKind::Colon)? {
-                // Use assignment_expression because comma separates properties
+                // Use assignment_expression because comma separates properties (the property's
+                // level is the indent of a value on the line past its key)
                 (
                     PropertyKind::Init,
                     self.parse_assignment_expression()?.id(),
@@ -358,6 +361,7 @@ impl<'a, const V: bool> Parser<'a, V> {
                 break;
             }
         }
+        self.close_items(heads);
         frame.close(self);
 
         let (_, end) = self.current_pos();
@@ -504,8 +508,11 @@ impl<'a, const V: bool> Parser<'a, V> {
         // still open past the body's `}` (`fn(a < b, { m() {} }, c > d)`): the body's
         // statements start from the open regions and hand them back
         // (`Parser::with_lt_region_inherited`).
-        let body = self.with_fn_context(is_async, is_generator, |p| {
-            p.with_lt_region_inherited(Self::parse_function_body)
+        // (the method's own level prints no indent)
+        let body = self.indented(-1, |p| {
+            p.with_fn_context(is_async, is_generator, |p| {
+                p.with_lt_region_inherited(Self::parse_function_body)
+            })
         })?;
         let end = body.span.end;
 

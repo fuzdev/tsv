@@ -341,8 +341,22 @@ pub struct AstStores {
 impl AstStores {
     /// Drop the marks of an earlier reading of `[from, to)`.
     pub(crate) fn clear_verbatim(&mut self, from: usize, to: usize) {
-        for at in from..to.min(self.verbatim.len() * 64) {
-            self.verbatim[at / 64] &= !(1 << (at % 64));
+        let to = to.min(self.verbatim.len() * 64);
+        let Some(words) = self.verbatim.get_mut(from / 64..to.div_ceil(64)) else {
+            return;
+        };
+        // the bits before `from`, and from `to` on, stay
+        let low = words.first().map_or(0, |w| w & !(!0 << (from % 64)));
+        let high = match to % 64 {
+            0 => 0,
+            bits => words.last().map_or(0, |w| w & (!0 << bits)),
+        };
+        words.fill(0);
+        if let Some(first) = words.first_mut() {
+            *first |= low;
+        }
+        if let Some(last) = words.last_mut() {
+            *last |= high;
         }
     }
 

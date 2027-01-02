@@ -21,7 +21,7 @@ impl<'a, const V: bool> Parser<'a, V> {
 
         // Parse condition: (test)
         self.expect(&TokenKind::ParenOpen)?;
-        let test = self.parse_expression()?.id();
+        let test = self.indented(1, Self::parse_expression)?.id();
         self.expect(&TokenKind::ParenClose)?;
 
         // Parse consequent (can be any statement, including block)
@@ -33,7 +33,9 @@ impl<'a, const V: bool> Parser<'a, V> {
         let (alternate, end) =
             if matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::Else)) {
                 self.advance(); // consume 'else'
-                let alt = self.parse_body_statement()?;
+                // an `else if` is a level of the depth count and no indent
+                let chained = matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::If));
+                let alt = self.indented(-i32::from(chained), Self::parse_body_statement)?;
                 let alt_end = alt.span().end;
                 (Some(self.push_stmt(alt)), alt_end)
             } else {
@@ -392,6 +394,8 @@ impl<'a, const V: bool> Parser<'a, V> {
             )
         };
         self.expect(&TokenKind::ParenClose)?;
+        // (the head's parts may stand on lines of their own)
+        self.refuse_since(start);
 
         // Parse body
         let body = self.parse_body_statement()?;
@@ -496,7 +500,7 @@ impl<'a, const V: bool> Parser<'a, V> {
 
         // Parse the head: (expression)
         self.expect(&TokenKind::ParenOpen)?;
-        let head = self.parse_expression()?.id();
+        let head = self.indented(1, Self::parse_expression)?.id();
         self.expect(&TokenKind::ParenClose)?;
 
         // Parse body
@@ -534,7 +538,7 @@ impl<'a, const V: bool> Parser<'a, V> {
 
         // Parse condition: (test)
         self.expect(&TokenKind::ParenOpen)?;
-        let test = self.parse_expression()?.id();
+        let test = self.indented(1, Self::parse_expression)?.id();
         self.expect(&TokenKind::ParenClose)?;
 
         // A semicolon is automatically inserted after a do-while's `)`
@@ -567,7 +571,7 @@ impl<'a, const V: bool> Parser<'a, V> {
 
         // Parse discriminant: (expr)
         self.expect(&TokenKind::ParenOpen)?;
-        let discriminant = self.parse_expression()?.id();
+        let discriminant = self.indented(1, Self::parse_expression)?.id();
         self.expect(&TokenKind::ParenClose)?;
 
         // Parse cases: { case ... }
@@ -582,6 +586,7 @@ impl<'a, const V: bool> Parser<'a, V> {
         // `CaseBlock` holds at most one `DefaultClause` — a production, so a second one
         // rejects at its keyword. The count is per `CaseBlock`: a nested switch keeps its own.
         let mut seen_default = false;
+        let heads = self.open_items();
         while !matches!(self.current_kind(), TokenKind::BraceClose | TokenKind::Eof) {
             if matches!(
                 self.current_kind(),
@@ -596,10 +601,12 @@ impl<'a, const V: bool> Parser<'a, V> {
             }
             let len = self.stores.runs.case_scratch.len_since(mark);
             frame.element(self, len);
+            self.open_item();
             // one wire level: the `SwitchCase` (the depth limit's count)
             let case = self.nested(1, Self::parse_switch_case)?;
             self.stores.runs.case_scratch.push(case);
         }
+        self.close_items(heads);
         frame.close(self);
 
         let (_, end) = self.current_pos();
@@ -696,7 +703,7 @@ impl<'a, const V: bool> Parser<'a, V> {
         let handler: Option<CatchId> =
             if matches!(self.current_kind(), TokenKind::Keyword(KeywordKind::Catch)) {
                 // one wire level: the `CatchClause` over its parameter and block
-                let handler = self.nested(1, Self::parse_catch_clause)?;
+                let handler = self.indented(-1, |p| p.nested(1, Self::parse_catch_clause))?;
                 Some(push_row(&mut self.stores.payloads.catches, handler))
             } else {
                 None

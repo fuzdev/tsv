@@ -235,8 +235,11 @@ impl<'a, const V: bool> Parser<'a, V> {
             // conditional's consequent. An object literal's key takes the same from
             // the literal's own braces.
             self.enter_grouping()?;
+            let start = self.current_pos().0;
             let key = self.parse_computed_member_key()?.id();
             self.exit_grouping();
+            // the types around it indent a function body in it further than they nest
+            self.refuse_since(start);
             (true, key)
         } else if self.current_is_identifier_or_keyword() {
             let key = self.parse_identifier_name_node()?;

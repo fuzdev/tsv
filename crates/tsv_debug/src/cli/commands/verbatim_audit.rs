@@ -37,6 +37,7 @@
 //! whatever the job count.
 
 use argh::FromArgs;
+use std::collections::BTreeMap;
 use std::hash::{Hash, Hasher};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
@@ -76,6 +77,10 @@ pub struct VerbatimAuditCommand {
     #[argh(option, default = "0")]
     seed: u64,
 
+    /// format each file whole and nothing else: no statement of its own, no generated program
+    #[argh(switch)]
+    whole: bool,
+
     /// worker threads (default: all cores)
     #[argh(option)]
     jobs: Option<usize>,
@@ -98,6 +103,8 @@ struct Tally {
     /// Of those, the ones that printed a statement from a proof.
     proven: usize,
     wrong: usize,
+    /// Statements whose printed indent was held to the proof's bound on it.
+    indents: usize,
     findings: Vec<Finding>,
 }
 
@@ -115,6 +122,7 @@ impl Tally {
         self.compared += other.compared;
         self.proven += other.proven;
         self.wrong += other.wrong;
+        self.indents += other.indents;
         self.findings.extend(other.findings);
         // the shortest, whichever worker met them
         self.findings
@@ -134,10 +142,15 @@ impl Tally {
         let built = format(false);
         self.compared += usize::from(built.is_some());
         let before = verbatim_probe::emitted();
-        let proven = format(true);
+        let mut proven = None;
+        let bounds = verbatim_probe::indents(|| proven = format(true));
         self.proven += usize::from(verbatim_probe::emitted() > before);
         if proven == built {
-            return;
+            let Some(output) = &built else { return };
+            let Some(deeper) = self.past_bound(&bounds, output, reading) else {
+                return;
+            };
+            proven = Some(deeper);
         }
         let shown = |output: Option<String>| output.unwrap_or_else(|| "(refused)\n".to_string());
         self.wrong += 1;
@@ -151,6 +164,45 @@ impl Tally {
         };
         self.merge(finding);
     }
+
+    /// Hold each statement's indent in `output` to the bound its source's parse put on it, for
+    /// the widths no input happens to have. The first statement past its own, described.
+    fn past_bound(
+        &mut self,
+        bounds: &BTreeMap<u32, u32>,
+        output: &str,
+        reading: SourceReading,
+    ) -> Option<String> {
+        if !output.contains("\n\t\t") {
+            return None;
+        }
+        let printed = verbatim_probe::indents(|| {
+            let _ = catch_unwind(AssertUnwindSafe(|| format_source(output, reading).ok()));
+        });
+        // a statement is paired with its print by its place among them
+        if printed.len() != bounds.len() {
+            return None;
+        }
+        for (bound, start) in bounds.values().zip(printed.keys()) {
+            let head = output.get(..*start as usize)?;
+            let indent = &head[head.rfind('\n').map_or(0, |at| at + 1)..];
+            if !indent.bytes().all(|b| matches!(b, b'\t' | b' ')) {
+                continue;
+            }
+            let columns = indent
+                .bytes()
+                .map(|b| if b == b'\t' { 2 } else { 1 })
+                .sum::<u32>();
+            self.indents += 1;
+            if columns > *bound {
+                let line = output[*start as usize..].lines().next().unwrap_or_default();
+                return Some(format!(
+                    "(the bound is {bound} columns, the indent {columns}, of)\n{line}\n"
+                ));
+            }
+        }
+        None
+    }
 }
 
 impl VerbatimAuditCommand {
@@ -163,7 +215,7 @@ impl VerbatimAuditCommand {
         )?;
         let mut shapes = Tally::default();
         // the shapes' share of the work runs on this thread, beside no worker of its own
-        {
+        if !self.whole {
             let _hook = SuppressedPanicHook::install();
             margins(&mut shapes);
             for shape in SHAPES {
@@ -192,8 +244,8 @@ impl VerbatimAuditCommand {
 
         println!(
             "verbatim audit — {} files and {} distinct one-line statements: {} inputs compared, \
-             {} of them printed from a proof",
-            tally.files, tally.statements, tally.compared, tally.proven
+             {} of them printed from a proof, {} indents held to their bound",
+            tally.files, tally.statements, tally.compared, tally.proven, tally.indents
         );
         for finding in &tally.findings {
             println!(
@@ -222,6 +274,9 @@ impl VerbatimAuditCommand {
         };
         tally.files += 1;
         tally.compare(&source, seed_reading(path));
+        if self.whole {
+            return;
+        }
         let mut hasher = FxHasher::default();
         (path, self.seed).hash(&mut hasher);
         let mut rng = Rng::new(hasher.finish());
@@ -946,10 +1001,83 @@ const BODIES: &[(&str, &str)] = &[
     ("try {\n", "\n} finally {\na = $;\n}"),
     ("@decorator(() => {\n", "\n})\nclass A {}"),
     ("enum A { a = (() => {\n", "\n})() }"),
+    ("type A = ({ [() => {\n", "\n}]: a } | b)[] | c;"),
+    ("a<b, c><d>(() => {\n", "\n});\na = b<c><() => d>a;"),
     ("x = <T>(() => {\n", "\n});"),
     ("x = (() => {\n", "\n}) as T;"),
     ("do {\n", "\n} while ($)"),
     ("a: {\n", "\n}"),
+    // indents the parser's depth count holds no level for
+    ("x = @.b().c().d(() => {\n", "\n}, $);"),
+    (
+        "x = a.b().c().d(e.f().g().h(i.j().k().l(() => {\n",
+        "\n}, $), $), $);",
+    ),
+    ("x = a.b().c()[d.e().f()[(() => {\n", "\n})()]].g().h();"),
+    ("x = a ? b : c ? { d: e ? () => {\n", "\n} : $ } : $;"),
+    ("x = a ? b.c().d().e({ f() {\n", "\n} }, $) : $;"),
+    ("return @(() => {\n", "\n}, $, () => $) || $;"),
+    ("return [() => {\n", "\n}, $] in $;"),
+    ("throw (@.b(() => {\n", "\n}, $), $);"),
+    ("return function () {\n", "\n} ? $ : $;"),
+    ("if (a.b().c().d(() => {\n", "\n}, $)) $;"),
+    ("while (@.b().c().d($, () => {\n", "\n})) @();"),
+    ("switch (@(() => {\n", "\n}, $)) { case $: }"),
+    ("for (const a of a.b().c().d(() => {\n", "\n}, $)) @();"),
+    ("for (const a in a.b().c().d(() => {\n", "\n}, $)) @();"),
+    ("do $; while (a.b().c().d(() => {\n", "\n}, $));"),
+    ("for (; @($, () => {\n", "\n}); ) @();"),
+    ("const a = @(() => {\n", "\n}, $), b = $;"),
+    ("const a = $, b = @(() => {\n", "\n}, $);"),
+    ("class A extends @($, () => {\n", "\n}) {}"),
+    ("class A { @ = @($, () => {\n", "\n}) || $; }"),
+    ("class A { static {\n", "\n} }"),
+    ("x = class { @() {\n", "\n} }.b().c().d();"),
+    ("x = { @: @($, () => {\n", "\n}) };"),
+    ("x = { @: $ && @(() => {\n", "\n}) };"),
+    ("x = { ...@($, { get a() {\n", "\n} }) };"),
+    ("switch (a) { case b: {\n", "\n} default: $; }"),
+    ("if (a) b(); else if ($) {\n", "\n} else c();"),
+    ("x = (a = () => {\n", "\n}) => $;"),
+    (
+        "x = llllllllllllllllllllllllllllllllllllllllllll && llllllllllllllllllllllllllllllllllllllllllll ? $ : function () {\n",
+        "\n} ? $ : $;",
+    ),
+    (
+        "const a = llllllllllllllllllllllllllllllllllllllllllll && llllllllllllllllllllllllllllllllllllllllllll ? () => {\n",
+        "\n} : $, b = $;",
+    ),
+    (
+        "const a = $, b = llllllllllllllllllllllllllllllllllllllllllll && llllllllllllllllllllllllllllllllllllllllllll ? () => {\n",
+        "\n} : $;",
+    ),
+    (
+        "class llllllllllllllllllllllllllllllllllllllllllll extends g([() => {\n",
+        "\n}], $) implements llllllllllllllllllllllllllllllllllllllllllll {}",
+    ),
+    ("return a.b().c().d(() => {\n", "\n}, $), $;"),
+    // and those of a head with a comment in it
+    ("() =>\n// c\n{\n", "\n};"),
+    ("if (a) b; else\n// c\nif ($) {\n", "\n}"),
+    ("function // c\na() {\n", "\n}"),
+    ("class // c\na { b() {\n", "\n} }"),
+    ("enum // c\na { b = (() => {\n", "\n})() }"),
+    ("enum a { b =\n// c\n(() => {\n", "\n})() }"),
+    ("for (// c\nconst a of @(() => {\n", "\n})) @();"),
+    ("for (const a of () => {\n", "\n} // c\n) @();"),
+    ("switch ($) { case\n// c\n() => {\n", "\n}: $; }"),
+    ("x = @ // c\n(a ? () => {\n", "\n} : $, $);"),
+    ("x = new\n// c\na(\n// c\n() => {\n", "\n});"),
+    ("return a\n// c\n[() => {\n", "\n}];"),
+    ("return (a ? () => {\n", "\n} : b)\n// c\n.c();"),
+    ("const /* c */ a = $ % $ ? () => {\n", "\n} : $;"),
+    ("throw (\na\n// c\n.b // c\n(() => {\n", "\n}));"),
+    ("x = { /* c */ a: $, b() {\n", "\n}, // c\nc: $ };"),
+    (
+        "class A { /** c */ a = $; /** c */ b() {\n",
+        "\n} /* c */ }",
+    ),
+    ("@($, /* c */ () => {\n", "\n} /* c */, $);"),
 ];
 
 /// The same, for bodies only a module's or a namespace's own list holds.
@@ -967,7 +1095,7 @@ fn body(own: &[&str], rng: &mut Rng, depth: usize, out: &mut String) {
                 &["\n", "\n", "\n", "\n\n", " ", "\n// c\n", "\n/* c */ "],
             ));
         }
-        if depth < 5 && rng.below(3) != 0 {
+        if depth < 6 && rng.below(3) != 0 {
             let (open, close) = if depth == 0 && rng.below(8) == 0 {
                 TOP_BODIES[rng.below(TOP_BODIES.len())]
             } else {

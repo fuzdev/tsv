@@ -1056,13 +1056,14 @@ impl<'a, const V: bool> Parser<'a, V> {
         // module-item context, so `import`/`export` declarations are valid here
         // (unlike an ordinary block) — at either goal ([`ModuleItemContext`]).
         let ambient = is_ambient || self.in_ambient_context;
-        // one wire level: the `TSModuleBlock` (the depth limit's count)
+        // one wire level: the `TSModuleBlock` (the depth limit's count), and no indent
         let body = self.nested(1, |p| {
             p.with_context_flag(
                 |p| &mut p.in_ambient_context,
                 ambient,
                 |p| {
-                    p.statement_list(1, |p, frame| {
+                    p.add_indents(-1);
+                    let body = p.statement_list(1, |p, frame| {
                         let mark = p.stores.stmt_list_scratch.mark();
                         while !matches!(p.current_kind(), TokenKind::BraceClose | TokenKind::Eof) {
                             let stmt = p.parse_module_item(ModuleItemContext::NamespaceBody)?;
@@ -1071,7 +1072,9 @@ impl<'a, const V: bool> Parser<'a, V> {
                             p.stores.stmt_list_scratch.push(id);
                         }
                         Ok(p.flush_stmt_list(mark))
-                    })
+                    });
+                    p.add_indents(1);
+                    body
                 },
             )
         })?;

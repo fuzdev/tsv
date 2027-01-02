@@ -36,6 +36,8 @@ impl<'a, const V: bool> Parser<'a, V> {
         // strict mode on for everything after it, and the flag is restored on the way
         // out so a re-used parser starts from the goal's own seed again.
         let body = self.with_strict_scope(|p| {
+            // a program's statements are a level of the depth count and no indent
+            p.add_indents(-1);
             p.statement_list(1, |p, frame| {
                 let mark = p.stores.stmt_list_scratch.mark();
                 let mut in_prologue = true;
@@ -497,6 +499,12 @@ fn parse_in_tier<T, const V: bool>(
     // A failed re-read leaves its open frames behind whichever parse is kept.
     if second.is_err() {
         stores.clear_scratch();
+        if V {
+            // its proofs are of its own reading, not of the one kept
+            let end = base_offset + source.len();
+            stores.clear_verbatim(base_offset, end);
+            tsv_lang::verbatim_probe::forget_indents(base_offset as u32, end as u32);
+        }
     }
     // the parse kept is the second if it succeeded, else the first; the other's rows are
     // abandoned

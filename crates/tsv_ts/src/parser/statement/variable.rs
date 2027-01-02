@@ -129,17 +129,22 @@ impl<'a, const V: bool> Parser<'a, V> {
         site: DeclaratorSite,
     ) -> Result<(Run<VariableDeclarator>, u32), Error> {
         // one wire level each: the `VariableDeclarator` over its pattern and initializer
+        let first_start = self.current_pos().0;
         let first = self.nested(1, |p| p.parse_declarator(site))?;
         let mut end = first.span.end;
         let mark = self.stores.runs.declarator_scratch.mark();
         self.stores.runs.declarator_scratch.push(first);
         // the declarators are siblings (`ListFrame`); the first is already counted
         let mut frame = self.list_frame();
+        if self.check(&TokenKind::Comma) {
+            // several declarators stand an indent in, the first too
+            self.refuse_since(first_start);
+        }
         while self.eat(TokenKind::Comma)? {
             self.mark_odd();
             let len = self.stores.runs.declarator_scratch.len_since(mark);
             frame.element(self, len);
-            let declarator = self.nested(1, |p| p.parse_declarator(site))?;
+            let declarator = self.indented(1, |p| p.nested(1, |p| p.parse_declarator(site)))?;
             end = declarator.span.end;
             self.stores.runs.declarator_scratch.push(declarator);
         }

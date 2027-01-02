@@ -72,6 +72,7 @@ impl<'a, const V: bool> Parser<'a, V> {
         &mut self,
         context: ModuleItemContext,
     ) -> Result<Statement, Error> {
+        self.open_item();
         let statement = self.parse_module_item_unmarked(context)?;
         self.note_verbatim(&statement);
         Ok(statement)
@@ -140,6 +141,7 @@ impl<'a, const V: bool> Parser<'a, V> {
     /// them counts once ([`Parser::statement_list`]) and [`Parser::parse_single_statement`]
     /// counts for the one statement it takes.
     pub(crate) fn parse_statement(&mut self) -> Result<Statement, Error> {
+        self.open_item();
         let statement = self.parse_statement_at(StatementPosition::List, None)?;
         self.note_verbatim(&statement);
         Ok(statement)
@@ -230,8 +232,12 @@ impl<'a, const V: bool> Parser<'a, V> {
     /// production admits, and ASI closes the statement at it. acorn spells the same fork
     /// as the `context` parameter of `parseStatement` / `isLet`.
     pub(super) fn parse_single_statement(&mut self) -> Result<Statement, Error> {
-        // one wire level: the statement (see `Parser::parse_statement`)
-        self.nested(1, |p| p.parse_statement_at(StatementPosition::Single, None))
+        // one wire level: the statement (see `Parser::parse_statement`), which a block
+        // prints no indent for
+        let block = matches!(self.current_kind(), TokenKind::BraceOpen);
+        self.indented(-i32::from(block), |p| {
+            p.nested(1, |p| p.parse_statement_at(StatementPosition::Single, None))
+        })
     }
 
     /// `module_item` is the `ModuleItem` list the statement sits in — `None` everywhere

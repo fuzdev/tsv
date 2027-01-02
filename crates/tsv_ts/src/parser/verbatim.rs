@@ -258,6 +258,22 @@ static STEP: [[u16; 128]; 32] = {
     t
 };
 
+/// The comments in the heads of the constructs around the current token. The printer breaks a
+/// head a comment stands in, and what the head opens then prints further in, by an indent or
+/// by two. They are counted over an item of a list, past which no such indent lasts.
+#[derive(Clone, Copy, Default)]
+pub(super) struct Heads {
+    /// Those of the items around this one.
+    outer: u32,
+    /// The parser's comments ahead of this item, and in the lists closed in it.
+    before: u32,
+    /// How many of this item's stood ahead of a list closed in it, at the fewest, or
+    /// `u32::MAX` where none was.
+    closed: u32,
+    /// Where this item starts, in the parser's own source.
+    start: u32,
+}
+
 /// The marks. Every position is in the parser's own source, before `base_offset`.
 #[derive(Clone, Copy, Default)]
 pub(super) struct Marks {
@@ -270,6 +286,14 @@ pub(super) struct Marks {
     /// The columns of indent the templates around the current token may add: the printer
     /// lays a `${…}` out from its template's own indent, which no nesting count bounds.
     template_indent: u32,
+    /// The indents the printer may add here that the depth count doesn't hold, less the
+    /// levels it holds that print none ([`Parser::indented`]).
+    indents: i32,
+    heads: Heads,
+    /// Whether `heads` may be behind the parser's comments.
+    commented: bool,
+    /// Past the start of the last statement proven, or `0`.
+    proven: u32,
     class: u8,
 }
 
@@ -485,8 +509,147 @@ impl<'a, const V: bool> Parser<'a, V> {
     #[inline]
     pub(super) fn note_verbatim(&mut self, statement: &Statement) {
         if V {
+            if !matches!(statement.kind, StatementKind::EmptyStatement(_)) {
+                tsv_lang::verbatim_probe::note_indent(statement.span.start, self.indent_bound());
+            }
             let proven = self.is_own_print(statement);
             self.stores.mark_verbatim(statement.span.start, proven);
+            if proven {
+                self.marks.proven = statement.span.start - self.base_offset as u32 + 1;
+            }
+        }
+    }
+
+    /// The most columns a statement here is printed in: an indent for each level of the depth
+    /// count, [`Marks::indents`] setting that right, and the templates' own.
+    /// `tsv_debug verbatim_audit` holds every statement it prints to this.
+    #[inline]
+    fn indent_bound(&self) -> u32 {
+        let levels = (self.depth.nesting() + self.grouping_depth + 2 * self.marks.heads.outer)
+            as i32
+            + self.marks.indents;
+        2 * levels.max(0).cast_unsigned() + self.marks.template_indent
+    }
+
+    /// Run `f`, which the printer may indent `levels` further than the depth count says, or
+    /// where that is negative always indents that much less.
+    #[expect(clippy::inline_always)]
+    #[inline(always)]
+    pub(super) fn indented<T>(&mut self, levels: i32, f: impl FnOnce(&mut Self) -> T) -> T {
+        self.add_indents(levels);
+        let result = f(self);
+        self.add_indents(-levels);
+        result
+    }
+
+    /// The parser's comments before `end`, in its own source.
+    fn comments_before(&self, end: usize) -> u32 {
+        let comments = self.comments();
+        let end = (end + self.base_offset) as u32;
+        let past = comments.iter().rev().take_while(|c| c.span.start >= end);
+        (comments.len() - past.count()) as u32
+    }
+
+    /// The parser took a comment.
+    #[inline]
+    pub(super) fn mark_comment(&mut self) {
+        if V {
+            self.marks.commented = true;
+        }
+    }
+
+    /// The last token opened a list whose items are [`Parser::open_item`]'s. What
+    /// [`Parser::close_items`] takes.
+    #[inline]
+    pub(super) fn open_items(&mut self) -> Heads {
+        let around = self.marks.heads;
+        if V {
+            self.marks.heads.closed = u32::MAX;
+            if self.marks.commented {
+                let before = self.comments_before(self.prev_end).max(around.before);
+                self.marks.heads.outer += before - around.before;
+                self.marks.heads.before = before;
+            }
+        }
+        around
+    }
+
+    /// The current token is past the last item of the list [`Parser::open_items`] opened.
+    #[inline]
+    pub(super) fn close_items(&mut self, around: Heads) {
+        if V {
+            let own = self.marks.heads.outer - around.outer;
+            if self.marks.commented {
+                self.close_item();
+            }
+            self.marks.commented |= own > 0;
+            self.marks.heads = Heads {
+                // all but the item's own ahead of the list
+                before: self.marks.heads.before - own,
+                closed: around.closed.min(own),
+                ..around
+            };
+        }
+    }
+
+    /// The current token starts an item of a list, and ends the one before it.
+    #[inline]
+    pub(super) fn open_item(&mut self) {
+        if V {
+            if self.marks.commented {
+                self.close_item();
+            }
+            self.marks.heads.start = self.current.start;
+            self.marks.heads.closed = u32::MAX;
+        }
+    }
+
+    /// The last token ended an item. A comment past a list in it may break the head the list
+    /// stands in, which its statements were not proven for. The ones past the item are none of
+    /// its, nor any of the next one's.
+    #[cold]
+    #[inline(never)]
+    fn close_item(&mut self) {
+        let Heads {
+            start,
+            before,
+            closed,
+            ..
+        } = self.marks.heads;
+        // the last list may have ended past comments that are past this item: a `case`'s, which
+        // no token closes
+        if self.comments_before(self.prev_end).saturating_sub(before) > closed {
+            self.refuse_since(start as usize + self.base_offset);
+        }
+        let before = self
+            .comments_before(self.current.start as usize)
+            .max(before);
+        self.marks.heads.before = before;
+        // one read ahead of the current token is the next item's
+        self.marks.commented = before < self.comments().len() as u32;
+    }
+
+    #[expect(clippy::inline_always)]
+    #[inline(always)]
+    pub(super) fn add_indents(&mut self, levels: i32) {
+        if V {
+            self.marks.indents += levels;
+        }
+    }
+
+    /// What began at `start` may print an indent deeper than it was read at, which only what
+    /// came after it says: the statements proven inside it are proven no more.
+    #[inline]
+    pub(super) fn refuse_since(&mut self, start: usize) {
+        if !V {
+            return;
+        }
+        let end = self.base_offset + self.prev_end;
+        tsv_lang::verbatim_probe::forget_indents(start as u32, end as u32);
+        if self.marks.proven as usize > start - self.base_offset {
+            self.stores.clear_verbatim(start, end);
+            // none is left from `start` on, which an operator chain asks at each operator
+            self.marks.proven = (start - self.base_offset) as u32;
         }
     }
 
@@ -495,18 +658,15 @@ impl<'a, const V: bool> Parser<'a, V> {
         let Span { start, end } = statement.span;
         let local = start - self.base_offset as u32;
         // the token after the statement has been judged already, which is no part of it
-        if self.marks.odd_prev > local {
+        if self.marks.odd_prev > local || end <= start {
             return false;
         }
         let bytes = self.source.as_bytes();
         let local_end = (end - self.base_offset as u32) as usize;
-        let indent = 2 * (self.depth.nesting() + self.grouping_depth) + self.marks.template_indent;
+        let indent = self.indent_bound();
         let limit = tsv_lang::PRINT_WIDTH as u32;
         let width = end - start;
-        if end <= start
-            || bytes[local_end - 1] != b';'
-            || bytes[local as usize] == b'\''
-            || width + indent > limit
+        if bytes[local_end - 1] != b';' || bytes[local as usize] == b'\'' || width + indent > limit
         {
             return false;
         }

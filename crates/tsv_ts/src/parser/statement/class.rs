@@ -632,7 +632,8 @@ impl<'a, const V: bool> Parser<'a, V> {
             let type_parameters = p.parse_optional_type_parameters()?;
 
             // Parse optional `extends` clause
-            let (super_class, super_type_parameters) = p.parse_optional_extends_clause()?;
+            let (super_class, super_type_parameters) =
+                p.indented(1, Self::parse_optional_extends_clause)?;
 
             // Parse optional `implements` clause
             let implements: Run<TSInterfaceHeritage> = if p.eat_contextual_keyword("implements")? {
@@ -740,6 +741,7 @@ impl<'a, const V: bool> Parser<'a, V> {
             let mark = p.stores.runs.class_member_scratch.mark();
             // the members are siblings (`ListFrame`)
             let mut frame = p.list_frame();
+            let heads = p.open_items();
             while !matches!(p.current_kind(), TokenKind::BraceClose | TokenKind::Eof) {
                 // Stray semicolons are empty class members — acorn skips them,
                 // producing no node (prettier strips them on format).
@@ -748,10 +750,12 @@ impl<'a, const V: bool> Parser<'a, V> {
                 }
                 let len = p.stores.runs.class_member_scratch.len_since(mark);
                 frame.element(p, len);
+                p.open_item();
                 // one wire level: the member (the depth limit's count)
                 let member = p.nested(1, Self::parse_class_member)?;
                 p.stores.runs.class_member_scratch.push(member);
             }
+            p.close_items(heads);
             frame.close(p);
             Ok(flush_run(
                 &mut p.stores.runs.class_member_scratch,
@@ -961,12 +965,15 @@ impl<'a, const V: bool> Parser<'a, V> {
             // Parse the block body. A class static initialization block is a
             // `[+Await]` context (`await` is allowed inside it) but `[~Yield]`
             // (`yield` is not the enclosing generator's yield here) and `[~Return]`.
-            let block = self.with_fn_context(true, false, |p| {
-                p.with_context_flag(
-                    |p| &mut p.in_class_static_block,
-                    true,
-                    Self::parse_block_statement,
-                )
+            // (the member is a level of the depth count and no indent)
+            let block = self.indented(-1, |p| {
+                p.with_fn_context(true, false, |p| {
+                    p.with_context_flag(
+                        |p| &mut p.in_class_static_block,
+                        true,
+                        Self::parse_block_statement,
+                    )
+                })
             })?;
             let end = block.span.end;
 
@@ -1359,8 +1366,11 @@ impl<'a, const V: bool> Parser<'a, V> {
             )
         } else {
             // one wire level beyond the body's own: the method's `FunctionExpression`
-            let body_block = self.nested(1, |p| {
-                p.with_fn_context(is_async, is_generator, Self::parse_function_body)
+            // (that and the member's print no indent)
+            let body_block = self.indented(-2, |p| {
+                p.nested(1, |p| {
+                    p.with_fn_context(is_async, is_generator, Self::parse_function_body)
+                })
             })?;
             let end = body_block.span.end;
             (body_block, end)

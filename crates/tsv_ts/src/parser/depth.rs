@@ -67,6 +67,7 @@ impl<'a, const V: bool> Parser<'a, V> {
         f: impl FnOnce(&mut Self, &mut StatementFrame) -> Result<T, Error>,
     ) -> Result<T, Error> {
         self.nested(levels, |p| {
+            let heads = p.open_items();
             let mut frame = StatementFrame {
                 grouping_mark: p.grouping_parens.len(),
                 outer: p.spine.take(),
@@ -76,6 +77,7 @@ impl<'a, const V: bool> Parser<'a, V> {
                 peak: 0,
             };
             let result = f(p, &mut frame);
+            p.close_items(heads);
             frame.next(p);
             p.spine.fold(frame.outer.max(frame.statements));
             p.depth.fold_peak(frame.outer_peak.max(frame.peak));

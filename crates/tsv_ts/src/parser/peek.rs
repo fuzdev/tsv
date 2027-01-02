@@ -51,6 +51,7 @@ impl<'a, const V: bool> Parser<'a, V> {
                                 self.glued_block_seen = true;
                             }
                             self.stores.comment_scratch.push(comment);
+                            self.mark_comment();
                             continue;
                         }
                         self.peek = PeekSlot::Token(token);
