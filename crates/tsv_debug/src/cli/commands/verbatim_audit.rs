@@ -2,8 +2,8 @@
 //!
 //! ## Why this exists
 //!
-//! A format's TypeScript parse proves that a one-line statement prints as its own source, and
-//! the printer then emits the slice (`tsv_ts`'s `parser/verbatim.rs`). The proof restates, token
+//! A format's TypeScript parse proves that a one-line statement, or an object's property on a
+//! line of its own, prints as its own source, and the printer then emits the slice (`tsv_ts`'s `parser/verbatim.rs`). The proof restates, token
 //! by token, what the printer would have done. A printer rule it doesn't know is **wrong output
 //! with nothing to notice it**: the output is still valid, still its own fixed point, and a
 //! fixture sees it only if one holds that very shape.
@@ -15,7 +15,8 @@
 //!
 //! Every seed file, and then each distinct one-line statement of those files and of [`SHAPES`],
 //! alone: as it is, with a space taken from or put in each of its gaps in turn ([`regap`]), and
-//! through `--mutations` seeded variations. Each varies what a proof rests on:
+//! through `--mutations` seeded variations. [`PROPERTY_SHAPES`] get the same in the objects of
+//! [`PROPERTY`]. Each varies what a proof rests on:
 //!
 //! - **its tokens** ([`mutate`]): gaps added and taken, operators and operands swapped in,
 //!   contextual keywords as names, pairs, literals in every spelling;
@@ -147,7 +148,7 @@ impl Tally {
         self.proven += usize::from(verbatim_probe::emitted() > before);
         if proven == built {
             let Some(output) = &built else { return };
-            let Some(deeper) = self.past_bound(&bounds, output, reading) else {
+            let Some(deeper) = self.past_bound(&bounds, source, output, reading) else {
                 return;
             };
             proven = Some(deeper);
@@ -170,6 +171,7 @@ impl Tally {
     fn past_bound(
         &mut self,
         bounds: &BTreeMap<u32, u32>,
+        source: &str,
         output: &str,
         reading: SourceReading,
     ) -> Option<String> {
@@ -181,6 +183,14 @@ impl Tally {
         });
         // a statement is paired with its print by its place among them
         if printed.len() != bounds.len() {
+            return None;
+        }
+        // a Svelte document's scripts print ahead of its template, whose snippets hold statements
+        // too: one that moves pairs none of them
+        if source
+            .rfind("<script")
+            .is_some_and(|at| source[..at].contains("{#snippet"))
+        {
             return None;
         }
         for (bound, start) in bounds.values().zip(printed.keys()) {
@@ -227,7 +237,22 @@ impl VerbatimAuditCommand {
                     let source = format!("{shape}{after}");
                     shapes.compare(&source, ParserType::TypeScript.into());
                 }
-                self.audit_statement(shape, SHAPE_MUTATIONS * self.mutations, &mut shapes);
+                let mutations = SHAPE_MUTATIONS * self.mutations;
+                self.audit_line(shape, STATEMENT, mutations, &mut shapes);
+            }
+            for shape in PROPERTY_SHAPES {
+                for slot in PROPERTY {
+                    for before in BEFORE {
+                        let source = format!("{}{before}{shape}{}", slot.open, slot.close);
+                        shapes.compare(&source, ParserType::TypeScript.into());
+                    }
+                    for after in AFTER {
+                        let source = format!("{}{shape}{after}{}", slot.open, slot.close);
+                        shapes.compare(&source, ParserType::TypeScript.into());
+                    }
+                }
+                let mutations = SHAPE_MUTATIONS * self.mutations;
+                self.audit_line(shape, PROPERTY, mutations, &mut shapes);
             }
         }
         let seen = Mutex::new(FxHashSet::default());
@@ -243,7 +268,7 @@ impl VerbatimAuditCommand {
         tally.merge(shapes);
 
         println!(
-            "verbatim audit — {} files and {} distinct one-line statements: {} inputs compared, \
+            "verbatim audit — {} files and {} distinct one-line statements and properties: {} inputs compared, \
              {} of them printed from a proof, {} indents held to their bound",
             tally.files, tally.statements, tally.compared, tally.proven, tally.indents
         );
@@ -289,32 +314,43 @@ impl VerbatimAuditCommand {
             tally.compare(&program(&own, &mut rng), ParserType::TypeScript.into());
         }
         for line in source.lines() {
-            let statement = line.trim();
-            if !is_statement(statement) {
+            let line = line.trim();
+            let (line, slots) = if is_statement(line) {
+                (line, STATEMENT)
+            } else if let Some(property) = as_property(line) {
+                (property, PROPERTY)
+            } else {
                 continue;
-            }
+            };
             // `lock` fails only once another worker has panicked, which fails the run
             if !seen
                 .lock()
-                .is_ok_and(|mut seen| seen.insert(statement.to_string()))
+                .is_ok_and(|mut seen| seen.insert(line.to_string()))
             {
                 continue;
             }
-            self.audit_statement(statement, self.mutations, tally);
+            self.audit_line(line, slots, self.mutations, tally);
         }
     }
 
-    fn audit_statement(&self, statement: &str, mutations: usize, tally: &mut Tally) {
+    fn audit_line(&self, line: &str, slots: &[Host], mutations: usize, tally: &mut Tally) {
         tally.statements += 1;
-        tally.compare(statement, ParserType::TypeScript.into());
-        regap(statement, |source| {
-            tally.compare(source, ParserType::TypeScript.into());
+        let Host { open, close, .. } = slots[0];
+        tally.compare(
+            &format!("{open}{line}{close}"),
+            ParserType::TypeScript.into(),
+        );
+        regap(line, |line| {
+            tally.compare(
+                &format!("{open}{line}{close}"),
+                ParserType::TypeScript.into(),
+            );
         });
         let mut hasher = FxHasher::default();
-        (statement, self.seed).hash(&mut hasher);
+        (line, self.seed).hash(&mut hasher);
         let mut rng = Rng::new(hasher.finish());
         for _ in 0..mutations {
-            let (source, reading) = vary(statement, &mut rng);
+            let (source, reading) = vary(line, slots, &mut rng);
             tally.compare(&source, reading);
         }
     }
@@ -324,6 +360,82 @@ impl VerbatimAuditCommand {
 fn is_statement(line: &str) -> bool {
     line.len() >= 3 && line.ends_with(';') && !line.starts_with(['*', '/', '<', '}'])
 }
+
+/// The `key: value` a line holds, without the comma behind it.
+fn as_property(line: &str) -> Option<&str> {
+    let line = line.strip_suffix(',').unwrap_or(line);
+    let key = line.split_once(": ")?.0;
+    let is_key = key.bytes().all(|b| is_word(b) || b"'\"[]-. ".contains(&b));
+    (is_key && !line.ends_with(['{', '(', '[', '>', ';'])).then_some(line)
+}
+
+/// Properties the proof has a rule of its own for, as [`SHAPES`].
+const PROPERTY_SHAPES: &[&str] = &[
+    "a: b",
+    "a: b.c(d, { e: f })",
+    "'a-b': c",
+    "'a': c",
+    "1: a",
+    "0x1: a",
+    "[a]: b",
+    "[a.b(c)]: d",
+    "a: (b, c)",
+    "a: (b) => c",
+    "a: (b) => ({ c })",
+    "a: async () => {}",
+    "a: () => {}",
+    "a: function () {}",
+    "a: class {}",
+    "a: b ? c : d",
+    "a: b % c ? d : e",
+    "a: { b: c }",
+    "a: { b, c: { d } }",
+    "a: { b: { c: {} } }",
+    "a: ({ b: { c } } = d)",
+    "a: ({ b: { c } }) => d",
+    "a: {}",
+    "'a-b': { c: 'd' }",
+    "'a b': { 'c.d': 'e' }",
+    "'1a': b",
+    "'': b",
+    "'\u{e9}': b",
+    "'a-\u{e9}': b",
+    "a: [b, c]",
+    "a: [{ b }, { c }]",
+    "a: b = c",
+    "a: (b = c)",
+    "a: b as C",
+    "a: b satisfies C",
+    "a: <B>c",
+    "a: b!",
+    "a: `b${c}`",
+    "a: `b${c}\nd`",
+    "a: b`c`",
+    "a: b && c",
+    "a: b && c || d",
+    "a: b < c",
+    "a: b<C>(d)",
+    "a: b > (c)",
+    "a: -b",
+    "a: await b",
+    "a: 'b'",
+    "a: 'b\\'c'",
+    "a: b.c().d()",
+    "a: b.c().d().e()",
+    "a: b.c((d) => e, f)",
+    "a: new B(c)",
+    "a: import('b')",
+    "a: 1.0",
+    "async: a",
+    "get: a",
+    "default: a",
+    "new: a",
+    "in: a",
+    "as: a",
+    "...a",
+    "a = b",
+    "get a() { return b; }",
+];
 
 /// Statements the proof has a rule of its own for, each of which few files hold. They get
 /// [`SHAPE_MUTATIONS`] times the variations of a file's.
@@ -358,6 +470,26 @@ const SHAPES: &[&str] = &[
     "const { a: { b } } = c;",
     "({ a: { b } } = c);",
     "foo(({ a: { b } }) => c);",
+    "x = { a: { b: 1 } };",
+    "x = { 'a-b': { 'c-d': 1 } };",
+    "x = { 'a': b };",
+    "type A = { 'a-b': c };",
+    "const { 'a-b': c } = d;",
+    "import { 'a-b' as c } from 'd';",
+    "import { 'a' as b, 'c' as d } from 'e';",
+    "export { 'a-b' } from 'c';",
+    "export { 'a' as 'b', c as 'd' } from 'e';",
+    "x = { a: { b: {} }, 'c-d': e };",
+    "foo({ a: { b }, 'c-d': {} });",
+    "foo(a, { b: { c: d } });",
+    "x = a ? { b: { c } } : { d: {} };",
+    "x = { 'a-b'() {} };",
+    "({ a: { b: c }, 'd-e': f } = g);",
+    "({ 'a-b': { c } } = d);",
+    "[{ a: { b } }] = c;",
+    "for ({ a: { b } } of c) d;",
+    "x = ({ a: { b } }, c) => d;",
+    "x = a[{ b: { c } }];",
     "foo((a) => b, (c) => d);",
     "foo((a) => (b) => c);",
     "x = [[a, b], [c, d]];",
@@ -399,14 +531,14 @@ const SHAPES: &[&str] = &[
 
 const SHAPE_MUTATIONS: usize = 50;
 
-/// `statement` with each of its gaps changed in turn: a space taken out, or one put in.
-fn regap(statement: &str, mut each: impl FnMut(&str)) {
-    let bytes = statement.as_bytes();
+/// `line` with each of its gaps changed in turn: a space taken out, or one put in.
+fn regap(line: &str, mut each: impl FnMut(&str)) {
+    let bytes = line.as_bytes();
     for at in 1..bytes.len() {
-        if !statement.is_char_boundary(at) || (is_word(bytes[at - 1]) && is_word(bytes[at])) {
+        if !line.is_char_boundary(at) || (is_word(bytes[at - 1]) && is_word(bytes[at])) {
             continue;
         }
-        let (head, tail) = statement.split_at(at);
+        let (head, tail) = line.split_at(at);
         match tail.strip_prefix(' ') {
             Some(tail) => each(&format!("{head}{tail}")),
             None => each(&format!("{head} {tail}")),
@@ -433,6 +565,28 @@ fn margins(tally: &mut Tally) {
             compare(&format!("{statement}{after}"));
         }
         compare(&tabbed(width));
+        for slot in PROPERTY {
+            let width = width - 2 * slot.levels;
+            let [plain, tabbed] = [plain(width - 2), tabbed(width - 2)]
+                .map(|statement| format!("a: {}", statement.trim_end_matches(';')));
+            for line in [&plain, &tabbed] {
+                compare(&format!("{}{line}{}", slot.open, slot.close));
+                // in a body too, where its own statement is no wider
+                let Host { open, close, .. } = HOSTS[near % HOSTS.len()];
+                compare(&format!("{open}{}{line}{}{close}", slot.open, slot.close));
+            }
+            for before in BEFORE {
+                compare(&format!("{}{before}{plain}{}", slot.open, slot.close));
+            }
+            for after in AFTER {
+                compare(&format!("{}{plain}{after}{}", slot.open, slot.close));
+                compare(&format!(
+                    "{}{plain},{after}{}",
+                    slot.open,
+                    slot.close.trim_start_matches(',')
+                ));
+            }
+        }
         for host in HOSTS {
             for statement in [
                 plain(width.saturating_sub(2 * host.levels)),
@@ -494,6 +648,60 @@ const HOSTS: &[Host] = &[
     host("namespace A {\n", "\n}", 1),
     host("try {\n", "\n} catch {}", 1),
     host("do {\n", "\n} while (a)", 1),
+];
+
+/// Where a statement stands.
+const STATEMENT: &[Host] = &[host("", "", 0)];
+
+/// Where a property stands: in an object the author broke, in one that is joined where it fits,
+/// beside each kind of neighbour, and in what is read as an object and is a pattern.
+const PROPERTY: &[Host] = &[
+    host("x = {\n", "\n};", 1),
+    host("x = {\n", ",\n};", 1),
+    host("x = {\nz,\n", ",\nz: 1\n};", 1),
+    host("x = { z,\n", ",\nz: 1 };", 1),
+    host("x = { z: { z },\n", ",\n...z };", 1),
+    host("x = { ", " };", 1),
+    host("x = {\n'z-z': z < z,\n", ",\n\n1: z > (z),\n};", 1),
+    host("z({\n", "\n});", 1),
+    host("z({ z,\n", "\n}, z);", 1),
+    host("z(z, {\n", ",\nz() {}\n});", 1),
+    host("z.z().z().z(z, { z,\n", "\n}).z();", 2),
+    host("z(() => ({\n", "\n}));", 1),
+    host("return {\n", "\n};", 1),
+    host("return {\nz,\n", ",\nz: 1\n};", 1),
+    host("x = {\nz\n/* c */,\n", "\n};", 1),
+    host("x = {\nz: (z\n/* c */),\n", "\n};", 1),
+    host("x = ({ z }) => (z) => ({\n", "\n});", 1),
+    host("x = (z): z => (z) => [{\n", "\n}, z];", 1),
+    host("import('z', {\n/* c */ /* c */\n", ",\n/* c */\nz\n});", 1),
+    host("x = <z>{\n/* c */ /* c */\n", ",\n/* c */\nz\n}.z;", 1),
+    host(
+        "import('z', {\n/* c */ /* c\n/* c */\n",
+        ",\n/* c */\nz\n});",
+        1,
+    ),
+    host("return [{\n", "\n}, { z }];", 2),
+    host("return z && { z,\n", "\n};", 2),
+    host("x = z ? {\n", "\n} : z;", 2),
+    host("x = { zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz: {\n", "\n} };", 2),
+    host("x = `${{\n", "\n}}`;", 1),
+    host("({\n", "\n} = z);", 1),
+    host("({ z,\n", "\n} += z);", 1),
+    host("const {\n", ",\n} = z;", 1),
+    host("z(({\n", "\n}) => z);", 1),
+    host("z(async ({ z,\n", "\n}, z) => {});", 1),
+    host("for ({\n", "\n} of z) z();", 1),
+    host("class A { @z({\n", "\n}) z = { z }; }", 2),
+    host("z({ // c\n", "\n});", 1),
+    host("z(/* c */ {\n/* c */\n", "\n/* c */\n} /* c */);", 1),
+    host("z\n// c\n.z({\n", "\n});", 2),
+    // the object is in a flat region behind a blank line, and a group too wide for its line follows
+    host(
+        "x = z.z().z(z,\n\n{\n",
+        "\n} as zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz<zzzzzzzzzzzzzzzzzzzzzzzzzzzz, zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz>);",
+        1,
+    ),
 ];
 
 /// What stands ahead of a statement on its line.
@@ -793,8 +1001,9 @@ fn pick<'a>(rng: &mut Rng, from: &[&'a str]) -> &'a str {
 }
 
 /// One variation of `statement`, and how to read it.
-fn vary(statement: &str, rng: &mut Rng) -> (String, SourceReading) {
-    let mut s = statement.to_string();
+fn vary(line: &str, slots: &[Host], rng: &mut Rng) -> (String, SourceReading) {
+    let mut s = line.to_string();
+    let slot = &slots[rng.below(slots.len())];
     for _ in 0..[0, 1, 1, 2][rng.below(4)] {
         mutate(&mut s, rng);
     }
@@ -804,7 +1013,8 @@ fn vary(statement: &str, rng: &mut Rng) -> (String, SourceReading) {
     let hosts: Vec<&Host> = (0..[0, 0, 1, 1, 2, 3, 5, 8][rng.below(8)])
         .map(|_| &HOSTS[rng.below(HOSTS.len())])
         .collect();
-    let levels = hosts.iter().map(|h| h.levels).sum::<usize>()
+    let levels = slot.levels
+        + hosts.iter().map(|h| h.levels).sum::<usize>()
         + if template {
             text_indent.div_ceil(2) + 1
         } else {
@@ -820,7 +1030,7 @@ fn vary(statement: &str, rng: &mut Rng) -> (String, SourceReading) {
     if rng.below(5) == 0 {
         s.push_str(pick(rng, AFTER));
     }
-    for host in &hosts {
+    for host in std::iter::once(&slot).chain(&hosts) {
         s = format!("{}{s}{}", host.open, host.close);
     }
     if template {

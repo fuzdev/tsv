@@ -1,4 +1,5 @@
-//! The proof that a one-line statement prints as its own source, kept by a format's parse.
+//! The proof that a one-line statement, or an object literal's `key: value` on a line of its own,
+//! prints as its own source, kept by a format's parse.
 //!
 //! Each token is judged as it becomes current: whether the gap ahead of it is the one the printer
 //! writes between its class and the last one's ([`STEP`]), and whether it prints as it is
@@ -8,6 +9,8 @@
 //! refuses the statement ([`Parser::mark_odd`]). [`Parser::note_verbatim`] then asks what is the
 //! statement's own: its kind, its width at the deepest indent its nesting allows, and the comments
 //! on its line. The printer emits a proven statement's slice and builds no doc for it.
+//! [`Parser::note_verbatim_property`] asks the same of a property, where the statement around it
+//! is broken and only that line can be proven.
 //!
 //! **A printer rule that changes a one-line statement has to be known here too**: a proof that
 //! misses one is wrong output, which `tsv_debug verbatim_audit` looks for.
@@ -98,7 +101,7 @@ const ALLOW: [[u32; 2]; 32] = {
     t[LET as usize] = [0, m(&[WORD, LB, LC])];
     t[LP as usize] = [START | m(&[RP, LC, SPREAD]), 0];
     t[LB as usize] = [START | m(&[RB, LC, SPREAD]), 0];
-    t[LC as usize] = [m(&[RC]), m(&[WORD, OPW, SPREAD, LB])];
+    t[LC as usize] = [m(&[RC]), m(&[WORD, OPW, SPREAD, LB, STR])];
     t[COMMA as usize] = [0, START | m(&[LC, SPREAD])];
     t[COLON as usize] = [0, START];
     t[ARROW as usize] = [0, START];
@@ -410,6 +413,29 @@ impl<'a, const V: bool> Parser<'a, V> {
         self.rejudge(1, BIN);
     }
 
+    /// The current token is past an object literal's string key, the `:` of most. Quotes the key
+    /// can't do without are the printer's too.
+    #[inline]
+    pub(super) fn mark_string_key(&mut self, start: usize) {
+        if !V || !self.check(&T::Colon) {
+            return;
+        }
+        let name = |b: &u8| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'$');
+        let key = &self.source.as_bytes()[start + 1..self.prev_end - 1];
+        if key.iter().any(|b| b.is_ascii() && !name(b)) {
+            self.rejudge(0, COLON);
+        }
+    }
+
+    /// The current token starts the value of an object literal's property. A `{` there is an
+    /// object's, which keeps its line.
+    #[inline]
+    pub(super) fn mark_object_value(&mut self) {
+        if V && self.check(&T::BraceOpen) {
+            self.rejudge(1, LC);
+        }
+    }
+
     #[inline]
     pub(super) fn mark_type_args_open(&mut self) {
         if !V {
@@ -518,6 +544,69 @@ impl<'a, const V: bool> Parser<'a, V> {
                 self.marks.proven = statement.span.start - self.base_offset as u32 + 1;
             }
         }
+    }
+
+    /// A finished `key: value`, the current token past it, `own_line` where it starts its line:
+    /// [`Parser::note_verbatim`] for a property. One that shares a line is left to the statement.
+    pub(super) fn note_verbatim_property(&mut self, property: Span, own_line: bool) {
+        // the property's level is the indent of a value past its key's line, none of its own
+        self.add_indents(-1);
+        let indent = self.indent_bound();
+        self.add_indents(1);
+        tsv_lang::verbatim_probe::note_indent(property.start, indent);
+        let proven = own_line
+            && self.is_own_line_print(property, 1, indent)
+            && !self.block_comment_around(property);
+        self.stores.mark_verbatim(property.start, proven);
+        if proven {
+            self.marks.proven = property.start - self.base_offset as u32 + 1;
+        }
+    }
+
+    /// The property is its object's last, the current token the `}`. A comment between the two
+    /// moves up to the property's line.
+    #[inline]
+    pub(super) fn note_last_property(&mut self, start: usize, end: usize) {
+        if V && let Some(last) = self.comments().last()
+            && last.span.start as usize >= end
+        {
+            self.stores.mark_verbatim(start as u32, false);
+        }
+    }
+
+    /// Whether a block comment may print on the line of a property, whose `,` may stand ahead of
+    /// it.
+    fn block_comment_around(&self, property: Span) -> bool {
+        let bytes = self.source.as_bytes();
+        let start = property.start as usize - self.base_offset;
+        let end = property.end as usize - self.base_offset;
+        let past = end
+            + bytes[end..]
+                .iter()
+                .take_while(|b| matches!(b, b' ' | b'\t' | b'\r' | b'\n'))
+                .count();
+        let past_comma = past + usize::from(bytes.get(past) == Some(&b','));
+        self.block_comment_past(past_comma) || self.block_comment_ahead_of_property(start)
+    }
+
+    /// Whether the line at `span`, `tail` columns printed past it, holds nothing that prints
+    /// otherwise and fits `indent` columns in.
+    #[inline]
+    fn is_own_line_print(&self, Span { start, end }: Span, tail: u32, indent: u32) -> bool {
+        let local = start - self.base_offset as u32;
+        // the token past it has been judged already, which is no part of it
+        if self.marks.odd_prev > local || end <= start {
+            return false;
+        }
+        let limit = tsv_lang::PRINT_WIDTH as u32;
+        let width = end - start + tail;
+        if width + indent > limit {
+            return false;
+        }
+        // a tab, which only a string or a template holds here, is one byte and two columns
+        let line =
+            &self.source.as_bytes()[local as usize..(end - self.base_offset as u32) as usize];
+        2 * width + indent <= limit || !line.contains(&b'\t')
     }
 
     /// The most columns a statement here is printed in: an indent for each level of the depth
@@ -655,28 +744,18 @@ impl<'a, const V: bool> Parser<'a, V> {
 
     #[inline]
     fn is_own_print(&self, statement: &Statement) -> bool {
-        let Span { start, end } = statement.span;
-        let local = start - self.base_offset as u32;
-        // the token after the statement has been judged already, which is no part of it
-        if self.marks.odd_prev > local || end <= start {
+        if !self.is_own_line_print(statement.span, 0, self.indent_bound()) {
             return false;
         }
         let bytes = self.source.as_bytes();
-        let local_end = (end - self.base_offset as u32) as usize;
-        let indent = self.indent_bound();
-        let limit = tsv_lang::PRINT_WIDTH as u32;
-        let width = end - start;
-        if bytes[local_end - 1] != b';' || bytes[local as usize] == b'\'' || width + indent > limit
-        {
-            return false;
-        }
-        // a tab, which only a string or a template holds here, is one byte and two columns
-        if 2 * width + indent > limit && bytes[local as usize..local_end].contains(&b'\t') {
+        let local = statement.span.start as usize - self.base_offset;
+        let local_end = statement.span.end as usize - self.base_offset;
+        if bytes[local_end - 1] != b';' || bytes[local] == b'\'' {
             return false;
         }
         // a block comment on the statement's line, ahead of it (its own to print) or after it
         // (part of what has to fit), where a stray `;` may stand between the two
-        if self.check(&T::Semicolon) || self.block_comment_beside(local as usize, local_end) {
+        if self.check(&T::Semicolon) || self.block_comment_beside(local, local_end) {
             return false;
         }
         match &statement.kind {
@@ -704,20 +783,28 @@ impl<'a, const V: bool> Parser<'a, V> {
         true
     }
 
-    /// Whether a block comment may print on the line of `[start, end)`. A space or a line's end
-    /// outside ASCII is taken for one: which of them part a comment from a statement is the
-    /// printer's to say.
+    /// Whether a block comment may print on the line of `[start, end)`.
     #[inline]
     fn block_comment_beside(&self, start: usize, end: usize) -> bool {
-        let bytes = self.source.as_bytes();
-        let blank = |b: &u8| !matches!(b, b' ' | b'\t' | 0x0B | 0x0C);
-        if bytes[end..]
+        self.block_comment_past(end) || self.block_comment_ahead(start)
+    }
+
+    /// Whether a block comment may follow `end` on its line. A space or a line's end outside
+    /// ASCII is taken for one: which of them part a comment from a statement is the printer's to
+    /// say.
+    #[inline]
+    fn block_comment_past(&self, end: usize) -> bool {
+        let bytes = &self.source.as_bytes()[end..];
+        bytes
             .iter()
-            .position(blank)
-            .is_some_and(|i| !bytes[end + i].is_ascii() || bytes[end + i..].starts_with(b"/*"))
-        {
-            return true;
-        }
+            .position(|b| !matches!(b, b' ' | b'\t' | 0x0B | 0x0C))
+            .is_some_and(|i| !bytes[i].is_ascii() || bytes[i..].starts_with(b"/*"))
+    }
+
+    /// [`Parser::block_comment_past`], for one that a statement at `start` follows.
+    #[inline]
+    fn block_comment_ahead(&self, start: usize) -> bool {
+        let bytes = self.source.as_bytes();
         // a comment ahead of a `;` may print behind it, on whichever line comes next
         let (mut same_line, mut past_semicolon) = (true, false);
         for (i, b) in bytes[..start].iter().enumerate().rev() {
@@ -736,6 +823,39 @@ impl<'a, const V: bool> Parser<'a, V> {
             }
         }
         false
+    }
+
+    /// [`Parser::block_comment_ahead`], for a property: one ahead of the last property's `,`, or
+    /// of a `)` that is not printed, prints behind it. One on a line above is the property's own
+    /// and keeps to that line, if it has the line to itself.
+    #[inline]
+    fn block_comment_ahead_of_property(&self, start: usize) -> bool {
+        let bytes = self.source.as_bytes();
+        let (mut same_line, mut moves) = (true, false);
+        for (i, b) in bytes[..start].iter().enumerate().rev() {
+            match b {
+                b' ' | b'\t' | 0x0B | 0x0C => {}
+                b'\n' => same_line = false,
+                b',' | b')' => moves = true,
+                b'/' if i > 0 && bytes[i - 1] == b'*' => {
+                    return same_line || moves || !self.comment_has_its_line(i + 1);
+                }
+                b => return !b.is_ascii(),
+            }
+        }
+        false
+    }
+
+    /// Whether nothing stands ahead of the comment that ends at `end` on its line.
+    fn comment_has_its_line(&self, end: usize) -> bool {
+        let at = (end + self.base_offset) as u32;
+        let own = self.comments().iter().rev().find(|c| c.span.end <= at);
+        own.is_some_and(|c| {
+            c.span.end == at
+                && self.source[..c.span.start as usize - self.base_offset]
+                    .trim_end_matches([' ', '\t'])
+                    .ends_with('\n')
+        })
     }
 }
 

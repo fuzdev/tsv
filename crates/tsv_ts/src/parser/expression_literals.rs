@@ -58,6 +58,7 @@ impl<'a, const V: bool> Parser<'a, V> {
             frame.element(self, len);
             self.open_item();
             let prop_start = self.current_pos().0;
+            let own_line = self.had_line_terminator;
 
             // Check for spread: { ...obj }
             if self.eat(TokenKind::DotDotDot)? {
@@ -202,7 +203,9 @@ impl<'a, const V: bool> Parser<'a, V> {
                 // valid only with a `:` value — never a bare shorthand (`{ '' }`, `{ 0 }`).
                 TokenKind::String => {
                     // String literal key: {"prop-name": value}
+                    let at = self.current.start as usize;
                     let literal = self.parse_string_literal()?;
+                    self.mark_string_key(at);
                     (
                         self.push_expr(Expression::from_literal(literal)),
                         false,
@@ -269,6 +272,7 @@ impl<'a, const V: bool> Parser<'a, V> {
                     true,
                 )
             } else if self.eat(TokenKind::Colon)? {
+                self.mark_object_value();
                 // Use assignment_expression because comma separates properties (the property's
                 // level is the indent of a value on the line past its key)
                 (
@@ -343,6 +347,12 @@ impl<'a, const V: bool> Parser<'a, V> {
 
             // Use prev_token_end() to include closing paren when value is parenthesized
             let prop_end = self.prev_token_end();
+            if V && kind == PropertyKind::Init && !shorthand && !method {
+                self.note_verbatim_property(
+                    Span::new(prop_start as u32, prop_end as u32),
+                    own_line,
+                );
+            }
             self.stores
                 .runs
                 .obj_prop_scratch
@@ -358,6 +368,7 @@ impl<'a, const V: bool> Parser<'a, V> {
 
             // Check for comma or closing brace (with trailing comma support)
             if !self.expect_list_separator(&TokenKind::Comma, &TokenKind::BraceClose)? {
+                self.note_last_property(prop_start, prop_end);
                 break;
             }
         }

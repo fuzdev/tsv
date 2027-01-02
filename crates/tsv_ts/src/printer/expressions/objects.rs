@@ -525,6 +525,17 @@ impl<'a> Printer<'a> {
         role: LiteralRole,
     ) -> DocId {
         match prop {
+            ast::ObjectProperty::Property(p)
+                if role == LiteralRole::Expression
+                    && !self.canonical
+                    && self.view.is_verbatim(p.span.start) =>
+            {
+                tsv_lang::verbatim_probe::count();
+                let d = self.d();
+                // a group, as in every property's own doc: after a hard line in a flat region the
+                // next group is measured again, and a bare text leaves that to one past the object
+                d.group(d.source_span(p.span, self.source))
+            }
             ast::ObjectProperty::Property(p) => self.build_property_doc(p, has_comments, role),
             ast::ObjectProperty::SpreadElement(s) => self.build_spread_doc(s),
         }
