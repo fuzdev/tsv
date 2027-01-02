@@ -645,10 +645,13 @@ impl<'a> Printer<'a> {
     ) -> DocId {
         let d = self.d();
         let body_start = expr.span().start;
+        // the body ends the chain, so an arrow inside it is none of the chain's
+        let build_body =
+            || self.build_with_stacked_chain(false, || self.build_arrow_body_doc(expr));
         let broken = self
             .arrow_gap_broke_after_run(arrow, arrow_span, gap_start, body_start)
             .and_then(|run| {
-                let body_doc = self.build_arrow_body_doc(expr);
+                let body_doc = build_body();
                 d.will_break(body_doc)
                     .then(|| self.break_after_operator_run_doc(&run, body_start, body_doc))
             });
@@ -659,9 +662,7 @@ impl<'a> Printer<'a> {
         if let Some(run) = gap_run {
             parts.push(run);
         }
-        parts.push(
-            self.build_value_under_hoist(hoisted_run, expr, || self.build_arrow_body_doc(expr)),
-        );
+        parts.push(self.build_value_under_hoist(hoisted_run, expr, build_body));
         d.concat(&parts)
     }
 
